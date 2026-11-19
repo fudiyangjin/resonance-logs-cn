@@ -779,6 +779,7 @@ mod tests {
             meta,
             observations: vec![ProtocolObservation::GameClientIdentified {
                 distribution: Distribution::Bpsr,
+                pid: 1,
             }],
         });
         let identity = local_identity(&entities).expect("identity");
@@ -881,6 +882,7 @@ mod tests {
                     },
                     ProtocolObservation::GameClientIdentified {
                         distribution: Distribution::Bpsr,
+                        pid: 1,
                     },
                     ProtocolObservation::EntityAppeared {
                         uuid: uuid(MATE),

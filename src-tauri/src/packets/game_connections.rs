@@ -67,7 +67,7 @@ impl Distribution {
         }
     }
 
-    /// One-byte payload of the synthetic game-client envelope.
+    /// Distribution byte of the synthetic game-client envelope.
     #[must_use]
     pub const fn code(self) -> u8 {
         self as u8
@@ -120,16 +120,34 @@ impl FlowKey {
     }
 }
 
+/// The game process that owns a connection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct GameProcess {
+    pub pid: u32,
+    pub distribution: Distribution,
+}
+
+/// Game process used by capture pipeline tests.
+#[cfg(test)]
+pub(crate) const TEST_GAME_PID: u32 = 4242;
+
+/// Whether process `pid` is still running.
+#[must_use]
+pub fn process_alive(pid: u32) -> bool {
+    platform::process_alive(pid)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
-    Game(Distribution),
+    Game(GameProcess),
     NonGame,
 }
 
 type PidCache = HashMap<u32, Option<Distribution>>;
 
 struct TcpTableSnapshot {
-    game_endpoints: HashMap<Endpoint, Distribution>,
+    /// Windows reports the owning PID for a TCP connection, identified in either direction.
+    game_flows: HashMap<FlowKey, GameProcess>,
     non_game_flows: HashSet<FlowKey>,
     pid_cache: PidCache,
 }
@@ -137,7 +155,7 @@ struct TcpTableSnapshot {
 type SnapshotFn = fn(&HashSet<&'static str>, &PidCache) -> Result<TcpTableSnapshot, String>;
 
 pub struct GameConnectionFilter {
-    game_endpoints: HashMap<Endpoint, Distribution>,
+    game_flows: HashMap<FlowKey, GameProcess>,
     non_game_flows: HashSet<FlowKey>,
     /// Flows missing from the snapshot that last checked them, with when it
     /// did. Kept across refreshes, unlike `non_game_flows`, which each
@@ -153,7 +171,7 @@ pub struct GameConnectionFilter {
 impl GameConnectionFilter {
     pub fn new() -> Self {
         Self {
-            game_endpoints: HashMap::new(),
+            game_flows: HashMap::new(),
             non_game_flows: HashSet::new(),
             absent_flows: HashMap::new(),
             last_snapshot: None,
@@ -168,11 +186,11 @@ impl GameConnectionFilter {
     }
 
     fn classify_at(&mut self, server: Server, now: Instant) -> Verdict {
-        if let Some(dist) = self.positive(server) {
-            return Verdict::Game(dist);
+        let flow = FlowKey::from_server(server);
+        if let Some(&game) = self.game_flows.get(&flow) {
+            return Verdict::Game(game);
         }
 
-        let flow = FlowKey::from_server(server);
         if self.non_game_flows.contains(&flow) {
             return Verdict::NonGame;
         }
@@ -182,9 +200,9 @@ impl GameConnectionFilter {
 
         self.refresh(now);
 
-        if let Some(dist) = self.positive(server) {
+        if let Some(&game) = self.game_flows.get(&flow) {
             self.absent_flows.remove(&flow);
-            return Verdict::Game(dist);
+            return Verdict::Game(game);
         }
 
         if self.non_game_flows.contains(&flow) {
@@ -203,10 +221,11 @@ impl GameConnectionFilter {
             .is_none_or(|at| now.saturating_duration_since(at) >= ABSENT_RECHECK_INTERVAL)
     }
 
-    /// Drops any cached non-game verdict, so the next packet of this tuple
+    /// Drops the cached PID and any negative verdict, so the next packet of this tuple
     /// is classified afresh (connection closed or a new one starting).
     pub fn forget_flow(&mut self, server: Server) {
         let flow = FlowKey::from_server(server);
+        self.game_flows.remove(&flow);
         self.non_game_flows.remove(&flow);
         self.absent_flows.remove(&flow);
     }
@@ -214,7 +233,7 @@ impl GameConnectionFilter {
     /// Whether the last snapshot saw any game connection.
     #[must_use]
     pub fn has_game_connections(&self) -> bool {
-        !self.game_endpoints.is_empty()
+        !self.game_flows.is_empty()
     }
 
     /// Takes a fresh TCP table snapshot now, outside the classify path.
@@ -222,40 +241,36 @@ impl GameConnectionFilter {
         self.refresh(Instant::now());
     }
 
-    /// A filter that already knows one game endpoint and whose snapshots are
-    /// empty, for tests of code built on top of the filter.
     #[cfg(test)]
-    pub(crate) fn with_game_endpoint(addr: [u8; 4], port: u16, distribution: Distribution) -> Self {
-        let mut filter = Self {
+    pub(super) fn with_test_game() -> Self {
+        Self {
             snapshot: |_, _| {
                 Ok(TcpTableSnapshot {
-                    game_endpoints: HashMap::new(),
+                    game_flows: HashMap::from([(
+                        FlowKey::from_server(Server::new(
+                            [10, 0, 0, 1],
+                            40_000,
+                            [20, 0, 0, 1],
+                            5_003,
+                        )),
+                        GameProcess {
+                            pid: TEST_GAME_PID,
+                            distribution: Distribution::Star,
+                        },
+                    )]),
                     non_game_flows: HashSet::new(),
                     pid_cache: HashMap::new(),
                 })
             },
             ..Self::new()
-        };
-        filter
-            .game_endpoints
-            .insert(Endpoint::new(addr, port), distribution);
-        filter
-    }
-
-    fn positive(&self, server: Server) -> Option<Distribution> {
-        self.endpoint(server.source_addr(), server.source_port())
-            .or_else(|| self.endpoint(server.destination_addr(), server.destination_port()))
-    }
-
-    fn endpoint(&self, addr: [u8; 4], port: u16) -> Option<Distribution> {
-        self.game_endpoints.get(&Endpoint::new(addr, port)).copied()
+        }
     }
 
     fn refresh(&mut self, now: Instant) {
         self.last_snapshot = Some(now);
         match (self.snapshot)(&self.process_names, &self.pid_cache) {
             Ok(snapshot) => {
-                self.game_endpoints = snapshot.game_endpoints;
+                self.game_flows = snapshot.game_flows;
                 self.non_game_flows = snapshot.non_game_flows;
                 self.pid_cache = snapshot.pid_cache;
                 self.absent_flows.retain(|_, checked_at| {
@@ -277,7 +292,9 @@ impl Default for GameConnectionFilter {
 
 #[cfg(windows)]
 mod platform {
-    use super::{Distribution, Endpoint, FlowKey, HashMap, HashSet, PidCache, TcpTableSnapshot};
+    use super::{
+        Distribution, Endpoint, FlowKey, GameProcess, HashMap, HashSet, PidCache, TcpTableSnapshot,
+    };
     use std::ffi::OsString;
     use std::mem::size_of;
     use std::os::raw::c_void;
@@ -289,6 +306,7 @@ mod platform {
     const NO_ERROR: u32 = 0;
     const ERROR_INSUFFICIENT_BUFFER: u32 = 122;
     const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
 
     type Handle = *mut c_void;
 
@@ -324,6 +342,20 @@ mod platform {
             size: *mut u32,
         ) -> i32;
         fn CloseHandle(handle: Handle) -> i32;
+        fn GetExitCodeProcess(process: Handle, exit_code: *mut u32) -> i32;
+    }
+
+    pub fn process_alive(pid: u32) -> bool {
+        let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if handle.is_null() {
+            return false;
+        }
+        let mut code = 0u32;
+        let ok = unsafe { GetExitCodeProcess(handle, &mut code) };
+        unsafe {
+            CloseHandle(handle);
+        }
+        ok != 0 && code == STILL_ACTIVE
     }
 
     pub fn snapshot_tcp_table(
@@ -331,7 +363,7 @@ mod platform {
         previous_pid_cache: &PidCache,
     ) -> Result<TcpTableSnapshot, String> {
         let rows = tcp_rows()?;
-        let mut game_endpoints = HashMap::new();
+        let mut game_flows = HashMap::new();
         let mut non_game_flows = HashSet::new();
         let mut pid_cache = HashMap::new();
 
@@ -359,16 +391,20 @@ mod platform {
             let local = Endpoint::new(row.local_addr, port_from_bytes(row.local_port));
             let remote = Endpoint::new(row.remote_addr, port_from_bytes(row.remote_port));
 
-            if let Some(dist) = target {
-                game_endpoints.insert(local, dist);
-                game_endpoints.insert(remote, dist);
+            let flow = FlowKey::from_endpoints(local, remote);
+            if let Some(distribution) = target {
+                let game = GameProcess {
+                    pid: row.owning_pid,
+                    distribution,
+                };
+                game_flows.insert(flow, game);
             } else {
-                non_game_flows.insert(FlowKey::from_endpoints(local, remote));
+                non_game_flows.insert(flow);
             }
         }
 
         Ok(TcpTableSnapshot {
-            game_endpoints,
+            game_flows,
             non_game_flows,
             pid_cache,
         })
@@ -494,10 +530,14 @@ mod platform {
         _previous_pid_cache: &PidCache,
     ) -> Result<TcpTableSnapshot, String> {
         Ok(TcpTableSnapshot {
-            game_endpoints: HashMap::new(),
+            game_flows: HashMap::new(),
             non_game_flows: HashSet::new(),
             pid_cache: HashMap::new(),
         })
+    }
+
+    pub fn process_alive(_pid: u32) -> bool {
+        true
     }
 }
 
@@ -530,9 +570,16 @@ mod tests {
         })
     }
 
+    fn star(pid: u32) -> GameProcess {
+        GameProcess {
+            pid,
+            distribution: Distribution::Star,
+        }
+    }
+
     fn game_snapshot() -> TcpTableSnapshot {
         TcpTableSnapshot {
-            game_endpoints: HashMap::from([(endpoint([10, 0, 0, 1], 40000), Distribution::Star)]),
+            game_flows: HashMap::from([(FlowKey::from_server(server()), star(123))]),
             non_game_flows: HashSet::from([FlowKey::from_endpoints(
                 endpoint([1, 1, 1, 1], 1111),
                 endpoint([2, 2, 2, 2], 2222),
@@ -566,7 +613,7 @@ mod tests {
     ) -> Result<TcpTableSnapshot, String> {
         count_snapshot();
         Ok(TcpTableSnapshot {
-            game_endpoints: HashMap::new(),
+            game_flows: HashMap::new(),
             non_game_flows: HashSet::new(),
             pid_cache: HashMap::new(),
         })
@@ -574,7 +621,7 @@ mod tests {
 
     fn filter_with_snapshot(snapshot: SnapshotFn) -> GameConnectionFilter {
         GameConnectionFilter {
-            game_endpoints: HashMap::new(),
+            game_flows: HashMap::new(),
             non_game_flows: HashSet::new(),
             absent_flows: HashMap::new(),
             last_snapshot: None,
@@ -593,17 +640,18 @@ mod tests {
     }
 
     #[test]
-    fn classify_returns_game_when_endpoint_cached() {
+    fn classify_returns_owner_of_cached_connection_in_either_direction() {
         let mut filter = filter_with_snapshot(empty_snapshot);
+        let bpsr = GameProcess {
+            pid: 7,
+            distribution: Distribution::Bpsr,
+        };
         filter
-            .game_endpoints
-            .insert(endpoint([10, 0, 0, 1], 40000), Distribution::Bpsr);
+            .game_flows
+            .insert(FlowKey::from_server(server()), bpsr);
 
-        assert_eq!(filter.classify(server()), Verdict::Game(Distribution::Bpsr));
-        assert_eq!(
-            filter.classify(reversed_server()),
-            Verdict::Game(Distribution::Bpsr)
-        );
+        assert_eq!(filter.classify(server()), Verdict::Game(bpsr));
+        assert_eq!(filter.classify(reversed_server()), Verdict::Game(bpsr));
     }
 
     #[test]
@@ -648,16 +696,15 @@ mod tests {
         reset_calls();
         let mut filter = filter_with_snapshot(snapshot_with_game);
 
-        assert_eq!(filter.classify(server()), Verdict::Game(Distribution::Star));
+        assert_eq!(filter.classify(server()), Verdict::Game(star(123)));
         assert_eq!(snapshot_calls(), 1);
     }
 
     #[test]
     fn refresh_rebuilds_all_collections() {
         let mut filter = filter_with_snapshot(snapshot_with_game);
-        filter
-            .game_endpoints
-            .insert(endpoint([99, 99, 99, 99], 9999), Distribution::Bpsr);
+        let old_flow = FlowKey::from_server(Server::new([99; 4], 9999, [1; 4], 50000));
+        filter.game_flows.insert(old_flow, star(9));
         filter.non_game_flows.insert(FlowKey::from_endpoints(
             endpoint([3, 3, 3, 3], 3333),
             endpoint([4, 4, 4, 4], 4444),
@@ -667,10 +714,10 @@ mod tests {
         filter.refresh(Instant::now());
 
         assert_eq!(
-            filter.endpoint([10, 0, 0, 1], 40000),
-            Some(Distribution::Star)
+            filter.game_flows.get(&FlowKey::from_server(server())),
+            Some(&star(123))
         );
-        assert_eq!(filter.endpoint([99, 99, 99, 99], 9999), None);
+        assert_eq!(filter.game_flows.get(&old_flow), None);
         assert_eq!(
             filter.pid_cache,
             HashMap::from([(123, Some(Distribution::Star)), (456, None)])
@@ -739,7 +786,7 @@ mod tests {
 
         assert_eq!(
             filter.classify_at(server(), start + ABSENT_RECHECK_INTERVAL),
-            Verdict::Game(Distribution::Star)
+            Verdict::Game(star(123))
         );
         assert_eq!(snapshot_calls(), 2);
         assert!(filter.absent_flows.is_empty());
@@ -765,5 +812,38 @@ mod tests {
             }
         }
         assert_eq!(snapshot_calls(), 6);
+    }
+
+    #[test]
+    fn a_new_connection_to_the_same_server_waits_for_its_own_pid() {
+        let second = Server::new([20, 0, 0, 1], 50000, [10, 0, 0, 1], 40001);
+        let mut filter = filter_with_snapshot(|_, _| {
+            let mut snapshot = game_snapshot();
+            if count_snapshot() > 1 {
+                let second = Server::new([10, 0, 0, 1], 40001, [20, 0, 0, 1], 50000);
+                snapshot
+                    .game_flows
+                    .insert(FlowKey::from_server(second), star(2));
+            }
+            Ok(snapshot)
+        });
+        reset_calls();
+        let now = Instant::now();
+        assert_eq!(filter.classify_at(second, now), Verdict::NonGame);
+        assert_eq!(filter.classify_at(server(), now), Verdict::Game(star(123)));
+        assert_eq!(
+            filter.classify_at(second, now + ABSENT_RECHECK_INTERVAL),
+            Verdict::Game(star(2))
+        );
+    }
+
+    #[test]
+    fn a_reopened_connection_rechecks_its_cached_owner() {
+        let mut filter = filter_with_snapshot(snapshot_with_game);
+        filter
+            .game_flows
+            .insert(FlowKey::from_server(server()), star(1));
+        filter.forget_flow(reversed_server());
+        assert_eq!(filter.classify(server()), Verdict::Game(star(123)));
     }
 }

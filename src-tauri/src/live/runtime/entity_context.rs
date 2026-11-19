@@ -12,7 +12,7 @@ use super::events::{
     FantasyTransition, FieldPatch, GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId,
     LocalTalent, MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange,
     PassiveSkillObservation, Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail,
-    SegmentId, ShieldDetail, SkillCooldownState, SkillLevel, SkillPhase,
+    SegmentId, ShieldDetail, SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
 };
 use super::fantasy_registry::{
     FantasyRegistry, is_resonance_fantasy_monster_id, resolve_fantasy_skill_id,
@@ -153,6 +153,8 @@ pub struct EntityContext {
     server_clock_offset_ms: Option<i64>,
     /// Distribution of the game process whose traffic is being captured.
     game_client: Option<Distribution>,
+    /// That process; another one is another game session.
+    game_pid: Option<u32>,
     /// Latest `NotifySocialData` placement of the local character. Cleared by
     /// container resets, so only the packets after a scene entry's resync count.
     scene_line: Option<SceneLine>,
@@ -206,6 +208,18 @@ impl EntityContext {
         self.progress_state = None;
         self.scene_line = None;
         self.pending_deaths.clear();
+    }
+
+    /// The capture switched to another game process: nothing of the previous
+    /// session (entities, local player, team, server clock) applies to it.
+    /// Projections reset through the same `ContainerReset` as a scene load.
+    fn reset_game_session(&mut self, meta: EventMeta, out: &mut Vec<DomainEnvelope>) {
+        let before = self.team.membership();
+        self.team.apply(TeamRosterUpdate::Dissolved, None);
+        self.emit_team_changes(meta, &before, out);
+        self.reset_container_runtime();
+        self.server_clock_offset_ms = None;
+        self.emit(meta, DomainEvent::ContainerReset, out);
     }
 
     /// Applies one decoded packet atomically and returns canonical events.
@@ -674,7 +688,11 @@ impl EntityContext {
                 self.team.apply(update, local_char_id);
                 self.emit_team_changes(meta, &before, out);
             }
-            ProtocolObservation::GameClientIdentified { distribution } => {
+            ProtocolObservation::GameClientIdentified { distribution, pid } => {
+                if self.game_pid.is_some_and(|current| current != pid) {
+                    self.reset_game_session(meta, out);
+                }
+                self.game_pid = Some(pid);
                 self.game_client = Some(distribution);
             }
             ProtocolObservation::SceneLineObserved {
@@ -2879,6 +2897,52 @@ mod tests {
         assert_eq!(context.current_difficulty(), Some(3));
         assert!(context.is_paused());
         assert!(context.watched_skill_ids.contains(&77));
+    }
+
+    fn game_client(pid: u32) -> ProtocolObservation {
+        ProtocolObservation::GameClientIdentified {
+            distribution: Distribution::Star,
+            pid,
+        }
+    }
+
+    #[test]
+    fn another_game_process_starts_a_new_session() {
+        let mut context = EntityContext::new();
+        let local = player(10);
+        let teammate = player(20);
+        context.reduce_batch(batch(
+            1,
+            vec![
+                game_client(1),
+                ProtocolObservation::EntityAppeared {
+                    uuid: local,
+                    kind: EntityKind::Character,
+                },
+                ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
+                joined_team(99, &[local, teammate]),
+            ],
+        ));
+        // Further streams of the same process change nothing.
+        assert!(
+            context
+                .reduce_batch(batch(2, vec![game_client(1)]))
+                .is_empty()
+        );
+        assert_eq!(context.team_id(), 99);
+
+        let events = context.reduce_batch(batch(3, vec![game_client(2)]));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e.event, DomainEvent::ContainerReset)),
+            "{events:?}"
+        );
+        assert!(context.local_player().is_none());
+        assert_eq!(context.team_id(), 0);
+        assert!(context.team_roster().member_ids().next().is_none());
+        assert!(context.server_clock_offset_ms().is_none());
+        assert_eq!(context.game_client(), Some(Distribution::Star));
     }
 
     #[test]

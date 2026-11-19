@@ -60,6 +60,7 @@ struct HitCore {
 
 #[derive(Default)]
 pub struct ProtocolDecoder {
+    game_pid: Option<u32>,
     /// Baseline the `SyncContainerDirtyData` wire format patches in place.
     season_data: Option<blueprotobuf::SeasonCultivateLineData>,
     /// Same dirty-wire baseline role as `season_data`, for
@@ -85,20 +86,27 @@ impl ProtocolDecoder {
         ProtocolBatch { meta, observations }
     }
 
+    /// The capture worker announces the owner before packets from a new process.
+    fn identify_game(&mut self, payload: &[u8]) -> Option<ProtocolObservation> {
+        let (&code, pid) = payload.split_first()?;
+        let distribution = Distribution::from_code(code)?;
+        let pid = u32::from_be_bytes(pid.try_into().ok()?);
+        if self.game_pid != Some(pid) {
+            *self = Self {
+                game_pid: Some(pid),
+                ..Self::default()
+            };
+        }
+        Some(ProtocolObservation::GameClientIdentified { distribution, pid })
+    }
+
     fn decode_envelope(
         &mut self,
         envelope: &CaptureEnvelope,
         source_time_ms: &mut Option<i64>,
     ) -> Vec<ProtocolObservation> {
         if envelope.key.opcode == SYNTHETIC_GAME_CLIENT_OPCODE {
-            return envelope
-                .payload
-                .first()
-                .copied()
-                .and_then(Distribution::from_code)
-                .map(|distribution| ProtocolObservation::GameClientIdentified { distribution })
-                .into_iter()
-                .collect();
+            return self.identify_game(&envelope.payload).into_iter().collect();
         }
         if is_synthetic_opcode(envelope.key.opcode) {
             return Vec::new();
@@ -2574,6 +2582,42 @@ mod tests {
 
     fn canonical(char_id: i64) -> i64 {
         canonical_player_uuid(char_id)
+    }
+
+    #[test]
+    fn game_switch_clears_decode_baselines_and_clock_only_for_a_new_pid() {
+        fn announcement(pid: u32) -> CaptureEnvelope {
+            let mut packet = notify(
+                1,
+                Pkt::SyncServerTime,
+                &blueprotobuf::SyncServerTime::default(),
+            );
+            packet.key.opcode = SYNTHETIC_GAME_CLIENT_OPCODE;
+            let mut payload = vec![Distribution::Star.code()];
+            payload.extend_from_slice(&pid.to_be_bytes());
+            packet.payload = payload.into();
+            packet
+        }
+
+        let mut decoder = ProtocolDecoder::new();
+        let _ = decoder.decode(announcement(7));
+        decoder.season_data = Some(Default::default());
+        decoder.profession_list = Some(Default::default());
+        decoder.server_clock_offset_ms = Some(250);
+
+        let _ = decoder.decode(announcement(7));
+        assert!(decoder.season_data.is_some());
+        assert!(decoder.profession_list.is_some());
+        assert_eq!(decoder.server_clock_offset_ms, Some(250));
+
+        let batch = decoder.decode(announcement(8));
+        assert!(matches!(
+            batch.observations.as_slice(),
+            [ProtocolObservation::GameClientIdentified { pid: 8, .. }]
+        ));
+        assert!(decoder.season_data.is_none());
+        assert!(decoder.profession_list.is_none());
+        assert!(decoder.server_clock_offset_ms.is_none());
     }
 
     #[test]

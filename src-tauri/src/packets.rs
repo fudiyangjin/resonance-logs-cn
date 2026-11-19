@@ -4,6 +4,7 @@ pub mod capture_source;
 pub mod decode_worker;
 pub mod flow_admission;
 pub mod game_connections;
+pub mod game_follow;
 pub mod npcap;
 pub mod opcodes;
 pub mod packet_capture;

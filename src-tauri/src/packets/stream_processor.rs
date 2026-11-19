@@ -5,7 +5,7 @@
 //! the capture thread, never the driver read loop itself.
 
 use crate::packets::flow_admission::{FLOW_IDLE_TIMEOUT, FlowControl, RawBatch, RawSegment};
-use crate::packets::game_connections::Distribution;
+use crate::packets::game_connections::GameProcess;
 use crate::packets::packet_process::{CaptureEmitter, process_packet};
 use crate::packets::reassembler::{Reassembler, is_plausible_frame_len};
 use crate::packets::utils::{
@@ -33,8 +33,7 @@ struct SessionState {
     last_seen: Instant,
     stream_id: u64,
     stream_epoch: u64,
-    /// Last distribution announced downstream for this stream.
-    distribution: Option<Distribution>,
+    game: GameProcess,
     /// Connection generation of the latest segment, echoed in ignore requests.
     generation: u32,
     /// The stream started with something that cannot be a game frame. Only
@@ -48,14 +47,14 @@ struct SessionState {
 }
 
 impl SessionState {
-    fn new(now: Instant, stream_id: u64) -> Self {
+    fn new(now: Instant, stream_id: u64, game: GameProcess) -> Self {
         Self {
             tcp_reassembler: TCPReassembler::new(),
             reassembler: Reassembler::new(),
             last_seen: now,
             stream_id,
             stream_epoch: 1,
-            distribution: None,
+            game,
             generation: 0,
             not_game: false,
             ignore_sent_at: None,
@@ -106,6 +105,7 @@ impl StreamStats {
 pub struct StreamProcessor {
     emitter: CaptureEmitter,
     control: Sender<FlowControl>,
+    game: Option<GameProcess>,
     sessions: HashMap<Server, SessionState>,
     /// Reused buffer for reassembler output.
     events: Vec<StreamEvent>,
@@ -122,6 +122,7 @@ impl StreamProcessor {
         Self {
             emitter,
             control,
+            game: None,
             sessions: HashMap::new(),
             events: Vec::new(),
             last_cleanup: now,
@@ -176,24 +177,23 @@ impl StreamProcessor {
             segment.payload.len(),
             now.saturating_duration_since(segment.captured_at),
         );
-        let session = self
-            .sessions
-            .entry(server)
-            .or_insert_with(|| SessionState::new(now, stable_stream_id(server)));
-        session.last_seen = now;
-        session.generation = segment.generation;
-
-        if let Some(distribution) = segment.distribution
-            && session.distribution != Some(distribution)
-        {
-            session.distribution = Some(distribution);
+        if self.game != Some(segment.game) {
+            // Pending TCP holes from the previous process must never be drained into the new session.
+            self.sessions.clear();
+            self.game = Some(segment.game);
             if !self
                 .emitter
-                .emit_game_client(session.stream_id, session.stream_epoch, distribution)
+                .emit_game_client(stable_stream_id(server), 1, segment.game)
             {
                 return;
             }
         }
+        let session = self
+            .sessions
+            .entry(server)
+            .or_insert_with(|| SessionState::new(now, stable_stream_id(server), segment.game));
+        session.last_seen = now;
+        session.generation = segment.generation;
 
         let sequence_number = segment.sequence;
         if segment.flags.syn {
@@ -450,6 +450,7 @@ fn request_ignore(
     // The capture thread may already be gone during shutdown.
     let _ = control.send(FlowControl::Ignore {
         server,
+        game: session.game,
         generation: session.generation,
     });
 }
@@ -471,6 +472,10 @@ mod tests {
     use tokio_util::sync::CancellationToken;
 
     const NOTIFY_FRAGMENT: u16 = 2;
+    const GAME: GameProcess = GameProcess {
+        pid: 7,
+        distribution: crate::packets::game_connections::Distribution::Star,
+    };
 
     struct Harness {
         processor: StreamProcessor,
@@ -486,7 +491,10 @@ mod tests {
             CaptureEmitter::new(sender, CancellationToken::new(), Arc::clone(&outstanding));
         let (control_tx, control) = mpsc::channel();
         Harness {
-            processor: StreamProcessor::new(emitter, control_tx),
+            processor: StreamProcessor {
+                game: Some(GAME),
+                ..StreamProcessor::new(emitter, control_tx)
+            },
             envelopes,
             control,
             outstanding,
@@ -500,6 +508,7 @@ mod tests {
     fn ignore(generation: u32) -> FlowControl {
         FlowControl::Ignore {
             server: server(),
+            game: GAME,
             generation,
         }
     }
@@ -513,7 +522,7 @@ mod tests {
                 ..SegmentFlags::default()
             },
             payload: Bytes::copy_from_slice(payload),
-            distribution: None,
+            game: GAME,
             generation: 0,
             captured_at: Instant::now(),
         }
@@ -694,14 +703,22 @@ mod tests {
     }
 
     #[test]
-    fn distribution_change_emits_game_client() {
+    fn process_switch_discards_old_streams_before_announcing_the_new_game() {
         let mut h = harness();
-        let mut first = segment(1_000, false, &notify_frame(5));
-        first.distribution = Some(Distribution::Star);
-        h.processor.process_segment(first);
+        // Open a hole on the old process and leave a complete frame behind it.
+        h.processor.process_segment(segment(99, true, b""));
+        h.processor
+            .process_segment(segment(200, false, &notify_frame(1)));
+        assert!(h.processor.sessions[&server()].tcp_reassembler.has_gap());
 
+        let mut next = segment(5_000, false, &notify_frame(5));
+        next.game = GameProcess { pid: 8, ..GAME };
+        next.server = Server::new([20, 0, 0, 1], 5_003, [10, 0, 0, 1], 40_001);
+        h.processor.process_segment(next);
+        assert!(!h.processor.sessions.contains_key(&server()));
         let envelopes = drain(&mut h);
-        assert_eq!(envelopes[0].key.opcode, SYNTHETIC_GAME_CLIENT_OPCODE);
         assert_eq!(envelopes.len(), 2);
+        assert_eq!(envelopes[0].key.opcode, SYNTHETIC_GAME_CLIENT_OPCODE);
+        assert_eq!(envelopes[1].key.method_id, Some(5));
     }
 }

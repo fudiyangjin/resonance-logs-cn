@@ -39,6 +39,11 @@ Sec-WebSocket-Protocol: bptimer.team.v1
   `error conflict`.
 - Member A sees member B only when **both** rosters contain the other's `char`.
   The server applies this rule to every frame it forwards, including snapshots.
+- A desktop client speaks for one game client. With several game clients
+  running on the machine it follows one game process (the first one seen, until
+  it exits) and shares only that character. The desktop client matches both
+  ends of the captured connection to the Windows TCP table before accepting
+  traffic. A rewritten connection that cannot be matched is skipped.
 
 ## Cooldown tuple
 

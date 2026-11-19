@@ -283,6 +283,7 @@ mod tests {
             self.apply(vec![
                 ProtocolObservation::GameClientIdentified {
                     distribution: Distribution::Star,
+                    pid: 1,
                 },
                 ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
                 ProtocolObservation::SceneChanged {

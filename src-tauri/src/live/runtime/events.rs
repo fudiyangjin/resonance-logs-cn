@@ -684,9 +684,12 @@ pub enum ProtocolObservation {
     LocalSkillCompleted {
         skill_id: i32,
     },
-    /// The capture layer identified which game distribution owns the stream.
+    /// The capture layer identified which game process owns the stream. The
+    /// capture follows one process at a time, so a different `pid` means a new
+    /// game session.
     GameClientIdentified {
         distribution: Distribution,
+        pid: u32,
     },
     /// `SocialNtf.NotifySocialData`: the scene and line a character is in.
     /// The game sends a burst of these on every scene entry; `EntityContext`
