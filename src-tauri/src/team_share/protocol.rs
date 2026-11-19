@@ -13,6 +13,12 @@ use crate::live::team_link::{
 pub const SUBPROTOCOL: &str = "bptimer.team.v1";
 /// Server-side limit on tuples per `cd` frame.
 pub const MAX_ENTRIES_PER_FRAME: usize = 128;
+/// Close code of a connection that exceeded the relay's inbound rate. The
+/// relay never applies part of what was sent: it closes, and the next
+/// connection re-sends the whole state.
+pub const CLOSE_RATE_LIMITED: u16 = 4029;
+
+const MAX_DURATION_MS: i32 = 86_400_000;
 
 /// A positive 64-bit id sent as a decimal string.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,6 +58,28 @@ pub struct CdTuple(
     pub f32,
     pub i64,
 );
+
+impl CdTuple {
+    /// Checks fields with fixed protocol bounds. Only the relay knows its clock at receipt.
+    pub(super) fn check_fields(&self) -> Result<(), &'static str> {
+        let duration = |v: i32| (-1..=MAX_DURATION_MS).contains(&v);
+        let checks = [
+            (self.0 > 0, "cd.skill"),
+            (duration(self.1), "cd.duration"),
+            ((0..=255).contains(&self.2), "cd.type"),
+            (
+                self.3.unsigned_abs() <= MAX_DURATION_MS.unsigned_abs(),
+                "cd.valid_time",
+            ),
+            (duration(self.4), "cd.calculated"),
+            ((-1.0..=100.0).contains(&self.5), "cd.rate"),
+        ];
+        checks
+            .into_iter()
+            .find(|(ok, _)| !ok)
+            .map_or(Ok(()), |(_, field)| Err(field))
+    }
+}
 
 impl From<&CdSample> for CdTuple {
     fn from(sample: &CdSample) -> Self {
@@ -329,5 +357,23 @@ mod tests {
     fn rejects_non_positive_ids() {
         assert!(serde_json::from_str::<ServerFrame>(r#"{"t":"left","char":"0"}"#).is_err());
         assert!(serde_json::from_str::<ServerFrame>(r#"{"t":"left","char":7}"#).is_err());
+    }
+
+    /// The relay runs the same cases (`team-share-fixtures.json` `cd_checks`).
+    #[test]
+    fn fixed_field_checks_match_the_relay() {
+        let checks = &fixtures()["cd_checks"];
+        for case in checks["cases"].as_array().unwrap() {
+            let tuple: CdTuple = serde_json::from_value(case["e"].clone()).unwrap();
+            let expected = match case["result"].as_str().unwrap() {
+                "cd.anchor" => "ok", // Time windows are enforced on receipt.
+                field => field,
+            };
+            assert_eq!(
+                tuple.check_fields().err().unwrap_or("ok"),
+                expected,
+                "{case}"
+            );
+        }
     }
 }

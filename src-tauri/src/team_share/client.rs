@@ -1,10 +1,12 @@
 //! Relay client: one task that holds a WebSocket to the team relay while
 //! sharing is enabled and the character is in a team.
 //!
-//! Nothing is batched on a timer. The live runtime publishes its latest
-//! share state through a `watch`; the loop sends the difference as soon as it
-//! is woken, so changes that arrive while a send is in flight fold into the
-//! next frame on their own.
+//! The live runtime publishes its latest share state through a `watch`; the
+//! loop sends the difference to what the relay already has. Sends are at least
+//! [`MIN_SEND_INTERVAL`] apart ([`Pacer`]): changes in between fold into the
+//! next send, which loses nothing because the watch keeps only the latest state
+//! and [`SentState`] diffs by version. The relay counts individual frames in
+//! each batch and closes the connection (4029) when its rate limit is exceeded.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -18,7 +20,9 @@ use tokio::time::Instant;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_util::sync::CancellationToken;
 
-use super::protocol::{CdTuple, ClientFrame, MAX_ENTRIES_PER_FRAME, SUBPROTOCOL, ServerFrame};
+use super::protocol::{
+    CLOSE_RATE_LIMITED, CdTuple, ClientFrame, MAX_ENTRIES_PER_FRAME, SUBPROTOCOL, ServerFrame,
+};
 use super::status::{StatusReporter, TeamShareStatus};
 use crate::bptimer::ws::{
     self, Backoff, INBOUND_TIMEOUT, LinkError, STABLE_AFTER, WATCHDOG_INTERVAL, Ws,
@@ -28,6 +32,8 @@ use crate::live::team_link::{CharId, ShareIdentity, ShareSnapshot, TeamLinkEvent
 
 /// Keep the socket briefly after leaving a team: teams are often re-formed.
 const LINGER_AFTER_TEAM: Duration = Duration::from_secs(60);
+/// At most 20 sends a second, each a handful of frames at most.
+const MIN_SEND_INTERVAL: Duration = Duration::from_millis(50);
 
 pub struct ClientContext {
     pub app: AppHandle,
@@ -156,11 +162,14 @@ async fn session(
     if let Err(error) = send_frames(&mut ws, sent.plan(&initial)).await {
         return SessionEnd::Failed(error);
     }
+    let mut pacer = Pacer::default();
+    pacer.sent(Instant::now());
     let mut last_inbound = Instant::now();
     let mut watchdog = tokio::time::interval(WATCHDOG_INTERVAL);
 
     loop {
         let linger = linger_until;
+        let send_due = pacer.due();
         tokio::select! {
             biased;
             () = ctx.cancel.cancelled() => {
@@ -188,9 +197,14 @@ async fn session(
                     peers.clear();
                     ctx.status.set(TeamShareStatus::Connected { teammates: 0 });
                 }
+                pacer.changed(Instant::now());
+            }
+            () = ws::sleep_until(send_due), if send_due.is_some() => {
+                let snapshot = ctx.share.borrow().clone();
                 if let Err(error) = send_frames(&mut ws, sent.plan(&snapshot)).await {
                     return SessionEnd::Failed(error);
                 }
+                pacer.sent(Instant::now());
             }
             incoming = ws.next() => {
                 last_inbound = Instant::now();
@@ -203,6 +217,9 @@ async fn session(
                     }
                     Some(Ok(Message::Close(frame))) => {
                         let code = frame.map_or(1005, |frame| u16::from(frame.code));
+                        if code == CLOSE_RATE_LIMITED {
+                            warn!(target: "app::team_share", "relay rate limit exceeded; reconnecting re-sends the full state");
+                        }
                         return SessionEnd::Failed(LinkError::Closed(code));
                     }
                     Some(Ok(_)) => {}
@@ -277,18 +294,46 @@ async fn send_frames(ws: &mut Ws, frames: Vec<ClientFrame>) -> Result<(), LinkEr
     ws::send_texts(ws, frames.iter().map(ClientFrame::encode)).await
 }
 
+/// When the next send may go out. Every change asks for one; changes before
+/// it is due fold into it.
+#[derive(Debug, Default)]
+struct Pacer {
+    last_send: Option<Instant>,
+    due: Option<Instant>,
+}
+
+impl Pacer {
+    fn changed(&mut self, now: Instant) {
+        let earliest = self
+            .last_send
+            .map_or(now, |last| (last + MIN_SEND_INTERVAL).max(now));
+        self.due.get_or_insert(earliest);
+    }
+
+    fn due(&self) -> Option<Instant> {
+        self.due
+    }
+
+    fn sent(&mut self, now: Instant) {
+        self.last_send = Some(now);
+        self.due = None;
+    }
+}
+
 /// What the relay has already been told during the current connection.
 #[derive(Debug, Default)]
 struct SentState {
     joined: Option<ShareIdentity>,
     epoch: Option<u64>,
     versions: HashMap<i32, u64>,
+    /// Range checks that already dropped a tuple on this connection (logged once).
+    dropped: HashSet<&'static str>,
 }
 
 impl SentState {
     /// Frames that bring the relay up to `snapshot`. A (re-)join is followed
     /// by `clear` and the whole table, so the relay never keeps entries the
-    /// table dropped while the link was down.
+    /// table dropped while the link was down. The relay checks sample ages on receipt.
     fn plan(&mut self, snapshot: &ShareSnapshot) -> Vec<ClientFrame> {
         let mut frames = Vec::new();
         let Some(identity) = &snapshot.identity else {
@@ -309,21 +354,21 @@ impl SentState {
             self.epoch = Some(snapshot.cds.epoch);
             self.versions.clear();
         }
-        let changed: Vec<(i32, u64, CdTuple)> = snapshot
-            .cds
-            .entries
-            .iter()
-            .filter(|(skill_level_id, (_, version))| {
-                self.versions.get(*skill_level_id) != Some(version)
-            })
-            .map(|(skill_level_id, (sample, version))| {
-                (*skill_level_id, *version, CdTuple::from(sample))
-            })
-            .collect();
-        for (skill_level_id, version, _) in &changed {
-            self.versions.insert(*skill_level_id, *version);
+        let mut tuples = Vec::new();
+        for (skill_level_id, (sample, version)) in &snapshot.cds.entries {
+            if self.versions.insert(*skill_level_id, *version) == Some(*version) {
+                continue;
+            }
+            let tuple = CdTuple::from(sample);
+            match tuple.check_fields() {
+                Ok(()) => tuples.push(tuple),
+                Err(field) => {
+                    if self.dropped.insert(field) {
+                        warn!(target: "app::team_share", "not sharing cooldown {skill_level_id}: {field} out of range");
+                    }
+                }
+            }
         }
-        let tuples: Vec<CdTuple> = changed.into_iter().map(|(_, _, tuple)| tuple).collect();
         frames.extend(
             tuples
                 .chunks(MAX_ENTRIES_PER_FRAME)
@@ -419,6 +464,43 @@ mod tests {
         let left = sent.plan(&ShareSnapshot::default());
         assert_eq!(kinds(&left), vec!["leave"]);
         assert!(sent.plan(&ShareSnapshot::default()).is_empty());
+    }
+
+    #[test]
+    fn plan_filters_invalid_fields_and_preserves_the_game_clock_anchor() {
+        let mut sent = SentState::default();
+        let mut table = snapshot(&[1], 0, &[(142_001, 1), (150_101, 2)]);
+        let mut cds = (*table.cds).clone();
+        cds.entries.get_mut(&150_101).unwrap().0.duration = -2;
+        table.cds = Arc::new(cds);
+        let frames = sent.plan(&table);
+        assert_eq!(kinds(&frames), vec!["join", "clear", "cd"]);
+        let ClientFrame::Cd { e } = &frames[2] else {
+            unreachable!()
+        };
+        assert_eq!(e.len(), 1);
+        assert_eq!((e[0].0, e[0].6), (142_001, 1));
+        // Not retried on the next plan.
+        assert!(sent.plan(&table).is_empty());
+    }
+
+    #[test]
+    fn pacer_folds_changes_until_the_interval_passed() {
+        let start = Instant::now();
+        let mut pacer = Pacer::default();
+        pacer.changed(start);
+        assert_eq!(pacer.due(), Some(start), "an idle link sends at once");
+        pacer.sent(start);
+
+        pacer.changed(start + Duration::from_millis(10));
+        pacer.changed(start + Duration::from_millis(30));
+        assert_eq!(pacer.due(), Some(start + MIN_SEND_INTERVAL));
+        pacer.sent(start + MIN_SEND_INTERVAL);
+        assert_eq!(pacer.due(), None);
+
+        let later = start + Duration::from_secs(1);
+        pacer.changed(later);
+        assert_eq!(pacer.due(), Some(later));
     }
 
     #[test]

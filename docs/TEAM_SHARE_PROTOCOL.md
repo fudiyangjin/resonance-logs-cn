@@ -63,9 +63,25 @@ Sec-WebSocket-Protocol: bptimer.team.v1
 
 `anchor_ms` is the sender's capture time minus its measured game-server clock
 offset. Receivers add their own offset to get a local time, so desktop clock
-skew and relay latency never shift the countdown. Durations are bounded to one
-day, a frame carries at most 128 tuples, and `anchor_ms` must be within one hour
-of the relay's clock.
+skew and relay latency never shift the countdown.
+
+The sender checks the fixed field bounds below. The relay checks all fields,
+using its current Unix time for the anchor window. The `cd_checks` fixtures
+cover the following bounds.
+
+| Check           | Rule                                                                   |
+| --------------- | ---------------------------------------------------------------------- |
+| `cd.skill`      | `skill_level_id > 0`                                                   |
+| `cd.duration`   | `-1 ≤ duration ≤ 86 400 000`                                           |
+| `cd.type`       | `0 ≤ cd_type ≤ 255`                                                    |
+| `cd.valid_time` | `abs(valid_cd_time) ≤ 86 400 000`                                      |
+| `cd.calculated` | `-1 ≤ calculated_duration ≤ 86 400 000`                                |
+| `cd.rate`       | `-1 ≤ accelerate_rate ≤ 100`                                           |
+| `cd.anchor`     | at most 1 h ahead of and at most 25 h (one day + 1 h) behind the clock |
+
+A sender keeps a skill's sample until the skill is used again, so anchors hours
+old are normal; past the longest cooldown the sample is certainly over. A frame
+carries at most 128 tuples.
 
 ## Client → server
 
@@ -83,6 +99,8 @@ of the relay's clock.
   cooldowns, switching rooms drops them. Clients send their full table after
   each `join`.
 - `cd`, `clear` and `leave` before a successful `join` answer `error invalid`.
+- The relay applies each valid tuple in a `cd` frame and silently drops any
+  out-of-range tuples. A frame exceeding 128 tuples receives `error invalid`.
 
 ## Server → client
 
@@ -93,7 +111,7 @@ of the relay's clock.
 | `cd`       | `char`, `e`                           | Cooldown upsert from a visible member                |
 | `clear`    | `char`                                | A visible member dropped all cooldowns               |
 | `left`     | `char`                                | A member left, disconnected or stopped being visible |
-| `error`    | `code`                                | `invalid`, `conflict`, `room_full`, `rate_limited`   |
+| `error`    | `code`                                | `invalid`, `conflict`, `room_full`                   |
 
 `char` in forwarded frames is always stamped by the server from the sender's
 connection; a client can never speak for another member. Frames are never
@@ -106,9 +124,13 @@ echoed back to their sender.
 - Close codes: `1000` normal, `1001` server shutting down, `1008` protocol
   violation (malformed JSON, binary frame, oversized frame), `1013` receiver too
   slow (reconnect and take a new snapshot), `4001` replaced by a newer
-  connection of the same token, `4003` token banned.
-- Frames are limited to 32 KiB. Each connection has its own rate limit; frames
-  over the limit are dropped with `error rate_limited`.
+  connection of the same token, `4003` token banned, `4029` inbound rate
+  exceeded.
+- Frames are limited to 32 KiB. Each connection has its own inbound rate limit
+  (default 30 frames/s, burst 120). On exceeding the limit the relay closes
+  the connection with `4029`. The client re-sends its current state on reconnect.
+  The desktop client coalesces changes into batches at least 50 ms apart.
+  Each frame in a batch counts toward the relay's limit.
 
 ## Example
 
