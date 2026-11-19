@@ -2085,7 +2085,7 @@ export const enUSMessages = {
   "monsterMonitor.tabs.teammateCd": "Teammate CD",
   "monsterMonitor.teammateCd.title": "Teammate Skill Cooldowns",
   "monsterMonitor.teammateCd.description":
-    "Teammates share all of their skill cooldowns; pick which skills to show for each class here. Both sides need App Settings → Team Sharing turned on.",
+    "Teammates share all of their skill cooldowns; pick which skills to show for each class here. Both sides need App Settings → Team Sharing turned on. Teammates who do not share still show their role skills, derived from the casts you see.",
   "monsterMonitor.teammateCd.pickSkills": "Click a skill to show or hide it",
   "monsterMonitor.teammateCd.selectedOrder": "Display order ({count})",
   "monsterMonitor.teammateCd.emptyClass":

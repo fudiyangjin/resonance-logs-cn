@@ -2057,7 +2057,7 @@ export const jaJPMessages = {
   "monsterMonitor.tabs.teammateCd": "味方 CD",
   "monsterMonitor.teammateCd.title": "味方スキル CD",
   "monsterMonitor.teammateCd.description":
-    "味方はすべてのスキルクールダウンを共有します。ここでは職業ごとに表示するスキルを選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。",
+    "味方はすべてのスキルクールダウンを共有します。ここでは職業ごとに表示するスキルを選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルは表示され、見えた発動から推算します。",
   "monsterMonitor.teammateCd.pickSkills":
     "スキルをクリックすると表示／非表示を切り替えます",
   "monsterMonitor.teammateCd.selectedOrder": "表示順（{count} 個）",

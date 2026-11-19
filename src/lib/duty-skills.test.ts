@@ -5,6 +5,7 @@ import {
   findAnySkillByBaseId,
   findDutySkill,
   getDutySkills,
+  getDutySkillsForClass,
 } from "./skill-mappings";
 import { computeDisplay } from "../routes/game-overlay/overlay-utils";
 import type { SkillCdState } from "./bindings";
@@ -60,6 +61,26 @@ describe("duty skill monitoring", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  it("lists each class's duty group plus the encyclopedia skills", () => {
+    const groups = (classKey: string) =>
+      new Set(getDutySkillsForClass(classKey).map((skill) => skill.group));
+    expect(groups("verdant_oracle")).toEqual(
+      new Set(["support", "encyclopedia"]),
+    );
+    expect(groups("beat_performer")).toEqual(
+      new Set(["support", "encyclopedia"]),
+    );
+    expect(groups("heavy_guardian")).toEqual(
+      new Set(["survival", "encyclopedia"]),
+    );
+    expect(groups("shield_knight")).toEqual(
+      new Set(["survival", "encyclopedia"]),
+    );
+    expect(groups("stormblade")).toEqual(new Set(["attack", "encyclopedia"]));
+    expect(getDutySkillsForClass("heavy_guardian")).toHaveLength(12);
+    expect(getDutySkillsForClass("")).toEqual([]);
   });
 
   it("uses the shipped charge table to display both Unyielding Spirit charges", () => {

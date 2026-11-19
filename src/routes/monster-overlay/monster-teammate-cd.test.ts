@@ -29,18 +29,20 @@ function cd(skillLevelId: number, receivedAt: number): SkillCdState {
   };
 }
 
+/** A row as the backend publishes it; class 4 has 1420 and 1430 to draw. */
 function mate(
   uuid: string,
   classId: number,
   skillCds: SkillCdState[],
+  source: TeammateCdPayload["source"] = "shared",
 ): TeammateCdPayload {
-  return { uuid, name: `P${uuid}`, classId, skillCds };
+  const skillIds = classId === 4 ? [1420, 1430] : [];
+  return { uuid, name: `P${uuid}`, classId, skillIds, source, skillCds };
 }
 
 const base = {
   linkOnline: true,
   layout: null,
-  selection: { wind_knight: [1420, 1430] },
   classKeyOf: (classId: number) => (classId === 4 ? "wind_knight" : undefined),
   skillInfo: (_classKey: string, skillId: number) => ({
     name: `S${skillId}`,
@@ -82,7 +84,7 @@ describe("buildTeammateCdRows", () => {
     expect(rows[0]!.isStale).toBe(false);
   });
 
-  it("hides classes without a selection and orders dead teammates last", () => {
+  it("hides teammates with nothing to draw and orders dead ones last", () => {
     const rows = buildTeammateCdRows({
       ...base,
       linkOnline: false,
@@ -92,6 +94,27 @@ describe("buildTeammateCdRows", () => {
     expect(rows.map((row) => row.teammateEntityUuid)).toEqual(["3", "1"]);
     expect(rows[1]!.isDead).toBe(true);
     expect(rows.every((row) => row.isStale)).toBe(true);
+  });
+
+  it("draws the backend's skill list in its order", () => {
+    const rows = buildTeammateCdRows({
+      ...base,
+      teammates: [{ ...mate("2", 4, []), skillIds: [3313, 3021] }],
+    });
+    expect(rows[0]!.cells.map((cell) => cell.skillId)).toEqual([3313, 3021]);
+  });
+
+  it("keeps observed rows fresh while the relay is down", () => {
+    const rows = buildTeammateCdRows({
+      ...base,
+      linkOnline: false,
+      teammates: [mate("2", 4, [], "shared"), mate("3", 4, [], "observed")],
+    });
+    expect(
+      Object.fromEntries(
+        rows.map((row) => [row.teammateEntityUuid, row.isStale]),
+      ),
+    ).toEqual({ "2": true, "3": false });
   });
 });
 
@@ -126,7 +149,7 @@ describe("buildTeammateCdRows with a team layout", () => {
 });
 
 describe("buildTeammateCdSlots", () => {
-  it("fills only sharing teammates' rows and leaves the local row empty", () => {
+  it("fills only rows with something to draw and leaves the local row empty", () => {
     const slots = buildTeammateCdSlots({
       ...base,
       dead: new Set(["5"]),

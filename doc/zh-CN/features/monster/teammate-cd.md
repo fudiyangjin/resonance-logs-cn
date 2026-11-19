@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammateCd}}** 在怪物遮罩里显示队友的技能冷却：默认画在游戏队伍栏里对应角色那一行旁边，也可以改成独立的列表面板。适合指挥或辅助掌握全队的大招、减伤和团队增益什么时候转好。
 
-游戏只会把**你自己**的技能 CD 发给你，所以队友的 CD 由队友自己的插件共享过来：队友也在使用本插件并开启共享时，才会出现在这里。没有安装插件的队友不会显示，也不做推算。
+游戏只会把**你自己**的技能 CD 发给你，所以队友的 CD 由队友自己的插件共享过来：队友也在使用本插件并开启共享时，才会显示全部所选技能。没有安装插件的队友只显示职责技能，CD 由你这边按看到的施放推算，见下方「没有安装插件的队友」。
 
 ## 开启共享
 
@@ -21,12 +21,22 @@
 在 **{{ui:monsterMonitor.tabs.teammateCd}}** 标签页：
 
 1. 点职业按钮切换职业，按钮上的数字是已选技能数；
-2. 点技能图标加入或移出显示，下方可以用 ← → 调整显示顺序；
+2. 点技能图标加入或移出显示，下方可以用 ← → 调整显示顺序；职业技能下面的「{{ui:skillMonitor.skillCd.duty.title}}」一组只列出该职业那组职责技能和图鉴职责技能；
 3. 没有选择技能的职业，该职业的队友不会显示。
+
+## 没有安装插件的队友
+
+队友没有安装插件或没有开启共享时，职责技能的 CD 由你这边按看到的施放推算。职责技能不受任何冷却缩减和冷却加速影响，CD 只由技能和等级决定，所以看到施放就能算准。
+
+- 显示的是队友**已学会**、并且你勾选了的职责技能。游戏只同步队友学会了哪些职责技能和各自的等级，不同步他装备了哪 4 个，所以学会了但没装备的技能会一直显示为就绪。
+- 图鉴职责技能（雷霆天引等）按队友自己的等级计算 CD。
+- 团灭、副本开始和第一次进入 Boss 房间时，游戏会清空所有人的 CD，这里也会一起变为就绪。
+- 只能看到附近队友的施放。队友离开同步范围时（20 人团分散站位、不在同一线或同一场景）放的技能会漏掉，之后会错误地显示为就绪。
+- 职业技能和幻想技能不推算，仍需要队友开启共享。
 
 ## 显示方式
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（默认）：把每位队友选中的技能图标画在游戏左侧队伍栏里该角色那一行旁边。有人进出队伍、队长调整分组时，图标跟着游戏队伍栏一起移动。自己、没装插件的队友和机器人那一行留空。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（默认）：把每位队友选中的技能图标画在游戏左侧队伍栏里该角色那一行旁边。有人进出队伍、队长调整分组时，图标跟着游戏队伍栏一起移动。自己和机器人那一行留空，没装插件的队友只画职责技能。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：独立面板，每行是队友的名字、职业图标和技能 CD，顺序与游戏队伍栏一致。
 
 > [!NOTE]
@@ -50,7 +60,7 @@
 - **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}** 和 **{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
-技能格子的显示与 [技能 CD](../monitor/skill-cd.md) 相同：冷却中变暗并显示剩余秒数，充能技能在右上角显示可用层数。贴队伍栏模式下队友阵亡时图标变暗。与服务器的连接中断时，图标（列表模式下为整行）变淡，表示显示的是最后一次收到的状态。
+技能格子的显示与 [技能 CD](../monitor/skill-cd.md) 相同：冷却中变暗并显示剩余秒数，充能技能在右上角显示可用层数。贴队伍栏模式下队友阵亡时图标变暗。与服务器的连接中断时，共享过来的图标（列表模式下为整行）变淡，表示显示的是最后一次收到的状态；推算的队友不受影响。
 
 浮窗中是否显示由 [启用窗口](./overlay.md) 的 **{{ui:monsterOverlay.teammateCdGroupTag}}** 控制。
 

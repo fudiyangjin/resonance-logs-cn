@@ -312,6 +312,10 @@ impl ProjectionSet {
             self.voice
                 .on_roster_cast(skill_id, envelope.batch_id, envelope.occurred_at_ms);
         }
+        // Learned lists, duty casts and cooldown resets of teammates.
+        if self.team_cd.observe(envelope, entities) {
+            self.dirty |= TopicMask::TEAM;
+        }
 
         match &envelope.event {
             DomainEvent::ContainerReset => {
@@ -489,6 +493,8 @@ impl ProjectionSet {
             DomainEvent::Revived { .. } => {
                 minimap_changed |= self.minimap.apply(envelope);
             }
+            // Only the teammate cooldowns read it, through `team_cd.observe`.
+            DomainEvent::SkillLevelsChanged { .. } => {}
             DomainEvent::CombatHitAccepted(hit) => {
                 let fact = CombatHitFact::from_domain(hit);
                 let outcome = self.combat.apply_hit(

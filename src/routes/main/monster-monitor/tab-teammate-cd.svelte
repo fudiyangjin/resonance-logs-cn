@@ -19,8 +19,10 @@
   import SkillIcon from "$lib/components/skill-icon.svelte";
   import {
     getClassConfigs,
+    getDutySkillsForClass,
     getSkillsByClass,
     skillBgColour,
+    type SkillDefinition,
   } from "$lib/skill-mappings";
   import OverlayTextStyleFields from "../skill-monitor/overlay-text-style-fields.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
@@ -41,9 +43,13 @@
     selectedClassKey || classConfigs[0]?.classKey || "",
   );
   const classSkills = $derived(getSkillsByClass(activeClassKey));
+  // Duty skills of teammates that do not share are derived from their casts.
+  const dutySkills = $derived(getDutySkillsForClass(activeClassKey));
   const selectedIds = $derived(selection[activeClassKey] ?? []);
   const skillById = $derived(
-    new Map(classSkills.map((skill) => [skill.skillId, skill])),
+    new Map(
+      [...classSkills, ...dutySkills].map((skill) => [skill.skillId, skill]),
+    ),
   );
 
   function writeSelection(classKey: string, ids: number[]) {
@@ -172,12 +178,9 @@
     {/each}
   </div>
 
-  <div class="space-y-2">
-    <div class="text-foreground text-sm font-medium">
-      {t("monsterMonitor.teammateCd.pickSkills")}
-    </div>
+  {#snippet skillGrid(skills: readonly SkillDefinition[])}
     <div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
-      {#each classSkills as skill (skill.skillId)}
+      {#each skills as skill (skill.skillId)}
         {@const selected = selectedIds.includes(skill.skillId)}
         <button
           type="button"
@@ -201,6 +204,19 @@
         </button>
       {/each}
     </div>
+  {/snippet}
+
+  <div class="space-y-2">
+    <div class="text-foreground text-sm font-medium">
+      {t("monsterMonitor.teammateCd.pickSkills")}
+    </div>
+    {@render skillGrid(classSkills)}
+    {#if dutySkills.length > 0}
+      <div class="text-muted-foreground pt-1 text-xs font-medium">
+        {t("skillMonitor.skillCd.duty.title")}
+      </div>
+      {@render skillGrid(dutySkills)}
+    {/if}
   </div>
 
   <div class="space-y-2">

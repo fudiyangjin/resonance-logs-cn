@@ -223,8 +223,23 @@ pub struct TeammateCdPayload {
     pub uuid: String,
     pub name: String,
     pub class_id: i32,
+    /// Base skill ids to draw, in display order: the class selection minus
+    /// duty skills the teammate has not learned. A skill without a cooldown
+    /// below is ready.
+    pub skill_ids: Vec<i32>,
+    pub source: TeammateCdSource,
     /// Cooldowns in the local time domain; interpolate exactly like own CDs.
     pub skill_cds: Vec<SkillCdState>,
+}
+
+/// Where a teammate row's cooldowns come from.
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum TeammateCdSource {
+    /// The teammate's own client over the relay; stale while the link is down.
+    Shared,
+    /// Duty-skill casts seen in view (the teammate does not share).
+    Observed,
 }
 
 /// Skill CD / panel attrs / fight resource / shields / counters

@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammateCd}}** shows teammates' skill cooldowns in the monster overlay: by default beside each teammate's row of the in-game team panel, or as a standalone list panel. It helps a caller or support see when the team's ultimates, mitigation and group buffs come back.
 
-The game only sends **your own** cooldowns to you, so each teammate's cooldowns are shared by that teammate's own copy of the app. A teammate appears here only while they also run this app with sharing turned on. Teammates without the app are not shown, and nothing is estimated for them.
+The game only sends **your own** cooldowns to you, so each teammate's cooldowns are shared by that teammate's own copy of the app. All selected skills of a teammate show only while they also run this app with sharing turned on. For teammates without the app only role skills show, derived on your side from the casts you see; see "Teammates without the app" below.
 
 ## Turn on sharing
 
@@ -21,12 +21,22 @@ The game only sends **your own** cooldowns to you, so each teammate's cooldowns 
 In the **{{ui:monsterMonitor.tabs.teammateCd}}** tab:
 
 1. Click a class button to switch class; the number on it is how many skills are selected;
-2. Click a skill icon to show or hide it, and use ← → below to reorder;
+2. Click a skill icon to show or hide it, and use ← → below to reorder. The "{{ui:skillMonitor.skillCd.duty.title}}" group under the class skills lists only the role skills of that class's role and the encyclopedia role skills;
 3. Teammates of a class with no selected skills are not shown.
+
+## Teammates without the app
+
+When a teammate does not run the app or has sharing off, their role-skill cooldowns are derived on your side from the casts you see. Role skills ignore every cooldown reduction and acceleration: a cooldown depends only on the skill and its level, so a seen cast gives the exact cooldown.
+
+- You see the role skills the teammate has **learned** and you have selected. The game syncs which role skills a teammate learned and at which level, but not which four are equipped, so a learned skill that is not equipped always shows as ready.
+- Encyclopedia role skills (such as Thunderfall Grasp) use the teammate's own level.
+- A wipe, a dungeon start and the first entry into a boss room clear everyone's cooldowns in game; they turn ready here as well.
+- Only casts of teammates near you are seen. A skill cast while the teammate is out of sync range (spread out in a 20-player raid, on another channel or in another scene) is missed and then wrongly shows as ready.
+- Class skills and fantasy skills are not derived; they still need the teammate to share.
 
 ## Display modes
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel on the left of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row, rows of teammates without the app, and bot rows stay empty.
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel on the left of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: a standalone panel; each row shows a teammate's name, class icon and skill cooldowns, in the in-game team panel order.
 
 > [!NOTE]
@@ -50,7 +60,7 @@ The four groups of the 20-member panel stay in place: group 1 top left, group 2 
 - **{{ui:monsterMonitor.teammateCd.mode.slots}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}** and **{{ui:monsterMonitor.teammateCd.style.iconGap}}**.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}**, **{{ui:monsterMonitor.teammateCd.style.iconGap}}**, **{{ui:monsterMonitor.teammateCd.style.rowGap}}**, **{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**, **{{ui:monsterMonitor.teammateCd.style.fontSize}}**, **{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**, **{{ui:monsterMonitor.style.nameColor}}**, **{{ui:monsterMonitor.style.deadNameColor}}** and **{{ui:monsterMonitor.style.deadRowPlacement}}**.
 
-Skill cells look the same as in [Skill CD](../monitor/skill-cd.md): a cooling skill darkens and shows the seconds left, and charge skills show the available charges in the top-right corner. Beside the team panel, a dead teammate's icons dim. While the connection to the server is down, the icons (whole rows in the list) fade to show that they hold the last state received.
+Skill cells look the same as in [Skill CD](../monitor/skill-cd.md): a cooling skill darkens and shows the seconds left, and charge skills show the available charges in the top-right corner. Beside the team panel, a dead teammate's icons dim. While the connection to the server is down, shared icons (whole rows in the list) fade to show that they hold the last state received; derived teammates are not affected.
 
 Whether it appears in the overlay is controlled by **{{ui:monsterOverlay.teammateCdGroupTag}}** in [Enable Window](./overlay.md).
 

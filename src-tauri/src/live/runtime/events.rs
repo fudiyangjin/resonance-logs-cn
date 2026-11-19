@@ -337,6 +337,17 @@ pub struct SkillCooldownState {
     pub valid_time: Option<i32>,
 }
 
+/// One `SkillLevelInfo` of a character's learned-skill list
+/// (`AttrSkillLevelIdList`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SkillLevel {
+    pub skill_id: i32,
+    /// Combat level (`SkillFightLevelTable` row `skill_id * 100 + level`).
+    pub level: u8,
+    /// Fantasy remodel stage; 0 for every other skill.
+    pub remodel_level: u8,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShieldDetail {
     pub buff_instance_id: i64,
@@ -728,6 +739,11 @@ pub enum ProtocolObservation {
         entity_uuid: EntityUuid,
         resource_ids: Vec<i32>,
     },
+    /// A character's full learned-skill list; an empty list clears it.
+    SkillLevelsObserved {
+        entity_uuid: EntityUuid,
+        levels: Arc<[SkillLevel]>,
+    },
     /// Raw fight-resource values from ATTR_FIGHT_RESOURCES. Zipped against the
     /// entity's known layout by [`EntityContext`].
     FightResourceValues {
@@ -1003,6 +1019,12 @@ pub enum DomainEvent {
         entity: EntityRef,
         previous: Vec<i32>,
         current: Vec<i32>,
+    },
+    /// The learned-skill list of a character changed (see
+    /// [`ProtocolObservation::SkillLevelsObserved`]).
+    SkillLevelsChanged {
+        entity: EntityRef,
+        levels: Arc<[SkillLevel]>,
     },
     FightResourceChanged {
         entity: EntityRef,

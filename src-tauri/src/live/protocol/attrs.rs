@@ -16,7 +16,9 @@ pub const ATTR_MOVE_TYPE: i32 = 0x47;
 pub const ATTR_TOP_SUMMONER_ID: i32 = 0x5b;
 pub const ATTR_SKILL_ID: i32 = 0x64;
 pub const ATTR_RESURRECTION_COUNT: i32 = 0x65;
-pub const ATTR_ENDURANCE: i32 = 0x67;
+/// `AttrSkillLevel`: combat level of the skill in `ATTR_SKILL_ID`, sent with
+/// every cast.
+pub const ATTR_SKILL_LEVEL: i32 = 0x67;
 pub const ATTR_COMBAT_MODE: i32 = 0x68;
 /// `AttrSkillBeginTime`: server ms at which the current skill started.
 pub const ATTR_SKILL_BEGIN_TIME: i32 = 0x6a;
@@ -26,7 +28,10 @@ pub const ATTR_PARTY_ROLE: i32 = 0x6c;
 pub const ATTR_SKILL_UUID: i32 = 0x6f;
 pub const ATTR_COMBAT_STATE: i32 = 0x71;
 pub const ATTR_LAST_ACTION_TIMESTAMP: i32 = 0x72;
-pub const ATTR_MOVEMENT_SPEED: i32 = 0x74;
+/// `AttrSkillLevelIdList`: repeated `SkillLevelInfo` of a character's learned
+/// skills (duty skills included, equipped or not) and its two equipped
+/// fantasies. Synced to nearby players, unlike the slot attribute.
+pub const ATTR_SKILL_LEVEL_LIST: i32 = 0x74;
 pub const ATTR_EQUIPMENT_SLOT_1: i32 = 0x76;
 pub const ATTR_EQUIPMENT_SLOT_2: i32 = 0x78;
 pub const ATTR_SKILL_REMODEL_LEVEL: i32 = 0x79;
@@ -95,14 +100,13 @@ pub const fn is_known_integer(id: i32) -> bool {
             | ATTR_TOP_SUMMONER_ID
             | ATTR_SKILL_ID
             | ATTR_RESURRECTION_COUNT
-            | ATTR_ENDURANCE
+            | ATTR_SKILL_LEVEL
             | ATTR_COMBAT_MODE
             | ATTR_SKILL_BEGIN_TIME
             | ATTR_PARTY_ROLE
             | ATTR_SKILL_UUID
             | ATTR_COMBAT_STATE
             | ATTR_LAST_ACTION_TIMESTAMP
-            | ATTR_MOVEMENT_SPEED
             | ATTR_EQUIPMENT_SLOT_1
             | ATTR_EQUIPMENT_SLOT_2
             | ATTR_SKILL_REMODEL_LEVEL

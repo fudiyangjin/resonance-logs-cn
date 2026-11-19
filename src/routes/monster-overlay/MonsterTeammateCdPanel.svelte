@@ -1,6 +1,5 @@
 <script lang="ts">
   import { t } from "$lib/i18n/index.svelte";
-  import { SETTINGS } from "$lib/settings-store";
   import { findAnySkillByBaseId, getClassConfigs } from "$lib/skill-mappings";
   import { liveMonsterStore, liveTeamStore } from "$lib/stores/live-topics.svelte";
   import { CLASS_MAP, getClassIcon } from "$lib/utils.svelte";
@@ -40,7 +39,6 @@
       teammates: team?.teammates ?? [],
       linkOnline: team?.linkOnline ?? false,
       layout: team?.layout ?? null,
-      selection: SETTINGS.monsterMonitor.state.teammateCdSkills ?? {},
       classKeyOf: (classId) => classKeyById.get(classId),
       skillInfo: (classKey, skillId) =>
         findAnySkillByBaseId(classKey, skillId),

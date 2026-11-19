@@ -3,6 +3,7 @@
     "classKey": "wind_knight",
     "className": "青岚骑士",
     "classId": 4,
+    "dutyType": 1,
     "defaultMonitoredBuffIds": [
       510072, 2205561, 31201, 2205211, 2205401, 2205134, 2205421, 2205521,
       2205301, 31901
@@ -132,6 +133,7 @@
     "classKey": "frost_mage",
     "className": "冰法",
     "classId": 2,
+    "dutyType": 1,
     "defaultMonitoredBuffIds": [510072, 27007, 2204191],
     "derivations": [
       {
@@ -200,6 +202,7 @@
     "classKey": "flame_berserker",
     "className": "赤炎狂战士",
     "classId": 3,
+    "dutyType": 1,
     "defaultMonitoredBuffIds": [510072, 2208483],
     "derivations": [
       {
@@ -247,6 +250,7 @@
     "classKey": "stormblade",
     "className": "雷影剑士",
     "classId": 1,
+    "dutyType": 1,
     "defaultMonitoredBuffIds": [
       510072, 2200601, 2200431, 2200641, 2200121, 2200051, 2200231, 43201, 43101
     ],
@@ -373,6 +377,7 @@
     "classKey": "beat_performer",
     "className": "灵魂乐手",
     "classId": 13,
+    "dutyType": 2,
     "defaultMonitoredBuffIds": [510072, 2207241, 55332, 2207011, 2207171],
     "derivations": [
       {
@@ -461,6 +466,7 @@
     "classKey": "verdant_oracle",
     "className": "森语者",
     "classId": 5,
+    "dutyType": 2,
     "defaultMonitoredBuffIds": [510072, 2202131, 2202251, 2202252],
     "derivations": [
       {
@@ -517,6 +523,7 @@
     "classKey": "shield_knight",
     "className": "神盾骑士",
     "classId": 12,
+    "dutyType": 3,
     "derivations": [
       {
         "sourceSkillId": 2412,
@@ -588,6 +595,7 @@
     "classKey": "heavy_guardian",
     "className": "巨刃守护者",
     "classId": 9,
+    "dutyType": 3,
     "derivations": [
       {
         "sourceSkillId": 1925,
@@ -659,6 +667,7 @@
     "classKey": "marksman",
     "className": "神射手",
     "classId": 11,
+    "dutyType": 1,
     "skills": [
       {
         "skillId": 2209,

@@ -45,6 +45,11 @@ export type ClassSkillConfig = {
   classKey: string;
   className: string;
   classId: number;
+  /**
+   * The class's duty (`ProfessionSystemTable.Talent`): 1 attack, 2 support,
+   * 3 survival. Picks the duty skills the class can learn.
+   */
+  dutyType: number;
   skills: SkillDefinition[];
   derivations?: SkillDerivation[];
   defaultMonitoredBuffIds?: number[];
@@ -1013,6 +1018,18 @@ export function getDutySkills(locale = getLocale()): DutySkillDefinition[] {
   }));
   DUTY_SKILLS_BY_LOCALE.set(locale, localized);
   return localized;
+}
+
+/** The duty skills a class can learn: its duty's group plus the encyclopedia ones. */
+export function getDutySkillsForClass(
+  classKey: string,
+  locale = getLocale(),
+): DutySkillDefinition[] {
+  const dutyType = getClassConfigMap(locale)[classKey]?.dutyType;
+  if (dutyType === undefined) return [];
+  return getDutySkills(locale).filter((skill) =>
+    skill.dutyTypes.includes(dutyType),
+  );
 }
 
 export function findDutySkill(

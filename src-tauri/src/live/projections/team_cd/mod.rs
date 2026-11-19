@@ -5,20 +5,25 @@
 //! [`ShareSnapshot`] anchored in game-server time. Remote side: keeps the
 //! teammates' shared samples and re-anchors them with this machine's
 //! server-clock offset, so every client derives charges and ready times with
-//! the same [`SkillCdRecord`] math as its own HUD.
+//! the same [`SkillCdRecord`] math as its own HUD. Teammates that do not
+//! share get their duty-skill cooldowns from observed casts ([`observed`]),
+//! published through the same sample path.
+
+mod observed;
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crate::live::bootstrap_snapshot::TeammateCdRuntimeSnapshot;
+use crate::live::duty_skills;
 use crate::live::entity_id::{canonical_player_uuid, uid_from_uuid};
 use crate::live::ipc::models::{
     LiveTeamPayload, SkillCdState, TeamLayoutKind, TeamLayoutPayload, TeamSlotPayload,
-    TeammateCdPayload,
+    TeammateCdPayload, TeammateCdSource,
 };
 use crate::live::projections::entity_monitor::{EntityMonitorProjection, SkillCdRecord};
 use crate::live::runtime::entity_context::EntityContext;
-use crate::live::runtime::events::{MonoTimeMs, TeamKind};
+use crate::live::runtime::events::{DomainEnvelope, EntityUuid, MonoTimeMs, TeamKind};
 use crate::live::team_link::{
     CdSample, CdTable, CharId, ShareIdentity, ShareSnapshot, TeamId, TeamLinkEvent,
     TeammateProfile, TeammateSnapshot,
@@ -69,6 +74,7 @@ pub struct TeamCdProjection {
     pending_share: Option<ShareSnapshot>,
     config: TeammateCdRuntimeSnapshot,
     teammates: BTreeMap<CharId, Teammate>,
+    observed: observed::ObservedTeam,
     link_online: bool,
     revision: u64,
 }
@@ -107,12 +113,17 @@ impl TeamCdProjection {
         let identity = local_identity(entities);
         if identity != self.identity {
             let before = self.teammates.len();
-            match &identity {
-                Some(identity) => self
-                    .teammates
-                    .retain(|char_id, _| is_teammate(identity, *char_id)),
-                None => self.teammates.clear(),
-            }
+            view_changed |= match &identity {
+                Some(identity) => {
+                    self.teammates
+                        .retain(|char_id, _| is_teammate(identity, *char_id));
+                    self.observed.sync_roster(identity, entities)
+                }
+                None => {
+                    self.teammates.clear();
+                    self.observed.clear()
+                }
+            };
             view_changed |= self.teammates.len() != before;
             self.identity = identity;
             share_changed = true;
@@ -165,6 +176,16 @@ impl TeamCdProjection {
     /// The latest share state, if it changed since the last call.
     pub fn take_share(&mut self) -> Option<ShareSnapshot> {
         self.pending_share.take()
+    }
+
+    /// Feeds one domain event to the observed duty cooldowns. Tracking runs
+    /// while the panel is off, so turning it on mid-fight shows earlier
+    /// casts; only a visible change asks for a publication.
+    pub fn observe(&mut self, envelope: &DomainEnvelope, entities: &EntityContext) -> bool {
+        let Some(identity) = &self.identity else {
+            return false;
+        };
+        self.observed.observe(envelope, entities, identity) && self.config.enabled
     }
 
     /// Applies one relay update. Always changes the published view.
@@ -232,33 +253,14 @@ impl TeamCdProjection {
         now_mono: MonoTimeMs,
     ) -> LiveTeamPayload {
         self.revision = self.revision.wrapping_add(1);
-        let offset = entities.server_clock_offset_ms();
-        let teammates = if self.config.enabled {
-            self.teammates
+        let teammates = match &self.identity {
+            Some(identity) if self.config.enabled => identity
+                .roster
                 .iter()
-                .filter_map(|(char_id, teammate)| {
-                    let profile = teammate.profile.as_ref()?;
-                    let wanted = self.config.skills_for(profile.class_id);
-                    let mut skill_cds: Vec<SkillCdState> = match offset {
-                        Some(offset) => teammate
-                            .samples
-                            .values()
-                            .filter(|sample| wanted.contains(&sample.skill_id()))
-                            .map(|sample| local_state(sample, offset, now_wall_ms, now_mono))
-                            .collect(),
-                        None => Vec::new(),
-                    };
-                    skill_cds.sort_by_key(|state| state.received_at);
-                    Some(TeammateCdPayload {
-                        uuid: canonical_player_uuid(char_id.0).to_string(),
-                        name: profile.name.clone(),
-                        class_id: profile.class_id,
-                        skill_cds,
-                    })
-                })
-                .collect()
-        } else {
-            Vec::new()
+                .filter(|char_id| **char_id != identity.char_id)
+                .filter_map(|char_id| self.teammate_row(*char_id, entities, now_wall_ms, now_mono))
+                .collect(),
+            _ => Vec::new(),
         };
         let layout = self.config.enabled.then(|| team_layout(entities)).flatten();
         LiveTeamPayload {
@@ -268,6 +270,117 @@ impl TeamCdProjection {
             layout,
         }
     }
+}
+
+impl TeamCdProjection {
+    /// One teammate's row: the shared samples when the teammate shares,
+    /// otherwise the duty cooldowns observed from its casts. `None` when no
+    /// selected skill applies to the teammate.
+    fn teammate_row(
+        &self,
+        char_id: CharId,
+        entities: &EntityContext,
+        now_wall_ms: i64,
+        now_mono: MonoTimeMs,
+    ) -> Option<TeammateCdPayload> {
+        let uuid = canonical_player_uuid(char_id.0);
+        let observed = self.observed.member(char_id);
+        let shared = self
+            .teammates
+            .get(&char_id)
+            .and_then(|teammate| Some((teammate, teammate.profile.as_ref()?)));
+        let (source, name, class_id) = match (shared, observed) {
+            (Some((_, profile)), _) => (
+                TeammateCdSource::Shared,
+                profile.name.clone(),
+                profile.class_id,
+            ),
+            (None, Some(member)) => {
+                let live = entities
+                    .entity(EntityUuid(uuid))
+                    .map(|state| &state.identity);
+                let name = live
+                    .and_then(|identity| identity.name.clone())
+                    .unwrap_or_else(|| member.name().to_owned());
+                let class_id = live
+                    .and_then(|identity| identity.profession_id)
+                    .filter(|id| *id > 0)
+                    .unwrap_or(member.class_id());
+                (TeammateCdSource::Observed, name, class_id)
+            }
+            (None, None) => return None,
+        };
+
+        // A duty skill the teammate is known not to have learned is never
+        // drawn; observed rows have nothing but duty skills to show.
+        let skill_ids: Vec<i32> = self
+            .config
+            .skills_for(class_id)
+            .iter()
+            .copied()
+            .filter(|skill_id| {
+                let is_duty = duty_skills::get(*skill_id).is_some();
+                match source {
+                    TeammateCdSource::Shared => {
+                        !is_duty
+                            || observed.and_then(|member| member.learns(*skill_id)) != Some(false)
+                    }
+                    TeammateCdSource::Observed => {
+                        is_duty && observed.is_some_and(|member| member.shows(*skill_id))
+                    }
+                }
+            })
+            .collect();
+        if skill_ids.is_empty() {
+            return None;
+        }
+
+        let offset = entities.server_clock_offset_ms();
+        let skill_cds = match (source, shared) {
+            (TeammateCdSource::Shared, Some((teammate, _))) => local_states(
+                teammate.samples.values(),
+                &skill_ids,
+                offset,
+                now_wall_ms,
+                now_mono,
+            ),
+            _ => local_states(
+                observed.into_iter().flat_map(|member| member.samples()),
+                &skill_ids,
+                offset,
+                now_wall_ms,
+                now_mono,
+            ),
+        };
+        Some(TeammateCdPayload {
+            uuid: uuid.to_string(),
+            name,
+            class_id,
+            skill_ids,
+            source,
+            skill_cds,
+        })
+    }
+}
+
+/// The samples of `skill_ids` in the local time domain, oldest first; none
+/// until the server clock is known.
+fn local_states<'a>(
+    samples: impl Iterator<Item = &'a CdSample>,
+    skill_ids: &[i32],
+    offset: Option<i64>,
+    now_wall_ms: i64,
+    now_mono: MonoTimeMs,
+) -> Vec<SkillCdState> {
+    let Some(offset) = offset else {
+        return Vec::new();
+    };
+    let mut states: Vec<SkillCdState> = samples
+        .filter(|sample| skill_ids.contains(&sample.skill_id()))
+        .map(|sample| local_state(sample, offset, now_wall_ms, now_mono))
+        .collect();
+    states.sort_by_key(|state| state.received_at);
+    states
 }
 
 fn team_layout(entities: &EntityContext) -> Option<TeamLayoutPayload> {
@@ -679,5 +792,342 @@ mod tests {
             observations: vec![ProtocolObservation::TeamRoster(TeamRosterUpdate::Dissolved)],
         });
         assert_eq!(local_identity(&entities), None, "left the team");
+    }
+
+    /// Duty cooldowns of a teammate that does not share, fed batch by batch
+    /// the way the runtime does: every envelope to `observe`, then the batch
+    /// end.
+    mod observed_duty {
+        use super::*;
+        use crate::live::protocol::attrs as attr_type;
+        use crate::live::runtime::events::{
+            AttributeValue, BatchId, BuffEvent, BuffState, BuffTransition, BuffWireKind,
+            DomainEvent, EntityIdentityPatch, EntityKind, EntityRoles, EventMeta, FieldPatch,
+            ObservationOrigin, ProtocolBatch, ProtocolObservation, SkillLevel, SkillPhase,
+        };
+        use crate::live::runtime::team_roster::test_support::joined_team;
+        use crate::live::team_link::{TeammateProfile, TeammateSnapshot};
+
+        const LOCAL: i64 = 11;
+        const MATE: i64 = 22;
+        const HEALER: i32 = 5;
+        /// The local wall clock runs this far ahead of the game server.
+        const OFFSET: i64 = 1_000;
+
+        fn uuid(char_id: i64) -> EntityUuid {
+            EntityUuid(canonical_player_uuid(char_id))
+        }
+
+        fn wall(batch: u64) -> i64 {
+            100_000 + batch as i64 * 1_000
+        }
+
+        fn server(batch: u64) -> i64 {
+            wall(batch) - OFFSET
+        }
+
+        fn meta(batch: u64) -> EventMeta {
+            EventMeta {
+                batch_id: BatchId(batch),
+                capture_sequence: batch,
+                stream_id: 1,
+                stream_epoch: 1,
+                captured_wall_ms: wall(batch),
+                captured_mono_ns: batch * 1_000_000_000,
+                source_time_ms: Some(server(batch)),
+            }
+        }
+
+        fn int(attr_id: i32, value: i64) -> ProtocolObservation {
+            ProtocolObservation::AttributeUpdated {
+                uuid: uuid(MATE),
+                attr_id,
+                value: AttributeValue::Int(value),
+                origin: ObservationOrigin::Delta,
+            }
+        }
+
+        struct Fixture {
+            entities: EntityContext,
+            projection: TeamCdProjection,
+            batch: u64,
+        }
+
+        impl Fixture {
+            /// The local player and a healer teammate in view, not yet in a
+            /// team, with `selection` picked for healers.
+            fn new(selection: &[i32]) -> Self {
+                let mut fixture = Self {
+                    entities: EntityContext::new(),
+                    projection: TeamCdProjection {
+                        config: TeammateCdRuntimeSnapshot {
+                            enabled: true,
+                            classes: vec![TeammateCdClassSkills {
+                                class_id: HEALER,
+                                skill_ids: selection.to_vec(),
+                            }],
+                        },
+                        ..TeamCdProjection::default()
+                    },
+                    batch: 0,
+                };
+                fixture.apply(vec![
+                    ProtocolObservation::EntityAppeared {
+                        uuid: uuid(LOCAL),
+                        kind: EntityKind::Character,
+                    },
+                    ProtocolObservation::LocalPlayerChanged {
+                        uuid: Some(uuid(LOCAL)),
+                    },
+                    ProtocolObservation::GameClientIdentified {
+                        distribution: Distribution::Bpsr,
+                    },
+                    ProtocolObservation::EntityAppeared {
+                        uuid: uuid(MATE),
+                        kind: EntityKind::Character,
+                    },
+                    ProtocolObservation::IdentityUpdated {
+                        uuid: uuid(MATE),
+                        patch: EntityIdentityPatch {
+                            name: FieldPatch::Set("mate".into()),
+                            profession_id: FieldPatch::Set(HEALER),
+                            ..EntityIdentityPatch::default()
+                        },
+                    },
+                ]);
+                fixture
+            }
+
+            fn apply(&mut self, observations: Vec<ProtocolObservation>) -> bool {
+                self.batch += 1;
+                let events = self.entities.apply_batch(ProtocolBatch {
+                    meta: meta(self.batch),
+                    observations,
+                });
+                let mut changed = false;
+                for envelope in &events {
+                    changed |= self.projection.observe(envelope, &self.entities);
+                }
+                let roster_changed = self
+                    .projection
+                    .sync_local(&EntityMonitorProjection::default(), &self.entities);
+                changed | roster_changed
+            }
+
+            fn join(&mut self) -> bool {
+                self.apply(vec![joined_team(77, &[uuid(LOCAL), uuid(MATE)])])
+            }
+
+            fn learn(&mut self, skills: &[(i32, u8)]) -> bool {
+                let levels: Vec<SkillLevel> = skills
+                    .iter()
+                    .map(|&(skill_id, level)| SkillLevel {
+                        skill_id,
+                        level,
+                        remodel_level: 0,
+                    })
+                    .collect();
+                self.apply(vec![ProtocolObservation::SkillLevelsObserved {
+                    entity_uuid: uuid(MATE),
+                    levels: levels.into(),
+                }])
+            }
+
+            /// A cast in the next batch, begun `begin_delay_ms` after that
+            /// batch's server time; level 0 is the value-less attribute.
+            fn cast(
+                &mut self,
+                skill_id: i32,
+                cast_uuid: i64,
+                level: i64,
+                begin_delay_ms: i64,
+            ) -> bool {
+                let begin = server(self.batch + 1) + begin_delay_ms;
+                self.apply(vec![
+                    int(attr_type::ATTR_SKILL_UUID, cast_uuid),
+                    int(attr_type::ATTR_SKILL_LEVEL, level),
+                    int(attr_type::ATTR_SKILL_BEGIN_TIME, begin),
+                    ProtocolObservation::SkillLifecycleChanged {
+                        caster_uuid: uuid(MATE),
+                        skill_id,
+                        phase: SkillPhase::Observed,
+                        target_uuid: None,
+                    },
+                ])
+            }
+
+            /// A buff applied to the teammate in the current batch.
+            fn buff(&mut self, base_id: i32) -> bool {
+                let target = self.entities.entity(uuid(MATE)).expect("mate").entity;
+                let envelope = DomainEnvelope {
+                    sequence: 0,
+                    batch_id: BatchId(self.batch),
+                    occurred_at_ms: wall(self.batch),
+                    meta: meta(self.batch),
+                    event_index: 0,
+                    segment_id: None,
+                    event: DomainEvent::BuffChanged(BuffEvent {
+                        transition: BuffTransition::Applied,
+                        wire_kind: BuffWireKind::Add,
+                        duration_updated: false,
+                        previous_layer: None,
+                        state: BuffState {
+                            target,
+                            instance_id: 1,
+                            base_id,
+                            layer: 1,
+                            source: None,
+                            resolved_owner: None,
+                            source_config_id: None,
+                            duration_ms: None,
+                            started_wall_ms: None,
+                            expires_wall_ms: None,
+                            started_mono_ms: None,
+                            expires_mono_ms: None,
+                            effect_ids: Arc::from([]),
+                            energy_display_id: None,
+                        },
+                        target_roles: EntityRoles {
+                            is_local_player: false,
+                            is_team_member: true,
+                            is_current_target: false,
+                        },
+                    }),
+                };
+                self.projection.observe(&envelope, &self.entities)
+            }
+
+            fn mate_row(&mut self) -> Option<TeammateCdPayload> {
+                let now = wall(self.batch);
+                let mate = uuid(MATE).0.to_string();
+                self.projection
+                    .payload(&self.entities, now, MonoTimeMs(now as u64))
+                    .teammates
+                    .into_iter()
+                    .find(|row| row.uuid == mate)
+            }
+        }
+
+        #[test]
+        fn a_cast_publishes_the_cooldown_of_its_level() {
+            let mut fixture = Fixture::new(&[3313, 3021, 1234]);
+            fixture.join();
+            assert!(fixture.learn(&[(3313, 1), (3021, 4)]));
+
+            let row = fixture.mate_row().expect("row before any cast");
+            assert_eq!(row.source, TeammateCdSource::Observed);
+            assert_eq!(row.name, "mate");
+            assert_eq!(
+                row.skill_ids,
+                vec![3313, 3021],
+                "learned duty skills only; class skills have no source"
+            );
+            assert!(row.skill_cds.is_empty(), "drawn as ready");
+
+            assert!(fixture.cast(3021, 900, 4, -200));
+            let begin = server(fixture.batch) - 200;
+            let row = fixture.mate_row().expect("row");
+            let [cd] = row.skill_cds.as_slice() else {
+                panic!("one cooldown expected: {:?}", row.skill_cds);
+            };
+            assert_eq!(cd.skill_level_id, 302_104);
+            assert_eq!(cd.duration, 90_000);
+            assert_eq!(cd.received_at, begin + OFFSET);
+            assert_eq!(cd.ready_at_ms, Some(begin + OFFSET + 90_000));
+
+            assert!(
+                !fixture.cast(3021, 900, 4, 0),
+                "the same cast instance is counted once"
+            );
+            assert!(fixture.cast(3021, 901, 0, 0), "a value-less level");
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(
+                row.skill_cds[0].duration, 90_000,
+                "falls back to the learned level"
+            );
+        }
+
+        #[test]
+        fn casts_of_other_skills_and_before_joining_are_ignored() {
+            let mut fixture = Fixture::new(&[3313]);
+            assert!(!fixture.cast(3313, 1, 1, 0), "not in a team yet");
+            fixture.join();
+            assert!(!fixture.cast(1901, 2, 1, 0), "not a duty skill");
+            assert!(fixture.cast(3313, 3, 1, 0));
+        }
+
+        #[test]
+        fn duty_cells_follow_the_learned_list_and_a_sharing_teammate_wins() {
+            let mut fixture = Fixture::new(&[3313, 3021, 1234]);
+            fixture.join();
+            fixture.learn(&[(3313, 1)]);
+            assert_eq!(fixture.mate_row().expect("row").skill_ids, vec![3313]);
+
+            fixture
+                .projection
+                .apply_event(TeamLinkEvent::Snapshot(vec![TeammateSnapshot {
+                    char_id: CharId(MATE),
+                    profile: TeammateProfile {
+                        name: "shared".into(),
+                        class_id: HEALER,
+                    },
+                    samples: Vec::new(),
+                }]));
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(row.source, TeammateCdSource::Shared);
+            assert_eq!(row.name, "shared");
+            assert_eq!(
+                row.skill_ids,
+                vec![3313, 1234],
+                "an unlearned duty skill stays hidden for sharing teammates too"
+            );
+        }
+
+        #[test]
+        fn a_list_seen_before_joining_seeds_the_teammate() {
+            let mut fixture = Fixture::new(&[3313]);
+            assert!(!fixture.learn(&[(3313, 1)]), "no team yet");
+            assert!(fixture.join());
+            assert_eq!(fixture.mate_row().expect("row").skill_ids, vec![3313]);
+        }
+
+        #[test]
+        fn a_reset_buff_clears_cooldowns_and_drops_casts_before_the_clear() {
+            let mut fixture = Fixture::new(&[3313]);
+            fixture.join();
+            fixture.learn(&[(3313, 1)]);
+            fixture.cast(3313, 1, 1, 0);
+            assert!(fixture.buff(510_072));
+            assert!(fixture.mate_row().expect("row").skill_cds.is_empty());
+
+            // The game clears 3.5 s after the buff: a cast before that is
+            // wiped by the clear, one after it counts.
+            assert!(!fixture.cast(3313, 2, 1, 0));
+            fixture.apply(Vec::new());
+            fixture.apply(Vec::new());
+            assert!(fixture.cast(3313, 3, 1, 0));
+            assert_eq!(fixture.mate_row().expect("row").skill_cds.len(), 1);
+            assert!(!fixture.buff(1_234), "other buffs keep cooldowns");
+        }
+
+        #[test]
+        fn unyielding_spirit_spends_and_refills_charges() {
+            let mut fixture = Fixture::new(&[3612]);
+            fixture.join();
+            fixture.learn(&[(3612, 1)]);
+            fixture.cast(3612, 1, 1, 0);
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(row.skill_cds[0].max_charges, Some(2));
+            assert_eq!(row.skill_cds[0].ready_at_ms, None, "one charge left");
+
+            fixture.cast(3612, 2, 1, 0);
+            let begin = server(fixture.batch);
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(
+                row.skill_cds[0].ready_at_ms,
+                Some(begin + OFFSET + 79_000),
+                "both spent; 1 s of the next charge had refilled"
+            );
+        }
     }
 }

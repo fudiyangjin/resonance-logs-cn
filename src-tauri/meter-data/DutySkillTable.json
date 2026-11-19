@@ -1,0 +1,150 @@
+[
+  {
+    "skillId": 3011,
+    "cooldownMs": [
+      15000
+    ]
+  },
+  {
+    "skillId": 3012,
+    "cooldownMs": [
+      25000
+    ]
+  },
+  {
+    "skillId": 3013,
+    "cooldownMs": [
+      80000
+    ]
+  },
+  {
+    "skillId": 3014,
+    "cooldownMs": [
+      30000
+    ]
+  },
+  {
+    "skillId": 3021,
+    "cooldownMs": [
+      260000,
+      210000,
+      155000,
+      90000
+    ]
+  },
+  {
+    "skillId": 3022,
+    "cooldownMs": [
+      150000,
+      120000,
+      90000,
+      60000
+    ]
+  },
+  {
+    "skillId": 3023,
+    "cooldownMs": [
+      240000,
+      200000,
+      150000,
+      90000
+    ]
+  },
+  {
+    "skillId": 3024,
+    "cooldownMs": [
+      240000,
+      200000,
+      150000,
+      90000
+    ]
+  },
+  {
+    "skillId": 3025,
+    "cooldownMs": [
+      150000,
+      120000,
+      90000,
+      60000
+    ]
+  },
+  {
+    "skillId": 3026,
+    "cooldownMs": [
+      240000,
+      200000,
+      150000,
+      90000
+    ]
+  },
+  {
+    "skillId": 3027,
+    "cooldownMs": [
+      240000,
+      210000,
+      170000,
+      120000
+    ]
+  },
+  {
+    "skillId": 3028,
+    "cooldownMs": [
+      200000,
+      160000,
+      120000,
+      80000
+    ]
+  },
+  {
+    "skillId": 3311,
+    "cooldownMs": [
+      45000
+    ]
+  },
+  {
+    "skillId": 3312,
+    "cooldownMs": [
+      90000
+    ]
+  },
+  {
+    "skillId": 3313,
+    "cooldownMs": [
+      80000
+    ]
+  },
+  {
+    "skillId": 3314,
+    "cooldownMs": [
+      30000
+    ]
+  },
+  {
+    "skillId": 3611,
+    "cooldownMs": [
+      45000
+    ]
+  },
+  {
+    "skillId": 3612,
+    "cooldownMs": [
+      500
+    ],
+    "charges": {
+      "max": 2,
+      "perChargeMs": 80000
+    }
+  },
+  {
+    "skillId": 3613,
+    "cooldownMs": [
+      30000
+    ]
+  },
+  {
+    "skillId": 3614,
+    "cooldownMs": [
+      30000
+    ]
+  }
+]

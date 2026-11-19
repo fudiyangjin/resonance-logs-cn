@@ -1922,7 +1922,7 @@ export const zhCNMessages = {
   "monsterMonitor.tabs.teammateCd": "队友 CD",
   "monsterMonitor.teammateCd.title": "队友技能 CD",
   "monsterMonitor.teammateCd.description":
-    "队友会共享全部技能冷却，这里按职业选择要显示哪些技能。需要双方都在“应用设置 → 队伍共享”中开启。",
+    "队友会共享全部技能冷却，这里按职业选择要显示哪些技能。需要双方都在“应用设置 → 队伍共享”中开启。没有共享的队友也会显示职责技能，按看到的施放推算。",
   "monsterMonitor.teammateCd.pickSkills": "点击技能加入或移出显示",
   "monsterMonitor.teammateCd.selectedOrder": "显示顺序（{count} 个）",
   "monsterMonitor.teammateCd.emptyClass":

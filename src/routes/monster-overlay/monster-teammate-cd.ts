@@ -5,7 +5,6 @@ import type {
 } from "$lib/bindings";
 import type { EntityId } from "$lib/entity-id";
 import type {
-  TeammateCdSkillMap,
   TeammateCdSlotKind,
   TeammateCdSlotLayout,
   TeammateCdSlotSide,
@@ -22,8 +21,6 @@ import type {
 export type TeammateCdSkillInfo = { name: string; imagePath?: string };
 
 type TeammateCdCellInput = {
-  /** Selected base skill ids per `classKey`. */
-  selection: TeammateCdSkillMap;
   classKeyOf: (classId: number) => string | undefined;
   skillInfo: (
     classKey: string,
@@ -61,18 +58,18 @@ export function latestCdBySkill(
 }
 
 /**
- * One cell per skill selected for the teammate's class, drawn as ready until
- * a cooldown for it arrives; `null` when the class has no selection.
+ * One cell per skill the backend lists for the teammate (the class selection
+ * minus duty skills the teammate has not learned), drawn as ready until a
+ * cooldown for it arrives; `null` when there is nothing to draw.
  */
 function teammateCells(
   input: TeammateCdCellInput,
   teammate: TeammateCdPayload,
 ): MonsterTeammateCdCell[] | null {
-  const classKey = input.classKeyOf(teammate.classId);
-  const selected = classKey ? (input.selection[classKey] ?? []) : [];
-  if (!classKey || selected.length === 0) return null;
+  if (teammate.skillIds.length === 0) return null;
+  const classKey = input.classKeyOf(teammate.classId) ?? "";
   const latest = latestCdBySkill(teammate.skillCds);
-  return selected.map((skillId) => {
+  return teammate.skillIds.map((skillId) => {
     const info = input.skillInfo(classKey, skillId);
     const cd = latest.get(skillId);
     return {
@@ -84,14 +81,19 @@ function teammateCells(
   });
 }
 
+/** Shared rows go stale while the relay is down; observed ones never do. */
+function isStale(teammate: TeammateCdPayload, linkOnline: boolean): boolean {
+  return teammate.source === "shared" && !linkOnline;
+}
+
 /** Position of a team panel row in game order: group first, then row. */
 function slotRank(group: number, row: number): number {
   return (group - 1) * 5 + row;
 }
 
 /**
- * One row per sharing teammate whose class has a skill selection, in the
- * game's team panel order when the layout is known.
+ * One row per teammate with something to draw, in the game's team panel
+ * order when the layout is known.
  */
 export function buildTeammateCdRows(
   input: TeammateCdRowInput,
@@ -106,7 +108,7 @@ export function buildTeammateCdRows(
       classId: teammate.classId,
       classIconPath: input.classIconOf(teammate.classId),
       isDead: input.dead.has(teammate.uuid),
-      isStale: !input.linkOnline,
+      isStale: isStale(teammate, input.linkOnline),
       cells,
     });
   }
@@ -125,7 +127,7 @@ export function buildTeammateCdRows(
 
 /**
  * The icons beside each teammate's row of the in-game team panel. The local
- * character's row and rows of teammates without shared cooldowns stay empty.
+ * character's row and rows of teammates with nothing to draw stay empty.
  */
 export function buildTeammateCdSlots(
   input: TeammateCdSlotInput,
@@ -139,13 +141,13 @@ export function buildTeammateCdSlots(
     if (slot.isSelf) continue;
     const teammate = teammates.get(slot.uuid);
     const cells = teammate ? teammateCells(input, teammate) : null;
-    if (!cells) continue;
+    if (!teammate || !cells) continue;
     slots.push({
       teammateEntityUuid: slot.uuid,
       group: slot.group,
       row: slot.row,
       isDead: input.dead.has(slot.uuid),
-      isStale: !input.linkOnline,
+      isStale: isStale(teammate, input.linkOnline),
       cells,
     });
   }

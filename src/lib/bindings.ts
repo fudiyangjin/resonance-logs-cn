@@ -1700,6 +1700,12 @@ export type TeammateCdPayload = {
  */
 uuid: string; name: string; classId: number;
 /**
+ * Base skill ids to draw, in display order: the class selection minus
+ * duty skills the teammate has not learned. A skill without a cooldown
+ * below is ready.
+ */
+skillIds: number[]; source: TeammateCdSource;
+/**
  * Cooldowns in the local time domain; interpolate exactly like own CDs.
  */
 skillCds: SkillCdState[] }
@@ -1708,6 +1714,18 @@ skillCds: SkillCdState[] }
  * cooldown; this selection is applied locally before publication.
  */
 export type TeammateCdRuntimeSnapshot = { enabled: boolean; classes: TeammateCdClassSkills[] }
+/**
+ * Where a teammate row's cooldowns come from.
+ */
+export type TeammateCdSource =
+/**
+ * The teammate's own client over the relay; stale while the link is down.
+ */
+"shared" |
+/**
+ * Duty-skill casts seen in view (the teammate does not share).
+ */
+"observed"
 export type TeammateFantasyState = { summonUuid: string; summonerUuid: string; summonerName: string | null; monsterId: number;
 /**
  * Normalized resonance skill id that summoned this fantasy, when known.

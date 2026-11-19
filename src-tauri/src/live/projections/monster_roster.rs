@@ -46,7 +46,7 @@ const MAX_RECENT_SKILLS: usize = 32;
 /// `ActorState` while an entity is casting a skill.
 const ACTOR_STATE_SKILL: i64 = 2;
 /// A skill begin time this far from the event is not trusted.
-const MAX_SKILL_TIME_SKEW_MS: u64 = 10_000;
+pub(crate) const MAX_SKILL_TIME_SKEW_MS: u64 = 10_000;
 
 /// One roster publication: the live payload, plus the recent-monster list
 /// when it changed since the previous publication.

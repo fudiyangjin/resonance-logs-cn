@@ -1,6 +1,7 @@
 //! Incremental, UUID-keyed entity context and protocol observation reducer.
 
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 
 use crate::live::protocol::attrs as attr_type;
 
@@ -11,7 +12,7 @@ use super::events::{
     FantasyTransition, FieldPatch, GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId,
     LocalTalent, MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange,
     PassiveSkillObservation, Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail,
-    SegmentId, ShieldDetail, SkillCooldownState, SkillPhase,
+    SegmentId, ShieldDetail, SkillCooldownState, SkillLevel, SkillPhase,
 };
 use super::fantasy_registry::{
     FantasyRegistry, is_resonance_fantasy_monster_id, resolve_fantasy_skill_id,
@@ -34,6 +35,8 @@ pub struct EntityState {
     pub temp_attributes: HashMap<i32, i32>,
     pub fight_resource_ids: Vec<i32>,
     pub fight_resources: HashMap<i32, i64>,
+    /// Learned skills of a character (`AttrSkillLevelIdList`).
+    pub skill_levels: Arc<[SkillLevel]>,
     has_been_present: bool,
 }
 
@@ -56,6 +59,7 @@ impl EntityState {
             temp_attributes: HashMap::new(),
             fight_resource_ids: Vec::new(),
             fight_resources: HashMap::new(),
+            skill_levels: Arc::from([]),
             has_been_present: false,
         }
     }
@@ -944,6 +948,28 @@ impl EntityContext {
                         entity: entity_ref,
                         previous,
                         current: resource_ids,
+                    },
+                    out,
+                );
+            }
+            ProtocolObservation::SkillLevelsObserved {
+                entity_uuid,
+                levels,
+            } => {
+                let Some(entity_uuid) = self.resolve_observation_uuid(entity_uuid) else {
+                    return;
+                };
+                let entity_ref = self.ensure_ref(entity_uuid);
+                let state = self.entities.get_mut(&entity_uuid).expect("ensured above");
+                if state.skill_levels == levels {
+                    return;
+                }
+                state.skill_levels = Arc::clone(&levels);
+                self.emit(
+                    meta,
+                    DomainEvent::SkillLevelsChanged {
+                        entity: entity_ref,
+                        levels,
                     },
                     out,
                 );
@@ -3569,6 +3595,40 @@ mod tests {
         ));
         // An identical layout is a no-op.
         assert!(context.reduce_batch(batch(2, vec![layout()])).is_empty());
+    }
+
+    #[test]
+    fn learned_skill_lists_are_stored_and_emitted_only_on_change() {
+        let mut context = EntityContext::new();
+        let uuid = player_uuid(22);
+        let observed = |levels: &[SkillLevel]| ProtocolObservation::SkillLevelsObserved {
+            entity_uuid: uuid,
+            levels: Arc::from(levels),
+        };
+        let thunder = SkillLevel {
+            skill_id: 3021,
+            level: 4,
+            remodel_level: 0,
+        };
+        let events = context.reduce_batch(batch(1, vec![observed(&[thunder])]));
+        assert!(matches!(
+            &events[..],
+            [DomainEnvelope {
+                event: DomainEvent::SkillLevelsChanged { levels, .. },
+                ..
+            }] if levels[..] == [thunder]
+        ));
+        assert_eq!(
+            context.entity(uuid).expect("entity").skill_levels[..],
+            [thunder]
+        );
+        assert!(
+            context
+                .reduce_batch(batch(2, vec![observed(&[thunder])]))
+                .is_empty(),
+            "an identical list is a no-op"
+        );
+        assert_eq!(context.reduce_batch(batch(3, vec![observed(&[])])).len(), 1);
     }
 
     #[test]

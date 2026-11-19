@@ -235,8 +235,10 @@ function buildTeammateRuntimeSnapshot(): MonitorRuntimeSnapshot["teammate"] {
 }
 
 /**
- * Teammates share every cooldown; this selection (per class, in display
- * order) is what the backend publishes to the teammate CD panel.
+ * Teammates share every cooldown, and duty-skill cooldowns of teammates that
+ * do not share are derived from their casts; this selection (per class, in
+ * display order, duty skills included) is what the backend publishes to the
+ * teammate CD panel.
  */
 function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] {
   const state = SETTINGS.monsterMonitor.state;

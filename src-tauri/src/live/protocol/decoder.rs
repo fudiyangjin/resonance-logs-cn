@@ -21,8 +21,8 @@ use crate::live::runtime::events::{
     GameTimerState, HateEntry, HitChannel, HitKind, LOCAL_PLAYER, LineId, LocalTalent, MonoTimeMs,
     ObservationOrigin, ObservedBuff, ObservedBuffChange, ObservedHit, ObservedTeamBase,
     ObservedTeamMember, PacketDirection, PassiveSkillObservation, Position, ProtocolBatch,
-    ProtocolObservation, SceneMarkSnapshot, ShieldDetail, SkillCooldownState, SkillPhase, TeamKind,
-    TeamRosterUpdate,
+    ProtocolObservation, SceneMarkSnapshot, ShieldDetail, SkillCooldownState, SkillLevel,
+    SkillPhase, TeamKind, TeamRosterUpdate,
 };
 use crate::packets::opcodes::{
     GRPC_TEAM_NTF_SERVICE_ID, MATCH_NTF_SERVICE_ID, Pkt, SOCIAL_NTF_SERVICE_ID,
@@ -589,6 +589,21 @@ impl ProtocolDecoder {
                             skill_id,
                             phase: SkillPhase::Observed,
                             target_uuid: None,
+                        });
+                    }
+                }
+                attr_type::ATTR_SKILL_LEVEL_LIST => {
+                    // Monsters carry the list too; only characters are read.
+                    // A value-less attribute clears the list.
+                    let levels = match raw {
+                        _ if kind != EntityKind::Character => None,
+                        None => Some(Vec::new()),
+                        Some(bytes) => decode_skill_levels(bytes),
+                    };
+                    if let Some(levels) = levels {
+                        observations.push(ProtocolObservation::SkillLevelsObserved {
+                            entity_uuid: uuid,
+                            levels: levels.into(),
                         });
                     }
                 }
@@ -2077,6 +2092,38 @@ fn decode_hate_list(raw: &[u8]) -> Option<Vec<HateEntry>> {
         });
     }
     Some(entries)
+}
+
+#[derive(Clone, PartialEq, Message)]
+struct SkillLevelInfoWire {
+    #[prost(int32, tag = "1")]
+    skill_id: i32,
+    #[prost(int32, tag = "2")]
+    current_level: i32,
+    #[prost(int32, tag = "3")]
+    remodel_level: i32,
+}
+
+/// `AttrSkillLevelIdList`: a sequence of length-delimited `SkillLevelInfo`
+/// under field 1. Entries without a skill id are skipped.
+fn decode_skill_levels(raw: &[u8]) -> Option<Vec<SkillLevel>> {
+    let mut bytes = raw;
+    let mut levels = Vec::new();
+    while bytes.has_remaining() {
+        if prost::encoding::decode_varint(&mut bytes).ok()? != 0x0a {
+            return None;
+        }
+        let entry = SkillLevelInfoWire::decode_length_delimited(&mut bytes).ok()?;
+        if entry.skill_id <= 0 {
+            continue;
+        }
+        levels.push(SkillLevel {
+            skill_id: entry.skill_id,
+            level: u8::try_from(entry.current_level).unwrap_or(0),
+            remodel_level: u8::try_from(entry.remodel_level).unwrap_or(0),
+        });
+    }
+    Some(levels)
 }
 
 fn decode_shield_details(raw: &[u8]) -> Vec<ShieldDetail> {
@@ -4658,6 +4705,75 @@ mod tests {
     #[test]
     fn hate_list_without_data_clears_the_list() {
         assert_eq!(decode_hate_attribute(None), vec![Vec::new()]);
+    }
+
+    /// The learned-skill lists decoded from one attribute of `kind`.
+    fn decode_skill_level_attribute(
+        kind: EntityKind,
+        raw_data: Option<Vec<u8>>,
+    ) -> Vec<Vec<SkillLevel>> {
+        let collection = blueprotobuf::AttrCollection {
+            attrs: vec![blueprotobuf::Attr {
+                id: Some(attr_type::ATTR_SKILL_LEVEL_LIST),
+                raw_data,
+            }],
+            ..Default::default()
+        };
+        let mut observations = Vec::new();
+        ProtocolDecoder::decode_attributes(
+            EntityUuid(1),
+            kind,
+            &collection,
+            ObservationOrigin::Snapshot,
+            &mut observations,
+        );
+        observations
+            .into_iter()
+            .filter_map(|observation| match observation {
+                ProtocolObservation::SkillLevelsObserved {
+                    entity_uuid: EntityUuid(1),
+                    levels,
+                } => Some(levels.to_vec()),
+                ProtocolObservation::AttributeUpdated { attr_id, .. } => {
+                    panic!("attr {attr_id} must not surface as a plain attribute")
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn learned_skill_list_decodes_level_and_remodel_stage() {
+        // Wire bytes of a healer seen nearby (capture 1794842126053):
+        // 3023 level 3, then the fantasy 3966 at remodel stage 5.
+        let raw = vec![
+            0x0a, 0x05, 0x08, 0xcf, 0x17, 0x10, 0x03, // 3023 L3
+            0x0a, 0x07, 0x08, 0xfe, 0x1e, 0x10, 0x01, 0x18, 0x05, // 3966 L1 R5
+        ];
+        assert_eq!(
+            decode_skill_level_attribute(EntityKind::Character, Some(raw.clone())),
+            vec![vec![
+                SkillLevel {
+                    skill_id: 3023,
+                    level: 3,
+                    remodel_level: 0,
+                },
+                SkillLevel {
+                    skill_id: 3966,
+                    level: 1,
+                    remodel_level: 5,
+                },
+            ]]
+        );
+        assert_eq!(
+            decode_skill_level_attribute(EntityKind::Character, None),
+            vec![Vec::new()],
+            "a value-less attribute clears the list"
+        );
+        assert!(
+            decode_skill_level_attribute(EntityKind::Monster, Some(raw)).is_empty(),
+            "monster lists are not read"
+        );
     }
 
     #[test]
