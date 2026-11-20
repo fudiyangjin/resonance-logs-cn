@@ -369,11 +369,11 @@
   },
   "10102": {
     "MonsterType": 0,
-    "Name": "Mutant Murloc Warrior"
+    "Name": "Mutant Merfolk Warrior"
   },
   "10103": {
     "MonsterType": 0,
-    "Name": "Mutant Murloc Shaman"
+    "Name": "Mutant Merfolk Shaman"
   },
   "10104": {
     "MonsterType": 1,
@@ -2361,11 +2361,11 @@
   },
   "11236": {
     "MonsterType": 0,
-    "Name": "Valley Murloc"
+    "Name": "Valley Merfolk"
   },
   "11237": {
     "MonsterType": 0,
-    "Name": "Riverbank Murloc"
+    "Name": "Riverbank Merfolk"
   },
   "11238": {
     "MonsterType": 1,
@@ -10789,11 +10789,11 @@
   },
   "6611025": {
     "MonsterType": 0,
-    "Name": "Valley Murloc Lost in Slumber"
+    "Name": "Valley Merfolk Lost in Slumber"
   },
   "6611026": {
     "MonsterType": 0,
-    "Name": "Riverbank Murloc Lost in Slumber"
+    "Name": "Riverbank Merfolk Lost in Slumber"
   },
   "6611027": {
     "MonsterType": 1,
@@ -11105,11 +11105,11 @@
   },
   "665301": {
     "MonsterType": 0,
-    "Name": "Valley Murloc"
+    "Name": "Valley Merfolk"
   },
   "665302": {
     "MonsterType": 0,
-    "Name": "Riverbank Murloc"
+    "Name": "Riverbank Merfolk"
   },
   "665303": {
     "MonsterType": 1,
@@ -11589,11 +11589,11 @@
   },
   "70036": {
     "MonsterType": 0,
-    "Name": "Murloc 1"
+    "Name": "Merfolk 1"
   },
   "70037": {
     "MonsterType": 0,
-    "Name": "Murloc"
+    "Name": "Merfolk"
   },
   "70038": {
     "MonsterType": 0,
@@ -12525,11 +12525,11 @@
   },
   "73072": {
     "MonsterType": 0,
-    "Name": "Valley Murloc"
+    "Name": "Valley Merfolk"
   },
   "73073": {
     "MonsterType": 0,
-    "Name": "Riverbank Murloc"
+    "Name": "Riverbank Merfolk"
   },
   "760001": {
     "MonsterType": 1,

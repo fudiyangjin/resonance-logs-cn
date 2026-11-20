@@ -9,7 +9,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90002": {
@@ -22,7 +22,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90003": {
@@ -35,7 +35,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90004": {
@@ -50,7 +50,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90005": {
@@ -63,7 +63,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90006": {
@@ -76,7 +76,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90007": {
@@ -89,7 +89,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90008": {
@@ -104,7 +104,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90009": {
@@ -119,7 +119,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90010": {
@@ -134,7 +134,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90011": {
@@ -149,7 +149,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90012": {
@@ -164,7 +164,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90013": {
@@ -179,7 +179,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90014": {
@@ -192,7 +192,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90015": {
@@ -207,7 +207,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90016": {
@@ -220,7 +220,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90017": {
@@ -233,7 +233,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90018": {
@@ -246,7 +246,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90019": {
@@ -259,7 +259,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90020": {
@@ -272,7 +272,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90021": {
@@ -298,7 +298,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90023": {
@@ -311,7 +311,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90024": {
@@ -324,7 +324,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90025": {
@@ -337,7 +337,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90026": {
@@ -350,7 +350,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90027": {
@@ -363,7 +363,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90028": {
@@ -378,7 +378,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90029": {
@@ -391,7 +391,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90030": {
@@ -406,7 +406,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90031": {
@@ -419,7 +419,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90032": {
@@ -434,7 +434,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90033": {
@@ -447,7 +447,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90034": {
@@ -462,7 +462,7 @@
     "LowerLimit": -999999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90035": {
@@ -475,7 +475,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90036": {
@@ -488,7 +488,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90037": {
@@ -503,7 +503,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90038": {
@@ -516,7 +516,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90039": {
@@ -532,7 +532,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90040": {
@@ -547,7 +547,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90041": {
@@ -560,7 +560,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90042": {
@@ -573,7 +573,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90043": {
@@ -588,7 +588,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90044": {
@@ -603,7 +603,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90045": {
@@ -618,7 +618,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90046": {
@@ -633,7 +633,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1000000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90047": {
@@ -648,7 +648,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90048": {
@@ -661,7 +661,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90049": {
@@ -674,7 +674,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90050": {
@@ -687,7 +687,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90051": {
@@ -700,7 +700,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90052": {
@@ -715,7 +715,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90053": {
@@ -730,7 +730,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90054": {
@@ -743,7 +743,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90055": {
@@ -756,7 +756,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90056": {
@@ -769,7 +769,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90057": {
@@ -782,7 +782,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90058": {
@@ -797,7 +797,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90059": {
@@ -812,7 +812,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90060": {
@@ -827,7 +827,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90061": {
@@ -842,7 +842,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90062": {
@@ -857,7 +857,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90063": {
@@ -872,7 +872,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90064": {
@@ -887,7 +887,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90065": {
@@ -902,7 +902,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90066": {
@@ -917,7 +917,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90067": {
@@ -932,7 +932,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90068": {
@@ -947,7 +947,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90069": {
@@ -963,7 +963,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 3000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90070": {
@@ -978,7 +978,7 @@
     "LowerLimit": 99999,
     "UpperLimit": 0,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90071": {
@@ -993,7 +993,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90072": {
@@ -1006,7 +1006,7 @@
     "LowerLimit": -9999999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90073": {
@@ -1021,7 +1021,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90074": {
@@ -1034,7 +1034,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90075": {
@@ -1049,7 +1049,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90076": {
@@ -1064,7 +1064,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90077": {
@@ -1079,7 +1079,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90078": {
@@ -1094,7 +1094,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90079": {
@@ -1109,7 +1109,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90080": {
@@ -1124,7 +1124,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90081": {
@@ -1139,7 +1139,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90082": {
@@ -1154,7 +1154,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90083": {
@@ -1167,7 +1167,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90084": {
@@ -1182,7 +1182,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90085": {
@@ -1195,7 +1195,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90086": {
@@ -1208,7 +1208,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90087": {
@@ -1223,7 +1223,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90088": {
@@ -1238,7 +1238,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90089": {
@@ -1251,7 +1251,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90090": {
@@ -1267,7 +1267,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90091": {
@@ -1283,7 +1283,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90092": {
@@ -1298,7 +1298,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90093": {
@@ -1313,7 +1313,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90094": {
@@ -1328,7 +1328,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90095": {
@@ -1344,7 +1344,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90096": {
@@ -1361,7 +1361,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90097": {
@@ -1376,7 +1376,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90098": {
@@ -1391,7 +1391,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90099": {
@@ -1406,7 +1406,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90100": {
@@ -1421,7 +1421,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90101": {
@@ -1434,7 +1434,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90102": {
@@ -1447,7 +1447,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90103": {
@@ -1462,7 +1462,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90104": {
@@ -1477,7 +1477,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90105": {
@@ -1492,7 +1492,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90106": {
@@ -1507,7 +1507,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90107": {
@@ -1522,7 +1522,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90108": {
@@ -1537,7 +1537,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90109": {
@@ -1552,7 +1552,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90110": {
@@ -1567,7 +1567,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90111": {
@@ -1588,7 +1588,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90112": {
@@ -1603,7 +1603,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90113": {
@@ -1618,7 +1618,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90114": {
@@ -1633,7 +1633,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90115": {
@@ -1648,7 +1648,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90116": {
@@ -1663,7 +1663,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90117": {
@@ -1682,7 +1682,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90118": {
@@ -1701,7 +1701,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90119": {
@@ -1716,7 +1716,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90120": {
@@ -1731,7 +1731,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90121": {
@@ -1746,7 +1746,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90122": {
@@ -1759,7 +1759,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90123": {
@@ -1774,7 +1774,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90124": {
@@ -1789,7 +1789,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90125": {
@@ -1807,7 +1807,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90126": {
@@ -1823,7 +1823,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90127": {
@@ -1836,7 +1836,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90128": {
@@ -1851,7 +1851,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90129": {
@@ -1866,7 +1866,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90130": {
@@ -1879,7 +1879,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90131": {
@@ -1892,7 +1892,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90132": {
@@ -1905,7 +1905,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90133": {
@@ -1920,7 +1920,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90134": {
@@ -1935,7 +1935,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90135": {
@@ -1950,7 +1950,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90136": {
@@ -1965,7 +1965,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90137": {
@@ -1980,7 +1980,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90138": {
@@ -1993,7 +1993,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90139": {
@@ -2008,7 +2008,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90140": {
@@ -2023,7 +2023,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90141": {
@@ -2038,7 +2038,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90142": {
@@ -2054,7 +2054,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90143": {
@@ -2069,7 +2069,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90144": {
@@ -2084,7 +2084,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90145": {
@@ -2097,7 +2097,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90146": {
@@ -2112,7 +2112,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90147": {
@@ -2127,7 +2127,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90148": {
@@ -2140,7 +2140,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90149": {
@@ -2153,7 +2153,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90150": {
@@ -2168,7 +2168,7 @@
     "LowerLimit": 0,
     "UpperLimit": 45000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90151": {
@@ -2183,7 +2183,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90152": {
@@ -2198,7 +2198,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90153": {
@@ -2213,7 +2213,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90154": {
@@ -2228,7 +2228,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90155": {
@@ -2243,7 +2243,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90156": {
@@ -2258,7 +2258,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90157": {
@@ -2273,7 +2273,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90158": {
@@ -2288,7 +2288,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90159": {
@@ -2303,7 +2303,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90160": {
@@ -2318,7 +2318,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90161": {
@@ -2333,7 +2333,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90162": {
@@ -2348,7 +2348,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90163": {
@@ -2363,7 +2363,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90164": {
@@ -2378,7 +2378,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90165": {
@@ -2393,7 +2393,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90166": {
@@ -2408,7 +2408,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90167": {
@@ -2423,7 +2423,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90168": {
@@ -2438,7 +2438,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90169": {
@@ -2453,7 +2453,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90170": {
@@ -2475,7 +2475,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90171": {
@@ -2490,7 +2490,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90172": {
@@ -2506,7 +2506,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90173": {
@@ -2521,7 +2521,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90174": {
@@ -2534,7 +2534,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90175": {
@@ -2559,7 +2559,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90176": {
@@ -2572,7 +2572,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90177": {
@@ -2587,7 +2587,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99178": {
@@ -2602,7 +2602,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90179": {
@@ -2617,7 +2617,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90180": {
@@ -2634,7 +2634,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90181": {
@@ -2649,7 +2649,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90182": {
@@ -2667,7 +2667,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90183": {
@@ -2682,7 +2682,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90184": {
@@ -2698,7 +2698,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90185": {
@@ -2713,7 +2713,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90186": {
@@ -2728,7 +2728,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90187": {
@@ -2744,7 +2744,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90188": {
@@ -2759,7 +2759,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90189": {
@@ -2774,7 +2774,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90190": {
@@ -2787,7 +2787,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90191": {
@@ -2800,7 +2800,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90192": {
@@ -2816,7 +2816,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90193": {
@@ -2831,7 +2831,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90194": {
@@ -2844,7 +2844,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90195": {
@@ -2857,7 +2857,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90196": {
@@ -2870,7 +2870,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90197": {
@@ -2883,7 +2883,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90198": {
@@ -2896,7 +2896,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90199": {
@@ -2911,7 +2911,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90200": {
@@ -2926,7 +2926,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90201": {
@@ -2941,7 +2941,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90202": {
@@ -2954,7 +2954,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90203": {
@@ -2970,7 +2970,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90204": {
@@ -2985,7 +2985,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90205": {
@@ -3003,7 +3003,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90206": {
@@ -3018,7 +3018,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90207": {
@@ -3033,7 +3033,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90208": {
@@ -3046,7 +3046,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90209": {
@@ -3059,7 +3059,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90210": {
@@ -3072,7 +3072,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90211": {
@@ -3087,7 +3087,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90212": {
@@ -3100,7 +3100,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90213": {
@@ -3113,7 +3113,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90214": {
@@ -3126,7 +3126,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90215": {
@@ -3141,7 +3141,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90216": {
@@ -3154,7 +3154,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90217": {
@@ -3167,7 +3167,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90218": {
@@ -3182,7 +3182,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90219": {
@@ -3197,7 +3197,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90220": {
@@ -3212,7 +3212,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90221": {
@@ -3225,7 +3225,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90222": {
@@ -3240,7 +3240,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90223": {
@@ -3255,7 +3255,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90224": {
@@ -3270,7 +3270,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90225": {
@@ -3285,7 +3285,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90226": {
@@ -3300,7 +3300,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90227": {
@@ -3313,7 +3313,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90228": {
@@ -3328,7 +3328,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90229": {
@@ -3341,7 +3341,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90230": {
@@ -3356,7 +3356,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90231": {
@@ -3371,7 +3371,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90232": {
@@ -3384,7 +3384,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90233": {
@@ -3397,7 +3397,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90234": {
@@ -3412,7 +3412,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90235": {
@@ -3427,7 +3427,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90236": {
@@ -3442,7 +3442,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90237": {
@@ -3457,7 +3457,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90238": {
@@ -3470,7 +3470,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90239": {
@@ -3485,7 +3485,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90240": {
@@ -3500,7 +3500,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90241": {
@@ -3515,7 +3515,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90242": {
@@ -3530,7 +3530,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90254": {
@@ -3545,7 +3545,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90243": {
@@ -3560,7 +3560,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90255": {
@@ -3575,7 +3575,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90244": {
@@ -3590,7 +3590,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90256": {
@@ -3605,7 +3605,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90245": {
@@ -3620,7 +3620,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90257": {
@@ -3635,7 +3635,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90246": {
@@ -3650,7 +3650,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90258": {
@@ -3665,7 +3665,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90247": {
@@ -3680,7 +3680,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90259": {
@@ -3695,7 +3695,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90248": {
@@ -3710,7 +3710,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90249": {
@@ -3725,7 +3725,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90250": {
@@ -3740,7 +3740,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90251": {
@@ -3755,7 +3755,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90252": {
@@ -3770,7 +3770,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90253": {
@@ -3785,7 +3785,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90260": {
@@ -3800,7 +3800,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90261": {
@@ -3815,7 +3815,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90300": {
@@ -3830,7 +3830,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90301": {
@@ -3845,7 +3845,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90302": {
@@ -3860,7 +3860,7 @@
     "LowerLimit": -9999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90303": {
@@ -3875,7 +3875,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90304": {
@@ -3890,7 +3890,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90305": {
@@ -3906,7 +3906,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90306": {
@@ -3921,7 +3921,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90310": {
@@ -3936,7 +3936,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90311": {
@@ -3954,7 +3954,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90312": {
@@ -3969,7 +3969,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90307": {
@@ -3987,7 +3987,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90313": {
@@ -4002,7 +4002,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90308": {
@@ -4019,7 +4019,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90309": {
@@ -4035,7 +4035,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90314": {
@@ -4050,7 +4050,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90315": {
@@ -4073,7 +4073,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90316": {
@@ -4088,7 +4088,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90323": {
@@ -4105,7 +4105,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90317": {
@@ -4125,7 +4125,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90318": {
@@ -4140,7 +4140,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90319": {
@@ -4155,7 +4155,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90320": {
@@ -4170,7 +4170,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90321": {
@@ -4185,7 +4185,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90332": {
@@ -4198,7 +4198,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90401": {
@@ -4213,7 +4213,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90402": {
@@ -4228,7 +4228,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90403": {
@@ -4243,7 +4243,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90404": {
@@ -4258,7 +4258,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90405": {
@@ -4273,7 +4273,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90406": {
@@ -4288,7 +4288,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "90407": {
@@ -4303,7 +4303,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92000": {
@@ -4335,7 +4335,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92002": {
@@ -4350,7 +4350,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92003": {
@@ -4365,7 +4365,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92004": {
@@ -4380,7 +4380,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92005": {
@@ -4395,7 +4395,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92020": {
@@ -4410,7 +4410,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92021": {
@@ -4425,7 +4425,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92022": {
@@ -4440,7 +4440,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92023": {
@@ -4455,7 +4455,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92024": {
@@ -4470,7 +4470,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92025": {
@@ -4485,7 +4485,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92026": {
@@ -4500,7 +4500,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92027": {
@@ -4515,7 +4515,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92028": {
@@ -4530,7 +4530,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92029": {
@@ -4545,7 +4545,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92030": {
@@ -4560,7 +4560,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92031": {
@@ -4575,7 +4575,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92032": {
@@ -4590,7 +4590,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92033": {
@@ -4605,7 +4605,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92034": {
@@ -4620,7 +4620,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92035": {
@@ -4635,7 +4635,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92036": {
@@ -4650,7 +4650,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92037": {
@@ -4665,7 +4665,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92038": {
@@ -4680,7 +4680,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92039": {
@@ -4695,7 +4695,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92040": {
@@ -4710,7 +4710,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92041": {
@@ -4725,7 +4725,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92042": {
@@ -4740,7 +4740,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92043": {
@@ -4755,7 +4755,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92044": {
@@ -4770,7 +4770,7 @@
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92045": {
@@ -4785,7 +4785,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92046": {
@@ -4800,7 +4800,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92101": {
@@ -4820,7 +4820,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92102": {
@@ -4836,7 +4836,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92103": {
@@ -4852,7 +4852,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92104": {
@@ -4868,7 +4868,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92105": {
@@ -4881,7 +4881,7 @@
     "LowerLimit": 0,
     "UpperLimit": 100,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92106": {
@@ -4896,7 +4896,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92107": {
@@ -4912,7 +4912,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92108": {
@@ -4928,7 +4928,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92109": {
@@ -4943,7 +4943,7 @@
     "LowerLimit": 0,
     "UpperLimit": 6,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "92110": {
@@ -4958,7 +4958,7 @@
     "LowerLimit": 0,
     "UpperLimit": 6,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "93000": {
@@ -4973,7 +4973,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "93001": {
@@ -4988,7 +4988,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "93002": {
@@ -5005,7 +5005,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "94000": {
@@ -5020,7 +5020,7 @@
     "LowerLimit": -999,
     "UpperLimit": 999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "95001": {
@@ -5035,7 +5035,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "96001": {
@@ -5051,7 +5051,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97000": {
@@ -5064,7 +5064,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97001": {
@@ -5077,7 +5077,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97002": {
@@ -5090,7 +5090,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97003": {
@@ -5103,7 +5103,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97004": {
@@ -5116,7 +5116,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97005": {
@@ -5129,7 +5129,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97006": {
@@ -5142,7 +5142,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97007": {
@@ -5155,7 +5155,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97008": {
@@ -5168,7 +5168,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97009": {
@@ -5181,7 +5181,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97010": {
@@ -5194,7 +5194,7 @@
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "97011": {
@@ -5207,7 +5207,7 @@
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98000": {
@@ -5220,7 +5220,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98001": {
@@ -5237,7 +5237,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98002": {
@@ -5254,7 +5254,7 @@
     "LowerLimit": 0,
     "UpperLimit": 50000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98003": {
@@ -5267,7 +5267,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98004": {
@@ -5282,7 +5282,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98005": {
@@ -5297,7 +5297,7 @@
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98006": {
@@ -5312,7 +5312,7 @@
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98007": {
@@ -5328,7 +5328,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98008": {
@@ -5343,7 +5343,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98009": {
@@ -5358,7 +5358,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98010": {
@@ -5373,7 +5373,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98012": {
@@ -5388,7 +5388,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98011": {
@@ -5403,7 +5403,7 @@
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98981": {
@@ -5416,7 +5416,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98982": {
@@ -5533,7 +5533,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98992": {
@@ -5546,7 +5546,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98993": {
@@ -5559,7 +5559,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98994": {
@@ -5572,7 +5572,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98995": {
@@ -5585,7 +5585,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98996": {
@@ -5598,7 +5598,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98997": {
@@ -5611,7 +5611,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98998": {
@@ -5624,7 +5624,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "98999": {
@@ -5637,7 +5637,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99000": {
@@ -5650,7 +5650,7 @@
     "LowerLimit": 0,
     "UpperLimit": 1000000,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99001": {
@@ -5663,7 +5663,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99002": {
@@ -5676,7 +5676,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99003": {
@@ -5689,7 +5689,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99004": {
@@ -5702,7 +5702,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99005": {
@@ -5743,7 +5743,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99011": {
@@ -5758,7 +5758,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99012": {
@@ -5773,7 +5773,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99013": {
@@ -5788,7 +5788,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99014": {
@@ -5803,7 +5803,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99015": {
@@ -5818,7 +5818,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99016": {
@@ -5833,7 +5833,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99017": {
@@ -5848,7 +5848,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99018": {
@@ -5863,7 +5863,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99019": {
@@ -5878,7 +5878,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99020": {
@@ -5893,7 +5893,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99021": {
@@ -5908,7 +5908,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99022": {
@@ -5923,7 +5923,7 @@
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99023": {
@@ -5938,7 +5938,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99024": {
@@ -5953,7 +5953,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99025": {
@@ -5968,7 +5968,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99026": {
@@ -5983,7 +5983,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99027": {
@@ -5998,7 +5998,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99028": {
@@ -6013,7 +6013,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99029": {
@@ -6028,7 +6028,7 @@
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99040": {
@@ -6043,7 +6043,7 @@
     "LowerLimit": -2,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99041": {
@@ -6058,7 +6058,7 @@
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99042": {
@@ -6073,7 +6073,7 @@
     "LowerLimit": -2,
     "UpperLimit": 2,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99043": {
@@ -6088,7 +6088,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99044": {
@@ -6103,7 +6103,7 @@
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99045": {
@@ -6118,7 +6118,7 @@
     "LowerLimit": -2,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   },
   "99046": {
@@ -6133,7 +6133,7 @@
     "LowerLimit": -4,
     "UpperLimit": 0,
     "IsSyncClient": true,
-    "AttrDesc": "全子弹大小",
+    "AttrDesc": "",
     "AttrIcon": ""
   }
 }

@@ -456,7 +456,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -508,11 +508,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 15.0,
@@ -1075,11 +1075,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1120,7 +1120,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1238,15 +1238,15 @@
     "SkillAttrDes": [
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1292,7 +1292,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1341,7 +1341,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1390,7 +1390,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -1468,7 +1468,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -2770,7 +2770,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 10.0,
@@ -3152,7 +3152,7 @@
       ],
       [
         "力量提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -3160,11 +3160,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3212,7 +3212,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3264,7 +3264,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3313,7 +3313,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3410,11 +3410,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3463,7 +3463,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 10.0,
@@ -3599,7 +3599,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -3647,7 +3647,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 12.0,
@@ -4306,7 +4306,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4632,7 +4632,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4677,11 +4677,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4726,7 +4726,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4770,7 +4770,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4813,7 +4813,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4857,7 +4857,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -4893,19 +4893,19 @@
     "SkillAttrDes": [
       [
         "冷却速度提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "魔法攻击力提升",
-        ""
+        "{*skillpara.effect(\"mAtk\",\"un\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5012,7 +5012,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5048,11 +5048,11 @@
     "SkillAttrDes": [
       [
         "攻击力提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "减冷却时间",
-        ""
+        "{*skillpara.effect(\"subCd\",\"ut\")*}"
       ],
       [
         "持续时间",
@@ -5060,7 +5060,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5110,11 +5110,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5157,7 +5157,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5201,11 +5201,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5949,7 +5949,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -5997,7 +5997,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6045,7 +6045,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6105,7 +6105,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6270,7 +6270,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6366,7 +6366,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6406,11 +6406,11 @@
     "SkillAttrDes": [
       [
         "职业技能冷却加速",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -6418,7 +6418,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6466,7 +6466,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6506,7 +6506,7 @@
     "SkillAttrDes": [
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -6514,7 +6514,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -6562,7 +6562,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7235,7 +7235,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7432,7 +7432,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7473,19 +7473,19 @@
     "SkillAttrDes": [
       [
         "快速斩击伤害",
-        ""
+        "{*skillpara.damage(117110102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "一闪伤害",
-        ""
+        "{*skillpara.damage(117110103,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "完美一闪伤害",
-        ""
+        "{*skillpara.damage(117110105,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7572,7 +7572,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7620,7 +7620,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7719,7 +7719,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7767,7 +7767,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7815,7 +7815,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7872,7 +7872,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -7928,7 +7928,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8284,7 +8284,7 @@
     "SkillAttrDes": [
       [
         "物理攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -8292,7 +8292,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8346,7 +8346,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8526,7 +8526,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8574,7 +8574,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8674,7 +8674,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -8813,7 +8813,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10035,7 +10035,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10369,7 +10369,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10478,7 +10478,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10523,7 +10523,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10570,11 +10570,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10631,7 +10631,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10677,11 +10677,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10730,7 +10730,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -10831,7 +10831,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11086,7 +11086,7 @@
     "SkillAttrDes": [
       [
         "物理防御提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -11094,7 +11094,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11170,15 +11170,15 @@
     "SkillAttrDes": [
       [
         "格挡减伤提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11271,7 +11271,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11310,7 +11310,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11451,7 +11451,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11571,51 +11571,51 @@
     "SkillAttrDes": [
       [
         "一段伤害",
-        ""
+        "{*skillpara.damage(121010101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "二段伤害",
-        ""
+        "{*skillpara.damage(121020101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "三段伤害",
-        ""
+        "{*skillpara.damage(121230101,\"PVEDamageRadio\",\"up\")*}*2"
       ],
       [
         "四段伤害",
-        ""
+        "{*skillpara.damage(121040102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(121240101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "重击伤害",
-        ""
+        "{*skillpara.damage(121090102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "下落攻击伤害",
-        ""
+        "{*skillpara.damage(121100105,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化一段伤害",
-        ""
+        "{*skillpara.damage(121150102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(121150104,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化二段伤害",
-        ""
+        "{*skillpara.damage(121160102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(121160105,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化三段伤害",
-        ""
+        "{*skillpara.damage(121170101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化四段伤害",
-        ""
+        "{*skillpara.damage(121180102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(121180104,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化重击伤害",
-        ""
+        "{*skillpara.damage(121260102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "强化下落攻击伤害",
-        ""
+        "{*skillpara.damage(121190103,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(121190106,\"PVEDamageRadio\",\"up\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11748,15 +11748,15 @@
     "SkillAttrDes": [
       [
         "一段伤害",
-        ""
+        "{*skillpara.damage(317010100,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "二段伤害",
-        ""
+        "{*skillpara.damage(121060104,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -11857,11 +11857,11 @@
     "SkillAttrDes": [
       [
         "伤害",
-        ""
+        "{*skillpara.damage(121080104,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -12661,11 +12661,11 @@
     "SkillAttrDes": [
       [
         "伤害",
-        ""
+        "{*skillpara.damage(122900101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -12698,11 +12698,11 @@
     "SkillAttrDes": [
       [
         "每支箭伤害",
-        ""
+        "{*skillpara.damage(322040100,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -12751,7 +12751,7 @@
       ],
       [
         "易伤",
-        ""
+        "15%"
       ],
       [
         "持续时间",
@@ -12759,7 +12759,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -12942,7 +12942,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13019,7 +13019,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13127,7 +13127,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13163,15 +13163,15 @@
     "SkillAttrDes": [
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13216,7 +13216,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13260,11 +13260,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13308,7 +13308,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13354,11 +13354,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13391,15 +13391,15 @@
     "SkillAttrDes": [
       [
         "每支箭伤害",
-        ""
+        "{*skillpara.damage(322010100,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "重击伤害",
-        ""
+        "{*skillpara.damage(322020100,\"PVEDamageRadio\",\"up\")*}*2"
       ],
       [
         "下落攻击伤害",
-        ""
+        "{*skillpara.damage(122060103,\"PVEDamageRadio\",\"up\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13448,11 +13448,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -13500,7 +13500,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14238,7 +14238,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14291,7 +14291,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14429,7 +14429,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14476,7 +14476,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14532,7 +14532,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14584,7 +14584,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -14625,7 +14625,7 @@
     "SkillAttrDes": [
       [
         "魔法攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -14633,11 +14633,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15183,7 +15183,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15295,7 +15295,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15348,7 +15348,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15430,7 +15430,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15476,7 +15476,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -15959,7 +15959,7 @@
       ],
       [
         "物理防御每层提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attr\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -16048,7 +16048,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16092,11 +16092,11 @@
       ],
       [
         "受到伤害降低",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16145,7 +16145,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16338,15 +16338,15 @@
     "SkillAttrDes": [
       [
         "吸收生命值百分比伤害",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16383,11 +16383,11 @@
     "SkillAttrDes": [
       [
         "物理防御提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "伤害减免",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -16395,7 +16395,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16544,7 +16544,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16588,7 +16588,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -16757,11 +16757,11 @@
     "SkillAttrDes": [
       [
         "技能伤害",
-        ""
+        "{*skillpara.damage(324010100,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(324010100,\"PVEFixedParameter\",\"un\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17531,7 +17531,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17566,7 +17566,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17602,7 +17602,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17638,7 +17638,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17681,7 +17681,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17724,15 +17724,15 @@
       ],
       [
         "额外伤害减免",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17774,7 +17774,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17817,15 +17817,15 @@
       ],
       [
         "重伤",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17865,11 +17865,11 @@
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17913,11 +17913,11 @@
       ],
       [
         "沉默持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17952,15 +17952,15 @@
     "SkillAttrDes": [
       [
         "复活人数",
-        ""
+        "{*skillpara.effect(\"num\",\"un\")*}"
       ],
       [
         "复活后基础血量",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -17996,7 +17996,7 @@
     "SkillAttrDes": [
       [
         "额外伤害减免",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -18004,7 +18004,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -18431,7 +18431,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -18466,7 +18466,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -18503,7 +18503,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -18538,7 +18538,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19013,7 +19013,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19049,7 +19049,7 @@
     "SkillAttrDes": [
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19085,7 +19085,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19120,7 +19120,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19397,7 +19397,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19443,7 +19443,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19491,7 +19491,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19534,7 +19534,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19570,11 +19570,11 @@
     "SkillAttrDes": [
       [
         "自身攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "队友攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrOther\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19582,7 +19582,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19625,11 +19625,11 @@
       ],
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19637,7 +19637,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19683,7 +19683,7 @@
       ],
       [
         "特殊攻击加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19691,7 +19691,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19737,7 +19737,7 @@
       ],
       [
         "破韧加成提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19745,7 +19745,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19788,7 +19788,7 @@
       ],
       [
         "智力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19796,7 +19796,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19839,7 +19839,7 @@
       ],
       [
         "受治疗强度提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -19847,7 +19847,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19889,11 +19889,11 @@
       ],
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19942,7 +19942,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -19980,15 +19980,15 @@
     "SkillAttrDes": [
       [
         "生命值下限",
-        ""
+        "{*skillpara.effect(\"lockHp\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20031,7 +20031,7 @@
       ],
       [
         "专精技能加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20039,7 +20039,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20083,7 +20083,7 @@
       ],
       [
         "格挡减伤提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20091,7 +20091,7 @@
       ],
       [
         "目标防御力降低",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "持续时间",
@@ -20099,7 +20099,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20142,11 +20142,11 @@
       ],
       [
         "幸运提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "幸运一击倍率提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20154,7 +20154,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20195,7 +20195,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20246,11 +20246,11 @@
       ],
       [
         "每层提升伤害",
-        ""
+        "15%"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20292,7 +20292,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20333,7 +20333,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20368,11 +20368,11 @@
     "SkillAttrDes": [
       [
         "队友复活后基础血量",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20408,7 +20408,7 @@
     "SkillAttrDes": [
       [
         "冷却速度提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20416,7 +20416,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20468,11 +20468,11 @@
       ],
       [
         "概率",
-        ""
+        "{*skillpara.effect(\"prob\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20517,11 +20517,11 @@
       ],
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20529,7 +20529,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20572,7 +20572,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20615,7 +20615,7 @@
       ],
       [
         "破韧加成提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20623,7 +20623,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20666,11 +20666,11 @@
       ],
       [
         "幸运提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "幸运效果提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20678,7 +20678,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20721,7 +20721,7 @@
       ],
       [
         "力量提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20729,7 +20729,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20772,7 +20772,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20808,7 +20808,7 @@
     "SkillAttrDes": [
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20845,11 +20845,11 @@
     "SkillAttrDes": [
       [
         "回复生命值比例",
-        ""
+        "{*skillpara.effect(\"healHp\",\"up\")*}"
       ],
       [
         "耐力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -20857,7 +20857,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20894,15 +20894,15 @@
     "SkillAttrDes": [
       [
         "物理伤害减免",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "魔法伤害减免",
-        ""
+        "{*skillpara.effect(\"attrM\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20945,7 +20945,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -20987,11 +20987,11 @@
       ],
       [
         "目标攻击力降低",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21034,7 +21034,7 @@
       ],
       [
         "敏捷提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21042,7 +21042,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21093,7 +21093,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21136,7 +21136,7 @@
       ],
       [
         "冰元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21144,7 +21144,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21187,11 +21187,11 @@
       ],
       [
         "幸运提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "幸运一击倍率提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21199,7 +21199,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21242,7 +21242,7 @@
       ],
       [
         "精通提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21250,7 +21250,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21293,7 +21293,7 @@
       ],
       [
         "光元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21301,7 +21301,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21345,7 +21345,7 @@
       ],
       [
         "风元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21353,7 +21353,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21390,11 +21390,11 @@
     "SkillAttrDes": [
       [
         "变身持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21441,11 +21441,11 @@
       ],
       [
         "易伤自身生效",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "易伤友方生效",
-        ""
+        "{*skillpara.effect(\"attrOther\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21453,7 +21453,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21496,7 +21496,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21540,7 +21540,7 @@
       ],
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21548,7 +21548,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21592,7 +21592,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21627,15 +21627,15 @@
     "SkillAttrDes": [
       [
         "额外召唤精英概率",
-        ""
+        "{*skillpara.effect(\"prob1\",\"up\")*}"
       ],
       [
         "额外召唤精英或首领概率",
-        ""
+        "{*skillpara.effect(\"prob2\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}<br>"
       ],
       [
         "「剑刃横扫」<br>总伤害",
@@ -21643,7 +21643,7 @@
       ],
       [
         "「剑刃横扫」格挡减伤提升",
-        ""
+        "{*skillpara.effect(\"attrPer3914\",\"up\")*}"
       ],
       [
         "「剑刃横扫」格挡减伤持续时间",
@@ -21651,7 +21651,7 @@
       ],
       [
         "「剑刃横扫」目标防御力降低",
-        ""
+        "{*skillpara.effect(\"attrAdd3914\",\"un\")*}"
       ],
       [
         "「剑刃横扫」目标防御力降低持续时间",
@@ -21663,11 +21663,11 @@
       ],
       [
         "「乱射」幸运提升",
-        ""
+        "{*skillpara.effect(\"attrAdd3915\",\"un\")*}"
       ],
       [
         "「乱射」幸运一击倍率提升",
-        ""
+        "{*skillpara.effect(\"attrPer3915\",\"up\")*}"
       ],
       [
         "「乱射」持续时间",
@@ -21679,7 +21679,7 @@
       ],
       [
         "「怒吼指令」力量提升",
-        ""
+        "{*skillpara.effect(\"attrPer3927\",\"up\")*}"
       ],
       [
         "「怒吼指令」持续时间",
@@ -21691,7 +21691,7 @@
       ],
       [
         "「旋风打击」风元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer3940\",\"up\")*}"
       ],
       [
         "「旋风打击」持续时间",
@@ -21703,11 +21703,11 @@
       ],
       [
         "「流星陨落」幸运提升",
-        ""
+        "{*skillpara.effect(\"attrAdd3926\",\"un\")*}"
       ],
       [
         "「流星陨落」幸运效果提升",
-        ""
+        "{*skillpara.effect(\"attrPer3926\",\"up\")*}"
       ],
       [
         "「流星陨落」持续时间",
@@ -21754,7 +21754,7 @@
       ],
       [
         "雷元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21762,7 +21762,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21805,15 +21805,15 @@
       ],
       [
         "伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "伤害额外提升",
-        ""
+        "{*skillpara.effect(\"attrPerElse\",\"up\")*}"
       ],
       [
         "吸血比例",
-        ""
+        "{*skillpara.effect(\"hpPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21821,7 +21821,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -21859,7 +21859,7 @@
     "SkillAttrDes": [
       [
         "变身冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "「被动」",
@@ -21979,19 +21979,19 @@
       ],
       [
         "攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "攻击力额外提升",
-        ""
+        "{*skillpara.effect(\"attrPerElse\",\"up\")*}"
       ],
       [
         "攻击速度提升",
-        ""
+        "{*skillpara.effect(\"speed1\",\"up\")*}"
       ],
       [
         "施法速度提升",
-        ""
+        "{*skillpara.effect(\"speed2\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -21999,7 +21999,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22038,7 +22038,7 @@
     "SkillAttrDes": [
       [
         "最终伤害减免",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "额外物理防御力伤害",
@@ -22050,7 +22050,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22094,11 +22094,11 @@
       ],
       [
         "攻击速度提升",
-        ""
+        "{*skillpara.effect(\"speed1\",\"up\")*}"
       ],
       [
         "施法速度提升",
-        ""
+        "{*skillpara.effect(\"speed2\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22106,7 +22106,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22150,7 +22150,7 @@
       ],
       [
         "专精技能提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22158,7 +22158,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22201,7 +22201,7 @@
       ],
       [
         "宠物攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22209,7 +22209,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22256,7 +22256,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22307,7 +22307,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22350,7 +22350,7 @@
       ],
       [
         "全元素加成",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22358,7 +22358,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22401,7 +22401,7 @@
       ],
       [
         "全能提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22409,7 +22409,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22459,7 +22459,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22501,7 +22501,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22543,7 +22543,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22589,7 +22589,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22632,7 +22632,7 @@
       ],
       [
         "精通提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22640,7 +22640,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22683,27 +22683,27 @@
       ],
       [
         "1档暴击提升",
-        ""
+        "{*skillpara.effect(\"attr1\",\"un\")*}"
       ],
       [
         "1档暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer1\",\"up\")*}"
       ],
       [
         "2档暴击提升",
-        ""
+        "{*skillpara.effect(\"attr2\",\"un\")*}"
       ],
       [
         "2档暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer2\",\"up\")*}"
       ],
       [
         "3档暴击提升",
-        ""
+        "{*skillpara.effect(\"attr3\",\"un\")*}"
       ],
       [
         "3档暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer3\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22711,7 +22711,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22753,7 +22753,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22796,7 +22796,7 @@
       ],
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22804,7 +22804,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22877,15 +22877,15 @@
       ],
       [
         "伤害提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "伤害额外提升",
-        ""
+        "{*skillpara.effect(\"attrElse\",\"up\")*}"
       ],
       [
         "伤害总提升上限",
-        ""
+        "{*skillpara.effect(\"attrMax\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22893,7 +22893,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -22937,15 +22937,15 @@
       ],
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}+{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "超出暴击转暴击伤害比例",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "暴击伤害上限",
-        ""
+        "{*skillpara.effect(\"attrMax\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -22953,7 +22953,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23005,7 +23005,7 @@
       ],
       [
         "伤害提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23017,11 +23017,11 @@
       ],
       [
         "减其他共鸣技能冷却",
-        ""
+        "{*skillpara.effect(\"subAoyiCdPct\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23064,11 +23064,11 @@
       ],
       [
         "主属性提升",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "受治疗强度提升",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23076,7 +23076,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23119,11 +23119,11 @@
       ],
       [
         "每层额外提供攻击力",
-        ""
+        "{*skillpara.effect(\"attrElse\",\"up\")*}"
       ],
       [
         "每层额外提供攻击力上限",
-        ""
+        "{*skillpara.effect(\"attrMax\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23131,7 +23131,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23178,7 +23178,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23222,15 +23222,15 @@
       ],
       [
         "攻击力提升",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "攻击速度提升",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "施法速度提升",
-        ""
+        "{*skillpara.effect(\"attrC\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23238,7 +23238,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23281,11 +23281,11 @@
       ],
       [
         "物理防御力提升",
-        ""
+        "{*skillpara.effect(\"attrDef\",\"up\")*}"
       ],
       [
         "生命值上限提升",
-        ""
+        "{*skillpara.effect(\"attrHp\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23293,7 +23293,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23344,7 +23344,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23391,7 +23391,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23434,7 +23434,7 @@
       ],
       [
         "每次减少冷却时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "持续时间",
@@ -23442,7 +23442,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23485,7 +23485,7 @@
       ],
       [
         "火元素加成",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23493,7 +23493,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23536,7 +23536,7 @@
       ],
       [
         "生命值提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -23544,7 +23544,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23595,7 +23595,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -23634,7 +23634,7 @@
     "SkillAttrDes": [
       [
         "变身冷却时间",
-        ""
+        "{*skillpara.effectcd*}<br>"
       ],
       [
         "「普通攻击」<br>普通攻击一段",
@@ -23662,15 +23662,15 @@
       ],
       [
         "星灵守护降低攻击力",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "星灵守护易伤",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "星灵守护降低元素减免",
-        ""
+        "{*skillpara.effect(\"attrC\",\"up\")*}"
       ],
       [
         "星灵守护冷却时间",
@@ -23718,11 +23718,11 @@
     "SkillAttrDes": [
       [
         "龙之力元素加成",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "变身冷却时间",
-        ""
+        "{*skillpara.effectcd*}<br>"
       ],
       [
         "「普通攻击」<br>普通攻击一段",
@@ -23758,11 +23758,11 @@
       ],
       [
         "火龙的咆哮冷却缩减",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "火龙的咆哮元素加成",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "火龙的咆哮冷却时间",
@@ -23865,7 +23865,7 @@
     "SkillAttrDes": [
       [
         "变身冷却时间",
-        ""
+        "{*skillpara.effectcd*}<br>"
       ],
       [
         "「普通攻击」<br>普通攻击一段",
@@ -23893,15 +23893,15 @@
       ],
       [
         "星灵守护降低攻击力",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "星灵守护易伤",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "星灵守护降低元素减免",
-        ""
+        "{*skillpara.effect(\"attrC\",\"up\")*}"
       ],
       [
         "星灵守护冷却时间",
@@ -23949,11 +23949,11 @@
     "SkillAttrDes": [
       [
         "龙之力元素加成",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "变身冷却时间",
-        ""
+        "{*skillpara.effectcd*}<br>"
       ],
       [
         "「普通攻击」<br>普通攻击一段",
@@ -23989,11 +23989,11 @@
       ],
       [
         "火龙的咆哮冷却缩减",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "火龙的咆哮元素加成",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "冷却时间",
@@ -24040,7 +24040,7 @@
       ],
       [
         "提升比例",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24048,7 +24048,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24091,15 +24091,15 @@
       ],
       [
         "幸运提升",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "幸运效果暴击率提升",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "每次降低",
-        ""
+        "{*skillpara.effect(\"attrSub\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24107,7 +24107,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24150,11 +24150,11 @@
       ],
       [
         "攻击力比例提供元素攻击力",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "职业技能冷却加速",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24162,7 +24162,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24205,11 +24205,11 @@
       ],
       [
         "攻击力比例提供元素攻击力",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "职业技能伤害提升",
-        ""
+        "{*skillpara.effect(\"attrB\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24217,7 +24217,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24260,7 +24260,7 @@
       ],
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24268,7 +24268,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24311,11 +24311,11 @@
       ],
       [
         "元素加成提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "额外提升",
-        ""
+        "{*skillpara.effect(\"attrElse\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24323,7 +24323,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24366,7 +24366,7 @@
       ],
       [
         "幸运提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24374,7 +24374,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24412,11 +24412,11 @@
     "SkillAttrDes": [
       [
         "伤害比例",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24467,7 +24467,7 @@
       ],
       [
         "攻击力提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -24475,7 +24475,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24517,7 +24517,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -24559,7 +24559,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -25159,7 +25159,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -25199,7 +25199,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -29333,6 +29333,126 @@
     "SkillLearnBuffs": [],
     "InstallSkillAddBuffs": []
   },
+  "480101": {
+    "Id": 480101,
+    "Level": 1,
+    "Name": "冥火奔流",
+    "SkillId": 4801,
+    "SkillDamageDistance": 0.0,
+    "EffectRange": [],
+    "AiReleaseSkillRange": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Tags": [
+      86
+    ],
+    "BuffTags": [],
+    "HitTags": [],
+    "EntityTags": [],
+    "SkillAttrDes": [],
+    "MaxHorizontalMotionDis": 0.0,
+    "STRange": [
+      0.0
+    ],
+    "IsInBattleState": false,
+    "TakeWeaponInSkill": false,
+    "NeedScaleCamera": false,
+    "SkillLearnBuffs": [],
+    "InstallSkillAddBuffs": []
+  },
+  "480201": {
+    "Id": 480201,
+    "Level": 1,
+    "Name": "次元梭行",
+    "SkillId": 4802,
+    "SkillDamageDistance": 0.0,
+    "EffectRange": [],
+    "AiReleaseSkillRange": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Tags": [
+      86
+    ],
+    "BuffTags": [],
+    "HitTags": [],
+    "EntityTags": [],
+    "SkillAttrDes": [],
+    "MaxHorizontalMotionDis": 0.0,
+    "STRange": [
+      0.0
+    ],
+    "IsInBattleState": false,
+    "TakeWeaponInSkill": false,
+    "NeedScaleCamera": false,
+    "SkillLearnBuffs": [],
+    "InstallSkillAddBuffs": []
+  },
+  "480301": {
+    "Id": 480301,
+    "Level": 1,
+    "Name": "冥火奔流",
+    "SkillId": 4803,
+    "SkillDamageDistance": 0.0,
+    "EffectRange": [],
+    "AiReleaseSkillRange": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Tags": [
+      86
+    ],
+    "BuffTags": [],
+    "HitTags": [],
+    "EntityTags": [],
+    "SkillAttrDes": [],
+    "MaxHorizontalMotionDis": 0.0,
+    "STRange": [
+      0.0
+    ],
+    "IsInBattleState": false,
+    "TakeWeaponInSkill": false,
+    "NeedScaleCamera": false,
+    "SkillLearnBuffs": [],
+    "InstallSkillAddBuffs": []
+  },
+  "480401": {
+    "Id": 480401,
+    "Level": 1,
+    "Name": "次元梭行",
+    "SkillId": 4804,
+    "SkillDamageDistance": 0.0,
+    "EffectRange": [],
+    "AiReleaseSkillRange": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Tags": [
+      86
+    ],
+    "BuffTags": [],
+    "HitTags": [],
+    "EntityTags": [],
+    "SkillAttrDes": [],
+    "MaxHorizontalMotionDis": 0.0,
+    "STRange": [
+      0.0
+    ],
+    "IsInBattleState": false,
+    "TakeWeaponInSkill": false,
+    "NeedScaleCamera": false,
+    "SkillLearnBuffs": [],
+    "InstallSkillAddBuffs": []
+  },
   "490101": {
     "Id": 490101,
     "Level": 1,
@@ -30255,7 +30375,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -31933,7 +32053,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -32356,11 +32476,11 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -47502,7 +47622,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -47541,7 +47661,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -47636,7 +47756,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -47682,7 +47802,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -47728,7 +47848,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -76363,7 +76483,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -81453,11 +81573,11 @@
     "SkillAttrDes": [
       [
         "每个导弹伤害",
-        ""
+        "{*skillpara.damage(318040100,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effect(\"SkillCd\",\"ut\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -81670,11 +81790,11 @@
     "SkillAttrDes": [
       [
         "伤害",
-        ""
+        "{*skillpara.damage(130010101,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effect(\"SkillCd\",\"ut\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -82086,11 +82206,11 @@
     "SkillAttrDes": [
       [
         "每个导弹伤害",
-        ""
+        "{*skillpara.damage(318040100,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effect(\"SkillCd\",\"ut\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -86405,15 +86525,15 @@
       ],
       [
         "暴击提升",
-        ""
+        "{*skillpara.effect(\"attrAdd\",\"un\")*}"
       ],
       [
         "暴击伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -86844,7 +86964,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -87818,7 +87938,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -89903,11 +90023,11 @@
       ],
       [
         "暴击/幸运/急速/精通提升",
-        ""
+        "{*skillpara.effect(\"attr\",\"un\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -92956,7 +93076,7 @@
       ],
       [
         "智力提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -92964,7 +93084,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -93001,7 +93121,7 @@
       ],
       [
         "风元素伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -93009,7 +93129,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -94290,7 +94410,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -94735,7 +94855,7 @@
       ],
       [
         "冰元素伤害提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "持续时间",
@@ -94743,7 +94863,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -98534,7 +98654,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -99057,7 +99177,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -99669,7 +99789,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -109524,7 +109644,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -114496,11 +114616,11 @@
       ],
       [
         "目标物理防御力降低",
-        ""
+        "{*skillpara.effect(\"attr\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -117257,7 +117377,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -119101,15 +119221,15 @@
     "SkillAttrDes": [
       [
         "移速提升",
-        ""
+        "{*skillpara.effect(\"attrA\",\"up\")*}"
       ],
       [
         "急速提升",
-        ""
+        "{*skillpara.effect(\"attrB\",\"un\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -120708,19 +120828,19 @@
     "SkillAttrDes": [
       [
         "一段伤害",
-        ""
+        "{*skillpara.damage(119010102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "二段伤害",
-        ""
+        "{*skillpara.damage(119020102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "三段伤害",
-        ""
+        "{*skillpara.damage(119030102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(119030103,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "四段伤害",
-        ""
+        "{*skillpara.damage(119040102,\"PVEDamageRadio\",\"up\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -120879,19 +120999,19 @@
     "SkillAttrDes": [
       [
         "一段伤害",
-        ""
+        "{*skillpara.damage(119010102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "二段伤害",
-        ""
+        "{*skillpara.damage(119020102,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "三段伤害",
-        ""
+        "{*skillpara.damage(119030102,\"PVEDamageRadio\",\"up\")*}+{*skillpara.damage(119030103,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "四段伤害",
-        ""
+        "{*skillpara.damage(119040102,\"PVEDamageRadio\",\"up\")*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121006,7 +121126,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121053,7 +121173,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121180,7 +121300,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121213,11 +121333,11 @@
     "SkillAttrDes": [
       [
         "队友复活后基础生命值",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121539,7 +121659,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 12.0,
@@ -121585,7 +121705,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121631,7 +121751,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -121692,11 +121812,11 @@
     "SkillAttrDes": [
       [
         "冷却速度提升",
-        ""
+        "{*skillpara.effect(\"attrPer\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -122198,7 +122318,7 @@
       ],
       [
         "充能时间",
-        ""
+        "{*skillpara.chargetime*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -122243,11 +122363,11 @@
       ],
       [
         "概率",
-        ""
+        "{*skillpara.effect(\"prob\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -122528,15 +122648,15 @@
     "SkillAttrDes": [
       [
         "生命值下限",
-        ""
+        "{*skillpara.effect(\"lockHp\",\"up\")*}"
       ],
       [
         "持续时间",
-        ""
+        "{*skillpara.effect(\"time\",\"ut\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -123405,11 +123525,11 @@
     "SkillAttrDes": [
       [
         "伤害",
-        ""
+        "{*skillpara.damage(121080104,\"PVEDamageRadio\",\"up\")*}"
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -123607,7 +123727,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,
@@ -123683,7 +123803,7 @@
       ],
       [
         "冷却时间",
-        ""
+        "{*skillpara.effectcd*}"
       ]
     ],
     "MaxHorizontalMotionDis": 0.0,

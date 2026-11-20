@@ -26179,6 +26179,18 @@
   },
   {
     "Icon": "",
+    "Id": 683210,
+    "NameDesign": "载具-小僵尸马疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683211,
+    "NameDesign": "载具-小僵尸马进阶疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 683301,
     "NameDesign": "ボスは主要目標のダメージを300%増やします 一時的に",
     "SpriteFile": null
@@ -26913,6 +26925,24 @@
     "Icon": "",
     "Id": 683884,
     "NameDesign": "機械飛行機-オーダーメイド・マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683885,
+    "NameDesign": "不归魂-加速",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683886,
+    "NameDesign": "不归魂高定-加速",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683887,
+    "NameDesign": "不归魂-额外加速",
     "SpriteFile": null
   },
   {
@@ -37364,7 +37394,7 @@
   {
     "Icon": "buff_talent_passive_icon_general_dps_arrtuprandom",
     "Id": 829549,
-    "NameDesign": "光槍爆発・スタック数・カウンター",
+    "NameDesign": "ルーン強化",
     "SpriteFile": "buff_talent_passive_icon_general_dps_arrtuprandom_7007320361211196438.png"
   },
   {
@@ -46720,6 +46750,12 @@
     "Id": 866311,
     "NameDesign": "黒蝕",
     "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "debuff_icon_26",
+    "Id": 866312,
+    "NameDesign": "坏梦（丹佛）",
+    "SpriteFile": "debuff_icon_26_-5029207101154716445.png"
   },
   {
     "Icon": "",
@@ -59203,6 +59239,12 @@
   },
   {
     "Icon": "",
+    "Id": 884863,
+    "NameDesign": "星轨成就buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 885001,
     "NameDesign": "NPC・ヘイト対象外・選択不可・非・ダメージ",
     "SpriteFile": null
@@ -63068,19 +63110,19 @@
   {
     "Icon": "buff_talent_skill_370101",
     "Id": 973114,
-    "NameDesign": "豊年祭変幻・パン",
+    "NameDesign": "カナミア豊年祭イリュージョンパン",
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
     "Icon": "buff_talent_skill_370101",
     "Id": 973115,
-    "NameDesign": "豊年祭変幻・パン",
+    "NameDesign": "カナミア豊年祭イリュージョンパン",
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
     "Icon": "buff_talent_skill_370101",
     "Id": 973116,
-    "NameDesign": "豊年祭変幻・パン",
+    "NameDesign": "カナミア豊年祭イリュージョンパン",
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
