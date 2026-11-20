@@ -623,7 +623,41 @@ describe("monster skill bindings", () => {
     expect(collectBindings(monsterSkillView([]))).toEqual([]);
   });
 
-  it("counts down from the display expiry after the delay and phrase", () => {
+  it.each([
+    { delay: 5, counts: true, window: null },
+    { delay: 6, counts: true, window: null },
+    { delay: 6, counts: false, window: 0 },
+    { delay: 4.5, counts: true, window: 500 },
+  ])(
+    "handles a $delay s delay with countdown=$counts",
+    ({ delay, counts, window }) => {
+      const settings = monsterSkillView([{ skillId: 101403, label: "Cast" }]);
+      settings.monster.monsterSkillVoiceConfigs = {
+        "101403": {
+          onCast: { ...auto(), castDelaySeconds: delay, castCountdown: counts },
+        },
+      };
+      const bindings = collectBindings(settings);
+      const rules = compileVoiceRules(
+        bindings,
+        indexOf(bindings, { "voice:monsterSkill:101403:onCast": "P-ms" }),
+      );
+      if (window === null) {
+        expect(rules).toEqual([]);
+      } else {
+        expect(rules.map((rule) => rule.trigger.event)).toEqual([
+          {
+            kind: "monsterSkillCast",
+            delayMs: delay * 1000,
+            countdownWindowMs: window,
+          },
+        ]);
+        expect(rules[0]?.countdownFrom ?? 0).toBe(0);
+      }
+    },
+  );
+
+  it("schedules digits for the full remaining window independently of audio length", () => {
     const settings = monsterSkillView([{ skillId: 101403, label: "Cast" }]);
     settings.monster.monsterSkillVoiceConfigs = {
       "101403": {
@@ -649,7 +683,7 @@ describe("monster skill bindings", () => {
             countdownWindowMs: 3_500,
           },
         },
-        countdownFrom: 2,
+        countdownFrom: 3,
       },
     ]);
   });

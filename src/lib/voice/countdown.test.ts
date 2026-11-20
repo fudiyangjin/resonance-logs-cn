@@ -90,6 +90,23 @@ describe("countdownPhraseRequests", () => {
     expect(names).toContain("auto:voice:countdown:3");
     expect(names).toContain("custom:voice:countdown:3");
   });
+
+  it("prepares custom and bundled digits for a monster cast alone", () => {
+    const cast = {
+      ...binding(false),
+      config: {
+        enabled: true,
+        phrase: { source: "auto" as const },
+        castCountdown: true,
+      },
+    };
+    const names = countdownPhraseRequests([cast], "zhCn", OWN).map(
+      ({ name }) => name,
+    );
+    expect(names).toHaveLength(20);
+    expect(names).toContain("custom:voice:countdown:7");
+    expect(names).toContain("auto:voice:countdown:7");
+  });
 });
 
 describe("countdownPhraseIds", () => {

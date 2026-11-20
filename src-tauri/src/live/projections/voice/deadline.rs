@@ -150,27 +150,21 @@ impl DeadlineTracker {
     ) {
         let rule_set = self.rule_set;
         let armed = &mut self.armed[TimerClass::MonsterSkill.index()];
-        armed.retain(|timer, _| {
-            let replaced = match *timer {
-                VoiceTimer::Lead {
-                    rule: old,
-                    subject: previous,
-                }
-                | VoiceTimer::Tick {
-                    rule: old,
-                    subject: previous,
-                    ..
-                } => old == rule && previous == subject,
-                VoiceTimer::SkillRefill { .. } => false,
-            };
-            if replaced {
-                scheduler.cancel(voice_key(rule_set, *timer));
+        let timers = std::iter::once(VoiceTimer::Lead { rule, subject }).chain(
+            (1..=crate::voice::models::MAX_COUNTDOWN_FROM).map(|n| VoiceTimer::Tick {
+                rule,
+                subject,
+                n,
+            }),
+        );
+        for timer in timers {
+            if armed.remove(&timer).is_some() {
+                scheduler.cancel(voice_key(rule_set, timer));
             }
-            !replaced
-        });
+        }
         for lead in desired {
             let deadline = lead.deadline();
-            if deadline > now {
+            if deadline >= now {
                 arm(armed, rule_set, *lead, deadline, self.pass, scheduler);
             }
         }
@@ -190,6 +184,33 @@ impl DeadlineTracker {
         self.rule_set = self.rule_set.wrapping_add(1).max(1);
         for class in &mut self.armed {
             class.clear();
+        }
+    }
+
+    /// Only timers still pending for unchanged casts cross a rule-set replacement.
+    pub(super) fn restart_with_casts(
+        &mut self,
+        remap: &HashMap<VoiceRuleHandle, VoiceRuleHandle>,
+        scheduler: &mut DeadlineScheduler,
+    ) {
+        let class = TimerClass::MonsterSkill.index();
+        let pending = std::mem::take(&mut self.armed[class]);
+        self.restart(scheduler);
+        for (mut timer, entry) in pending {
+            let (VoiceTimer::Lead { rule, .. } | VoiceTimer::Tick { rule, .. }) = &mut timer else {
+                continue;
+            };
+            let Some(&new) = remap.get(rule) else {
+                continue;
+            };
+            *rule = new;
+            scheduler.schedule(
+                voice_key(self.rule_set, timer),
+                TimerScope::Voice(self.rule_set),
+                entry.deadline,
+                TimerTask::VoiceExpiry,
+            );
+            self.armed[class].insert(timer, entry);
         }
     }
 

@@ -2,7 +2,10 @@
 //! runtime rule definitions, and the JSON contracts used to talk to the
 //! `qwen3-tts-sidecar` batch process.
 
+use crate::live::runtime::events::MonoTimeMs;
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -481,12 +484,64 @@ pub const MAX_COUNTDOWN_FROM: u8 = 10;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CountdownId(pub u64);
 
+/// Shared only by a cast, its queued phrase and its digits. The projection
+/// owns the deadline and the player marks natural completion of the phrase.
+#[derive(Debug)]
+pub struct CastPlayback {
+    expires: AtomicU64,
+    completed: AtomicBool,
+}
+
+impl CastPlayback {
+    pub(crate) fn new(expires: MonoTimeMs) -> Self {
+        Self {
+            expires: AtomicU64::new(expires.0),
+            completed: AtomicBool::new(false),
+        }
+    }
+
+    pub(crate) fn refresh(&self, expires: MonoTimeMs) {
+        self.expires.store(expires.0, Ordering::Release);
+    }
+
+    pub(crate) fn invalidate(&self) {
+        self.refresh(MonoTimeMs(0));
+    }
+
+    pub(crate) fn is_live(&self, now: MonoTimeMs) -> bool {
+        now.0 < self.expires.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn finish_phrase(&self) {
+        self.completed.store(true, Ordering::Release);
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CastDigit {
+    pub(crate) playback: Arc<CastPlayback>,
+    pub(crate) expires: MonoTimeMs,
+    pub(crate) speak_before: MonoTimeMs,
+}
+
+impl CastDigit {
+    pub(crate) fn is_current(&self, now: MonoTimeMs) -> bool {
+        now < self.speak_before
+            && now < self.expires
+            && self.playback.expires.load(Ordering::Acquire) == self.expires.0
+    }
+
+    pub(crate) fn can_play(&self, now: MonoTimeMs) -> bool {
+        self.is_current(now) && self.playback.completed.load(Ordering::Acquire)
+    }
+}
+
 /// One spoken digit of a countdown, produced by the rule engine. Unlike a
 /// [`VoiceCueIntent`] it never queues: it plays on its second or not at all.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct CountdownTick {
     pub countdown: CountdownId,
-    pub requires_phrase: bool,
+    pub cast: Option<CastDigit>,
     /// The digit: seconds left when it is spoken.
     pub n: u8,
     pub priority: u8,
@@ -506,7 +561,7 @@ pub struct VoiceCueIntent {
     pub triggered_at_ms: i64,
     #[serde(skip)]
     #[specta(skip)]
-    pub countdown: Option<CountdownId>,
+    pub countdown: Option<Arc<CastPlayback>>,
     /// How long the cue stays worth playing: a lead cue ("N seconds left")
     /// is stale once the moment it warns about has come. `None` never
     /// expires (edges, and zero-lead cues that *are* that moment).
@@ -698,10 +753,10 @@ impl VoiceRuntimeSnapshot {
                 *delay_ms = (*delay_ms).min(60_000);
                 *countdown_window_ms = (*countdown_window_ms).min(60_000);
                 rule.lead_advance_ms = 0;
-                rule.countdown_from = rule
-                    .countdown_from
-                    .min(MAX_COUNTDOWN_FROM)
-                    .min((*countdown_window_ms / 1_000) as u8);
+                // Older compilers subtracted the expected phrase length from this count.
+                // The player now knows when it actually finished; restore the full window.
+                rule.countdown_from =
+                    ((*countdown_window_ms / 1_000) as u8).min(MAX_COUNTDOWN_FROM);
                 continue;
             }
             // Lead timing only means something ahead of an expiry, and a

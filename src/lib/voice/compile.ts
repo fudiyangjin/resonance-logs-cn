@@ -5,6 +5,7 @@
  */
 import type { VoiceLanguage, VoiceRule, VoiceTrigger } from "$lib/bindings";
 import { ensureMonsterSkillEntries } from "$lib/monster-skill-entries";
+import { usesCountdown } from "./countdown";
 import {
   resolveVoicePriority,
   type VoicePhraseBinding,
@@ -108,7 +109,7 @@ export function leadTiming(
   const expiring = "secondsBefore" in config ? config : null;
   const duration = Math.max(0, Math.round(durationMs));
   const finishBefore = expiring?.finishBefore === true && duration > 0;
-  if (!expiring?.countdown) {
+  if (!expiring || !usesCountdown(expiring)) {
     return { leadAdvanceMs: finishBefore ? duration : 0, countdownFrom: 0 };
   }
   // Finished ahead of `secondsBefore`, the phrase leaves a short pause and
@@ -338,19 +339,16 @@ export function compileVoiceRules(
             Math.round((binding.config.castDelaySeconds ?? 0) * 1000),
           ),
         ) || 0;
-      const countdownWindowMs = binding.config.castCountdown
-        ? Math.max(0, (binding.castDisplayMs ?? 0) - delayMs)
+      const counts = usesCountdown(binding.config);
+      const countdownWindowMs = counts
+        ? (binding.castDisplayMs ?? 0) - delayMs
         : 0;
-      const countdownFrom = Math.min(
-        MAX_COUNTDOWN_FROM,
-        Math.max(
-          0,
-          Math.floor(
-            (countdownWindowMs - playableDurationMs(binding, index)) / 1000,
-          ),
-        ),
-      );
-      if (delayMs > 0 || countdownFrom > 0) {
+      if (counts && countdownWindowMs <= 0) continue;
+      if (delayMs > 0 || counts) {
+        const countdownFrom = Math.min(
+          MAX_COUNTDOWN_FROM,
+          Math.floor(countdownWindowMs / 1000),
+        );
         rule.trigger = {
           ...rule.trigger,
           event: { kind: "monsterSkillCast", delayMs, countdownWindowMs },

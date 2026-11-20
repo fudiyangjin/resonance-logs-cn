@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use crate::live::runtime::events::monotonic_now_ms;
 use log::warn;
 
 use super::error::{VoiceError, VoiceResult};
@@ -172,6 +173,13 @@ impl VoiceService {
     /// file is gone from disk, a short built-in fallback tone plays instead
     /// so a misconfigured or pending rule is still noticeable.
     pub fn enqueue_cue(&self, intent: VoiceCueIntent) {
+        if intent
+            .countdown
+            .as_ref()
+            .is_some_and(|round| !round.is_live(monotonic_now_ms()))
+        {
+            return;
+        }
         let wav_path = self.playable_wav_path(&intent.phrase_id);
         if wav_path.is_none() {
             warn!(
@@ -195,6 +203,14 @@ impl VoiceService {
     /// cue queue is speaking. Without playable audio it falls back to the
     /// built-in tone, so the beat is still audible.
     pub fn enqueue_tick(&self, tick: CountdownTick) {
+        if tick
+            .cast
+            .as_ref()
+            .is_some_and(|digit| !digit.is_current(monotonic_now_ms()))
+        {
+            return;
+        }
+        let stale_at = Instant::now().checked_add(Duration::from_millis(tick.valid_for_ms));
         let picked = self.inner.countdown_phrase_ids.lock().clone();
         // Only candidate references are taken under the lock; the file
         // checks happen after it is released.
@@ -207,10 +223,10 @@ impl VoiceService {
             .find_map(|(phrase_id, audio)| self.audio_ref_wav_path(&phrase_id, audio));
         self.inner.player.enqueue_tick(QueuedTick {
             countdown: tick.countdown,
-            requires_phrase: tick.requires_phrase,
+            cast: tick.cast,
             priority: tick.priority,
             wav_path,
-            stale_at: Instant::now().checked_add(Duration::from_millis(tick.valid_for_ms)),
+            stale_at,
         });
     }
 

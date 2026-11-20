@@ -29,8 +29,8 @@ use crate::live::runtime::events::{
 };
 use crate::live::runtime::scheduler::DeadlineScheduler;
 use crate::voice::models::{
-    AlertKind, CountdownId, CountdownTick, EntityOwnerScope, VoiceCueIntent, VoiceEvent, VoiceRule,
-    VoiceRuntimeSnapshot,
+    AlertKind, CastDigit, CountdownId, CountdownTick, EntityOwnerScope, VoiceCueIntent, VoiceEvent,
+    VoiceRule, VoiceRuntimeSnapshot,
 };
 
 mod boss;
@@ -38,6 +38,7 @@ mod buff;
 mod counter;
 mod deadline;
 mod entity;
+mod monster_cast;
 mod roster;
 mod rule_book;
 mod skill;
@@ -91,14 +92,10 @@ impl Seen {
 }
 
 /// One countdown is one rule on one subject, within a rule set.
-fn countdown_id(
-    rule: VoiceRuleHandle,
-    subject: VoiceLeadSubject,
-    cast_expiry: Option<MonoTimeMs>,
-) -> CountdownId {
+fn countdown_id(rule_id: &str, subject: VoiceLeadSubject) -> CountdownId {
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    (rule, subject, cast_expiry).hash(&mut hasher);
+    (rule_id, subject).hash(&mut hasher);
     CountdownId(hasher.finish())
 }
 
@@ -114,6 +111,7 @@ struct SeenInputs {
 #[derive(Debug, Default)]
 pub struct VoiceProjection {
     book: RuleBook,
+    monster_casts: HashMap<VoiceRuleHandle, monster_cast::CastRound>,
     /// Sole owner of every voice timer.
     tracker: DeadlineTracker,
     buffs: BuffAggregates,
@@ -160,6 +158,7 @@ impl VoiceProjection {
     /// on its next sync.
     pub fn reset_runtime(&mut self, scheduler: &mut DeadlineScheduler) {
         self.tracker.restart(scheduler);
+        self.monster_casts.clear();
         self.book.clear_cooldowns();
         self.clear_derived_state();
     }
@@ -190,8 +189,9 @@ impl VoiceProjection {
         if self.book.rules() == rules.as_slice() {
             return false;
         }
-        self.book = RuleBook::build(rules, &self.book);
-        self.tracker.restart(scheduler);
+        let next = RuleBook::build(rules, &self.book);
+        self.replace_cast_rules(&next, scheduler);
+        self.book = next;
         self.clear_derived_state();
         self.buffs.replace(
             collect_buff_aggregates(entities, &self.buff_composites),
@@ -321,6 +321,7 @@ impl VoiceProjection {
                 self.fire_started(SubjectKey::Alert(AlertKind::MatchmakingPopped), now_ms);
             }
             DomainEvent::SceneChanged { .. } => {
+                self.monster_casts.clear();
                 self.leads.clear();
                 self.reconcile_leads(
                     TimerClass::MonsterSkill,
@@ -397,9 +398,9 @@ impl VoiceProjection {
         match timer {
             VoiceTimer::Lead {
                 rule,
-                subject: subject @ VoiceLeadSubject::MonsterSkill { .. },
+                subject: VoiceLeadSubject::MonsterSkill { .. },
             } => {
-                self.fire_monster_cast(rule, subject, now_ms, scheduled_for, fired_at, scheduler);
+                self.emit_monster_phrase(rule, now_ms, fired_at);
             }
             VoiceTimer::Lead { rule, .. } => {
                 if let Staleness::Fresh { valid_for_ms } = armed.staleness(fired_at) {
@@ -414,12 +415,21 @@ impl VoiceProjection {
                 } = armed.staleness(fired_at)
                     && let Some(rule_spec) = self.book.get(rule)
                 {
-                    let requires_phrase = matches!(subject, VoiceLeadSubject::MonsterSkill { .. });
-                    let cast_expiry =
-                        requires_phrase.then(|| scheduled_for.saturating_add(u64::from(n) * 1_000));
+                    let cast = if matches!(subject, VoiceLeadSubject::MonsterSkill { .. }) {
+                        let Some(round) = self.monster_casts.get(&rule) else {
+                            return;
+                        };
+                        Some(CastDigit {
+                            playback: Arc::clone(&round.playback),
+                            expires: scheduled_for.saturating_add(u64::from(n) * 1000),
+                            speak_before: fired_at.saturating_add(valid_for_ms),
+                        })
+                    } else {
+                        None
+                    };
                     self.pending_ticks.push(CountdownTick {
-                        countdown: countdown_id(rule, subject, cast_expiry),
-                        requires_phrase,
+                        countdown: countdown_id(&rule_spec.id, subject),
+                        cast,
                         n,
                         priority: rule_spec.priority,
                         valid_for_ms,
@@ -464,68 +474,6 @@ impl VoiceProjection {
             self.casts_fired.clear();
         }
         self.casts_fired.insert(key)
-    }
-
-    fn schedule_monster_cast(
-        &mut self,
-        skill_id: i32,
-        now_ms: i64,
-        now: MonoTimeMs,
-        scheduler: &mut DeadlineScheduler,
-    ) {
-        let mut handles = std::mem::take(&mut self.handles);
-        handles.clear();
-        handles.extend_from_slice(self.book.matching(SubjectKey::MonsterSkill(skill_id)));
-        let subject = VoiceLeadSubject::MonsterSkill { skill_id };
-        for &rule in &handles {
-            let Some(VoiceEvent::MonsterSkillCast { delay_ms, .. }) =
-                self.book.get(rule).map(|rule| &rule.trigger.event)
-            else {
-                continue;
-            };
-            if *delay_ms == 0 {
-                self.fire_monster_cast(rule, subject, now_ms, now, now, scheduler);
-            } else {
-                let lead = Lead {
-                    timer: VoiceTimer::Lead { rule, subject },
-                    expires: now.saturating_add(u64::from(*delay_ms)),
-                    lead_ms: 0,
-                    late_ms: None,
-                };
-                self.tracker
-                    .replace_monster_cast(rule, subject, &[lead], now, scheduler);
-            }
-        }
-        self.handles = handles;
-    }
-
-    fn fire_monster_cast(
-        &mut self,
-        rule: VoiceRuleHandle,
-        subject: VoiceLeadSubject,
-        now_ms: i64,
-        due: MonoTimeMs,
-        now: MonoTimeMs,
-        scheduler: &mut DeadlineScheduler,
-    ) {
-        self.leads.clear();
-        if self.fire(rule, now_ms, None, None)
-            && let Some(spec) = self.book.get(rule)
-            && let VoiceEvent::MonsterSkillCast {
-                countdown_window_ms,
-                ..
-            } = spec.trigger.event
-        {
-            let expires = due.saturating_add(u64::from(countdown_window_ms));
-            if spec.countdown_from > 0
-                && let Some(cue) = self.pending_cues.last_mut()
-            {
-                cue.countdown = Some(countdown_id(rule, subject, Some(expires)));
-            }
-            push_ticks(rule, subject, expires, spec.countdown_from, &mut self.leads);
-        }
-        self.tracker
-            .replace_monster_cast(rule, subject, &self.leads, now, scheduler);
     }
 
     /// Fires every `Started` rule on `key`: casts and alerts are

@@ -2546,12 +2546,165 @@ mod entity_monitor_bridge {
         let ticks = h.voice.take_ticks();
         assert_eq!(ticks.len(), 1);
         assert_eq!(ticks[0].n, 3);
-        assert!(ticks[0].requires_phrase);
-        assert_eq!(Some(ticks[0].countdown), cues[0].countdown);
+        assert!(Arc::ptr_eq(
+            &ticks[0].cast.as_ref().unwrap().playback,
+            cues[0].countdown.as_ref().unwrap()
+        ));
         h.drain(50);
         assert_eq!(h.ticks(), [2]);
         h.drain(60);
         assert_eq!(h.ticks(), [1]);
+    }
+
+    fn counting_cast(id: &str, skill: i32) -> VoiceRule {
+        rule(
+            id,
+            trigger(
+                VoiceSubject::MonsterSkill { skill_id: skill },
+                VoiceEvent::MonsterSkillCast {
+                    delay_ms: 0,
+                    countdown_window_ms: 10_000,
+                },
+            ),
+            id,
+            2_000,
+        )
+    }
+
+    #[test]
+    fn cast_digits_follow_the_latest_deadline_and_skip_unfinished_speech() {
+        for (recast, finished_at, first_digit) in [(false, 40, 7), (false, 41, 6), (true, 40, 8)] {
+            let mut h = Harness::new(vec![counting_cast("cast", MONSTER_SKILL)], vec![]);
+            let boss = EntityUuid(30);
+            let mut observations = monster(boss, None);
+            observations.push(cast(boss, MONSTER_SKILL, SkillPhase::Observed));
+            h.step(10, observations);
+            let phrase = h.voice.take_cues().pop().unwrap().countdown.unwrap();
+            let mut spoken = Vec::new();
+            for seq in 10..=120 {
+                if recast && seq == 20 {
+                    h.step(seq, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+                    assert!(h.fired().is_empty());
+                }
+                if seq == finished_at {
+                    phrase.finish_phrase();
+                }
+                h.drain(seq);
+                for tick in h.voice.take_ticks() {
+                    if tick.cast.unwrap().can_play(MonoTimeMs(seq * 100)) {
+                        spoken.push(tick.n);
+                    }
+                }
+            }
+            assert_eq!(spoken, (1..=first_digit).rev().collect::<Vec<_>>());
+            let end = if recast { 12_000 } else { 11_000 };
+            assert!(phrase.is_live(MonoTimeMs(end - 1)));
+            assert!(!phrase.is_live(MonoTimeMs(end)));
+        }
+    }
+
+    #[test]
+    fn replacing_casts_and_editing_another_rule_preserves_independent_deadlines() {
+        let a = counting_cast("a", MONSTER_SKILL);
+        let b = counting_cast("b", MONSTER_SKILL + 1);
+        let mut h = Harness::new(vec![a, b.clone()], vec![]);
+        let boss = EntityUuid(30);
+        let mut observations = monster(boss, None);
+        for skill in [MONSTER_SKILL, MONSTER_SKILL + 1] {
+            observations.push(cast(boss, skill, SkillPhase::Observed));
+        }
+        h.step(10, observations);
+        let cues = h.voice.take_cues();
+        let first = cues[0].countdown.as_ref().unwrap();
+        let other = cues[1].countdown.as_ref().unwrap();
+        h.drain(20);
+        let before_refresh = h.voice.take_ticks();
+        h.step(21, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+        assert!(h.fired().is_empty());
+        assert!(
+            !before_refresh[0]
+                .cast
+                .as_ref()
+                .unwrap()
+                .is_current(MonoTimeMs(2_100))
+        );
+        assert!(
+            before_refresh[1]
+                .cast
+                .as_ref()
+                .unwrap()
+                .is_current(MonoTimeMs(2_100))
+        );
+        h.step(30, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+        let replacement = h.voice.take_cues().pop().unwrap().countdown.unwrap();
+        assert!(!first.is_live(MonoTimeMs(3_000)));
+        assert!(replacement.is_live(MonoTimeMs(3_000)));
+        h.reconfigure(vec![b], 31);
+        assert!(!replacement.is_live(MonoTimeMs(3_100)));
+        h.drain(40);
+        let remaining = h.voice.take_ticks();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].n, 7);
+        assert!(Arc::ptr_eq(
+            &remaining[0].cast.as_ref().unwrap().playback,
+            other
+        ));
+        h.event(
+            41,
+            DomainEvent::SceneChanged {
+                previous_scene_id: None,
+                scene_id: 2,
+                difficulty: None,
+            },
+        );
+        assert!(!other.is_live(MonoTimeMs(4_100)));
+        h.drain(50);
+        assert!(h.ticks().is_empty());
+    }
+
+    #[test]
+    fn a_delayed_phrase_uses_its_requesting_cast_for_the_duplicate_window() {
+        let mut rule = counting_cast("cast", MONSTER_SKILL);
+        rule.trigger.event = VoiceEvent::MonsterSkillCast {
+            delay_ms: 1_500,
+            countdown_window_ms: 8_500,
+        };
+        let mut h = Harness::new(vec![rule], vec![]);
+        let boss = EntityUuid(30);
+        let mut observations = monster(boss, None);
+        observations.push(cast(boss, MONSTER_SKILL, SkillPhase::Observed));
+        h.step(10, observations);
+        h.drain(25);
+        let first = h.voice.take_cues().pop().unwrap().countdown.unwrap();
+        h.step(29, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+        assert!(first.is_live(MonoTimeMs(12_899)));
+        h.step(30, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+        assert!(!first.is_live(MonoTimeMs(3_000)));
+        h.drain(45);
+        let next = h.voice.take_cues().pop().unwrap().countdown.unwrap();
+        assert!(next.is_live(MonoTimeMs(12_999)));
+        h.voice.reset_runtime(&mut h.scheduler);
+        assert!(!next.is_live(MonoTimeMs(4_500)));
+    }
+
+    #[test]
+    fn delay_only_cast_debounces_at_delivery_and_can_outlive_the_display() {
+        let mut rule = counting_cast("cast", MONSTER_SKILL);
+        rule.trigger.event = VoiceEvent::MonsterSkillCast {
+            delay_ms: 3_000,
+            countdown_window_ms: 0,
+        };
+        let mut h = Harness::new(vec![rule], vec![]);
+        let boss = EntityUuid(30);
+        let mut observations = monster(boss, None);
+        observations.push(cast(boss, MONSTER_SKILL, SkillPhase::Observed));
+        h.step(10, observations);
+        h.drain(40);
+        assert_eq!(h.fired(), ["cast"]);
+        h.step(41, vec![cast(boss, MONSTER_SKILL, SkillPhase::Observed)]);
+        h.drain(71);
+        assert_eq!(h.fired(), ["cast"]);
+        assert!(h.ticks().is_empty());
     }
 
     #[test]

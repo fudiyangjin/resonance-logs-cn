@@ -675,6 +675,24 @@ describe("parseLoadoutExport", () => {
     expect("merge" in entries[1]!).toBe(false);
   });
 
+  it("reads monster cast voice settings with and without countdown options", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as Record<string, unknown>;
+    const legacy = { enabled: true, phrase: { source: "auto" } };
+    const counted = { ...legacy, castDelaySeconds: 1.5, castCountdown: true };
+    monster["monsterSkillVoiceConfigs"] = {
+      "7": { onCast: legacy },
+      "8": { onCast: counted },
+    };
+    const result = parseLoadoutExport(data);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    const bindings = result.output.monsterProfile.monsterSkillVoiceConfigs;
+    expect(bindings?.["7"]?.onCast).toMatchObject(legacy);
+    expect(bindings?.["7"]?.onCast?.castCountdown).toBeUndefined();
+    expect(bindings?.["8"]?.onCast).toMatchObject(counted);
+  });
+
   it("keeps the countdown flag of imported monster-skill entries", () => {
     const data = validExport();
     const monster = data["monsterProfile"] as Record<string, unknown>;

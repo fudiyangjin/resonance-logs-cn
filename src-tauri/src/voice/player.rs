@@ -7,8 +7,8 @@
 //! is not meant to hop threads) and exposes a bounded command channel so the
 //! live event loop can `enqueue` cues without ever waiting on audio I/O.
 
+use crate::live::runtime::events::monotonic_now_ms;
 use parking_lot::Mutex;
-use std::collections::HashMap;
 use std::fs::File;
 use std::io::BufReader;
 use std::path::PathBuf;
@@ -21,7 +21,7 @@ use rodio::source::SineWave;
 use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, Source};
 
 use super::error::{VoiceError, VoiceResult};
-use super::models::{CountdownId, VoiceQueuePolicy};
+use super::models::{CastDigit, CastPlayback, CountdownId, VoiceQueuePolicy};
 
 const MAX_QUEUE_LEN: usize = 8;
 const COMMAND_CHANNEL_CAPACITY: usize = 32;
@@ -50,7 +50,7 @@ pub struct QueuedCue {
     pub rule_id: String,
     pub priority: u8,
     pub wav_path: Option<PathBuf>,
-    pub countdown: Option<CountdownId>,
+    pub countdown: Option<Arc<CastPlayback>>,
     /// When the cue stops being worth playing (a lead cue whose moment has
     /// come); a cue still waiting in the queue by then is dropped. `None`
     /// never expires.
@@ -60,6 +60,10 @@ pub struct QueuedCue {
 impl QueuedCue {
     fn is_stale(&self, now: Instant) -> bool {
         self.stale_at.is_some_and(|stale_at| now >= stale_at)
+            || self
+                .countdown
+                .as_ref()
+                .is_some_and(|cast| !cast.is_live(monotonic_now_ms()))
     }
 }
 
@@ -68,7 +72,7 @@ impl QueuedCue {
 #[derive(Debug, Clone)]
 pub struct QueuedTick {
     pub countdown: CountdownId,
-    pub requires_phrase: bool,
+    pub cast: Option<CastDigit>,
     pub priority: u8,
     /// `None` plays the built-in tone, like a cue without audio.
     pub wav_path: Option<PathBuf>,
@@ -77,8 +81,12 @@ pub struct QueuedTick {
 }
 
 impl QueuedTick {
-    fn is_stale(&self, now: Instant) -> bool {
-        self.stale_at.is_some_and(|stale_at| now >= stale_at)
+    fn can_play(&self, now: Instant) -> bool {
+        self.stale_at.is_none_or(|deadline| now < deadline)
+            && self
+                .cast
+                .as_ref()
+                .is_none_or(|digit| digit.can_play(monotonic_now_ms()))
     }
 }
 
@@ -86,12 +94,12 @@ impl QueuedTick {
 /// it, digits of another countdown are not counted unless they outrank it.
 /// Two interleaved countdowns ("3, 3, 2, 2") would be noise.
 const COUNTDOWN_HOLD: Duration = Duration::from_millis(1_500);
-const COMPLETED_PHRASE_HOLD: Duration = Duration::from_secs(60);
 
 /// The countdown that last spoke on the countdown track.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug)]
 struct ActiveCountdown {
     id: CountdownId,
+    cast: Option<Arc<CastPlayback>>,
     priority: u8,
     last_at: Instant,
 }
@@ -234,13 +242,14 @@ trait CueOutput {
     /// Starts `cue` immediately at `volume`. Must not block. The volume is
     /// passed explicitly because the underlying output may be (re)created
     /// lazily here, after any earlier `set_volume` call has been lost.
-    fn start(&mut self, cue: &QueuedCue, volume: f32);
+    /// Returns true only if a source was appended to the device.
+    fn start(&mut self, cue: &QueuedCue, volume: f32) -> bool;
     /// Stops the cue that is playing and discards any pending sound. The
     /// countdown track keeps going.
     fn stop(&mut self);
     /// Starts `tick` immediately on the countdown track, mixed over the
-    /// cue; a digit still sounding there is cut off. Must not block.
-    fn start_tick(&mut self, tick: &QueuedTick, volume: f32);
+    /// cue; a digit still sounding there is cut off. Returns true on playback.
+    fn start_tick(&mut self, tick: &QueuedTick, volume: f32) -> bool;
     /// Silences the countdown track.
     fn stop_ticks(&mut self);
 }
@@ -286,24 +295,30 @@ fn device_or_warn<'a>(
 
 /// Appends the WAV at `wav_path` to `player`, or the fallback tone when
 /// there is none or it cannot be read.
-fn append_audio(player: &Player, wav_path: Option<&PathBuf>) {
-    let Some(wav_path) = wav_path else {
-        player.append(fallback_tone());
-        return;
-    };
-    match File::open(wav_path) {
-        Ok(file) => match Decoder::new(BufReader::new(file)) {
-            Ok(source) => player.append(source),
-            Err(e) => {
-                warn!(target: "app::voice", "cannot decode cue wav {}: {e}", wav_path.display());
-                player.append(fallback_tone());
-            }
-        },
-        Err(e) => {
-            warn!(target: "app::voice", "cannot open cue wav {}: {e}", wav_path.display());
-            player.append(fallback_tone());
-        }
+fn append_audio(
+    player: &Player,
+    wav_path: Option<&PathBuf>,
+    can_start: impl FnOnce() -> bool,
+) -> bool {
+    let source = wav_path.and_then(|path| {
+        let result = File::open(path)
+            .map_err(|e| e.to_string())
+            .and_then(|file| Decoder::new(BufReader::new(file)).map_err(|e| e.to_string()));
+        result
+            .inspect_err(|error| {
+                warn!(target: "app::voice", "cannot load cue wav {}: {error}", path.display());
+            })
+            .ok()
+    });
+    if !can_start() {
+        return false;
     }
+    if let Some(source) = source {
+        player.append(source);
+    } else {
+        player.append(fallback_tone());
+    }
+    true
 }
 
 impl CueOutput for RodioOutput {
@@ -317,10 +332,10 @@ impl CueOutput for RodioOutput {
         }
     }
 
-    fn start(&mut self, cue: &QueuedCue, volume: f32) {
+    fn start(&mut self, cue: &QueuedCue, volume: f32) -> bool {
         let Some(device_sink) = device_or_warn(&self.device_sink, &mut self.warned_no_device)
         else {
-            return;
+            return false;
         };
         let player = self.player.get_or_insert_with(|| {
             // A fresh rodio Player defaults to volume 1.0; apply the
@@ -329,20 +344,27 @@ impl CueOutput for RodioOutput {
             player.set_volume(volume);
             player
         });
-        append_audio(player, cue.wav_path.as_ref());
+        append_audio(player, cue.wav_path.as_ref(), || {
+            !cue.is_stale(Instant::now())
+        })
     }
 
     /// A fresh player per digit, for the reason given on [`Self::stop`]:
     /// replacing the player cuts the previous digit off without blocking.
-    fn start_tick(&mut self, tick: &QueuedTick, volume: f32) {
+    fn start_tick(&mut self, tick: &QueuedTick, volume: f32) -> bool {
         let Some(device_sink) = device_or_warn(&self.device_sink, &mut self.warned_no_device)
         else {
-            return;
+            return false;
         };
         let player = Player::connect_new(device_sink.mixer());
         player.set_volume(volume);
-        append_audio(&player, tick.wav_path.as_ref());
+        if !append_audio(&player, tick.wav_path.as_ref(), || {
+            tick.can_play(Instant::now())
+        }) {
+            return false;
+        }
         self.tick_player = Some(player);
+        true
     }
 
     fn stop_ticks(&mut self) {
@@ -366,8 +388,7 @@ struct WorkerState<O: CueOutput> {
     volume: f32,
     policy: VoiceQueuePolicy,
     playing_priority: Option<u8>,
-    playing_countdown_phrase: Option<CountdownId>,
-    completed_countdown_phrases: HashMap<CountdownId, Instant>,
+    playing_countdown_phrase: Option<Arc<CastPlayback>>,
     /// Who holds the countdown track.
     countdown: Option<ActiveCountdown>,
     stop_epoch: u64,
@@ -383,7 +404,6 @@ impl<O: CueOutput> WorkerState<O> {
             policy: VoiceQueuePolicy::default(),
             playing_priority: None,
             playing_countdown_phrase: None,
-            completed_countdown_phrases: HashMap::new(),
             countdown: None,
             stop_epoch: 0,
         }
@@ -400,31 +420,28 @@ impl<O: CueOutput> WorkerState<O> {
     /// holds the track at a time: another one's digits are dropped while it
     /// is still counting, unless they outrank it.
     fn handle_tick(&mut self, tick: QueuedTick, now: Instant) {
-        if !self.enabled || tick.is_stale(now) {
+        self.record_completed_phrase();
+        if !self.enabled || !tick.can_play(now) {
             return;
         }
-        self.record_completed_phrase(now);
-        if tick.requires_phrase
-            && !self
-                .completed_countdown_phrases
-                .contains_key(&tick.countdown)
-        {
-            return;
-        }
-        let held_by_another = self.countdown.is_some_and(|current| {
+        let held_by_another = self.countdown.as_ref().is_some_and(|current| {
             current.id != tick.countdown
                 && now.saturating_duration_since(current.last_at) < COUNTDOWN_HOLD
                 && tick.priority <= current.priority
+                && current
+                    .cast
+                    .as_ref()
+                    .is_none_or(|round| round.is_live(monotonic_now_ms()))
         });
-        if held_by_another {
+        if held_by_another || !self.output.start_tick(&tick, self.volume) {
             return;
         }
         self.countdown = Some(ActiveCountdown {
             id: tick.countdown,
+            cast: tick.cast.map(|digit| digit.playback),
             priority: tick.priority,
             last_at: now,
         });
-        self.output.start_tick(&tick, self.volume);
     }
 
     fn is_playing(&self) -> bool {
@@ -446,6 +463,10 @@ impl<O: CueOutput> WorkerState<O> {
             return;
         }
 
+        if self.queue.len() >= MAX_QUEUE_LEN {
+            let now = Instant::now();
+            self.queue.retain(|pending| !pending.is_stale(now));
+        }
         if self.queue.len() >= MAX_QUEUE_LEN {
             // Both policies shed the lowest-priority pending cue when full,
             // and refuse the newcomer if it would itself be the lowest.
@@ -476,9 +497,9 @@ impl<O: CueOutput> WorkerState<O> {
     }
 
     fn play_now(&mut self, cue: QueuedCue) {
-        self.output.start(&cue, self.volume);
-        self.playing_priority = Some(cue.priority);
-        self.playing_countdown_phrase = cue.countdown;
+        let started = self.output.start(&cue, self.volume);
+        self.playing_priority = started.then_some(cue.priority);
+        self.playing_countdown_phrase = if started { cue.countdown } else { None };
     }
 
     /// Highest priority first; ties resolve to the oldest arrival. Cues that
@@ -500,21 +521,18 @@ impl<O: CueOutput> WorkerState<O> {
         if self.is_playing() {
             return;
         }
-        self.record_completed_phrase(Instant::now());
+        self.record_completed_phrase();
         match self.pop_next() {
             Some(cue) => self.play_now(cue),
             None => self.playing_priority = None,
         }
     }
 
-    fn record_completed_phrase(&mut self, now: Instant) {
-        self.completed_countdown_phrases.retain(|_, completed| {
-            now.saturating_duration_since(*completed) < COMPLETED_PHRASE_HOLD
-        });
+    fn record_completed_phrase(&mut self) {
         if !self.is_playing()
             && let Some(countdown) = self.playing_countdown_phrase.take()
         {
-            self.completed_countdown_phrases.insert(countdown, now);
+            countdown.finish_phrase();
         }
     }
 
@@ -524,7 +542,6 @@ impl<O: CueOutput> WorkerState<O> {
         self.queue.clear();
         self.playing_priority = None;
         self.playing_countdown_phrase = None;
-        self.completed_countdown_phrases.clear();
         self.countdown = None;
     }
 }
@@ -632,17 +649,19 @@ mod tests {
             self.busy
         }
         fn set_volume(&mut self, _volume: f32) {}
-        fn start(&mut self, cue: &QueuedCue, volume: f32) {
+        fn start(&mut self, cue: &QueuedCue, volume: f32) -> bool {
             self.started.push(cue.rule_id.clone());
             self.start_volumes.push(volume);
             self.busy = true;
+            true
         }
         fn stop(&mut self) {
             self.stops += 1;
             self.busy = false;
         }
-        fn start_tick(&mut self, tick: &QueuedTick, _volume: f32) {
+        fn start_tick(&mut self, tick: &QueuedTick, _volume: f32) -> bool {
             self.ticks.push(tick.countdown.0);
+            true
         }
         fn stop_ticks(&mut self) {
             self.tick_stops += 1;
@@ -652,7 +671,7 @@ mod tests {
     fn tick(countdown: u64, priority: u8) -> QueuedTick {
         QueuedTick {
             countdown: CountdownId(countdown),
-            requires_phrase: false,
+            cast: None,
             priority,
             wav_path: None,
             stale_at: None,
@@ -791,9 +810,11 @@ mod tests {
             }
             fn set_volume(&mut self, _: f32) {}
             fn stop(&mut self) {}
-            fn start_tick(&mut self, _: &QueuedTick, _: f32) {}
+            fn start_tick(&mut self, _: &QueuedTick, _: f32) -> bool {
+                true
+            }
             fn stop_ticks(&mut self) {}
-            fn start(&mut self, current: &QueuedCue, _: f32) {
+            fn start(&mut self, current: &QueuedCue, _: f32) -> bool {
                 let count = {
                     let mut starts = self.starts.lock();
                     starts.push(current.rule_id.clone());
@@ -810,6 +831,7 @@ mod tests {
                 } else {
                     self.handle.shutdown();
                 }
+                true
             }
         }
         let (tx, rx) = sync_channel(COMMAND_CHANNEL_CAPACITY);
@@ -920,12 +942,18 @@ mod tests {
         state.enabled = true;
         let now = Instant::now();
         state.handle_enqueue(cue("other", 1));
+        let expires = crate::live::runtime::events::MonoTimeMs(u64::MAX);
+        let playback = Arc::new(CastPlayback::new(expires));
         state.handle_enqueue(QueuedCue {
-            countdown: Some(CountdownId(1)),
+            countdown: Some(playback.clone()),
             ..cue("cast", 1)
         });
         let digit = QueuedTick {
-            requires_phrase: true,
+            cast: Some(CastDigit {
+                playback,
+                expires,
+                speak_before: expires,
+            }),
             ..tick(1, 1)
         };
         state.handle_tick(digit.clone(), now);
@@ -936,6 +964,133 @@ mod tests {
         finish_current(&mut state);
         state.handle_tick(digit, now);
         assert_eq!(state.output.ticks, [1]);
+    }
+
+    #[test]
+    fn a_cast_can_finish_after_expiry_but_cannot_start_after_it() {
+        let mut state = WorkerState::new(FakeOutput::default());
+        state.enabled = true;
+        let expires = monotonic_now_ms().saturating_add(1_000);
+        let round = Arc::new(CastPlayback::new(expires));
+        let phrase = QueuedCue {
+            countdown: Some(round.clone()),
+            ..cue("cast", 1)
+        };
+        state.handle_enqueue(cue("blocker", 2));
+        state.handle_enqueue(phrase.clone());
+        finish_current(&mut state);
+        assert_eq!(state.output.started, ["blocker", "cast"]);
+        state.handle_enqueue(phrase);
+        round.invalidate();
+        state.advance_queue_if_idle();
+        assert!(state.output.busy);
+        finish_current(&mut state);
+        state.handle_tick(
+            QueuedTick {
+                cast: Some(CastDigit {
+                    playback: round,
+                    expires,
+                    speak_before: expires,
+                }),
+                ..tick(1, 1)
+            },
+            Instant::now(),
+        );
+        assert_eq!(state.output.started, ["blocker", "cast"]);
+        assert!(state.output.ticks.is_empty());
+    }
+
+    #[test]
+    fn interrupted_or_discarded_cast_phrases_never_unlock_digits() {
+        let mut state = WorkerState::new(FakeOutput::default());
+        state.enabled = true;
+        state.policy = VoiceQueuePolicy::InterruptForHigherPriority;
+        let expires = monotonic_now_ms().saturating_add(10_000);
+        let rounds = [1, 2].map(|_| Arc::new(CastPlayback::new(expires)));
+        for round in &rounds {
+            state.handle_enqueue(QueuedCue {
+                countdown: Some(round.clone()),
+                ..cue("cast", 1)
+            });
+        }
+        state.handle_enqueue(cue("urgent", 2));
+        finish_current(&mut state);
+        for playback in rounds {
+            state.handle_tick(
+                QueuedTick {
+                    cast: Some(CastDigit {
+                        playback,
+                        expires,
+                        speak_before: expires,
+                    }),
+                    ..tick(1, 1)
+                },
+                Instant::now(),
+            );
+        }
+        assert_eq!(state.output.started, ["cast", "urgent"]);
+        assert!(state.output.ticks.is_empty());
+    }
+
+    /// Manual listening check with the production device and bundled Mandarin recordings.
+    #[test]
+    #[ignore = "plays two countdowns on the default audio device"]
+    fn audition_cast_countdown_at_the_third_second() {
+        let prompts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("voice-prompts");
+        // This phrase is 1.337 s long. Queue delays place its end on either side of t=3.
+        let phrase = prompts.join("alerts/matchReady.zh-CN.wav");
+        assert!(phrase.is_file());
+        let mut state = WorkerState::new(RodioOutput::open_default());
+        assert!(
+            state.output.device_sink.is_some(),
+            "audition requires an audio device"
+        );
+        state.enabled = true;
+        state.volume = 0.5;
+        for (start_ms, first) in [(1_450, 7), (1_900, 6)] {
+            let start = Instant::now();
+            let expires = monotonic_now_ms().saturating_add(10_000);
+            let playback = Arc::new(CastPlayback::new(expires));
+            let mut spoken = Vec::new();
+            std::thread::sleep(Duration::from_millis(start_ms));
+            state.handle_enqueue(QueuedCue {
+                countdown: Some(playback.clone()),
+                wav_path: Some(phrase.clone()),
+                ..cue("cast", 1)
+            });
+            for n in (1..=8).rev() {
+                let due = start + Duration::from_secs(10 - n);
+                std::thread::sleep(due.saturating_duration_since(Instant::now()));
+                let wav_path = prompts.join(format!("countdown/{n}.zh-CN.wav"));
+                assert!(wav_path.is_file());
+                let now = Instant::now();
+                state.handle_tick(
+                    QueuedTick {
+                        cast: Some(CastDigit {
+                            playback: playback.clone(),
+                            expires,
+                            speak_before: expires.saturating_sub(n * 1_000).saturating_add(300),
+                        }),
+                        wav_path: Some(wav_path),
+                        ..tick(1, 1)
+                    },
+                    now,
+                );
+                if state
+                    .countdown
+                    .as_ref()
+                    .is_some_and(|current| current.last_at == now)
+                {
+                    spoken.push(n);
+                }
+            }
+            std::thread::sleep(
+                (start + Duration::from_secs(10)).saturating_duration_since(Instant::now()),
+            );
+            eprintln!("phrase start {start_ms} ms; spoken digits {spoken:?}");
+            assert_eq!(spoken, (1..=first).rev().collect::<Vec<_>>());
+            state.stop_all();
+        }
     }
 
     #[test]

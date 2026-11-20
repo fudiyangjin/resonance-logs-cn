@@ -14,6 +14,7 @@ import type {
   VoicePhraseBinding,
 } from "$lib/settings-store";
 import type { PhraseIndex, PhraseRequest, VoiceBinding } from "./compile";
+import type { VoiceEventConfigAny } from "./subject-types";
 import { bindingPhrases, type BindingPhrase } from "./phrase-key";
 
 /**
@@ -92,15 +93,19 @@ export function countdownPhraseRequests(
   language: VoiceLanguage,
   voice?: CountdownVoiceSetting,
 ): PhraseRequest[] {
-  const counts = bindings.some(
-    (binding) => "countdown" in binding.config && binding.config.countdown,
-  );
+  const counts = bindings.some(({ config }) => usesCountdown(config));
   if (!counts) return [];
   const phrases = [
     ...countdownPhrases(undefined, language),
     ...(voice?.source === "custom" ? countdownPhrases(voice, language) : []),
   ];
   return phrases.map(({ name, text, language }) => ({ name, text, language }));
+}
+
+export function usesCountdown(config: VoiceEventConfigAny): boolean {
+  return "secondsBefore" in config
+    ? config.countdown === true
+    : config.castCountdown === true;
 }
 
 /**
