@@ -2085,6 +2085,9 @@ export const zhCNMessages = {
   "monsterMonitor.roster.notAttackingMeFirst": "不攻击我的怪优先",
   "monsterMonitor.roster.notAttackingMeFirstDesc":
     "目标是别人的怪排在前面，再排攻击你的和目标未知的怪；每组内仍按血量排序，最多每秒调整一次。",
+  "monsterMonitor.roster.hpSortDirection": "血量百分比排序",
+  "monsterMonitor.roster.hpSortDescending": "从高到低",
+  "monsterMonitor.roster.hpSortAscending": "从低到高",
   "monsterMonitor.roster.showHpValue": "显示具体血量",
   "monsterMonitor.roster.showDistance": "显示距离",
   "monsterMonitor.roster.showDistanceDesc":

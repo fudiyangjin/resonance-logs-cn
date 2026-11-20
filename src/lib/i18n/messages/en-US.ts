@@ -2258,6 +2258,9 @@ export const enUSMessages = {
     "Monsters not attacking me first",
   "monsterMonitor.roster.notAttackingMeFirstDesc":
     "Monsters targeting someone else come first, then those attacking you or with no known target; each group is still ranked by HP%, at most once per second.",
+  "monsterMonitor.roster.hpSortDirection": "Sort by HP percentage",
+  "monsterMonitor.roster.hpSortDescending": "Highest first",
+  "monsterMonitor.roster.hpSortAscending": "Lowest first",
   "monsterMonitor.roster.showHpValue": "Show HP values",
   "monsterMonitor.roster.showDistance": "Show distance",
   "monsterMonitor.roster.showDistanceDesc":

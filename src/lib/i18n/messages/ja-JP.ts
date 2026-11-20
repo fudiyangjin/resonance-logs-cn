@@ -2227,6 +2227,9 @@ export const jaJPMessages = {
     "自分を攻撃していないモンスターを優先",
   "monsterMonitor.roster.notAttackingMeFirstDesc":
     "他の人を狙っているモンスターを先に並べ、次にあなたを攻撃しているものと対象不明のものを並べます。各グループ内は HP% 順で、並べ替えは最大1秒に1回です。",
+  "monsterMonitor.roster.hpSortDirection": "HP 割合の並び順",
+  "monsterMonitor.roster.hpSortDescending": "高い順",
+  "monsterMonitor.roster.hpSortAscending": "低い順",
   "monsterMonitor.roster.showHpValue": "HP の数値を表示",
   "monsterMonitor.roster.showDistance": "距離を表示",
   "monsterMonitor.roster.showDistanceDesc":

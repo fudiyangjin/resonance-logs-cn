@@ -31,14 +31,19 @@ describe("normalizeMonsterRosterOptions", () => {
     expect(normalizeMonsterRosterOptions({ normalRows: Number.NaN })).toEqual(
       createDefaultMonsterRosterOptions(),
     );
+    expect(
+      normalizeMonsterRosterOptions({ normalRows: 8 }).hpSortDirection,
+    ).toBe("desc");
   });
 
   it("clamps the row count and keeps flags only when true", () => {
     const options = normalizeMonsterRosterOptions({
       normalRows: 99,
+      hpSortDirection: "asc",
       tankMode: true,
     });
     expect(options.normalRows).toBe(MAX_ROSTER_NORMAL_ROWS);
+    expect(options.hpSortDirection).toBe("asc");
     expect(options.tankMode).toBe(true);
     expect(options.showHpValue).toBe(false);
   });

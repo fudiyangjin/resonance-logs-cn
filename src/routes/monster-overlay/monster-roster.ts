@@ -12,7 +12,7 @@
  *   the first `normalRows` normal and elite monsters in rank order.
  * Blocked monsters without a watched skill are left out entirely.
  *
- * The rank is HP%, highest first, optionally after putting the monsters
+ * The rank is HP% in the chosen direction, optionally after putting the monsters
  * attacking someone else first. It is refreshed at most once per
  * `ROSTER_RESORT_MS` so rows do not jump with every hit; a monster that just
  * joined is slotted in right away.
@@ -27,6 +27,7 @@ import {
   rosterSkillCooldownMs,
   rosterSkillFirstCastMs,
 } from "$lib/roster-skill-entries";
+import type { MonsterRosterOptions } from "$lib/settings-store";
 
 export const ROSTER_RESORT_MS = 1_000;
 /** How long an instant (non-sing) cast is shown as "just cast". */
@@ -103,28 +104,26 @@ export type RosterCompare = (
   right: RosterMonsterState,
 ) => number;
 
-function byHpDescending(
-  left: RosterMonsterState,
-  right: RosterMonsterState,
-): number {
-  return hpRatio(right) - hpRatio(left) || left.joinedSeq - right.joinedSeq;
-}
-
 /**
- * The rank order: HP% highest first. With `notAttackingMeFirst`, monsters
- * whose target is known and is not the local player come before the rest
- * (those attacking the local player or with no known target).
+ * Rank by HP% in the chosen direction. With `notAttackingMeFirst`, monsters
+ * whose target is known and is not the local player come before the rest.
  */
 export function rosterRankComparator(
   notAttackingMeFirst: boolean,
   localUuid: string | null,
+  hpSortDirection: MonsterRosterOptions["hpSortDirection"] = "desc",
 ): RosterCompare {
-  if (!notAttackingMeFirst || localUuid === null) return byHpDescending;
+  const direction = hpSortDirection === "asc" ? 1 : -1;
+  const byHp: RosterCompare = (left, right) =>
+    direction * (hpRatio(left) - hpRatio(right)) ||
+    left.joinedSeq - right.joinedSeq;
+  if (!notAttackingMeFirst || localUuid === null) return byHp;
   const group = (monster: RosterMonsterState) =>
     monster.targetUuid !== null && monster.targetUuid !== localUuid ? 0 : 1;
-  return (left, right) =>
-    group(left) - group(right) || byHpDescending(left, right);
+  return (left, right) => group(left) - group(right) || byHp(left, right);
 }
+
+const byHpDescending = rosterRankComparator(false, null);
 
 function isBlocked(
   monster: RosterMonsterState,

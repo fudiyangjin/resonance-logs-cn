@@ -1381,6 +1381,7 @@ export type MonsterRosterOptions = {
   /** Normal and elite monsters listed by name in rank order; the rest fold
    * into one strip of mini bars. Bosses are always listed. */
   normalRows: number;
+  hpSortDirection: "asc" | "desc";
   /** Tank view: counts and lists monsters attacking someone else. */
   tankMode: boolean;
   /** Rank monsters attacking someone else before the rest, each group by

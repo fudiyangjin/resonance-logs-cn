@@ -55,7 +55,9 @@ type RosterProjection = {
 // Plain module state, not `$state`: the previous ranking and displays only
 // feed the next recomputation (stable order, instance reuse) and must not
 // trigger one.
-let lastRank: RosterRank | null = null;
+let lastRank:
+  | (RosterRank & Pick<MonsterRosterOptions, "hpSortDirection">)
+  | null = null;
 let lastRoster: MonsterRosterDisplay | null = null;
 
 const rosterOptions = $derived(
@@ -248,6 +250,12 @@ function rosterPlaceholder(
     skillOnly: false,
     skills: [],
   });
+  const strip = [
+    { uuid: "preview-strip-1", ratio: 0.7 },
+    { uuid: "preview-strip-2", ratio: 0.45 },
+    { uuid: "preview-strip-3", ratio: 0.08 },
+  ];
+  if (options.hpSortDirection === "asc") strip.reverse();
   return {
     count: 6,
     tankMode: options.tankMode,
@@ -262,11 +270,7 @@ function rosterPlaceholder(
       row("preview-boss", "boss", 0.76),
       row("preview-normal", "normal", 0.92),
     ],
-    strip: [
-      { uuid: "preview-strip-1", ratio: 0.7 },
-      { uuid: "preview-strip-2", ratio: 0.45 },
-      { uuid: "preview-strip-3", ratio: 0.08 },
-    ],
+    strip,
     stripHighestText: formatRosterPercent(0.7),
     stripLowestText: formatRosterPercent(0.08),
     isPlaceholder: true,
@@ -286,17 +290,19 @@ const rosterProjection = $derived.by((): RosterProjection => {
   const scaffold = isMonsterLayoutScaffold();
   const payload = liveMonsterRosterStore.data;
   const monsters = payload?.monsters ?? [];
+  const { hpSortDirection } = options;
 
   const rank = rankRoster(
-    lastRank,
+    lastRank?.hpSortDirection === hpSortDirection ? lastRank : null,
     visibleRosterMonsters(payload, blockedMonsterIds),
     Date.now(),
     rosterRankComparator(
       options.notAttackingMeFirst,
       payload?.localUuid ?? null,
+      hpSortDirection,
     ),
   );
-  lastRank = rank;
+  lastRank = { ...rank, hpSortDirection };
   const nextDeadlineMs = rank.pending ? rank.sortedAt + ROSTER_RESORT_MS : null;
 
   const view =

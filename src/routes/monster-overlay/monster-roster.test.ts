@@ -119,6 +119,23 @@ describe("rankRoster", () => {
     expect(next.pending).toBe(false);
   });
 
+  it.each([
+    ["asc", ["low", "first-tie", "second-tie", "high"]],
+    ["desc", ["high", "first-tie", "second-tie", "low"]],
+  ] as const)(
+    "ranks HP percentages in %s order and breaks ties by join order",
+    (direction, expected) => {
+      const firstTie = monster("first-tie", 40);
+      const secondTie = monster("second-tie", 40, { hp: 80, maxHp: 200 });
+      const low = monster("low", 20, { hp: 2_000, maxHp: 10_000 });
+      const high = monster("high", 90, { hp: 90, maxHp: 100 });
+      const compare = rosterRankComparator(false, null, direction);
+      expect(
+        rankRoster(null, [high, secondTie, firstTie, low], 0, compare).order,
+      ).toEqual(expected);
+    },
+  );
+
   it("only checks neighbours between resorts instead of sorting again", () => {
     const monsters = Array.from({ length: 30 }, (_, index) =>
       monster(`m${index}`, 90 - index),
@@ -164,6 +181,10 @@ describe("rankRoster", () => {
       "on-me",
       "no-target",
     ]);
+    expect(
+      rankRoster(null, monsters, 0, rosterRankComparator(true, "local", "asc"))
+        .order,
+    ).toEqual(["on-summon", "on-priest", "no-target", "on-me"]);
 
     // Off, or without a known local player, it is the plain HP rank.
     for (const compare of [
@@ -233,6 +254,40 @@ describe("buildRosterView", () => {
 
     expect(uuids(result.rows)).toEqual(["b2", "b1"]);
     expect(result.strip.map((bar) => bar.uuid)).toEqual(["e1", "n1"]);
+  });
+
+  it("gives lower-HP minions the named rows in ascending order", () => {
+    const monsters = [
+      monster("target", 80),
+      monster("watched-high", 90, { monsterId: 200 }),
+      monster("watched-low", 20, { monsterId: 200 }),
+      monster("boss-high", 80, { kind: "boss" }),
+      monster("boss-low", 10, { kind: "boss" }),
+      monster("high", 90),
+      monster("mid", 60),
+      monster("elite-low", 30, { kind: "elite" }),
+      monster("normal-low", 40),
+    ];
+    const compare = rosterRankComparator(false, null, "asc");
+    const result = view(monsters, {
+      currentTargetUuid: "target",
+      watchedSkillIds: [7],
+      normalRows: 2,
+      order: rankRoster(null, monsters, 0, compare).order,
+    });
+
+    expect(uuids(result.rows)).toEqual([
+      "target",
+      "watched-low",
+      "watched-high",
+      "boss-low",
+      "boss-high",
+      "elite-low",
+      "normal-low",
+    ]);
+    expect(result.strip.map((bar) => bar.uuid)).toEqual(["mid", "high"]);
+    expect(result.stripHighestRatio).toBe(0.9);
+    expect(result.stripLowestRatio).toBe(0.6);
   });
 
   it("promotes monsters attacking someone else in tank mode", () => {

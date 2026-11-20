@@ -10,14 +10,15 @@ Lists the HP of each monster in combat with you or a teammate:
 
 - your **target** is pinned to the top and marked with ★;
 - every **boss** gets its own row;
-- the first few **normal and elite monsters** in rank order get rows too (5 by default). They are ranked by HP%, highest first, or with the monsters not attacking you first;
+- the first few **normal and elite monsters** in rank order get rows too (5 by default);
 - the rest are folded into one strip of mini bars that shows the highest and lowest HP among them. However many there are, none is hidden.
 
-Bars update live; the order changes at most once per second so rows do not jump around. A monster that dies or resets leaves the roster right away.
+Bars update live. HP changes can reorder rows at most once per second. Changing the sort direction takes effect immediately. A monster that dies or resets leaves the roster right away.
 
 | Setting | Effect |
 | --- | --- |
 | **{{ui:monsterMonitor.roster.normalRows}}** | How many normal and elite monsters get their own row, 0–20 |
+| **{{ui:monsterMonitor.roster.hpSortDirection}}** | Sort by remaining HP percentage, highest first (default) or lowest first. With lowest first, normal and elite monsters with lower HP percentages get rows first |
 | **{{ui:monsterMonitor.roster.tankMode}}** | The header counts the monsters not attacking you and whom they attack; each of them gets a row that names its target |
 | **{{ui:monsterMonitor.roster.notAttackingMeFirst}}** | Monsters targeting someone else come first, then those attacking you or with no known target, each group by HP. The rows go to the monsters ranked first |
 | **{{ui:monsterMonitor.roster.showHpValue}}** | Shows the HP value next to the percentage |

@@ -14,6 +14,7 @@ import {
 } from "$lib/loadouts.svelte.js";
 import { applyActiveLiveProfileToMirror } from "$lib/live-meter-profile.svelte.js";
 import { parseLoadoutExport } from "$lib/loadout-import";
+import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
 import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
 
 /**
@@ -162,6 +163,27 @@ describe("exportLoadout normalization", () => {
     expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.width).toBe(168);
     switchLoadout(loadoutId);
     expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.width).toBe(320);
+  });
+
+  it("round-trips the roster sort direction and restores it on loadout switches", () => {
+    const { loadoutId } = resetWithLegacyLoadout();
+    updateMonsterMonitor((state) => ({
+      roster: { ...state.roster, hpSortDirection: "asc" },
+    }));
+    const data = exportLoadout(loadoutId);
+    const parsed = parseLoadoutExport(JSON.parse(JSON.stringify(data)));
+    if (!parsed.success) throw new Error(parsed.issues.join("\n"));
+    expect(parsed.output.monsterProfile.roster.hpSortDirection).toBe("asc");
+
+    const importedId = importLoadout(parsed.output);
+    switchLoadout(loadoutId);
+    updateMonsterMonitor((state) => ({
+      roster: { ...state.roster, hpSortDirection: "desc" },
+    }));
+    switchLoadout(importedId);
+    expect(SETTINGS.monsterMonitor.state.roster.hpSortDirection).toBe("asc");
+    switchLoadout(loadoutId);
+    expect(SETTINGS.monsterMonitor.state.roster.hpSortDirection).toBe("desc");
   });
 
   it("re-imports byte-for-byte the same as parsing directly", () => {

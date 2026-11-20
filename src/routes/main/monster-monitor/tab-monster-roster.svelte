@@ -168,6 +168,24 @@
     </small>
   </label>
 
+  <label class="style-field">
+    <span>{t("monsterMonitor.roster.hpSortDirection")}</span>
+    <select
+      class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+      value={options.hpSortDirection}
+      onchange={(event) => {
+        const hpSortDirection = event.currentTarget.value;
+        if (hpSortDirection === "asc" || hpSortDirection === "desc") {
+          updateOptions({ hpSortDirection });
+        }
+      }}
+    >
+      <option value="desc">{t("monsterMonitor.roster.hpSortDescending")}</option
+      >
+      <option value="asc">{t("monsterMonitor.roster.hpSortAscending")}</option>
+    </select>
+  </label>
+
   <div class="space-y-1">
     <SettingsSwitch
       label={t("monsterMonitor.roster.tankMode")}

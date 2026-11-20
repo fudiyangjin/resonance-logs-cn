@@ -730,6 +730,7 @@ describe("parseLoadoutExport", () => {
     const profile = result.output.monsterProfile;
     expect(profile.roster).toEqual({
       normalRows: 8,
+      hpSortDirection: "desc",
       tankMode: true,
       notAttackingMeFirst: false,
       showHpValue: false,

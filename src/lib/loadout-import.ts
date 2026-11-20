@@ -648,6 +648,10 @@ const monsterRosterOptionsSchema = v.optional(
       finiteNumberSchema,
       defaultMonster.roster.normalRows,
     ),
+    hpSortDirection: v.optional(
+      v.picklist(["asc", "desc"]),
+      defaultMonster.roster.hpSortDirection,
+    ),
     tankMode: v.optional(v.boolean(), false),
     notAttackingMeFirst: v.optional(v.boolean(), false),
     showHpValue: v.optional(v.boolean(), false),

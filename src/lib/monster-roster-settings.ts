@@ -25,6 +25,7 @@ const MAX_MONSTER_ID = 2_147_483_647;
 export function createDefaultMonsterRosterOptions(): MonsterRosterOptions {
   return {
     normalRows: DEFAULT_ROSTER_NORMAL_ROWS,
+    hpSortDirection: "desc",
     tankMode: false,
     notAttackingMeFirst: false,
     showHpValue: false,
@@ -43,6 +44,7 @@ export function normalizeMonsterRosterOptions(
       typeof rows === "number" && Number.isFinite(rows)
         ? Math.min(MAX_ROSTER_NORMAL_ROWS, Math.max(0, Math.round(rows)))
         : DEFAULT_ROSTER_NORMAL_ROWS,
+    hpSortDirection: value.hpSortDirection === "asc" ? "asc" : "desc",
     tankMode: value.tankMode === true,
     notAttackingMeFirst: value.notAttackingMeFirst === true,
     showHpValue: value.showHpValue === true,
