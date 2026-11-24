@@ -48,7 +48,7 @@
     entity,
     playerName,
     skillType,
-    elapsedSecs,
+    elapsedMs,
     targetEntityUuid = null,
     takenMonsterKey = null,
     entityNames,
@@ -59,7 +59,7 @@
     /** Display name, already privacy-filtered by the parent. */
     playerName: string;
     skillType: SkillType;
-    elapsedSecs: number;
+    elapsedMs: number;
     /** Damage drill-down: show only skills hitting this target. */
     targetEntityUuid?: string | null;
     /** Tanked drill-down: monster source key, or "total" / null for all. */
@@ -96,7 +96,7 @@
   }
 
   const skillGrouping = $derived.by(() => {
-    const durationSecs = Math.max(1, elapsedSecs);
+    const durationSecs = elapsedMs / 1_000;
     if (skillType === "dps" && targetEntityUuid !== null) {
       const target = entity.dmgPerTarget.find(
         (value) => value.targetEntityUuid === targetEntityUuid,

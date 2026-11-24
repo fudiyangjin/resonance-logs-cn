@@ -14,7 +14,6 @@ use crate::live::hp_link::{HpLinkEvent, HpShare};
 use crate::live::ipc::topic::{Topic, TopicMask};
 use crate::live::marker_skills::KEY_SKILL_IDS;
 use crate::live::projection_set::{ProjectionSet, TopicPublication};
-use crate::live::projections::timeline::classify_marker;
 use crate::live::protocol::attrs as attr_type;
 use crate::live::runtime::entity_context::{EntityContext, EntityState};
 use crate::live::runtime::events::{
@@ -214,7 +213,7 @@ impl LiveCore {
                     envelope.event = DomainEvent::CombatHitAccepted(hit);
                 }
                 self.apply_projection_envelope(&mut envelope)?;
-                if classify_marker(&envelope, &self.entities).is_some()
+                if self.projections.routes_timeline(&envelope, &self.entities)
                     && let Some(marker) = self.segments.route_marker(&envelope)
                 {
                     self.projections.apply_marker(&marker, &self.entities)?;

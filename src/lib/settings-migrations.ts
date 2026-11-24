@@ -31,6 +31,7 @@ import {
   startAccessibilityStore,
   startLiveMeterStores,
   startSkillDamageFontsStore,
+  startHistoryRecordingStore,
   withReferenceHudColors,
   withReferenceMonsterHudColors,
   type LiveAppearance,
@@ -1068,6 +1069,7 @@ export function initializeMonitoringSettings(): Promise<MonitoringInitialization
         startAccessibilityStore(),
         startLiveMeterStores(),
         startSkillDamageFontsStore(),
+        startHistoryRecordingStore(),
       ]);
       const legacyLiveProfileData = await readLiveMirrorSnapshot();
       // `appearance` is a brand-new store (unlike `challengeWatch`, which

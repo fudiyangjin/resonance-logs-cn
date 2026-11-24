@@ -1,10 +1,11 @@
 # 应用设置
 
-**{{ui:routes.tools.appSettings}}** 汇集了与具体功能无关的全局设置：语言、主窗口外观、抓包、快捷键和诊断工具。这些设置保存在本机，**不随方案导出分享**。
+**{{ui:routes.tools.appSettings}}** 汇集了与具体功能无关的全局设置：语言、主窗口外观、历史记录内容、抓包、快捷键和诊断工具。这些设置保存在本机，**不随方案导出分享**。
 
 | 标签页 | 内容 |
 | --- | --- |
 | [{{ui:appSettings.tabs.general}}](#通用) | 界面语言、关闭按钮行为、队伍共享、Boss 血量上报 |
+| [{{ui:appSettings.tabs.history}}](#历史记录) | 爆发复盘要记录的持续技能和增益、历史记录保留数量 |
 | [{{ui:appSettings.tabs.appearance}}](#外观) | 主窗口配色、背景图、字体 |
 | [{{ui:appSettings.tabs.network}}](#网络) | 抓包方式与网卡 |
 | [{{ui:appSettings.tabs.shortcuts}}](#快捷键) | 全局快捷键 |
@@ -19,6 +20,11 @@
 
 > [!NOTE]
 > 血量上报只发送：游戏区服（由游戏客户端判断）、所在线路、怪物 ID、血量（每 5% 一档），以及需要区分刷新点的几只魔法生物的大致坐标。不包含账号、角色 ID 或角色名。
+
+## 历史记录
+
+- **{{ui:historyRecording.casts.title}}** 和 **{{ui:historyRecording.buffs.title}}**：决定历史记录额外保存哪些内容，供 [爆发复盘](../dps/history.md#爆发复盘) 使用。增益在你和所有可见玩家身上记录；当前技能监控方案 [Buff 覆盖率](../monitor/buff-coverage.md) 监听列表中的增益也会记录。协奏二档、三档和战斗幻想增益是内置的，始终记录，不占「记录增益」的 64 个名额，完整列表在「{{ui:historyRecording.builtin.title}}」一栏查看。只影响之后录制的战斗。
+- **{{ui:appSettings.historyRetention.title}}**：自动保留的未收藏历史记录数量，默认 200 条，可调整为 1–2000 条，下次启动时按时间清理较早的记录。
 
 ## 外观
 

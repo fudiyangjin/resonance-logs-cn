@@ -1,5 +1,7 @@
 //! Pure historical projections and backend-neutral detail/range DTOs.
 
+pub mod burst;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::ops::Range;
 
@@ -453,7 +455,10 @@ impl HistoryProjectionReducer {
                         replay: death.replay.as_ref().map(DeathRecord::from),
                     });
             }
-            HistoryEvent::EntityContext(_) | HistoryEvent::Buff(_) => {}
+            HistoryEvent::EntityContext(_)
+            | HistoryEvent::Buff(_)
+            | HistoryEvent::TrackedCast(_)
+            | HistoryEvent::Unknown => {}
         }
     }
 
@@ -562,65 +567,15 @@ impl HistoryProjectionReducer {
         let entities = entity_ids
             .into_iter()
             .map(|entity_id| {
-                let context = self.contexts.get(&entity_id);
-                let stats = combat.entities.get(&entity_id);
-                let inferred_spec = stats
-                    .map(|stats| stats.class_spec)
-                    .filter(|spec| *spec != ClassSpec::Unknown);
-                let context_spec = context.and_then(|value| value.class_spec);
-                let spec_name = inferred_spec.or_else(|| {
-                    context_spec
-                        .map(ClassSpec::from_i32)
-                        .filter(|spec| *spec != ClassSpec::Unknown)
-                });
-                let damage_targets = stats.map_or_else(Vec::new, |stats| {
-                    history_targets(
-                        &stats.damage_targets,
-                        &stats.damage_skills,
-                        HistoryMetric::Damage,
-                        &self.contexts,
-                    )
-                });
-                let healing_targets = stats.map_or_else(Vec::new, |stats| {
-                    history_targets(
-                        &stats.healing_targets,
-                        &stats.healing_skills,
-                        HistoryMetric::Healing,
-                        &self.contexts,
-                    )
-                });
-                let taken_sources =
-                    stats.map_or_else(Vec::new, |stats| history_sources(&stats.taken_sources));
                 let deaths = self.deaths.remove(&entity_id).unwrap_or_default();
-                EncounterEntityData {
-                    entity_id: entity_id.to_string(),
-                    display_uid: context.map_or(entity_id, |value| value.display_uid),
-                    name: context.and_then(|value| value.name.clone()),
-                    class_id: inferred_spec
-                        .map(get_class_id_from_spec)
-                        .or_else(|| context.and_then(|value| value.class_id)),
-                    class_spec: inferred_spec.map(|spec| spec as i32).or(context_spec),
-                    class_spec_name: spec_name.map(get_class_spec),
-                    ability_score: context.and_then(|value| value.ability_score),
-                    season_strength: context.and_then(|value| value.season_strength),
-                    monster_id: context.and_then(|value| value.monster_id),
-                    totals: EncounterTotalsData {
-                        damage: stats.map_or(0, |stats| stats.damage.total).to_string(),
-                        boss_damage: stats
-                            .map_or(0, |stats| stats.damage_boss_only.total)
-                            .to_string(),
-                        healing: stats.map_or(0, |stats| stats.healing.total).to_string(),
-                        effective_healing: stats
-                            .map_or(0, |stats| stats.healing.effective_total)
-                            .to_string(),
-                        damage_taken: stats.map_or(0, |stats| stats.taken.total).to_string(),
-                    },
-                    skills: stats.map_or_else(Vec::new, history_skills),
-                    damage_targets,
-                    healing_targets,
-                    taken_sources,
+                let stats = combat.entities.get(&entity_id);
+                history_entity_data(
+                    entity_id,
+                    EntityIdentity::infer(entity_id, self.contexts.get(&entity_id), stats),
+                    stats,
+                    &self.contexts,
                     deaths,
-                }
+                )
             })
             .collect();
         let damage_hits = std::mem::take(&mut self.entity_damage_hits)
@@ -672,62 +627,46 @@ impl HistoryProjectionReducer {
     }
 }
 
-/// Per-key wall-clock span state used while replaying merged buff edges.
+/// Presence intervals with expiry fallback, shared by wall-clock coverage and
+/// sequence-aware burst analysis. Refreshes extend an existing interval.
 #[derive(Debug, Default)]
-struct BuffSpanState {
-    on_since_ms: Option<u64>,
-    expires_hint_ms: Option<u64>,
-    spans: Vec<EncounterBuffSpanData>,
+struct BuffSpanState<T> {
+    on_since_ms: Option<T>,
+    expires_hint_ms: Option<T>,
+    spans: Vec<std::ops::Range<T>>,
 }
 
-impl BuffSpanState {
-    /// Closes an expired presence at its hint before applying time `at`.
-    fn settle(&mut self, at: u64) {
-        let Some(on_since) = self.on_since_ms else {
-            return;
-        };
-        let Some(hint) = self.expires_hint_ms else {
-            return;
-        };
-        if hint <= at {
-            self.push_span(on_since, hint);
-            self.on_since_ms = None;
-            self.expires_hint_ms = None;
+impl<T: Ord + Copy> BuffSpanState<T> {
+    fn settle(&mut self, at: T) {
+        if let Some(hint) = self.expires_hint_ms
+            && hint <= at
+        {
+            self.close(hint);
         }
     }
 
-    fn push_span(&mut self, start: u64, end: u64) {
-        if end > start {
-            self.spans.push(EncounterBuffSpanData {
-                start_ms: start,
-                end_ms_exclusive: end,
-            });
-        }
-    }
-
-    fn set_on(&mut self, at: u64, hint: Option<u64>) {
-        self.settle(at);
-        if self.on_since_ms.is_none() {
-            self.on_since_ms = Some(at);
-        }
-        self.expires_hint_ms = hint;
-    }
-
-    fn set_off(&mut self, at: u64) {
-        self.settle(at);
-        if let Some(on_since) = self.on_since_ms.take() {
-            self.push_span(on_since, at);
+    fn close(&mut self, end: T) {
+        if let Some(start) = self.on_since_ms.take()
+            && start < end
+        {
+            self.spans.push(start..end);
         }
         self.expires_hint_ms = None;
     }
 
-    fn finish(mut self, range_end: u64) -> Vec<EncounterBuffSpanData> {
-        if let Some(on_since) = self.on_since_ms.take() {
-            let end = self
-                .expires_hint_ms
-                .map_or(range_end, |hint| hint.min(range_end));
-            self.push_span(on_since, end);
-        }
+    fn set_on(&mut self, at: T, hint: Option<T>) {
+        self.settle(at);
+        self.on_since_ms.get_or_insert(at);
+        self.expires_hint_ms = hint;
+    }
+
+    fn set_off(&mut self, at: T) {
+        self.settle(at);
+        self.close(at);
+    }
+
+    fn finish(mut self, end: T) -> Vec<std::ops::Range<T>> {
+        self.set_off(end);
         self.spans
     }
 }
@@ -785,7 +724,7 @@ fn build_buff_timeline(
     replay.sort_unstable_by_key(ReplayItem::sequence);
 
     let mut tracker = BuffCoverageTracker::default();
-    let mut span_states: BTreeMap<(i64, i32), BuffSpanState> = BTreeMap::new();
+    let mut span_states: BTreeMap<(i64, i32), BuffSpanState<u64>> = BTreeMap::new();
     let mut lane_grace = BTreeMap::<(i64, i32), Vec<EncounterBuffGraceData>>::new();
     let mut active_spans = Vec::<EncounterBuffSpanData>::new();
     let mut grace_points = Vec::<EncounterBuffGraceData>::new();
@@ -863,7 +802,14 @@ fn build_buff_timeline(
             base_id: key.1,
             covered_active_ms: u64::try_from(tracker.coverage_ms(key).min(effective_active_ms))
                 .unwrap_or(u64::MAX),
-            spans: state.finish(range.end),
+            spans: state
+                .finish(range.end)
+                .into_iter()
+                .map(|span| EncounterBuffSpanData {
+                    start_ms: span.start,
+                    end_ms_exclusive: span.end,
+                })
+                .collect(),
             grace_points: lane_grace.remove(&key).unwrap_or_default(),
         })
         .collect();
@@ -873,6 +819,129 @@ fn build_buff_timeline(
         grace_points,
         lanes,
     })
+}
+
+/// Display identity of a history entity, independent of the measured window.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct EntityIdentity {
+    display_uid: i64,
+    name: Option<String>,
+    class_id: Option<i32>,
+    class_spec: Option<i32>,
+    class_spec_name: Option<String>,
+    ability_score: Option<i32>,
+    season_strength: Option<i32>,
+    monster_id: Option<i32>,
+}
+
+impl EntityIdentity {
+    /// The recorded context, preferring the spec inferred from `stats` (the
+    /// skills actually used) over the recorded one.
+    fn infer(
+        entity_id: i64,
+        context: Option<&HistoryEntityContext>,
+        stats: Option<&CombatantStats>,
+    ) -> Self {
+        let inferred_spec = stats
+            .map(|stats| stats.class_spec)
+            .filter(|spec| *spec != ClassSpec::Unknown);
+        let context_spec = context.and_then(|value| value.class_spec);
+        let spec_name = inferred_spec.or_else(|| {
+            context_spec
+                .map(ClassSpec::from_i32)
+                .filter(|spec| *spec != ClassSpec::Unknown)
+        });
+        Self {
+            display_uid: context.map_or(entity_id, |value| value.display_uid),
+            name: context.and_then(|value| value.name.clone()),
+            class_id: inferred_spec
+                .map(get_class_id_from_spec)
+                .or_else(|| context.and_then(|value| value.class_id)),
+            class_spec: inferred_spec.map(|spec| spec as i32).or(context_spec),
+            class_spec_name: spec_name.map(get_class_spec),
+            ability_score: context.and_then(|value| value.ability_score),
+            season_strength: context.and_then(|value| value.season_strength),
+            monster_id: context.and_then(|value| value.monster_id),
+        }
+    }
+}
+
+impl From<EncounterEntityData> for EntityIdentity {
+    fn from(entity: EncounterEntityData) -> Self {
+        Self {
+            display_uid: entity.display_uid,
+            name: entity.name,
+            class_id: entity.class_id,
+            class_spec: entity.class_spec,
+            class_spec_name: entity.class_spec_name,
+            ability_score: entity.ability_score,
+            season_strength: entity.season_strength,
+            monster_id: entity.monster_id,
+        }
+    }
+}
+
+fn history_entity_data(
+    entity_id: i64,
+    identity: EntityIdentity,
+    stats: Option<&CombatantStats>,
+    contexts: &BTreeMap<i64, HistoryEntityContext>,
+    deaths: Vec<EncounterDeathData>,
+) -> EncounterEntityData {
+    let damage_targets = stats.map_or_else(Vec::new, |stats| {
+        history_targets(
+            &stats.damage_targets,
+            &stats.damage_skills,
+            HistoryMetric::Damage,
+            contexts,
+        )
+    });
+    let healing_targets = stats.map_or_else(Vec::new, |stats| {
+        history_targets(
+            &stats.healing_targets,
+            &stats.healing_skills,
+            HistoryMetric::Healing,
+            contexts,
+        )
+    });
+    let taken_sources = stats.map_or_else(Vec::new, |stats| history_sources(&stats.taken_sources));
+    let EntityIdentity {
+        display_uid,
+        name,
+        class_id,
+        class_spec,
+        class_spec_name,
+        ability_score,
+        season_strength,
+        monster_id,
+    } = identity;
+    EncounterEntityData {
+        entity_id: entity_id.to_string(),
+        display_uid,
+        name,
+        class_id,
+        class_spec,
+        class_spec_name,
+        ability_score,
+        season_strength,
+        monster_id,
+        totals: EncounterTotalsData {
+            damage: stats.map_or(0, |stats| stats.damage.total).to_string(),
+            boss_damage: stats
+                .map_or(0, |stats| stats.damage_boss_only.total)
+                .to_string(),
+            healing: stats.map_or(0, |stats| stats.healing.total).to_string(),
+            effective_healing: stats
+                .map_or(0, |stats| stats.healing.effective_total)
+                .to_string(),
+            damage_taken: stats.map_or(0, |stats| stats.taken.total).to_string(),
+        },
+        skills: stats.map_or_else(Vec::new, history_skills),
+        damage_targets,
+        healing_targets,
+        taken_sources,
+        deaths,
+    }
 }
 
 fn push_merged_span(spans: &mut Vec<EncounterBuffSpanData>, start: u64, end: u64) {
@@ -1105,7 +1174,8 @@ pub fn load_encounter_detail_query(
 ) -> Result<EncounterDetailQuery, HistoryQueryError> {
     let descriptor = load_encounter_descriptor(conn, summary.id)?;
     let projection = load_projection(conn, summary.id)?;
-    let timeline_end_ms_exclusive = encounter_duration_ms(&summary);
+    let timeline_end_ms_exclusive =
+        encounter_duration_ms(summary.duration, summary.started_at_ms, summary.ended_at_ms);
     let chunks = if projection.is_some() {
         load_chunks_for_range(conn, summary.id, 0, timeline_end_ms_exclusive)?
     } else {
@@ -1282,15 +1352,19 @@ pub enum HistoryQueryError {
     ProjectionQualityMismatch { encounter_id: i32 },
     #[error("encounter {encounter_id} chunk metadata is inconsistent")]
     ChunkMetadataMismatch { encounter_id: i32 },
+    #[error("invalid burst review target {0:?}")]
+    InvalidTarget(String),
+    /// The database actor could not be reached or failed the request.
+    #[error("{0}")]
+    Database(String),
 }
 
-fn encounter_duration_ms(summary: &EncounterSummaryDto) -> u64 {
-    let duration_ms = if summary.duration.is_finite() && summary.duration > 0.0 {
-        (summary.duration * 1_000.0).ceil().min(u64::MAX as f64) as u64
+fn encounter_duration_ms(duration: f64, started_at_ms: i64, ended_at_ms: Option<i64>) -> u64 {
+    let duration_ms = if duration.is_finite() && duration > 0.0 {
+        (duration * 1_000.0).ceil().min(u64::MAX as f64) as u64
     } else {
-        summary
-            .ended_at_ms
-            .and_then(|ended| ended.checked_sub(summary.started_at_ms))
+        ended_at_ms
+            .and_then(|ended| ended.checked_sub(started_at_ms))
             .and_then(|duration| u64::try_from(duration).ok())
             .unwrap_or_default()
     };
@@ -1383,7 +1457,8 @@ fn empty_summary(encounter_id: i32) -> EncounterSummaryDto {
 mod tests {
     use super::*;
     use crate::database::history_codec::{
-        HistoryDeath, HistoryHit, HistorySkillCast, HistoryStream, encode_history_chunk,
+        HistoryDeath, HistoryHit, HistorySkillCast, HistoryStream, HistoryTrackedCast,
+        TrackedCastEdge, encode_history_chunk,
     };
     use crate::live::projections::combat::accumulator::CombatHitFlags;
     use crate::live::projections::death::{
@@ -2400,6 +2475,146 @@ mod tests {
         assert_eq!(full.totals.healing, "40");
         assert_eq!(full.markers.len(), 1);
         assert_eq!(full.markers[0].offset_ms, 2_500);
+    }
+
+    #[test]
+    fn burst_load_replays_recorded_cast_edges_and_filters_the_selected_target() {
+        let mut summary = empty_summary(1);
+        summary.local_player_id = Some(1);
+        let mut other = hit(3, 120, 200);
+        if let HistoryEvent::Hit(h) = &mut other.event {
+            h.target_entity_id = 3;
+        }
+        if let HistoryEvent::Hit(h) = &mut other.event {
+            h.actor_entity_id = 5;
+        }
+        let events = vec![hit(2, 110, 80), other];
+        let mut reducer = HistoryProjectionReducer::new(0..1000).unwrap();
+        for event in &events {
+            reducer.apply(event);
+        }
+        let mut snapshot = reducer.finish_detail(1, summary.clone());
+        snapshot.last_sequence = 5;
+        let stored = encode_detail_projection(&snapshot).unwrap();
+        let cast_edge = |sequence, offset_ms, started| HistoryEnvelope {
+            sequence,
+            offset_ms,
+            event: HistoryEvent::TrackedCast(HistoryTrackedCast {
+                caster_entity_id: 1,
+                skill_id: 1241,
+                edge: if started {
+                    TrackedCastEdge::Started
+                } else {
+                    TrackedCastEdge::Completed
+                },
+            }),
+        };
+        let timeline = vec![
+            cast_edge(0, 100, true),
+            HistoryEnvelope {
+                sequence: 1,
+                offset_ms: 105,
+                event: HistoryEvent::SkillCast(HistorySkillCast {
+                    caster_entity_id: 1,
+                    skill_id: 1737,
+                    kind: HistoryCastKind::KeySkill,
+                    remodel_level: None,
+                }),
+            },
+            cast_edge(4, 140, false),
+            HistoryEnvelope {
+                sequence: 5,
+                offset_ms: 145,
+                event: HistoryEvent::SkillCast(HistorySkillCast {
+                    caster_entity_id: 1,
+                    skill_id: 42,
+                    kind: HistoryCastKind::Fantasy,
+                    remodel_level: None,
+                }),
+            },
+        ];
+        let marker_only = stored_chunk(1, HistoryStream::Timeline, 0, vec![timeline[1].clone()]);
+        let query = EncounterDetailQuery {
+            summary,
+            descriptor: EncounterHistoryDescriptor {
+                encounter_id: 1,
+                quality_flags: stored.quality_flags,
+                started_at_ms: 0,
+                ended_at_ms: Some(170),
+            },
+            projection: Some(StoredProjection {
+                encounter_id: 1,
+                last_sequence: 5,
+                quality_flags: stored.quality_flags,
+                data: stored.data,
+            }),
+            chunks: vec![
+                stored_chunk(1, HistoryStream::Combat, 0, events),
+                stored_chunk(1, HistoryStream::Timeline, 0, timeline),
+            ],
+            timeline_end_ms_exclusive: 125,
+        };
+        let request = burst::BurstRequest {
+            source: Some(burst::BurstSource::Cast(1241)),
+            fantasy_round_ms: Default::default(),
+            target: Some("2".into()),
+            round_index: 0,
+        };
+        let old_query = EncounterDetailQuery {
+            summary: query.summary.clone(),
+            descriptor: query.descriptor.clone(),
+            projection: query.projection.clone(),
+            chunks: vec![marker_only],
+            timeline_end_ms_exclusive: 125,
+        };
+        let old = serde_json::to_value(
+            burst::project(
+                old_query,
+                &burst::BurstRequest {
+                    source: None,
+                    target: None,
+                    ..request.clone()
+                },
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(old["sources"], serde_json::json!([]));
+        assert!(old["source"].is_null());
+        let range = project_encounter_range(
+            EncounterRangeQuery {
+                encounter_id: query.summary.id,
+                descriptor: query.descriptor.clone(),
+                projection: query.projection.clone().unwrap(),
+                chunks: query.chunks.clone(),
+            },
+            100,
+            140,
+        )
+        .unwrap();
+        let expected = range
+            .entities
+            .iter()
+            .find(|entity| entity.entity_id == "1")
+            .unwrap();
+        let expected_skills = serde_json::to_value(&expected.skills).unwrap();
+        let expected_damage = expected.totals.damage.clone();
+        let review = serde_json::to_value(burst::project(query, &request).unwrap()).unwrap();
+        assert_eq!(
+            review["sources"],
+            serde_json::json!([{"cast": 1241}, {"fantasy": 42}])
+        );
+        assert_eq!(review["window"]["entities"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            review["window"]["entities"][0]["skills"][0]["stats"]["total"],
+            "80"
+        );
+        assert_eq!(
+            review["window"]["entities"][0]["totals"]["damage"],
+            expected_damage
+        );
+        assert_eq!(review["window"]["entities"][0]["skills"], expected_skills);
+        assert_eq!(review["rounds"][0]["endMs"], 140);
     }
 
     #[test]

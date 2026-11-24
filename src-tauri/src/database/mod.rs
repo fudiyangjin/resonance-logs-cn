@@ -19,6 +19,9 @@ use crate::database::schema as sch;
 
 use self::event_journal::{FinalizeEncounter, FinalizeOutcome, InsertOutcome, RecordingEncounter};
 use self::history_codec::EncodedHistoryChunk;
+use self::history_query::burst::{
+    BurstLoad, BurstRequest, BurstReview, BurstReviewCache, BurstVersion, load_burst,
+};
 use self::history_query::{
     EncounterDetailData, EncounterDetailQuery, EncounterRangeData, EncounterRangeQuery,
 };
@@ -65,6 +68,12 @@ enum DatabaseRequest {
     LoadDetail {
         encounter_id: i32,
         reply: mpsc::SyncSender<Result<EncounterDetailQuery, String>>,
+    },
+    /// SQL only; the prepared result lives in [`BurstReviewCache`].
+    LoadBurst {
+        encounter_id: i32,
+        cached: Option<BurstVersion>,
+        reply: mpsc::SyncSender<Result<BurstLoad, String>>,
     },
     LoadRange {
         encounter_id: i32,
@@ -247,6 +256,15 @@ fn database_actor(mut conn: SqliteConnection, receiver: mpsc::Receiver<DatabaseR
                     });
                 let _ = reply.send(result);
             }
+            DatabaseRequest::LoadBurst {
+                encounter_id,
+                cached,
+                reply,
+            } => {
+                let result = load_burst(&mut conn, encounter_id, cached.as_ref())
+                    .map_err(|error| error.to_string());
+                let _ = reply.send(result);
+            }
             DatabaseRequest::LoadRange {
                 encounter_id,
                 start_ms,
@@ -386,6 +404,25 @@ pub fn load_history_detail(encounter_id: i32) -> Result<EncounterDetailData, Str
         reply,
     })?;
     history_query::project_encounter_detail(query).map_err(|error| error.to_string())
+}
+
+/// Reads on the actor, prepares on the calling worker, and reuses the
+/// prepared encounter while its stored version is unchanged.
+pub fn load_history_burst(
+    cache: &BurstReviewCache,
+    encounter_id: i32,
+    review: &BurstRequest,
+) -> Result<BurstReview, String> {
+    cache
+        .review(encounter_id, review, |cached| {
+            request(|reply| DatabaseRequest::LoadBurst {
+                encounter_id,
+                cached,
+                reply,
+            })
+            .map_err(history_query::HistoryQueryError::Database)
+        })
+        .map_err(|error| error.to_string())
 }
 
 pub fn load_history_range(
@@ -614,6 +651,54 @@ mod tests {
         .bind::<diesel::sql_types::Integer, _>(is_favorite)
         .execute(conn)
         .expect("insert encounter");
+    }
+
+    #[test]
+    fn burst_load_reads_blobs_only_when_the_stored_version_changed() {
+        use sch::{encounter_projection as p, encounters as e};
+        let mut conn = memory_conn();
+        insert_test_encounter(&mut conn, 0, Some(1000), 0);
+        let id = e::table.select(e::id).first(&mut conn).unwrap();
+        assert!(matches!(
+            load_burst(&mut conn, id, None).unwrap(),
+            BurstLoad::NoProjection
+        ));
+
+        let summary = commands::load_encounter_summary(&mut conn, id).unwrap();
+        let snapshot = history_query::HistoryProjectionReducer::new(0..1000)
+            .unwrap()
+            .finish_detail(id, summary);
+        let projection = history_query::encode_detail_projection(&snapshot).unwrap();
+        diesel::insert_into(p::table)
+            .values((
+                p::encounter_id.eq(id),
+                p::last_sequence.eq(projection.last_sequence as i64),
+                p::quality_flags.eq(projection.quality_flags),
+                p::data.eq(projection.data),
+            ))
+            .execute(&mut conn)
+            .unwrap();
+        let BurstLoad::Changed(first) = load_burst(&mut conn, id, None).unwrap() else {
+            panic!("a finalized encounter loads its inputs");
+        };
+        let version = first.version.clone();
+        assert!(matches!(
+            load_burst(&mut conn, id, Some(&version)).unwrap(),
+            BurstLoad::Unchanged
+        ));
+
+        diesel::update(e::table.find(id))
+            .set(e::local_player_id.eq(1_i64))
+            .execute(&mut conn)
+            .unwrap();
+        assert!(matches!(
+            load_burst(&mut conn, id, Some(&version)).unwrap(),
+            BurstLoad::Changed(_)
+        ));
+        diesel::delete(e::table.find(id))
+            .execute(&mut conn)
+            .unwrap();
+        assert!(load_burst(&mut conn, id, Some(&version)).is_err());
     }
 
     #[test]

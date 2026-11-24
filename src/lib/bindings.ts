@@ -232,6 +232,25 @@ async getEncounterRange(encounterId: number, startMs: number, endMs: number) : P
     else return { status: "error", error: e  as any };
 }
 },
+async getEncounterBurstReview(encounterId: number, request: BurstRequest) : Promise<Result<BurstReview, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_encounter_burst_review", { encounterId, request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Frees the prepared encounter when its burst review panel closes.
+ */
+async releaseEncounterBurstReview(encounterId: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("release_encounter_burst_review", { encounterId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async deleteEncounter(encounterId: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_encounter", { encounterId }) };
@@ -730,6 +749,17 @@ export type BuffCoverageEntry = { baseId: number; coveredMs: number; activeMs: n
  * timing and layer are that member's; a missing member carries none.
  */
 export type BuffFocusState = { memberId: number; missing: boolean }
+export type BuffKey = { owner: BuffOwner; id: number }
+/**
+ * Whose buff: the local player, or any teammate of a class spec. Teammates
+ * are named by spec so a remembered choice carries over to other parties.
+ */
+export type BuffOwner = "local" |
+/**
+ * Present while any damage-board teammate of this spec (never the local
+ * player) has the buff.
+ */
+{ spec: number }
 /**
  * Represents a buff update state.
  */
@@ -739,6 +769,64 @@ export type BuffUpdateState = { baseId: number; layer: number; durationMs: numbe
  * so a long local buff list does not grow.
  */
 focus?: BuffFocusState | null }
+/**
+ * How long one buff was present within the selected round.
+ */
+export type BurstBuffCoverage = { key: BuffKey; roundMs: number }
+/**
+ * The teammates behind a [`BuffOwner::Spec`] in this encounter.
+ */
+export type BurstBuffOwner = { spec: number;
+/**
+ * Decimal entity ids (they exceed 2^53).
+ */
+entityIds: string[] }
+export type BurstRequest = {
+/**
+ * `None` (or a source this encounter lacks) selects the first source.
+ */
+source: BurstSource | null;
+/**
+ * Remembered round length per fantasy skill id; others last
+ * [`DEFAULT_FANTASY_ROUND_MS`].
+ */
+fantasyRoundMs: Partial<{ [key in number]: number }>;
+/**
+ * Damage target entity id (decimal string, ids exceed 2^53).
+ */
+target: string | null; roundIndex: number }
+export type BurstReview = {
+/**
+ * Every recorded buff present in the selected round (in [`BuffKey`]
+ * order) except the source; empty when the round has no end.
+ */
+buffCoverage: BurstBuffCoverage[]; sources: BurstSource[];
+/**
+ * The source actually reviewed.
+ */
+source: BurstSource | null;
+/**
+ * The round length used when the source is a fantasy.
+ */
+fantasyRoundMs: number | null;
+/**
+ * Who each spec owner among the recorded buffs is.
+ */
+buffOwners: BurstBuffOwner[]; rounds: BurstRound[]; selected: number;
+/**
+ * The selected round's team board; `None` when it has no end.
+ */
+window: BurstWindowData | null }
+export type BurstRound = { startMs: number; endMs: number | null;
+/**
+ * The end was never recorded, or the encounter ended first.
+ */
+incomplete: boolean }
+/**
+ * Ordered casts, then buffs (local first, then by spec), then fantasies.
+ */
+export type BurstSource = { cast: number } | { buff: BuffKey } | { fantasy: number }
+export type BurstWindowData = { entities: EncounterEntityData[]; elapsedMs: number }
 export type CounterAction = "reset" | "freeze" | "resetAndFreeze" | "resetAndFreezeKeepCounting" | "resetAndStartCount" | "startCount" | "noOp"
 export type CounterRule = { ruleId: number; sources: CounterSource[]; effectSlots: EffectSlotConfig[] }
 export type CounterSource = { damageBySkillKey: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageBySkillKeyOnce: { skillKeys: number[]; increment: number; requiredTypeFlags?: number | null } } | { damageBySkillKeySelfTarget: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { anyDamage: { increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageTaken: { skillKeys?: number[] | null; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { fightResourceSpent: { resourceId: number; unitsRequired: number; increment: number } } | { buffAdded: { buffId: number; sourceConfigId?: number | null; increment: number } } | { buffLayerSpent: { buffId: number; unitsRequired: number; increment: number } } | { buffDurationTick: { buffId: number; tickIntervalMs: number; increment: number; attrCondition?: TickAttrCondition | null } } | { skillCast: { skillBaseIds: number[]; increment: number } } | { skillDurationTick: { skillBaseId: number; tickIntervalMs: number; increment: number } } | { skillCastComplete: { skillBaseIds: number[]; increment: number } } | { movementDistance: { buffId: number; attrId: number; metersRequired: number; increment: number } }
@@ -952,6 +1040,21 @@ export type HistoryPlayerSearchResult = { names: string[];
  */
 uids: HistoryUidCandidateDto[] }
 export type HistoryQualityFlag = "incompleteSegment" | "missingEntityContext" | "saturatedAmount"
+/**
+ * What history records beyond the always-recorded combat facts ("历史记录"
+ * settings). Global: it never changes with a loadout or with the skill
+ * monitor profile, unlike the HUD coverage list it is merged with.
+ */
+export type HistoryRecordingSnapshot = {
+/**
+ * Local skills whose starts and completions are recorded ("记录持续技能").
+ */
+trackedCasts: number[];
+/**
+ * Buffs recorded on every visible player, on top of the coverage list
+ * and the built-in list (which this limit never counts).
+ */
+buffIds: number[] }
 export type HistoryUidCandidateDto = { uid: number;
 /**
  * Every name recorded with this UID, newest first.
@@ -1351,7 +1454,7 @@ export type ModelState = { kind: "notInstalled" } | { kind: "installing" } | { k
 export type ModuleInfo = { name: string; config_id: number; uuid: number; quality: number; parts: ModulePart[] }
 export type ModulePart = { id: number; name: string; value: number }
 export type ModuleSolution = { modules: ModuleInfo[]; score: number; attr_breakdown: Partial<{ [key in string]: number }> }
-export type MonitorRuntimeSnapshot = { i18n: I18nRuntimeSnapshot; live: LiveRuntimeSnapshot; skill: SkillRuntimeSnapshot; monster: MonsterRuntimeSnapshot; teammate: TeammateRuntimeSnapshot; teammateCd: TeammateCdRuntimeSnapshot; skillDamage: SkillDamageRuntimeSnapshot; monsterRoster: MonsterRosterRuntimeSnapshot; buffComposites: BuffCompositeSpec[] }
+export type MonitorRuntimeSnapshot = { i18n: I18nRuntimeSnapshot; live: LiveRuntimeSnapshot; skill: SkillRuntimeSnapshot; monster: MonsterRuntimeSnapshot; teammate: TeammateRuntimeSnapshot; teammateCd: TeammateCdRuntimeSnapshot; historyRecording: HistoryRecordingSnapshot; skillDamage: SkillDamageRuntimeSnapshot; monsterRoster: MonsterRosterRuntimeSnapshot; buffComposites: BuffCompositeSpec[] }
 /**
  * Which caster population a monster-buff voice rule observes.
  */
@@ -1868,7 +1971,7 @@ priority: number; cooldownMs: number; phraseIdByTier?: Partial<{ [key in number]
  */
 leadAdvanceMs?: number;
 /**
- * `ExpiringIn` only: count the last seconds down from this number
+ * Count the last seconds down from this number
  * (one digit per second, on the second). 0 does not count.
  */
 countdownFrom?: number }

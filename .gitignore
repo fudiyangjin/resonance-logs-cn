@@ -45,6 +45,7 @@ handoff.md
 .gemini
 .continue
 .agent
+.agents
 .cursor
 CLAUDE.md
 .kilocode/
@@ -68,3 +69,4 @@ latest.en-US.json
 latest.ja-JP.json
 .vscode/settings.json
 *.pyc
+skills-lock.json

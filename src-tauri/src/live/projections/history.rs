@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use crate::database::event_journal::RecordingEncounter;
 use crate::database::history_codec::{
     HistoryBuff, HistoryDeath, HistoryEntityContext, HistoryEnvelope, HistoryEvent, HistoryHit,
-    HistorySkillCast,
+    HistorySkillCast, HistoryTrackedCast,
 };
 use crate::database::history_query::{HistoryQualityFlag, quality_flags_to_bits};
 use crate::live::history_writer::{HistoryFinalization, HistoryWriterHandle};
@@ -136,6 +136,20 @@ impl HistoryProjection {
             _ => {}
         }
         Ok(())
+    }
+
+    /// Persists one edge of a configured local cast. The detail projection
+    /// never reads these, so the reducer only observes the sequence.
+    pub fn record_tracked_cast(
+        &mut self,
+        envelope: &DomainEnvelope,
+        cast: HistoryTrackedCast,
+        segment_offset_ms: u64,
+    ) -> Result<(), String> {
+        if !self.accepts(envelope) {
+            return Ok(());
+        }
+        self.persist(segment_offset_ms, HistoryEvent::TrackedCast(cast), false)
     }
 
     pub fn apply_marker(

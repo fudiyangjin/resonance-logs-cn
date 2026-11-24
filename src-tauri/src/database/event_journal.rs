@@ -530,6 +530,7 @@ mod tests {
             include_str!("../../migrations/2026-03-07-000000_add_active_combat_duration/up.sql"),
             include_str!("../../migrations/2026-04-29-000000_id_name_frontend_lookup/up.sql"),
             include_str!("../../migrations/2026-07-30-000000_event_journal/up.sql"),
+            include_str!("../../migrations/2026-09-28-000000_add_encounter_note/up.sql"),
         ] {
             conn.batch_execute(migration).expect("run migration");
         }

@@ -1,6 +1,8 @@
 //! Whitelist-driven buff presence timeline and live coverage.
 //!
-//! Tracks the configured watch list on every visible character entity,
+//! The whitelist is the HUD coverage list plus the global history recording
+//! list and the built-in one; only the coverage list produces HUD rows. It is tracked on every
+//! visible character entity,
 //! merging concurrent instances of one base id into a single presence.
 //! Presence edges are handed back for history persistence; live coverage is
 //! accumulated for the local player through the shared
@@ -20,6 +22,7 @@ use std::sync::Arc;
 
 use crate::database::history_codec::{HistoryBuff, HistoryBuffEdge};
 use crate::live::active_window::{ActiveWindowAdvance, BuffCoverageTracker};
+use crate::live::history_builtins::HISTORY_BUILTIN_BUFF_IDS;
 use crate::live::ipc::models::BuffCoverageEntry;
 use crate::live::projections::buff_presence::BuffCompositeCatalog;
 use crate::live::runtime::entity_context::EntityContext;
@@ -45,18 +48,26 @@ pub struct BuffTimelineProjection {
 }
 
 impl BuffTimelineProjection {
+    /// `hud_ids` are the coverage rows (also recorded); `recorded_ids`, like
+    /// the built-in list, are only recorded into history.
     pub fn apply_config(
         &mut self,
-        ids: &[i32],
+        hud_ids: &[i32],
+        recorded_ids: &[i32],
         composites: Arc<BuffCompositeCatalog>,
         entities: &EntityContext,
         current_offset_ms: Option<u64>,
         mut expires_offset: impl FnMut(MonoTimeMs) -> u64,
     ) -> Vec<HistoryBuff> {
         self.composites = composites;
-        self.whitelist = ids.iter().copied().collect();
+        self.whitelist = hud_ids
+            .iter()
+            .chain(recorded_ids)
+            .chain(HISTORY_BUILTIN_BUFF_IDS.iter())
+            .copied()
+            .collect();
         self.hud_order.clear();
-        for id in ids.iter().copied() {
+        for id in hud_ids.iter().copied() {
             if !self.hud_order.contains(&id) {
                 self.hud_order.push(id);
             }
@@ -614,7 +625,14 @@ mod tests {
 
     fn projection() -> BuffTimelineProjection {
         let mut projection = BuffTimelineProjection::default();
-        projection.apply_config(&[BASE], Arc::default(), &EntityContext::new(), None, |_| 0);
+        projection.apply_config(
+            &[BASE],
+            &[],
+            Arc::default(),
+            &EntityContext::new(),
+            None,
+            |_| 0,
+        );
         projection.segment_active = true;
         projection
     }
@@ -743,6 +761,7 @@ mod tests {
         );
         let edges = projection.apply_config(
             &[],
+            &[],
             Arc::default(),
             &EntityContext::new(),
             Some(2_000),
@@ -754,6 +773,33 @@ mod tests {
             projection
                 .coverage_payload(&EntityContext::new(), 0)
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn recorded_only_ids_reach_history_but_never_the_hud() {
+        const RECORDED: i32 = 77;
+        let mut projection = BuffTimelineProjection::default();
+        projection.apply_config(
+            &[],
+            &[RECORDED],
+            Arc::default(),
+            &EntityContext::new(),
+            None,
+            |_| 0,
+        );
+        projection.segment_active = true;
+        let mut event = buff_event(BuffTransition::Applied, 1, 1, false, local_roles());
+        event.state.base_id = RECORDED;
+        let edges = projection.apply_buff(&event, true, 0, None);
+        assert_eq!(edges.len(), 1, "recorded for history");
+        assert_eq!(edges[0].base_id, RECORDED);
+        assert!(projection.hud_order.is_empty(), "no HUD coverage row");
+        assert!(
+            !projection.observe_hit(Some(crate::live::active_window::active_window_advance(
+                None, 1_000,
+            ))),
+            "no HUD rows: hits never dirty the coverage topic"
         );
     }
 
@@ -855,6 +901,7 @@ mod tests {
             let mut projection = BuffTimelineProjection::default();
             projection.apply_config(
                 &[COMPOSITE],
+                &[],
                 Arc::new(catalog),
                 &EntityContext::new(),
                 None,

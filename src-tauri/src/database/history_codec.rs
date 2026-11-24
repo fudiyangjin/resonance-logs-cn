@@ -211,7 +211,33 @@ pub struct HistoryBuff {
     pub expires_offset_ms: Option<u64>,
 }
 
+/// Start or completion of a configured local cast ("记录持续技能").
+///
+/// Completions carry no cast instance; readers pair them FIFO per skill, the
+/// same rule the entity layer uses for live skill durations.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryTrackedCast {
+    pub caster_entity_id: i64,
+    pub skill_id: i32,
+    pub edge: TrackedCastEdge,
+}
+
+/// Development builds also wrote damage ids with a start; decoding ignores
+/// them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TrackedCastEdge {
+    Started,
+    Completed,
+}
+
+/// Persisted history fact.
+///
+/// Serialization is derived (tag before content). Deserialization is written
+/// by hand so an event type written by a newer build decodes as
+/// [`HistoryEvent::Unknown`] instead of failing the whole chunk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", content = "data", rename_all = "snake_case")]
 pub enum HistoryEvent {
     Hit(HistoryHit),
@@ -219,14 +245,22 @@ pub enum HistoryEvent {
     EntityContext(HistoryEntityContext),
     Death(HistoryDeath),
     Buff(HistoryBuff),
+    TrackedCast(HistoryTrackedCast),
+    /// Decoded from an unrecognized type; never written.
+    #[serde(skip_serializing)]
+    Unknown,
 }
 
 impl HistoryEvent {
-    pub const fn stream_kind(&self) -> HistoryStream {
+    /// `None` for [`HistoryEvent::Unknown`], which belongs to no stream.
+    pub const fn stream_kind(&self) -> Option<HistoryStream> {
         match self {
-            Self::Hit(_) | Self::Death(_) => HistoryStream::Combat,
-            Self::SkillCast(_) | Self::Buff(_) => HistoryStream::Timeline,
-            Self::EntityContext(_) => HistoryStream::Context,
+            Self::Hit(_) | Self::Death(_) => Some(HistoryStream::Combat),
+            Self::SkillCast(_) | Self::Buff(_) | Self::TrackedCast(_) => {
+                Some(HistoryStream::Timeline)
+            }
+            Self::EntityContext(_) => Some(HistoryStream::Context),
+            Self::Unknown => None,
         }
     }
 
@@ -238,8 +272,180 @@ impl HistoryEvent {
             Self::Hit(_) => 384,
             Self::SkillCast(_) => 72,
             Self::Buff(_) => 96,
+            Self::TrackedCast(_) => 80,
             Self::Death(death) => estimated_death_size(death),
             Self::EntityContext(context) => 96 + context.name.as_ref().map_or(0, String::len),
+            Self::Unknown => 0,
+        }
+    }
+}
+
+mod tolerant_event {
+    //! Hand-written `Deserialize` for [`HistoryEvent`]: identifiers are
+    //! matched without allocating, and unknown types skip their content with
+    //! `IgnoredAny` (no buffering on the hot hit path).
+    use super::HistoryEvent;
+    use serde::de::{self, IgnoredAny, MapAccess, SeqAccess, Visitor};
+    use serde::{Deserialize, Deserializer};
+    use std::fmt;
+
+    #[derive(Clone, Copy)]
+    enum Tag {
+        Hit,
+        SkillCast,
+        EntityContext,
+        Death,
+        Buff,
+        TrackedCast,
+        Unknown,
+    }
+
+    enum Field {
+        Type,
+        Data,
+        Other,
+    }
+
+    struct TagVisitor;
+
+    impl Visitor<'_> for TagVisitor {
+        type Value = Tag;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a history event type")
+        }
+
+        fn visit_str<E: de::Error>(self, value: &str) -> Result<Tag, E> {
+            Ok(match value {
+                "hit" => Tag::Hit,
+                "skill_cast" => Tag::SkillCast,
+                "entity_context" => Tag::EntityContext,
+                "death" => Tag::Death,
+                "buff" => Tag::Buff,
+                "tracked_cast" => Tag::TrackedCast,
+                _ => Tag::Unknown,
+            })
+        }
+
+        fn visit_bytes<E: de::Error>(self, value: &[u8]) -> Result<Tag, E> {
+            std::str::from_utf8(value).map_or(Ok(Tag::Unknown), |value| self.visit_str(value))
+        }
+    }
+
+    impl<'de> Deserialize<'de> for Tag {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            deserializer.deserialize_identifier(TagVisitor)
+        }
+    }
+
+    struct FieldVisitor;
+
+    impl Visitor<'_> for FieldVisitor {
+        type Value = Field;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("`type` or `data`")
+        }
+
+        fn visit_str<E: de::Error>(self, value: &str) -> Result<Field, E> {
+            Ok(match value {
+                "type" => Field::Type,
+                "data" => Field::Data,
+                _ => Field::Other,
+            })
+        }
+
+        fn visit_bytes<E: de::Error>(self, value: &[u8]) -> Result<Field, E> {
+            std::str::from_utf8(value).map_or(Ok(Field::Other), |value| self.visit_str(value))
+        }
+    }
+
+    impl<'de> Deserialize<'de> for Field {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            deserializer.deserialize_identifier(FieldVisitor)
+        }
+    }
+
+    struct EventVisitor;
+
+    impl<'de> Visitor<'de> for EventVisitor {
+        type Value = HistoryEvent;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a tagged history event")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<HistoryEvent, A::Error> {
+            let mut tag = None;
+            while let Some(field) = map.next_key::<Field>()? {
+                match field {
+                    Field::Type => {
+                        if tag.is_some() {
+                            return Err(de::Error::duplicate_field("type"));
+                        }
+                        tag = Some(map.next_value::<Tag>()?);
+                    }
+                    Field::Data => {
+                        // The derived serializer always writes the tag first.
+                        let Some(tag) = tag else {
+                            return Err(de::Error::custom("history event data precedes its type"));
+                        };
+                        let event = match tag {
+                            Tag::Hit => HistoryEvent::Hit(map.next_value()?),
+                            Tag::SkillCast => HistoryEvent::SkillCast(map.next_value()?),
+                            Tag::EntityContext => HistoryEvent::EntityContext(map.next_value()?),
+                            Tag::Death => HistoryEvent::Death(map.next_value()?),
+                            Tag::Buff => HistoryEvent::Buff(map.next_value()?),
+                            Tag::TrackedCast => HistoryEvent::TrackedCast(map.next_value()?),
+                            Tag::Unknown => {
+                                map.next_value::<IgnoredAny>()?;
+                                HistoryEvent::Unknown
+                            }
+                        };
+                        while map.next_key::<IgnoredAny>()?.is_some() {
+                            map.next_value::<IgnoredAny>()?;
+                        }
+                        return Ok(event);
+                    }
+                    Field::Other => {
+                        map.next_value::<IgnoredAny>()?;
+                    }
+                }
+            }
+            match tag {
+                Some(Tag::Unknown) => Ok(HistoryEvent::Unknown),
+                Some(_) => Err(de::Error::missing_field("data")),
+                None => Err(de::Error::missing_field("type")),
+            }
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<HistoryEvent, A::Error> {
+            fn next<'de, T: Deserialize<'de>, A: SeqAccess<'de>>(
+                seq: &mut A,
+                index: usize,
+            ) -> Result<T, A::Error> {
+                seq.next_element()?
+                    .ok_or_else(|| de::Error::invalid_length(index, &"a type and its data"))
+            }
+            let tag: Tag = next(&mut seq, 0)?;
+            Ok(match tag {
+                Tag::Hit => HistoryEvent::Hit(next(&mut seq, 1)?),
+                Tag::SkillCast => HistoryEvent::SkillCast(next(&mut seq, 1)?),
+                Tag::EntityContext => HistoryEvent::EntityContext(next(&mut seq, 1)?),
+                Tag::Death => HistoryEvent::Death(next(&mut seq, 1)?),
+                Tag::Buff => HistoryEvent::Buff(next(&mut seq, 1)?),
+                Tag::TrackedCast => HistoryEvent::TrackedCast(next(&mut seq, 1)?),
+                Tag::Unknown => {
+                    while seq.next_element::<IgnoredAny>()?.is_some() {}
+                    HistoryEvent::Unknown
+                }
+            })
+        }
+    }
+
+    impl<'de> Deserialize<'de> for HistoryEvent {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            deserializer.deserialize_struct("HistoryEvent", &["type", "data"], EventVisitor)
         }
     }
 }
@@ -309,11 +515,12 @@ impl HistoryChunkDocument {
                 "chunk sequences are not strictly increasing".to_string(),
             ));
         }
-        if self
-            .events
-            .iter()
-            .any(|event| event.stream_kind() != self.stream_kind)
-        {
+        // Unknown events (written by a newer build) belong to no stream.
+        if self.events.iter().any(|event| {
+            event
+                .stream_kind()
+                .is_some_and(|kind| kind != self.stream_kind)
+        }) {
             return Err(HistoryCodecError::InvalidDocument(
                 "chunk contains an event from another stream".to_string(),
             ));
@@ -413,9 +620,13 @@ impl HistoryChunker {
         {
             return Err(HistoryCodecError::NonMonotonicSequence);
         }
+        let Some(stream_kind) = envelope.event.stream_kind() else {
+            return Err(HistoryCodecError::InvalidDocument(
+                "an unknown history event cannot be written".to_string(),
+            ));
+        };
         self.last_sequence = Some(envelope.sequence);
 
-        let stream_kind = envelope.event.stream_kind();
         let should_seal = self.buffer(stream_kind).should_seal_before(&envelope);
         let sealed = should_seal
             .then(|| self.seal_stream(stream_kind))
@@ -513,7 +724,7 @@ pub fn encode_history_chunk(
         .any(|pair| pair[0].sequence >= pair[1].sequence)
         || events
             .iter()
-            .any(|item| item.event.stream_kind() != stream_kind)
+            .any(|item| item.event.stream_kind() != Some(stream_kind))
     {
         return Err(HistoryCodecError::InvalidDocument(
             "chunk sequence or stream invariant failed".to_string(),
@@ -1093,7 +1304,7 @@ mod tests {
             offset_ms: 1_234,
             event: HistoryEvent::Buff(record),
         };
-        assert_eq!(envelope.event.stream_kind(), HistoryStream::Timeline);
+        assert_eq!(envelope.event.stream_kind(), Some(HistoryStream::Timeline));
 
         let chunk = encode_history_chunk(1, HistoryStream::Timeline, 0, vec![envelope])
             .expect("encode buff chunk");
@@ -1103,6 +1314,159 @@ mod tests {
             panic!("expected buff event");
         };
         assert_eq!(*decoded, record);
+    }
+
+    #[test]
+    fn tracked_cast_edges_round_trip_through_timeline_chunk() {
+        let edges = [TrackedCastEdge::Started, TrackedCastEdge::Completed];
+        let envelopes = edges
+            .iter()
+            .enumerate()
+            .map(|(index, &edge)| HistoryEnvelope {
+                sequence: index as u64 + 1,
+                offset_ms: 100 + index as u64,
+                event: HistoryEvent::TrackedCast(HistoryTrackedCast {
+                    caster_entity_id: 9,
+                    skill_id: 1241,
+                    edge,
+                }),
+            })
+            .collect::<Vec<_>>();
+        let chunk = encode_history_chunk(1, HistoryStream::Timeline, 0, envelopes.clone())
+            .expect("encode tracked casts");
+        let document = decode_history_chunk(&chunk.data, HistoryStream::Timeline)
+            .expect("decode tracked casts");
+        assert_eq!(document.envelopes().collect::<Vec<_>>(), envelopes);
+    }
+
+    #[test]
+    fn starts_written_with_damage_ids_still_decode() {
+        #[derive(Serialize)]
+        #[serde(tag = "kind", rename_all = "snake_case")]
+        enum DevEdge {
+            Started {
+                #[serde(rename = "damageIds")]
+                damage_ids: Vec<i64>,
+            },
+        }
+
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct DevCast {
+            caster_entity_id: i64,
+            skill_id: i32,
+            edge: DevEdge,
+        }
+
+        #[derive(Serialize)]
+        #[serde(tag = "type", content = "data", rename_all = "snake_case")]
+        enum DevEvent {
+            TrackedCast(DevCast),
+        }
+
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct DevChunkDocument {
+            stream_kind: HistoryStream,
+            sequences: Vec<u64>,
+            offsets_ms: Vec<u64>,
+            events: Vec<DevEvent>,
+        }
+
+        let encoded = rmp_serde::to_vec_named(&DevChunkDocument {
+            stream_kind: HistoryStream::Timeline,
+            sequences: vec![1],
+            offsets_ms: vec![10],
+            events: vec![DevEvent::TrackedCast(DevCast {
+                caster_entity_id: 9,
+                skill_id: 1241,
+                edge: DevEdge::Started {
+                    damage_ids: vec![112_410_104],
+                },
+            })],
+        })
+        .expect("encode a development-build start");
+        let compressed = zstd::encode_all(&encoded[..], 3).expect("compress");
+        let document =
+            decode_history_chunk(&compressed, HistoryStream::Timeline).expect("decode the start");
+        assert_eq!(
+            document.events,
+            vec![HistoryEvent::TrackedCast(HistoryTrackedCast {
+                caster_entity_id: 9,
+                skill_id: 1241,
+                edge: TrackedCastEdge::Started,
+            })]
+        );
+    }
+
+    #[test]
+    fn unknown_event_types_decode_as_unknown_without_failing_the_chunk() {
+        #[derive(Serialize)]
+        struct FutureData {
+            caster: i64,
+            skill: i32,
+            start: bool,
+            damage_ids: Vec<i64>,
+        }
+
+        #[derive(Serialize)]
+        #[serde(tag = "type", content = "data", rename_all = "snake_case")]
+        enum MixedEvent {
+            SkillCast(HistorySkillCast),
+            BurstCast(FutureData),
+        }
+
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct MixedChunkDocument {
+            stream_kind: HistoryStream,
+            sequences: Vec<u64>,
+            offsets_ms: Vec<u64>,
+            events: Vec<MixedEvent>,
+        }
+
+        let cast = HistorySkillCast {
+            caster_entity_id: 1,
+            skill_id: 77,
+            kind: HistoryCastKind::KeySkill,
+            remodel_level: None,
+        };
+        let encoded = rmp_serde::to_vec_named(&MixedChunkDocument {
+            stream_kind: HistoryStream::Timeline,
+            sequences: vec![1, 2],
+            offsets_ms: vec![10, 11],
+            events: vec![
+                MixedEvent::BurstCast(FutureData {
+                    caster: 1,
+                    skill: 1241,
+                    start: true,
+                    damage_ids: vec![7],
+                }),
+                MixedEvent::SkillCast(cast),
+            ],
+        })
+        .expect("encode mixed document");
+        let compressed = zstd::encode_all(&encoded[..], 3).expect("compress mixed document");
+        let document = decode_history_chunk(&compressed, HistoryStream::Timeline)
+            .expect("an unknown type must not fail the chunk");
+        assert_eq!(
+            document.events,
+            vec![HistoryEvent::Unknown, HistoryEvent::SkillCast(cast)]
+        );
+    }
+
+    #[test]
+    fn unknown_events_are_never_written() {
+        let unknown = HistoryEnvelope {
+            sequence: 1,
+            offset_ms: 0,
+            event: HistoryEvent::Unknown,
+        };
+        assert!(
+            encode_history_chunk(1, HistoryStream::Timeline, 0, vec![unknown.clone()]).is_err()
+        );
+        let mut chunker = HistoryChunker::new(1).expect("chunker");
+        assert!(chunker.push(unknown).is_err());
     }
 
     #[test]

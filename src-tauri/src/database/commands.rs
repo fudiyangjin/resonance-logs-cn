@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::database::PlayerNameEntry;
 use crate::database::db_exec;
+use crate::database::history_query::burst::{BurstRequest, BurstReview, BurstReviewCache};
 use crate::database::history_query::{EncounterDetailData, EncounterRangeData};
 use crate::database::schema as sch;
 use crate::live::history_writer::HistoryWriterHandle;
@@ -690,6 +691,35 @@ pub async fn get_encounter_detail(
     })
     .await
     .map_err(|error| format!("encounter detail worker failed: {error}"))?
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_encounter_burst_review(
+    encounter_id: i32,
+    request: BurstRequest,
+    cache: tauri::State<'_, BurstReviewCache>,
+    history_writer: tauri::State<'_, HistoryWriterHandle>,
+) -> Result<BurstReview, String> {
+    let writer = history_writer.inner().clone();
+    let cache = cache.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        writer.fence()?;
+        super::load_history_burst(&cache, encounter_id, &request)
+    })
+    .await
+    .map_err(|error| format!("burst review worker failed: {error}"))?
+}
+
+/// Frees the prepared encounter when its burst review panel closes.
+#[tauri::command]
+#[specta::specta]
+pub async fn release_encounter_burst_review(
+    encounter_id: i32,
+    cache: tauri::State<'_, BurstReviewCache>,
+) -> Result<(), String> {
+    cache.release(encounter_id);
+    Ok(())
 }
 
 #[tauri::command]

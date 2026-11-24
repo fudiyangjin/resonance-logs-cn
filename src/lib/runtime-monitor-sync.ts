@@ -22,6 +22,7 @@ import {
 import { SETTINGS, normalizeTeammateCdSkills } from "$lib/settings-store";
 import { activeSkillDamageProfile } from "$lib/skill-damage-profile.svelte";
 import { skillDamageRuntimeSnapshot } from "$lib/skill-damage-settings";
+import { ensureHistoryRecording } from "$lib/history-recording";
 import {
   getClassConfigs,
   getCounterRules,
@@ -277,6 +278,15 @@ function buildMonsterRosterRuntimeSnapshot(): MonitorRuntimeSnapshot["monsterRos
   };
 }
 
+/** Global, so it records the same whatever loadout or skill monitor profile
+ * is active (or disabled). */
+function buildHistoryRecordingSnapshot(): MonitorRuntimeSnapshot["historyRecording"] {
+  const { casts, buffIds } = ensureHistoryRecording(
+    SETTINGS.historyRecording.state,
+  );
+  return { trackedCasts: casts, buffIds };
+}
+
 export function buildMonitorRuntimeSnapshot(): MonitorRuntimeSnapshot {
   return {
     i18n: {
@@ -296,6 +306,7 @@ export function buildMonitorRuntimeSnapshot(): MonitorRuntimeSnapshot {
     monster: buildMonsterRuntimeSnapshot(),
     teammate: buildTeammateRuntimeSnapshot(),
     teammateCd: buildTeammateCdRuntimeSnapshot(),
+    historyRecording: buildHistoryRecordingSnapshot(),
     skillDamage: skillDamageRuntimeSnapshot(activeSkillDamageProfile()),
     monsterRoster: buildMonsterRosterRuntimeSnapshot(),
     buffComposites: buffCompositeSpecs(

@@ -170,6 +170,7 @@ impl ProjectionSet {
                 .map(|_| combat.segment_offset_ms(now_mono));
             let edges = self.buff_timeline.apply_config(
                 &config.skill.buff_timeline_ids,
+                &config.history_recording.buff_ids,
                 Arc::clone(&buff_composites),
                 entities,
                 current_offset,
@@ -201,7 +202,9 @@ impl ProjectionSet {
         if self.team_cd.apply_config(&config.teammate_cd) {
             self.dirty |= TopicMask::TEAM;
         }
-        // The retained window does not depend on the list, so nothing to publish.
+        // Only future casts are recorded differently, so nothing to publish.
+        self.timeline
+            .set_tracked_casts(&config.history_recording.tracked_casts);
         self.skill_damage.apply_config(&config.skill_damage);
         self.dirty |= SEGMENT_TOPICS;
         Ok(())
@@ -593,20 +596,27 @@ impl ProjectionSet {
         Ok(())
     }
 
+    /// Whether the event feeds the timeline (markers or tracked casts); see
+    /// [`TimelineProjection::routes`].
+    pub fn routes_timeline(&self, envelope: &DomainEnvelope, entities: &EntityContext) -> bool {
+        self.timeline.routes(envelope, entities)
+    }
+
     pub fn apply_marker(
         &mut self,
         envelope: &DomainEnvelope,
         entities: &EntityContext,
     ) -> Result<(), String> {
-        let Some(marker) = self.timeline.classify(envelope, entities) else {
+        let facts = self.timeline.classify(envelope, entities);
+        let offset = self.combat.segment_offset_ms(envelope.meta.mono_ms());
+        if let Some(cast) = facts.tracked {
+            self.history.record_tracked_cast(envelope, cast, offset)?;
+        }
+        let Some(marker) = facts.marker else {
             return Ok(());
         };
-        self.history.apply_marker(
-            envelope,
-            marker,
-            entities,
-            self.combat.segment_offset_ms(envelope.meta.mono_ms()),
-        )?;
+        self.history
+            .apply_marker(envelope, marker, entities, offset)?;
         self.dirty |= TopicMask::COMBAT;
         Ok(())
     }
@@ -2136,6 +2146,54 @@ mod tests {
         }
     }
 
+    #[test]
+    fn bundled_tracked_casts_route_local_edges_with_the_hud_closed() {
+        use crate::live::runtime::events::{ProtocolBatch, ProtocolObservation, SkillPhase};
+        let (writer, join) = HistoryWriterHandle::start().unwrap();
+        let mut projections = ProjectionSet::new(writer);
+        let mut entities = EntityContext::new();
+        let local = local_player();
+        entities.apply_batch(ProtocolBatch {
+            meta: test_meta(1, 100, 100),
+            observations: vec![ProtocolObservation::LocalPlayerChanged {
+                uuid: Some(local.uuid),
+            }],
+        });
+        let config = MonitorRuntimeSnapshot::default().normalize().unwrap();
+        assert!(config.skill_damage.watched_cast_ids.is_empty());
+        assert!(config.history_recording.tracked_casts.contains(&1241));
+        projections
+            .apply_config(
+                Arc::new(config),
+                &entities,
+                100,
+                MonoTimeMs(100),
+                &mut DeadlineScheduler::new(),
+            )
+            .unwrap();
+        let event = |caster, skill_id, phase| {
+            test_envelope(
+                2,
+                120,
+                120,
+                DomainEvent::SkillLifecycleChanged {
+                    caster,
+                    skill_id,
+                    phase,
+                    target: None,
+                },
+            )
+        };
+        for phase in [SkillPhase::CastStarted, SkillPhase::Completed] {
+            assert!(projections.routes_timeline(&event(local, 1241, phase), &entities));
+        }
+        assert!(
+            !projections.routes_timeline(&event(local, 999, SkillPhase::CastStarted), &entities)
+        );
+        drop(projections);
+        join.join().unwrap();
+    }
+
     fn local_player() -> EntityRef {
         EntityRef {
             uuid: EntityUuid(10),
@@ -2283,9 +2341,14 @@ mod tests {
             ],
         });
 
-        projections
-            .buff_timeline
-            .apply_config(&[BASE], Arc::default(), &entities, None, |_| 0);
+        projections.buff_timeline.apply_config(
+            &[BASE],
+            &[],
+            Arc::default(),
+            &entities,
+            None,
+            |_| 0,
+        );
         projections
             .combat
             .start_segment(SegmentId(1), MonoTimeMs(0), 0);

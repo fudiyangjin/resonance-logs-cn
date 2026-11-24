@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { page } from "$app/state";
   import SettingsSwitch from "../dps/settings/settings-switch.svelte";
   import MonitorTabNav, {
     type MonitorTabGroup,
@@ -263,6 +265,16 @@
       tabs: [{ id: "overlay", labelKey: "skillMonitor.tabs.overlay" }],
     },
   ]);
+
+  // Deep links (e.g. from the history burst review) open a given tab. Only
+  // the URL is tracked: toggling a group's visibility must not switch tabs.
+  $effect(() => {
+    const requested = page.url.searchParams.get("tab");
+    const known = untrack(() =>
+      tabGroups.some((group) => group.tabs.some((tab) => tab.id === requested)),
+    );
+    if (known) activeTab = requested as SkillMonitorTab;
+  });
   const buffCoverageEntries = $derived.by(() =>
     ensureBuffCoverageEntries(activeProfile),
   );

@@ -1,6 +1,37 @@
 import type { zhCNMessages } from "./zh-CN";
 
 export const enUSMessages = {
+  "burst.castId": "Cast ID",
+  "burst.frostRay": "Frost Ray",
+  "burst.overview": "Overview",
+  "burst.title": "Burst review",
+  "burst.source": "Burst source",
+  "burst.round": "Round",
+  "burst.coverage": "Buff coverage this round",
+  "burst.noCoverage": "No recorded buffs in this round.",
+  "burst.seconds": "{value} s",
+  "burst.cast": "Skill cast",
+  "burst.buff": "Buff",
+  "burst.fantasy": "Battle Imagine",
+  "burst.length": "Round length (seconds)",
+  "burst.self": "You",
+  "burst.recordSettings": "Recording settings",
+  "burst.noSource": "Nothing in this encounter can be reviewed. Choose sustained casts and buffs to record under App settings → History; they apply only to fights recorded afterwards.",
+  "burst.noEnd":
+    "The end time is missing. A ranking is unavailable for this round.",
+  "burst.partial": "Partial record",
+  "burst.target": "Damage target",
+  "burst.loading": "Loading burst review…",
+  "burst.recordHint":
+    "Select by class the casts whose activation and completion are recorded; each cast is one round of the review. Changes apply to fights recorded afterwards.",
+  "burst.add": "Add skill",
+  "burst.remove": "Remove",
+  "burst.retry": "Retry",
+  "burst.emptyRules": "No casts selected",
+  "burst.class": "Class",
+  "burst.windowCast":
+    "A cast's round runs from activation to completion; the team comparison counts only that time.",
+  "burst.noBuffs": "No buffs were recorded in this encounter. Choose buffs to record under App settings → History; fights recorded afterwards will show them.",
   "skillDamage.actions.toggleOverlay": "Toggle damage display",
   "skillDamage.actions.editLayout": "Edit damage display layout",
   "routes.tools.skillDamage": "Skill Damage Display",
@@ -288,6 +319,22 @@ export const enUSMessages = {
   "appSettings.description":
     "Application-level configuration: packet capture, global shortcuts, language and diagnostics. These do not travel with exported loadouts.",
   "appSettings.tabs.general": "General",
+  "appSettings.tabs.history": "History",
+  "historyRecording.description": "Choose what history records in addition to combat data, for the burst review. These settings are global: they do not change with loadouts or skill monitor profiles, and apply only to fights recorded afterwards.",
+  "historyRecording.casts.title": "Sustained casts",
+  "historyRecording.buffs.title": "Recorded buffs",
+  "historyRecording.buffs.description": "These buffs are recorded on you and every visible player, so the burst review can use them as sources and show their coverage in each round. Teammates' buffs are matched by spec. Gaps appear while a teammate is out of sync range.",
+  "historyRecording.buffs.count": "{count} / {max}",
+  "historyRecording.builtin.title": "Built-in",
+  "historyRecording.builtin.description":
+    "Battle Imagine buffs and Concerto's tier 2 and tier 3 buffs are always recorded and do not count toward the {max} recorded buffs.",
+  "historyRecording.builtin.show": "Show list",
+  "historyRecording.buffs.limit": "Up to {max} buffs can be recorded",
+  "historyRecording.buffs.empty": "No buffs added yet",
+  "historyRecording.buffs.search": "Search buff name or ID",
+  "historyRecording.buffs.added": "Added",
+  "historyRecording.buffs.remove": "Remove",
+  "historyRecording.coverage": "The {count} buffs in the active skill monitor profile's Buff coverage watch list are recorded too.",
   "appSettings.tabs.appearance": "Appearance",
   "appSettings.tabs.network": "Network",
   "appSettings.tabs.shortcuts": "Shortcuts",
@@ -2358,9 +2405,11 @@ export const enUSMessages = {
   "monsterMonitor.monsterSkill.countdownHint":
     "Shows the remaining seconds and a progress bar; the row disappears when the countdown ends. Useful when this skill is followed by another one a fixed number of seconds later.",
   "monsterMonitor.monsterSkill.voice.title": "Voice Broadcast",
-  "monsterMonitor.monsterSkill.voice.delay": "Start playback after {seconds} seconds",
+  "monsterMonitor.monsterSkill.voice.delay":
+    "Start playback after {seconds} seconds",
   "monsterMonitor.monsterSkill.voice.countdown": "Use countdown voice",
-  "monsterMonitor.monsterSkill.voice.countdownHint": "After the selected phrase, use the Countdown Digits to count down the remaining skill display time, starting at up to 10",
+  "monsterMonitor.monsterSkill.voice.countdownHint":
+    "After the selected phrase, use the Countdown Digits to count down the remaining skill display time, starting at up to 10",
   "monsterMonitor.monsterSkill.styleTitle": "Panel Style",
   "monsterMonitor.entityDuration.title": "Entity Duration",
   "monsterMonitor.entityDuration.description":

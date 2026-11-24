@@ -1,10 +1,11 @@
 # App Settings
 
-**{{ui:routes.tools.appSettings}}** gathers the global settings that aren't tied to any particular feature: language, main window appearance, packet capture, shortcuts and diagnostic tools. These settings are saved on this computer and are **not exported or shared with loadouts**.
+**{{ui:routes.tools.appSettings}}** gathers the global settings that aren't tied to any particular feature: language, main window appearance, what history records, packet capture, shortcuts and diagnostic tools. These settings are saved on this computer and are **not exported or shared with loadouts**.
 
 | Tab | Contents |
 | --- | --- |
 | [{{ui:appSettings.tabs.general}}](#general) | UI language, close button behavior, team sharing, boss HP reports |
+| [{{ui:appSettings.tabs.history}}](#history) | Sustained casts and buffs recorded for the burst review, history retention |
 | [{{ui:appSettings.tabs.appearance}}](#appearance) | Main window colors, background image, fonts |
 | [{{ui:appSettings.tabs.network}}](#network) | Capture method and network adapter |
 | [{{ui:appSettings.tabs.shortcuts}}](#shortcuts) | Global shortcuts |
@@ -19,6 +20,11 @@
 
 > [!NOTE]
 > Boss HP reports send only: the game region (as determined by the game client), your line, the monster ID, its HP (in 5% steps), and a rough position for the few magical creatures whose spawn point matters. No account, character ID or character name is sent.
+
+## History
+
+- **{{ui:historyRecording.casts.title}}** and **{{ui:historyRecording.buffs.title}}**: choose what history records in addition to combat data, for the [burst review](../dps/history.md#burst-review). Buffs are recorded on you and every visible player; the buffs in the active skill monitor profile's [Buff Coverage](../monitor/buff-coverage.md) watch list are recorded too. Concerto tiers 2 and 3 and Battle Imagine buffs are built in: they are always recorded and do not count toward the 64 "Recorded buffs"; the **{{ui:historyRecording.builtin.title}}** section lists them all. Changes apply only to fights recorded afterwards.
+- **{{ui:appSettings.historyRetention.title}}**: how many non-favorite history records to keep, 200 by default and adjustable from 1 to 2000. Older records are cleaned up by time on the next launch.
 
 ## Appearance
 

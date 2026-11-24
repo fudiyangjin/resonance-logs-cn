@@ -29,7 +29,7 @@ The **{{ui:live.history.banner.coverage}}** button in the banner opens the cover
 - **Pagination**: set the number of rows per page at the bottom.
 
 > [!NOTE]
-> The default is **200 non-favorite records**. You can change it to 1–2000 in App Settings. Older records are automatically cleaned up by time on the next launch. **Add to favorites** to keep important records from being cleaned up.
+> The default is **200 non-favorite records**. You can change it to 1–2000 under [App Settings → History](../app/README.md#history). Older records are automatically cleaned up by time on the next launch. **Add to favorites** to keep important records from being cleaned up.
 
 ## Fight details
 
@@ -37,12 +37,12 @@ Click any entry to open its details. There are four tabs at the top: **{{ui:hist
 
 Actions in the top-right corner:
 
-| Button | Purpose |
-| --- | --- |
+| Button                                        | Purpose                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- |
 | **{{ui:history.detail.actions.addFavorite}}** | Favorite this fight so you can filter for it quickly in the list |
-| **Edit note** | Add a note to identify this fight in the history list |
-| **Open on website** | View this fight on resonance-logs.com |
-| **Delete** | Delete this record |
+| **Edit note**                                 | Add a note to identify this fight in the history list            |
+| **Open on website**                           | View this fight on resonance-logs.com                            |
+| **Delete**                                    | Delete this record                                               |
 
 Click a player to see their skill breakdown (including max / min / average damage), plus a split by **Damage target / Healing target / Damage source**, e.g. to check whether your damage went into the Boss or into adds.
 
@@ -58,6 +58,30 @@ The **{{ui:history.timeline.title}}** on the details page lays out the whole fig
 Controls: **drag** to select a time range · **Shift + drag** to pan · **scroll wheel** to zoom · **double-click** to reset · drag the bottom edge to adjust the height.
 
 After you select a time range, the damage stats on the page are **recalculated for the selection only**; click **{{ui:history.timeline.selection.zoomToRange}}** to zoom in on it.
+
+## Burst review
+
+Open **{{ui:burst.title}}** in the timeline header. Choose a sustained cast, a buff or a Battle Imagine as the source, then select a round. Buffs can be your own or a teammate's; teammates' buffs are grouped by spec (for example Concerto). An Imagine round lasts the number of seconds you set, remembered per Imagine.
+
+For example, to see how the party performed during Mechanical Power, choose **Buff · You → Mechanical Power** as the source; each Mechanical Power is one round.
+
+- **{{ui:burst.coverage}}**: every recorded buff present in the round, grouped by owner (you first, then teammates by spec). Each row shows the buff name, a fill bar and its **time coverage across the whole round**; the bar's length is the coverage, not a position in time. Within an owner, the highest coverage comes first.
+- The player table counts the whole round. It compares everyone on the history damage board over the same window and target, using the same columns as the regular DPS table (including damage share). For a cast, a round runs from activation to completion. Select any player to inspect their skill breakdown for the round, then return to the round's player table.
+- **{{ui:burst.round}}**: the picker shows each round's start time and length. Rounds marked * are partial: no end was recorded, or the encounter ended first.
+- Your source is remembered per spec, and Imagine lengths per Imagine, across encounters and restarts; a source an encounter did not record falls back to the first one. Whether you last viewed Overview or the burst review is remembered too.
+- A teammate's buff is remembered as "the party's player of this spec", so it carries over to other parties. With several players of that spec, the buff counts while any of them has it. Only teammates on the damage board count; bystanders are ignored.
+
+### What is recorded
+
+Choose what is recorded under [App Settings → History](../app/README.md#history); **{{ui:burst.recordSettings}}** in the review panel links there. These settings are global: they do not change with loadouts or skill monitor profiles, and apply only to fights recorded afterwards.
+
+- **Sustained casts**: add them by class. Frost Ray and Infusion are included by default, and recording works with the damage overlay closed. A round runs from activation to completion and may include queued waiting time. When the same skill is cast again before completing, each completion belongs to the earliest unfinished cast. Rounds without a recorded completion are marked as partial.
+- **Buffs**: three sets of buffs are recorded on you and every visible player:
+  - the built-in list: Concerto tiers 2 and 3 and Battle Imagine buffs, always recorded and not counted toward the limit;
+  - the "Recorded buffs" list (up to 64);
+  - the active skill monitor profile's [Buff Coverage](../monitor/buff-coverage.md) watch list (not while that profile is disabled).
+
+  Gaps appear while a teammate is out of sync range.
 
 ## Buff coverage
 

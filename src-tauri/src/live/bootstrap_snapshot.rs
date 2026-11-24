@@ -57,6 +57,62 @@ impl<'de> Deserialize<'de> for AppLocale {
     }
 }
 
+/// Skills used until the frontend sends its own list (first launch, old
+/// snapshot).
+fn default_tracked_casts() -> Vec<i32> {
+    serde_json::from_str(include_str!("../../meter-data/TrackedCasts.json"))
+        .expect("bundled tracked casts must be valid")
+}
+
+/// What history records beyond the always-recorded combat facts ("历史记录"
+/// settings). Global: it never changes with a loadout or with the skill
+/// monitor profile, unlike the HUD coverage list it is merged with.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase", default)]
+pub struct HistoryRecordingSnapshot {
+    /// Local skills whose starts and completions are recorded ("记录持续技能").
+    #[serde(deserialize_with = "deserialize_tracked_casts")]
+    pub tracked_casts: Vec<i32>,
+    /// Buffs recorded on every visible player, on top of the coverage list
+    /// and the built-in list (which this limit never counts).
+    pub buff_ids: Vec<i32>,
+}
+
+impl Default for HistoryRecordingSnapshot {
+    fn default() -> Self {
+        Self {
+            tracked_casts: default_tracked_casts(),
+            buff_ids: Vec::new(),
+        }
+    }
+}
+
+/// Skill ids. Development builds saved `{ skillId, damageIds }` rules in
+/// `monitorRuntime.json`; their skill ids are kept, so an older store never
+/// fails the whole snapshot.
+fn deserialize_tracked_casts<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<i32>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Entry {
+        SkillId(i32),
+        Rule {
+            #[serde(rename = "skillId")]
+            skill_id: i32,
+        },
+    }
+    Ok(Vec::<Entry>::deserialize(deserializer)?
+        .into_iter()
+        .map(|entry| match entry {
+            Entry::SkillId(id) | Entry::Rule { skill_id: id } => id,
+        })
+        .collect())
+}
+
+/// Most buffs the history recording list may hold.
+pub const MAX_HISTORY_BUFFS: usize = 64;
+
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct MonitorRuntimeSnapshot {
@@ -68,6 +124,7 @@ pub struct MonitorRuntimeSnapshot {
     pub monster: MonsterRuntimeSnapshot,
     pub teammate: TeammateRuntimeSnapshot,
     pub teammate_cd: TeammateCdRuntimeSnapshot,
+    pub history_recording: HistoryRecordingSnapshot,
     pub skill_damage: SkillDamageRuntimeSnapshot,
     pub monster_roster: MonsterRosterRuntimeSnapshot,
     pub buff_composites: Vec<BuffCompositeSpec>,
@@ -83,6 +140,7 @@ impl Default for MonitorRuntimeSnapshot {
             monster: MonsterRuntimeSnapshot::default(),
             teammate: TeammateRuntimeSnapshot::default(),
             teammate_cd: TeammateCdRuntimeSnapshot::default(),
+            history_recording: HistoryRecordingSnapshot::default(),
             skill_damage: SkillDamageRuntimeSnapshot::default(),
             monster_roster: MonsterRosterRuntimeSnapshot::default(),
         }
@@ -92,6 +150,10 @@ impl Default for MonitorRuntimeSnapshot {
 impl MonitorRuntimeSnapshot {
     pub fn normalize(mut self) -> Result<Self, String> {
         self.live.normalize();
+        // Sorted and unique: the timeline projection binary-searches it.
+        let casts = &mut self.history_recording.tracked_casts;
+        casts.retain(|id| *id > 0);
+        dedup_and_sort(casts);
 
         dedup_and_sort(&mut self.skill.monitored_skill_ids);
         if self.skill.monitored_skill_ids.len() > 10 {
@@ -119,6 +181,12 @@ impl MonitorRuntimeSnapshot {
         dedup_and_sort(&mut self.skill.buff_timeline_ids);
         if self.skill.buff_timeline_ids.len() > MAX_BUFF_COVERAGE_ENTRIES {
             return Err(format!("buff覆盖率最多监控{MAX_BUFF_COVERAGE_ENTRIES}项"));
+        }
+        let recorded = &mut self.history_recording.buff_ids;
+        recorded.retain(is_known_buff);
+        dedup_and_sort(recorded);
+        if recorded.len() > MAX_HISTORY_BUFFS {
+            return Err(format!("历史记录最多记录{MAX_HISTORY_BUFFS}个buff"));
         }
         dedup_and_sort(&mut self.skill.monitored_panel_attr_ids);
         self.skill
@@ -1050,5 +1118,37 @@ mod tests {
 
         assert_eq!(normalized.skill.monitored_buff_ids, vec![9]);
         assert_eq!(normalized.skill.buff_timeline_ids, vec![8]);
+    }
+
+    #[test]
+    fn history_buffs_survive_a_disabled_skill_monitor_and_drop_unknown_composites() {
+        let mut snapshot = MonitorRuntimeSnapshot::default();
+        snapshot.skill.enabled = false;
+        snapshot.buff_composites = vec![composite(-1, vec![5, 6])];
+        snapshot.history_recording.buff_ids = vec![7, -2, 3, 7, -1, 0];
+        let normalized = snapshot.normalize().expect("history buffs are valid");
+        assert_eq!(normalized.history_recording.buff_ids, vec![-1, 3, 7]);
+        assert!(
+            !normalized.history_recording.tracked_casts.is_empty(),
+            "bundled casts stay when the frontend sends none"
+        );
+
+        let mut too_many = MonitorRuntimeSnapshot::default();
+        too_many.history_recording.buff_ids = (1..=65).collect();
+        assert!(too_many.normalize().is_err());
+    }
+
+    #[test]
+    fn tracked_cast_rules_saved_by_development_builds_still_load() {
+        let snapshot: MonitorRuntimeSnapshot = serde_json::from_str(
+            r#"{"historyRecording":{"trackedCasts":[
+                {"skillId":1520,"damageIds":[315010500]},
+                {"skillId":1241,"damageIds":[]}
+            ],"buffIds":[7]}}"#,
+        )
+        .expect("an older store parses");
+        let normalized = snapshot.normalize().unwrap();
+        assert_eq!(normalized.history_recording.tracked_casts, vec![1241, 1520]);
+        assert_eq!(normalized.history_recording.buff_ids, vec![7]);
     }
 }

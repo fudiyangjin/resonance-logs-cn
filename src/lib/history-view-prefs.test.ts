@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  burstSpecKey,
+  createDefaultBurstPick,
   createDefaultHistoryViewPrefs,
   encodeCurvePick,
   encodePlayerPick,
   nextCurveMode,
   parseHistoryViewPrefs,
+  resolveBurstPick,
   resolveCurvePick,
   resolvePlayerPick,
   type PickCandidate,
@@ -136,7 +139,55 @@ describe("parseHistoryViewPrefs", () => {
         owners: { kind: "custom", self: true, uuids: ["a"] },
       },
       coverageTableOpen: true,
+      burst: {
+        open: true,
+        bySpec: {
+          "12": { source: { buff: { owner: { spec: 30 }, id: 7 } } },
+        },
+        fantasyMs: { "42": 8000 },
+      },
     };
     expect(parseHistoryViewPrefs(stored)).toEqual(stored);
+  });
+});
+
+describe("burst picks", () => {
+  it("repairs each remembered spec field by field", () => {
+    const prefs = parseHistoryViewPrefs({
+      burst: {
+        open: "yes",
+        bySpec: {
+          "7": {
+            source: { cast: 1.5, buff: { owner: "local", id: 9 } },
+            // Fields of earlier versions (watched buffs, narrowing) are
+            // dropped.
+            buffs: [{ owner: "local", id: 1 }],
+            matching: "any",
+            narrow: true,
+          },
+          "8": "broken",
+          "9": { source: { buff: 9 } },
+          "10": { source: { buff: { owner: "team", id: 2 } } },
+        },
+        fantasyMs: { "42": 8000, "43": 0, "44": 1.5, x: 1000 },
+      },
+    });
+    expect(prefs.burst.open).toBe(false);
+    expect(prefs.burst.bySpec["7"]).toEqual({
+      source: { buff: { owner: "local", id: 9 } },
+    });
+    expect(prefs.burst.bySpec["8"]).toEqual(createDefaultBurstPick());
+    expect(prefs.burst.bySpec["9"]?.source).toBeNull();
+    expect(prefs.burst.bySpec["10"]?.source).toBeNull();
+    expect(prefs.burst.fantasyMs).toEqual({ "42": 8000 });
+  });
+
+  it("falls back to the default pick for an unseen spec", () => {
+    const prefs = createDefaultHistoryViewPrefs().burst;
+    expect(resolveBurstPick(prefs, burstSpecKey(null))).toEqual(
+      createDefaultBurstPick(),
+    );
+    expect(burstSpecKey(null)).toBe("unknown");
+    expect(burstSpecKey(0)).toBe("0");
   });
 });

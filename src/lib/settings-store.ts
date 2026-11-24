@@ -2,6 +2,7 @@
  * @file This file contains the settings store for the application.
  * It uses `@tauri-store/svelte` to create persistent stores for user settings.
  */
+import trackedCastPresets from "./config/tracked_casts.json";
 import { RuneStore } from "@tauri-store/svelte";
 import {
   createDefaultSkillCdRegion,
@@ -28,6 +29,7 @@ import {
 } from "./monster-roster-settings";
 import { COLOR_PRESETS } from "./theme-color-presets";
 import { createDefaultHistoryViewPrefs } from "./history-view-prefs";
+import type { HistoryRecordingState } from "./history-recording";
 import {
   DEFAULT_HUD_COLOR_SCHEME_ID,
   applySchemeToMonsterStyles,
@@ -3606,6 +3608,28 @@ export function startSkillDamageFontsStore(): Promise<void> {
   return skillDamageFontsStartPromise;
 }
 
+/**
+ * What history records (app settings → 历史记录; normalized by
+ * `ensureHistoryRecording`). Global on purpose: kept out of
+ * `history.general` and the skill monitor profiles, which travel with
+ * loadouts. Started with the bootstrap stores so the first runtime snapshot
+ * already carries the saved choices.
+ */
+const historyRecordingStore = new RuneStore(
+  "historyRecording",
+  {
+    casts: structuredClone(trackedCastPresets),
+    buffIds: [],
+  } as HistoryRecordingState,
+  { ...RUNE_STORE_OPTIONS, autoStart: false },
+);
+let historyRecordingStartPromise: Promise<void> | null = null;
+
+export function startHistoryRecordingStore(): Promise<void> {
+  historyRecordingStartPromise ??= historyRecordingStore.start();
+  return historyRecordingStartPromise;
+}
+
 function monitoringSection<
   K extends keyof Omit<MonitoringSettingsState, "schemaVersion">,
 >(key: K): { readonly state: MonitoringSettingsState[K] } {
@@ -3639,6 +3663,7 @@ export const SETTINGS = {
   /** @deprecated Read/write through SETTINGS.monitoring.state.liveMeter. */
   liveMeter: monitoringSection("liveMeter"),
   skillDamageFonts: skillDamageFontsStore,
+  historyRecording: historyRecordingStore,
   minimap: new RuneStore("minimap", DEFAULT_SETTINGS.minimap, {
     ...RUNE_STORE_OPTIONS,
     hooks: {

@@ -91,6 +91,8 @@ fn api_builder() -> Builder<tauri::Wry> {
         database::commands::get_recent_encounters_filtered,
         database::commands::get_encounter_detail,
         database::commands::get_encounter_range,
+        database::commands::get_encounter_burst_review,
+        database::commands::release_encounter_burst_review,
         database::commands::delete_encounter,
         database::commands::delete_encounters,
         database::commands::toggle_favorite_encounter,
@@ -187,6 +189,7 @@ pub fn run() {
         .manage(live_runtime)
         .manage(publication_cache.clone())
         .manage(history_writer.clone())
+        .manage(database::history_query::burst::BurstReviewCache::default())
         .manage(ExitOnClose::default())
         .manage(updater::UpdateService::default())
         .manage(team_share::TeamShareService::new(

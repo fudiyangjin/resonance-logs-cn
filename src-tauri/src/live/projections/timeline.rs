@@ -1,8 +1,9 @@
-//! Segment-scoped timeline marker projection.
+//! Segment-scoped timeline projection: cast markers and the start /
+//! completion edges of configured local casts ("记录持续技能").
 
 use std::collections::HashSet;
 
-use crate::database::history_codec::HistoryCastKind;
+use crate::database::history_codec::{HistoryCastKind, HistoryTrackedCast, TrackedCastEdge};
 use crate::live::marker_skills::is_key_skill_marker;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
@@ -18,10 +19,21 @@ pub struct TimelineMarker {
     pub remodel_level: Option<i64>,
 }
 
+/// Everything one domain event contributes to the timeline. A configured
+/// key skill can be both a marker and a tracked cast edge.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct TimelineFacts {
+    pub marker: Option<TimelineMarker>,
+    pub tracked: Option<HistoryTrackedCast>,
+}
+
 #[derive(Debug, Default)]
 pub struct TimelineProjection {
     current_batch: Option<BatchId>,
     seen_boss_markers: HashSet<(EntityUuid, i64)>,
+    /// Skill ids, normalized by `MonitorRuntimeSnapshot::normalize`: sorted
+    /// and unique.
+    tracked_casts: Box<[i32]>,
 }
 
 impl TimelineProjection {
@@ -30,25 +42,72 @@ impl TimelineProjection {
         self.seen_boss_markers.clear();
     }
 
+    pub fn set_tracked_casts(&mut self, skill_ids: &[i32]) {
+        debug_assert!(skill_ids.windows(2).all(|pair| pair[0] < pair[1]));
+        self.tracked_casts = skill_ids.into();
+    }
+
+    /// Whether the event feeds the timeline at all. Side-effect free, so the
+    /// live core can use it to route (or buffer as a segment opener) only the
+    /// events [`Self::classify`] will consume.
+    pub fn routes(&self, envelope: &DomainEnvelope, entities: &EntityContext) -> bool {
+        classify_marker(envelope, entities).is_some()
+            || tracked_edge(envelope, entities, &self.tracked_casts).is_some()
+    }
+
     pub fn classify(
         &mut self,
         envelope: &DomainEnvelope,
         entities: &EntityContext,
-    ) -> Option<TimelineMarker> {
+    ) -> TimelineFacts {
         if self.current_batch != Some(envelope.batch_id) {
             self.current_batch = Some(envelope.batch_id);
             self.seen_boss_markers.clear();
         }
-        let marker = classify_marker(envelope, entities)?;
-        if marker.kind == HistoryCastKind::BossSkill
-            && !self
-                .seen_boss_markers
-                .insert((marker.caster.uuid, marker.skill_id))
-        {
-            return None;
-        }
-        Some(marker)
+        let marker = classify_marker(envelope, entities).filter(|marker| {
+            marker.kind != HistoryCastKind::BossSkill
+                || self
+                    .seen_boss_markers
+                    .insert((marker.caster.uuid, marker.skill_id))
+        });
+        let tracked = tracked_edge(envelope, entities, &self.tracked_casts).map(
+            |(caster, skill_id, edge)| HistoryTrackedCast {
+                caster_entity_id: caster.uuid.0,
+                skill_id,
+                edge,
+            },
+        );
+        TimelineFacts { marker, tracked }
     }
+}
+
+/// A configured local cast's start or completion.
+///
+/// The full lifecycle is kept, queued waiting included: duration edges share
+/// one active slot per caster and would not represent every cast.
+fn tracked_edge(
+    envelope: &DomainEnvelope,
+    entities: &EntityContext,
+    skill_ids: &[i32],
+) -> Option<(EntityRef, i32, TrackedCastEdge)> {
+    let DomainEvent::SkillLifecycleChanged {
+        caster,
+        skill_id,
+        phase,
+        ..
+    } = &envelope.event
+    else {
+        return None;
+    };
+    let edge = match phase {
+        SkillPhase::CastStarted => TrackedCastEdge::Started,
+        SkillPhase::Completed => TrackedCastEdge::Completed,
+        _ => return None,
+    };
+    if skill_ids.binary_search(skill_id).is_err() || entities.local_player() != Some(*caster) {
+        return None;
+    }
+    Some((*caster, *skill_id, edge))
 }
 
 /// Classify only facts with a real timeline consumer. Unknown casters are not
@@ -158,20 +217,24 @@ mod tests {
         assert!(
             projection
                 .classify(&boss_marker(1, 1, boss), &entities)
+                .marker
                 .is_some()
         );
         assert!(
             projection
                 .classify(&boss_marker(1, 2, boss), &entities)
+                .marker
                 .is_none()
         );
         assert!(
             projection
                 .classify(&boss_marker(2, 3, boss), &entities)
+                .marker
                 .is_some()
         );
         let classified = projection
             .classify(&boss_marker(3, 4, boss), &entities)
+            .marker
             .expect("boss marker");
         assert_eq!(classified.kind, HistoryCastKind::BossSkill);
         assert_eq!(classified.remodel_level, None);
@@ -229,6 +292,89 @@ mod tests {
         assert_eq!(marker.skill_id, 77);
         assert_eq!(marker.caster.uuid, EntityUuid(10));
         assert_eq!(marker.remodel_level, Some(5));
+    }
+
+    fn lifecycle(caster: EntityRef, skill_id: i32, phase: SkillPhase) -> DomainEnvelope {
+        DomainEnvelope {
+            event: DomainEvent::SkillLifecycleChanged {
+                caster,
+                skill_id,
+                phase,
+                target: None,
+            },
+            ..key_skill_cast(caster)
+        }
+    }
+
+    fn with_local_player(uuid: i64) -> (EntityContext, EntityRef) {
+        let mut entities = EntityContext::new();
+        entities.apply_batch(ProtocolBatch {
+            meta: event_meta(0),
+            observations: vec![ProtocolObservation::LocalPlayerChanged {
+                uuid: Some(EntityUuid(uuid)),
+            }],
+        });
+        let local = entities.local_player().expect("local player");
+        (entities, local)
+    }
+
+    #[test]
+    fn tracked_casts_keep_only_local_starts_and_completions_of_configured_skills() {
+        let (entities, local) = with_local_player(10);
+        let mut projection = TimelineProjection::default();
+        projection.set_tracked_casts(&[1241]);
+
+        let started =
+            projection.classify(&lifecycle(local, 1241, SkillPhase::CastStarted), &entities);
+        assert_eq!(started.marker, None);
+        assert_eq!(
+            started.tracked,
+            Some(HistoryTrackedCast {
+                caster_entity_id: 10,
+                skill_id: 1241,
+                edge: TrackedCastEdge::Started,
+            })
+        );
+        let completed =
+            projection.classify(&lifecycle(local, 1241, SkillPhase::Completed), &entities);
+        assert_eq!(
+            completed.tracked.map(|cast| cast.edge),
+            Some(TrackedCastEdge::Completed)
+        );
+
+        let teammate = EntityRef {
+            uuid: EntityUuid(20),
+            generation: 1,
+        };
+        for ignored in [
+            lifecycle(local, 1241, SkillPhase::Observed),
+            lifecycle(local, 1241, SkillPhase::DurationStarted),
+            lifecycle(local, 999, SkillPhase::CastStarted),
+            lifecycle(teammate, 1241, SkillPhase::Completed),
+        ] {
+            assert!(!projection.routes(&ignored, &entities));
+            assert_eq!(
+                projection.classify(&ignored, &entities),
+                TimelineFacts::default()
+            );
+        }
+    }
+
+    #[test]
+    fn a_tracked_key_skill_is_both_a_marker_and_a_cast_edge() {
+        let (entities, local) = with_local_player(10);
+        let mut projection = TimelineProjection::default();
+        let envelope = key_skill_cast(local);
+        assert!(projection.routes(&envelope, &entities));
+        assert!(projection.classify(&envelope, &entities).tracked.is_none());
+
+        projection.set_tracked_casts(&[2316]);
+        let facts = projection.classify(&envelope, &entities);
+        assert_eq!(
+            facts.marker.map(|marker| marker.kind),
+            Some(HistoryCastKind::KeySkill)
+        );
+        assert!(facts.tracked.is_some());
     }
 
     #[test]

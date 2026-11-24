@@ -14,6 +14,7 @@
  * same teammate is recognised across encounters; the local player is a
  * separate `self` flag so it also follows a different character.
  */
+import type { BuffKey, BuffOwner, BurstSource } from "$lib/bindings";
 import type { TeammateCurveMode } from "$lib/components/encounter-timeline/timeline-data";
 import type { BuffGrouping } from "$lib/components/encounter-timeline/timeline-types";
 
@@ -39,7 +40,29 @@ export type HistoryViewPrefs = {
   buff: { expanded: boolean; grouping: BuffGrouping; owners: PlayerPick };
   /** Whether the coverage summary below the player table is open. */
   coverageTableOpen: boolean;
+  burst: BurstViewPrefs;
 };
+
+/** Burst-review choice of one local class spec. The backend resolves the
+ * source against each encounter: one this fight lacks falls back to the
+ * first source. A teammate's buff is remembered by spec, so it follows
+ * other parties. */
+export type BurstPick = {
+  source: BurstSource | null;
+};
+
+export type BurstViewPrefs = {
+  /** Whether history details open on the burst review. */
+  open: boolean;
+  /** Keyed by {@link burstSpecKey}: sources are class specific. */
+  bySpec: Record<string, BurstPick>;
+  /** Round length per fantasy skill id. Shared by every spec: the length is
+   * the fantasy's own; the backend applies its default to the others. */
+  fantasyMs: Record<string, number>;
+};
+
+/** The backend takes a non-zero u32. */
+const MAX_FANTASY_ROUND_MS = 4_294_967_295;
 
 export type PickCandidate = { entityUuid: string; isLocalPlayer: boolean };
 
@@ -54,7 +77,37 @@ export function createDefaultHistoryViewPrefs(): HistoryViewPrefs {
       owners: { kind: "default" },
     },
     coverageTableOpen: false,
+    burst: createDefaultBurstViewPrefs(),
   };
+}
+
+export function createDefaultBurstPick(): BurstPick {
+  return { source: null };
+}
+
+function createDefaultBurstViewPrefs(): BurstViewPrefs {
+  return { open: false, bySpec: {}, fantasyMs: {} };
+}
+
+/** A valid fantasy round length in milliseconds. */
+export function isFantasyRoundMs(value: unknown): value is number {
+  return (
+    Number.isSafeInteger(value) &&
+    (value as number) > 0 &&
+    (value as number) <= MAX_FANTASY_ROUND_MS
+  );
+}
+
+/** The local player's class spec, or "unknown" before it was recorded. */
+export function burstSpecKey(classSpec: number | null | undefined): string {
+  return classSpec == null ? "unknown" : String(classSpec);
+}
+
+export function resolveBurstPick(
+  prefs: BurstViewPrefs,
+  specKey: string,
+): BurstPick {
+  return prefs.bySpec[specKey] ?? createDefaultBurstPick();
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -114,6 +167,59 @@ export function parseHistoryViewPrefs(value: unknown): HistoryViewPrefs {
       owners: parsePlayerPick(buff["owners"]),
     },
     coverageTableOpen: value["coverageTableOpen"] === true,
+    burst: parseBurstViewPrefs(value["burst"]),
+  };
+}
+
+function parseBuffOwner(value: unknown): BuffOwner | null {
+  if (value === "local") return "local";
+  if (isRecord(value) && Number.isSafeInteger(value["spec"])) {
+    return { spec: value["spec"] as number };
+  }
+  return null;
+}
+
+function parseBuffKey(value: unknown): BuffKey | null {
+  if (!isRecord(value) || !Number.isSafeInteger(value["id"])) return null;
+  const owner = parseBuffOwner(value["owner"]);
+  return owner === null ? null : { owner, id: value["id"] as number };
+}
+
+function parseBurstSource(value: unknown): BurstSource | null {
+  if (!isRecord(value)) return null;
+  if (Number.isSafeInteger(value["cast"])) {
+    return { cast: value["cast"] as number };
+  }
+  if (Number.isSafeInteger(value["fantasy"])) {
+    return { fantasy: value["fantasy"] as number };
+  }
+  const buff = parseBuffKey(value["buff"]);
+  return buff === null ? null : { buff };
+}
+
+function parseBurstPick(value: unknown): BurstPick {
+  if (!isRecord(value)) return createDefaultBurstPick();
+  return { source: parseBurstSource(value["source"]) };
+}
+
+function parseBurstViewPrefs(value: unknown): BurstViewPrefs {
+  if (!isRecord(value)) return createDefaultBurstViewPrefs();
+  const bySpec: Record<string, BurstPick> = {};
+  if (isRecord(value["bySpec"])) {
+    for (const [key, pick] of Object.entries(value["bySpec"])) {
+      bySpec[key] = parseBurstPick(pick);
+    }
+  }
+  const fantasyMs: Record<string, number> = {};
+  if (isRecord(value["fantasyMs"])) {
+    for (const [id, ms] of Object.entries(value["fantasyMs"])) {
+      if (/^-?\d+$/.test(id) && isFantasyRoundMs(ms)) fantasyMs[id] = ms;
+    }
+  }
+  return {
+    open: value["open"] === true,
+    bySpec,
+    fantasyMs,
   };
 }
 

@@ -6,6 +6,7 @@
   import DeathList from "$lib/components/death-replay/death-list.svelte";
   import DeathPlayerList from "$lib/components/death-replay/death-player-list.svelte";
   import DeathReplayDetail from "$lib/components/death-replay/death-replay-detail.svelte";
+  import BurstReviewPanel from "$lib/components/encounter-timeline/burst-review-panel.svelte";
   import EncounterTimelineChart, {
     type TimelineEventDisplay,
   } from "$lib/components/encounter-timeline/encounter-timeline-chart.svelte";
@@ -60,6 +61,7 @@
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import XIcon from "@lucide/svelte/icons/x";
   import { SvelteMap, SvelteURLSearchParams } from "svelte/reactivity";
+  import { parseHistoryViewPrefs } from "$lib/history-view-prefs";
   import { toast } from "svelte-sonner";
 
   type HistoryTab = "damage" | "tanked" | "healing" | "death";
@@ -157,6 +159,19 @@
   const localEntityId = $derived(
     encounter?.localPlayerId == null ? null : String(encounter.localPlayerId),
   );
+  /** Burst review needs a local player; the tab choice is remembered. */
+  const burstOpen = $derived(
+    localEntityId !== null &&
+      parseHistoryViewPrefs(SETTINGS.historyView.state).burst.open,
+  );
+  function setBurstOpen(open: boolean) {
+    const prefs = parseHistoryViewPrefs(SETTINGS.historyView.state);
+    SETTINGS.historyView.state.burst = { ...prefs.burst, open };
+  }
+  const localSpec = $derived(
+    detail?.entities.find((entity) => entity.entityId === localEntityId)
+      ?.classSpec ?? null,
+  );
 
   // ---- Adapted entities / merged player rows ------------------------------
   const rawEntities = $derived.by(() =>
@@ -181,6 +196,14 @@
   const overviewTargets = $derived(
     historyDamageTargets(rawEntities, entityNames),
   );
+
+  const burstTargets = $derived.by(() => {
+    if (!burstOpen || !detail) return [];
+    const entities = detail.entities
+      .filter((entity) => entity.monsterId === null)
+      .map(historyEntityToRaw);
+    return historyDamageTargets(entities, historyEntityNames(detail.entities));
+  });
 
   const displayedPlayers = $derived.by(() => {
     if (activeTab === "damage") {
@@ -951,24 +974,64 @@
         </div>
       </section>
     {:else}
-      {#if chart}
-        <section class="mb-5">
-          <EncounterTimelineChart
-            {chart}
-            events={timelineEvents}
-            players={timelinePlayers}
-            bosses={timelineBosses}
-            selectionEnabled={true}
-            selectionPending={rangePending}
-            bind:selectedRange
-            resolveEvent={resolveTimelineEvent}
-            {buffTimeline}
-            {buffRangeCoverage}
-          />
+      {#if chart || (!entityUuid && localEntityId)}
+        <section class="mb-5 min-w-0">
+          {#if !entityUuid && localEntityId}
+            <div
+              class="border-border mb-1 flex gap-1 border-b"
+              role="group"
+              aria-label={t("history.timeline.title")}
+            >
+              <button
+                aria-pressed={!burstOpen}
+                class="rounded-t px-3 py-1.5 text-sm {burstOpen
+                  ? 'text-muted-foreground'
+                  : 'bg-muted font-semibold'}"
+                onclick={() => setBurstOpen(false)}
+              >
+                {t("burst.overview")}
+              </button>
+              <button
+                aria-pressed={burstOpen}
+                class="rounded-t px-3 py-1.5 text-sm {burstOpen
+                  ? 'bg-muted font-semibold'
+                  : 'text-muted-foreground'}"
+                onclick={() => setBurstOpen(true)}
+              >
+                {t("burst.title")}
+              </button>
+            </div>
+          {/if}
+          {#if burstOpen && !entityUuid}
+            {#key currentDetail.encounterId}
+              <BurstReviewPanel
+                encounterId={currentDetail.encounterId}
+                players={timelinePlayers}
+                local={localEntityId}
+                {localSpec}
+                targets={burstTargets}
+                bind:target={overviewTargetUuid}
+                buffName={coverageBuffName}
+              />
+            {/key}
+          {:else if chart}
+            <EncounterTimelineChart
+              {chart}
+              events={timelineEvents}
+              players={timelinePlayers}
+              bosses={timelineBosses}
+              selectionEnabled={true}
+              selectionPending={rangePending}
+              bind:selectedRange
+              resolveEvent={resolveTimelineEvent}
+              {buffTimeline}
+              {buffRangeCoverage}
+            />
+          {/if}
         </section>
       {/if}
 
-      {#if !entityUuid && encounter}
+      {#if !entityUuid && encounter && !burstOpen}
         <!-- Encounter overview -->
         <nav
           class="border-border/60 mb-3 flex gap-1 border-b"
@@ -1130,7 +1193,7 @@
           entity={selectedEntity}
           playerName={displayRawEntityName(selectedEntity)}
           skillType={skillViewType}
-          elapsedSecs={activeDurationMs / 1_000}
+          elapsedMs={activeDurationMs}
           targetEntityUuid={selectedSkillTargetUuid}
           takenMonsterKey={selectedTakenMonsterId}
           {entityNames}
@@ -1139,7 +1202,7 @@
             ? backToTakenMonsters
             : backToEncounter}
         />
-      {:else}
+      {:else if entityUuid || !burstOpen}
         <div class="text-muted-foreground py-12 text-center text-sm">
           {t("history.detail.loading")}
         </div>
