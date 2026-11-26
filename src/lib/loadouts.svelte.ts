@@ -35,26 +35,17 @@ import {
   switchLiveProfile,
 } from "./live-meter-profile.svelte.js";
 import {
-  addSkillDamageFonts,
   createSkillDamageProfileSlot,
   getSkillDamageProfileSnapshot,
-  pruneUnusedSkillDamageFonts,
   removeSkillDamageProfileById,
   skillDamageFontsFor,
 } from "./skill-damage-profile.svelte.js";
-import {
-  normalizeSkillDamageProfile,
-  skillDamageFontId,
-  type SkillDamageFont,
-  type SkillDamageProfile,
-} from "./skill-damage-settings";
-import { pruneUnknownCompositeRefs } from "./buff-composites";
 import type { LoadoutPreset } from "./config/loadout-presets";
 import type { LoadoutExport } from "./loadout-import";
+import { importLegacyLoadout } from "./share/legacy-import";
 import { profilesToCollectAfterLoadoutRemoval } from "./loadout-lifecycle";
 import { normalizeSkillProfile } from "./skill-monitor-normalize";
 import { isReplaceableStarterLoadout } from "./starter-loadout";
-import { pruneSkillProfileVoice } from "./voice/association";
 import { t } from "$lib/i18n/index.svelte";
 
 const _activeLoadout = $derived.by<Loadout | null>(() => {
@@ -71,6 +62,7 @@ export function activeLoadout(): Loadout | null {
   return _activeLoadout;
 }
 
+/** The player's loadouts (a preview's temporary loadout is not one). */
 export function listLoadouts(): Loadout[] {
   return SETTINGS.loadouts.state.items;
 }
@@ -406,65 +398,7 @@ function materializeLoadout(
   name: string,
   activate: boolean,
 ): string {
-  const skillState = SETTINGS.skillMonitor.state;
-  // Each created loadout owns all nested profile data; imported / preset
-  // data may carry voice bindings without a subject, and references to
-  // composite buffs this install does not define (they are not exported).
-  const skillProfile: SkillMonitorProfile = pruneSkillProfileVoice(
-    pruneUnknownCompositeRefs(
-      {
-        ...normalizeSkillProfile({ ...deepCloneSettings(data.skillProfile), id: "" }),
-        id: generateProfileId("skill"),
-      },
-      new Set(skillState.buffComposites.map((composite) => composite.id)),
-    ),
-  );
-  skillState.profiles = [...skillState.profiles, skillProfile];
-
-  const monsterProfileId = createMonsterProfile(
-    data.monsterProfile.name,
-    data.monsterProfile,
-  );
-  const liveProfileId = createLiveProfile(
-    data.liveProfile.name,
-    data.liveProfile,
-  );
-  const damageProfileId = importDamageProfile(data);
-
-  return createLoadout({
-    name,
-    skillProfileId: skillProfile.id,
-    monsterProfileId,
-    liveProfileId,
-    damageProfileId,
-    linkedTalentStageCfgId: data.linkedTalentStageCfgId ?? null,
-    activate,
-  });
-}
-
-/**
- * Creates the damage profile of an imported loadout. Font ids are recomputed
- * from content, so a tampered or stale id can never point at another font.
- * Older exports and presets carry no damage profile and get a default one.
- */
-function importDamageProfile(data: LoadoutExport): string {
-  if (!data.damageProfile) return createSkillDamageProfileSlot("");
-  const fontIds = new Map<string, string>();
-  const fonts: SkillDamageFont[] = (data.damageFonts ?? []).map((font) => {
-    const id = skillDamageFontId(font.dataUrl);
-    fontIds.set(font.id, id);
-    return { id, name: font.name, dataUrl: font.dataUrl };
-  });
-  addSkillDamageFonts(fonts);
-  const profile: SkillDamageProfile = normalizeSkillDamageProfile(
-    deepCloneSettings(data.damageProfile),
-  );
-  for (const group of profile.groups) {
-    group.fontId = group.fontId ? (fontIds.get(group.fontId) ?? null) : null;
-  }
-  const id = createSkillDamageProfileSlot(profile.name, profile);
-  pruneUnusedSkillDamageFonts();
-  return id;
+  return importLegacyLoadout(data, { name, activate });
 }
 
 /**

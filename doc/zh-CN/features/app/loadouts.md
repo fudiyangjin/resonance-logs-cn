@@ -36,15 +36,52 @@
 
 ## 导入与导出
 
-- **{{ui:loadout.page.exportButton}}**：每套方案右侧的下载图标，把整套总方案（含三个子方案和语音绑定）保存为一个 JSON 文件。
-- **{{ui:loadout.page.importButton}}**：选择别人分享的 JSON 文件，导入为一套新的总方案，不会覆盖你已有的方案。
+可以分享一整套方案，也可以只分享其中几项，比如一个副本的 Boss 时间轴和语音。
+
+- **{{ui:share.entry.share}}**：每套方案右侧的分享图标。勾选要分享的内容（默认全选）→ 填写标题和简介 → 确认后 **{{ui:share.market.publish.button}}**、**{{ui:share.publish.exportFile}}** 或 **{{ui:share.publish.copyText}}**。被勾选内容用到的组合 Buff、分组和计数器会自动一起打包。
+- **{{ui:share.entry.sharePage}}**：技能监控、怪物监控、伤害数字和 DPS 设置页右上角的按钮，预选这一页的全部设置（监控内容、外观和位置），不需要的取消勾选即可。
+- **{{ui:loadout.page.importButton}}**：选择文件或粘贴文本（分享码在 **{{ui:routes.tools.market}}** 页打开，见 [方案详情页](#方案详情页)），然后：
+  1. 选择导入到当前配装、其他配装或 **{{ui:share.import.targetNew}}**；
+  2. 勾选要导入的条目，每项标有「{{ui:share.state.new}} / {{ui:share.state.differs}} / {{ui:share.state.same}}」。合并到已有配装时默认只勾选监控内容，面板外观和位置默认不动：你已有的分组、区域和面板保留自己的位置和大小，只更新内容。目标配装和其他配装共用某个子方案时，向导会列出会一起改变的配装；列表已满（例如技能监控最多 10 个）时，放不下的条目会标出来，不会导入；
+  3. 点 **{{ui:share.import.confirm}}**。
+- 旧版本导出的整套方案 `.json` 文件照样可以导入。
 
 > [!NOTE]
-> 导出的是配置，不包括生成好的语音音频和导入的音效文件。对方导入后在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 中点 **{{ui:voice.bindings.generateMissing}}** 即可重新生成。
+> 语音只带绑定和文字，导入后用你自己的音色生成：在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 中点 **{{ui:voice.bindings.generateMissing}}**。作者在短语库里导入的自定义音频（录音、音效）可以选择全部附带；导入时可以选 **{{ui:share.import.audioAuthor}}** 或 **{{ui:share.import.audioMine}}**。
 
-分享流程见 [例：把方案分享给队友](./examples/share-loadout.md)。
+> [!TIP]
+> 导入会直接改动目标配装，没有撤销。想先试试又不想动现有配置时，导入为 **{{ui:share.import.targetNew}}**，不合适直接删除这个配装。
+
+### 分享码
+
+- 确认页点 **{{ui:share.market.publish.button}}**：内容上传到 bptimer.cn，得到形如 `RL-XXXX-XXXX` 的分享码。拿到分享码的人都能在客户端查看和导入。
+- 左侧栏 **{{ui:routes.tools.market}}** 页：输入别人的分享码，打开 [方案详情页](#方案详情页)；**{{ui:share.market.mine.title}}** 列出你发布过的分享，可以复制分享码、**{{ui:share.market.mine.newVersion}}**（分享码不变，别人再查找时拿到新版本）、修改标题简介或删除。删除只让分享码失效，已经导入的人不受影响。
+- 附带的自定义音频每个版本合计不超过 30 MB。导出文件和复制文本整体不超过 48 MB（自定义音频和伤害数字字体占大头）。伤害数字字体只传字体名：对方有同名字体时使用，没有时用默认字体（导出文件仍然带字体）。
+- 分享归属于本机的匿名凭证。重装或换电脑前，在 [应用设置](./README.md#通用) 的 **{{ui:appSettings.authorCredential.title}}** 中导出，之后导入即可继续管理。
+
+### 方案详情页
+
+在 **{{ui:routes.tools.market}}** 页输入分享码、点开 **{{ui:share.market.tabs.discover}}** 里的卡片，或在 **{{ui:share.market.tabs.imported}}** 点 **{{ui:share.market.imported.viewUpdate}}**，都会打开方案详情页：
+
+- **看**：作者的截图（点开看原图）、简介和本版更新说明，以及包含的内容。每项标有「{{ui:share.state.new}} / {{ui:share.state.differs}} / {{ui:share.state.same}}」，是和你当前配装比较的结果。
+- **语音**：列出方案里每条语音播报在什么时候说什么，导入后在语音页用你自己的音色生成；作者附带的音频可以点 ▶ 直接试听。
+- **导入**：点 **{{ui:share.market.detail.import}}** 打开导入向导，选择导入到哪个配装、要哪些条目。导入过的方案会显示导入到了哪个配装。
+- 觉得好用可以点 ♥；发现不当内容点 **{{ui:share.market.report.button}}**。
+
+### 方案市场
+
+方案市场开放后，**{{ui:routes.tools.market}}** 页会多出 **{{ui:share.market.tabs.discover}}** 标签：
+
+- **找方案**：按专精（默认 **{{ui:share.market.discover.specAny}}**，可改成当前专精或任一专精）、内容、排序和关键词筛选，点卡片上的标签按标签搜索；卡片显示作者的第一张截图。点开卡片进入 [方案详情页](#方案详情页)。
+- **公开自己的方案**：生成分享码时勾选 **{{ui:share.market.publish.public}}** 并加上标签，或在 **{{ui:share.market.tabs.mine}}** 中点 **{{ui:share.market.mine.makePublic}}**。第一次公开要经过审核，期间显示「{{ui:share.market.status.pending}}」，分享码照常可用；通过后改标题、标签或发新版本都直接生效。没通过时会显示原因，修改后可以再次申请；不想公开了点 **{{ui:share.market.mine.makeUnlisted}}**。
+- **截图**：公开的方案可以在「{{ui:share.market.images.label}}」里加最多 4 张截图（选文件、拖入或 Ctrl+V 粘贴），上传前请遮挡角色名、UID 和聊天内容；之后在 **{{ui:share.market.tabs.mine}}** 编辑时可以换图，立即生效。只用分享码的方案不能带截图。
+- **作者昵称**：在 **{{ui:share.market.tabs.mine}}** 顶部设置，公开的方案上显示昵称而不是「玩家#xxxxxx」。
+- **更新**：从分享码或方案市场导入过的方案列在 **{{ui:share.market.tabs.imported}}** 中。作者发布新版本后点 **{{ui:share.market.imported.viewUpdate}}** 打开详情页，再点 **{{ui:share.market.detail.importUpdate}}**：向导只预选作者改过和新增的条目，你自己改过的条目标有「{{ui:share.market.imported.localEdit}}」，想保留就取消勾选。
+
+分享流程见 [例：把方案分享给队友](./examples/share-loadout.md)，找方案见 [例：在方案市场找方案](./examples/find-loadout.md)。
 
 ## 例
 
 - [切专精时自动换方案](./examples/spec-loadout.md)
 - [把方案分享给队友](./examples/share-loadout.md)
+- [在方案市场找方案](./examples/find-loadout.md)

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import {
     activeSkillDamageProfile,
@@ -35,6 +36,9 @@
 
 {#if profile}
   <section class="space-y-4 rounded-lg border p-4">
+    <div class="flex justify-end">
+      <SharePageButton domains={["damage"]} />
+    </div>
     <SettingsSwitch
       bind:checked={profile.enabled}
       label={t("skillDamage.enabled")}

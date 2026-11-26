@@ -167,6 +167,27 @@ export function createMonsterProfile(
   return profile.id;
 }
 
+/**
+ * Replaces a profile's data wholesale (loadout import / undo). The active
+ * profile is written through the mirror so the overlays see it at once.
+ */
+export function replaceMonsterProfileData(
+  id: string,
+  data: MonsterMonitorProfileData,
+): void {
+  const state = SETTINGS.monsterMonitor.state;
+  if (state.mirroredProfileId === id) {
+    applyProfileData(data);
+    flushMirrorToProfile();
+    return;
+  }
+  state.profiles = state.profiles.map((profile) =>
+    profile.id === id
+      ? { ...deepCloneSettings(data), id: profile.id, name: profile.name }
+      : profile,
+  );
+}
+
 export function renameMonsterProfile(id: string, name: string): void {
   const trimmed = name.trim();
   if (!trimmed) return;

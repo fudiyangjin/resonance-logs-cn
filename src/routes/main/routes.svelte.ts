@@ -12,6 +12,7 @@ import MapIcon from "virtual:icons/lucide/map";
 import MicIcon from "virtual:icons/lucide/mic";
 import PaletteIcon from "virtual:icons/lucide/palette";
 import SettingsIcon from "virtual:icons/lucide/settings";
+import Share2Icon from "virtual:icons/lucide/share-2";
 import ShieldAlertIcon from "virtual:icons/lucide/shield-alert";
 import ShieldCheckIcon from "virtual:icons/lucide/shield-check";
 import SwordsIcon from "virtual:icons/lucide/swords";
@@ -27,6 +28,10 @@ export const TOOL_ROUTES = {
   "/main/loadouts": {
     labelKey: "routes.tools.loadouts",
     icon: LayersIcon,
+  },
+  "/main/market": {
+    labelKey: "routes.tools.market",
+    icon: Share2Icon,
   },
   "/main/module-calc": {
     labelKey: "routes.tools.moduleCalc",

@@ -9,6 +9,7 @@
   import * as Tabs from "$lib/components/ui/tabs/index.js";
   import LiveSettings from "./live.svelte";
   import HistorySettings from "./history.svelte";
+  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
 
   const settingsTabs = [
     { id: "live", labelKey: "settings.tabs.live" },
@@ -19,6 +20,9 @@
 </script>
 
 <div class="space-y-4">
+  <div class="flex justify-end">
+    <SharePageButton domains={["live"]} />
+  </div>
   <Tabs.Root bind:value={activeTab}>
     <Tabs.List>
       {#each settingsTabs as tab (tab.id)}

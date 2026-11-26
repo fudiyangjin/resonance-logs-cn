@@ -652,8 +652,228 @@ async voiceImportPhraseAudio(target: VoiceImportTargetDto, sourcePath: string) :
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Imports base64 audio (a shared loadout's custom clip) as a new phrase,
+ * with the words the share says it speaks.
+ */
+async voiceImportPhraseAudioBytes(name: string, text: string, language: VoiceLanguage, dataBase64: string, fileName: string) : Promise<Result<VoicePhraseMeta, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_import_phrase_audio_bytes", { name, text, language, dataBase64, fileName }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Reads a phrase's active audio so a loadout export can carry it.
+ */
+async voiceExportPhraseAudio(phraseId: string) : Promise<Result<ExportedPhraseAudio, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_export_phrase_audio", { phraseId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async voiceStopPlayback() : Promise<void> {
     await TAURI_INVOKE("voice_stop_playback");
+},
+/**
+ * Uploads a bundle (and its clips) and publishes a share code for it, or a
+ * new version of an existing one.
+ */
+async marketPublish(request: PublishRequest) : Promise<Result<PublishedShare, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_publish", { request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The share behind a code (8 characters, already normalized).
+ */
+async marketLookup(shareCode: string) : Promise<Result<MarketListing, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_lookup", { shareCode }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Downloads one clip of a share, checks it against its hash and stores it
+ * in the phrase library as a new phrase with the words the share says it
+ * speaks (the same bytes always land on the same phrase). The audio never
+ * passes through the window.
+ */
+async marketImportClip(sha: string, name: string, text: string, language: VoiceLanguage, fileName: string) : Promise<Result<VoicePhraseMeta, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_import_clip", { sha, name, text, language, fileName }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * A share's bundle as the server stores it: its clips have a hash and a
+ * size but no bytes. The details page and the import wizard both read it;
+ * importing fetches each clip with [`market_import_clip`].
+ */
+async marketOpen(bundleSha: string) : Promise<Result<string, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_open", { bundleSha }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Uploads a screenshot and its thumbnail (base64 WebP) for a public share.
+ */
+async marketUploadImage(fullBase64: string, thumbBase64: string) : Promise<Result<MarketImageRef, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_upload_image", { fullBase64, thumbBase64 }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * This install's shares, including taken-down ones.
+ */
+async marketMine() : Promise<Result<MarketListing[], MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_mine") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Title, description, tags, spec and visibility of one of this install's shares.
+ */
+async marketEdit(listingId: string, patch: MarketEditPatch) : Promise<Result<MarketListing, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_edit", { listingId, patch }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async marketDelete(listingId: string) : Promise<Result<null, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_delete", { listingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * `reason`: `abuse`, `copyright`, `broken` or `other`.
+ */
+async marketReport(listingId: string, reason: string, detail: string) : Promise<Result<null, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_report", { listingId, reason, detail }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Counts an import from a share code (once per install and day).
+ */
+async marketRecordImport(listingId: string, rev: number) : Promise<Result<null, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_record_import", { listingId, rev }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Whether the server runs the public market.
+ */
+async marketInfo() : Promise<Result<MarketInfo, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_info") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * A page of approved public shares.
+ */
+async marketBrowse(query: BrowseQuery) : Promise<Result<BrowsePage, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_browse", { query }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async marketLike(listingId: string, on: boolean) : Promise<Result<LikeState, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_like", { listingId, on }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async marketProfile() : Promise<Result<MarketProfile, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_profile") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The nickname shown on this install's shares; empty clears it.
+ */
+async marketSetNickname(nickname: string) : Promise<Result<MarketProfile, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_set_nickname", { nickname }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Newest versions of shares this install imported from.
+ */
+async marketLatest(ids: string[]) : Promise<Result<LatestRev[], MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("market_latest", { ids }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Writes the author credential to `path`, so a reinstall can keep managing
+ * its shares.
+ */
+async bptimerExportCredential(path: string) : Promise<Result<null, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("bptimer_export_credential", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Replaces this install's credential with the one in `path` after the
+ * server confirmed it.
+ */
+async bptimerImportCredential(path: string) : Promise<Result<CredentialImported, MarketError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("bptimer_import_credential", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -713,6 +933,28 @@ maxHp: number | null;
 isDead: boolean }
 export type BossMonsterIdsResult = { ids: number[] }
 export type BossSummaryDto = { monsterId: number; maxHp: number | null; isDefeated: boolean }
+export type BrowsePage = { items: MarketCard[];
+/**
+ * Offset of the next page; `None` on the last one.
+ */
+nextOffset: number | null }
+export type BrowseQuery = {
+/**
+ * Words that must all match (title, description, tags, item names, nickname).
+ */
+q: string;
+/**
+ * Shares for this spec plus shares for every spec; `None`: any.
+ */
+specCfgId: number | null;
+/**
+ * `skill`, `monster`, `live` or `damage`; `None`: any.
+ */
+domain: string | null;
+/**
+ * `hot`, `new`, `imports` or `likes`.
+ */
+sort: string; offset: number }
 /**
  * How a composite buff shows on the HUD.
  */
@@ -831,6 +1073,11 @@ export type CounterAction = "reset" | "freeze" | "resetAndFreeze" | "resetAndFre
 export type CounterRule = { ruleId: number; sources: CounterSource[]; effectSlots: EffectSlotConfig[] }
 export type CounterSource = { damageBySkillKey: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageBySkillKeyOnce: { skillKeys: number[]; increment: number; requiredTypeFlags?: number | null } } | { damageBySkillKeySelfTarget: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { anyDamage: { increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageTaken: { skillKeys?: number[] | null; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { fightResourceSpent: { resourceId: number; unitsRequired: number; increment: number } } | { buffAdded: { buffId: number; sourceConfigId?: number | null; increment: number } } | { buffLayerSpent: { buffId: number; unitsRequired: number; increment: number } } | { buffDurationTick: { buffId: number; tickIntervalMs: number; increment: number; attrCondition?: TickAttrCondition | null } } | { skillCast: { skillBaseIds: number[]; increment: number } } | { skillDurationTick: { skillBaseId: number; tickIntervalMs: number; increment: number } } | { skillCastComplete: { skillBaseIds: number[]; increment: number } } | { movementDistance: { buffId: number; attrId: number; metersRequired: number; increment: number } }
 export type CounterUpdateState = { ruleId: number; slots: SlotUpdateState[] }
+export type CredentialImported = {
+/**
+ * Shares the credential owns.
+ */
+shares: number }
 /**
  * A single damage event recorded in the 2s sliding window used for death replay.
  */
@@ -1015,6 +1262,14 @@ export type EntityOwnerScope =
  * Every entity with the monster id, regardless of owner.
  */
 "any"
+/**
+ * A phrase's audio for a shared loadout bundle.
+ */
+export type ExportedPhraseAudio = {
+/**
+ * Base64 of the stored WAV.
+ */
+dataBase64: string; sha256: string; bytes: number; durationMs: number; fileName: string }
 export type FactorCounterTemplate = { itemIds?: number[]; sources?: CounterSource[]; effectSlots?: EffectSlotConfig[] }
 export type FightResourceEntry = { id: number; value: number }
 export type FightResourceState = {
@@ -1148,6 +1403,16 @@ export type HudFrameRequest = { epoch: number | null; statusRevision: number | n
 export type HudLayoutMigration = { translateMinimap: boolean; minimapOffsetX: number; minimapOffsetY: number }
 export type I18nRuntimeSnapshot = { locale: AppLocale }
 /**
+ * The newest version of a share an install imported from. Ids the server
+ * no longer knows are left out.
+ */
+export type LatestRev = { id: string; rev: number;
+/**
+ * `active`, `hidden`, `deleted` or `purged` (removed by a moderator).
+ */
+state: string; visibility: string }
+export type LikeState = { likes: number; liked: boolean }
+/**
  * Local player buff list (`live-buffs`), 50ms throttle.
  */
 export type LiveBuffsPayload = { revision: number; localBuffs: BuffUpdateState[];
@@ -1245,6 +1510,118 @@ linkOnline: boolean; teammates: TeammateCdPayload[];
 layout: TeamLayoutPayload | null }
 export type LiveWindowFrame = { active: boolean; epoch: number; combat: LiveCombatPayload | null; fantasy: LiveFantasyPayload | null; deaths: LiveDeathsPayload | null }
 export type LiveWindowFrameRequest = { epoch: number | null; combatRevision: number | null; fantasyRevision: number | null; deathsRevision: number | null; includeDeaths: boolean }
+export type MarketCard = { id: string; code: string; displayCode: string; title: string; summary: string; author: string; nickname: string | null; tags: string[]; specCfgId: number | null; domains: string[];
+/**
+ * Items per kind id.
+ */
+kinds: Partial<{ [key in string]: number }>; rev: number; itemCount: number; voiceBindings: number; clipCount: number; whole: boolean; minApp: string; imports: number; likes: number;
+/**
+ * `None` when this install has no token yet.
+ */
+liked: boolean | null;
+/**
+ * The first screenshot.
+ */
+cover: MarketImage | null; createdAt: number; updatedAt: number }
+/**
+ * What an author sets on a share; every field is the wanted value.
+ */
+export type MarketEditPatch = { title: string; summary: string; tags: string[]; specCfgId: number | null;
+/**
+ * `public` or `unlisted`; `None` keeps it.
+ */
+visibility: string | null;
+/**
+ * Replaces the screenshots (public shares only); `None` keeps them.
+ */
+images: MarketImageRef[] | null }
+/**
+ * What the share-code commands report to the window. `code` is the server's
+ * error code (`docs/MARKET_PROTOCOL.md`) or one of the local ones below; the
+ * window maps it to text.
+ */
+export type MarketError = { code: string;
+/**
+ * HTTP status of a server answer; `None` for local failures.
+ */
+status: number | null; message: string }
+/**
+ * A screenshot of a public share: the picture and its card thumbnail
+ * (blob shas) and the picture's size.
+ */
+export type MarketImage = { full: string; thumb: string; width: number; height: number }
+/**
+ * An uploaded screenshot, as a share names it.
+ */
+export type MarketImageRef = { full: string; thumb: string }
+export type MarketInfo = {
+/**
+ * The server lets authors make shares public and players browse them.
+ */
+public: boolean;
+/**
+ * Prefix of a blob's address (`{blobBase}{sha}`): the window shows
+ * screenshots and plays single clips from it, through the web view's
+ * own cache (nothing is written by the app).
+ */
+blobBase: string }
+/**
+ * A share for the window.
+ */
+export type MarketListing = { id: string;
+/**
+ * 8 characters; `display_code` is the `RL-XXXX-XXXX` spelling.
+ */
+code: string; displayCode: string; title: string; summary: string;
+/**
+ * Public author id (`玩家#xxxxxx`).
+ */
+author: string; nickname: string | null;
+/**
+ * `unlisted` (share code only) or `public`.
+ */
+visibility: string;
+/**
+ * `none`, `pending`, `approved` or `rejected` (author's own listings only).
+ */
+review: string | null;
+/**
+ * Why a public request was rejected (author's own listings only).
+ */
+reviewNote: string | null;
+/**
+ * `active`, `hidden` (taken down), `deleted` or `purged` (removed by a moderator).
+ */
+state: string;
+/**
+ * Why it was taken down (author's own listings only).
+ */
+stateNote: string | null; tags: string[];
+/**
+ * `None`: fits every spec.
+ */
+specCfgId: number | null;
+/**
+ * Areas with monitored content: `skill`, `monster`, `live`, `damage`.
+ */
+domains: string[]; likes: number; itemCount: number; voiceBindings: number; clipCount: number; whole: boolean;
+/**
+ * Screenshots in display order (public shares; the author always sees theirs).
+ */
+images: MarketImage[]; rev: number;
+/**
+ * What the share holds, written by the publishing app (JSON text).
+ */
+manifestJson: string; changelog: string; bundleSha: string; audioBytes: number; minApp: string; imports: number;
+/**
+ * Unix seconds.
+ */
+createdAt: number; updatedAt: number }
+export type MarketProfile = {
+/**
+ * Public author id; `None` until this install first publishes or sets a nickname.
+ */
+author: string | null; nickname: string | null }
 /**
  * A single active buff fact currently known to the minimap.
  */
@@ -1531,6 +1908,45 @@ anyLayer: boolean;
  * Rows whose buff currently has layers, in the order they appeared.
  */
 activeEffectIds: number[] }
+export type PublishRequest = {
+/**
+ * Publishes a new version of this share instead of a new share.
+ */
+listingId: string | null;
+/**
+ * The bundle exactly as a file export holds it.
+ */
+bundleJson: string; manifestJson: string; title: string; summary: string; changelog: string;
+/**
+ * Made once per publish attempt by the window; a retry after a lost
+ * answer reuses it, so the server does not publish twice.
+ */
+idempotencyKey: string;
+/**
+ * `public` asks for the public market (new shares only).
+ */
+visibility: string | null;
+/**
+ * Market tags (new shares only).
+ */
+tags: string[];
+/**
+ * The spec the share is for; `None` fits every spec (new shares only).
+ */
+specCfgId: number | null; classKey: string | null;
+/**
+ * Areas with monitored content, for the market filter.
+ */
+domains: string[];
+/**
+ * Uploaded screenshots (public new shares only).
+ */
+images: MarketImageRef[] }
+export type PublishedShare = { id: string; code: string; displayCode: string; rev: number;
+/**
+ * `none` for a share code only, `pending` while a public request waits for review.
+ */
+review: string }
 export type RawCombatStats = { total: string; effectiveTotal: string; hits: string; critHits: string; critTotal: string; luckyHits: string; luckyTotal: string; triggerHits: string; blockHits: string; luckyBlockHits: string }
 export type RawEntityData = { entityUuid: string; displayUid: number; name: string; classId: number; classSpec: number; className: string; classSpecName: string; abilityScore: number; seasonStrength: number; damage: RawCombatStats; damageBossOnly: RawCombatStats; healing: RawCombatStats; taken: RawCombatStats; dmgSkills: Partial<{ [key in number]: RawSkillStats }>; healSkills: Partial<{ [key in number]: RawSkillStats }>; takenSkills: Partial<{ [key in number]: RawSkillStats }>; takenPerSource: PerSourceStats[] }
 export type RawHitExtrema = { min: string; max: string }

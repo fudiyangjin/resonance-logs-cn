@@ -46,6 +46,10 @@ handoff.md
 .continue
 .agent
 .agents
+.augment
+.codewhale
+.factory
+.warp
 .cursor
 CLAUDE.md
 .kilocode/

@@ -264,9 +264,29 @@ const resourceTextStyleSchema = v.object({
   color: v.string(),
 });
 
+const voiceLanguageSchema = v.picklist(["zhCn", "enUs", "jaJp"]);
+
+/** A voice pinned on one binding. Http pins name a provider of the
+ * exporting machine; importers drop them (`$lib/share/voice.ts`). */
+const voiceGenerationSourceSchema = v.variant("mode", [
+  v.object({
+    mode: v.literal("preset"),
+    locale: v.picklist(["zh-CN", "en-US", "ja-JP"]),
+  }),
+  v.object({ mode: v.literal("http"), providerId: v.string() }),
+]);
+
 const voicePhraseBindingSchema = v.variant("source", [
-  v.object({ source: v.literal("auto") }),
-  v.object({ source: v.literal("custom"), text: v.string() }),
+  v.object({
+    source: v.literal("auto"),
+    generationSource: v.optional(voiceGenerationSourceSchema),
+  }),
+  v.object({
+    source: v.literal("custom"),
+    text: v.string(),
+    httpLanguage: v.optional(voiceLanguageSchema),
+    generationSource: v.optional(voiceGenerationSourceSchema),
+  }),
   v.object({ source: v.literal("phrase"), phraseId: v.string() }),
 ]);
 
@@ -1299,6 +1319,38 @@ export function parseLoadoutExport(data: unknown): LoadoutParseResult {
   delete output.skillProfile.skillCdLayout;
   return { success: true, output: output as unknown as LoadoutExport };
 }
+
+/** Schema fragments shared with the item-level share format (`$lib/share`). */
+export {
+  buffAlertRuleSchema,
+  buffCoverageEntrySchema,
+  buffGroupSchema,
+  buffIdSchema,
+  buffVoiceConfigSchema,
+  challengeWatchSchema,
+  counterVoiceConfigMapSchema,
+  customPanelGroupSchema,
+  damageProfileSchema,
+  dbmVoiceConfigSchema,
+  entityDurationEntrySchema,
+  entityVoiceConfigSchema,
+  finiteNumberSchema,
+  liveProfileSchema,
+  monsterProfileSchema,
+  monsterSkillVoiceConfigMapSchema,
+  panelAttrSchema,
+  pointSchema,
+  positiveI32Schema,
+  rosterSkillVoiceConfigMapSchema,
+  skillCdRegionSchema,
+  skillProfileSchema,
+  skillVoiceConfigSchema,
+  teammateColumnSchema,
+  teammateColumnStyleSchema,
+  teammateCdSkillsSchema,
+  userCounterRuleSchema,
+  voiceLanguageSchema,
+};
 
 type LegacyAwareLoadoutExport = Omit<LoadoutExport, "skillProfile"> & {
   skillProfile: Omit<

@@ -1,0 +1,185 @@
+/**
+ * @file Records of imports from share codes, to offer updates: which items
+ * came from which version of a share, what the author's item was, and what
+ * the loadout held right after the import.
+ *
+ * Updating puts items back where the last import put them (`pinnedKeys`),
+ * preselects only items the author changed since (or added), and flags the
+ * ones the player edited locally because the update overwrites them. Hashes
+ * leave placement out: moving a panel is not an edit. Pure functions;
+ * `imports.svelte.ts` stores the records.
+ */
+import { keyIndex, withoutPlacement } from "./kind";
+import { itemHash } from "./market";
+import type { ImportPlan, PlanRow } from "./plan";
+import { kindOf } from "./registry";
+import { refId, type ProfileSet, type ShareBundle } from "./types";
+import { collectClipIds } from "./voice";
+
+export type ImportedItem = {
+  /** `kind|key` in the loadout. */
+  ref: string;
+  /** Hash of the author's item (bundle data). */
+  source: string;
+  /** Hash of the loadout's item right after the import. */
+  local: string;
+};
+
+export type ShareImportRecord = {
+  listingId: string;
+  code: string;
+  title: string;
+  /** Author as shown when importing (nickname or `玩家#xxxxxx`). */
+  author: string;
+  rev: number;
+  /** Unix milliseconds. */
+  importedAt: number;
+  loadoutId: string;
+  /** Imported items, by origin (`kind|key` as written in the bundle). */
+  items: Record<string, ImportedItem>;
+  /** Every origin the imported versions offered, imported or not: an item
+   * missing here is new in a later version. */
+  seen: string[];
+};
+
+export const MAX_IMPORT_RECORDS = 100;
+
+/** Hash of each bundle item, by origin: its data and the recordings it plays
+ * (an author can replace a clip's audio without touching the item). */
+function sourceHashes(bundle: ShareBundle): Map<string, string> {
+  const audio = new Map(bundle.assets.map((asset) => [asset.id, asset.sha256]));
+  return new Map(
+    bundle.items.map((item) => {
+      const kind = kindOf(item.kind);
+      const data = kind ? withoutPlacement(kind, item.data) : item.data;
+      const clips = collectClipIds(item.data)
+        .sort()
+        .map((id) => audio.get(id) ?? null);
+      return [refId(item), itemHash(clips.length > 0 ? { data, clips } : data)];
+    }),
+  );
+}
+
+/** Hash of the loadout's item for `row`; `null` when the loadout has none. */
+function localHash(
+  set: ProfileSet,
+  keys: ReturnType<typeof keyIndex>,
+  row: PlanRow,
+): string | null {
+  const kind = kindOf(row.kind);
+  if (!kind || !keys(kind).has(row.ref.key)) return null;
+  return itemHash(withoutPlacement(kind, kind.extract(set, row.ref.key)));
+}
+
+/** Origin -> key in the loadout, of every item the record holds. */
+export function pinnedKeys(record: ShareImportRecord): Map<string, string> {
+  return new Map(
+    Object.entries(record.items).map(([origin, item]) => [
+      origin,
+      item.ref.slice(item.ref.indexOf("|") + 1),
+    ]),
+  );
+}
+
+/**
+ * The record after importing `rows` into `target` (read back after the
+ * commit). Items imported from this share before and not imported now stay.
+ */
+export function buildImportRecord(input: {
+  previous: ShareImportRecord | null;
+  listing: {
+    listingId: string;
+    code: string;
+    title: string;
+    author: string;
+    rev: number;
+  };
+  loadoutId: string;
+  bundle: ShareBundle;
+  rows: readonly PlanRow[];
+  target: ProfileSet;
+  now: number;
+}): ShareImportRecord {
+  const sources = sourceHashes(input.bundle);
+  const keys = keyIndex(input.target);
+  const items: Record<string, ImportedItem> = {
+    ...(input.previous?.items ?? {}),
+  };
+  for (const row of input.rows) {
+    const source = sources.get(row.origin);
+    const local = localHash(input.target, keys, row);
+    if (source === undefined || local === null) continue;
+    items[row.origin] = { ref: refId(row.ref), source, local };
+  }
+  const seen = new Set([...(input.previous?.seen ?? []), ...sources.keys()]);
+  return {
+    ...input.listing,
+    importedAt: input.now,
+    loadoutId: input.loadoutId,
+    items,
+    seen: [...seen],
+  };
+}
+
+/** Rows an update should preselect: items imported before that the author
+ * changed since, and items new in this version; never items the player
+ * skipped, nor ones the loadout already holds in the new version. */
+export function updateSelection(
+  plan: ImportPlan,
+  bundle: ShareBundle,
+  record: ShareImportRecord,
+): Set<string> {
+  const sources = sourceHashes(bundle);
+  const seen = new Set(record.seen);
+  return new Set(
+    plan.rows
+      .filter((row) => {
+        if (
+          !row.selectable ||
+          (row.state !== "new" && row.state !== "differs")
+        ) {
+          return false;
+        }
+        const imported = record.items[row.origin];
+        return imported
+          ? imported.source !== sources.get(row.origin)
+          : !seen.has(row.origin);
+      })
+      .map((row) => row.origin),
+  );
+}
+
+/** Rows the player changed in the loadout since importing them, removing
+ * them included (an update would bring them back). */
+export function localEdits(
+  plan: ImportPlan,
+  record: ShareImportRecord,
+): Set<string> {
+  const keys = keyIndex(plan.target);
+  return new Set(
+    plan.rows
+      .filter((row) => {
+        const imported = record.items[row.origin];
+        return (
+          imported !== undefined &&
+          localHash(plan.target, keys, row) !== imported.local
+        );
+      })
+      .map((row) => row.origin),
+  );
+}
+
+/** Adds or replaces the record of one share in one loadout, newest first. */
+export function upsertRecord(
+  records: readonly ShareImportRecord[],
+  record: ShareImportRecord,
+): ShareImportRecord[] {
+  return [
+    record,
+    ...records.filter(
+      (item) =>
+        item.listingId !== record.listingId ||
+        item.loadoutId !== record.loadoutId,
+    ),
+  ].slice(0, MAX_IMPORT_RECORDS);
+}

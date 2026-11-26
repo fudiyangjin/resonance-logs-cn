@@ -50,6 +50,23 @@ export function createSkillDamageProfileSlot(
   return profile.id;
 }
 
+/** Replaces a profile's data wholesale (loadout import / undo). */
+export function replaceSkillDamageProfileData(
+  id: string,
+  data: SkillDamageProfileData,
+): void {
+  const state = SETTINGS.monitoring.state.skillDamage;
+  state.profiles = state.profiles.map((profile) =>
+    profile.id === id
+      ? {
+          ...JSON.parse(JSON.stringify(data)),
+          id: profile.id,
+          name: profile.name,
+        }
+      : profile,
+  );
+}
+
 export function renameSkillDamageProfile(id: string, name: string): void {
   const profile = findSkillDamageProfile(id);
   if (profile) profile.name = name;

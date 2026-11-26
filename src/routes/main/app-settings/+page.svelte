@@ -19,6 +19,7 @@
   import HistoryRecordingSettings from "./history-recording.svelte";
   import TeamShareSettings from "./team-share.svelte";
   import HpReportSettings from "./hp-report.svelte";
+  import AuthorCredentialSettings from "./author-credential.svelte";
   import CogIcon from "virtual:icons/lucide/cog";
 
   const settingsTabs = [
@@ -73,6 +74,7 @@
         <BehaviorSettings />
         <TeamShareSettings />
         <HpReportSettings />
+        <AuthorCredentialSettings />
       </div>
     </Tabs.Content>
 

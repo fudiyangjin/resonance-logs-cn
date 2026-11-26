@@ -256,6 +256,35 @@ mod tests {
         )
     }
 
+    /// A shared loadout carries a phrase's stored WAV as bytes; importing
+    /// them must give the same clip back, and the same bytes the same hash
+    /// (which names the imported phrase, so a re-import adds nothing).
+    #[test]
+    fn stored_wav_bytes_decode_back_to_the_same_clip() {
+        let samples: Vec<i16> = (0..IMPORT_SAMPLE_RATE / 2)
+            .map(|i| ((i as f32 / 20.0).sin() * 8_000.0) as i16)
+            .collect();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("clip.wav");
+        write_pcm16_wav(&path, &samples, IMPORT_SAMPLE_RATE).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+
+        let first = decode_bytes(bytes.clone(), Some("audio/wav"), "data").unwrap();
+        let second = decode_bytes(bytes, Some("audio/wav"), "data").unwrap();
+        assert_eq!(first.sha256, second.sha256);
+        assert!(
+            (first.duration_sec - 0.5).abs() < 0.01,
+            "duration {}",
+            first.duration_sec
+        );
+        assert_eq!(first.samples.len(), samples.len());
+    }
+
+    #[test]
+    fn garbage_bytes_are_rejected() {
+        assert!(decode_bytes(vec![1, 2, 3, 4], Some("audio/wav"), "data").is_err());
+    }
+
     #[test]
     fn normalize_downmixes_and_resamples() {
         let samples = normalize(sine(48_000, 2, 1.0), IMPORT_PATH_FIELD).unwrap();

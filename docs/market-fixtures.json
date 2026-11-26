@@ -1,0 +1,161 @@
+{
+  "comment": "Envelope cases for docs/MARKET_PROTOCOL.md. bptimer-main/apps/server/tests/fixtures/market-fixtures.json is a copy; update both together. Bundles are uploaded gzip-compressed; `AUDIO_SHA` stands for the sha256 of a clip the test uploads first.",
+  "valid": [
+    {
+      "name": "boss_timers_with_audio",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "createdBy": { "app": "0.3.1", "locale": "zh-CN" },
+        "requires": { "minApp": "0.0.0" },
+        "meta": {
+          "title": "S4 老二 机制提醒",
+          "description": "",
+          "whole": false,
+          "loadoutName": "月刃-日常",
+          "classKey": null,
+          "specCfgId": null,
+          "screen": null
+        },
+        "items": [
+          {
+            "kind": "dbm.skill",
+            "v": 1,
+            "key": "3310021",
+            "data": {
+              "alias": "撞球",
+              "voice": {
+                "onCast": { "enabled": true, "phrase": { "source": "phrase", "phraseId": "clip:imported_abc" } }
+              }
+            }
+          },
+          {
+            "kind": "dbm.skill",
+            "v": 1,
+            "key": "3310022",
+            "data": {
+              "alias": "分散",
+              "voice": { "onCast": { "enabled": true, "phrase": { "source": "custom", "text": "分散" } } }
+            }
+          },
+          { "kind": "layout.monster", "v": 1, "key": "", "data": {} }
+        ],
+        "assets": [
+          {
+            "id": "imported_abc",
+            "type": "audio/wav",
+            "sha256": "AUDIO_SHA",
+            "bytes": 0,
+            "durationMs": 400,
+            "fileName": "叮.wav",
+            "name": "叮",
+            "text": "",
+            "language": "zhCn",
+            "data": ""
+          }
+        ],
+        "fonts": []
+      },
+      "manifest": {
+        "v": 1,
+        "locale": "zh-CN",
+        "kinds": { "dbm.skill": "Boss 技能提醒", "layout.monster": "怪物监控布局" },
+        "items": [
+          { "kind": "dbm.skill", "key": "3310021", "section": "monster", "title": "撞球" },
+          { "kind": "dbm.skill", "key": "3310022", "section": "monster", "title": "分散" },
+          { "kind": "layout.monster", "key": "", "section": "layout", "title": "怪物监控面板位置" }
+        ],
+        "voice": { "bindings": 2, "clips": 1, "clipBytes": 19244 },
+        "whole": false
+      }
+    }
+  ],
+  "tags": {
+    "comment": "Market tags as an author typed them and as client and server store them: trimmed, inner spaces collapsed, duplicates dropped ignoring case and full/half width.",
+    "input": [" S4 ", "老二", "s4", "", "Ｓ４", "月刃  循环"],
+    "normalized": ["S4", "老二", "月刃 循环"]
+  },
+  "invalid": [
+    {
+      "name": "embedded_font",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [
+          { "kind": "damage.group", "v": 1, "key": "g", "data": { "font": "data:font/ttf;base64,AAAA" } }
+        ],
+        "assets": [],
+        "fonts": []
+      }
+    },
+    {
+      "name": "secret_field",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [{ "kind": "voice.http", "v": 1, "key": "p", "data": { "secret": "sk-123" } }],
+        "assets": [],
+        "fonts": []
+      }
+    },
+    {
+      "name": "duplicate_item",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [
+          { "kind": "dbm.skill", "v": 1, "key": "1", "data": { "alias": "a" } },
+          { "kind": "dbm.skill", "v": 1, "key": "1", "data": { "alias": "b" } }
+        ],
+        "assets": [],
+        "fonts": []
+      }
+    },
+    {
+      "name": "malformed_kind",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [{ "kind": "DBM", "v": 1, "key": "1", "data": {} }],
+        "assets": [],
+        "fonts": []
+      }
+    },
+    {
+      "name": "inline_audio",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [],
+        "assets": [{ "id": "c", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "data": "UklGRg==" }],
+        "fonts": []
+      }
+    },
+    {
+      "name": "fonts_present",
+      "code": "invalid_bundle",
+      "bundle": {
+        "kind": "resonance-logs-share",
+        "format": 1,
+        "items": [],
+        "assets": [],
+        "fonts": [{ "id": "f", "name": "站酷快乐体", "dataUrl": "" }]
+      }
+    },
+    {
+      "name": "unknown_format",
+      "code": "unsupported_format",
+      "bundle": { "kind": "resonance-logs-share", "format": 99, "items": [], "assets": [], "fonts": [] }
+    },
+    {
+      "name": "not_a_share_bundle",
+      "code": "unsupported_format",
+      "bundle": { "kind": "resonance-logs-loadout", "version": 2 }
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use log::warn;
+use sha2::{Digest, Sha256};
 
 use super::error::{VoiceError, VoiceResult};
 use super::models::{
@@ -17,10 +18,24 @@ use super::{new_id, now_ms};
 /// Where an imported audio clip should land in the phrase library.
 pub enum ImportTarget {
     /// Create (or, for an already-imported identical clip, rename) a phrase
-    /// whose id is derived from the clip hash.
-    NewPhrase { name: String },
+    /// whose id is derived from the clip hash. `words` is what the clip says
+    /// when that is known (a shared clip carries it); otherwise the phrase's
+    /// text is the file name, in the default language.
+    NewPhrase {
+        name: String,
+        words: Option<(String, VoiceLanguage)>,
+    },
     /// Replace the active asset of an existing phrase.
     ExistingPhrase { phrase_id: PhraseId },
+}
+
+/// A phrase's stored audio, read for sharing.
+pub struct PhraseAudio {
+    pub bytes: Vec<u8>,
+    /// SHA-256 of `bytes`, lowercase hex.
+    pub sha256: String,
+    pub duration_sec: f64,
+    pub file_name: String,
 }
 
 pub(super) fn imported_phrase_id(sha256: &str) -> String {
@@ -207,18 +222,77 @@ impl VoiceService {
         target: ImportTarget,
         source_path: &Path,
     ) -> VoiceResult<VoicePhraseMeta> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        if let ImportTarget::NewPhrase { name } = &target {
-            validate_label("name", name, 120)?;
-        }
-        let clip = import::decode_and_normalize(source_path)?;
         let original_file_name = source_path
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_default();
+        self.import_clip(
+            target,
+            || import::decode_and_normalize(source_path),
+            original_file_name,
+        )
+    }
+
+    /// Like [`Self::import_phrase_audio`], for a clip held in memory (a
+    /// shared loadout's custom audio). The same bytes always land on the
+    /// same phrase, so importing a bundle twice adds nothing.
+    pub fn import_phrase_audio_bytes(
+        &self,
+        target: ImportTarget,
+        bytes: Vec<u8>,
+        file_name: String,
+    ) -> VoiceResult<VoicePhraseMeta> {
+        self.import_clip(
+            target,
+            move || import::decode_bytes(bytes, Some("audio/wav"), "data"),
+            file_name,
+        )
+    }
+
+    /// The active audio of `phrase_id` as stored in the catalog (normalized
+    /// mono PCM16 WAV), for sharing it with another machine.
+    pub fn phrase_audio(&self, phrase_id: &PhraseId) -> VoiceResult<PhraseAudio> {
+        let catalog = self.inner.catalog.lock().clone();
+        let phrase = catalog
+            .phrases
+            .iter()
+            .find(|phrase| phrase.id == phrase_id.as_str())
+            .ok_or_else(|| VoiceError::not_found("voice phrase", phrase_id.to_string()))?;
+        let asset = phrase
+            .active_asset_id
+            .as_deref()
+            .and_then(|asset_id| catalog.assets.iter().find(|asset| asset.id == asset_id))
+            .ok_or_else(|| VoiceError::not_found("voice asset", phrase_id.to_string()))?;
+        let path = catalog::asset_wav_path(&self.inner.voice_root, phrase_id.as_str(), &asset.id);
+        let bytes = std::fs::read(&path).map_err(|e| VoiceError::io_at("read", &path, e))?;
+        let file_name = match &asset.source {
+            VoiceAssetSource::Imported {
+                original_file_name, ..
+            } if !original_file_name.is_empty() => original_file_name.clone(),
+            _ => format!("{}.wav", phrase.name),
+        };
+        Ok(PhraseAudio {
+            sha256: format!("{:x}", Sha256::digest(&bytes)),
+            duration_sec: asset.duration_sec,
+            file_name,
+            bytes,
+        })
+    }
+
+    fn import_clip(
+        &self,
+        target: ImportTarget,
+        decode: impl FnOnce() -> VoiceResult<import::ImportedClip>,
+        original_file_name: String,
+    ) -> VoiceResult<VoicePhraseMeta> {
+        let _guard = self
+            .inner
+            .operation
+            .try_begin(VoiceOperationState::UpdatingCatalog)?;
+        if let ImportTarget::NewPhrase { name, .. } = &target {
+            validate_label("name", name, 120)?;
+        }
+        let clip = decode()?;
 
         let mut catalog = self.inner.catalog.lock().clone();
         let phrase_id = match target {
@@ -232,7 +306,7 @@ impl VoiceService {
                 }
                 phrase_id
             }
-            ImportTarget::NewPhrase { name } => {
+            ImportTarget::NewPhrase { name, words } => {
                 let id = PhraseId::parse(imported_phrase_id(&clip.sha256))?;
                 match catalog
                     .phrases
@@ -244,14 +318,19 @@ impl VoiceService {
                         existing.name = name;
                         existing.updated_at_ms = now_ms();
                     }
-                    None => catalog.phrases.push(VoicePhraseMeta {
-                        id: id.as_str().to_string(),
-                        name,
-                        text: original_file_name.clone(),
-                        language: VoiceLanguage::default(),
-                        active_asset_id: None,
-                        updated_at_ms: now_ms(),
-                    }),
+                    None => {
+                        let (text, language) = words.unwrap_or_else(|| {
+                            (original_file_name.clone(), VoiceLanguage::default())
+                        });
+                        catalog.phrases.push(VoicePhraseMeta {
+                            id: id.as_str().to_string(),
+                            name,
+                            text,
+                            language,
+                            active_asset_id: None,
+                            updated_at_ms: now_ms(),
+                        });
+                    }
                 }
                 id
             }

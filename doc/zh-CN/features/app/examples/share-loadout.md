@@ -2,23 +2,27 @@
 
 对应页面：[监控方案](../loadouts.md)
 
-**场景**：你花了一晚上配好了愈合的技能 CD、因子区和 Boss 播报，队里另一位愈合也想用。
+**场景**：你花了一晚上配好了愈合的技能 CD、因子区和 Boss 播报，队里另一位愈合也想用；另一位队友只想要你的 Boss 播报。
 
-## 你这边：导出
+## 你这边：分享
 
-1. 打开 **{{ui:routes.tools.loadouts}}**。
-2. 在要分享的方案右侧点下载图标（**{{ui:loadout.page.exportButton}}**），选择保存位置，得到一个 `.json` 文件。
-3. 把文件通过聊天软件发给队友。
-
-如果播报用了你自己 [导入的音效](../../voice/voices.md#方式四导入现成音频)，把音效原文件一并发过去。
+1. 打开 **{{ui:routes.tools.loadouts}}**，在要分享的方案右侧点分享图标（**{{ui:share.entry.share}}**）。只想分享 Boss 播报时，也可以在 [怪物监控](../../monster/README.md) 页右上角点 **{{ui:share.entry.sharePage}}**。
+2. 勾选要分享的内容。用到的组合 Buff、分组和计数器会自动带上，不用自己找。
+3. 填写标题和简介，下一步。
+4. 确认页列出会自动处理的内容。如果播报用了你自己 [导入的音效](../../voice/voices.md#方式四导入现成音频)，保持 「附带自定义音频」 勾选，音效会一起带上。
+5. 点 **{{ui:share.market.publish.button}}**，把得到的 `RL-XXXX-XXXX` 分享码发给队友。不想上传时，也可以点 **{{ui:share.publish.exportFile}}** 得到 `.rlshare.json` 文件，或点 **{{ui:share.publish.copyText}}**。想同时公开到方案市场，勾选 **{{ui:share.market.publish.public}}** 后还能加截图，见 [方案市场](../loadouts.md#方案市场)。
 
 ## 队友那边：导入
 
-1. 打开 **{{ui:routes.tools.loadouts}}**，点击 **{{ui:loadout.page.importButton}}**，选择收到的文件。
-2. 列表中多出一套同名方案，点 **{{ui:loadout.page.activate}}**。导入不会覆盖原有方案，也不会自动切换。
-3. 如果有音效文件，在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.phrases}}** 中用 **{{ui:voice.phrases.import.newButton}}** 导入同一个文件，绑定会自动对上。
-4. 到 **{{ui:voice.tabs.bindings}}** 中点 **{{ui:voice.bindings.generateMissing}}**，用自己电脑生成语音。
-5. 进游戏，在 [实时监控](../../monitor/README.md) 和 [怪物监控](../../monster/README.md) 中各点一次 **编辑布局**，按自己的分辨率调整浮窗位置。
+1. 打开 **{{ui:routes.tools.market}}**，粘贴分享码点 **{{ui:share.market.lookup.button}}**，进入方案详情页，看包含的内容和语音播报，然后点 **{{ui:share.market.detail.import}}**。
+2. 在导入向导里选择导入到哪里：只要 Boss 播报的队友选当前配装；要整套方案的队友选 **{{ui:share.import.targetNew}}**。勾选条目后点 **{{ui:share.import.confirm}}**。和自己已有内容相同的条目标为「{{ui:share.state.same}}」，不会重复导入。
+3. 收到的是文件时，在 **{{ui:routes.tools.loadouts}}** 点 **{{ui:loadout.page.importButton}}**，选择文件或粘贴文本后点 **{{ui:share.import.read}}**，在向导里选择导入到哪里、勾选条目后点 **{{ui:share.import.confirm}}**。
+4. 导入后点 **{{ui:share.done.toVoice}}**，在语音页点 **{{ui:voice.bindings.generateMissing}}**，用自己的音色生成语音。
+5. 进游戏实战。导入没有撤销：导入到新配装的，不合适直接删除这个配装；合并到当前配装的，在对应页面手动改回。
+
+## 之后更新
+
+你调整了配置后，在 **{{ui:routes.tools.market}}** 的 **{{ui:share.market.mine.title}}** 中点 **{{ui:share.market.mine.newVersion}}**，选择要更新的内容并写一句更新说明。分享码不变，队友再输入同一个分享码就会拿到新版本；导入过的队友在 **{{ui:share.market.tabs.imported}}** 中会看到有新版本，点 **{{ui:share.market.imported.viewUpdate}}** 打开详情页，再点 **{{ui:share.market.detail.importUpdate}}**，向导只预选你改过的内容。
 
 > [!NOTE]
-> 方案中的关联专精会一起导入。如果队友开启了 **{{ui:loadout.autoSwitch.toggle}}**，切到对应专精时就会自动使用这套方案。
+> 导入整套方案到新配装时，如果你还没有配装关联同一专精，关联专精会一起导入；开启 **{{ui:loadout.autoSwitch.toggle}}** 后，切到对应专精就会自动使用这套方案。

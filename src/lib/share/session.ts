@@ -1,0 +1,283 @@
+/**
+ * @file The share operations the UI calls: building a bundle from a loadout
+ * (fetching custom audio from the voice backend), and importing one
+ * (validating and storing custom audio, applying, committing).
+ */
+import { commands, type MarketListing } from "$lib/bindings";
+import { getLocale } from "$lib/i18n/index.svelte";
+import { SETTINGS, type Loadout } from "$lib/settings-store";
+import { skillDamageFontsFor } from "$lib/skill-damage-profile.svelte.js";
+import {
+  ensureVoiceCatalog,
+  requestVoiceCatalogRefresh,
+  VOICE,
+} from "$lib/stores/voice-store.svelte";
+import { applyPlan, unappliedRows } from "./apply";
+import {
+  buildShareBundle,
+  readBundleText,
+  withDeps,
+  type BundleReadResult,
+} from "./bundle";
+import { pinnedKeys, type ShareImportRecord } from "./imports";
+import { kindOf } from "./registry";
+import {
+  commitImport,
+  fontResolver,
+  readTargetSet,
+  type ImportTarget,
+} from "./commit";
+import {
+  planImport,
+  resolveSelection,
+  type ImportMode,
+  type ImportPlan,
+  type PlanRow,
+} from "./plan";
+import { readProfileSet } from "./profile-set";
+import type { ItemRef, ShareAsset, ShareBundle, ShareMeta } from "./types";
+import { unpackBundle, type Unpacked } from "./unpack";
+import {
+  catalogPhrases,
+  customAudioPhrases,
+  mapPhraseBindings,
+  type CatalogPhrase,
+} from "./voice";
+
+// --- Export -------------------------------------------------------------------
+
+export type ExportSummary = {
+  /** Items including dependencies. */
+  items: number;
+  /** Dependencies added to the selection. */
+  deps: number;
+  voiceBindings: number;
+  /** Library phrases with custom audio the items bind. */
+  customAudio: CatalogPhrase[];
+};
+
+export async function exportSummary(
+  loadout: Loadout,
+  refs: readonly ItemRef[],
+): Promise<ExportSummary> {
+  await ensureVoiceCatalog();
+  const set = readProfileSet(loadout);
+  if (!set) return { items: 0, deps: 0, voiceBindings: 0, customAudio: [] };
+  const all = withDeps(set, refs);
+  const data = all.map((ref) => kindOf(ref.kind)!.extract(set, ref.key));
+  let voiceBindings = 0;
+  for (const value of data) {
+    mapPhraseBindings(value, (binding) => {
+      voiceBindings += 1;
+      return binding;
+    });
+  }
+  return {
+    items: all.length,
+    deps: all.length - refs.length,
+    voiceBindings,
+    customAudio: customAudioPhrases(
+      data,
+      catalogPhrases(VOICE.status?.catalog),
+    ),
+  };
+}
+
+export type ExportRequest = {
+  loadout: Loadout;
+  refs: readonly ItemRef[];
+  meta: Omit<ShareMeta, "screen">;
+  includeAudio: boolean;
+};
+
+export async function exportBundle(
+  request: ExportRequest,
+): Promise<ShareBundle> {
+  await ensureVoiceCatalog();
+  const set = readProfileSet(request.loadout);
+  if (!set) throw new Error("loadout profiles are missing");
+  return buildShareBundle({
+    set,
+    refs: request.refs,
+    phrases: catalogPhrases(VOICE.status?.catalog),
+    includeAudio: request.includeAudio,
+    readClip: async (phraseId) => {
+      const result = await commands.voiceExportPhraseAudio(phraseId);
+      if (result.status === "error")
+        throw new Error(`audio ${phraseId}: ${JSON.stringify(result.error)}`);
+      return result.data;
+    },
+    fonts: skillDamageFontsFor(set.damage),
+    meta: { ...request.meta, screen: screenInfo() },
+    appVersion: SETTINGS.appVersion.state.value,
+    locale: getLocale(),
+  });
+}
+
+function screenInfo(): ShareMeta["screen"] {
+  if (typeof window === "undefined") return null;
+  return {
+    width: Math.round(window.screen.width * window.devicePixelRatio),
+    height: Math.round(window.screen.height * window.devicePixelRatio),
+    scale: window.devicePixelRatio,
+  };
+}
+
+// --- Import -------------------------------------------------------------------
+
+/**
+ * Where a bundle's clip bytes are: `inline` in a file or pasted text, or on
+ * the `market`, where a share's bundle lists its clips by hash and the
+ * desktop downloads, checks and stores each one when importing.
+ */
+export type ClipSource = "inline" | "market";
+
+export type OpenedBundle = {
+  read: BundleReadResult & { success: true };
+  unpacked: Unpacked;
+  clips: ClipSource;
+};
+
+/** A market share and its bundle, as its details page opened it. */
+export type OpenedShare = { listing: MarketListing; opened: OpenedBundle };
+
+export function openBundle(
+  text: string,
+  clips: ClipSource,
+): OpenedBundle | (BundleReadResult & { success: false }) {
+  const read = readBundleText(
+    text,
+    SETTINGS.skillMonitor.state.buffComposites ?? [],
+  );
+  if (!read.success) return read;
+  return { read, unpacked: unpackBundle(read.bundle), clips };
+}
+
+/** `record`: the earlier import of this share into the target loadout, so
+ * the update replaces what it wrote. */
+export function planFor(
+  opened: OpenedBundle,
+  target: ImportTarget,
+  record: ShareImportRecord | null = null,
+): ImportPlan | null {
+  const set = readTargetSet(target);
+  if (!set) return null;
+  const mode: ImportMode = target.mode;
+  return planImport(opened.unpacked, set, {
+    mode,
+    ...(record ? { pinned: pinnedKeys(record) } : {}),
+  });
+}
+
+export type ImportRequest = {
+  opened: OpenedBundle;
+  target: ImportTarget;
+  /** Origins the player picked (dependencies come along). */
+  selected: ReadonlySet<string>;
+  useAuthorAudio: boolean;
+  /** The earlier import of this share into the target loadout. */
+  record: ShareImportRecord | null;
+};
+
+export type ImportOutcome = {
+  loadoutId: string;
+  /** The plan the import was applied from, and the rows the loadout took. */
+  plan: ImportPlan;
+  rows: PlanRow[];
+  added: number;
+  replaced: number;
+  /** Selected items the loadout had no room for (a full list). */
+  skipped: number;
+  /** Clips that failed to import and are spoken as text instead. */
+  failedClips: number;
+};
+
+/** Stores one clip in the phrase library; the new phrase's id. */
+async function importClip(
+  asset: ShareAsset,
+  source: ClipSource,
+): Promise<string | null> {
+  const name = (asset.name || asset.fileName).slice(0, 120);
+  // The words the clip says, so sharing it on speaks them, not the file name.
+  const text = asset.text || name;
+  const result =
+    source === "market"
+      ? await commands.marketImportClip(
+          asset.sha256,
+          name,
+          text,
+          asset.language,
+          asset.fileName,
+        )
+      : await commands.voiceImportPhraseAudioBytes(
+          name,
+          text,
+          asset.language,
+          asset.data,
+          asset.fileName,
+        );
+  return result.status === "ok" ? result.data.id : null;
+}
+
+/**
+ * Stores the selected clips in the phrase library, then applies and commits.
+ * Applying plans again against the target as it is by then, in one go, so
+ * whatever changed while the audio downloaded is kept.
+ */
+export async function runImport(
+  request: ImportRequest,
+): Promise<ImportOutcome | null> {
+  const { opened, target, selected, useAuthorAudio, record } = request;
+  await ensureVoiceCatalog();
+  const clipPhraseIds = new Map<string, string>();
+  let failedClips = 0;
+  const first = planFor(opened, target, record);
+  if (!first) return null;
+  if (useAuthorAudio) {
+    const { rows } = resolveSelection(first, selected);
+    const clips = new Set(rows.flatMap((row) => row.clips));
+    for (const clip of clips) {
+      const asset = first.assets.get(clip);
+      if (!asset) continue;
+      const phraseId = await importClip(asset, opened.clips);
+      if (phraseId) clipPhraseIds.set(clip, phraseId);
+      else failedClips += 1;
+    }
+    if (clips.size > 0) requestVoiceCatalogRefresh();
+  }
+
+  const plan = planFor(opened, target, record);
+  if (!plan) return null;
+  const { rows } = resolveSelection(plan, selected);
+  const fonts = fontResolver(plan.fonts);
+  const draft = applyPlan(plan, rows, {
+    useAuthorAudio,
+    clipPhraseIds,
+    resolveFontId: fonts.resolve,
+    localPhrases: new Set(
+      (VOICE.status?.catalog.phrases ?? []).map((phrase) => phrase.id),
+    ),
+  });
+  const skipped = new Set(unappliedRows(plan, rows, draft));
+  const taken = rows.filter((row) => !skipped.has(row));
+  // A whole loadout keeps its spec binding when no loadout holds that spec.
+  const spec = plan.meta.whole ? plan.meta.specCfgId : null;
+  const specFree =
+    spec !== null &&
+    !SETTINGS.loadouts.state.items.some(
+      (item) => item.linkedTalentStageCfgId === spec,
+    );
+  const committed = commitImport(target, draft, fonts.fontsFor(draft), {
+    linkedTalentStageCfgId: specFree ? spec : null,
+  });
+  if (!committed) return null;
+  return {
+    ...committed,
+    plan,
+    rows: taken,
+    added: taken.filter((row) => row.state === "new").length,
+    replaced: taken.filter((row) => row.state === "differs").length,
+    skipped: skipped.size,
+    failedClips,
+  };
+}

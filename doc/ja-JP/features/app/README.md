@@ -4,7 +4,7 @@
 
 | タブ | 内容 |
 | --- | --- |
-| [{{ui:appSettings.tabs.general}}](#一般) | 画面言語、閉じるボタンの動作、パーティ共有、ボス HP 報告 |
+| [{{ui:appSettings.tabs.general}}](#一般) | 画面言語、閉じるボタンの動作、パーティ共有、ボス HP 報告、作成者認証情報 |
 | [{{ui:appSettings.tabs.history}}](#履歴) | バースト分析用に記録する持続スキルとバフ、履歴の保持件数 |
 | [{{ui:appSettings.tabs.appearance}}](#外観) | メインウィンドウの配色、背景画像、フォント |
 | [{{ui:appSettings.tabs.network}}](#ネットワーク) | キャプチャ方式とネットワークアダプター |
@@ -16,6 +16,7 @@
 - **{{ui:appSettings.language.title}}**：简体中文 / English / 日本語。ゲームクライアントと同じ言語にすることをおすすめします。Buff やスキルの名前もそれに合わせて切り替わり、プリセットの音声音色も画面言語に応じて選ばれます。
 - **{{ui:appSettings.behavior.exitOnClose}}**：既定ではオフで、メインウィンドウの閉じるボタンをクリックしてもシステムトレイに隠れるだけで、オーバーレイや音声はそのまま動作します。オンにすると、閉じるボタンでアプリが終了します。
 - **{{ui:appSettings.teamShare.title}}**：既定ではオンです。同じくオンにしている味方とスキルクールダウンを共有し、[味方 CD](../monster/teammate-cd.md) パネルに表示します。スイッチの下に現在の接続状態が表示されます。
+- **{{ui:appSettings.authorCredential.title}}**：作成した [共有コード](./loadouts.md#共有コード) はこの環境の匿名認証情報に紐づきます。**{{ui:appSettings.authorCredential.export}}** でファイルに保存し、再インストール後や別の PC で **{{ui:appSettings.authorCredential.import}}** すると、以前の共有を引き続き更新・削除できます。このファイルはパスワードと同じなので、他人に渡さないでください。
 - **{{ui:appSettings.hpReport.title}}**：既定ではオンです。追跡対象のフィールドボスや魔法生物が近くにいるとき、その HP を bptimer.cn に報告し、サイトでボスごとの HP をチャンネル別に表示します。ダンジョン内では報告しません。スイッチの下に現在の接続状態が表示されます。
 
 > [!NOTE]

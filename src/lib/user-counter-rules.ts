@@ -1280,3 +1280,19 @@ export function validateRuleDraft(draft: RuleDraft): RuleValidation {
   }
   return { errors, warnings };
 }
+
+// ---------------------------------------------------------------------------
+// Ids
+// ---------------------------------------------------------------------------
+
+/** First id above every preset and user rule (user ids start past 10000). */
+export function nextUserCounterRuleId(
+  userRules: readonly Pick<UserCounterRule, "ruleId">[],
+  presetRules: readonly { ruleId: number }[],
+): number {
+  const highest = [...presetRules, ...userRules].reduce(
+    (maxId, rule) => Math.max(maxId, rule.ruleId),
+    10000,
+  );
+  return highest + 1;
+}

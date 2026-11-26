@@ -13,15 +13,11 @@
   import CheckIcon from "virtual:icons/lucide/check";
   import { t, getLocale } from "$lib/i18n/index.svelte";
   import { SETTINGS } from "$lib/settings-store";
-  import { commands } from "$lib/bindings";
-  import { save } from "@tauri-apps/plugin-dialog";
   import {
     activeLoadout,
     createLoadout,
     createLoadoutFromPreset,
     duplicateLoadout,
-    exportLoadout,
-    importLoadout,
     listLoadouts,
     removeLoadout,
     renameLoadout,
@@ -32,7 +28,6 @@
     setLoadoutSkillProfile,
     switchLoadout,
   } from "$lib/loadouts.svelte.js";
-  import { parseLoadoutExport } from "$lib/loadout-import";
   import { profileDisplayName } from "$lib/profile-switcher-utils";
   import { buildLoadoutPresets } from "$lib/config/loadout-presets";
   import {
@@ -46,6 +41,8 @@
   import NameInputDialog from "$lib/components/NameInputDialog.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import LoadoutPresetCard from "$lib/components/LoadoutPresetCard.svelte";
+  import ImportDialog from "$lib/components/share/ImportDialog.svelte";
+  import PublishDialog from "$lib/components/share/PublishDialog.svelte";
 
   const loadouts = $derived(listLoadouts());
   const active = $derived(activeLoadout());
@@ -154,63 +151,13 @@
     setLoadoutLinkedTalentStage(loadoutId, value === "" ? null : Number(value));
   }
 
-  async function handleExport(id: string) {
-    const data = exportLoadout(id);
-    if (!data) {
-      toast.error(t("loadout.page.exportError"));
-      return;
-    }
+  let publishOpen = $state(false);
+  let publishLoadoutId = $state<string | null>(null);
+  let importOpen = $state(false);
 
-    // Blob + anchor downloads don't work inside the Tauri webview, so the
-    // user picks a destination with the native save dialog and the file is
-    // written by a backend command.
-    try {
-      const destinationPath = await save({
-        title: t("loadout.page.exportButton"),
-        defaultPath: `${data.name || "loadout"}.json`,
-        filters: [{ name: "JSON", extensions: ["json"] }],
-      });
-      if (!destinationPath) return; // User cancelled the picker.
-
-      const result = await commands.exportLoadout(
-        destinationPath,
-        JSON.stringify(data, null, 2),
-      );
-      if (result.status === "error") throw new Error(result.error);
-      toast.success(t("loadout.page.exportSuccess"));
-    } catch (error) {
-      console.error("Failed to export loadout", error);
-      toast.error(t("loadout.page.exportError"));
-    }
-  }
-
-  let importInput: HTMLInputElement | undefined = $state();
-
-  function triggerImport() {
-    importInput?.click();
-  }
-
-  async function handleImportFile(event: Event) {
-    const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = "";
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = parseLoadoutExport(JSON.parse(text));
-      if (!parsed.success) {
-        console.error("Invalid loadout import", parsed.issues);
-        toast.error(t("loadout.page.importError"), {
-          description: parsed.issues.slice(0, 3).join("\n"),
-        });
-        return;
-      }
-      importLoadout(parsed.output);
-      toast.success(t("loadout.page.importSuccess"));
-    } catch (error) {
-      console.error("Failed to import loadout", error);
-      toast.error(t("loadout.page.importError"));
-    }
+  function handleShare(id: string) {
+    publishLoadoutId = id;
+    publishOpen = true;
   }
 </script>
 
@@ -232,6 +179,9 @@
   variant="destructive"
 />
 
+<PublishDialog bind:open={publishOpen} loadoutId={publishLoadoutId} />
+<ImportDialog bind:open={importOpen} />
+
 <div class="space-y-6">
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
@@ -250,17 +200,10 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <input
-        bind:this={importInput}
-        type="file"
-        accept="application/json"
-        class="hidden"
-        onchange={handleImportFile}
-      />
       <button
         type="button"
         class="border-border/60 text-foreground hover:bg-muted/40 flex items-center gap-1.5 rounded border px-3 py-2 text-sm transition-colors"
-        onclick={triggerImport}
+        onclick={() => (importOpen = true)}
       >
         <UploadIcon class="h-4 w-4" />
         {t("loadout.page.importButton")}
@@ -357,9 +300,9 @@
               </button>
               <button
                 type="button"
-                title={t("loadout.page.exportButton")}
+                title={t("share.entry.share")}
                 class="border-border/60 text-foreground hover:bg-muted/40 flex h-7 w-7 items-center justify-center rounded border transition-colors"
-                onclick={() => handleExport(loadout.id)}
+                onclick={() => handleShare(loadout.id)}
               >
                 <DownloadIcon class="h-3.5 w-3.5" />
               </button>

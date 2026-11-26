@@ -4197,6 +4197,7 @@ dependencies = [
  "dirs",
  "ed25519-dalek",
  "etherparse",
+ "flate2",
  "futures-util",
  "hex",
  "libc",

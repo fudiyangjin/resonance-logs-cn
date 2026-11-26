@@ -36,15 +36,52 @@ After that, when you change spec in the game, the app automatically switches to 
 
 ## Import and export
 
-- **{{ui:loadout.page.exportButton}}**: the download icon on the right of each loadout saves the whole loadout (including its three profiles and voice bindings) as a JSON file.
-- **{{ui:loadout.page.importButton}}**: choose a JSON file someone shared with you to import it as a new loadout. It does not overwrite your existing loadouts.
+You can share a whole loadout or only some of it, such as one dungeon's boss timers and their voice lines.
+
+- **{{ui:share.entry.share}}**: the share icon on the right of each loadout. Pick what to share (everything by default) → add a title and description → confirm, then **{{ui:share.market.publish.button}}**, **{{ui:share.publish.exportFile}}** or **{{ui:share.publish.copyText}}**. Composite buffs, groups and counters that the picked items use are packed along automatically.
+- **{{ui:share.entry.sharePage}}**: the button at the top right of the Skill Monitor, Monster Monitor, Damage Numbers and DPS settings pages; it preselects everything on that page (monitored content, looks and positions), so untick what you don't want to share.
+- **{{ui:loadout.page.importButton}}**: choose a file or paste text (share codes open on the **{{ui:routes.tools.market}}** page, see [Share details page](#share-details-page)), then:
+  1. choose whether to import into the current loadout, another loadout or a **{{ui:share.import.targetNew}}**;
+  2. tick the items to import; each is marked {{ui:share.state.new}}, {{ui:share.state.differs}} or {{ui:share.state.same}}. When merging into an existing loadout only monitored content is ticked by default, and panel looks and positions stay as they are: groups, regions and panels you already have keep their position and size, only their content is updated. When the target loadout shares a sub-profile with other loadouts, the wizard lists the loadouts that change along with it; when a list is full (e.g. at most 10 monitored skills), the items with no room are marked and not imported;
+  3. click **{{ui:share.import.confirm}}**.
+- Whole-loadout `.json` files exported by older versions still import.
 
 > [!NOTE]
-> What gets exported is the configuration; it does not include generated voice audio or imported sound effect files. After importing, the other person just clicks **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** to regenerate them.
+> Voice lines travel as bindings and text, and you generate them with your own voice: click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}**. Custom audio the author imported into the phrase library (recordings, sound effects) can come along as a whole; when importing you choose **{{ui:share.import.audioAuthor}}** or **{{ui:share.import.audioMine}}**.
 
-For the sharing workflow, see [Example: Share a loadout with teammates](./examples/share-loadout.md).
+> [!TIP]
+> An import changes the target loadout directly and cannot be undone. To try a share without touching your setup, import it as a **{{ui:share.import.targetNew}}** and delete that loadout if it doesn't fit.
+
+### Share codes
+
+- On the confirm step, click **{{ui:share.market.publish.button}}**: the content is uploaded to bptimer.cn and you get a share code like `RL-XXXX-XXXX`. Anyone with the code can view and import it in the app.
+- The **{{ui:routes.tools.market}}** page in the sidebar: enter someone's code to open its [details page](#share-details-page). **{{ui:share.market.mine.title}}** lists what you published: copy the code, publish a **{{ui:share.market.mine.newVersion}}** (same code; the next lookup gets the new version), edit the title and description, or delete it. Deleting only disables the code; players who already imported keep their copy.
+- Custom audio that comes along is limited to 30 MB per version. An exported file or copied text is limited to 48 MB in all (custom audio and damage-number fonts take the most room). Damage-number fonts travel by name only: the importer's font of the same name is used, otherwise the default font (exported files still carry fonts).
+- Shares belong to this install's anonymous credential. Before reinstalling or moving to another PC, export it under **{{ui:appSettings.authorCredential.title}}** in [App Settings](./README.md#general), then import it to keep managing your shares.
+
+### Share details page
+
+Entering a code on the **{{ui:routes.tools.market}}** page, opening a card under **{{ui:share.market.tabs.discover}}**, or clicking **{{ui:share.market.imported.viewUpdate}}** under **{{ui:share.market.tabs.imported}}** opens the share's details page:
+
+- **Look**: the author's screenshots (click one for full size), the description and what changed in this version, and what the share holds. Each item is marked {{ui:share.state.new}}, {{ui:share.state.differs}} or {{ui:share.state.same}} compared with your current loadout.
+- **Voice**: what each voice line says and when; after importing you generate them with your own voice on the Voice page. Audio the author attached plays with ▶.
+- **Import**: **{{ui:share.market.detail.import}}** opens the import wizard, where you choose the loadout and the items. A share you imported before shows which loadout it went into.
+- Click ♥ if it helps; **{{ui:share.market.report.button}}** flags inappropriate content.
+
+### Public market
+
+Once the public market is open, the **{{ui:routes.tools.market}}** page gets a **{{ui:share.market.tabs.discover}}** tab:
+
+- **Find shares**: filter by spec (**{{ui:share.market.discover.specAny}}** by default; or your current spec, or any one spec), content, sort and keywords, and click a tag on a card to search by it. Cards show the author's first screenshot; opening one goes to the [details page](#share-details-page).
+- **List your own**: tick **{{ui:share.market.publish.public}}** and add tags when creating a share code, or click **{{ui:share.market.mine.makePublic}}** under **{{ui:share.market.tabs.mine}}**. The first time is reviewed; meanwhile it shows “{{ui:share.market.status.pending}}” and the share code works. Once approved, new titles, tags and versions apply right away. If it isn't approved you see why and can ask again; **{{ui:share.market.mine.makeUnlisted}}** takes it off the market.
+- **Screenshots**: a public share can carry up to 4 screenshots under “{{ui:share.market.images.label}}” (pick files, drop them, or paste with Ctrl+V). Hide character names, UIDs and chat first. You can change them when editing under **{{ui:share.market.tabs.mine}}**, and the change shows at once. Shares that use a code only carry none.
+- **Author name**: set it at the top of **{{ui:share.market.tabs.mine}}**; public shares show it instead of “Player#xxxxxx”.
+- **Updates**: shares imported from a code or the market are listed under **{{ui:share.market.tabs.imported}}**. When the author publishes a new version, click **{{ui:share.market.imported.viewUpdate}}** to open the details page, then **{{ui:share.market.detail.importUpdate}}**: the wizard preselects only what the author changed or added. Items you edited yourself are marked “{{ui:share.market.imported.localEdit}}”; untick them to keep your version.
+
+For the sharing workflow, see [Example: Share a loadout with teammates](./examples/share-loadout.md); to find shares, see [Example: Find a loadout in the public market](./examples/find-loadout.md).
 
 ## Examples
 
 - [Switch loadouts automatically when changing spec](./examples/spec-loadout.md)
 - [Share a loadout with teammates](./examples/share-loadout.md)
+- [Find a loadout in the public market](./examples/find-loadout.md)

@@ -432,6 +432,27 @@ export function createLiveProfile(
   return profile.id;
 }
 
+/**
+ * Replaces a profile's data wholesale (a loadout import). The active
+ * profile is written through the mirror stores.
+ */
+export function replaceLiveProfileData(
+  id: string,
+  data: LiveMeterProfileData,
+): void {
+  const state = SETTINGS.monitoring.state.liveMeter;
+  if (state.mirroredProfileId === id) {
+    applyProfileData(data);
+    flushMirrorToProfile(deepCloneSettings(data));
+    return;
+  }
+  state.profiles = state.profiles.map((profile) =>
+    profile.id === id
+      ? { ...deepCloneSettings(data), id: profile.id, name: profile.name }
+      : profile,
+  );
+}
+
 export function renameLiveProfile(id: string, name: string): void {
   const trimmed = name.trim();
   if (!trimmed) return;

@@ -14,6 +14,7 @@
     "test": "npm run test:unit && npm run test:updater-release",
     "test:unit": "vitest run --exclude scripts/generate-update-manifests.test.mjs",
     "test:updater-release": "node --test scripts/generate-update-manifests.test.mjs",
+    "test:e2e:market": "node scripts/e2e/market.mjs",
     "bindings": "cargo run --manifest-path src-tauri/Cargo.toml --bin export_bindings",
     "tauri": "tauri",
     "voice:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-sidecar.ps1 -Variant Cpu",

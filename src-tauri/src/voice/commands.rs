@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 
-use serde::Deserialize;
+use base64::Engine as _;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::State;
 
@@ -319,7 +320,7 @@ pub async fn voice_import_phrase_audio(
     source_path: String,
 ) -> CommandResult<VoicePhraseMeta> {
     let target = match target {
-        VoiceImportTargetDto::NewPhrase { name } => ImportTarget::NewPhrase { name },
+        VoiceImportTargetDto::NewPhrase { name } => ImportTarget::NewPhrase { name, words: None },
         VoiceImportTargetDto::ExistingPhrase { phrase_id } => ImportTarget::ExistingPhrase {
             phrase_id: PhraseId::parse(phrase_id).map_err(VoiceCommandError::from)?,
         },
@@ -327,6 +328,67 @@ pub async fn voice_import_phrase_audio(
     let service = voice.inner().clone();
     run_blocking_voice_operation("audio import", move || {
         service.import_phrase_audio(target, PathBuf::from(source_path).as_path())
+    })
+    .await
+}
+
+/// A phrase's audio for a shared loadout bundle.
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportedPhraseAudio {
+    /// Base64 of the stored WAV.
+    pub data_base64: String,
+    pub sha256: String,
+    pub bytes: u32,
+    pub duration_ms: u32,
+    pub file_name: String,
+}
+
+/// Reads a phrase's active audio so a loadout export can carry it.
+#[tauri::command]
+#[specta::specta]
+pub async fn voice_export_phrase_audio(
+    voice: State<'_, VoiceService>,
+    phrase_id: String,
+) -> CommandResult<ExportedPhraseAudio> {
+    let phrase_id = PhraseId::parse(phrase_id).map_err(VoiceCommandError::from)?;
+    let service = voice.inner().clone();
+    let audio =
+        run_blocking_voice_operation("audio export", move || service.phrase_audio(&phrase_id))
+            .await?;
+    Ok(ExportedPhraseAudio {
+        data_base64: base64::engine::general_purpose::STANDARD.encode(&audio.bytes),
+        sha256: audio.sha256,
+        bytes: u32::try_from(audio.bytes.len()).unwrap_or(u32::MAX),
+        duration_ms: (audio.duration_sec * 1000.0)
+            .round()
+            .clamp(0.0, f64::from(u32::MAX)) as u32,
+        file_name: audio.file_name,
+    })
+}
+
+/// Imports base64 audio (a shared loadout's custom clip) as a new phrase,
+/// with the words the share says it speaks.
+#[tauri::command]
+#[specta::specta]
+pub async fn voice_import_phrase_audio_bytes(
+    voice: State<'_, VoiceService>,
+    name: String,
+    text: String,
+    language: VoiceLanguage,
+    data_base64: String,
+    file_name: String,
+) -> CommandResult<VoicePhraseMeta> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data_base64.trim())
+        .map_err(|_| VoiceCommandError::from(VoiceError::validation("data", "invalid base64")))?;
+    let service = voice.inner().clone();
+    let target = ImportTarget::NewPhrase {
+        name,
+        words: Some((text, language)),
+    };
+    run_blocking_voice_operation("audio import", move || {
+        service.import_phrase_audio_bytes(target, bytes, file_name)
     })
     .await
 }

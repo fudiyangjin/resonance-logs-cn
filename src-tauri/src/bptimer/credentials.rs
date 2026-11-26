@@ -59,6 +59,23 @@ impl Credentials {
         Ok(token)
     }
 
+    /// The stored token, without registering one.
+    pub async fn stored(&self, app: &AppHandle) -> Option<String> {
+        let mut state = self.token.lock().await;
+        state
+            .get_or_insert_with(|| load(app))
+            .clone()
+            .filter(|token| !token.is_empty())
+    }
+
+    /// Replaces the token (an imported author credential). Running sessions
+    /// keep theirs until they reconnect; both stay valid on the server.
+    pub async fn replace(&self, app: &AppHandle, token: String) {
+        let mut state = self.token.lock().await;
+        save(app, Some(&token));
+        *state = Some(Some(token));
+    }
+
     /// Forgets `token` after the server rejected it, unless another service
     /// already replaced it with a newer one.
     pub async fn invalidate(&self, app: &AppHandle, token: &str) {
@@ -91,7 +108,10 @@ fn save(app: &AppHandle, token: Option<&str>) {
     }
 }
 
-async fn register(http: &reqwest::Client, endpoints: &Endpoints) -> Result<String, LinkError> {
+pub(crate) async fn register(
+    http: &reqwest::Client,
+    endpoints: &Endpoints,
+) -> Result<String, LinkError> {
     #[derive(Deserialize)]
     struct Registered {
         token: String,

@@ -3,6 +3,7 @@ mod buff_icons;
 mod build_app;
 mod hp_report;
 mod live;
+mod market;
 pub mod module_optimizer;
 mod packets;
 mod team_share;
@@ -139,7 +140,27 @@ fn api_builder() -> Builder<tauri::Wry> {
         voice::commands::voice_enqueue_phrase_by_name,
         voice::commands::voice_upsert_phrase,
         voice::commands::voice_import_phrase_audio,
+        voice::commands::voice_import_phrase_audio_bytes,
+        voice::commands::voice_export_phrase_audio,
         voice::commands::voice_stop_playback,
+        market::commands::market_publish,
+        market::commands::market_lookup,
+        market::commands::market_import_clip,
+        market::commands::market_open,
+        market::commands::market_upload_image,
+        market::commands::market_mine,
+        market::commands::market_edit,
+        market::commands::market_delete,
+        market::commands::market_report,
+        market::commands::market_record_import,
+        market::commands::market_info,
+        market::commands::market_browse,
+        market::commands::market_like,
+        market::commands::market_profile,
+        market::commands::market_set_nickname,
+        market::commands::market_latest,
+        market::commands::bptimer_export_credential,
+        market::commands::bptimer_import_credential,
     ])
 }
 
@@ -200,6 +221,9 @@ pub fn run() {
             hp_net,
             std::sync::Arc::clone(&credentials),
         ))
+        .manage(market::MarketService::new(std::sync::Arc::clone(
+            &credentials,
+        )))
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())

@@ -5,6 +5,7 @@
   import MonitorTabNav, {
     type MonitorTabGroup,
   } from "$lib/components/monitor-tab-nav.svelte";
+  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
   import TabSkillCd from "./tab-skill-cd.svelte";
   import {
     changeSkillCdSelection,
@@ -102,6 +103,7 @@
     ensureInlineBuffEntries,
   } from "$lib/custom-panel-utils";
   import {
+    nextUserCounterRuleId,
     pruneCounterEntriesForSlots,
     type CounterRuleDefinition,
   } from "$lib/user-counter-rules";
@@ -973,14 +975,10 @@
   }
 
   function getNextUserCounterRuleId(profile: SkillMonitorProfile): number {
-    const highestPresetRuleId = counterRules.reduce(
-      (maxId, rule) => Math.max(maxId, rule.ruleId),
-      10000,
+    return nextUserCounterRuleId(
+      ensureUserCounterRules(profile.userCounterRules),
+      counterRules,
     );
-    const highestUserRuleId = ensureUserCounterRules(
-      profile.userCounterRules,
-    ).reduce((maxId, rule) => Math.max(maxId, rule.ruleId), 10000);
-    return Math.max(highestPresetRuleId, highestUserRuleId, 10000) + 1;
   }
 
   /** Creates (`ruleId === null`) or replaces a user rule. Editing keeps the
@@ -1838,6 +1836,10 @@
       label={t("skillMonitor.main.autoHideInDailyScenes.label")}
       description={t("skillMonitor.main.autoHideInDailyScenes.description")}
     />
+  </div>
+
+  <div class="flex justify-end">
+    <SharePageButton domains={["skill"]} />
   </div>
 
   <div

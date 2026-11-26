@@ -5,6 +5,7 @@
   import MonitorTabNav, {
     type MonitorTabGroup,
   } from "$lib/components/monitor-tab-nav.svelte";
+  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import BuffAlertThresholdInput from "$lib/components/buff-alert-threshold-input.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
@@ -1234,6 +1235,10 @@
       </div>
     </div>
   </section>
+
+  <div class="flex justify-end">
+    <SharePageButton domains={["monster"]} />
+  </div>
 
   <section class="border-border/60 bg-card/60 rounded-xl border p-2">
     <MonitorTabNav groups={tabGroups} bind:value={activeTab} />

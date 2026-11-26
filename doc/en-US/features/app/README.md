@@ -4,7 +4,7 @@
 
 | Tab | Contents |
 | --- | --- |
-| [{{ui:appSettings.tabs.general}}](#general) | UI language, close button behavior, team sharing, boss HP reports |
+| [{{ui:appSettings.tabs.general}}](#general) | UI language, close button behavior, team sharing, boss HP reports, author credential |
 | [{{ui:appSettings.tabs.history}}](#history) | Sustained casts and buffs recorded for the burst review, history retention |
 | [{{ui:appSettings.tabs.appearance}}](#appearance) | Main window colors, background image, fonts |
 | [{{ui:appSettings.tabs.network}}](#network) | Capture method and network adapter |
@@ -16,6 +16,7 @@
 - **{{ui:appSettings.language.title}}**: 简体中文 / English / 日本語. It's best to match your game client. Buff and skill names switch along with it, and the preset voice is also chosen by the UI language.
 - **{{ui:appSettings.behavior.exitOnClose}}**: off by default, so clicking the main window's close button only hides it to the system tray while the overlays and voice keep working. When it is on, the close button quits the app.
 - **{{ui:appSettings.teamShare.title}}**: on by default. You and teammates who also have it on share skill cooldowns, shown in the [Teammate CD](../monster/teammate-cd.md) panel; the current connection state is shown below the switch.
+- **{{ui:appSettings.authorCredential.title}}**: the [share codes](./loadouts.md#share-codes) you create belong to this install's anonymous credential. **{{ui:appSettings.authorCredential.export}}** saves it to a file; after reinstalling or on another PC, **{{ui:appSettings.authorCredential.import}}** lets you keep updating and deleting your shares. The file works like a password, so don't give it to anyone.
 - **{{ui:appSettings.hpReport.title}}**: on by default. When a tracked field boss or magical creature is in view, its HP is reported to bptimer.cn, which shows every boss's HP by line; nothing is reported inside dungeons. The current connection state is shown below the switch.
 
 > [!NOTE]
