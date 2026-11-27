@@ -16,10 +16,10 @@
 
 ## 队友幻想
 
-**{{ui:monsterMonitor.tabs.fantasy}}** 显示队友召唤出的共鸣幻想。
+**{{ui:monsterMonitor.tabs.fantasy}}** 显示队友刚释放的共鸣幻想。
 
 - 开启 **{{ui:monsterMonitor.fantasy.showAll}}**，列出所有队友幻想；
-- 或按名称 / MonsterId 搜索，只显示你关心的几个。
+- 或按名称 / 技能 ID 搜索，只显示你关心的几个。
 
 **{{ui:monsterMonitor.fantasy.styleTitle}}** 可以调整行距、字号和颜色。
 

@@ -37,8 +37,9 @@ import type {
   HateEntry,
   HpEntry,
   StunEntry,
-  TeammateFantasyState,
+  FantasyCastState,
 } from "$lib/api";
+import { resolveFantasyDisplayName } from "$lib/fantasy-icons";
 import {
   buildBuffTextRow,
   formatTimerText,
@@ -62,7 +63,7 @@ import {
   monsterDeadTeammates,
   monsterDiscoveredEntities,
   monsterEntityDurationTracks,
-  monsterFantasyEntries,
+  monsterFantasyCasts,
   monsterHateLists,
   monsterHpEntries,
   monsterIds,
@@ -72,10 +73,6 @@ import {
   monsterStunEntries,
   monsterTeammateBuffs,
 } from "./monster-runtime.svelte.js";
-import {
-  fantasyEntryKey,
-  withPreservedFantasySummonerName,
-} from "./monster-fantasy";
 import type {
   MonsterBossBuffSection,
   MonsterFantasyRow,
@@ -465,40 +462,24 @@ function resolveEntityDisplayName(entityUuid: EntityId): string {
   return t("monsterOverlay.entity.uid", { uid: uidFromEntityUuid(entityUuid) });
 }
 
-function stripFantasySuffix(name: string): string {
-  const separatorIndex = name.indexOf("-");
-  return (
-    (separatorIndex >= 0 ? name.slice(0, separatorIndex) : name).trim() || name
-  );
-}
-
-function resolveFantasyName(monsterId: number): string {
+function resolveFantasyName(skillId: number): string {
   const alias =
-    SETTINGS.monsterMonitor.state.fantasyMonsterAliases?.[
-      String(monsterId)
-    ]?.trim();
-  if (alias) return alias;
-  return stripFantasySuffix(resolveMonsterName(monsterId));
-}
-
-function isResonanceFantasyMonsterId(monsterId: number): boolean {
-  return /^300\d{4}$/.test(String(monsterId));
+    SETTINGS.monsterMonitor.state.fantasyAliases?.[String(skillId)]?.trim();
+  return alias || resolveFantasyDisplayName(skillId);
 }
 
 function buildFantasyPlaceholderRows(): MonsterFantasyRow[] {
   return [
     {
       key: "fantasy_preview_1",
-      summonUuid: "fantasy_preview_1",
-      summonerName: t("monsterOverlay.placeholder.teammate"),
+      casterName: t("monsterOverlay.placeholder.teammate"),
       fantasyName: t("monsterOverlay.placeholder.fantasy"),
       levelText: "Lv3",
       isPlaceholder: true,
     },
     {
       key: "fantasy_preview_2",
-      summonUuid: "fantasy_preview_2",
-      summonerName: t("monsterOverlay.placeholder.teammate"),
+      casterName: t("monsterOverlay.placeholder.teammate"),
       fantasyName: t("monsterOverlay.placeholder.fantasy"),
       levelText: "Lv2",
       isPlaceholder: true,
@@ -506,63 +487,29 @@ function buildFantasyPlaceholderRows(): MonsterFantasyRow[] {
   ];
 }
 
-function sortFantasyEntries(entries: TeammateFantasyState[]) {
-  return [...entries].sort(
-    (left, right) => right.detectedAtMs - left.detectedAtMs,
-  );
-}
-
+/** Casts from the last few seconds, newest first. The backend keeps one
+ * entry per caster and fantasy. */
 function buildFantasyRows(now: number): MonsterFantasyRow[] {
   const state = SETTINGS.monsterMonitor.state;
-  const latestByFantasy = new Map<string, TeammateFantasyState>();
-  for (const entry of monsterFantasyEntries()) {
-    if (entry.detectedAtMs + FANTASY_DISPLAY_TTL_MS <= now) {
-      continue;
-    }
-    const key = fantasyEntryKey(entry);
-    const existing = latestByFantasy.get(key);
-    if (!existing || entry.detectedAtMs >= existing.detectedAtMs) {
-      latestByFantasy.set(
-        key,
-        withPreservedFantasySummonerName(entry, existing),
-      );
-      continue;
-    }
-
-    if (!existing.summonerName && entry.summonerName) {
-      latestByFantasy.set(key, {
-        ...existing,
-        summonerName: entry.summonerName,
-      });
-    }
-  }
-
-  const activeEntries = sortFantasyEntries([...latestByFantasy.values()]);
-  const whitelist = new Set(state.fantasyWhitelistMonsterIds ?? []);
-  const fantasyEntries = activeEntries.filter((entry) =>
-    isResonanceFantasyMonsterId(entry.monsterId),
-  );
-  const filteredEntries =
-    state.fantasyShowAll === true
-      ? fantasyEntries
-      : fantasyEntries.filter((entry) => whitelist.has(entry.monsterId));
-
-  return filteredEntries.map((entry) => {
-    const summonerName =
-      entry.summonerName ||
-      monsterPlayerNames().get(entry.summonerUuid) ||
-      t("monsterOverlay.entity.uid", {
-        uid: uidFromEntityUuid(entry.summonerUuid),
-      });
-    const key = fantasyEntryKey(entry);
-    return {
-      key: `fantasy_${key}`,
-      summonUuid: entry.summonUuid,
-      summonerName,
-      fantasyName: resolveFantasyName(entry.monsterId),
-      levelText: `Lv${entry.remodelLevel}`,
-    };
-  });
+  const whitelist = new Set(state.fantasyWhitelistSkillIds ?? []);
+  return monsterFantasyCasts()
+    .filter(
+      (cast) =>
+        cast.castAtMs + FANTASY_DISPLAY_TTL_MS > now &&
+        (state.fantasyShowAll === true || whitelist.has(cast.skillId)),
+    )
+    .sort((left, right) => right.castAtMs - left.castAtMs)
+    .map((cast: FantasyCastState) => ({
+      key: `fantasy_${cast.casterUuid}:${cast.skillId}`,
+      casterName:
+        cast.casterName ||
+        monsterPlayerNames().get(cast.casterUuid) ||
+        t("monsterOverlay.entity.uid", {
+          uid: uidFromEntityUuid(cast.casterUuid),
+        }),
+      fantasyName: resolveFantasyName(cast.skillId),
+      levelText: cast.remodelLevel === null ? "" : `Lv${cast.remodelLevel}`,
+    }));
 }
 
 function resolveMonsterSectionTitle(entityUuid: EntityId): string {
@@ -1151,8 +1098,8 @@ function buildFantasyDisplay(now: number): {
   nextDeadlineMs: number | null;
 } {
   const deadlines = createDeadlineTracker(now);
-  for (const entry of monsterFantasyEntries()) {
-    deadlines.include(entry.detectedAtMs + FANTASY_DISPLAY_TTL_MS);
+  for (const cast of monsterFantasyCasts()) {
+    deadlines.include(cast.castAtMs + FANTASY_DISPLAY_TTL_MS);
   }
   let rows = buildFantasyRows(now);
   if (rows.length === 0 && isMonsterLayoutScaffold()) {

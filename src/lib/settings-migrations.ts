@@ -68,10 +68,14 @@ import {
   isPristineLegacyMonitoring,
 } from "./starter-loadout";
 import { migrateLegacyMonsterPanels } from "./monster-panel-migration";
+import {
+  adoptLegacyFantasyFields,
+  type LegacyFantasyFields,
+} from "./legacy-fantasy-monster-ids";
 import { pruneMonsterVoice, pruneSkillProfileVoice } from "./voice/association";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 8;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 9;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -506,6 +510,16 @@ function adoptAllDbmVoiceEntries(
   };
 }
 
+/**
+ * Schema v9: the fantasy whitelist and aliases name a fantasy by its skill id
+ * instead of its summon's monster id.
+ */
+function adoptAllLegacyFantasyFields(state: MonsterMonitorState): void {
+  for (const monster of [state, ...(state.profiles ?? [])]) {
+    adoptLegacyFantasyFields(monster as typeof monster & LegacyFantasyFields);
+  }
+}
+
 export function reconcileMonitoringState(
   input: MonitoringSettingsState,
 ): MonitoringSettingsState {
@@ -515,6 +529,9 @@ export function reconcileMonitoringState(
   }
   if (state.schemaVersion < 7) {
     state.monsterMonitor = adoptAllDbmVoiceEntries(state.monsterMonitor);
+  }
+  if (state.schemaVersion < 9) {
+    adoptAllLegacyFantasyFields(state.monsterMonitor);
   }
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,
@@ -590,6 +607,7 @@ export function migrateLegacyMonitoringState(
   monsterMonitor = adoptAllDbmVoiceEntries(
     migrateMonsterPanelState(monsterMonitor),
   );
+  adoptAllLegacyFantasyFields(monsterMonitor);
   // A fresh install reaches here with untouched legacy defaults: nothing to
   // preserve, so its HUD panels start on the default color scheme. Done
   // before materializing so the monster profile slot gets it too.

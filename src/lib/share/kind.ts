@@ -42,6 +42,9 @@ export interface ItemKind<D = unknown> {
   readonly schema: v.GenericSchema<unknown, D>;
   /** Steps from an older DTO version, keyed by the version they upgrade from. */
   readonly migrate?: Readonly<Record<number, (data: unknown) => unknown>>;
+  /** Maps a key an older version wrote onto the key it has now; read once
+   * when a bundle is unpacked, so everything after sees the current key. */
+  readonly upgradeKey?: (key: string) => string;
   list(set: ProfileSet): string[];
   extract(set: ProfileSet, key: string): D;
   /** Writes the item into `set`, replacing whatever the set held for it. */

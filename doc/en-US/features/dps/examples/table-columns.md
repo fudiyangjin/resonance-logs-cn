@@ -26,12 +26,12 @@ Scroll down to **{{ui:settings.common.columns.dpsSkills}}** (or player, healing,
 In **{{ui:settings.tabs.live}} → {{ui:settings.common.general}}**, you can also enrich the information shown in player rows:
 - **Name and Spec**: select "**{{ui:settings.common.name.option.yourNameSpec}}**" under **{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** to display class specializations beside player names.
 - **Ability Score and Season Strength**: checking **{{ui:settings.common.ability.your}}**, **{{ui:settings.common.seasonStrength.your}}**, etc. displays their score and strength in parentheses after their name (e.g. `(64565-3811)`).
-- **Show Fantasy Icons**: checking **{{ui:settings.live.fantasyCastIcons}}** displays icons of recently cast Fantasies next to player names.
+- **Show Fantasy Icons**: checking **{{ui:settings.live.fantasyCastIcons}}** displays icons of the 2 Fantasies each player has equipped next to their name.
 
 ![Setting fantasy icons and season strength](../../../../shared/img/dps/columns_2.en-US.png)
 
 ## Final look
 
-Once configured, the live DPS window displays your selected columns, and player rows will show spec, ability score, season strength, and recently cast fantasy icons:
+Once configured, the live DPS window displays your selected columns, and player rows will show spec, ability score, season strength, and equipped fantasy icons:
 
 ![Live DPS window after configuration](../../../../shared/img/dps/columns_3.en-US.png)

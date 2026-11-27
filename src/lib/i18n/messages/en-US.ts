@@ -1019,7 +1019,7 @@ export const enUSMessages = {
     "Show the two most recent fantasy types next to history player names. The selection on the timeline does not change them.",
   "settings.live.fantasyCastIcons": "Show Fantasy Icons",
   "settings.live.fantasyCastIconsDescription":
-    "Show recently cast fantasy icons next to player names.",
+    "Show the 2 equipped fantasy icons next to player names; hover to see the remodel stage.",
   "settings.live.refreshRate": "Refresh Rate",
   "settings.live.refreshRateDescription":
     "Live stats refresh interval (50-2000ms). Lower values feel smoother but use more CPU.",
@@ -2213,10 +2213,10 @@ export const enUSMessages = {
   "monsterMonitor.teammate.columnColorReset": "Reset",
   "monsterMonitor.fantasy.title": "Teammate Fantasies",
   "monsterMonitor.fantasy.description":
-    "Fantasy skill summoned monsters released by teammates.",
+    "Fantasies your teammates just cast.",
   "monsterMonitor.fantasy.showAll": "Show all teammate fantasies",
   "monsterMonitor.fantasy.placeholder":
-    "Search teammate fantasy name or MonsterId",
+    "Search teammate fantasy name or skill ID",
   "monsterMonitor.fantasy.emptySearch": "No matching teammate fantasies",
   "monsterMonitor.fantasy.groupTitle": "Teammate Fantasies",
   "monsterMonitor.fantasy.empty": "No teammate fantasies added",

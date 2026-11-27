@@ -1,16 +1,14 @@
 <script lang="ts">
   /**
-   * @file Live-window wrapper: reads the current fight's teammate fantasies
-   * (or the viewed history encounter's recorded casts) and renders the
-   * shared icon row for one player.
+   * @file Live-window wrapper: reads one player's equipped fantasies (or the
+   * viewed history encounter's recorded casts) and renders the shared icon
+   * row.
    */
   import FantasyCastIcons from "$lib/components/fantasy-cast-icons.svelte";
   import {
-    resolveFantasyDisplayName,
-    resolveFantasyIcon,
+    loadoutCastDisplays,
     type FantasyCastDisplay,
   } from "$lib/fantasy-icons";
-  import type { TeammateFantasyState } from "$lib/api";
   import { SETTINGS } from "$lib/settings-store";
   import { liveFantasyStore } from "$lib/stores/live-topics.svelte";
   import { liveView } from "$lib/stores/live-view-source.svelte";
@@ -27,35 +25,11 @@
     const history = liveView.history;
     if (history) return history.fantasyCasts.get(entityUuid) ?? [];
 
-    const latestByType = new Map<string, TeammateFantasyState>();
-    for (const entry of liveFantasyStore.data?.teammateFantasies ?? []) {
-      if (entry.summonerUuid !== entityUuid) continue;
-      const key = String(entry.resonanceSkillId ?? `monster:${entry.monsterId}`);
-      const current = latestByType.get(key);
-      if (!current || entry.detectedAtMs > current.detectedAtMs) {
-        latestByType.set(key, entry);
-      }
-    }
-
-    return [...latestByType.entries()]
-      .sort(([, left], [, right]) => right.detectedAtMs - left.detectedAtMs)
-      .flatMap(([key, entry]) => {
-        const icon = resolveFantasyIcon(entry.resonanceSkillId);
-        return icon.isPlaceholder
-          ? []
-          : [
-              {
-                id: key,
-                name: resolveFantasyDisplayName(
-                  entry.resonanceSkillId,
-                  entry.monsterId,
-                ),
-                iconPath: icon.iconPath,
-                remodelLevel: entry.remodelLevel,
-              },
-            ];
-      })
-      .slice(0, 2);
+    return loadoutCastDisplays(
+      liveFantasyStore.data?.loadouts.find(
+        (loadout) => loadout.entityUuid === entityUuid,
+      ),
+    );
   });
 </script>
 

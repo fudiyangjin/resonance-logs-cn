@@ -27,7 +27,9 @@ import {
   setRecord,
   uniqueKeys,
 } from "../kind";
-import { buffName, className, monsterName } from "../names";
+import { buffName, className } from "../names";
+import { resolveFantasyDisplayName } from "$lib/fantasy-icons";
+import { toFantasySkillId } from "$lib/legacy-fantasy-monster-ids";
 
 const rankSchema = nullable(v.pipe(v.number(), v.integer(), v.minValue(0)));
 
@@ -266,6 +268,11 @@ export const teammateCdKind = defineKind<TeammateCd>({
 
 type Fantasy = { whitelisted: number | null; alias: string | null };
 
+/**
+ * Keyed by fantasy skill id. The kind id predates that: packages written
+ * before schema v9 key the item by the summon's monster id, which
+ * `upgradeKey` converts, so they keep importing.
+ */
 export const fantasyMonsterKind = defineKind<Fantasy>({
   id: "fantasy.monster",
   version: 1,
@@ -273,34 +280,32 @@ export const fantasyMonsterKind = defineKind<Fantasy>({
   category: "content",
   singleton: false,
   schema: v.object({ whitelisted: rankSchema, alias: nullable(v.string()) }),
+  upgradeKey: (key) => String(toFantasySkillId(Number(key))),
   list: (set) =>
     uniqueKeys([
-      ...set.monster.fantasyWhitelistMonsterIds.map(String),
-      ...Object.keys(set.monster.fantasyMonsterAliases ?? {}),
+      ...set.monster.fantasyWhitelistSkillIds.map(String),
+      ...Object.keys(set.monster.fantasyAliases ?? {}),
     ]),
   extract: (set, key) => ({
-    whitelisted: indexOrNull(
-      set.monster.fantasyWhitelistMonsterIds,
-      Number(key),
-    ),
-    alias: set.monster.fantasyMonsterAliases?.[key] ?? null,
+    whitelisted: indexOrNull(set.monster.fantasyWhitelistSkillIds, Number(key)),
+    alias: set.monster.fantasyAliases?.[key] ?? null,
   }),
   apply: (set, key, data, ctx) => {
     const id = Number(key);
-    set.monster.fantasyWhitelistMonsterIds = ctx.orders.set(
-      "monster.fantasyWhitelistMonsterIds",
-      set.monster.fantasyWhitelistMonsterIds,
+    set.monster.fantasyWhitelistSkillIds = ctx.orders.set(
+      "monster.fantasyWhitelistSkillIds",
+      set.monster.fantasyWhitelistSkillIds,
       id,
       data.whitelisted !== null,
       data.whitelisted,
     );
-    set.monster.fantasyMonsterAliases = setRecord(
-      set.monster.fantasyMonsterAliases,
+    set.monster.fantasyAliases = setRecord(
+      set.monster.fantasyAliases,
       key,
       data.alias,
     );
   },
   describe: (_set, key, data) => ({
-    title: data.alias?.trim() || monsterName(Number(key)),
+    title: data.alias?.trim() || resolveFantasyDisplayName(Number(key)),
   }),
 });

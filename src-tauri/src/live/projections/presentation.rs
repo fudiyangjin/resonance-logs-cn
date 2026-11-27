@@ -4,9 +4,9 @@ use crate::live::counter::engine::CounterSnapshot;
 use crate::live::ipc::models::{
     BuffCoverageEntry, DeathRecord, LiveBuffsPayload, LiveCombatPayload, LiveDataPayload,
     LiveDeathsPayload, LiveDisplayClock, LiveFantasyPayload, LiveMonsterPayload, LiveScenePayload,
-    LiveStatusPayload, TeammateFantasyState, TrainingDummyPhase, TrainingDummyState,
+    LiveStatusPayload, TrainingDummyPhase, TrainingDummyState,
 };
-use crate::live::projections::entity_monitor::EntityMonitorSnapshot;
+use crate::live::projections::entity_monitor::{EntityMonitorSnapshot, FantasyDisplay};
 use crate::live::runtime::events::{LocalTalent, SegmentId};
 use crate::live::runtime::segment::{IdleMode, RecordingMode, SegmentState};
 
@@ -37,7 +37,7 @@ pub struct PresentationProjection {
     displayed_combat: Option<LiveDataPayload>,
     displayed_clock: Option<LiveDisplayClock>,
     displayed_deaths: Option<Vec<DeathRecord>>,
-    displayed_fantasies: Option<Vec<TeammateFantasyState>>,
+    displayed_fantasies: Option<FantasyDisplay>,
     displayed_coverage: Option<Vec<BuffCoverageEntry>>,
 }
 
@@ -84,11 +84,7 @@ impl PresentationProjection {
 
     /// Snapshots death/fantasy display before a runtime wipe. Only fills empty
     /// slots so a second container resync cannot overwrite a freeze with `[]`.
-    pub fn hold_runtime_display(
-        &mut self,
-        deaths: Vec<DeathRecord>,
-        fantasies: Vec<TeammateFantasyState>,
-    ) {
+    pub fn hold_runtime_display(&mut self, deaths: Vec<DeathRecord>, fantasies: FantasyDisplay) {
         if self.displayed_segment_id.is_none() {
             return;
         }
@@ -307,16 +303,20 @@ impl PresentationProjection {
         active: bool,
         monitored: &EntityMonitorSnapshot,
     ) -> LiveFantasyPayload {
-        let teammate_fantasies = if active {
-            monitored.teammate_fantasies.clone()
+        let FantasyDisplay {
+            loadouts,
+            recent_casts,
+        } = if active {
+            monitored.fantasies.clone()
         } else {
             self.displayed_fantasies
                 .clone()
-                .unwrap_or_else(|| monitored.teammate_fantasies.clone())
+                .unwrap_or_else(|| monitored.fantasies.clone())
         };
         LiveFantasyPayload {
             revision: self.fantasy_revision,
-            teammate_fantasies,
+            loadouts,
+            recent_casts,
         }
     }
 
@@ -391,7 +391,7 @@ fn training_phase(state: &SegmentState) -> TrainingDummyPhase {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::live::projections::entity_monitor::EntityMonitorSnapshot;
+    use crate::live::ipc::models::{EquippedFantasy, FantasyCastState, FantasyLoadoutState};
     use crate::live::runtime::events::{EntityRef, EntityUuid, MonoTimeMs};
     use crate::live::runtime::segment::{ActiveSegment, BoundaryState};
 
@@ -620,21 +620,28 @@ mod tests {
         }
     }
 
-    fn fantasy_state(summon: &str) -> TeammateFantasyState {
-        TeammateFantasyState {
-            summon_uuid: summon.to_string(),
-            summoner_uuid: "10".to_string(),
-            summoner_name: Some("Alice".to_string()),
-            monster_id: 900,
-            resonance_skill_id: Some(77),
-            remodel_level: 2,
-            detected_at_ms: 1_000,
+    fn fantasy_display(caster: &str) -> FantasyDisplay {
+        FantasyDisplay {
+            loadouts: vec![FantasyLoadoutState {
+                entity_uuid: caster.to_string(),
+                fantasies: vec![EquippedFantasy {
+                    skill_id: 3903,
+                    remodel_level: 2,
+                }],
+            }],
+            recent_casts: vec![FantasyCastState {
+                caster_uuid: caster.to_string(),
+                caster_name: Some("Alice".to_string()),
+                skill_id: 3903,
+                remodel_level: Some(2),
+                cast_at_ms: 1_000,
+            }],
         }
     }
 
-    fn monitored_with_fantasies(fantasies: Vec<TeammateFantasyState>) -> EntityMonitorSnapshot {
+    fn monitored_with_fantasies(fantasies: FantasyDisplay) -> EntityMonitorSnapshot {
         EntityMonitorSnapshot {
-            teammate_fantasies: fantasies,
+            fantasies,
             ..EntityMonitorSnapshot::default()
         }
     }
@@ -643,75 +650,75 @@ mod tests {
     fn held_runtime_display_is_used_when_inactive_and_live_is_empty() {
         let mut presentation = PresentationProjection::default();
         presentation.segment_started(SegmentId(1));
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
 
         let deaths = presentation.peek_deaths_payload(false, Vec::new());
         assert_eq!(deaths.deaths.len(), 1);
         assert_eq!(deaths.deaths[0].victim_entity_uuid, "20");
 
         let fantasy = presentation.peek_fantasy_payload(false, &EntityMonitorSnapshot::default());
-        assert_eq!(fantasy.teammate_fantasies.len(), 1);
-        assert_eq!(fantasy.teammate_fantasies[0].summon_uuid, "30");
+        assert_eq!(fantasy.loadouts.len(), 1);
+        assert_eq!(fantasy.recent_casts[0].caster_uuid, "30");
     }
 
     #[test]
     fn active_segment_shadows_held_runtime_display() {
         let mut presentation = PresentationProjection::default();
         presentation.segment_started(SegmentId(1));
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
 
         let deaths = presentation.peek_deaths_payload(true, vec![death_record("21")]);
         assert_eq!(deaths.deaths[0].victim_entity_uuid, "21");
 
         let fantasy = presentation
-            .peek_fantasy_payload(true, &monitored_with_fantasies(vec![fantasy_state("31")]));
-        assert_eq!(fantasy.teammate_fantasies[0].summon_uuid, "31");
+            .peek_fantasy_payload(true, &monitored_with_fantasies(fantasy_display("31")));
+        assert_eq!(fantasy.recent_casts[0].caster_uuid, "31");
     }
 
     #[test]
     fn second_hold_does_not_overwrite_frozen_slots() {
         let mut presentation = PresentationProjection::default();
         presentation.segment_started(SegmentId(1));
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
-        presentation.hold_runtime_display(Vec::new(), Vec::new());
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
+        presentation.hold_runtime_display(Vec::new(), FantasyDisplay::default());
 
         let deaths = presentation.peek_deaths_payload(false, Vec::new());
         assert_eq!(deaths.deaths[0].victim_entity_uuid, "20");
         let fantasy = presentation.peek_fantasy_payload(false, &EntityMonitorSnapshot::default());
-        assert_eq!(fantasy.teammate_fantasies[0].summon_uuid, "30");
+        assert_eq!(fantasy.recent_casts[0].caster_uuid, "30");
     }
 
     #[test]
     fn hold_is_a_noop_without_a_displayed_segment() {
         let mut presentation = PresentationProjection::default();
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
 
         let deaths = presentation.peek_deaths_payload(false, Vec::new());
         assert!(deaths.deaths.is_empty());
         let fantasy = presentation.peek_fantasy_payload(false, &EntityMonitorSnapshot::default());
-        assert!(fantasy.teammate_fantasies.is_empty());
+        assert!(fantasy.loadouts.is_empty() && fantasy.recent_casts.is_empty());
     }
 
     #[test]
     fn clear_display_and_segment_started_drop_held_runtime_display() {
         let mut presentation = PresentationProjection::default();
         presentation.segment_started(SegmentId(1));
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
         presentation.clear_display();
 
         let deaths = presentation.peek_deaths_payload(false, Vec::new());
         assert!(deaths.deaths.is_empty());
         let fantasy = presentation.peek_fantasy_payload(false, &EntityMonitorSnapshot::default());
-        assert!(fantasy.teammate_fantasies.is_empty());
+        assert!(fantasy.loadouts.is_empty() && fantasy.recent_casts.is_empty());
 
         presentation.segment_started(SegmentId(1));
-        presentation.hold_runtime_display(vec![death_record("20")], vec![fantasy_state("30")]);
+        presentation.hold_runtime_display(vec![death_record("20")], fantasy_display("30"));
         presentation.segment_started(SegmentId(2));
 
         let deaths = presentation.peek_deaths_payload(false, Vec::new());
         assert!(deaths.deaths.is_empty());
         let fantasy = presentation.peek_fantasy_payload(false, &EntityMonitorSnapshot::default());
-        assert!(fantasy.teammate_fantasies.is_empty());
+        assert!(fantasy.loadouts.is_empty() && fantasy.recent_casts.is_empty());
     }
 
     fn coverage_entry(active_now: bool) -> BuffCoverageEntry {

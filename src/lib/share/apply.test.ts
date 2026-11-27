@@ -72,6 +72,21 @@ describe("import plan", () => {
     expect(without(result, touched)).toBe(without(target, touched));
   });
 
+  it("imports a fantasy shared before schema nine under its skill id", () => {
+    const bundle = wholeBundle(richProfileSet());
+    const item = bundle.items.find(
+      (entry) => entry.kind === "fantasy.monster",
+    )!;
+    // Such packages keyed the fantasy by its summon's monster id (3944's).
+    item.key = "3000038";
+    const result = importOrigins(plan(bundle, vanguard()), [
+      "fantasy.monster|3000038",
+    ]);
+    expect(result.monster.fantasyWhitelistSkillIds).toContain(3944);
+    expect(result.monster.fantasyWhitelistSkillIds).not.toContain(3000038);
+    expect(result.monster.fantasyAliases).toEqual({ "3944": "幻" });
+  });
+
   it("is idempotent", () => {
     const bundle = wholeBundle(richProfileSet());
     const once = importOrigins(plan(bundle, vanguard()), [

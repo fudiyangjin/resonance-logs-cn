@@ -153,8 +153,25 @@ describe("parseLoadoutExport", () => {
 
     const aliases = validExport();
     const monster = aliases["monsterProfile"] as Record<string, unknown>;
-    monster["fantasyMonsterAliases"] = { "101": 123 };
+    monster["fantasyAliases"] = { "3925": 123 };
     expect(parseLoadoutExport(aliases).success).toBe(false);
+  });
+
+  it("converts a fantasy whitelist exported before schema nine", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as Record<string, unknown>;
+    delete monster["fantasyWhitelistSkillIds"];
+    delete monster["fantasyAliases"];
+    monster["fantasyWhitelistMonsterIds"] = [3000069, 3000025];
+    monster["fantasyMonsterAliases"] = { "3000025": "盾" };
+
+    const result = parseLoadoutExport(data);
+    if (!result.success) throw new Error(result.issues.join("\n"));
+    const profile = result.output.monsterProfile;
+    expect(profile.fantasyWhitelistSkillIds).toEqual([3942, 3971]);
+    expect(profile.fantasyAliases).toEqual({ "3942": "盾" });
+    expect(profile).not.toHaveProperty("fantasyWhitelistMonsterIds");
+    expect(profile).not.toHaveProperty("fantasyMonsterAliases");
   });
 
   it("preserves supported optional nested fields", () => {

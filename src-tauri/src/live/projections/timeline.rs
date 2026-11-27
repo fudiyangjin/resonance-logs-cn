@@ -4,10 +4,11 @@
 use std::collections::HashSet;
 
 use crate::database::history_codec::{HistoryCastKind, HistoryTrackedCast, TrackedCastEdge};
+use crate::live::fantasy_skills::FantasySkill;
 use crate::live::marker_skills::is_key_skill_marker;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
-    BatchId, DomainEnvelope, DomainEvent, EntityRef, EntityUuid, FantasyTransition, SkillPhase,
+    BatchId, DomainEnvelope, DomainEvent, EntityRef, EntityUuid, SkillPhase,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,8 +112,8 @@ fn tracked_edge(
 }
 
 /// Classify only facts with a real timeline consumer. Unknown casters are not
-/// searched globally: configured key skills can be classified directly, while
-/// boss classification uses one UUID lookup in EntityContext.
+/// searched globally: fantasies and configured key skills are classified by
+/// id, while boss classification uses one UUID lookup in EntityContext.
 pub fn classify_marker(
     envelope: &DomainEnvelope,
     entities: &EntityContext,
@@ -124,6 +125,17 @@ pub fn classify_marker(
             phase,
             ..
         } if matches!(phase, SkillPhase::CastStarted | SkillPhase::Observed) => {
+            if let Some(skill) = FantasySkill::new(*skill_id) {
+                return Some(TimelineMarker {
+                    caster: *caster,
+                    skill_id: i64::from(*skill_id),
+                    kind: HistoryCastKind::Fantasy,
+                    remodel_level: entities
+                        .entity(caster.uuid)
+                        .and_then(|state| state.fantasy_remodel(skill))
+                        .map(i64::from),
+                });
+            }
             let key_skill = is_key_skill_marker(*skill_id);
             let boss_skill = entities
                 .entity(caster.uuid)
@@ -142,15 +154,6 @@ pub fn classify_marker(
                 remodel_level: None,
             })
         }
-        DomainEvent::FantasyChanged {
-            transition: FantasyTransition::Summoned,
-            fantasy,
-        } => Some(TimelineMarker {
-            caster: fantasy.summoner,
-            skill_id: i64::from(fantasy.resonance_skill_id?),
-            kind: HistoryCastKind::Fantasy,
-            remodel_level: Some(fantasy.remodel_level),
-        }),
         _ => None,
     }
 }
@@ -159,8 +162,8 @@ pub fn classify_marker(
 mod tests {
     use super::*;
     use crate::live::runtime::events::{
-        EntityIdentityPatch, EntityKind, EntityRef, EventMeta, FantasyState, FantasyTransition,
-        FieldPatch, MonoTimeMs, ProtocolBatch, ProtocolObservation,
+        EntityIdentityPatch, EntityKind, EntityRef, EventMeta, FieldPatch, MonoTimeMs,
+        ProtocolBatch, ProtocolObservation, SkillLevel,
     };
 
     fn event_meta(batch_id: u64) -> EventMeta {
@@ -240,33 +243,6 @@ mod tests {
         assert_eq!(classified.remodel_level, None);
     }
 
-    fn fantasy_summon(remodel_level: i64) -> DomainEnvelope {
-        DomainEnvelope {
-            sequence: 1,
-            batch_id: BatchId(1),
-            occurred_at_ms: 1_000,
-            meta: event_meta(1),
-            event_index: 0,
-            segment_id: None,
-            event: DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Summoned,
-                fantasy: FantasyState {
-                    summon: EntityRef {
-                        uuid: EntityUuid(20),
-                        generation: 1,
-                    },
-                    summoner: EntityRef {
-                        uuid: EntityUuid(10),
-                        generation: 1,
-                    },
-                    monster_id: 900,
-                    remodel_level,
-                    resonance_skill_id: Some(77),
-                },
-            },
-        }
-    }
-
     fn key_skill_cast(caster: EntityRef) -> DomainEnvelope {
         DomainEnvelope {
             sequence: 1,
@@ -285,13 +261,47 @@ mod tests {
     }
 
     #[test]
-    fn fantasy_marker_carries_remodel_level() {
-        let entities = EntityContext::new();
-        let marker = classify_marker(&fantasy_summon(5), &entities).expect("fantasy marker");
+    fn fantasy_cast_marker_carries_the_equipped_remodel_level() {
+        let mut entities = EntityContext::new();
+        entities.apply_batch(ProtocolBatch {
+            meta: event_meta(0),
+            observations: vec![
+                ProtocolObservation::EntityAppeared {
+                    uuid: EntityUuid(10),
+                    kind: EntityKind::Character,
+                },
+                ProtocolObservation::SkillLevelsObserved {
+                    entity_uuid: EntityUuid(10),
+                    levels: vec![SkillLevel {
+                        skill_id: 3925,
+                        level: 1,
+                        remodel_level: 5,
+                    }]
+                    .into(),
+                },
+            ],
+        });
+        let teammate = entities.entity_ref(EntityUuid(10)).expect("teammate");
+
+        let marker = classify_marker(&lifecycle(teammate, 3925, SkillPhase::Observed), &entities)
+            .expect("fantasy marker");
         assert_eq!(marker.kind, HistoryCastKind::Fantasy);
-        assert_eq!(marker.skill_id, 77);
-        assert_eq!(marker.caster.uuid, EntityUuid(10));
+        assert_eq!(marker.skill_id, 3925);
+        assert_eq!(marker.caster, teammate);
         assert_eq!(marker.remodel_level, Some(5));
+
+        // A fantasy outside the known loadout still marks the cast.
+        let unknown = EntityRef {
+            uuid: EntityUuid(11),
+            generation: 1,
+        };
+        let marker = classify_marker(
+            &lifecycle(unknown, 3903, SkillPhase::CastStarted),
+            &entities,
+        )
+        .expect("fantasy marker");
+        assert_eq!(marker.kind, HistoryCastKind::Fantasy);
+        assert_eq!(marker.remodel_level, None);
     }
 
     fn lifecycle(caster: EntityRef, skill_id: i32, phase: SkillPhase) -> DomainEnvelope {

@@ -158,10 +158,7 @@
   /** A source's own name (the toolbar groups by kind and owner). */
   function sourceName(s: BurstSource): string {
     if ("buff" in s) return buffName(s.buff.id);
-    if ("fantasy" in s)
-      return (
-        resolveFantasyDisplayName(s.fantasy, s.fantasy) || String(s.fantasy)
-      );
+    if ("fantasy" in s) return resolveFantasyDisplayName(s.fantasy);
     return (
       castNames.get(s.cast) ??
       findKeySkillMarker(s.cast)?.name ??

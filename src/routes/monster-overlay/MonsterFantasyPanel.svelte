@@ -55,9 +55,7 @@
     >
       {#each rows as row (row.key)}
         <div class="fantasy-item" class:placeholder={row.isPlaceholder}>
-          <span class="summoner" title={row.summonerName}
-            >{row.summonerName}</span
-          >
+          <span class="summoner" title={row.casterName}>{row.casterName}</span>
           <span class="fantasy" title={row.fantasyName}>{row.fantasyName}</span>
           <span class="level">{row.levelText}</span>
         </div>

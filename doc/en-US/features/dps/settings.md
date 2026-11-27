@@ -17,7 +17,7 @@
 | **Shorten values** | Whether DPS / TPS / Ability Score are abbreviated |
 | **{{ui:settings.common.abbreviationStyle}}** | {{ui:settings.common.abbreviationStyle.western}} or {{ui:settings.common.abbreviationStyle.cn}} |
 | **{{ui:settings.common.decimalPlaces}}** | 1–4 digits |
-| **{{ui:settings.live.fantasyCastIcons}}** | Show recently cast Fantasy icons next to player names |
+| **{{ui:settings.live.fantasyCastIcons}}** | Show the 2 equipped Fantasy icons next to player names; hover to see the remodel stage |
 | **{{ui:settings.live.refreshRate}}** | 50–2000 ms; lower is smoother but uses more CPU |
 
 ### Columns

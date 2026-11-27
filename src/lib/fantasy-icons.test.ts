@@ -1,6 +1,16 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EncounterTimelineEvent } from "$lib/components/encounter-timeline/timeline-data";
-import { recentFantasyCastsByEntity } from "./fantasy-icons";
+import fantasySkillsEnUS from "$lib/config/en-US/fantasy_skills.json";
+import fantasySkillsJaJP from "$lib/config/ja-JP/fantasy_skills.json";
+import {
+  FANTASY_SKILL_IDS,
+  loadoutCastDisplays,
+  recentFantasyCastsByEntity,
+  resolveFantasyDisplayName,
+  resolveFantasyIcon,
+} from "./fantasy-icons";
 import { RESONANCE_SKILLS } from "./skill-mappings";
 
 const firstSkill = RESONANCE_SKILLS[0];
@@ -18,6 +28,60 @@ function event(
     ...partial,
   };
 }
+
+describe("fantasy catalog", () => {
+  it("ships the same ids to the backend", () => {
+    const backend: unknown = JSON.parse(
+      readFileSync(
+        resolve("src-tauri/meter-data/FantasySkillTable.json"),
+        "utf8",
+      ),
+    );
+    expect(backend).toEqual(FANTASY_SKILL_IDS);
+  });
+
+  it("names the same fantasies in every language", () => {
+    for (const rows of [fantasySkillsEnUS, fantasySkillsJaJP]) {
+      expect(rows.map((row) => row.id)).toEqual(FANTASY_SKILL_IDS);
+    }
+  });
+
+  it("has an icon for every fantasy", () => {
+    expect(
+      FANTASY_SKILL_IDS.filter((id) => resolveFantasyIcon(id).isPlaceholder),
+    ).toEqual([]);
+  });
+
+  it("names a fantasy, not its skill", () => {
+    // 3921 is the skill 奥义！时间法令 of the fantasy 蒂娜.
+    expect(resolveFantasyDisplayName(3921, "zh-CN")).toBe("蒂娜");
+    expect(resolveFantasyDisplayName(3921, "en-US")).toBe("Tina");
+    // 3925 summons nothing; it is named all the same.
+    expect(resolveFantasyDisplayName(3925, "zh-CN")).toBe("巨魔");
+    expect(resolveFantasyDisplayName(1601, "zh-CN")).toBe("#1601");
+  });
+});
+
+describe("loadoutCastDisplays", () => {
+  it("shows the equipped fantasies with their stages, in the given order", () => {
+    const displays = loadoutCastDisplays({
+      entityUuid: "p1",
+      fantasies: [
+        { skillId: 3903, remodelLevel: 5 },
+        { skillId: 3925, remodelLevel: 0 },
+      ],
+    });
+    expect(displays.map((cast) => [cast.id, cast.remodelLevel])).toEqual([
+      ["3903", 5],
+      ["3925", 0],
+    ]);
+    expect(displays.every((cast) => cast.name.length > 0)).toBe(true);
+  });
+
+  it("shows nothing for an unknown loadout", () => {
+    expect(loadoutCastDisplays(undefined)).toEqual([]);
+  });
+});
 
 describe("recentFantasyCastsByEntity", () => {
   it("keeps the latest cast of the same skill", () => {

@@ -17,7 +17,7 @@
 | **缩写数值** | DPS / TPS / 能力评分是否缩写 |
 | **{{ui:settings.common.abbreviationStyle}}** | {{ui:settings.common.abbreviationStyle.western}} 或 {{ui:settings.common.abbreviationStyle.cn}} |
 | **{{ui:settings.common.decimalPlaces}}** | 1～4 位 |
-| **{{ui:settings.live.fantasyCastIcons}}** | 在玩家名字旁显示最近释放的幻想图标 |
+| **{{ui:settings.live.fantasyCastIcons}}** | 在玩家名字旁显示携带的 2 个幻想图标，悬停查看改造阶段 |
 | **{{ui:settings.live.refreshRate}}** | 50～2000 ms，越低越流畅，也越耗 CPU |
 
 ### 列

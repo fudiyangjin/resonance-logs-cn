@@ -206,7 +206,7 @@ pub struct EntityIdentityPatch {
     pub monster_id: FieldPatch<i32>,
     pub profession_id: FieldPatch<i32>,
     pub owner_uuid: FieldPatch<EntityUuid>,
-    pub fantasy_tier: FieldPatch<u8>,
+    pub remodel_level: FieldPatch<u8>,
     pub is_boss: FieldPatch<bool>,
 }
 
@@ -217,7 +217,9 @@ pub struct EntityIdentity {
     pub monster_id: Option<i32>,
     pub profession_id: Option<i32>,
     pub owner_uuid: Option<EntityUuid>,
-    pub fantasy_tier: Option<u8>,
+    /// `AttrSkillRemodelLevel`. On a fantasy summon it is that fantasy's
+    /// remodel stage; on a character, the stage of whatever skill it last cast.
+    pub remodel_level: Option<u8>,
     pub is_boss: bool,
 }
 
@@ -390,23 +392,6 @@ pub struct BossMechanicObservation {
     pub server_timestamp_ms: Option<i64>,
     pub duration_ms: u64,
     pub expires_mono_ms: MonoTimeMs,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct FantasyState {
-    pub summon: EntityRef,
-    pub summoner: EntityRef,
-    pub monster_id: i32,
-    pub remodel_level: i64,
-    /// Normalized resonance skill id that summoned this fantasy, when known.
-    pub resonance_skill_id: Option<i32>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FantasyTransition {
-    Summoned,
-    Updated,
-    Ended,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -707,12 +692,6 @@ pub enum ProtocolObservation {
     TeamVoteStarted {
         creator_uuid: Option<EntityUuid>,
     },
-    /// Resonance fantasy marker buff observed on a summon. Summoner / monster_id
-    /// / remodel_level are resolved from entity identity by [`EntityContext`].
-    FantasyMarkerObserved {
-        summon_uuid: EntityUuid,
-        source_config_id: Option<i32>,
-    },
     AttackTargetChanged {
         actor_uuid: EntityUuid,
         target_uuid: Option<EntityUuid>,
@@ -988,10 +967,6 @@ pub enum DomainEvent {
     /// The dual of `DeathOccurred`; carries no replay payload.
     Revived {
         entity: EntityRef,
-    },
-    FantasyChanged {
-        transition: FantasyTransition,
-        fantasy: FantasyState,
     },
     WipeDetected {
         entity: Option<EntityRef>,

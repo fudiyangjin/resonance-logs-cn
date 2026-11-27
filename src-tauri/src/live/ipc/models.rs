@@ -456,12 +456,15 @@ pub struct LiveMonsterPayload {
     pub monster_skill_casts: Vec<MonsterSkillCastState>,
 }
 
-/// Fantasy cast icons shared by live + monster overlay (`live-fantasy`).
+/// Characters' fantasies shared by live + monster overlay (`live-fantasy`):
+/// what each one has equipped (meter row icons) and what was just cast
+/// (monster overlay rows).
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Default, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct LiveFantasyPayload {
     pub revision: u64,
-    pub teammate_fantasies: Vec<TeammateFantasyState>,
+    pub loadouts: Vec<FantasyLoadoutState>,
+    pub recent_casts: Vec<FantasyCastState>,
 }
 
 /// Represents the health of a boss.
@@ -840,17 +843,30 @@ pub struct DiscoveredEntityState {
     pub detected_at_ms: i64,
 }
 
+/// A character's equipped fantasies (`AttrSkillLevelIdList`), by skill id.
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct TeammateFantasyState {
-    pub summon_uuid: String,
-    pub summoner_uuid: String,
-    pub summoner_name: Option<String>,
-    pub monster_id: i32,
-    /// Normalized resonance skill id that summoned this fantasy, when known.
-    pub resonance_skill_id: Option<i32>,
-    pub remodel_level: i64,
-    pub detected_at_ms: i64,
+pub struct FantasyLoadoutState {
+    pub entity_uuid: String,
+    pub fantasies: Vec<EquippedFantasy>,
+}
+
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct EquippedFantasy {
+    pub skill_id: i32,
+    pub remodel_level: u8,
+}
+
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct FantasyCastState {
+    pub caster_uuid: String,
+    pub caster_name: Option<String>,
+    pub skill_id: i32,
+    /// The caster's equipped stage of the fantasy, when its loadout is known.
+    pub remodel_level: Option<u8>,
+    pub cast_at_ms: i64,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]

@@ -41,7 +41,8 @@ import type {
   SkillCdState,
   SlotUpdateState,
   StunEntry,
-  TeammateFantasyState,
+  FantasyCastState,
+  FantasyLoadoutState,
   TrainingDummyPhase,
   TrainingDummyState,
 } from "./bindings";
@@ -77,7 +78,8 @@ export type {
   ShieldDetailEntry,
   SkillCdState,
   StunEntry,
-  TeammateFantasyState,
+  FantasyCastState,
+  FantasyLoadoutState,
   TrainingDummyPhase,
   TrainingDummyState,
 };

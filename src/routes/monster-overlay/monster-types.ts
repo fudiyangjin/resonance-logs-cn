@@ -123,8 +123,7 @@ export type MonsterTeammateBuffDisplay = {
 
 export type MonsterFantasyRow = {
   key: string;
-  summonUuid: EntityId;
-  summonerName: string;
+  casterName: string;
   fantasyName: string;
   levelText: string;
   isPlaceholder?: boolean;

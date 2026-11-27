@@ -4,11 +4,12 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use crate::live::bootstrap_snapshot::{BuffCompositeMode, MonitorRuntimeSnapshot};
+use crate::live::fantasy_skills::FantasySkill;
 use crate::live::ipc::models::{
     BossDbmEvent, BuffFocusState, BuffUpdateState, DiscoveredEntityState, EntityDurationTrackState,
-    FightResourceEntry, FightResourceState, HateEntry as HateEntryDto, HpEntry,
-    MonsterSkillCastState, PanelAttrState, ProfessionCountState, ShieldDetailEntry, SkillCdState,
-    StunEntry, TeammateFantasyState,
+    EquippedFantasy, FantasyCastState, FantasyLoadoutState, FightResourceEntry, FightResourceState,
+    HateEntry as HateEntryDto, HpEntry, MonsterSkillCastState, PanelAttrState,
+    ProfessionCountState, ShieldDetailEntry, SkillCdState, StunEntry,
 };
 use crate::live::ipc::topic::TopicMask;
 use crate::live::projections::buff_presence::{BuffCompositeCatalog, BuffFocus, BuffPresence};
@@ -19,8 +20,8 @@ use crate::live::projections::skill_cd;
 use crate::live::protocol::attrs as attr_type;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
-    AttributeValue, BuffState, DomainEnvelope, DomainEvent, EntityRef, EntityUuid,
-    FantasyTransition, MonoTimeMs, SkillPhase, TimerKey, TimerScope,
+    AttributeValue, BuffState, DomainEnvelope, DomainEvent, EntityRef, EntityUuid, MonoTimeMs,
+    SkillPhase, TimerKey, TimerScope,
 };
 use crate::live::runtime::scheduler::{DeadlineScheduler, TimerTask};
 
@@ -43,7 +44,7 @@ pub struct EntityMonitorSnapshot {
     pub shield_entries: Vec<ShieldDetailEntry>,
     pub fight_resource: Option<FightResourceState>,
     pub profession_count: Option<ProfessionCountState>,
-    pub teammate_fantasies: Vec<TeammateFantasyState>,
+    pub fantasies: FantasyDisplay,
     pub boss_mechanics: Vec<BossDbmEvent>,
     pub hate_lists: HashMap<String, Vec<HateEntryDto>>,
     pub stun: Vec<StunEntry>,
@@ -55,17 +56,24 @@ pub struct EntityMonitorSnapshot {
     pub monster_skill_casts: Vec<MonsterSkillCastState>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct FantasyCastKey {
-    summoner: EntityUuid,
-    cast_key: i32,
+/// The fantasy topic: what each character has equipped and what was just
+/// cast.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct FantasyDisplay {
+    pub loadouts: Vec<FantasyLoadoutState>,
+    pub recent_casts: Vec<FantasyCastState>,
 }
 
 #[derive(Debug, Clone)]
-struct RecentFantasy {
-    key: FantasyCastKey,
-    dto: TeammateFantasyState,
+struct RecentFantasyCast {
+    caster: EntityUuid,
+    skill: FantasySkill,
+    dto: FantasyCastState,
 }
+
+/// How many fantasies a character can equip, and so how many of its recent
+/// casts are kept.
+const FANTASIES_PER_CHARACTER: usize = 2;
 
 /// Publish-time buff views keyed for the snapshot payload: local-player
 /// buffs, boss buffs grouped by entity, teammate buffs grouped by entity.
@@ -239,8 +247,11 @@ pub struct EntityMonitorProjection {
     fight_resources: HashMap<i32, i64>,
     fight_resource_received_at: i64,
     profession_count: ProfessionCountTracker,
-    active_fantasies: HashMap<EntityUuid, FantasyCastKey>,
-    recent_fantasies: VecDeque<RecentFantasy>,
+    /// Equipped fantasies by character, sorted by skill id so icons keep
+    /// their places when the server reorders the list. Kept after a character
+    /// leaves: its meter row stays.
+    fantasy_loadouts: HashMap<EntityUuid, Vec<EquippedFantasy>>,
+    recent_fantasy_casts: VecDeque<RecentFantasyCast>,
     boss_mechanics: HashMap<i32, BossMechanicRecord>,
     hate_lists: HashMap<EntityUuid, Vec<HateEntryDto>>,
     stun_values: HashMap<EntityUuid, (i64, i64)>,
@@ -256,8 +267,8 @@ impl EntityMonitorProjection {
         self.local_player = None;
         self.current_target = None;
         self.clear_local_runtime();
-        self.active_fantasies.clear();
-        self.recent_fantasies.clear();
+        self.fantasy_loadouts.clear();
+        self.recent_fantasy_casts.clear();
         self.clear_boss_mechanics(scheduler);
         self.hate_lists.clear();
         self.stun_values.clear();
@@ -271,21 +282,33 @@ impl EntityMonitorProjection {
 
     pub fn start_segment(&mut self, started_at_wall_ms: i64) {
         let opener_cutoff = started_at_wall_ms.saturating_sub(10_000);
-        self.recent_fantasies
-            .retain(|fantasy| fantasy.dto.detected_at_ms >= opener_cutoff);
+        self.recent_fantasy_casts
+            .retain(|cast| cast.dto.cast_at_ms >= opener_cutoff);
     }
 
     pub fn clear_segment_display(&mut self) {
-        self.active_fantasies.clear();
-        self.recent_fantasies.clear();
+        self.recent_fantasy_casts.clear();
     }
 
     #[must_use]
-    pub fn displayed_fantasies(&self) -> Vec<TeammateFantasyState> {
-        self.recent_fantasies
+    pub fn fantasy_display(&self) -> FantasyDisplay {
+        let mut loadouts: Vec<_> = self
+            .fantasy_loadouts
             .iter()
-            .map(|fantasy| fantasy.dto.clone())
-            .collect()
+            .map(|(entity, fantasies)| FantasyLoadoutState {
+                entity_uuid: entity.0.to_string(),
+                fantasies: fantasies.clone(),
+            })
+            .collect();
+        loadouts.sort_unstable_by(|left, right| left.entity_uuid.cmp(&right.entity_uuid));
+        FantasyDisplay {
+            loadouts,
+            recent_casts: self
+                .recent_fantasy_casts
+                .iter()
+                .map(|cast| cast.dto.clone())
+                .collect(),
+        }
     }
 
     pub fn apply_config(
@@ -384,9 +407,9 @@ impl EntityMonitorProjection {
                 );
                 self.note_watch_change(change);
                 let mut mask = TopicMask::MONSTER;
-                for fantasy in &mut self.recent_fantasies {
-                    if fantasy.key.summoner == entity.uuid {
-                        fantasy.dto.summoner_name.clone_from(&current.name);
+                for cast in &mut self.recent_fantasy_casts {
+                    if cast.caster == entity.uuid {
+                        cast.dto.caster_name.clone_from(&current.name);
                         mask |= TopicMask::FANTASY;
                     }
                 }
@@ -426,16 +449,12 @@ impl EntityMonitorProjection {
                     || self.stun_values.contains_key(&entity.uuid)
                     || self.player_names.contains_key(&entity.uuid)
                     || self.monster_ids.contains_key(&entity.uuid);
-                let had_fantasy = self.active_fantasies.remove(&entity.uuid).is_some();
                 self.remove_entity(entity.uuid);
                 self.local_player = entities.local_player();
                 self.sync_current_target(entities);
                 let mut mask = TopicMask::STATUS | TopicMask::MONSTER;
                 if had_monster_state {
                     mask |= TopicMask::BUFFS;
-                }
-                if had_fantasy {
-                    mask |= TopicMask::FANTASY;
                 }
                 mask
             }
@@ -572,69 +591,14 @@ impl EntityMonitorProjection {
                 self.fight_resource_received_at = envelope.occurred_at_ms;
                 TopicMask::STATUS
             }
-            DomainEvent::FantasyChanged {
-                transition,
-                fantasy,
-            } => match transition {
-                FantasyTransition::Ended => {
-                    self.active_fantasies.remove(&fantasy.summon.uuid);
-                    // Buff DTOs resolve `source_remodel_level` from the fantasy
-                    // registry at publish time, so a registration change can
-                    // alter existing buff views on both buff topics.
+            DomainEvent::SkillLevelsChanged { entity, .. } => {
+                if self.sync_fantasy_loadout(*entity, entities) {
+                    // Buff views read fantasy stages from the loadout.
                     TopicMask::FANTASY | TopicMask::BUFFS | TopicMask::MONSTER
+                } else {
+                    TopicMask::EMPTY
                 }
-                FantasyTransition::Summoned | FantasyTransition::Updated => {
-                    let summoner_name = entities
-                        .entity(fantasy.summoner.uuid)
-                        .and_then(|state| state.identity.name.clone());
-                    let key = FantasyCastKey {
-                        summoner: fantasy.summoner.uuid,
-                        cast_key: fantasy.resonance_skill_id.unwrap_or(fantasy.monster_id),
-                    };
-                    let previous_detected_at = self
-                        .recent_fantasies
-                        .iter()
-                        .find(|entry| entry.key == key)
-                        .map(|entry| entry.dto.detected_at_ms);
-                    let detected_at_ms = match transition {
-                        FantasyTransition::Summoned => envelope.occurred_at_ms,
-                        FantasyTransition::Updated => {
-                            previous_detected_at.unwrap_or(envelope.occurred_at_ms)
-                        }
-                        FantasyTransition::Ended => unreachable!("handled above"),
-                    };
-                    self.recent_fantasies.retain(|entry| entry.key != key);
-                    self.recent_fantasies.push_back(RecentFantasy {
-                        key,
-                        dto: TeammateFantasyState {
-                            summon_uuid: fantasy.summon.uuid.0.to_string(),
-                            summoner_uuid: fantasy.summoner.uuid.0.to_string(),
-                            summoner_name,
-                            monster_id: fantasy.monster_id,
-                            resonance_skill_id: fantasy.resonance_skill_id,
-                            remodel_level: fantasy.remodel_level,
-                            detected_at_ms,
-                        },
-                    });
-                    while self
-                        .recent_fantasies
-                        .iter()
-                        .filter(|entry| entry.key.summoner == fantasy.summoner.uuid)
-                        .count()
-                        > 2
-                    {
-                        if let Some(index) = self
-                            .recent_fantasies
-                            .iter()
-                            .position(|entry| entry.key.summoner == fantasy.summoner.uuid)
-                        {
-                            self.recent_fantasies.remove(index);
-                        }
-                    }
-                    self.active_fantasies.insert(fantasy.summon.uuid, key);
-                    TopicMask::FANTASY | TopicMask::BUFFS | TopicMask::MONSTER
-                }
-            },
+            }
             DomainEvent::BossMechanicStarted(mechanic) => {
                 self.boss_mechanics.insert(
                     mechanic.base_skill_id,
@@ -675,7 +639,10 @@ impl EntityMonitorProjection {
                 phase: SkillPhase::CastStarted | SkillPhase::Observed,
                 ..
             } => {
-                if self.monster_skills.observe(
+                if let Some(skill) = FantasySkill::new(*skill_id) {
+                    self.record_fantasy_cast(*caster, skill, envelope.occurred_at_ms, entities);
+                    TopicMask::FANTASY
+                } else if self.monster_skills.observe(
                     entities,
                     caster.uuid,
                     *skill_id,
@@ -785,7 +752,7 @@ impl EntityMonitorProjection {
                 received_at: self.fight_resource_received_at,
             }),
             profession_count: self.profession_count.snapshot(),
-            teammate_fantasies: self.displayed_fantasies(),
+            fantasies: self.fantasy_display(),
             boss_mechanics: self
                 .boss_mechanics
                 .values()
@@ -878,6 +845,62 @@ impl EntityMonitorProjection {
         self.profession_count.clear();
     }
 
+    /// Mirrors a character's equipped fantasies; returns whether they changed.
+    fn sync_fantasy_loadout(&mut self, entity: EntityRef, entities: &EntityContext) -> bool {
+        let mut fantasies: Vec<_> = entities
+            .entity(entity.uuid)
+            .into_iter()
+            .flat_map(|state| state.fantasy_loadout())
+            .map(|(skill, remodel_level)| EquippedFantasy {
+                skill_id: skill.id(),
+                remodel_level,
+            })
+            .collect();
+        fantasies.sort_unstable_by_key(|fantasy| fantasy.skill_id);
+        if fantasies.is_empty() {
+            return self.fantasy_loadouts.remove(&entity.uuid).is_some();
+        }
+        self.fantasy_loadouts.insert(entity.uuid, fantasies.clone()) != Some(fantasies)
+    }
+
+    /// Keeps each caster's latest cast of each fantasy, two fantasies at most.
+    fn record_fantasy_cast(
+        &mut self,
+        caster: EntityRef,
+        skill: FantasySkill,
+        cast_at_ms: i64,
+        entities: &EntityContext,
+    ) {
+        let state = entities.entity(caster.uuid);
+        let dto = FantasyCastState {
+            caster_uuid: caster.uuid.0.to_string(),
+            caster_name: state.and_then(|state| state.identity.name.clone()),
+            skill_id: skill.id(),
+            remodel_level: state.and_then(|state| state.fantasy_remodel(skill)),
+            cast_at_ms,
+        };
+        self.recent_fantasy_casts
+            .retain(|cast| cast.caster != caster.uuid || cast.skill != skill);
+        self.recent_fantasy_casts.push_back(RecentFantasyCast {
+            caster: caster.uuid,
+            skill,
+            dto,
+        });
+        let casts_by_caster = self
+            .recent_fantasy_casts
+            .iter()
+            .filter(|cast| cast.caster == caster.uuid)
+            .count();
+        if casts_by_caster > FANTASIES_PER_CHARACTER
+            && let Some(oldest) = self
+                .recent_fantasy_casts
+                .iter()
+                .position(|cast| cast.caster == caster.uuid)
+        {
+            self.recent_fantasy_casts.remove(oldest);
+        }
+    }
+
     /// Records an entity-duration change; returns whether there was one.
     /// Only watch-list changes move the revision voice re-reads tracks on:
     /// discovered entities have no cues.
@@ -891,7 +914,6 @@ impl EntityMonitorProjection {
     fn remove_entity(&mut self, entity: EntityUuid) {
         let change = self.entity_duration.remove(entity);
         self.note_watch_change(change);
-        self.active_fantasies.remove(&entity);
         self.hate_lists.remove(&entity);
         self.stun_values.remove(&entity);
         self.hp_values.remove(&entity);
@@ -1195,13 +1217,14 @@ impl EntityMonitorProjection {
 }
 
 fn buff_dto(state: &BuffState, entities: &EntityContext) -> BuffUpdateState {
-    // Resolved at publish time so a fantasy registered after the buff was
-    // applied still yields the remodel level (legacy publish-time registry
-    // lookup).
-    let source_remodel_level = entities.resolve_fantasy_remodel_level(
-        state.source.map(|source| source.uuid),
-        state.source_config_id,
-    );
+    // Resolved at publish time: the loadout or summon may arrive after the
+    // buff.
+    let source_remodel_level = entities
+        .fantasy_remodel_level(
+            state.source.map(|source| source.uuid),
+            state.source_config_id,
+        )
+        .map(i64::from);
     timed_buff_dto(state, state.base_id, state.layer, source_remodel_level)
 }
 
@@ -1301,8 +1324,8 @@ mod tests {
     use std::sync::Arc;
 
     use crate::live::runtime::events::{
-        BatchId, EventMeta, FantasyState, ObservationOrigin, ObservedBuff, ObservedBuffChange,
-        ProtocolBatch, ProtocolObservation, SegmentId, SkillCooldownState,
+        BatchId, EntityKind, EventMeta, ObservationOrigin, ObservedBuff, ObservedBuffChange,
+        ProtocolBatch, ProtocolObservation, SegmentId, SkillCooldownState, SkillLevel,
     };
 
     fn meta(sequence: u64, occurred_at_ms: i64) -> EventMeta {
@@ -1330,32 +1353,36 @@ mod tests {
         }
     }
 
-    fn fantasy_event(
-        sequence: u64,
-        occurred_at_ms: i64,
-        transition: FantasyTransition,
-        summon_uuid: i64,
-    ) -> DomainEnvelope {
-        envelope(
-            sequence,
-            occurred_at_ms,
-            DomainEvent::FantasyChanged {
-                transition,
-                fantasy: FantasyState {
-                    summon: EntityRef {
-                        uuid: EntityUuid(summon_uuid),
-                        generation: 1,
-                    },
-                    summoner: EntityRef {
-                        uuid: EntityUuid(10),
-                        generation: 1,
-                    },
-                    monster_id: 900,
-                    remodel_level: 2,
-                    resonance_skill_id: Some(77),
-                },
-            },
-        )
+    fn skill_levels(entity_uuid: EntityUuid, fantasies: &[(i32, u8)]) -> ProtocolObservation {
+        let class_skill = SkillLevel {
+            skill_id: 1601,
+            level: 1,
+            remodel_level: 0,
+        };
+        let levels: Vec<_> = std::iter::once(class_skill)
+            .chain(
+                fantasies
+                    .iter()
+                    .map(|&(skill_id, remodel_level)| SkillLevel {
+                        skill_id,
+                        level: 1,
+                        remodel_level,
+                    }),
+            )
+            .collect();
+        ProtocolObservation::SkillLevelsObserved {
+            entity_uuid,
+            levels: levels.into(),
+        }
+    }
+
+    fn observed_cast(caster_uuid: EntityUuid, skill_id: i32) -> ProtocolObservation {
+        ProtocolObservation::SkillLifecycleChanged {
+            caster_uuid,
+            skill_id,
+            phase: SkillPhase::Observed,
+            target_uuid: None,
+        }
     }
 
     fn local_ref() -> EntityRef {
@@ -1436,34 +1463,102 @@ mod tests {
     }
 
     #[test]
-    fn replay_of_same_cast_key_refreshes_detection_time_but_update_does_not() {
+    fn loadout_follows_the_skill_level_list_in_skill_id_order() {
         let mut projection = EntityMonitorProjection::default();
-        let entities = EntityContext::new();
+        let mut entities = EntityContext::new();
         let mut scheduler = DeadlineScheduler::new();
+        let teammate = EntityUuid(20);
+        let appeared = ProtocolObservation::EntityAppeared {
+            uuid: teammate,
+            kind: EntityKind::Character,
+        };
+        let equipped = |projection: &EntityMonitorProjection| {
+            projection.fantasy_display().loadouts[0]
+                .fantasies
+                .iter()
+                .map(|fantasy| (fantasy.skill_id, fantasy.remodel_level))
+                .collect::<Vec<_>>()
+        };
 
-        projection.apply(
-            &fantasy_event(1, 1_000, FantasyTransition::Summoned, 20),
-            &entities,
+        let mask = apply_observations(
+            &mut projection,
+            &mut entities,
             &mut scheduler,
+            1,
+            vec![appeared, skill_levels(teammate, &[(3925, 5), (3906, 4)])],
         );
-        projection.apply(
-            &fantasy_event(2, 1_500, FantasyTransition::Updated, 20),
-            &entities,
+        assert!(mask.contains(TopicMask::FANTASY | TopicMask::BUFFS));
+        assert_eq!(projection.fantasy_display().loadouts[0].entity_uuid, "20");
+        assert_eq!(equipped(&projection), vec![(3906, 4), (3925, 5)]);
+
+        // Swapping a fantasy resends the list, in any order.
+        apply_observations(
+            &mut projection,
+            &mut entities,
             &mut scheduler,
+            2,
+            vec![skill_levels(teammate, &[(3906, 4), (3903, 5)])],
         );
-        assert_eq!(
-            projection.snapshot(&entities).teammate_fantasies[0].detected_at_ms,
-            1_000
+        assert_eq!(equipped(&projection), vec![(3903, 5), (3906, 4)]);
+
+        // A reorder alone changes nothing shown.
+        let mask = apply_observations(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            3,
+            vec![skill_levels(teammate, &[(3903, 5), (3906, 4)])],
+        );
+        assert_eq!(mask, TopicMask::EMPTY);
+
+        // The row outlives the character's departure.
+        apply_observations(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            4,
+            vec![ProtocolObservation::EntityDisappeared { uuid: teammate }],
+        );
+        assert_eq!(equipped(&projection), vec![(3903, 5), (3906, 4)]);
+    }
+
+    #[test]
+    fn fantasy_casts_keep_each_casters_two_latest_fantasies() {
+        let mut projection = EntityMonitorProjection::default();
+        let mut entities = EntityContext::new();
+        let mut scheduler = DeadlineScheduler::new();
+        let teammate = EntityUuid(20);
+        apply_observations(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            1,
+            vec![
+                ProtocolObservation::EntityAppeared {
+                    uuid: teammate,
+                    kind: EntityKind::Character,
+                },
+                skill_levels(teammate, &[(3903, 5), (3906, 4)]),
+            ],
         );
 
-        projection.apply(
-            &fantasy_event(3, 2_000, FantasyTransition::Summoned, 21),
-            &entities,
-            &mut scheduler,
-        );
-        let fantasies = projection.snapshot(&entities).teammate_fantasies;
-        assert_eq!(fantasies.len(), 1);
-        assert_eq!(fantasies[0].detected_at_ms, 2_000);
+        for (sequence, skill_id) in [(2, 3925), (3, 3903), (4, 1601), (5, 3906), (6, 3903)] {
+            apply_observations(
+                &mut projection,
+                &mut entities,
+                &mut scheduler,
+                sequence,
+                vec![observed_cast(teammate, skill_id)],
+            );
+        }
+
+        let casts: Vec<_> = projection
+            .fantasy_display()
+            .recent_casts
+            .iter()
+            .map(|cast| (cast.skill_id, cast.remodel_level, cast.cast_at_ms))
+            .collect();
+        assert_eq!(casts, vec![(3906, Some(4), 5_000), (3903, Some(5), 6_000)]);
     }
 
     #[test]
@@ -2036,7 +2131,7 @@ mod tests {
     }
 
     #[test]
-    fn remodel_level_is_resolved_from_fantasy_registry_at_publish_time() {
+    fn buff_remodel_level_is_read_from_entity_state_at_publish_time() {
         use crate::live::runtime::events::{EntityIdentityPatch, FieldPatch};
 
         let mut projection = EntityMonitorProjection::default();
@@ -2044,8 +2139,16 @@ mod tests {
         let mut scheduler = DeadlineScheduler::new();
         let local = EntityUuid(10);
         let summon = EntityUuid(11);
-        let mut buff = observed_buff(1, local);
-        buff.source_uuid = Some(summon);
+        let mut summon_buff = observed_buff(1, local);
+        summon_buff.source_uuid = Some(summon);
+        let mut skill_buff = observed_buff(2, local);
+        skill_buff.base_id = 88;
+        skill_buff.source_uuid = Some(local);
+        skill_buff.source_config_id = Some(394_401);
+        let mut other_buff = observed_buff(3, local);
+        other_buff.base_id = 89;
+        other_buff.source_uuid = Some(local);
+        other_buff.source_config_id = Some(999_999);
 
         apply_observations(
             &mut projection,
@@ -2055,16 +2158,24 @@ mod tests {
             vec![
                 ProtocolObservation::EntityAppeared {
                     uuid: local,
-                    kind: crate::live::runtime::events::EntityKind::Character,
+                    kind: EntityKind::Character,
                 },
                 ProtocolObservation::EntityAppeared {
                     uuid: summon,
-                    kind: crate::live::runtime::events::EntityKind::Monster,
+                    kind: EntityKind::Monster,
                 },
                 ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
                 ProtocolObservation::BuffChanged {
                     target_uuid: local,
-                    change: ObservedBuffChange::Applied { buff },
+                    change: ObservedBuffChange::Applied { buff: summon_buff },
+                },
+                ProtocolObservation::BuffChanged {
+                    target_uuid: local,
+                    change: ObservedBuffChange::Applied { buff: skill_buff },
+                },
+                ProtocolObservation::BuffChanged {
+                    target_uuid: local,
+                    change: ObservedBuffChange::Applied { buff: other_buff },
                 },
             ],
         );
@@ -2072,96 +2183,39 @@ mod tests {
         let mut config = MonitorRuntimeSnapshot::default();
         config.skill.monitor_all_buff = true;
         projection.apply_config(&config, Arc::default(), &entities, MonoTimeMs(0));
+        let remodel_of = |projection: &EntityMonitorProjection, entities: &EntityContext, id| {
+            projection
+                .snapshot(entities)
+                .local_buffs
+                .iter()
+                .find(|buff| buff.base_id == id)
+                .and_then(|buff| buff.source_remodel_level)
+        };
+        assert_eq!(remodel_of(&projection, &entities, 77), None);
+        assert_eq!(remodel_of(&projection, &entities, 88), None);
 
-        // A remodel tier on the source identity alone never tags the buff:
-        // only a marker-observed fantasy registration does.
+        // Both sources arrive after the buffs were applied.
         apply_observations(
             &mut projection,
             &mut entities,
             &mut scheduler,
             2,
-            vec![ProtocolObservation::IdentityUpdated {
-                uuid: summon,
-                patch: EntityIdentityPatch {
-                    owner_uuid: FieldPatch::Set(local),
-                    monster_id: FieldPatch::Set(3_000_038),
-                    fantasy_tier: FieldPatch::Set(2),
-                    ..Default::default()
+            vec![
+                ProtocolObservation::IdentityUpdated {
+                    uuid: summon,
+                    patch: EntityIdentityPatch {
+                        owner_uuid: FieldPatch::Set(local),
+                        monster_id: FieldPatch::Set(3_000_038),
+                        remodel_level: FieldPatch::Set(2),
+                        ..Default::default()
+                    },
                 },
-            }],
+                skill_levels(local, &[(3944, 3)]),
+            ],
         );
-        assert_eq!(
-            projection.snapshot(&entities).local_buffs[0].source_remodel_level,
-            None
-        );
-
-        // The marker observation registers the summon; the publish-time
-        // lookup tags the buff that was applied before registration.
-        apply_observations(
-            &mut projection,
-            &mut entities,
-            &mut scheduler,
-            3,
-            vec![ProtocolObservation::FantasyMarkerObserved {
-                summon_uuid: summon,
-                source_config_id: None,
-            }],
-        );
-        assert_eq!(
-            projection.snapshot(&entities).local_buffs[0].source_remodel_level,
-            Some(2)
-        );
-
-        // Summoner-sourced buffs resolve through the registered fantasy
-        // skill, normalized from the skill-effect source config id.
-        let mut skill_buff = observed_buff(2, local);
-        skill_buff.base_id = 88;
-        skill_buff.source_uuid = Some(local);
-        skill_buff.source_config_id = Some(394_401);
-        apply_observations(
-            &mut projection,
-            &mut entities,
-            &mut scheduler,
-            4,
-            vec![ProtocolObservation::BuffChanged {
-                target_uuid: local,
-                change: ObservedBuffChange::Applied { buff: skill_buff },
-            }],
-        );
-        let snapshot = projection.snapshot(&entities);
-        assert_eq!(
-            snapshot
-                .local_buffs
-                .iter()
-                .find(|buff| buff.base_id == 88)
-                .and_then(|buff| buff.source_remodel_level),
-            Some(2)
-        );
-
-        // Unrelated skills stay unresolved.
-        let mut other_buff = observed_buff(3, local);
-        other_buff.base_id = 89;
-        other_buff.source_uuid = Some(local);
-        other_buff.source_config_id = Some(999_999);
-        apply_observations(
-            &mut projection,
-            &mut entities,
-            &mut scheduler,
-            5,
-            vec![ProtocolObservation::BuffChanged {
-                target_uuid: local,
-                change: ObservedBuffChange::Applied { buff: other_buff },
-            }],
-        );
-        let snapshot = projection.snapshot(&entities);
-        assert_eq!(
-            snapshot
-                .local_buffs
-                .iter()
-                .find(|buff| buff.base_id == 89)
-                .and_then(|buff| buff.source_remodel_level),
-            None
-        );
+        assert_eq!(remodel_of(&projection, &entities, 77), Some(2));
+        assert_eq!(remodel_of(&projection, &entities, 88), Some(3));
+        assert_eq!(remodel_of(&projection, &entities, 89), None);
     }
 
     #[test]

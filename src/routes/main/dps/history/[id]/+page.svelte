@@ -560,7 +560,7 @@
         };
       case "fantasy":
         return {
-          name: resolveFantasyDisplayName(event.skillId, event.skillId),
+          name: resolveFantasyDisplayName(event.skillId),
           iconPath: resolveFantasyIcon(event.skillId).iconPath,
           casterName,
         };

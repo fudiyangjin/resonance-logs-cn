@@ -26,12 +26,12 @@
 在 **{{ui:settings.tabs.live}}** 标签页顶部的 **{{ui:settings.common.general}}** 中，还可以丰富玩家行展示的信息：
 - **名称与专精**：在 **{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** 中选择「{{ui:settings.common.name.option.yourNameSpec}}」，即可在名字后显示职业专精；
 - **能力评分与赛季强度**：勾选 **{{ui:settings.common.ability.your}}**、**{{ui:settings.common.seasonStrength.your}}** 等选项后，玩家名字后会以括号形式显示对应的评分与强度（如 `(64565-3811)`）；
-- **显示幻想图标**：勾选 **{{ui:settings.live.fantasyCastIcons}}**，即可在玩家名字旁实时展示最近施放的幻想图标。
+- **显示幻想图标**：勾选 **{{ui:settings.live.fantasyCastIcons}}**，即可在玩家名字旁展示其携带的 2 个幻想图标。
 
 ![设置显示幻想图标与赛季强度](../../../../shared/img/dps/columns_2.zh-CN.png)
 
 ## 最终效果
 
-完成设置后，实时 DPS 浮窗将按所选列展示数据，玩家行也会完整显示专精、能力评分、赛季强度以及最近施放的幻想图标：
+完成设置后，实时 DPS 浮窗将按所选列展示数据，玩家行也会完整显示专精、能力评分、赛季强度以及携带的幻想图标：
 
 ![设置完成后的实时窗口效果](../../../../shared/img/dps/columns_3.zh-CN.png)

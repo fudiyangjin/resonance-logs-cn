@@ -17,7 +17,7 @@
 | **数値を短縮表示** | DPS / TPS / 能力スコアを短縮表示するか |
 | **{{ui:settings.common.abbreviationStyle}}** | {{ui:settings.common.abbreviationStyle.western}} または {{ui:settings.common.abbreviationStyle.cn}} |
 | **{{ui:settings.common.decimalPlaces}}** | 1～4 桁 |
-| **{{ui:settings.live.fantasyCastIcons}}** | 最近発動した幻想のアイコンをプレイヤー名の横に表示 |
+| **{{ui:settings.live.fantasyCastIcons}}** | 装備中の幻想 2 つのアイコンをプレイヤー名の横に表示（ホバーで改造段階を確認） |
 | **{{ui:settings.live.refreshRate}}** | 50～2000 ms。低いほど滑らかですが、CPU 負荷も増えます |
 
 ### 列

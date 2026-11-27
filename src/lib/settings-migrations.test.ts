@@ -369,6 +369,37 @@ describe("monitoring settings reconciliation", () => {
     expect(Object.keys(storedMigrated.dbmAliases)).toEqual(["8802"]);
     expect(storedMigrated.dbmVoiceConfigs).toEqual({ "8802": { onCast: on } });
   });
+
+  it("names whitelisted fantasies by skill id instead of summon monster id at schema nine", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 8;
+    // 3000010 and 3000011 are two summons of the same fantasy (3946).
+    const legacy = {
+      fantasyWhitelistMonsterIds: [3000033, 3000011, 3000010],
+      fantasyMonsterAliases: { "3000010": "盾", "3000011": "盾2" },
+    };
+    const stored = Object.assign(
+      createDefaultMonsterMonitorProfile("Stored"),
+      legacy,
+    );
+    state.monsterMonitor.profiles.push(stored);
+    Object.assign(state.monsterMonitor, legacy);
+
+    const migrated = reconcileMonitoringState(state);
+    const storedMigrated = migrated.monsterMonitor.profiles.find(
+      (profile) => profile.id === stored.id,
+    )!;
+    for (const monster of [migrated.monsterMonitor, storedMigrated]) {
+      expect(monster.fantasyWhitelistSkillIds).toEqual([3921, 3946]);
+      expect(monster.fantasyAliases).toEqual({ "3946": "盾" });
+      expect(monster).not.toHaveProperty("fantasyWhitelistMonsterIds");
+      expect(monster).not.toHaveProperty("fantasyMonsterAliases");
+    }
+    // Idempotent once migrated.
+    expect(reconcileMonitoringState(migrated).monsterMonitor).toEqual(
+      migrated.monsterMonitor,
+    );
+  });
 });
 
 describe("legacy monitoring migration", () => {

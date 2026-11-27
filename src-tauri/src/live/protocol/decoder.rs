@@ -41,7 +41,6 @@ use std::sync::Arc;
 
 const ATTR_SHIELD_DISPLAY: i32 = 60_050;
 const WORLD_EVENT_TYPE_BOSS_DBM: i32 = 29;
-const RESONANCE_FANTASY_MARKER_BUFF_ID: i32 = 2_199_999;
 const CHAR_SERIALIZE_FIELD_SEASON_CULTIVATE: i32 = 101;
 const CHAR_SERIALIZE_FIELD_PROFESSION_LIST: i32 = 61;
 const DIRTY_BEGIN: i32 = -2;
@@ -343,8 +342,6 @@ impl ProtocolDecoder {
         let kind = entity_kind(entity.ent_type, uuid);
         observations.push(ProtocolObservation::EntityAppeared { uuid, kind });
 
-        // Attributes carry owner/monster identity that `EntityContext` needs
-        // before it can resolve the fantasy marker emitted below.
         if let Some(attrs) = entity.attrs.as_ref() {
             Self::decode_attributes(uuid, kind, attrs, origin, observations);
         }
@@ -356,7 +353,6 @@ impl ProtocolDecoder {
         }
         if let Some(snapshot) = entity.buff_infos.as_ref() {
             self.decode_buff_snapshot(uuid, snapshot, envelope, observations);
-            Self::detect_fantasy(uuid, kind, snapshot, observations);
         }
         // `entity.buff_effect` on appear entities is intentionally not
         // decoded: the wire behavior is unverified and the legacy pipeline
@@ -572,7 +568,7 @@ impl ProtocolDecoder {
                 }
                 attr_type::ATTR_SKILL_REMODEL_LEVEL => {
                     let value = decode_optional_varint(raw);
-                    identity.fantasy_tier = u8::try_from(value)
+                    identity.remodel_level = u8::try_from(value)
                         .map(FieldPatch::Set)
                         .unwrap_or(FieldPatch::Unchanged);
                     observations.push(integer_attribute(uuid, attr_id, value, origin));
@@ -924,33 +920,6 @@ impl ProtocolDecoder {
             self.server_clock_offset_ms,
         );
         Some(buff)
-    }
-
-    /// Reports the marker buff only. Summoner, monster id and remodel level
-    /// come from the identity patch emitted just before this call.
-    fn detect_fantasy(
-        summon_uuid: EntityUuid,
-        kind: EntityKind,
-        buffs: &blueprotobuf::BuffInfoSync,
-        observations: &mut Vec<ProtocolObservation>,
-    ) {
-        if kind != EntityKind::Monster {
-            return;
-        }
-        let Some(marker) = buffs
-            .buff_infos
-            .iter()
-            .find(|buff| buff.base_id == Some(RESONANCE_FANTASY_MARKER_BUFF_ID))
-        else {
-            return;
-        };
-        observations.push(ProtocolObservation::FantasyMarkerObserved {
-            summon_uuid,
-            source_config_id: marker
-                .fight_source_info
-                .as_ref()
-                .and_then(|source| source.source_config_id),
-        });
     }
 
     fn decode_container_snapshot(

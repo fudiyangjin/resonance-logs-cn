@@ -161,8 +161,8 @@ export function richProfileSet(): ProfileSet {
     "buff:600": { progressColor: "#ffffff" },
   };
   monster.teammateCdSkills = { wind_knight: [1001, 1002] };
-  monster.fantasyWhitelistMonsterIds = [3000101];
-  monster.fantasyMonsterAliases = { "3000101": "幻" };
+  monster.fantasyWhitelistSkillIds = [3925];
+  monster.fantasyAliases = { "3925": "幻" };
   monster.dbmAliases = { "3310021": "撞球" };
   monster.dbmVoiceConfigs = { "3310021": { onCast: said("撞球") } };
   monster.entityDurationEntries = [

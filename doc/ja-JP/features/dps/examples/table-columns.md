@@ -26,7 +26,7 @@
 **{{ui:settings.tabs.live}} → {{ui:settings.common.general}}** では、プレイヤー行に表示する追加情報も設定できます：
 - **名前とスペック**：**{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** で「**{{ui:settings.common.name.option.yourNameSpec}}**」を選択すると、名前の横にクラススペックが表示されます。
 - **能力スコアとシーズン強度**：**{{ui:settings.common.ability.your}}** や **{{ui:settings.common.seasonStrength.your}}** などをオンにすると、名前の後ろの括弧内にスコアとシーズン強度（例：`(64565-3811)`）が表示されます。
-- **幻想アイコンを表示**：**{{ui:settings.live.fantasyCastIcons}}** をオンにすると、最近発動した幻想のアイコンがプレイヤー名の横に表示されます。
+- **幻想アイコンを表示**：**{{ui:settings.live.fantasyCastIcons}}** をオンにすると、装備中の幻想 2 つのアイコンがプレイヤー名の横に表示されます。
 
 ![幻想アイコンとシーズン強度の設定位置](../../../../shared/img/dps/columns_2.ja-JP.png)
 

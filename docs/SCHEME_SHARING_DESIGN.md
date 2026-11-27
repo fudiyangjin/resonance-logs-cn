@@ -373,7 +373,7 @@ interface ItemKind<D> {
 | `teammate.buff` | buff id | `teammateBuffIds` | — |
 | `teammate.cd` | 职业键 | `teammateCdSkills[key]` | — |
 | `dbm.skill` | DBM 技能 id | `dbmAliases[id]`、`dbmVoiceConfigs[id]` | — |
-| `fantasy.monster` | monsterId | `fantasyWhitelistMonsterIds`、`fantasyMonsterAliases[id]` | — |
+| `fantasy.monster` | 幻想技能 id（v9 前的分享包是召唤物 monsterId，导入时换算） | `fantasyWhitelistSkillIds`、`fantasyAliases[id]` | — |
 | `entity.duration` | `monsterId:scope` | `entityDurationEntries` 项、`entityVoiceConfigs[key]` | — |
 | `monster.skill` | 技能 id | `monsterSkillEntries` 项、`monsterSkillVoiceConfigs[id]` | — |
 | `roster.skill` | 技能 id | `rosterSkillEntries` 项、`rosterSkillVoiceConfigs[id]` | — |

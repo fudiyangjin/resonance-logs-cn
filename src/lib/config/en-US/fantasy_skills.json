@@ -1,0 +1,350 @@
+[
+  {
+    "id": 3898,
+    "name": "Valley Brawler"
+  },
+  {
+    "id": 3899,
+    "name": "Goblin Sage"
+  },
+  {
+    "id": 3901,
+    "name": "Inferno Ogre"
+  },
+  {
+    "id": 3902,
+    "name": "Tempest Ogre"
+  },
+  {
+    "id": 3903,
+    "name": "Brigand Leader"
+  },
+  {
+    "id": 3904,
+    "name": "Muku Warrior"
+  },
+  {
+    "id": 3905,
+    "name": "Boarrier Tyrant"
+  },
+  {
+    "id": 3906,
+    "name": "Frost Ogre"
+  },
+  {
+    "id": 3907,
+    "name": "Inferno Goblin Mage"
+  },
+  {
+    "id": 3908,
+    "name": "Muku King"
+  },
+  {
+    "id": 3910,
+    "name": "Void Ogre"
+  },
+  {
+    "id": 3911,
+    "name": "Tatta"
+  },
+  {
+    "id": 3913,
+    "name": "Shadow Captain"
+  },
+  {
+    "id": 3914,
+    "name": "Goblin Guard"
+  },
+  {
+    "id": 3915,
+    "name": "Goblin Warrior"
+  },
+  {
+    "id": 3917,
+    "name": "Shadow Commander"
+  },
+  {
+    "id": 3920,
+    "name": "Airona"
+  },
+  {
+    "id": 3921,
+    "name": "Tina"
+  },
+  {
+    "id": 3922,
+    "name": "Olvera"
+  },
+  {
+    "id": 3923,
+    "name": "Muku Chief"
+  },
+  {
+    "id": 3925,
+    "name": "Mighty Colossus"
+  },
+  {
+    "id": 3926,
+    "name": "Storm Goblin King"
+  },
+  {
+    "id": 3927,
+    "name": "Jungle Goblin Warrior"
+  },
+  {
+    "id": 3928,
+    "name": "Muku Scout"
+  },
+  {
+    "id": 3929,
+    "name": "Void Arachnocrab"
+  },
+  {
+    "id": 3930,
+    "name": "Brigand Guard Captain"
+  },
+  {
+    "id": 3934,
+    "name": "Brigand Scout Leader"
+  },
+  {
+    "id": 3935,
+    "name": "Golden Juggernaut"
+  },
+  {
+    "id": 3936,
+    "name": "Lizardman Mage"
+  },
+  {
+    "id": 3937,
+    "name": "Lizardman Hunter"
+  },
+  {
+    "id": 3938,
+    "name": "Phantom Arachnocrab"
+  },
+  {
+    "id": 3939,
+    "name": "Great Warhog"
+  },
+  {
+    "id": 3940,
+    "name": "Storm Goblin Warrior"
+  },
+  {
+    "id": 3941,
+    "name": "Void Bzzar"
+  },
+  {
+    "id": 3942,
+    "name": "Venobzzar Incubator"
+  },
+  {
+    "id": 3943,
+    "name": "Iron Fang"
+  },
+  {
+    "id": 3944,
+    "name": "Celestial Flier"
+  },
+  {
+    "id": 3945,
+    "name": "Lizardman King"
+  },
+  {
+    "id": 3946,
+    "name": "Goblin King"
+  },
+  {
+    "id": 3947,
+    "name": "Muku Vanguard"
+  },
+  {
+    "id": 3948,
+    "name": "Rorola"
+  },
+  {
+    "id": 3949,
+    "name": "Dorothy"
+  },
+  {
+    "id": 3950,
+    "name": "Boyce"
+  },
+  {
+    "id": 3951,
+    "name": "Fafala"
+  },
+  {
+    "id": 3952,
+    "name": "Blackstone Captain"
+  },
+  {
+    "id": 3953,
+    "name": "Goblin Chief"
+  },
+  {
+    "id": 3954,
+    "name": "Crimson Foxen"
+  },
+  {
+    "id": 3955,
+    "name": "Cabbage Kingpin"
+  },
+  {
+    "id": 3956,
+    "name": "Flamehorn"
+  },
+  {
+    "id": 3957,
+    "name": "Basilisk"
+  },
+  {
+    "id": 3958,
+    "name": "Bluespine Lizard"
+  },
+  {
+    "id": 3959,
+    "name": "Blackstone Commander"
+  },
+  {
+    "id": 3960,
+    "name": "Blackstone Vanguard"
+  },
+  {
+    "id": 3961,
+    "name": "Goblin Trickster"
+  },
+  {
+    "id": 3962,
+    "name": "Goblin Shaman"
+  },
+  {
+    "id": 3963,
+    "name": "Blackfire Foxen"
+  },
+  {
+    "id": 3964,
+    "name": "Gloomy Cabbage"
+  },
+  {
+    "id": 3965,
+    "name": "Ruthless Cabbage"
+  },
+  {
+    "id": 3966,
+    "name": "Emerald Caprahorn"
+  },
+  {
+    "id": 3968,
+    "name": "Denvel"
+  },
+  {
+    "id": 3969,
+    "name": "Igoreus"
+  },
+  {
+    "id": 3970,
+    "name": "Plague Nappo"
+  },
+  {
+    "id": 3971,
+    "name": "Kartgriff"
+  },
+  {
+    "id": 3972,
+    "name": "Predator Spider"
+  },
+  {
+    "id": 3973,
+    "name": "Rebel King"
+  },
+  {
+    "id": 3974,
+    "name": "Void Watcher"
+  },
+  {
+    "id": 3975,
+    "name": "Ridge Fang"
+  },
+  {
+    "id": 3976,
+    "name": "Bloodthirsty Furball"
+  },
+  {
+    "id": 3977,
+    "name": "Killer Arachnocrab"
+  },
+  {
+    "id": 3978,
+    "name": "Verdant Fang"
+  },
+  {
+    "id": 3979,
+    "name": "Man-Eating Furball"
+  },
+  {
+    "id": 3980,
+    "name": "Dogorman"
+  },
+  {
+    "id": 3981,
+    "name": "Sanctuary Eye"
+  },
+  {
+    "id": 3982,
+    "name": "Lucy"
+  },
+  {
+    "id": 3983,
+    "name": "Natsu"
+  },
+  {
+    "id": 3988,
+    "name": "Tonatiuh"
+  },
+  {
+    "id": 3989,
+    "name": "Sunfire & Moonstrike"
+  },
+  {
+    "id": 3990,
+    "name": "Withered Bloomshard"
+  },
+  {
+    "id": 3991,
+    "name": "Erosion Bloom Afterimage"
+  },
+  {
+    "id": 3992,
+    "name": "Shell-Gathering Cultist"
+  },
+  {
+    "id": 3993,
+    "name": "Valley Skirmisher"
+  },
+  {
+    "id": 3994,
+    "name": "Wandering Traveler"
+  },
+  {
+    "id": 3995,
+    "name": "Ravine Aberration"
+  },
+  {
+    "id": 3996,
+    "name": "Dream Manifestor"
+  },
+  {
+    "id": 3997,
+    "name": "Paralyzing Shrimpshroom"
+  },
+  {
+    "id": 3998,
+    "name": "Underriver Fin"
+  },
+  {
+    "id": 3999,
+    "name": "Valley Ranger"
+  }
+]

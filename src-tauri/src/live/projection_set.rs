@@ -457,13 +457,10 @@ impl ProjectionSet {
             | DomainEvent::TempAttributeChanged { .. }
             | DomainEvent::FightResourceLayoutChanged { .. }
             | DomainEvent::FightResourceChanged { .. }
-            | DomainEvent::FantasyChanged { .. }
+            | DomainEvent::SkillLevelsChanged { .. }
             | DomainEvent::GameTimerSnapshot { .. }
             | DomainEvent::GameTimerChanged(_) => {
                 reported |= self.apply_entity_monitor(envelope, entities, scheduler);
-                if matches!(envelope.event, DomainEvent::FantasyChanged { .. }) {
-                    minimap_changed |= self.minimap.apply(envelope);
-                }
             }
             DomainEvent::BuffCustomized(_) => {
                 minimap_changed |= self.minimap.apply(envelope);
@@ -496,8 +493,6 @@ impl ProjectionSet {
             DomainEvent::Revived { .. } => {
                 minimap_changed |= self.minimap.apply(envelope);
             }
-            // Only the teammate cooldowns read it, through `team_cd.observe`.
-            DomainEvent::SkillLevelsChanged { .. } => {}
             DomainEvent::CombatHitAccepted(hit) => {
                 let fact = CombatHitFact::from_domain(hit);
                 let outcome = self.combat.apply_hit(
@@ -706,10 +701,8 @@ impl ProjectionSet {
     }
 
     fn reset_runtime(&mut self, scheduler: &mut DeadlineScheduler) {
-        self.presentation.hold_runtime_display(
-            self.death.snapshot(),
-            self.entity_monitor.displayed_fantasies(),
-        );
+        self.presentation
+            .hold_runtime_display(self.death.snapshot(), self.entity_monitor.fantasy_display());
         self.buff_timeline.clear();
         self.combat.clear_segment();
         self.combat.set_local_player(None);
@@ -753,7 +746,7 @@ impl ProjectionSet {
     #[cfg(test)]
     pub fn peek_fantasy(&self) -> LiveFantasyPayload {
         let monitored = crate::live::projections::entity_monitor::EntityMonitorSnapshot {
-            teammate_fantasies: self.entity_monitor.displayed_fantasies(),
+            fantasies: self.entity_monitor.fantasy_display(),
             ..crate::live::projections::entity_monitor::EntityMonitorSnapshot::default()
         };
         self.presentation
@@ -1550,7 +1543,7 @@ mod tests {
         use crate::live::projections::combat::accumulator::CombatHitFact;
         use crate::live::runtime::events::{
             BatchId, DeathBuffCheckpoint, DomainHit, EntityKind, EntityRef, EntityUuid, EventMeta,
-            FantasyState, FantasyTransition, HitChannel, HitKind, SegmentId,
+            HitChannel, HitKind, SegmentId, SkillPhase,
         };
 
         let (writer, join) = HistoryWriterHandle::start().expect("history writer starts");
@@ -1653,18 +1646,11 @@ mod tests {
                 sequence: 3,
                 occurred_at_ms: 1_200,
                 event_index: 2,
-                event: DomainEvent::FantasyChanged {
-                    transition: FantasyTransition::Summoned,
-                    fantasy: FantasyState {
-                        summon: EntityRef {
-                            uuid: EntityUuid(30),
-                            generation: 1,
-                        },
-                        summoner: attacker,
-                        monster_id: 900,
-                        remodel_level: 2,
-                        resonance_skill_id: Some(77),
-                    },
+                event: DomainEvent::SkillLifecycleChanged {
+                    caster: attacker,
+                    skill_id: 3903,
+                    phase: SkillPhase::Observed,
+                    target: None,
                 },
                 ..hit_envelope.clone()
             },
@@ -1672,7 +1658,14 @@ mod tests {
             &mut scheduler,
         );
         assert_eq!(projections.death.snapshot().len(), 1);
-        assert_eq!(projections.entity_monitor.displayed_fantasies().len(), 1);
+        assert_eq!(
+            projections
+                .entity_monitor
+                .fantasy_display()
+                .recent_casts
+                .len(),
+            1
+        );
 
         let envelope = DomainEnvelope {
             sequence: 4,
@@ -1706,24 +1699,25 @@ mod tests {
             "the death engine must reset with the container"
         );
         assert!(
-            projections.entity_monitor.displayed_fantasies().is_empty(),
+            projections
+                .entity_monitor
+                .fantasy_display()
+                .recent_casts
+                .is_empty(),
             "the fantasy engine must reset with the container"
         );
         let deaths = projections.peek_deaths();
         assert_eq!(deaths.deaths.len(), 1);
         assert_eq!(deaths.deaths[0].victim_entity_uuid, "20");
         let fantasy = projections.peek_fantasy();
-        assert_eq!(fantasy.teammate_fantasies.len(), 1);
-        assert_eq!(fantasy.teammate_fantasies[0].summon_uuid, "30");
+        assert_eq!(fantasy.recent_casts.len(), 1);
+        assert_eq!(fantasy.recent_casts[0].caster_uuid, "10");
 
         projections
             .apply(&envelope, &entities, &mut scheduler)
             .expect("a second container reset stays idempotent");
         assert_eq!(projections.peek_deaths().deaths[0].victim_entity_uuid, "20");
-        assert_eq!(
-            projections.peek_fantasy().teammate_fantasies[0].summon_uuid,
-            "30"
-        );
+        assert_eq!(projections.peek_fantasy().recent_casts[0].caster_uuid, "10");
 
         drop(projections);
         join.join().expect("history writer stops after disconnect");

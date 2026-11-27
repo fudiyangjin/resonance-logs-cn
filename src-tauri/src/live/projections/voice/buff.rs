@@ -29,15 +29,10 @@ pub(super) struct BuffAggregateBuilder {
 
 impl BuffAggregateBuilder {
     pub(super) fn record(&mut self, buff: &BuffState, entities: &EntityContext) {
-        // Legacy registry lookup at snapshot time. Multi-instance conflicts
-        // used to be arbitrary-order last-wins; max() is the deterministic
-        // tie-break across instances of the same base id.
+        // max() is the deterministic tie-break across instances of the same
+        // base id.
         let tier = entities
-            .resolve_fantasy_remodel_level(
-                buff.source.map(|source| source.uuid),
-                buff.source_config_id,
-            )
-            .and_then(|level| u8::try_from(level).ok());
+            .fantasy_remodel_level(buff.source.map(|source| source.uuid), buff.source_config_id);
         self.fantasy_tier = self.fantasy_tier.max(tier);
         if buff.duration_ms.is_none_or(|duration| duration == 0) || buff.expires_mono_ms.is_none() {
             self.has_unbounded_instance = true;

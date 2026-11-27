@@ -16,10 +16,10 @@
 
 ## 味方幻想
 
-**{{ui:monsterMonitor.tabs.fantasy}}** は味方が召喚した共鳴幻想を表示します。
+**{{ui:monsterMonitor.tabs.fantasy}}** は味方が発動したばかりの共鳴幻想を表示します。
 
 - **{{ui:monsterMonitor.fantasy.showAll}}** をオンにすると、味方の幻想をすべて一覧表示します
-- または名前 / MonsterId で検索し、気になるものだけを表示します
+- または名前 / スキル ID で検索し、気になるものだけを表示します
 
 **{{ui:monsterMonitor.fantasy.styleTitle}}** で行間、フォントサイズ、色を調整できます。
 

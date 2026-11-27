@@ -81,9 +81,10 @@ export function unpackBundle(bundle: ShareBundle): Unpacked {
   for (const item of bundle.items) {
     const origin = refId(item);
     const read = readItem(item);
+    const key = kindOf(item.kind)?.upgradeKey?.(item.key) ?? item.key;
     items.push({
       origin,
-      ref: { kind: item.kind as KindId, key: item.key },
+      ref: { kind: item.kind as KindId, key },
       status: read.status,
       ...(read.issue !== undefined ? { issue: read.issue } : {}),
       clips: read.status === "ok" ? collectClipIds(read.data) : [],

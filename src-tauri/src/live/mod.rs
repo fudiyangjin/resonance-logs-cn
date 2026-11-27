@@ -6,6 +6,7 @@ pub mod dungeon_dirty_blob;
 pub mod dungeon_objectives;
 pub mod duty_skills;
 pub mod entity_id;
+pub mod fantasy_skills;
 pub mod history_builtins;
 pub mod history_writer;
 pub mod hp_link;

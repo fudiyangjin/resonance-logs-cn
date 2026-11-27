@@ -1,68 +1,65 @@
 /**
- * @file Resolves a fantasy (resonance echo) cast's normalized resonance skill
- * id to a display icon and name.
+ * @file Resolves a fantasy (resonance echo) skill id to a display icon and
+ * name.
  *
- * The backend normalizes the summon marker's source config id (or the
- * summoned monster id, via the curated meter-data table) into a resonance
- * skill id before publishing `TeammateFantasyState.resonanceSkillId` or
- * recording a history timeline marker, so the frontend never has to guess
- * which id space a value belongs to. Unresolvable casts fall back to
- * `FANTASY_PLACEHOLDER_ICON_PATH`, since showing a wrong icon is worse than
- * showing a generic one.
+ * The backend identifies every fantasy by its skill id: the live topic
+ * publishes each character's equipped fantasies and recent casts that way,
+ * and history timeline markers record it. A fantasy without a resonance
+ * skill entry falls back to `FANTASY_PLACEHOLDER_ICON_PATH`, since showing a
+ * wrong icon is worse than showing a generic one.
  */
+import type { FantasyLoadoutState } from "$lib/api";
 import type { EncounterTimelineEvent } from "$lib/components/encounter-timeline/timeline-data";
-import { resolveMonsterName } from "$lib/config/game-names";
+import fantasySkillsZhCN from "$lib/config/fantasy_skills.json";
+import fantasySkillsEnUS from "$lib/config/en-US/fantasy_skills.json";
+import fantasySkillsJaJP from "$lib/config/ja-JP/fantasy_skills.json";
+import { getLocale, type AppLocale } from "$lib/i18n/index.svelte";
+import { getLocaleFallbackChain } from "$lib/i18n/locales";
 import { findResonanceSkill } from "$lib/skill-mappings";
 
-/** Generic stand-in used whenever a cast has no resolved resonance skill. */
+/**
+ * Fantasy names by skill id: the name of the fantasy's item without its
+ * "战斗幻想·" prefix (蒂娜, not the skill 奥义！时间法令). Generated, with the
+ * backend's `meter-data/FantasySkillTable.json`, by
+ * `scripts/extract_fantasy_skills.py`.
+ */
+const FANTASY_NAMES: Record<AppLocale, ReadonlyMap<number, string>> = {
+  "zh-CN": new Map(fantasySkillsZhCN.map((row) => [row.id, row.name])),
+  "en-US": new Map(fantasySkillsEnUS.map((row) => [row.id, row.name])),
+  "ja-JP": new Map(fantasySkillsJaJP.map((row) => [row.id, row.name])),
+};
+
+/** Every equippable fantasy's skill id, ascending. */
+export const FANTASY_SKILL_IDS: readonly number[] = fantasySkillsZhCN.map(
+  (row) => row.id,
+);
+
+/** Generic stand-in used whenever a fantasy has no resonance skill entry. */
 export const FANTASY_PLACEHOLDER_ICON_PATH =
   "/images/resonance_skill/skill_aoyi_skill_icon_053.png";
 
 export type FantasyIconInfo = {
-  /** The resonance skill id this cast was resolved to, if known. */
-  skillId: number | null;
   iconPath: string;
   isPlaceholder: boolean;
 };
 
-export function resolveFantasyIcon(
-  resonanceSkillId: number | null,
-): FantasyIconInfo {
-  const skill =
-    resonanceSkillId === null
-      ? undefined
-      : findResonanceSkill(resonanceSkillId);
-  if (skill) {
-    return {
-      skillId: skill.skillId,
-      iconPath: skill.imagePath,
-      isPlaceholder: false,
-    };
-  }
-  return {
-    skillId: null,
-    iconPath: FANTASY_PLACEHOLDER_ICON_PATH,
-    isPlaceholder: true,
-  };
+export function resolveFantasyIcon(skillId: number): FantasyIconInfo {
+  const skill = findResonanceSkill(skillId);
+  return skill
+    ? { iconPath: skill.imagePath, isPlaceholder: false }
+    : { iconPath: FANTASY_PLACEHOLDER_ICON_PATH, isPlaceholder: true };
 }
 
-function stripFantasySuffix(name: string): string {
-  const separatorIndex = name.indexOf("-");
-  return (
-    (separatorIndex >= 0 ? name.slice(0, separatorIndex) : name).trim() || name
-  );
-}
-
-/** A short display name for a fantasy cast, for tooltips/labels. */
+/** The fantasy's name (not its skill's), for tooltips/labels. */
 export function resolveFantasyDisplayName(
-  resonanceSkillId: number | null,
-  monsterId: number,
+  skillId: number,
+  locale = getLocale(),
 ): string {
-  const skillName =
-    resonanceSkillId === null
-      ? undefined
-      : findResonanceSkill(resonanceSkillId)?.name;
-  return skillName ?? stripFantasySuffix(resolveMonsterName(monsterId));
+  for (const candidate of getLocaleFallbackChain(locale)) {
+    const name = FANTASY_NAMES[candidate].get(skillId);
+    if (name) return name;
+  }
+  return `#${skillId}`;
 }
 
 export type FantasyCastDisplay = {
@@ -71,6 +68,31 @@ export type FantasyCastDisplay = {
   iconPath: string;
   remodelLevel: number | null;
 };
+
+/** `null` for a fantasy without an icon of its own. */
+function fantasyCastDisplay(
+  skillId: number,
+  remodelLevel: number | null,
+): FantasyCastDisplay | null {
+  const icon = resolveFantasyIcon(skillId);
+  if (icon.isPlaceholder) return null;
+  return {
+    id: String(skillId),
+    name: resolveFantasyDisplayName(skillId),
+    iconPath: icon.iconPath,
+    remodelLevel,
+  };
+}
+
+/** A character's equipped fantasies, in the order the backend lists them. */
+export function loadoutCastDisplays(
+  loadout: FantasyLoadoutState | undefined,
+): FantasyCastDisplay[] {
+  return (loadout?.fantasies ?? []).flatMap(
+    ({ skillId, remodelLevel }) =>
+      fantasyCastDisplay(skillId, remodelLevel) ?? [],
+  );
+}
 
 const RECENT_FANTASY_CAST_LIMIT = 2;
 
@@ -105,18 +127,9 @@ export function recentFantasyCastsByEntity(
   for (const [casterUuid, bySkill] of latestByCasterAndSkill) {
     const casts = [...bySkill.values()]
       .sort((left, right) => right.tsOffsetMs - left.tsOffsetMs)
-      .flatMap((event) => {
-        const icon = resolveFantasyIcon(event.skillId);
-        if (icon.isPlaceholder) return [];
-        return [
-          {
-            id: String(event.skillId),
-            name: resolveFantasyDisplayName(event.skillId, event.skillId),
-            iconPath: icon.iconPath,
-            remodelLevel: event.remodelLevel,
-          },
-        ];
-      })
+      .flatMap(
+        (event) => fantasyCastDisplay(event.skillId, event.remodelLevel) ?? [],
+      )
       .slice(0, RECENT_FANTASY_CAST_LIMIT);
     if (casts.length > 0) result.set(casterUuid, casts);
   }

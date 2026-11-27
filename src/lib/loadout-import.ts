@@ -50,6 +50,10 @@ import { ensureExcludedDamageMonsterIds } from "./damage-exclusion";
 import { entriesFromLegacySkillDurationIds } from "./entity-duration-migration";
 import { ensureShieldDetailStyle } from "./skill-monitor-normalize";
 import { migrateLegacyMonsterPanels } from "./monster-panel-migration";
+import {
+  adoptLegacyFantasyFields,
+  type LegacyFantasyFields,
+} from "./legacy-fantasy-monster-ids";
 import { liftLegacyExportDamageProfile } from "./skill-damage-migration";
 import {
   counterRuleDefinitionEntries,
@@ -878,8 +882,12 @@ const monsterProfileSchema = v.object({
     v.record(teammateColumnSchema, teammateColumnStyleSchema),
     () => ({}),
   ),
-  fantasyWhitelistMonsterIds: numberArraySchema,
-  fantasyMonsterAliases: numericStringRecordSchema,
+  fantasyWhitelistSkillIds: v.optional(numberArraySchema, () => []),
+  fantasyAliases: v.optional(numericStringRecordSchema, () => ({})),
+  // Pre-v9 exports named fantasies by their summon's monster id; converted
+  // after parsing and then dropped.
+  fantasyWhitelistMonsterIds: v.optional(numberArraySchema),
+  fantasyMonsterAliases: v.optional(numericStringRecordSchema),
   dbmAliases: numericStringRecordSchema,
   dbmVoiceConfigs: v.optional(
     dbmVoiceConfigMapSchema,
@@ -1355,13 +1363,17 @@ export {
   voiceLanguageSchema,
 };
 
-type LegacyAwareLoadoutExport = Omit<LoadoutExport, "skillProfile"> & {
+type LegacyAwareLoadoutExport = Omit<
+  LoadoutExport,
+  "skillProfile" | "monsterProfile"
+> & {
   skillProfile: Omit<
     LoadoutExport["skillProfile"],
     "monitoredSkillDurationIds"
   > & {
     monitoredSkillDurationIds?: number[];
   };
+  monsterProfile: LoadoutExport["monsterProfile"] & LegacyFantasyFields;
 };
 
 /**
@@ -1370,6 +1382,7 @@ type LegacyAwareLoadoutExport = Omit<LoadoutExport, "skillProfile"> & {
  * onto the monster profile's entity-duration entries and strips that key.
  */
 function migrateLegacyLoadoutExport(output: LegacyAwareLoadoutExport): void {
+  adoptLegacyFantasyFields(output.monsterProfile);
   output.skillProfile = dropLegacyUserCounterRules(output.skillProfile);
   const legacyIds = output.skillProfile.monitoredSkillDurationIds;
   delete output.skillProfile.monitoredSkillDurationIds;

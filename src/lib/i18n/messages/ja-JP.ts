@@ -991,7 +991,7 @@ export const jaJPMessages = {
     "履歴のプレイヤー名の横に、戦闘全体で最近使用した幻想2種のアイコンを表示します。タイムラインの範囲選択では変わりません。",
   "settings.live.fantasyCastIcons": "幻想アイコンを表示",
   "settings.live.fantasyCastIconsDescription":
-    "プレイヤー名の横に最近使用した幻想のアイコンを表示します。",
+    "プレイヤー名の横に装備中の幻想 2 つのアイコンを表示します。ホバーで改造段階を確認できます。",
   "settings.live.refreshRate": "更新レート",
   "settings.live.refreshRateDescription":
     "ライブ統計の更新間隔（50-2000ms）。低いほど滑らかですが CPU 使用量が増えます。",
@@ -2180,9 +2180,9 @@ export const jaJPMessages = {
   "monsterMonitor.teammate.columnColorReset": "リセット",
   "monsterMonitor.fantasy.title": "味方幻想",
   "monsterMonitor.fantasy.description":
-    "味方が発動した幻想スキル召喚モンスター。",
+    "味方が発動したばかりの幻想。",
   "monsterMonitor.fantasy.showAll": "すべての味方幻想を表示",
-  "monsterMonitor.fantasy.placeholder": "味方幻想名または MonsterId を検索",
+  "monsterMonitor.fantasy.placeholder": "味方幻想名またはスキル ID を検索",
   "monsterMonitor.fantasy.emptySearch": "一致する味方幻想がありません",
   "monsterMonitor.fantasy.groupTitle": "味方幻想",
   "monsterMonitor.fantasy.empty": "味方幻想は未追加です",

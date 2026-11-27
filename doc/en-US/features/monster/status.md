@@ -16,10 +16,10 @@ These three tabs correspond to three areas of the monster overlay, and all of th
 
 ## Teammate fantasies
 
-**{{ui:monsterMonitor.tabs.fantasy}}** shows the resonance fantasies summoned by your teammates.
+**{{ui:monsterMonitor.tabs.fantasy}}** shows the resonance fantasies your teammates just cast.
 
 - Turn on **{{ui:monsterMonitor.fantasy.showAll}}** to list every teammate fantasy;
-- Or search by name / MonsterId to show only the few you care about.
+- Or search by name / skill ID to show only the few you care about.
 
 **{{ui:monsterMonitor.fantasy.styleTitle}}** lets you adjust row spacing, font size and colors.
 

@@ -1461,8 +1461,10 @@ export type MonsterMonitorConfig = {
   teammateBuffColumnOrder?: TeammateBuffColumnKey[];
   /** Pruned to the configured columns whenever a column is removed. */
   teammateBuffColumnStyles?: TeammateBuffColumnStyleMap;
-  fantasyWhitelistMonsterIds: number[];
-  fantasyMonsterAliases: Record<string, string>;
+  /** Fantasy skill ids shown on the fantasy panel. */
+  fantasyWhitelistSkillIds: number[];
+  /** Keyed by fantasy skill id (as a string). */
+  fantasyAliases: Record<string, string>;
   dbmAliases: Record<string, string>;
   /** Keyed by boss DBM base skill id (as a string). */
   dbmVoiceConfigs?: DbmVoiceConfigMap;
@@ -2356,8 +2358,8 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     teammateBuffCategories: [],
     teammateBuffColumnOrder: [],
     teammateBuffColumnStyles: {},
-    fantasyWhitelistMonsterIds: [],
-    fantasyMonsterAliases: {},
+    fantasyWhitelistSkillIds: [],
+    fantasyAliases: {},
     dbmAliases: {},
     dbmVoiceConfigs: {},
     monsterBuffVoiceConfigs: {},
@@ -2450,8 +2452,8 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "teammateBuffCategories",
   "teammateBuffColumnOrder",
   "teammateBuffColumnStyles",
-  "fantasyWhitelistMonsterIds",
-  "fantasyMonsterAliases",
+  "fantasyWhitelistSkillIds",
+  "fantasyAliases",
   "dbmAliases",
   "dbmVoiceConfigs",
   "monsterBuffVoiceConfigs",

@@ -24,13 +24,15 @@
   } from "$lib/config/buff-name-table";
   import { ensureBuffIconOverrides, resolveBuffIconSrc } from "$lib/buff-icons";
   import { buffIconDirUrlPrefix } from "$lib/buff-icon-dir.svelte";
-  import { resolveMonsterName } from "$lib/config/game-names";
   import {
     searchDbmEntries,
     lookupDbmDefaultName,
     type DbmSearchItem,
   } from "$lib/config/dbm-table";
-  import { getGameData } from "$lib/i18n/game-data";
+  import {
+    FANTASY_SKILL_IDS,
+    resolveFantasyDisplayName,
+  } from "$lib/fantasy-icons";
   import { t } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
@@ -125,10 +127,11 @@
     | "monsterSkill"
     | "entityDuration"
     | "overlay";
-  type FantasyMonsterOption = {
-    monsterId: number;
+  type FantasyOption = {
+    skillId: number;
     label: string;
-    rawName: string;
+    /** Chinese name, searchable whatever the UI language. */
+    zhName: string;
   };
   type TeammateColumnItem = TeammateColumnRef & { label: string };
 
@@ -358,8 +361,8 @@
   const teammateBuffCategories = $derived(
     monsterMonitor.teammateBuffCategories ?? [],
   );
-  const fantasyWhitelistMonsterIds = $derived(
-    monsterMonitor.fantasyWhitelistMonsterIds ?? [],
+  const fantasyWhitelistSkillIds = $derived(
+    monsterMonitor.fantasyWhitelistSkillIds ?? [],
   );
   const buffPriorityIds = $derived(monsterMonitor.buffPriorityIds ?? []);
   const buffAlerts = $derived.by(() =>
@@ -413,43 +416,34 @@
       ? searchBuffsByName(teammateSearchKeyword, buffAliases)
       : ([] as BuffNameInfo[]),
   );
-  const fantasyMonsterOptions = $derived.by(() => {
-    const zhMonsterInfo = getGameData("zh-CN").monsterInfoById;
-    return Object.entries(zhMonsterInfo)
-      .map(([id, info]): FantasyMonsterOption | null => {
-        const monsterId = Number(id);
-        if (!Number.isFinite(monsterId)) return null;
-        if (!isResonanceFantasyMonsterId(monsterId)) return null;
-        const rawName = info.Name?.trim() ?? "";
-        if (!rawName) return null;
-        return {
-          monsterId,
-          label: fantasyMonsterLabel(monsterId),
-          rawName,
-        };
-      })
-      .filter((item): item is FantasyMonsterOption => item !== null)
-      .sort(
-        (left, right) =>
-          left.label.localeCompare(right.label, "zh-Hans-CN") ||
-          left.monsterId - right.monsterId,
-      );
-  });
-  const selectedFantasyMonsterOptions = $derived.by(() =>
-    fantasyMonsterOptions.filter((item) =>
-      fantasyWhitelistMonsterIds.includes(item.monsterId),
+  const fantasyOptions = $derived.by(() =>
+    FANTASY_SKILL_IDS.map(
+      (skillId): FantasyOption => ({
+        skillId,
+        label: fantasyLabel(skillId),
+        zhName: resolveFantasyDisplayName(skillId, "zh-CN"),
+      }),
+    ).sort(
+      (left, right) =>
+        left.label.localeCompare(right.label, "zh-Hans-CN") ||
+        left.skillId - right.skillId,
+    ),
+  );
+  const selectedFantasyOptions = $derived.by(() =>
+    fantasyOptions.filter((item) =>
+      fantasyWhitelistSkillIds.includes(item.skillId),
     ),
   );
   const fantasySearchResults = $derived.by(() => {
     const keyword = fantasySearchKeyword.trim().toLowerCase();
-    if (!keyword) return [] as FantasyMonsterOption[];
-    return fantasyMonsterOptions
+    if (!keyword) return [] as FantasyOption[];
+    return fantasyOptions
       .filter(
         (item) =>
-          !fantasyWhitelistMonsterIds.includes(item.monsterId) &&
-          (`${item.monsterId}`.includes(keyword) ||
+          !fantasyWhitelistSkillIds.includes(item.skillId) &&
+          (`${item.skillId}`.includes(keyword) ||
             item.label.toLowerCase().includes(keyword) ||
-            item.rawName.toLowerCase().includes(keyword)),
+            item.zhName.toLowerCase().includes(keyword)),
       )
       .slice(0, 40);
   });
@@ -497,23 +491,9 @@
     });
   });
 
-  function stripFantasySuffix(name: string): string {
-    const index = name.indexOf("-");
-    return (index >= 0 ? name.slice(0, index) : name).trim() || name;
-  }
-
-  function isResonanceFantasyMonsterId(monsterId: number): boolean {
-    return /^300\d{4}$/.test(String(monsterId));
-  }
-
-  function defaultFantasyMonsterLabel(monsterId: number): string {
-    return stripFantasySuffix(resolveMonsterName(monsterId));
-  }
-
-  function fantasyMonsterLabel(monsterId: number): string {
-    const alias =
-      monsterMonitor.fantasyMonsterAliases?.[String(monsterId)]?.trim();
-    return alias || defaultFantasyMonsterLabel(monsterId);
+  function fantasyLabel(skillId: number): string {
+    const alias = monsterMonitor.fantasyAliases?.[String(skillId)]?.trim();
+    return alias || resolveFantasyDisplayName(skillId);
   }
 
   function removeAlertIfUnmonitored(
@@ -702,46 +682,41 @@
     }));
   }
 
-  function addFantasyMonster(monsterId: number) {
+  function addFantasy(skillId: number) {
     updateMonsterMonitor((state) => {
-      const current = state.fantasyWhitelistMonsterIds ?? [];
-      if (current.includes(monsterId)) return state;
+      const current = state.fantasyWhitelistSkillIds ?? [];
+      if (current.includes(skillId)) return state;
       return {
         ...state,
-        fantasyWhitelistMonsterIds: [...current, monsterId].sort(
-          (a, b) => a - b,
-        ),
+        fantasyWhitelistSkillIds: [...current, skillId].sort((a, b) => a - b),
       };
     });
   }
 
-  function removeFantasyMonster(monsterId: number) {
+  function removeFantasy(skillId: number) {
     updateMonsterMonitor((state) => {
-      const fantasyMonsterAliases = { ...(state.fantasyMonsterAliases ?? {}) };
-      delete fantasyMonsterAliases[String(monsterId)];
+      const fantasyAliases = { ...(state.fantasyAliases ?? {}) };
+      delete fantasyAliases[String(skillId)];
       return {
         ...state,
-        fantasyWhitelistMonsterIds: (
-          state.fantasyWhitelistMonsterIds ?? []
-        ).filter((id) => id !== monsterId),
-        fantasyMonsterAliases,
+        fantasyWhitelistSkillIds: (
+          state.fantasyWhitelistSkillIds ?? []
+        ).filter((id) => id !== skillId),
+        fantasyAliases,
       };
     });
   }
 
-  function setFantasyMonsterAlias(monsterId: number, alias: string) {
+  function setFantasyAlias(skillId: number, alias: string) {
     updateMonsterMonitor((state) => {
-      const fantasyMonsterAliases = { ...(state.fantasyMonsterAliases ?? {}) };
+      const fantasyAliases = { ...(state.fantasyAliases ?? {}) };
       const trimmed = alias.trim();
       if (trimmed) {
-        fantasyMonsterAliases[String(monsterId)] = trimmed;
+        fantasyAliases[String(skillId)] = trimmed;
       } else {
-        delete fantasyMonsterAliases[String(monsterId)];
+        delete fantasyAliases[String(skillId)];
       }
-      return {
-        ...state,
-        fantasyMonsterAliases,
-      };
+      return { ...state, fantasyAliases };
     });
   }
 
@@ -2087,15 +2062,15 @@
 
         {#if fantasySearchKeyword.trim().length > 0}
           <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {#each fantasySearchResults as item (item.monsterId)}
+            {#each fantasySearchResults as item (item.skillId)}
               <button
                 type="button"
                 class="border-border/60 bg-muted/20 hover:bg-muted/40 flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors"
-                onclick={() => addFantasyMonster(item.monsterId)}
+                onclick={() => addFantasy(item.skillId)}
               >
                 <span class="min-w-0 truncate">{item.label}</span>
                 <span class="text-muted-foreground shrink-0 text-xs">
-                  {item.monsterId}
+                  {item.skillId}
                 </span>
               </button>
             {/each}
@@ -2113,18 +2088,18 @@
           {t("monsterMonitor.fantasy.groupTitle")}
         </h3>
         <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-          {#each selectedFantasyMonsterOptions as item (item.monsterId)}
+          {#each selectedFantasyOptions as item (item.skillId)}
             <div class="teammate-order-row">
               <span class="text-muted-foreground shrink-0 text-xs">
-                {item.monsterId}
+                {item.skillId}
               </span>
               <input
                 type="text"
                 value={item.label}
                 class="border-border/60 bg-background/60 text-foreground min-w-0 flex-1 rounded-md border px-2 py-1 text-sm outline-none transition-colors focus:border-primary"
                 oninput={(event) =>
-                  setFantasyMonsterAlias(
-                    item.monsterId,
+                  setFantasyAlias(
+                    item.skillId,
                     (event.currentTarget as HTMLInputElement).value,
                   )}
               />
@@ -2132,7 +2107,7 @@
                 type="button"
                 class="order-button danger"
                 title={t("monsterMonitor.buffGroups.removeTitle")}
-                onclick={() => removeFantasyMonster(item.monsterId)}
+                onclick={() => removeFantasy(item.skillId)}
               >
                 {t("monsterMonitor.priority.remove")}
               </button>

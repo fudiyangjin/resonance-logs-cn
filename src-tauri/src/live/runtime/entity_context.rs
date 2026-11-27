@@ -8,17 +8,15 @@ use crate::live::protocol::attrs as attr_type;
 use super::events::{
     AttributeValue, BuffCustomizeEvent, BuffEvent, BuffState, BuffTransition, BuffWireKind,
     DeathBuffCheckpoint, Distribution, DomainEnvelope, DomainEvent, DomainHit, EntityIdentity,
-    EntityIdentityPatch, EntityKind, EntityRef, EntityRoles, EntityUuid, EventMeta, FantasyState,
-    FantasyTransition, FieldPatch, GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId,
-    LocalTalent, MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange,
-    PassiveSkillObservation, Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail,
-    SegmentId, ShieldDetail, SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
-};
-use super::fantasy_registry::{
-    FantasyRegistry, is_resonance_fantasy_monster_id, resolve_fantasy_skill_id,
+    EntityIdentityPatch, EntityKind, EntityRef, EntityRoles, EntityUuid, EventMeta, FieldPatch,
+    GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId, LocalTalent, MonoTimeMs,
+    ObservationOrigin, ObservedBuff, ObservedBuffChange, PassiveSkillObservation, Position,
+    ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SegmentId, ShieldDetail,
+    SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
 };
 use super::team_roster::{TeamMembership, TeamRoster};
 use crate::live::entity_id::{canonical_player_uuid, uid_from_uuid};
+use crate::live::fantasy_skills::{self, FantasySkill};
 
 #[derive(Debug, Clone)]
 pub struct EntityState {
@@ -41,6 +39,23 @@ pub struct EntityState {
 }
 
 impl EntityState {
+    /// The character's equipped fantasies with their remodel stages, in the
+    /// order `AttrSkillLevelIdList` lists them.
+    pub fn fantasy_loadout(&self) -> impl Iterator<Item = (FantasySkill, u8)> + '_ {
+        self.skill_levels.iter().filter_map(|level| {
+            FantasySkill::new(level.skill_id).map(|skill| (skill, level.remodel_level))
+        })
+    }
+
+    /// Remodel stage of `skill` when the character has it equipped.
+    #[must_use]
+    pub fn fantasy_remodel(&self, skill: FantasySkill) -> Option<u8> {
+        self.skill_levels
+            .iter()
+            .find(|level| level.skill_id == skill.id())
+            .map(|level| level.remodel_level)
+    }
+
     fn new(uuid: EntityUuid) -> Self {
         Self {
             entity: EntityRef {
@@ -131,8 +146,6 @@ pub struct EntityContext {
     attack_targets: HashMap<EntityUuid, EntityUuid>,
     attackers_by_target: HashMap<EntityUuid, HashSet<EntityUuid>>,
     target_epochs: HashMap<EntityUuid, u64>,
-    fantasies: HashMap<EntityUuid, FantasyState>,
-    fantasy_registry: FantasyRegistry,
     game_timers: HashMap<GameTimerKey, GameTimerState>,
     watched_skill_ids: HashSet<i32>,
     monitor_all_monster_skills: bool,
@@ -194,8 +207,6 @@ impl EntityContext {
         self.attack_targets.clear();
         self.attackers_by_target.clear();
         self.target_epochs.clear();
-        self.fantasies.clear();
-        self.fantasy_registry.clear();
         self.game_timers.clear();
         self.pending_skills_by_caster.clear();
         self.pending_skill_expiries.clear();
@@ -327,18 +338,29 @@ impl EntityContext {
             .flat_map(|entity| entity.active_buffs.values())
     }
 
-    /// Legacy fantasy-registry lookup: a buff only carries a remodel level
-    /// when its source is a marker-observed summon, or the summoner casting
-    /// through the registered fantasy skill. Resolved at publish/snapshot
-    /// time so a fantasy registered after the buff still tags it.
+    /// Remodel stage of the fantasy a buff came from, read at publish time:
+    /// a fantasy summon carries its own stage, while a character names the
+    /// fantasy as the buff's source config and its loadout holds the stage.
+    /// A departed entity keeps both, so a buff outliving its summon resolves.
     #[must_use]
-    pub fn resolve_fantasy_remodel_level(
+    pub fn fantasy_remodel_level(
         &self,
         source_uuid: Option<EntityUuid>,
         source_config_id: Option<i32>,
-    ) -> Option<i64> {
-        self.fantasy_registry
-            .resolve_remodel_level(source_uuid, source_config_id)
+    ) -> Option<u8> {
+        let source = self.entities.get(&source_uuid?)?;
+        match source.identity.kind {
+            EntityKind::Monster => source
+                .identity
+                .monster_id
+                .is_some_and(fantasy_skills::is_summon_monster)
+                .then_some(source.identity.remodel_level)
+                .flatten(),
+            EntityKind::Character => {
+                source.fantasy_remodel(FantasySkill::from_source_config(source_config_id?)?)
+            }
+            _ => None,
+        }
     }
 
     #[must_use]
@@ -799,34 +821,6 @@ impl EntityContext {
                     effective_amount: hit.effective_amount,
                 };
                 self.emit(meta, DomainEvent::HitResolved(domain_hit), out);
-            }
-            ProtocolObservation::FantasyMarkerObserved {
-                summon_uuid,
-                source_config_id,
-            } => {
-                // The marker buff only identifies the summon; everything else
-                // comes from the identity this context already tracks.
-                let Some(entity) = self.entities.get(&summon_uuid) else {
-                    return;
-                };
-                if entity.identity.kind != EntityKind::Monster {
-                    return;
-                }
-                let (Some(summoner_uuid), Some(monster_id)) =
-                    (entity.identity.owner_uuid, entity.identity.monster_id)
-                else {
-                    return;
-                };
-                let remodel_level = entity.identity.fantasy_tier.map_or(0, i64::from);
-                self.apply_fantasy(
-                    meta,
-                    summon_uuid,
-                    summoner_uuid,
-                    monster_id,
-                    remodel_level,
-                    source_config_id,
-                    out,
-                );
             }
             ProtocolObservation::SkillLifecycleChanged {
                 caster_uuid,
@@ -1492,70 +1486,6 @@ impl EntityContext {
         state
     }
 
-    fn apply_fantasy(
-        &mut self,
-        meta: EventMeta,
-        summon_uuid: EntityUuid,
-        summoner_uuid: EntityUuid,
-        monster_id: i32,
-        remodel_level: i64,
-        source_config_id: Option<i32>,
-        out: &mut Vec<DomainEnvelope>,
-    ) {
-        if !is_resonance_fantasy_monster_id(monster_id) {
-            return;
-        }
-        let summon = self.ensure_ref(summon_uuid);
-        let summoner = self.ensure_ref(summoner_uuid);
-        let observed = FantasyState {
-            summon,
-            summoner,
-            monster_id,
-            remodel_level,
-            resonance_skill_id: resolve_fantasy_skill_id(monster_id, source_config_id),
-        };
-        self.fantasy_registry.register_summon(
-            summon_uuid,
-            summoner_uuid,
-            monster_id,
-            remodel_level,
-            source_config_id,
-        );
-        let transition = if self.fantasies.contains_key(&summon_uuid) {
-            FantasyTransition::Updated
-        } else {
-            FantasyTransition::Summoned
-        };
-        self.fantasies.insert(summon_uuid, observed);
-        self.emit(
-            meta,
-            DomainEvent::FantasyChanged {
-                transition,
-                fantasy: observed,
-            },
-            out,
-        );
-    }
-
-    fn end_fantasy(
-        &mut self,
-        meta: EventMeta,
-        summon_uuid: EntityUuid,
-        out: &mut Vec<DomainEnvelope>,
-    ) {
-        let Some(fantasy) = self.fantasies.remove(&summon_uuid) else {
-            return;
-        };
-        self.emit(
-            meta,
-            DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Ended,
-                fantasy,
-            },
-            out,
-        );
-    }
-
     fn apply_temp_attribute(
         &mut self,
         meta: EventMeta,
@@ -1667,7 +1597,6 @@ impl EntityContext {
         let Some(entity_ref) = self.entities.get(&uuid).map(|entity| entity.entity) else {
             return;
         };
-        self.end_fantasy(meta, uuid, out);
         if let Some(entity) = self.entities.get_mut(&uuid) {
             entity.is_present = false;
             entity.hate_entries.clear();
@@ -1997,7 +1926,7 @@ fn apply_identity_patch(identity: &mut EntityIdentity, patch: EntityIdentityPatc
     apply_optional_patch(&mut identity.monster_id, patch.monster_id);
     apply_optional_patch(&mut identity.profession_id, patch.profession_id);
     apply_optional_patch(&mut identity.owner_uuid, patch.owner_uuid);
-    apply_optional_patch(&mut identity.fantasy_tier, patch.fantasy_tier);
+    apply_optional_patch(&mut identity.remodel_level, patch.remodel_level);
     apply_required_patch(&mut identity.is_boss, patch.is_boss, false);
 }
 
@@ -3151,129 +3080,76 @@ mod tests {
     }
 
     #[test]
-    fn fantasy_reappearing_with_same_uuid_starts_a_new_cast() {
+    fn fantasy_remodel_level_reads_summon_and_loadout_state() {
         let mut context = EntityContext::new();
-        let summon_uuid = EntityUuid(70);
-        let summoner_uuid = EntityUuid(71);
-        let observed = ProtocolObservation::FantasyMarkerObserved {
-            summon_uuid,
-            source_config_id: Some(55),
-        };
-        let identity = ProtocolObservation::IdentityUpdated {
-            uuid: summon_uuid,
-            patch: EntityIdentityPatch {
-                monster_id: FieldPatch::Set(3_000_038),
-                owner_uuid: FieldPatch::Set(summoner_uuid),
-                fantasy_tier: FieldPatch::Set(2),
-                ..Default::default()
-            },
-        };
-
-        let summoned = context.reduce_batch(batch(
+        let caster = EntityUuid(71);
+        let summon = EntityUuid(70);
+        let class_summon = EntityUuid(72);
+        let summon_identity =
+            |uuid, monster_id, remodel_level| ProtocolObservation::IdentityUpdated {
+                uuid,
+                patch: EntityIdentityPatch {
+                    monster_id: FieldPatch::Set(monster_id),
+                    owner_uuid: FieldPatch::Set(caster),
+                    remodel_level: FieldPatch::Set(remodel_level),
+                    ..Default::default()
+                },
+            };
+        let appeared = |uuid, kind| ProtocolObservation::EntityAppeared { uuid, kind };
+        context.reduce_batch(batch(
             1,
             vec![
-                ProtocolObservation::EntityAppeared {
-                    uuid: summon_uuid,
-                    kind: EntityKind::Monster,
-                },
-                identity.clone(),
-                observed.clone(),
-            ],
-        ));
-        assert!(matches!(
-            summoned[2].event,
-            DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Summoned,
-                fantasy: FantasyState {
-                    monster_id: 3_000_038,
-                    remodel_level: 2,
-                    ..
-                },
-            }
-        ));
-
-        let refreshed = context.reduce_batch(batch(2, vec![observed.clone()]));
-        assert!(matches!(
-            refreshed[0].event,
-            DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Updated,
-                ..
-            }
-        ));
-
-        let disappeared = context.reduce_batch(batch(
-            3,
-            vec![ProtocolObservation::EntityDisappeared { uuid: summon_uuid }],
-        ));
-        assert!(matches!(
-            disappeared[0].event,
-            DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Ended,
-                ..
-            }
-        ));
-        assert!(matches!(
-            disappeared[1].event,
-            DomainEvent::EntityDisappeared { .. }
-        ));
-
-        let replayed = context.reduce_batch(batch(
-            4,
-            vec![
-                ProtocolObservation::EntityAppeared {
-                    uuid: summon_uuid,
-                    kind: EntityKind::Monster,
-                },
-                identity,
-                observed,
-            ],
-        ));
-        assert!(matches!(
-            replayed[2].event,
-            DomainEvent::FantasyChanged {
-                transition: FantasyTransition::Summoned,
-                ..
-            }
-        ));
-    }
-
-    #[test]
-    fn pet_marker_does_not_register_as_character_fantasy() {
-        let mut context = EntityContext::new();
-        let summon_uuid = EntityUuid(70);
-        let summoner_uuid = EntityUuid(71);
-        let events = context.reduce_batch(batch(
-            1,
-            vec![
-                ProtocolObservation::EntityAppeared {
-                    uuid: summon_uuid,
-                    kind: EntityKind::Monster,
-                },
-                ProtocolObservation::IdentityUpdated {
-                    uuid: summon_uuid,
-                    patch: EntityIdentityPatch {
-                        monster_id: FieldPatch::Set(3_100_002),
-                        owner_uuid: FieldPatch::Set(summoner_uuid),
-                        fantasy_tier: FieldPatch::Set(0),
-                        ..Default::default()
-                    },
-                },
-                ProtocolObservation::FantasyMarkerObserved {
-                    summon_uuid,
-                    source_config_id: None,
-                },
+                appeared(caster, EntityKind::Character),
+                appeared(summon, EntityKind::Monster),
+                summon_identity(summon, 3_000_064, 5),
+                appeared(class_summon, EntityKind::Monster),
+                // Class-skill summons carry the attribute too.
+                summon_identity(class_summon, 3_100_002, 6),
             ],
         ));
 
-        assert!(
-            !events
-                .iter()
-                .any(|envelope| matches!(envelope.event, DomainEvent::FantasyChanged { .. }))
-        );
+        assert_eq!(context.fantasy_remodel_level(Some(summon), None), Some(5));
         assert_eq!(
-            context.resolve_fantasy_remodel_level(Some(summon_uuid), None),
+            context.fantasy_remodel_level(Some(class_summon), None),
             None
         );
+        // No loadout seen yet.
+        assert_eq!(
+            context.fantasy_remodel_level(Some(caster), Some(3925)),
+            None
+        );
+
+        let level = |skill_id, remodel_level| SkillLevel {
+            skill_id,
+            level: 1,
+            remodel_level,
+        };
+        context.reduce_batch(batch(
+            2,
+            vec![
+                ProtocolObservation::SkillLevelsObserved {
+                    entity_uuid: caster,
+                    levels: vec![level(1601, 0), level(3925, 5)].into(),
+                },
+                ProtocolObservation::EntityDisappeared { uuid: summon },
+            ],
+        ));
+
+        assert_eq!(
+            context.fantasy_remodel_level(Some(caster), Some(3925)),
+            Some(5)
+        );
+        assert_eq!(
+            context.fantasy_remodel_level(Some(caster), Some(392_501)),
+            Some(5)
+        );
+        assert_eq!(
+            context.fantasy_remodel_level(Some(caster), Some(1601)),
+            None
+        );
+        assert_eq!(context.fantasy_remodel_level(Some(caster), None), None);
+        // A buff outliving its summon still resolves.
+        assert_eq!(context.fantasy_remodel_level(Some(summon), None), Some(5));
     }
 
     fn roster(update: TeamRosterUpdate) -> ProtocolObservation {

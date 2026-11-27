@@ -1262,6 +1262,7 @@ export type EntityOwnerScope =
  * Every entity with the monster id, regardless of owner.
  */
 "any"
+export type EquippedFantasy = { skillId: number; remodelLevel: number }
 /**
  * A phrase's audio for a shared loadout bundle.
  */
@@ -1271,6 +1272,15 @@ export type ExportedPhraseAudio = {
  */
 dataBase64: string; sha256: string; bytes: number; durationMs: number; fileName: string }
 export type FactorCounterTemplate = { itemIds?: number[]; sources?: CounterSource[]; effectSlots?: EffectSlotConfig[] }
+export type FantasyCastState = { casterUuid: string; casterName: string | null; skillId: number;
+/**
+ * The caster's equipped stage of the fantasy, when its loadout is known.
+ */
+remodelLevel: number | null; castAtMs: number }
+/**
+ * A character's equipped fantasies (`AttrSkillLevelIdList`), by skill id.
+ */
+export type FantasyLoadoutState = { entityUuid: string; fantasies: EquippedFantasy[] }
 export type FightResourceEntry = { id: number; value: number }
 export type FightResourceState = {
 /**
@@ -1443,9 +1453,11 @@ export type LiveDeathsPayload = { revision: number; deaths: DeathRecord[] }
  */
 export type LiveDisplayClock = { startedAtWallMs: number; accumulatedPausedMs: number; pausedAtWallMs: number | null; endedAtWallMs: number | null }
 /**
- * Fantasy cast icons shared by live + monster overlay (`live-fantasy`).
+ * Characters' fantasies shared by live + monster overlay (`live-fantasy`):
+ * what each one has equipped (meter row icons) and what was just cast
+ * (monster overlay rows).
  */
-export type LiveFantasyPayload = { revision: number; teammateFantasies: TeammateFantasyState[] }
+export type LiveFantasyPayload = { revision: number; loadouts: FantasyLoadoutState[]; recentCasts: FantasyCastState[] }
 /**
  * Monster overlay topic (`live-monster`), 50ms throttle.
  */
@@ -2245,11 +2257,6 @@ export type TeammateCdSource =
  * Duty-skill casts seen in view (the teammate does not share).
  */
 "observed"
-export type TeammateFantasyState = { summonUuid: string; summonerUuid: string; summonerName: string | null; monsterId: number;
-/**
- * Normalized resonance skill id that summoned this fantasy, when known.
- */
-resonanceSkillId: number | null; remodelLevel: number; detectedAtMs: number }
 export type TeammateRuntimeSnapshot = { enabled: boolean; anySourceIds: number[]; localPlayerSourceIds: number[]; targetSelfSourceIds: number[]; monitorAll: boolean }
 export type TickAttrCondition = { attrId: number; requiredValue: number }
 export type TrainingDummyPhase = "idle" | "armed" | "running" | "finished"

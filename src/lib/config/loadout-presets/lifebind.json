@@ -764,7 +764,7 @@
     "dbmAliases": {},
     "dbmVoiceConfigs": {},
     "enabled": true,
-    "fantasyMonsterAliases": {},
+    "fantasyAliases": {},
     "fantasyPanelStyle": {
       "gap": 6,
       "columnGap": 12,
@@ -778,7 +778,7 @@
       "backgroundOpacity": 0.76
     },
     "fantasyShowAll": true,
-    "fantasyWhitelistMonsterIds": [3000025, 3000033, 3000041, 3000053, 3000069],
+    "fantasyWhitelistSkillIds": [3911, 3921, 3942, 3957, 3971],
     "hateListMaxDisplay": 5,
     "hatePanelStyle": {
       "gap": 6,

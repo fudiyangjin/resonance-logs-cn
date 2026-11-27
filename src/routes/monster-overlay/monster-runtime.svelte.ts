@@ -7,7 +7,7 @@ import type {
   HateEntry,
   HpEntry,
   StunEntry,
-  TeammateFantasyState,
+  FantasyCastState,
 } from "$lib/api";
 import {
   liveFantasyStore,
@@ -206,8 +206,8 @@ export function monsterHpEntries() {
   return _bossHpMap;
 }
 
-export function monsterFantasyEntries(): TeammateFantasyState[] {
-  return liveFantasyStore.data?.teammateFantasies ?? [];
+export function monsterFantasyCasts(): FantasyCastState[] {
+  return liveFantasyStore.data?.recentCasts ?? [];
 }
 
 export function monsterBossMechanics() {

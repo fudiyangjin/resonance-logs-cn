@@ -930,7 +930,7 @@ export const zhCNMessages = {
   "columns.description.deathReplay.share": "显示该次受击占窗口内总伤害的比例",
   "settings.live.fantasyCastIcons": "显示幻想图标",
   "settings.live.fantasyCastIconsDescription":
-    "在玩家名称旁显示最近释放的幻想图标。",
+    "在玩家名称旁显示携带的 2 个幻想图标，悬停可查看改造阶段。",
   "settings.live.refreshRate": "刷新频率",
   "settings.live.refreshRateDescription":
     "实时统计刷新间隔（50-2000ms）。越低越流畅，但更耗 CPU。",
@@ -2043,9 +2043,9 @@ export const zhCNMessages = {
   "monsterMonitor.teammate.styleTitle": "队友 Buff 矩阵样式",
   "monsterMonitor.teammate.columnColorReset": "恢复默认",
   "monsterMonitor.fantasy.title": "队友幻想",
-  "monsterMonitor.fantasy.description": "队友释放的幻想技能召唤怪物。",
+  "monsterMonitor.fantasy.description": "队友刚释放的幻想。",
   "monsterMonitor.fantasy.showAll": "显示全部队友幻想",
-  "monsterMonitor.fantasy.placeholder": "搜索队友幻想名称或 MonsterId",
+  "monsterMonitor.fantasy.placeholder": "搜索队友幻想名称或技能 ID",
   "monsterMonitor.fantasy.emptySearch": "没有匹配的队友幻想",
   "monsterMonitor.fantasy.groupTitle": "队友幻想",
   "monsterMonitor.fantasy.empty": "尚未添加队友幻想",
