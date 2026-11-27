@@ -18,7 +18,7 @@
 
 新しく設定した文言や変更した文言はオフライン音声を生成する必要があります：
 
-1. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** を開きます。
+1. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** を開きます。
 2. 一覧に先ほど設定した項目が表示され、状態が「待機中」になっていることを確認します。
 3. 右上の **{{ui:voice.bindings.generateMissing}}** をクリックすると、バックグラウンドで音声が一括生成されます。
 4. 生成が完了すると状態が **{{ui:voice.bindings.status.ready}}** に変わります。右側の **{{ui:voice.bindings.tryPlay}}** をクリックして試聴できます。

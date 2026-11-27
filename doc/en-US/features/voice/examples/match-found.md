@@ -22,7 +22,7 @@ Open **{{ui:voice.tabs.alerts}}** and turn on each of:
 
 ## Step 3: Customize text (optional)
 
-If you want a more personalized or conspicuous announcement (such as "Come back and confirm"), switch the dropdown to "Custom text" and type your prompt. When using custom text, go to **{{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}** to generate the audio.
+If you want a more personalized or conspicuous announcement (such as "Come back and confirm"), switch the dropdown to "Custom text" and type your prompt. When using custom text, go to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}** to generate the audio.
 
 ## Step 4: Set the priority
 

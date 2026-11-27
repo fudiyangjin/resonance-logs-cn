@@ -16,10 +16,15 @@ import {
   type VoiceStatus,
 } from "$lib/bindings";
 import { getLocale, t } from "$lib/i18n/index.svelte";
-import { SETTINGS, type VoicePhraseBinding } from "$lib/settings-store";
+import {
+  SETTINGS,
+  type VoiceGenerationBackendSetting,
+  type VoicePhraseBinding,
+} from "$lib/settings-store";
 import {
   resolveBindingGenerationSource,
   resolveSavedGenerationSource,
+  type CloneDraft,
   type GenerationSource,
 } from "$lib/voice/generation-source";
 
@@ -80,6 +85,9 @@ export interface VoiceState {
   generationItems: Record<string, VoiceItemProgress>;
   generationSummary: GenerationSummary | null;
   generationError: string | null;
+
+  /** A clone voice added on the voices tab, until a generation creates its profile. */
+  cloneDraft: CloneDraft | null;
 }
 
 export const VOICE = $state<VoiceState>({
@@ -103,6 +111,8 @@ export const VOICE = $state<VoiceState>({
   generationItems: {},
   generationSummary: null,
   generationError: null,
+
+  cloneDraft: null,
 });
 
 let listenersReady: Promise<void> | null = null;
@@ -147,7 +157,10 @@ export function reconcileSelectedId(
     : null;
 }
 
-/** Drops a selected clone profile / HTTP provider that no longer exists. */
+/**
+ * Drops a selected clone profile / HTTP provider that no longer exists, and
+ * falls back to the preset when the selected voice is gone altogether.
+ */
 function applyReconciledVoiceSettings(catalog: VoiceCatalog) {
   const state = SETTINGS.voice.state;
   const profileId = reconcileSelectedId(
@@ -164,6 +177,13 @@ function applyReconciledVoiceSettings(catalog: VoiceCatalog) {
   if (providerId !== state.selectedHttpProviderId) {
     state.selectedHttpProviderId = providerId;
   }
+  const voiceGone =
+    (state.selectedSource === "clone" &&
+      !state.selectedProfileId &&
+      !VOICE.cloneDraft) ||
+    (state.selectedSource === "http" && !state.selectedHttpProviderId) ||
+    (state.selectedSource === "fineTuned" && !catalog.fineTunedVoice);
+  if (voiceGone) state.selectedSource = "preset";
 }
 
 /** The saved generation source, resolved against the current voice status. */
@@ -176,6 +196,7 @@ export function savedGenerationSource(): GenerationSource | null {
     modelReady: VOICE.status?.model.kind === "ready",
     fineTunedReady: VOICE.status?.fineTunedVoice.kind === "ready",
     locale: getLocale(),
+    cloneDraft: VOICE.cloneDraft,
   });
 }
 
@@ -189,6 +210,12 @@ export function bindingGenerationSource(
     httpProviderIds:
       VOICE.status?.catalog.httpProviders.map((provider) => provider.id) ?? [],
   });
+}
+
+/** The saved CPU / Vulkan preference; a value of an older version reads as auto. */
+export function generationBackendPreference(): VoiceGenerationBackendSetting {
+  const value = SETTINGS.voice.state.generationBackend;
+  return value === "cpu" || value === "vulkan" ? value : "auto";
 }
 
 /** The last run's fatal error, else its first failed item's error. */
@@ -378,6 +405,11 @@ export async function runVoiceGeneration(
     if (res.status === "ok") {
       VOICE.generationSummary = res.data;
       VOICE.generationPhase = "done";
+      // The clone voice's profile now exists: select it in place of the draft.
+      if (request.source.mode === "cloneNew" && res.data.profileId) {
+        SETTINGS.voice.state.selectedProfileId = res.data.profileId;
+        VOICE.cloneDraft = null;
+      }
       return res.data;
     }
     if (res.error.code === "cancelled") {

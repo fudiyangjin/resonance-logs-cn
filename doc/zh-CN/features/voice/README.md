@@ -13,14 +13,14 @@
 
 ## 快速开始
 
-1. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}**，点击 **{{ui:voice.model.install}}** 安装语音模型。下载源默认是 **{{ui:voice.model.downloadSourceAuto}}**，国内网络一般无需修改。
+1. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**，点击 **{{ui:voice.model.install}}** 安装语音模型。下载源默认是 **{{ui:voice.model.downloadSourceAuto}}**，国内网络一般无需修改。
 2. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
 3. 到功能页绑定一条播报（见下文）。
-4. 回到 **{{ui:voice.tabs.bindings}}**，点击 **{{ui:voice.bindings.generateMissing}}**。默认使用与界面语言对应的预置音色，无需任何准备。
+4. 回到 **{{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。默认使用与界面语言对应的预置音色，无需任何准备。
 5. 点 **{{ui:voice.bindings.tryPlay}}** 试听，没问题就可以进游戏了。
 
 > [!TIP]
-> **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
+> **{{ui:voice.tabs.advanced}}** 中的 **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
 
 ## 在功能页绑定播报
 
@@ -55,7 +55,7 @@
 - 技能播报只针对自己，不需要把技能加入技能 CD 监控。多层充能技能**每恢复一层**都会播报「就绪」，「就绪前 x 秒」也对每一层生效。
 - 「剩 x 秒」「就绪前 x 秒」默认在剩 x 秒时**开始**念。秒数旁有两个开关，默认都不勾选：
   - **{{ui:voice.binding.finishBefore}}**：按语音长度提前开口，在剩 x 秒时正好**念完**（3 秒的语音设 5 秒，会在剩 8 秒时开口）。语音还没生成时无从得知长度，按不提前处理。
-  - **{{ui:voice.binding.countdown}}**：语音念完后逐秒倒数，每个数字落在对应的那一秒上，最多从 10 开始数。和上一项一起勾选时从 x 开始数；只勾选这一项时，从语音念完后剩下的整秒开始数（3 秒的语音设 5 秒，念完后数「2、1」）。数字随应用自带，所有倒数共用一套；想换成自己的音色，在 **{{ui:voice.tabs.alerts}}** 页底部的 **{{ui:voice.countdown.title}}** 里把 **{{ui:voice.countdown.source}}** 改为 **{{ui:voice.countdown.source.custom}}** 并生成。自己生成的数字和预置数字分开保存，随时可以切回 **{{ui:voice.binding.source.preset}}**；还没生成的数字仍然播放预置。
+  - **{{ui:voice.binding.countdown}}**：语音念完后逐秒倒数，每个数字落在对应的那一秒上，最多从 10 开始数。和上一项一起勾选时从 x 开始数；只勾选这一项时，从语音念完后剩下的整秒开始数（3 秒的语音设 5 秒，念完后数「2、1」）。数字随应用自带，所有倒数共用一套；想换成自己的音色，在 **{{ui:voice.tabs.voices}}** 页底部的 **{{ui:voice.countdown.title}}** 里把 **{{ui:voice.countdown.source}}** 改为 **{{ui:voice.countdown.source.custom}}** 并生成。自己生成的数字和预置数字分开保存，随时可以切回 **{{ui:voice.binding.source.preset}}**；还没生成的数字仍然播放预置。
   - 倒数和其他语音**同时播放**，不会互相等待；同一时刻只有一个倒数在数，优先级更高的可以接管。
   - 倒数跟着对象的真实剩余时间走：Buff 被续上、技能被减 CD、机制重新触发时，没数完的数字立即停下，等新的时间走到 x 秒时重新播报并倒数；对象消失则直接停止。
 - 「剩 x 秒」「就绪前 x 秒」：如果剩余时间被更新（如减 CD、Buff 被缩短、机制重新触发）刚好越过 x 秒（不超过 1.5 秒），会立即补播一次；越过得更多（比如设 5 秒却只剩 3 秒）或已经结束的不补播，排队等前一条语音超过 1.5 秒的也不再播。刚出现时剩余就不足 x 秒的不播报。
@@ -65,9 +65,11 @@
 
 ## 播报总览
 
-**{{ui:voice.tabs.bindings}}** 汇总所有功能页中的播报，按来源分组，显示每一条的对象、事件、文案来源、优先级和状态。这里只能查看，不能新建播报：
+**{{ui:voice.tabs.overview}}** 页上方是播放设置和默认音色，下方汇总所有功能页中的播报，按来源分组，显示每一条的对象、事件、文案来源、**{{ui:voice.bindings.column.voice}}**、优先级和状态。这里只能查看，不能新建播报：
 
 - 状态为 **{{ui:voice.bindings.status.pending}}** 时，点 **{{ui:voice.bindings.generateMissing}}**。
+- 音色列标为黄色（**{{ui:voice.overview.filter.mismatched}}**）时，说明音频是用别的音色生成的，点 **用当前音色重新生成** 更新。不更新也照常播放旧音频。
+- 可以用上方的筛选只看待生成或音色不一致的播报。
 - 点「前往…」跳转到对应功能页修改。
 
 > [!NOTE]

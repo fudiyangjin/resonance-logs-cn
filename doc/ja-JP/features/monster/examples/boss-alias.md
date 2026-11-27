@@ -20,7 +20,7 @@
 
 1. **{{ui:monsterMonitor.bossDbm.voice.title}}** でこのスキルを追加し、イベントに **発生時** を選びます。
 2. 文言はカスタムを選び、「頭割り、集合」と入力します。
-3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
+3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
 4. 大技の通知は重要なので、通常の読み上げに埋もれないよう、この読み上げの優先度を **高** にします。[再生と優先度](../../voice/playback.md#優先度とキュー) を参照してください。
 
 ## 結果

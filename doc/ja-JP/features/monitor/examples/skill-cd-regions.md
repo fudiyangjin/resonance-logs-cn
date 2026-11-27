@@ -24,7 +24,7 @@
 
 1. **{{ui:skillMonitor.skillCd.voice.title}}** の **{{ui:skillMonitor.skillCd.voice.classSkills}}** タブで必殺技をクリックし、**完了 x 秒前** をオンにして 3 秒にします。
 2. 最後の数秒を数字で聞きたい場合は、**{{ui:voice.binding.countdown}}** にもチェックを入れます。
-3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** を開き、**{{ui:voice.bindings.generateMissing}}** をクリックします。
+3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** を開き、**{{ui:voice.bindings.generateMissing}}** をクリックします。
 
 ## 結果
 

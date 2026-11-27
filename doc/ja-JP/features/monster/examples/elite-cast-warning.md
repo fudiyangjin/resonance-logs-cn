@@ -19,7 +19,7 @@
 
 ## ステップ 3：音声を設定する
 
-このスキルの **発生時** の読み上げをオンにし、文言はカスタムで「避けて」と入力します。続けて **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
+このスキルの **発生時** の読み上げをオンにし、文言はカスタムで「避けて」と入力します。続けて **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
 
 ## ステップ 4：モンスタースキルエリアをオンにする
 

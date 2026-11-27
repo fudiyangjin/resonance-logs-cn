@@ -8,8 +8,8 @@ In **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**:
 
 - **{{ui:voice.overview.enabled}}**: the master switch. When it is off, no announcement plays.
 - **Volume**: shared by all announcements.
-- **{{ui:voice.overview.stopPlayback}}**: stops the current playback immediately.
-- **{{ui:voice.overview.status.title}}**: shows the model, generation engine, number of voices and number of phrases.
+- **{{ui:voice.overview.stopPlayback}}** (top right of the page, on every tab): stops what is playing right now (previews included) and drops anything queued; later announcements play as usual.
+- The model files, generation acceleration and the generation engine's status are under **{{ui:voice.tabs.advanced}}**.
 
 ## Priority and queue
 
@@ -44,7 +44,7 @@ The app only recognizes these two exact tokens (in any UI language). The placeho
 - It only works in the "On gain / On expiry" events of **Live Monitor Buff** and **Monster Buff**. "x seconds left", counters, Boss DBM and dungeon mechanics do not expand the tier.
 - The app generates one audio clip for each tier 0–5, plus a fallback line with the placeholder removed, which is used when the tier cannot be determined.
 - **Preview** plays the tier 5 example; in real combat the audio is picked according to the tier detected at that moment.
-- After editing the text, remember to click **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.bindings}}**.
+- After editing the text, remember to click **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.overview}}**.
 
 Buffs whose source fantasy tier can be detected are also shown as "Name | Tier n" in the overlay, whether or not voice is configured. For a complete example, see [Example: Voice alert when Tina's CD is ready](../monitor/examples/tina-cd.md).
 

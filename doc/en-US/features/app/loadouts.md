@@ -47,7 +47,7 @@ You can share a whole loadout or only some of it, such as one dungeon's boss tim
 - Whole-loadout `.json` files exported by older versions still import.
 
 > [!NOTE]
-> Voice lines travel as bindings and text, and you generate them with your own voice: click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}**. Custom audio the author imported into the phrase library (recordings, sound effects) can come along as a whole; when importing you choose **{{ui:share.import.audioAuthor}}** or **{{ui:share.import.audioMine}}**.
+> Voice lines travel as bindings and text, and you generate them with your own voice: click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**. Custom audio the author imported into the phrase library (recordings, sound effects) can come along as a whole; when importing you choose **{{ui:share.import.audioAuthor}}** or **{{ui:share.import.audioMine}}**.
 
 > [!TIP]
 > An import changes the target loadout directly and cannot be undone. To try a share without touching your setup, import it as a **{{ui:share.import.targetNew}}** and delete that loadout if it doesn't fit.

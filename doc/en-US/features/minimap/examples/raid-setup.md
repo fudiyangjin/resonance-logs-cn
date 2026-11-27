@@ -25,7 +25,7 @@ Related page: [Dungeon Mechanics](../README.md)
 
 1. Enter the dungeon (or just expand **{{ui:minimap.settings.voiceCues.title}}**) and find the mechanics you want alerts for, such as **{{ui:minimap.s3Raid.shareGroup}}** and **{{ui:minimap.s3Raid.killMark.group}}**.
 2. Write short text for each mechanic, for example "Stack" or "Go to corner".
-3. Go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}**.
+3. Go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 
 > [!TIP]
 > The shorter the text, the faster the announcement. Several mechanics may happen at once, so set the deadliest ones to high priority. See [Priority and queue](../../voice/playback.md#priority-and-queue).

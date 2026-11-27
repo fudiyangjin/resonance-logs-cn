@@ -3,6 +3,7 @@ import { APP_LOCALES } from "$lib/i18n/locales";
 import {
   decodeBindingSource,
   encodeBindingSource,
+  groupBySource,
   presetSourceForLocale,
   resolveBindingGenerationSource,
   resolveSavedGenerationSource,
@@ -67,6 +68,38 @@ describe("resolveSavedGenerationSource", () => {
     }
   });
 
+  it("generates a clone draft until its profile is selected", () => {
+    const cloneDraft = {
+      name: "Tina",
+      referenceWavPath: "C:/ref.wav",
+      keepReference: true,
+    };
+    expect(
+      resolveSavedGenerationSource({
+        ...base,
+        selectedSource: "clone",
+        cloneDraft,
+      }),
+    ).toEqual({
+      mode: "cloneNew",
+      name: "Tina",
+      referenceWavPath: "C:/ref.wav",
+      keepReference: true,
+    });
+    expect(
+      resolveSavedGenerationSource({
+        ...base,
+        selectedSource: "clone",
+        selectedProfileId: "profile_1",
+        cloneDraft,
+      }),
+    ).toEqual({ mode: "cloneExisting", profileId: "profile_1" });
+    expect(resolveSavedGenerationSource({ ...base, cloneDraft })).toEqual({
+      mode: "preset",
+      locale: "zh-CN",
+    });
+  });
+
   it("only local sources require the installed model", () => {
     const noModel = { ...base, modelReady: false };
     expect(resolveSavedGenerationSource(noModel)).toBeNull();
@@ -77,6 +110,29 @@ describe("resolveSavedGenerationSource", () => {
         selectedHttpProviderId: "http_1",
       }),
     ).toEqual({ mode: "http", providerId: "http_1" });
+  });
+});
+
+describe("groupBySource", () => {
+  it("sends one request per voice, each phrase once, whatever the field order", () => {
+    const zh = { mode: "preset" as const, locale: "zh-CN" as const };
+    // Settings read back from disk are key-sorted.
+    const zhSorted = JSON.parse(
+      '{"locale":"zh-CN","mode":"preset"}',
+    ) as typeof zh;
+    const http = { mode: "http" as const, providerId: "http_1" };
+    expect(
+      groupBySource([
+        { source: zh, phraseIds: ["a", "b"] },
+        { source: http, phraseIds: ["c"] },
+        { source: zhSorted, phraseIds: ["b", "d"] },
+        { source: http, phraseIds: [] },
+        { source: { mode: "fineTuned" }, phraseIds: [] },
+      ]),
+    ).toEqual([
+      { source: zh, phraseIds: ["a", "b", "d"] },
+      { source: http, phraseIds: ["c"] },
+    ]);
   });
 });
 

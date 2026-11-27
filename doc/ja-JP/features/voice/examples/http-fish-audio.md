@@ -17,7 +17,7 @@
 
 ## ステップ 2：サービスを追加する
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}** を開き、**{{ui:voice.http.title}}** でプリセット **{{ui:voice.http.preset.openaiCompatible}}** を選んで **{{ui:voice.http.add}}** をクリックします。このプリセットはすでに POST、JSON 本文、`Bearer {secret}` 認証になっているので、次の項目だけ変更します。
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** を開き、**{{ui:voice.http.title}}** でプリセット **{{ui:voice.http.preset.openaiCompatible}}** を選んで **{{ui:voice.http.add}}** をクリックします。このプリセットはすでに POST、JSON 本文、`Bearer {secret}` 認証になっているので、次の項目だけ変更します。
 
 | 項目 | 入力内容 |
 | --- | --- |
@@ -74,9 +74,9 @@
 
 ## ステップ 4：既定で Fish Audio を使う
 
-1. **{{ui:voice.tabs.phrases}}** を開き、**{{ui:voice.phrases.generate.title}}** で **{{ui:voice.phrases.generate.httpSource}}** を選び、「fish audio」を選択します。
-2. 生成するフレーズにチェックを入れ、**{{ui:voice.phrases.generate.start}}** をクリックします。
-3. この選択は保存されます。以降 **{{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしたときも Fish Audio で生成されます。
+1. **{{ui:voice.tabs.voices}}** を開き、**{{ui:voice.voices.title}}** の一覧で「fish audio」を選びます。
+2. **{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** をクリックします。別の音色ですでに生成した読み上げは **現在の音声で再生成** をクリックします。
+3. この選択は保存されます。以降 **{{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしたときも Fish Audio で生成されます。
 
 各フレーズは自分の言語の行の音色を使います。アプリが日本語表示なら、自動生成とカスタムテキストの読み上げはどれも日本語のフレーズなので、日本語の行の音色が使われます。
 
@@ -87,7 +87,7 @@
 3. **{{ui:voice.binding.generationSource}}** を「fish audio」、**{{ui:voice.binding.generationLanguage}}** を **{{ui:voice.language.zhCN}}** にします。
 4. **{{ui:voice.binding.generate}}** をクリックし、生成が終わったら **{{ui:voice.binding.tryPlay}}** で確認します。
 
-この一文は中国語の行の `{lang}` と `{voice}` を使い、ほかの読み上げは引き続きステップ 4 の設定で生成されます。**{{ui:voice.binding.source.auto}}** の読み上げも **{{ui:voice.binding.generationSource}}** を個別に選べますが、**{{ui:voice.binding.generationLanguage}}** を変えられるのは **{{ui:voice.binding.source.custom}}** だけなので、ここではカスタムテキストを使います。元に戻すときは **{{ui:voice.binding.generationSource}}** を **{{ui:voice.binding.generationDefault}}** に戻します。
+この一文は中国語の行の `{lang}` と `{voice}` を使い、ほかの読み上げは引き続きステップ 4 の設定で生成されます。**{{ui:voice.binding.source.auto}}** の読み上げも **{{ui:voice.binding.generationSource}}** を個別に選べますが、**{{ui:voice.binding.generationLanguage}}** を変えられるのは **{{ui:voice.binding.source.custom}}** だけなので、ここではカスタムテキストを使います。元に戻すときは **{{ui:voice.binding.generationSource}}** を **既定** に戻します。
 
 ## 注意点
 

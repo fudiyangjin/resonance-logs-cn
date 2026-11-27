@@ -19,7 +19,7 @@ In **{{ui:monsterMonitor.monsterSkill.listTitle}}**:
 
 ## Step 3: Set up the voice
 
-Turn on the **On trigger** announcement for the skill, pick custom text and enter "Dodge!"; then click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}**.
+Turn on the **On trigger** announcement for the skill, pick custom text and enter "Dodge!"; then click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**.
 
 ## Step 4: Turn on the Monster Skills Area
 

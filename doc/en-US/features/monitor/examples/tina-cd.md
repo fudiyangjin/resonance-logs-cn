@@ -25,7 +25,7 @@ In **{{ui:skillMonitor.buff.alert.title}}**, add an alert for it: highlight in g
 1. First make sure a model is installed in [Voice](../../voice/README.md) and **{{ui:voice.overview.enabled}}** is on.
 2. Go back to **{{ui:skillMonitor.tabs.buff}}**, expand **{{ui:skillMonitor.buff.voice.title}}**, then search for and add "Time Stasis (Tina CD)".
 3. Check **Broadcast on expiry**, choose **Custom text** for the text, and enter "Tina CD is ready".
-4. Click **Preview**; if it says the audio is waiting to be generated, go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}**.
+4. Click **Preview**; if it says the audio is waiting to be generated, go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 
 ![Buff voice announcement settings](../../../../shared/img/voice/voice_1.png)
 

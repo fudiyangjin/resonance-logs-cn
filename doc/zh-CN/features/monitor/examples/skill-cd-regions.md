@@ -24,7 +24,7 @@
 
 1. 在 **{{ui:skillMonitor.skillCd.voice.title}}** 的 **{{ui:skillMonitor.skillCd.voice.classSkills}}** 分页中点击大招，打开 **就绪前 x 秒**，秒数填 3。
 2. 想在最后几秒听到数字，再勾选 **{{ui:voice.binding.countdown}}**。
-3. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
+3. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
 
 ## 效果
 

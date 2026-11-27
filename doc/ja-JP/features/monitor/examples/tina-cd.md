@@ -25,7 +25,7 @@
 1. まず [音声読み上げ](../../voice/README.md) でモデルがインストール済みで、**{{ui:voice.overview.enabled}}** がオンになっていることを確認します。
 2. **{{ui:skillMonitor.tabs.buff}}** に戻って **{{ui:skillMonitor.buff.voice.title}}** を展開し、「時間凝固（ティナCD）」を検索して追加します。
 3. **終了時に読み上げ** にチェックを入れ、読み上げ文は **カスタムテキスト** を選んで「ティナ CD 準備完了」と入力します。
-4. **試聴** をクリックします。生成待ちと表示された場合は、**{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
+4. **試聴** をクリックします。生成待ちと表示された場合は、**{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
 
 ![Buff 音声読み上げの設定](../../../../shared/img/voice/voice_1.png)
 

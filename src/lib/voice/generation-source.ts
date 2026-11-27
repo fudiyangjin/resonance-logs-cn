@@ -29,6 +29,17 @@ export function sourceNeedsLocalModel(source: VoiceSourceSetting): boolean {
   return source !== "http";
 }
 
+/**
+ * A clone voice the user added (a name and a reference clip) that has no
+ * profile yet: like the old "新建音色", its profile is extracted by the
+ * first generation that uses it. Kept in memory only.
+ */
+export type CloneDraft = {
+  name: string;
+  referenceWavPath: string;
+  keepReference: boolean;
+};
+
 export type SavedSourceContext = {
   selectedSource: VoiceSourceSetting;
   selectedProfileId: string | null;
@@ -36,6 +47,8 @@ export type SavedSourceContext = {
   modelReady: boolean;
   fineTunedReady: boolean;
   locale: AppLocale;
+  /** Generates the clone voice while `clone` has no profile selected. */
+  cloneDraft?: CloneDraft | null;
 };
 
 /**
@@ -54,8 +67,16 @@ export function resolveSavedGenerationSource(
     case "fineTuned":
       return context.fineTunedReady ? { mode: "fineTuned" } : null;
     case "clone":
-      return context.selectedProfileId
-        ? { mode: "cloneExisting", profileId: context.selectedProfileId }
+      if (context.selectedProfileId) {
+        return { mode: "cloneExisting", profileId: context.selectedProfileId };
+      }
+      return context.cloneDraft
+        ? {
+            mode: "cloneNew",
+            name: context.cloneDraft.name,
+            referenceWavPath: context.cloneDraft.referenceWavPath,
+            keepReference: context.cloneDraft.keepReference,
+          }
         : null;
     case "http":
       return context.selectedHttpProviderId
@@ -110,4 +131,42 @@ export function resolveBindingGenerationSource(
   if (!pinned) return context.saved;
   if (pinned.mode === "preset") return context.modelReady ? pinned : null;
   return context.httpProviderIds.includes(pinned.providerId) ? pinned : null;
+}
+
+/** Identifies a source regardless of its fields' order (settings read back key-sorted). */
+function sourceKey(source: GenerationSource): string {
+  switch (source.mode) {
+    case "preset":
+      return `preset:${source.locale}`;
+    case "cloneExisting":
+      return `clone:${source.profileId}`;
+    case "cloneNew":
+      return `cloneNew:${source.referenceWavPath}`;
+    case "fineTuned":
+      return "fineTuned";
+    case "http":
+      return `http:${source.providerId}`;
+  }
+}
+
+/** One generation request per voice, each phrase once, in first-seen order. */
+export function groupBySource(
+  items: readonly { source: GenerationSource; phraseIds: readonly string[] }[],
+): { source: GenerationSource; phraseIds: string[] }[] {
+  const batches = new Map<
+    string,
+    { source: GenerationSource; phraseIds: Set<string> }
+  >();
+  for (const { source, phraseIds } of items) {
+    const key = sourceKey(source);
+    const batch = batches.get(key) ?? { source, phraseIds: new Set<string>() };
+    for (const id of phraseIds) batch.phraseIds.add(id);
+    batches.set(key, batch);
+  }
+  return [...batches.values()]
+    .filter((batch) => batch.phraseIds.size > 0)
+    .map((batch) => ({
+      source: batch.source,
+      phraseIds: [...batch.phraseIds],
+    }));
 }

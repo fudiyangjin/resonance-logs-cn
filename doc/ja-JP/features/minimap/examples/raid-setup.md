@@ -25,7 +25,7 @@
 
 1. ダンジョンに入り（または **{{ui:minimap.settings.voiceCues.title}}** を直接展開し）、**{{ui:minimap.s3Raid.shareGroup}}**、**{{ui:minimap.s3Raid.killMark.group}}** など通知したいギミックを探します。
 2. 各ギミックに短い文言を入力します。たとえば「頭割り」「隅へ」など。
-3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
+3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
 
 > [!TIP]
 > 文言が短いほど読み上げは早く終わります。同時に複数のギミックが来ることもあるので、最も致命的なギミックは優先度を高くしておくのがおすすめです。[優先度とキュー](../../voice/playback.md#優先度とキュー) を参照してください。

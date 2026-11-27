@@ -17,7 +17,7 @@ Each line is requested once at generation time and saved locally, so cues play i
 
 ## Step 2: Add the service
 
-Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}**, choose the preset **{{ui:voice.http.preset.openaiCompatible}}** in **{{ui:voice.http.title}}** and click **{{ui:voice.http.add}}**. The preset already uses POST, a JSON body and `Bearer {secret}` authentication, so only these fields need changing:
+Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**, choose the preset **{{ui:voice.http.preset.openaiCompatible}}** in **{{ui:voice.http.title}}** and click **{{ui:voice.http.add}}**. The preset already uses POST, a JSON body and `Bearer {secret}` authentication, so only these fields need changing:
 
 | Field | Value |
 | --- | --- |
@@ -74,9 +74,9 @@ When a test fails, the status code and reason returned by the service appear bel
 
 ## Step 4: Use Fish Audio by default
 
-1. Open **{{ui:voice.tabs.phrases}}**, choose **{{ui:voice.phrases.generate.httpSource}}** in **{{ui:voice.phrases.generate.title}}**, then pick "fish audio".
-2. Tick the phrases to generate and click **{{ui:voice.phrases.generate.start}}**.
-3. This choice is remembered. Clicking **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.bindings}}** later also generates with Fish Audio.
+1. Open **{{ui:voice.tabs.voices}}** and select "fish audio" in the **{{ui:voice.voices.title}}** list.
+2. On the **{{ui:voice.tabs.overview}}** tab, click **{{ui:voice.bindings.generateMissing}}**; for announcements already generated with another voice, click **Regenerate in current voice**.
+3. This choice is remembered. Clicking **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.overview}}** later also generates with Fish Audio.
 
 Each phrase uses the row for its own language. With the app in English, auto-generated and custom-text cues are English phrases, so they all use the English row's voice.
 
@@ -87,7 +87,7 @@ Each phrase uses the row for its own language. With the app in English, auto-gen
 3. Set **{{ui:voice.binding.generationSource}}** to "fish audio" and **{{ui:voice.binding.generationLanguage}}** to **{{ui:voice.language.jaJP}}**.
 4. Click **{{ui:voice.binding.generate}}**, then **{{ui:voice.binding.tryPlay}}** once it's done.
 
-This cue uses the Japanese row's `{lang}` and `{voice}`; every other cue is still generated with the step 4 setting. **{{ui:voice.binding.source.auto}}** cues can pick their own **{{ui:voice.binding.generationSource}}** too, but only **{{ui:voice.binding.source.custom}}** can change **{{ui:voice.binding.generationLanguage}}**, which is why this step uses custom text. To undo it, set **{{ui:voice.binding.generationSource}}** back to **{{ui:voice.binding.generationDefault}}**.
+This cue uses the Japanese row's `{lang}` and `{voice}`; every other cue is still generated with the step 4 setting. **{{ui:voice.binding.source.auto}}** cues can pick their own **{{ui:voice.binding.generationSource}}** too, but only **{{ui:voice.binding.source.custom}}** can change **{{ui:voice.binding.generationLanguage}}**, which is why this step uses custom text. To undo it, set **{{ui:voice.binding.generationSource}}** back to **Default**.
 
 ## Notes
 

@@ -6,18 +6,16 @@
 
 ## ステップ 1：音声モデルをダウンロードしてインストールする
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}** で、モデルのダウンロード元を確認し、**{{ui:voice.model.install}}** をクリックします。モデルのインストールが完了すると、オフラインでの音声クローンと読み上げ生成が利用可能になります。
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** で、モデルのダウンロード元を確認し、**{{ui:voice.model.install}}** をクリックします。モデルのインストールが完了すると、オフラインでの音声クローンと読み上げ生成が利用可能になります。
 
 ![モデルダウンロードの設定位置](../../../../shared/img/voice/voice_model_1.ja-JP.png)
 
 ## ステップ 2：音声を選択または新規作成して読み上げを生成する（プリセットまたはクローン）
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.phrases}}** を開き、下部の **{{ui:voice.phrases.generate.title}}** パネルを展開します：
-- **プリセット音声を使用（既定）**：**{{ui:voice.phrases.generate.presetSource}}** を選択したままにします。現在の UI 言語に合わせた標準的な音声が自動で使用され、フレーズを選んですぐに生成できます；
-- **新しい音声をクローン作成**：**{{ui:voice.phrases.generate.cloneSource}}** に切り替え、**{{ui:voice.phrases.generate.createNew}}** をクリックします。**{{ui:voice.phrases.generate.newProfileName}}** を入力し、**{{ui:voice.phrases.generate.pickReference}}** をクリックして 5〜10 秒程度のノイズのないキャラクター音声（WAV 形式）を選択します（必要に応じて **{{ui:voice.phrases.generate.keepReference}}** をオンにします）；
-- 音声を選択したら、生成したいフレーズにチェックを入れて **{{ui:voice.phrases.generate.start}}** をクリックします。
-
-![新しいクローン音声の設定位置](../../../../shared/img/voice/voice_clone_1.ja-JP.png)
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** の **{{ui:voice.voices.title}}** の一覧で：
+- **プリセット音声を使用（既定）**：**{{ui:voice.voices.preset.title}}** を選択したままにします。現在の UI 言語に合わせた標準的な音声が自動で使用され、準備は不要です；
+- **新しい音声をクローン作成**：**{{ui:voice.voices.addClone}}** をクリックし、**{{ui:voice.voices.clone.name}}** を入力して **{{ui:voice.voices.clone.pickReference}}** から 5〜10 秒程度のノイズのないキャラクター音声（WAV 形式）を選び（必要に応じて **{{ui:voice.voices.clone.keepReference}}** をオン）、**{{ui:voice.voices.clone.add}}** をクリックします。新しい音色が既定になります；
+- 音色を選んだら、**{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** をクリックするか、**{{ui:voice.tabs.phrases}}** でフレーズを選んで生成します。クローン音色は初めて生成するときに抽出・保存されます。
 
 ## ステップ 3：任意の音声を固定フレーズとしてインポートする
 

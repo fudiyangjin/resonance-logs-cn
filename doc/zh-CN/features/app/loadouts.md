@@ -47,7 +47,7 @@
 - 旧版本导出的整套方案 `.json` 文件照样可以导入。
 
 > [!NOTE]
-> 语音只带绑定和文字，导入后用你自己的音色生成：在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 中点 **{{ui:voice.bindings.generateMissing}}**。作者在短语库里导入的自定义音频（录音、音效）可以选择全部附带；导入时可以选 **{{ui:share.import.audioAuthor}}** 或 **{{ui:share.import.audioMine}}**。
+> 语音只带绑定和文字，导入后用你自己的音色生成：在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 中点 **{{ui:voice.bindings.generateMissing}}**。作者在短语库里导入的自定义音频（录音、音效）可以选择全部附带；导入时可以选 **{{ui:share.import.audioAuthor}}** 或 **{{ui:share.import.audioMine}}**。
 
 > [!TIP]
 > 导入会直接改动目标配装，没有撤销。想先试试又不想动现有配置时，导入为 **{{ui:share.import.targetNew}}**，不合适直接删除这个配装。

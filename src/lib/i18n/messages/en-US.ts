@@ -2929,13 +2929,69 @@ export const enUSMessages = {
   "voice.description":
     "Offline voice cloning and fixed-phrase broadcasting; playback never reloads the model",
 
-  "voice.tabs.overview": "Overview & Playback",
-  "voice.tabs.model": "Model & Voices",
+  "voice.tabs.overview": "Broadcasts",
+  "voice.tabs.voices": "Voices",
+  "voice.tabs.advanced": "Advanced",
+  "voice.generate.preparing": "Preparing to generate…",
+  "voice.generate.progress": "Generating: {done} done, {failed} failed",
+  "voice.generate.skipped": "Skipped {count} broadcast(s) whose voice can't generate right now",
+  "voice.overview.defaultVoice": "Default voice: ",
+  "voice.overview.changeVoice": "Change voice",
+  "voice.overview.counts": "{total} broadcasts: {ready} ready, {pending} to generate, {mismatched} in another voice",
+  "voice.overview.regenerateMismatched": "Regenerate in current voice ({count})",
+  "voice.overview.regenerateMismatched.hint": "Regenerates audio made with a voice other than the one now in use; the old audio keeps playing until then",
+  "voice.overview.filter.all": "All",
+  "voice.overview.filter.pending": "To generate",
+  "voice.overview.filter.mismatched": "Other voice",
+  "voice.bindings.column.voice": "Voice",
+  "voice.voices.title": "Default voice",
+  "voice.voices.description": "The voice audio is generated with; switch any time. A single broadcast on a feature page can still pick a preset language or an HTTP service of its own.",
+  "voice.voices.label.preset": "Preset · {language}",
+  "voice.voices.label.clone": "Clone · {name}",
+  "voice.voices.label.fineTuned": "Fine-tuned · {name}",
+  "voice.voices.label.http": "HTTP · {name}",
+  "voice.voices.label.bundled": "Built-in recording",
+  "voice.voices.label.imported": "Imported audio",
+  "voice.voices.label.removed": "Removed voice",
+  "voice.voices.label.mixed": "Several voices",
+  "voice.voices.mismatchHint": "Differs from the voice now in use ({voice}); regenerate to update",
+  "voice.voices.preset.title": "Preset voice",
+  "voice.voices.preset.subtitle": "Ships with the app and follows the UI language ({language})",
+  "voice.voices.clone.subtitle": "Cloned voice",
+  "voice.voices.clone.draftSubtitle": "Cloned voice · extracted the first time it generates",
+  "voice.voices.clone.delete": "Delete voice",
+  "voice.voices.clone.deleteConfirm": "Delete the voice \"{name}\"? Audio made with it still plays but is marked as needing regeneration.",
+  "voice.voices.clone.discard": "Discard this cloned voice",
+  "voice.voices.clone.name": "Voice name",
+  "voice.voices.clone.pickReference": "Select reference audio (WAV)",
+  "voice.voices.clone.pickReferenceTitle": "Select reference audio",
+  "voice.voices.clone.keepReference": "Keep the reference audio file",
+  "voice.voices.clone.hint": "Use 5–10 seconds of clean audio with a single speaker. It becomes the default voice and is extracted the first time it generates audio.",
+  "voice.voices.clone.add": "Add",
+  "voice.voices.fineTuned.subtitle": "Fine-tuned voice · {speaker}",
+  "voice.voices.http.subtitle": "HTTP service · {endpoint}",
+  "voice.voices.http.template": "Service template",
+  "voice.voices.badge.needsModel": "Needs the voice model",
+  "voice.voices.badge.notGenerated": "Not generated yet",
+  "voice.voices.addClone": "Cloned voice",
+  "voice.voices.addHttp": "HTTP service",
+  "voice.voices.addFineTuned": "Import fine-tuned voice",
+  "voice.voices.model.needed": "Preset, cloned and fine-tuned voices need the local voice model; HTTP services don't.",
+  "voice.voices.model.corrupt": "The voice model is damaged: {reason}",
+  "voice.voices.model.openAdvanced": "Fix it under \"Advanced\"",
+  "voice.voices.problem.unavailable": "The default voice is unavailable",
+  "voice.phrases.language": "Language",
+  "voice.phrases.more": "More actions",
+  "voice.phrases.search": "Search phrases",
+  "voice.phrases.showManaged": "Show phrases created by broadcasts ({count})",
+  "voice.phrases.noMatch": "No matching phrases",
+  "voice.phrases.generate.withVoice": "Generate with {voice}",
+  "voice.phrases.generate.blocked": "Can't generate right now: {reason}",
+  "voice.binding.generationDefaultOf": "Default ({voice})",
+  "voice.binding.manageVoices": "Manage voices",
+  "voice.binding.generatedWith": "Generated: {voice}",
   "voice.tabs.phrases": "Phrase Library",
 
-  "voice.overview.playback.title": "Playback Settings",
-  "voice.overview.playback.description":
-    "Control the master switch, volume, and queue policy for voice broadcasting",
   "voice.overview.enabled": "Enable voice broadcasting",
   "voice.overview.enabledDescription":
     "When disabled, no trigger rule will play any voice",
@@ -2945,6 +3001,8 @@ export const enUSMessages = {
   "voice.overview.queue.interrupt":
     "Higher priority interrupts current playback",
   "voice.overview.stopPlayback": "Stop playback",
+  "voice.overview.stopPlayback.hint":
+    "Stops what is playing right now (previews included) and drops anything queued; later announcements play as usual",
   "voice.backend.title": "Voice generation acceleration",
   "voice.backend.auto": "Auto",
   "voice.backend.cpu": "CPU",
@@ -2952,16 +3010,12 @@ export const enUSMessages = {
   "voice.backend.ready": "Available",
   "voice.backend.missing": "Unavailable or not installed",
   "voice.backend.recommended": "Recommended",
-  "voice.overview.status.title": "Status overview",
   "voice.overview.status.refresh": "Refresh",
-  "voice.overview.status.model": "Model",
-  "voice.overview.status.modelMissing": "Not installed",
   "voice.overview.status.sidecar": "Generation engine",
   "voice.overview.status.sidecarReady": "Available",
   "voice.overview.status.sidecarMissing": "qwen3-tts-sidecar missing",
   "voice.overview.status.profiles": "Voice profiles",
   "voice.overview.status.phrases": "Phrases",
-  "voice.overview.status.generating": "Generating audio, please wait…",
 
   "voice.model.title": "Voice model",
   "voice.model.downloadSource": "Model download source",
@@ -2989,31 +3043,19 @@ export const enUSMessages = {
   "voice.model.import.versionPlaceholder": "Model version",
   "voice.model.import.action": "Choose files & import",
   "voice.model.import.dialogTitle": "Select model files",
-  "voice.model.profiles.title": "Voice profiles",
-  "voice.model.finetuned.title": "User fine-tuned voice",
-  "voice.model.finetuned.description":
-    "References a GGUF package exported by EasyFinetuning. External model files are not copied or deleted.",
   "voice.model.finetuned.dialogTitle": "Select fine-tuned voice package",
-  "voice.model.finetuned.import": "Import",
   "voice.model.finetuned.replace": "Replace",
   "voice.model.finetuned.relink": "Relink",
   "voice.model.finetuned.remove": "Remove reference",
   "voice.model.finetuned.verify": "Check integrity",
   "voice.model.finetuned.verifySuccess":
     "The deployment package passed integrity checks.",
-  "voice.model.finetuned.ready": "Ready",
   "voice.model.finetuned.missing": "Path missing",
   "voice.model.finetuned.modified": "File modified",
-  "voice.model.finetuned.empty": "No user fine-tuned voice is configured.",
   "voice.model.finetuned.replaceConfirm":
     "Replace fine-tuned voice “{old}”\n{oldPath}\nwith “{next}”\n{nextPath}\n? Existing audio will be retained and marked stale.",
   "voice.model.finetuned.removeConfirm":
     "Remove the fine-tuned voice reference? External model files will not be deleted.",
-  "voice.model.profiles.description":
-    "Saved voice profiles (speaker embeddings) reusable when generating phrases",
-  "voice.model.profiles.embeddingDim": "Dimension: {dim}",
-  "voice.model.profiles.empty":
-    'No voice profiles yet - create one from "Create new voice" in the Phrase Library',
   "voice.http.title": "HTTP voice services",
   "voice.http.description":
     "Pre-generate voices by calling a local or remote TTS over HTTP (a local forwarder, an OpenAI-compatible API, Google Cloud TTS, ...). No local model needed; cues play offline.",
@@ -3090,8 +3132,6 @@ export const enUSMessages = {
     "Imported audio is excluded from voice generation",
   "voice.phrases.generateOne": "Generate",
   "voice.phrases.regenerateOne": "Regenerate",
-  "voice.phrases.rowGenerateHint":
-    "Pick a usable generation source below first",
   "voice.phrases.gc.button": "Clean up unreferenced phrases ({count})",
   "voice.phrases.gc.confirm":
     "This deletes {count} auto-generated phrases (and their audio) that no binding in any loadout uses any more. Imported audio is never included; delete it one by one. This cannot be undone; re-enabling a binding with the same text recreates its phrase, but the audio must be regenerated.",
@@ -3104,38 +3144,11 @@ export const enUSMessages = {
   "voice.language.enUS": "English",
   "voice.language.jaJP": "Japanese",
 
-  "voice.phrases.generate.title": "Batch generate",
-  "voice.phrases.generate.description":
-    "Pick a voice source and phrases to batch-generate the missing broadcast audio (takes effect immediately)",
-  "voice.phrases.generate.modelRequired":
-    'Install the voice model in "Model & Voices" first',
-  "voice.phrases.generate.useExisting": "Use existing voice",
-  "voice.phrases.generate.createNew": "Create new voice",
-  "voice.phrases.generate.pickProfile": "Select voice profile",
-  "voice.phrases.generate.presetSource": "Preset voice",
-  "voice.phrases.generate.presetSource.info":
-    "Automatically uses the built-in voice matching the current UI language ({locale}), regardless of the phrase text's own language. Created automatically on first generation - no reference audio needed.",
-  "voice.phrases.generate.cloneSource": "Cloned voice",
-  "voice.phrases.generate.finetunedSource": "Fine-tuned voice",
-  "voice.phrases.generate.finetunedUnavailable":
-    "The fine-tuned voice is not configured, missing, or modified. Repair it on the Model page.",
-  "voice.phrases.generate.httpSource": "HTTP service",
-  "voice.phrases.generate.pickHttpProvider": "Pick an HTTP voice service",
-  "voice.phrases.generate.httpSourceEmpty":
-    'No HTTP voice services yet. Add one in "Model & Voices" first.',
-  "voice.phrases.generate.newProfileName": "New voice name",
-  "voice.phrases.generate.pickReference": "Select reference audio (WAV)",
-  "voice.phrases.generate.pickReferenceTitle": "Select reference audio",
-  "voice.phrases.generate.keepReference": "Keep the reference audio file",
   "voice.phrases.generate.selectedCount": "{count} phrase(s) selected",
   "voice.phrases.generate.selectAll": "Select all",
   "voice.phrases.generate.selectNone": "Select none",
-  "voice.phrases.generate.start": "Start generating",
-  "voice.phrases.generate.generating": "Generating…",
   "voice.phrases.generate.cancel": "Cancel generation",
   "voice.phrases.generate.cancelling": "Cancelling…",
-  "voice.phrases.generate.cancelled": "Generation cancelled",
-  "voice.phrases.generate.stage": "{stage}: {status}",
   "voice.phrases.generate.summary": "{completed} completed, {failed} failed",
 
   "voice.binding.event.gained": "Broadcast on gain",
@@ -3152,7 +3165,6 @@ export const enUSMessages = {
   "voice.binding.source.preset": "Preset",
   "voice.binding.generationLanguage": "Generation language",
   "voice.binding.generationSource": "Generation voice",
-  "voice.binding.generationDefault": "Use global settings",
   "voice.binding.generationUnavailable": "Service unavailable",
   "voice.binding.generate": "Generate audio",
   "voice.binding.source.custom": "Custom text",
@@ -3173,14 +3185,12 @@ export const enUSMessages = {
   "voice.binding.finishBefore.hint":
     "Start earlier by the length of the audio so it has finished with {seconds}s left; unchecked, it only starts with {seconds}s left",
   "voice.binding.countdown": "Count down",
-  "voice.binding.countdown.hint":
-    'After the phrase, count the remaining seconds (from 10 at most) over any other voice; stops at once when the subject is refreshed or gone. Pick the voice of the digits under "Countdown Digits" at the bottom of Voice Broadcasting > Match Alerts',
+  "voice.binding.countdown.hint": "After the phrase, count the remaining seconds (from 10 at most) over any other voice; stops at once when the subject is refreshed or gone. Pick the voice of the digits under \"Countdown Digits\" at the bottom of Voice Broadcasting > Voices",
   "voice.binding.tryPlay": "Preview",
   "voice.binding.pendingGeneration": "Pending generation",
   "voice.binding.playFailed":
     "Playback failed, check the voice model installation",
 
-  "voice.tabs.bindings": "Broadcast Overview",
   "voice.countdown.title": "Countdown Digits",
   "voice.countdown.description":
     'Broadcasts with "Count down" ticked count the last seconds after their line. There is one set of digits, shared by every countdown and chosen here.',
@@ -3195,10 +3205,8 @@ export const enUSMessages = {
   "voice.alerts.title": "Match and Ready Check Alerts",
   "voice.alerts.description":
     "Play a one-time cue through the existing voice pipeline when a match is found, a ready check starts, or a dungeon vote begins.",
-  "voice.alerts.voiceDisabled":
-    "Voice playback is currently disabled. Enable it under Broadcast Settings first.",
-  "voice.alerts.generationHint":
-    "The default option uses a preset voice that follows the app language. After entering custom text, generate your own voice under Phrases & Generation.",
+  "voice.alerts.voiceDisabled": "Voice broadcasting is currently disabled. Enable it on the \"Broadcasts\" tab first.",
+  "voice.alerts.generationHint": "By default a preset recording in the app language is played. After switching to custom text, click \"Generate audio\" to generate it with the default voice.",
   "voice.alerts.event": "When the notification arrives",
   "voice.alerts.matchReady.title": "Match Found",
   "voice.alerts.matchReady.description":
@@ -3212,8 +3220,6 @@ export const enUSMessages = {
   "voice.alerts.autoText.matchReady": "Match found",
   "voice.alerts.autoText.readyCheck": "Ready check",
   "voice.alerts.autoText.teamVote": "Dungeon vote",
-  "voice.bindings.description":
-    "Aggregated read-only view of all voice bindings configured across buff monitoring, custom counters, boss mechanics, and match alerts",
   "voice.bindings.empty":
     "No voice bindings configured yet. Configure them inline on the Buff Monitor / Counter / Boss Mechanics pages",
   "voice.bindings.column.subject": "Subject",
@@ -3235,9 +3241,6 @@ export const enUSMessages = {
   "voice.bindings.navigate.monsterSkill": "Go to Monster Skills",
   "voice.bindings.navigate.rosterSkill": "Go to Battle Roster",
   "voice.bindings.generateMissing": "Generate missing voices",
-  "voice.bindings.generateMissing.generating": "Generating…",
-  "voice.bindings.generateMissing.needProfile":
-    "Pick a usable generation source in the Phrase Library first (local voices need the model installed)",
   "voice.bindings.generateMissing.none": "No pending voices to generate",
   "voice.bindings.tryPlay": "Preview",
   "colorField.hexLabel": "hex",

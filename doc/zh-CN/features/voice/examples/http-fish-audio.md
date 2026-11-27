@@ -17,7 +17,7 @@
 
 ## 第 2 步：添加服务
 
-打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}**，在 **{{ui:voice.http.title}}** 中选择预设 **{{ui:voice.http.preset.openaiCompatible}}**，点击 **{{ui:voice.http.add}}**。这个预设已经是 POST、JSON 请求体和 `Bearer {secret}` 鉴权，只需要改下面几项：
+打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**，在 **{{ui:voice.http.title}}** 中选择预设 **{{ui:voice.http.preset.openaiCompatible}}**，点击 **{{ui:voice.http.add}}**。这个预设已经是 POST、JSON 请求体和 `Bearer {secret}` 鉴权，只需要改下面几项：
 
 | 项目 | 填写 |
 | --- | --- |
@@ -74,9 +74,9 @@
 
 ## 第 4 步：让播报默认使用 Fish Audio
 
-1. 打开 **{{ui:voice.tabs.phrases}}**，在 **{{ui:voice.phrases.generate.title}}** 中选择 **{{ui:voice.phrases.generate.httpSource}}**，再选「fish audio」。
-2. 勾选要生成的短句，点击 **{{ui:voice.phrases.generate.start}}**。
-3. 这个选择会被记住。之后在 **{{ui:voice.tabs.bindings}}** 点击 **{{ui:voice.bindings.generateMissing}}**，也会用 Fish Audio 生成。
+1. 打开 **{{ui:voice.tabs.voices}}**，在 **{{ui:voice.voices.title}}** 列表中选中「fish audio」。
+2. 到 **{{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**；已经用其他音色生成过的播报，点 **用当前音色重新生成**。
+3. 这个选择会被记住，之后生成都会使用 Fish Audio，随时可以在 **{{ui:voice.tabs.voices}}** 中换回其他音色。
 
 每条短句按自己的语言选用对应一行的音色。界面是中文时，自动生成和自定义文本的播报都是中文短句，所以都会用中文那一行的音色。
 
@@ -87,7 +87,7 @@
 3. **{{ui:voice.binding.generationSource}}** 选「fish audio」，**{{ui:voice.binding.generationLanguage}}** 选 **{{ui:voice.language.jaJP}}**。
 4. 点击 **{{ui:voice.binding.generate}}**，生成后点 **{{ui:voice.binding.tryPlay}}**。
 
-这一条会使用日文那一行的 `{lang}` 和 `{voice}`，其他播报仍然按第 4 步的设置生成。**{{ui:voice.binding.source.auto}}** 的播报也能单独选 **{{ui:voice.binding.generationSource}}**，但只有 **{{ui:voice.binding.source.custom}}** 能改 **{{ui:voice.binding.generationLanguage}}**，所以这里用自定义文本；想改回来时，把 **{{ui:voice.binding.generationSource}}** 选回 **{{ui:voice.binding.generationDefault}}**。
+这一条会使用日文那一行的 `{lang}` 和 `{voice}`，其他播报仍然按第 4 步的设置生成。**{{ui:voice.binding.source.auto}}** 的播报也能单独选 **{{ui:voice.binding.generationSource}}**，但只有 **{{ui:voice.binding.source.custom}}** 能改 **{{ui:voice.binding.generationLanguage}}**，所以这里用自定义文本；想改回来时，把 **{{ui:voice.binding.generationSource}}** 选回 **跟随默认**。
 
 ## 注意事项
 

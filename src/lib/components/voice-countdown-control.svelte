@@ -12,8 +12,6 @@
   import { SETTINGS, type CountdownVoiceSetting } from "$lib/settings-store";
   import {
     bindingGenerationSource,
-    lastGenerationError,
-    runVoiceGeneration,
     voiceOperationActive,
   } from "$lib/stores/voice-store.svelte";
   import {
@@ -21,11 +19,14 @@
     countdownPhrases,
   } from "$lib/voice/countdown";
   import { voiceLanguageForLocale } from "$lib/voice/phrase-key";
-  import { materializeBindingPhraseIds } from "$lib/voice/preview.svelte";
   import {
     currentPhraseIndex,
     upsertManagedPhrase,
   } from "$lib/voice/sync.svelte";
+  import {
+    describeOutcome,
+    generateTargets,
+  } from "$lib/voice/voice-actions.svelte";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
   /** Digits the preview counts, one per second like a real countdown. */
@@ -54,27 +55,14 @@
 
   async function generate() {
     const binding = countdownDigitBinding(voice);
-    const source = bindingGenerationSource(binding);
-    if (!source || voiceOperationActive()) return;
+    if (!bindingGenerationSource(binding) || voiceOperationActive()) return;
     busy = true;
     feedback = null;
     try {
-      const phraseIds = await materializeBindingPhraseIds(binding, ownPhrases);
-      if (!phraseIds.length) return;
-      const summary = await runVoiceGeneration({
-        source,
-        phraseIds,
-        backendPreference: SETTINGS.voice.state.generationBackend,
-      });
-      if (summary && summary.failed === 0) return;
-      feedback =
-        lastGenerationError() ??
-        (summary
-          ? t("voice.phrases.generate.summary", {
-              completed: summary.completed,
-              failed: summary.failed,
-            })
-          : null);
+      const outcome = await generateTargets([{ binding, phrases: ownPhrases }]);
+      if (outcome.failed > 0 || outcome.error !== null) {
+        feedback = describeOutcome(outcome);
+      }
     } finally {
       busy = false;
     }

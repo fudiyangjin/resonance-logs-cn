@@ -1,6 +1,6 @@
 # 音色とフレーズ
 
-読み上げの文言を設定したら、対応する音声を生成しないと再生できません。このページでは、音色の 5 つの入手方法と **{{ui:voice.tabs.phrases}}** の管理方法を説明します。
+読み上げの文言を設定したら、対応する音声を生成しないと再生できません。生成に使う音色は **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** で選びます。プリセット音色と、追加したクローン・微調整・HTTP の音色が **{{ui:voice.voices.title}}** の一覧に並び、選んだものがその後の生成に使われます。いつでも切り替えられます。このページでは、音色の 5 つの入手方法と **{{ui:voice.tabs.phrases}}** の管理方法を説明します。
 
 | 方法 | 準備 | 仕上がり | 向いている人 |
 | --- | --- | --- | --- |
@@ -10,29 +10,34 @@
 | [音声のインポート](#方法-4既存の音声をインポート) | 既存の音声ファイル | 元の音声そのもの | 効果音、録音、TTS を使いたくない場合 |
 | [HTTP 音声サービス](#方法-5http-音声サービス) | HTTP で呼び出せる TTS | 使うサービス次第 | 好みの TTS がある人、ローカルでモデルを動かしたくない人 |
 
-最初の 3 つの方法で音声を生成するには、**{{ui:voice.tabs.model}}** で音声モデルをインストールしておく必要があります。音声のインポートと HTTP 音声サービスにはモデルは不要です。
+最初の 3 つの方法にはローカル音声モデルが必要です。未インストールのときは **{{ui:voice.tabs.voices}}** タブの一覧の下に **{{ui:voice.model.install}}** が表示されます。音声のインポートと HTTP 音声サービスにはモデルは不要です。
+
+## 音色を変えたあと
+
+各音声には、生成に使った音色（例：「クローン · ティナ」）が表示されます。**{{ui:voice.tabs.overview}}** タブの **{{ui:voice.bindings.column.voice}}** 列、フレーズ集の各行、機能ページの各読み上げの生成ボタンの横で確認できます。
+
+既定の音色を変えても、既存の音声は自動では再生成されず、そのまま再生されます。現在使うべき音色と異なる読み上げは **{{ui:voice.overview.filter.mismatched}}** と表示されるので、**{{ui:voice.tabs.overview}}** タブで **現在の音声で再生成** をクリックすればまとめて更新できます。
 
 ## 方法 1：プリセット音色
 
-**{{ui:voice.tabs.phrases}} → {{ui:voice.phrases.generate.title}}** で **{{ui:voice.phrases.generate.presetSource}}**（既定で選択済み）を選び、フレーズにチェックを入れて **{{ui:voice.phrases.generate.start}}** をクリックします。読み上げ総覧で **{{ui:voice.bindings.generateMissing}}** をクリックした場合も、既定でプリセット音色が使われます。
+**{{ui:voice.tabs.voices}}** で **{{ui:voice.voices.preset.title}}**（既定で選択済み）を選び、**{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** をクリックするか、**{{ui:voice.tabs.phrases}}** でフレーズにチェックを入れて **… で生成** をクリックします。
 
 - プリセット音色は**現在の画面言語**（简体中文 / English / 日本語）に応じて自動的に選ばれ、フレーズ自体の言語とは関係ありません。
-- 画面言語を切り替えてから生成すると、自動的に新しい言語のプリセット音色が使われます。
+- 画面言語を切り替えるとプリセット音色も切り替わり、別の言語のプリセットで生成した読み上げは **{{ui:voice.overview.filter.mismatched}}** と表示されます。
+- 機能ページの各読み上げの **{{ui:voice.binding.generationSource}}** で、特定の言語のプリセット音色を個別に指定できます。
 
 ## 方法 2：クローン音色
 
 参照音声が 1 本あれば使え、学習は不要です。
 
-![クローン音色での一括生成](../../../shared/img/voice/voice_2.png)
-
-1. **{{ui:voice.phrases.generate.title}}** で **{{ui:voice.phrases.generate.cloneSource}}** を選びます。
-2. **{{ui:voice.phrases.generate.useExisting}}** を選ぶか、**{{ui:voice.phrases.generate.createNew}}** を選んで **{{ui:voice.phrases.generate.newProfileName}}** を入力し、**{{ui:voice.phrases.generate.pickReference}}** をクリックします。**{{ui:voice.phrases.generate.keepReference}}** にチェックを入れることもできます。
-3. 生成するフレーズにチェックを入れ（**{{ui:voice.phrases.generate.selectAll}}** も可）、**{{ui:voice.phrases.generate.start}}** をクリックします。
+1. **{{ui:voice.tabs.voices}}** で **{{ui:voice.voices.addClone}}** をクリックし、**{{ui:voice.voices.clone.name}}** を入力して **{{ui:voice.voices.clone.pickReference}}** をクリックします。**{{ui:voice.voices.clone.keepReference}}** にチェックを入れることもできます。
+2. **{{ui:voice.voices.clone.add}}** をクリックします。新しい音色が既定になり、**{{ui:voice.voices.badge.notGenerated}}** と表示されます。音色の特徴は、初めてこの音色で音声を生成するときに抽出されます。
+3. **{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** または **現在の音声で再生成** をクリックするか、フレーズ集でフレーズを選んで生成します。生成が終わると、このクローン音色が保存されます。
 
 > [!TIP]
 > 参照音声には **5～10 秒のキャラクターのドライボイス** を選びましょう。話者が 1 人だけで、明瞭で、BGM やリバーブがないものが理想です。参照音声がきれいなほど、クローンの再現度が上がります。
 
-保存した音色は **{{ui:voice.tabs.model}} → {{ui:voice.model.profiles.title}}** に表示され、次回からはそのまま選んで使えます。
+保存したクローン音色は **{{ui:voice.voices.title}}** の一覧に残り、いつでも切り替えて戻せます。まだ一度も生成していないクローン音色はアプリを閉じるまでしか保持されないため、再起動後は追加し直してください。クローン音色を削除しても、その音色で作った音声は再生できますが、**{{ui:voice.phrases.status.stale}}** と表示されます。
 
 ## 方法 3：微調整音色（上級）
 
@@ -45,7 +50,7 @@
 3. **ボーカル分離**：[Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) で背景音を除去し、`Vocals` のドライボイスを書き出して、全体を聴いて確認します。
 4. **データセットの作成**：無音区間で分割し、24kHz にリサンプリングして、ASR で書き起こしたあと人手でテキストを校正します。
 5. **学習**：音声の離散コードと speaker embedding を生成し、Qwen3-TTS 0.6B CustomVoice を微調整します。Docker での実行を推奨します。ビルド済みイメージは `ghcr.io/mozi1924/qwen3-tts-easyfinetuning` です。
-6. **エクスポート**：GGUF のデプロイフォルダーを書き出し、**{{ui:voice.tabs.model}} → {{ui:voice.model.finetuned.title}}** で **{{ui:voice.model.finetuned.import}}** をクリックします。その後、一括生成で **{{ui:voice.phrases.generate.finetunedSource}}** を選びます。
+6. **エクスポート**：GGUF のデプロイフォルダーを書き出し、**{{ui:voice.tabs.voices}}** で **{{ui:voice.voices.addFineTuned}}** をクリックします。その後、**{{ui:voice.voices.title}}** の一覧で選びます。
 
 データと環境の要件：
 
@@ -79,7 +84,7 @@ TTS を使いたくない場合や、効果音を使いたい場合は、音声�
 
 ![HTTP 音声サービスの設定例](../../../shared/img/changelog/voice_http_jp.png)
 
-1. **{{ui:voice.tabs.model}} → {{ui:voice.http.title}}** でプリセットを選び、**{{ui:voice.http.add}}** をクリックします。
+1. **{{ui:voice.tabs.voices}}** で **{{ui:voice.voices.addHttp}}** をクリックし、プリセットを選んで **{{ui:voice.http.add}}** をクリックします。
    - **{{ui:voice.http.preset.openaiCompatible}}**：POST `/v1/audio/speech`。多くのローカル TTS サーバーもこのインターフェースに対応しています。
    - **{{ui:voice.http.preset.googleCloud}}**：API キーを入力します。レスポンス JSON の `audioContent` から音声を取り出します。
    - **{{ui:voice.http.preset.customGet}}**：自作のローカル中継サービス用で、GET 1 回で音声ファイルを返します。CLI や SDK しかない TTS も、このような中継サービスで包めば利用できます。
@@ -93,7 +98,7 @@ TTS を使いたくない場合や、効果音を使いたい場合は、音声�
 
    プレースホルダーは位置に応じて自動でエスケープされる（URL エンコード、JSON 文字列、XML 実体参照）ため、テンプレートには `"input": "{text}"` のようにそのまま書けます。
 3. **{{ui:voice.http.form.testButton}}** で 1 文試聴し、問題なければ **{{ui:voice.http.form.save}}** をクリックします。
-4. **{{ui:voice.phrases.generate.title}}** で **{{ui:voice.phrases.generate.httpSource}}** と追加したサービスを選びます。あとは他のソースと同じように生成でき、**{{ui:voice.bindings.generateMissing}}** でも使われます。サービスは複数追加して切り替えられます。
+4. 保存するとサービスが **{{ui:voice.voices.title}}** の一覧に表示され、選ぶと既定の音色になります。あとは他のソースと同じように生成でき、**{{ui:voice.bindings.generateMissing}}** でも使われます。サービスは複数追加して切り替えられます。
 
    機能ページで文言が **{{ui:voice.binding.source.auto}}** または **{{ui:voice.binding.source.custom}}** の読み上げは、**{{ui:voice.binding.generationSource}}** でその一文だけ使うサービスを指定することもできます。文言が **{{ui:voice.binding.source.custom}}** のときは、**{{ui:voice.binding.generationLanguage}}** で生成言語も指定できます。
 
@@ -111,9 +116,11 @@ TTS を使いたくない場合や、効果音を使いたい場合は、音声�
 | 状態 | 意味 |
 | --- | --- |
 | **{{ui:voice.phrases.status.ready}}** | そのまま再生できる |
-| **{{ui:voice.phrases.status.stale}}** | 音色またはテキストが変更され、古い音声が使えなくなった |
+| **{{ui:voice.phrases.status.stale}}** | テキストが変わったか、生成に使った音色自体が変わった（クローン音色の削除、微調整音色の差し替え、HTTP サービスの設定変更）ため、古い音声が使えなくなった |
 | **{{ui:voice.phrases.status.pending}}** | まだ音声がない |
 | **{{ui:voice.phrases.status.imported}}** | インポートしたファイル由来 |
+
+一覧には既定ですべてのフレーズが表示されます。**読み上げが自動作成したフレーズを表示** のチェックを外すと、手動で追加したフレーズとインポートした音声だけを表示でき、テキストや名前で検索もできます。各行には言語と生成に使った音色が表示されます。**{{ui:voice.phrases.generateOne}}**・**{{ui:voice.phrases.regenerateOne}}** は既定の音色を使い、音声のインポート・編集・削除は行末の「⋯」メニューにあります。
 
 よく使う文を **{{ui:voice.phrases.add}}** から手動で作っておき、複数の機能ページでフレーズ集から参照して使い回すこともできます。
 

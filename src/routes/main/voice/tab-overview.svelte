@@ -1,40 +1,51 @@
 <script lang="ts">
-  import CircleCheckIcon from "virtual:icons/lucide/circle-check";
-  import CircleXIcon from "virtual:icons/lucide/circle-x";
-  import GaugeIcon from "virtual:icons/lucide/gauge";
+  /**
+   * @file "播报" tab: playback settings, then every voice binding configured
+   * on the feature pages with the voice its audio is in, and the two ways
+   * to bring that audio up to date (generate what's missing, regenerate
+   * audio made with a voice other than the one now in use).
+   */
+  import PlayIcon from "virtual:icons/lucide/play";
   import RefreshCwIcon from "virtual:icons/lucide/refresh-cw";
-  import SquareIcon from "virtual:icons/lucide/square";
+  import SparklesIcon from "virtual:icons/lucide/sparkles";
   import { commands } from "$lib/bindings";
-  import type { EngineBackend, VoiceBackendStatus } from "$lib/bindings";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
-    type VoiceGenerationBackendSetting,
+    VOICE_PRIORITY_TIERS,
+    type VoicePhraseBinding,
     type VoiceQueuePolicySetting,
   } from "$lib/settings-store";
-  import { refreshVoiceStatus, VOICE } from "$lib/stores/voice-store.svelte";
+  import { VOICE } from "$lib/stores/voice-store.svelte";
+  import {
+    listVoiceBindingOverview,
+    overviewGroups,
+    type VoiceBindingOverviewEntry,
+  } from "$lib/voice/overview";
+  import { currentPhraseIndex } from "$lib/voice/sync.svelte";
+  import { buildVoiceBindingView } from "$lib/voice/view";
+  import {
+    currentDefaultVoice,
+    currentVoiceLookup,
+    describeOutcome,
+    generateTargets,
+  } from "$lib/voice/voice-actions.svelte";
+  import {
+    entryVoiceState,
+    expectedVoice,
+    voiceMismatch,
+    type EntryVoiceState,
+    type VoiceIdentity,
+  } from "$lib/voice/voice-identity";
+  import { openRoute, openVoiceTab } from "$lib/voice/voice-page.svelte";
   import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import GenerationProgress from "./generation-progress.svelte";
+  import { PRIORITY_LABEL_KEYS } from "$lib/voice/priority-labels";
 
   const voice = $derived(SETTINGS.voice.state);
-  const status = $derived(VOICE.status);
   const operationActive = $derived(VOICE.operation.kind !== "idle");
-  const generationBackends: {
-    value: VoiceGenerationBackendSetting;
-    labelKey: MessageKey;
-  }[] = [
-    { value: "auto", labelKey: "voice.backend.auto" },
-    { value: "cpu", labelKey: "voice.backend.cpu" },
-    { value: "vulkan", labelKey: "voice.backend.vulkan" },
-  ];
 
-  $effect(() => {
-    const current = SETTINGS.voice.state.generationBackend as string;
-    if (!generationBackends.some((backend) => backend.value === current)) {
-      SETTINGS.voice.state.generationBackend = "auto";
-    }
-  });
-
-  const queuePolicies: {
+  const QUEUE_POLICIES: {
     value: VoiceQueuePolicySetting;
     labelKey: MessageKey;
   }[] = [
@@ -45,262 +56,378 @@
     },
   ];
 
-  async function stopPlayback() {
-    await commands.voiceStopPlayback();
+  const TEXT_SOURCE_KEYS: Record<VoicePhraseBinding["source"], MessageKey> = {
+    auto: "voice.binding.source.auto",
+    custom: "voice.binding.source.custom",
+    phrase: "voice.binding.source.phrase",
+  };
+
+  type Filter = "all" | "pending" | "mismatched";
+  let filter = $state<Filter>("all");
+  let message = $state<string | null>(null);
+  let previewingId = $state<string | null>(null);
+
+  const lookup = $derived(currentVoiceLookup());
+  const defaultVoice = $derived(currentDefaultVoice());
+
+  type Row = {
+    entry: VoiceBindingOverviewEntry;
+    expected: VoiceIdentity | null;
+    state: EntryVoiceState;
+    ready: boolean;
+  };
+
+  function phraseIdsOf(entry: VoiceBindingOverviewEntry): string[] {
+    return [entry.phraseId, ...entry.tierPhraseIds].filter(
+      (id): id is string => !!id,
+    );
   }
 
-  async function refreshAll() {
-    // Explicit user action: bypass the backend probe cache so a stale
-    // "unavailable" reading (e.g. after installing the Vulkan runtime)
-    // can be corrected without restarting the app.
-    await refreshVoiceStatus(true);
+  const rows = $derived.by((): Row[] =>
+    listVoiceBindingOverview(buildVoiceBindingView(), currentPhraseIndex()).map(
+      (entry) => {
+        const expected = expectedVoice(entry.binding, defaultVoice);
+        const state = entryVoiceState({
+          phraseIds: phraseIdsOf(entry),
+          expectedCount:
+            entry.binding.source === "phrase"
+              ? 1
+              : Math.max(1, entry.phrases.length),
+          bundledFallback: entry.bundledFallback,
+          expected,
+          activeVoiceOf: lookup.activeVoiceOf,
+        });
+        return { entry, expected, state, ready: state.done >= state.total };
+      },
+    ),
+  );
+
+  const pendingRows = $derived(rows.filter((row) => !row.ready));
+  const mismatchedRows = $derived(rows.filter((row) => row.state.mismatched));
+  const readyCount = $derived(
+    rows.filter((row) => row.ready && !row.state.mismatched).length,
+  );
+
+  const filters = $derived<{ id: Filter; count: number }[]>([
+    { id: "all", count: rows.length },
+    { id: "pending", count: pendingRows.length },
+    { id: "mismatched", count: mismatchedRows.length },
+  ]);
+
+  const visibleRows = $derived(
+    filter === "pending"
+      ? pendingRows
+      : filter === "mismatched"
+        ? mismatchedRows
+        : rows,
+  );
+
+  const groups = $derived(
+    overviewGroups()
+      .map((meta) => ({
+        meta,
+        rows: visibleRows.filter((row) => row.entry.navigateTo === meta.group),
+      }))
+      .filter((group) => group.rows.length > 0),
+  );
+
+  function priorityLabel(priority: number): string {
+    const tier = VOICE_PRIORITY_TIERS.find(
+      (candidate) => (candidate.value ?? 0) === priority,
+    );
+    return tier ? t(PRIORITY_LABEL_KEYS[tier.id]) : String(priority);
   }
 
-  function backendStatus(backend: EngineBackend): VoiceBackendStatus | null {
-    if (!status) return null;
-    return status.backends[backend];
-  }
-
-  function backendStateLabel(backend: EngineBackend): string {
-    const entry = backendStatus(backend);
-    if (!entry || entry.engine.kind === "missing") {
-      return t("voice.backend.missing");
+  function textSourceLabel(entry: VoiceBindingOverviewEntry): string {
+    if (entry.navigateTo === "alerts" && entry.binding.source === "auto") {
+      return t("voice.binding.source.preset");
     }
-    if (entry.engine.kind === "ready") {
-      const device = entry.engine.probe.devices.find(
-        (candidate) => candidate.backend === backend,
-      );
-      return device?.name ?? t("voice.backend.ready");
+    return t(TEXT_SOURCE_KEYS[entry.binding.source]);
+  }
+
+  function voiceText(state: EntryVoiceState): string {
+    if (state.voice === null) return "—";
+    if (state.voice === "mixed") return t("voice.voices.label.mixed");
+    return lookup.label(state.voice);
+  }
+
+  async function tryPlay(entry: VoiceBindingOverviewEntry) {
+    if (!entry.phraseId) return;
+    previewingId = entry.id;
+    try {
+      await commands.voiceTestTrigger(entry.phraseId);
+    } finally {
+      previewingId = null;
     }
-    return entry.engine.kind === "incompatible"
-      ? entry.engine.reason
-      : entry.engine.message;
+  }
+
+  async function generate(target: Row[], mode: "missing" | "mismatched") {
+    message = null;
+    const expectedOf = new Map(
+      target.map((row) => [row.entry.binding, row.expected]),
+    );
+    const outcome = await generateTargets(
+      target.map((row) => ({
+        binding: row.entry.binding,
+        phrases: row.entry.phrases,
+      })),
+      (phraseId, { binding }) => {
+        const actual = lookup.activeVoiceOf(phraseId);
+        if (mode === "missing") return actual === null;
+        return (
+          actual !== null &&
+          voiceMismatch(actual, expectedOf.get(binding) ?? null)
+        );
+      },
+    );
+    message =
+      describeOutcome(outcome) ?? t("voice.bindings.generateMissing.none");
   }
 </script>
 
 <div class="space-y-5">
-  <section class="border-border/60 bg-card/60 space-y-4 rounded-lg border p-5">
-    <div class="space-y-1">
-      <h2 class="text-foreground text-base font-semibold">
-        {t("voice.overview.playback.title")}
-      </h2>
-      <p class="text-muted-foreground text-xs">
-        {t("voice.overview.playback.description")}
-      </p>
-    </div>
-
-    <fieldset disabled={operationActive} class="space-y-4 disabled:opacity-60">
-      <SettingsSwitch
-        label={t("voice.overview.enabled")}
-        description={t("voice.overview.enabledDescription")}
-        bind:checked={SETTINGS.voice.state.enabled}
-      />
-
-      <div class="grid gap-4 md:grid-cols-2">
-        <label class="text-muted-foreground text-xs">
-          {t("voice.overview.volume", {
-            value: Math.round(voice.volume * 100),
-          })}
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            class="mt-2 w-full"
-            value={voice.volume}
-            oninput={(event) => {
-              SETTINGS.voice.state.volume = Number(
-                (event.currentTarget as HTMLInputElement).value,
-              );
-            }}
-          />
-        </label>
-
-        <label class="text-muted-foreground text-xs">
-          {t("voice.overview.queuePolicy")}
-          <select
-            class="border-border/60 bg-muted/30 text-foreground mt-2 w-full rounded border px-3 py-2 text-sm"
-            value={voice.queuePolicy}
-            onchange={(event) => {
-              SETTINGS.voice.state.queuePolicy = (
-                event.currentTarget as HTMLSelectElement
-              ).value as VoiceQueuePolicySetting;
-            }}
-          >
-            {#each queuePolicies as policy (policy.value)}
-              <option value={policy.value}>{t(policy.labelKey)}</option>
-            {/each}
-          </select>
-        </label>
-      </div>
-    </fieldset>
-
-    <button
-      type="button"
-      class="border-border/60 hover:bg-muted/40 flex items-center gap-2 rounded border px-3 py-1.5 text-xs"
-      onclick={stopPlayback}
-    >
-      <SquareIcon class="h-3.5 w-3.5" />
-      {t("voice.overview.stopPlayback")}
-    </button>
-  </section>
-
-  <section class="border-border/60 bg-card/60 space-y-4 rounded-lg border p-5">
-    <div class="flex items-center gap-2">
-      <GaugeIcon class="text-primary h-4 w-4" />
-      <h2 class="text-foreground text-base font-semibold">
-        {t("voice.backend.title")}
-      </h2>
-    </div>
-
-    <div
-      class="border-border/60 grid grid-cols-3 overflow-hidden rounded-lg border"
-    >
-      {#each generationBackends as backend (backend.value)}
-        <button
-          type="button"
-          class="border-border/60 min-h-10 border-r px-3 py-2 text-sm font-medium last:border-r-0 {voice.generationBackend ===
-          backend.value
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-background/40 text-foreground hover:bg-muted/50'}"
-          disabled={operationActive}
-          onclick={() => {
-            SETTINGS.voice.state.generationBackend = backend.value;
+  <section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
+    <SettingsSwitch
+      label={t("voice.overview.enabled")}
+      description={t("voice.overview.enabledDescription")}
+      bind:checked={SETTINGS.voice.state.enabled}
+    />
+    <div class="grid items-end gap-4 px-3 md:grid-cols-2">
+      <label class="text-muted-foreground text-xs">
+        {t("voice.overview.volume", { value: Math.round(voice.volume * 100) })}
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          class="mt-2 w-full"
+          value={voice.volume}
+          oninput={(event) => {
+            SETTINGS.voice.state.volume = Number(event.currentTarget.value);
+          }}
+        />
+      </label>
+      <label class="text-muted-foreground text-xs">
+        {t("voice.overview.queuePolicy")}
+        <select
+          class="border-border/60 bg-muted/30 text-foreground mt-2 w-full rounded border px-3 py-2 text-sm"
+          value={voice.queuePolicy}
+          onchange={(event) => {
+            SETTINGS.voice.state.queuePolicy = event.currentTarget
+              .value as VoiceQueuePolicySetting;
           }}
         >
-          {t(backend.labelKey)}
+          {#each QUEUE_POLICIES as policy (policy.value)}
+            <option value={policy.value}>{t(policy.labelKey)}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="text-foreground text-sm">
+          {t("voice.overview.defaultVoice")}
+          <span class="font-semibold">{lookup.label(defaultVoice)}</span>
+          <button
+            type="button"
+            class="text-primary ml-2 text-xs hover:underline"
+            onclick={() => openVoiceTab("voices")}
+          >
+            {t("voice.overview.changeVoice")}
+          </button>
+        </div>
+        <p class="text-muted-foreground text-xs">
+          {t("voice.overview.counts", {
+            total: rows.length,
+            ready: readyCount,
+            pending: pendingRows.length,
+            mismatched: mismatchedRows.length,
+          })}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 rounded px-3 py-2 text-sm font-medium disabled:opacity-50"
+          disabled={operationActive || pendingRows.length === 0}
+          onclick={() => generate(pendingRows, "missing")}
+        >
+          <SparklesIcon class="h-4 w-4" />
+          {t("voice.bindings.generateMissing")}
+        </button>
+        <button
+          type="button"
+          class="border-border/60 hover:bg-muted/40 flex items-center gap-1.5 rounded border px-3 py-2 text-sm font-medium disabled:opacity-50"
+          disabled={operationActive || mismatchedRows.length === 0}
+          title={t("voice.overview.regenerateMismatched.hint")}
+          onclick={() => generate(mismatchedRows, "mismatched")}
+        >
+          <RefreshCwIcon class="h-4 w-4" />
+          {t("voice.overview.regenerateMismatched", {
+            count: mismatchedRows.length,
+          })}
+        </button>
+      </div>
+    </div>
+    <GenerationProgress />
+    {#if message}
+      <p class="text-muted-foreground text-xs break-all">{message}</p>
+    {/if}
+  </section>
+
+  {#if rows.length === 0}
+    <section class="border-border/60 bg-card/60 rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">{t("voice.bindings.empty")}</p>
+    </section>
+  {:else}
+    <div class="flex flex-wrap gap-2" role="radiogroup">
+      {#each filters as { id, count } (id)}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={filter === id}
+          class="rounded-full border px-3 py-1 text-xs transition-colors {filter ===
+          id
+            ? 'border-primary bg-primary/10 text-primary'
+            : 'border-border/60 text-muted-foreground hover:bg-muted/40'}"
+          onclick={() => (filter = id)}
+        >
+          {t(`voice.overview.filter.${id}`)} ({count})
         </button>
       {/each}
     </div>
 
-    <div class="divide-border/60 divide-y border-y">
-      {#each ["cpu", "vulkan"] as backend (backend)}
-        {@const entry = backendStatus(backend as EngineBackend)}
-        <div class="flex min-h-12 items-center justify-between gap-3 py-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 text-sm font-medium">
-              {#if entry?.engine.kind === "ready"}
-                <CircleCheckIcon class="h-4 w-4 shrink-0 text-emerald-500" />
-              {:else}
-                <CircleXIcon class="text-muted-foreground h-4 w-4 shrink-0" />
-              {/if}
-              <span>{t(`voice.backend.${backend}` as MessageKey)}</span>
-              {#if status?.backends.recommended === backend}
-                <span class="text-primary text-xs"
-                  >{t("voice.backend.recommended")}</span
+    {#each groups as group (group.meta.group)}
+      <section
+        class="border-border/60 bg-card/60 space-y-3 rounded-xl border p-5"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-foreground text-sm font-semibold">
+            {t(group.meta.titleKey)}
+          </h3>
+          <button
+            type="button"
+            class="border-border/60 hover:bg-muted/40 rounded border px-2 py-1 text-xs"
+            onclick={() => openRoute(group.meta.route)}
+          >
+            {t(group.meta.navigateKey)}
+          </button>
+        </div>
+
+        <div class="border-border/50 overflow-x-auto rounded-lg border">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-muted/20 text-muted-foreground">
+              <tr>
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.subject")}</th
                 >
-              {/if}
-            </div>
-            <div
-              class="text-muted-foreground mt-0.5 truncate text-xs"
-              title={backendStateLabel(backend as EngineBackend)}
-            >
-              {backendStateLabel(backend as EngineBackend)}
-            </div>
-          </div>
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.event")}</th
+                >
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.source")}</th
+                >
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.voice")}</th
+                >
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.priority")}</th
+                >
+                <th class="px-3 py-2 font-medium"
+                  >{t("voice.bindings.column.status")}</th
+                >
+                <th class="px-3 py-2 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-border/40 divide-y">
+              {#each group.rows as row (row.entry.id)}
+                {@const entry = row.entry}
+                <tr class="hover:bg-muted/10">
+                  <td class="text-foreground px-3 py-2 font-medium">
+                    <div class="flex items-center gap-2">
+                      <span>{entry.subjectLabel}</span>
+                      {#if entry.monsterBuffSourceScope}
+                        <span
+                          class="bg-primary/10 text-primary shrink-0 rounded px-1.5 py-0.5 text-[10px] font-normal"
+                        >
+                          {entry.monsterBuffSourceScope === "localPlayerSource"
+                            ? t(
+                                "monsterMonitor.buffVoice.scope.localPlayerSource",
+                              )
+                            : t("monsterMonitor.buffVoice.scope.anySource")}
+                        </span>
+                      {/if}
+                    </div>
+                  </td>
+                  <td class="text-muted-foreground px-3 py-2"
+                    >{t(entry.eventLabelKey)}</td
+                  >
+                  <td class="text-muted-foreground px-3 py-2"
+                    >{textSourceLabel(entry)}</td
+                  >
+                  <td class="px-3 py-2">
+                    {#if row.state.mismatched && row.expected}
+                      <span
+                        class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-500"
+                        title={t("voice.voices.mismatchHint", {
+                          voice: lookup.label(row.expected),
+                        })}
+                      >
+                        {voiceText(row.state)}
+                      </span>
+                    {:else}
+                      <span class="text-muted-foreground"
+                        >{voiceText(row.state)}</span
+                      >
+                    {/if}
+                  </td>
+                  <td class="text-muted-foreground px-3 py-2"
+                    >{priorityLabel(entry.priority)}</td
+                  >
+                  <td class="px-3 py-2">
+                    {#if row.ready}
+                      <span
+                        class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-500"
+                      >
+                        {t("voice.bindings.status.ready")}
+                      </span>
+                    {:else if row.state.done > 0}
+                      <span
+                        class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-500"
+                      >
+                        {t("voice.bindings.status.partial", {
+                          done: row.state.done,
+                          total: row.state.total,
+                        })}
+                      </span>
+                    {:else}
+                      <span
+                        class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-500"
+                      >
+                        {t("voice.bindings.status.pending")}
+                      </span>
+                    {/if}
+                  </td>
+                  <td class="px-3 py-2 text-right">
+                    <button
+                      type="button"
+                      class="border-border/60 hover:bg-muted/40 inline-flex items-center gap-1 rounded border px-2 py-1 disabled:opacity-50"
+                      disabled={!row.ready || previewingId === entry.id}
+                      onclick={() => tryPlay(entry)}
+                    >
+                      <PlayIcon class="h-3 w-3" />
+                      {t("voice.bindings.tryPlay")}
+                    </button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
         </div>
-      {/each}
-    </div>
-  </section>
-
-  <section class="border-border/60 bg-card/60 space-y-4 rounded-lg border p-5">
-    <div class="flex items-center justify-between">
-      <h2 class="text-foreground text-base font-semibold">
-        {t("voice.overview.status.title")}
-      </h2>
-      <button
-        type="button"
-        class="border-border/60 hover:bg-muted/40 flex items-center gap-2 rounded border px-3 py-1.5 text-xs disabled:opacity-50"
-        disabled={VOICE.statusLoading}
-        onclick={refreshAll}
-      >
-        <RefreshCwIcon
-          class="h-3.5 w-3.5 {VOICE.statusLoading ? 'animate-spin' : ''}"
-        />
-        {t("voice.overview.status.refresh")}
-      </button>
-    </div>
-
-    {#if VOICE.error || VOICE.phraseError}
-      <div
-        class="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-3 py-2 text-xs"
-      >
-        {VOICE.error || VOICE.phraseError}
-      </div>
-    {/if}
-
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="border-border/60 bg-background/50 rounded-lg border p-3">
-        <div class="text-muted-foreground text-xs">
-          {t("voice.overview.status.model")}
-        </div>
-        <div class="mt-1 flex items-center gap-1.5 text-sm font-medium">
-          {#if status?.model.kind === "ready"}
-            <CircleCheckIcon class="h-4 w-4 text-emerald-500" />
-            <span class="truncate">{status.model.version}</span>
-          {:else if status?.model.kind === "corrupt"}
-            <CircleXIcon class="text-destructive h-4 w-4" />
-            <span class="text-destructive truncate" title={status.model.reason}
-              >{status.model.version}</span
-            >
-          {:else}
-            <CircleXIcon class="text-muted-foreground h-4 w-4" />
-            <span>{t("voice.overview.status.modelMissing")}</span>
-          {/if}
-        </div>
-      </div>
-
-      <div class="border-border/60 bg-background/50 rounded-lg border p-3">
-        <div class="text-muted-foreground text-xs">
-          {t("voice.overview.status.sidecar")}
-        </div>
-        <div class="mt-1 flex items-center gap-1.5 text-sm font-medium">
-          {#if status?.engine.kind === "ready"}
-            <CircleCheckIcon class="h-4 w-4 text-emerald-500" />
-            <span>{t("voice.overview.status.sidecarReady")}</span>
-          {:else if status?.engine.kind === "incompatible"}
-            <CircleXIcon class="text-destructive h-4 w-4" />
-            <span class="text-destructive truncate" title={status.engine.reason}
-              >{status.engine.reason}</span
-            >
-          {:else if status?.engine.kind === "error"}
-            <CircleXIcon class="text-destructive h-4 w-4" />
-            <span
-              class="text-destructive truncate"
-              title={status.engine.message}>{status.engine.message}</span
-            >
-          {:else}
-            <CircleXIcon class="text-destructive h-4 w-4" />
-            <span>{t("voice.overview.status.sidecarMissing")}</span>
-          {/if}
-        </div>
-      </div>
-
-      <div class="border-border/60 bg-background/50 rounded-lg border p-3">
-        <div class="text-muted-foreground text-xs">
-          {t("voice.overview.status.profiles")}
-        </div>
-        <div class="mt-1 text-sm font-medium">
-          {status?.catalog.profiles.length ?? 0}
-        </div>
-      </div>
-
-      <div class="border-border/60 bg-background/50 rounded-lg border p-3">
-        <div class="text-muted-foreground text-xs">
-          {t("voice.overview.status.phrases")}
-        </div>
-        <div class="mt-1 text-sm font-medium">
-          {status?.catalog.phrases.length ?? 0}
-        </div>
-      </div>
-    </div>
-
-    {#if status && status.generation.kind !== "idle"}
-      <div
-        class="border-primary/40 bg-primary/10 text-primary rounded-lg border px-3 py-2 text-xs"
-      >
-        {t("voice.overview.status.generating")}
-      </div>
-    {/if}
-  </section>
+      </section>
+    {/each}
+  {/if}
 </div>

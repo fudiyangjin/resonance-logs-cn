@@ -18,7 +18,7 @@
 
 新配置或修改自定义文案的播报需要生成离线音频：
 
-1. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}**。
+1. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**。
 2. 在列表中可以看到刚才配置的条目，状态为待生成。
 3. 点击右上角的 **{{ui:voice.bindings.generateMissing}}**，应用将在后台批量生成音频。
 4. 生成完成后状态显示为 **{{ui:voice.bindings.status.ready}}**，可以点击右侧的 **{{ui:voice.bindings.tryPlay}}** 试听效果。

@@ -13,14 +13,14 @@ Voice announcements take two steps:
 
 ## Quick start
 
-1. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}** and click **{{ui:voice.model.install}}** to install the voice model. The download source defaults to **{{ui:voice.model.downloadSourceAuto}}**; you normally don't need to change it.
+1. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** and click **{{ui:voice.model.install}}** to install the voice model. The download source defaults to **{{ui:voice.model.downloadSourceAuto}}**; you normally don't need to change it.
 2. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
 3. Bind an announcement on a feature page (see below).
-4. Go back to **{{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}**. By default this uses the preset voice for your UI language, so no preparation is needed.
+4. Go back to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**. By default this uses the preset voice for your UI language, so no preparation is needed.
 5. Click **{{ui:voice.bindings.tryPlay}}** to listen. If it sounds right, you're ready to play.
 
 > [!TIP]
-> Leave **{{ui:voice.backend.title}}** at **{{ui:voice.backend.auto}}**. Generation is much faster if your graphics card supports Vulkan. If it shows **{{ui:voice.backend.missing}}**, install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU.
+> Leave **{{ui:voice.backend.title}}** (under **{{ui:voice.tabs.advanced}}**) at **{{ui:voice.backend.auto}}**. Generation is much faster if your graphics card supports Vulkan. If it shows **{{ui:voice.backend.missing}}**, install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU.
 
 ## Binding announcements on feature pages
 
@@ -55,7 +55,7 @@ A few things to note:
 - Skill announcements only cover your own character; the skill doesn't need to be in the Skill CD monitor. For skills with multiple charges, "ready" is announced **every time a charge comes back**, and "x seconds before ready" applies to each charge too.
 - "x seconds left" and "x seconds before ready" **start** speaking with x seconds left by default. Two switches next to the seconds, both off by default, change that:
   - **{{ui:voice.binding.finishBefore}}**: start earlier by the length of the audio, so it has **finished** with x seconds left (a 3-second line set to 5 seconds starts with 8 seconds left). Until the audio is generated its length is unknown, so it is not moved.
-  - **{{ui:voice.binding.countdown}}**: after the line, count the seconds down, each digit on its own second, from 10 at most. Together with the previous switch the count starts at x; on its own it starts at the whole seconds left once the line is over (a 3-second line set to 5 seconds is followed by "2, 1"). The digits ship with the app as one set shared by every countdown. To hear them in your own voice, go to **{{ui:voice.countdown.title}}** at the bottom of **{{ui:voice.tabs.alerts}}**, set **{{ui:voice.countdown.source}}** to **{{ui:voice.countdown.source.custom}}** and generate them. Your digits are kept apart from the preset ones, so you can switch back to **{{ui:voice.binding.source.preset}}** at any time; a digit that is not generated yet still plays the preset one.
+  - **{{ui:voice.binding.countdown}}**: after the line, count the seconds down, each digit on its own second, from 10 at most. Together with the previous switch the count starts at x; on its own it starts at the whole seconds left once the line is over (a 3-second line set to 5 seconds is followed by "2, 1"). The digits ship with the app as one set shared by every countdown. To hear them in your own voice, go to **{{ui:voice.countdown.title}}** at the bottom of **{{ui:voice.tabs.voices}}**, set **{{ui:voice.countdown.source}}** to **{{ui:voice.countdown.source.custom}}** and generate them. Your digits are kept apart from the preset ones, so you can switch back to **{{ui:voice.binding.source.preset}}** at any time; a digit that is not generated yet still plays the preset one.
   - A countdown plays **over** other announcements; neither waits for the other. Only one countdown counts at a time, and a higher-priority one can take over.
   - A countdown follows the real remaining time: when the buff is refreshed, the cooldown is reduced or the mechanic re-triggers, the remaining digits stop at once, and the line and the count play again when the new time reaches x seconds. If the target is gone, the count just stops.
 - "x seconds left" and "x seconds before ready": if an update (a cooldown reduction, a shortened buff, a re-triggered mechanic) makes the remaining time jump just past x seconds (by no more than 1.5 seconds), the announcement plays right away. Nothing is played if it jumped further (set to 5 seconds with only 3 left) or has already ended, or if the line waited more than 1.5 seconds behind another one. If the remaining time is already below x seconds when it first appears, nothing is announced.
@@ -65,9 +65,11 @@ A few things to note:
 
 ## Announcement overview
 
-**{{ui:voice.tabs.bindings}}** collects the announcements from every feature page, grouped by source, and shows each one's target, event, text source, priority and status. It is view-only; you cannot create announcements here:
+The top of the **{{ui:voice.tabs.overview}}** tab holds the playback settings and the default voice; below it, the announcements from every feature page are grouped by source, showing each one's target, event, text source, **{{ui:voice.bindings.column.voice}}**, priority and status. It is view-only; you cannot create announcements here:
 
 - When the status is **{{ui:voice.bindings.status.pending}}**, click **{{ui:voice.bindings.generateMissing}}**.
+- When the voice is highlighted (**{{ui:voice.overview.filter.mismatched}}**), the audio was made with another voice; click **Regenerate in current voice** to update it. Until then the old audio keeps playing.
+- Use the filters above the list to show only announcements to generate or in another voice.
 - Click "Go to…" to jump to the corresponding feature page and edit it.
 
 > [!NOTE]

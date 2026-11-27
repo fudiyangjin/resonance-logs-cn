@@ -20,7 +20,7 @@
 
 1. 在 **{{ui:monsterMonitor.bossDbm.voice.title}}** 中添加这个技能，事件选 **触发时**。
 2. 文案选自定义，输入「分摊，靠近」。
-3. 到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
+3. 到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
 4. 大招提醒比较重要，把这条播报的优先级设为 **高**，以免被普通播报挡住，见 [播放与优先级](../../voice/playback.md#优先级与队列)。
 
 ## 效果

@@ -19,7 +19,7 @@
 
 ## 第 3 步：配置语音
 
-给这个技能打开 **触发时** 播报，文案选自定义，输入「快躲开」；再到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
+给这个技能打开 **触发时** 播报，文案选自定义，输入「快躲开」；再到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
 
 ## 第 4 步：打开怪物技能区
 

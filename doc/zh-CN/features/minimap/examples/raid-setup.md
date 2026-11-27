@@ -25,7 +25,7 @@
 
 1. 进入副本（或者直接展开 **{{ui:minimap.settings.voiceCues.title}}**），找到 **{{ui:minimap.s3Raid.shareGroup}}**、**{{ui:minimap.s3Raid.killMark.group}}** 等需要提醒的机制。
 2. 为每个机制填写简短文案，例如「分摊」「去角落」。
-3. 到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
+3. 到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
 
 > [!TIP]
 > 文案越短播报越快。同一时间可能有多个机制，建议把最致命的机制设为高优先级，见 [优先级与队列](../../voice/playback.md#优先级与队列)。

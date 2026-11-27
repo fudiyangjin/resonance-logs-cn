@@ -1,6 +1,6 @@
 # 音色与短句
 
-播报文案配置好后，需要生成对应的音频才能播放。本页介绍音色的五种来源，以及如何管理 **{{ui:voice.tabs.phrases}}**。
+播报文案配置好后，需要生成对应的音频才能播放。生成用的音色在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 中选择：预置音色和你添加的克隆、微调、HTTP 音色并列在 **{{ui:voice.voices.title}}** 列表里，选中哪个，之后就用哪个生成，随时可以切换。本页介绍音色的五种来源，以及如何管理 **{{ui:voice.tabs.phrases}}**。
 
 | 方式 | 准备工作 | 效果 | 适合 |
 | --- | --- | --- | --- |
@@ -10,29 +10,34 @@
 | [导入音频](#方式四导入现成音频) | 现成的音频文件 | 就是原音频 | 音效、录音、不想用 TTS |
 | [HTTP 语音服务](#方式五http-语音服务) | 一个能通过 HTTP 调用的 TTS | 取决于所用的服务 | 已有喜欢的 TTS，或不想在本机跑模型 |
 
-前三种方式生成音频前，需要先在 **{{ui:voice.tabs.model}}** 中安装语音模型。导入音频和 HTTP 语音服务不需要模型。
+前三种方式需要本地语音模型：没有安装时，**{{ui:voice.tabs.voices}}** 页下方会显示 **{{ui:voice.model.install}}**。导入音频和 HTTP 语音服务不需要模型。
+
+## 换了音色之后
+
+每条音频都会标明生成它的音色，例如「克隆 · 蒂娜」：**{{ui:voice.tabs.overview}}** 页的 **{{ui:voice.bindings.column.voice}}** 列、短句库的每一行，以及功能页里每条播报的生成按钮旁都能看到。
+
+切换默认音色后，已有的音频不会自动重新生成，照常播放。和现在应使用的音色不同的播报会标为 **{{ui:voice.overview.filter.mismatched}}**，到 **{{ui:voice.tabs.overview}}** 页点 **用当前音色重新生成** 即可一次更新。
 
 ## 方式一：预置音色
 
-在 **{{ui:voice.tabs.phrases}} → {{ui:voice.phrases.generate.title}}** 中选择 **{{ui:voice.phrases.generate.presetSource}}**（默认选中），勾选短句后点 **{{ui:voice.phrases.generate.start}}**。在播报总览中点 **{{ui:voice.bindings.generateMissing}}** 时同样默认使用预置音色。
+在 **{{ui:voice.tabs.voices}}** 中选中 **{{ui:voice.voices.preset.title}}**（默认就是它），然后到 **{{ui:voice.tabs.overview}}** 点 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后点 **用 … 生成**。
 
 - 预置音色按**当前界面语言**自动选择（简体中文 / English / 日本語），与短句本身是什么语言无关。
-- 切换界面语言后再生成，会自动改用新语言的预置音色。
+- 切换界面语言后，预置声线随之改变；之前用其他语言声线生成的播报会显示 **{{ui:voice.overview.filter.mismatched}}**。
+- 功能页中单条播报的 **{{ui:voice.binding.generationSource}}** 可以单独指定某种语言的预置音色。
 
 ## 方式二：克隆音色
 
 只需一段参考音频，无需训练。
 
-![克隆音色批量生成](../../../shared/img/voice/voice_2.png)
-
-1. 在 **{{ui:voice.phrases.generate.title}}** 中选择 **{{ui:voice.phrases.generate.cloneSource}}**。
-2. 选择 **{{ui:voice.phrases.generate.useExisting}}**，或者 **{{ui:voice.phrases.generate.createNew}}**：填写 **{{ui:voice.phrases.generate.newProfileName}}**，点 **{{ui:voice.phrases.generate.pickReference}}**。可以勾选 **{{ui:voice.phrases.generate.keepReference}}**。
-3. 勾选要生成的短句（可以 **{{ui:voice.phrases.generate.selectAll}}**），点 **{{ui:voice.phrases.generate.start}}**。
+1. 在 **{{ui:voice.tabs.voices}}** 中点 **{{ui:voice.voices.addClone}}**，填写 **{{ui:voice.voices.clone.name}}**，点 **{{ui:voice.voices.clone.pickReference}}**。可以勾选 **{{ui:voice.voices.clone.keepReference}}**。
+2. 点 **{{ui:voice.voices.clone.add}}**。新音色会成为默认音色，并显示 **{{ui:voice.voices.badge.notGenerated}}**：音色特征在第一次用它生成语音时提取。
+3. 到 **{{ui:voice.tabs.overview}}** 点 **{{ui:voice.bindings.generateMissing}}** 或 **用当前音色重新生成**，也可以在短句库勾选短句后生成。生成完成后，这个克隆音色就保存下来了。
 
 > [!TIP]
 > 参考音频选 **5～10 秒的角色干声**：只有一个人说话，清晰，没有背景音乐和混响。参考音频越干净，克隆出来越像。
 
-保存过的音色会出现在 **{{ui:voice.tabs.model}} → {{ui:voice.model.profiles.title}}** 中，下次直接选用即可。
+保存的克隆音色会一直留在 **{{ui:voice.voices.title}}** 列表中，随时可以切换回来。还没用它生成过的克隆音色只保留到应用关闭，重启后需要重新添加。删除克隆音色后，用它生成的音频仍能播放，但会显示 **{{ui:voice.phrases.status.stale}}**。
 
 ## 方式三：微调音色（进阶）
 
@@ -45,7 +50,7 @@
 3. **分离人声**：用 [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) 去掉背景音，导出 `Vocals` 干声，并完整试听检查。
 4. **制作数据集**：按静音切分，重采样到 24kHz，用 ASR 转写后人工校对文本。
 5. **训练**：生成音频离散码和 speaker embedding，微调 Qwen3-TTS 0.6B CustomVoice。推荐在 Docker 中运行，预构建镜像为 `ghcr.io/mozi1924/qwen3-tts-easyfinetuning`。
-6. **导出**：导出 GGUF 部署目录，在 **{{ui:voice.tabs.model}} → {{ui:voice.model.finetuned.title}}** 中点 **{{ui:voice.model.finetuned.import}}**。之后在批量生成中选择 **{{ui:voice.phrases.generate.finetunedSource}}**。
+6. **导出**：导出 GGUF 部署目录，在 **{{ui:voice.tabs.voices}}** 中点 **{{ui:voice.voices.addFineTuned}}**。之后在 **{{ui:voice.voices.title}}** 列表中选中它。
 
 数据与环境要求：
 
@@ -79,7 +84,7 @@
 
 ![HTTP 语音服务设置示例](../../../shared/img/changelog/voice_http.png)
 
-1. 在 **{{ui:voice.tabs.model}} → {{ui:voice.http.title}}** 中选择一个预设，点击 **{{ui:voice.http.add}}**：
+1. 在 **{{ui:voice.tabs.voices}}** 中点 **{{ui:voice.voices.addHttp}}**，选择一个预设，点击 **{{ui:voice.http.add}}**：
    - **{{ui:voice.http.preset.openaiCompatible}}**：POST `/v1/audio/speech`，很多本地 TTS 服务也兼容这个接口；
    - **{{ui:voice.http.preset.googleCloud}}**：填入 API Key，从返回 JSON 的 `audioContent` 中取音频；
    - **{{ui:voice.http.preset.customGet}}**：给自己写的本地转发服务用，一个 GET 请求直接返回音频文件。任何只有命令行或 SDK 的 TTS，都可以包一层这样的转发服务接入。
@@ -93,7 +98,7 @@
 
    占位符会按所在位置自动转义（URL 编码、JSON 字符串、XML 实体），模板里直接写 `"input": "{text}"` 即可。
 3. 点击 **{{ui:voice.http.form.testButton}}** 试听一句，确认没问题后点 **{{ui:voice.http.form.save}}**。
-4. 在 **{{ui:voice.phrases.generate.title}}** 中选择 **{{ui:voice.phrases.generate.httpSource}}** 和刚添加的服务，之后的生成方式与其他来源相同，**{{ui:voice.bindings.generateMissing}}** 也会使用它。可以添加多个服务，随时切换。
+4. 保存后，服务会出现在 **{{ui:voice.voices.title}}** 列表中，选中它就成为默认音色。之后的生成方式与其他来源相同，**{{ui:voice.bindings.generateMissing}}** 也会使用它。可以添加多个服务，随时切换。
 
    功能页中文案为 **{{ui:voice.binding.source.auto}}** 或 **{{ui:voice.binding.source.custom}}** 的播报，还可以用 **{{ui:voice.binding.generationSource}}** 单独指定这一条使用哪个服务；文案为 **{{ui:voice.binding.source.custom}}** 时，还能用 **{{ui:voice.binding.generationLanguage}}** 指定按哪种语言生成。
 
@@ -111,9 +116,11 @@
 | 状态 | 含义 |
 | --- | --- |
 | **{{ui:voice.phrases.status.ready}}** | 可以直接播放 |
-| **{{ui:voice.phrases.status.stale}}** | 音色或文本改过，旧音频已过期 |
+| **{{ui:voice.phrases.status.stale}}** | 文本改过，或生成它的音色本身变了（克隆音色被删除、微调音色被替换、HTTP 服务配置改过），旧音频已过期 |
 | **{{ui:voice.phrases.status.pending}}** | 还没有音频 |
 | **{{ui:voice.phrases.status.imported}}** | 来自导入的文件 |
+
+列表默认显示全部短句；取消勾选 **显示播报自动生成的短句** 可以只看你手动新增的短句和导入的音频，也可以按文本或名称搜索。每行都会显示语言和生成它的音色；**{{ui:voice.phrases.generateOne}}**、**{{ui:voice.phrases.regenerateOne}}** 都使用默认音色，导入音频、编辑、删除在行末的「⋯」菜单里。
 
 你也可以手动 **{{ui:voice.phrases.add}}**，写好常用的句子，在多个功能页中通过短语库引用复用。
 

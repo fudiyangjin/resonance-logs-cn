@@ -8,8 +8,8 @@
 
 - **{{ui:voice.overview.enabled}}**：总开关，关闭后所有播报都不会播放。
 - **音量**：所有播报共用。
-- **{{ui:voice.overview.stopPlayback}}**：立即停止当前播放。
-- **{{ui:voice.overview.status.title}}**：查看模型、生成引擎、音色数量和短句数量。
+- **{{ui:voice.overview.stopPlayback}}**（页面右上角，各标签页都有）：立即停止正在播放的语音（包括试听），并丢掉排队中的；之后触发的播报照常播放。
+- 模型文件、生成加速和生成引擎的状态在 **{{ui:voice.tabs.advanced}}** 中。
 
 ## 优先级与队列
 
@@ -44,7 +44,7 @@
 - 只在 **实时监控 Buff** 和 **怪物 Buff** 的「生效时 / 失效时」中有效。「剩 x 秒」、计数器、Boss DBM 和副本机制不会展开阶数。
 - 应用会为 0～5 阶各生成一条音频，再加一条去掉占位符的兜底文案，用于识别不到阶数的情况。
 - **试听**按 5 阶示例播放；实战中按当次识别到的阶数选择音频。
-- 改完文案后记得到 **{{ui:voice.tabs.bindings}}** 中 **{{ui:voice.bindings.generateMissing}}**。
+- 改完文案后记得到 **{{ui:voice.tabs.overview}}** 中 **{{ui:voice.bindings.generateMissing}}**。
 
 浮窗中能识别来源幻想阶数的 Buff，也会显示为「名称 | n阶」，与是否配置语音无关。完整示例见 [例：蒂娜 CD 转好时语音提醒](../monitor/examples/tina-cd.md)。
 

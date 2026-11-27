@@ -47,7 +47,7 @@
 - 旧バージョンで書き出したロードアウトの `.json` ファイルもそのまま取り込めます。
 
 > [!NOTE]
-> 音声は設定と文字だけが共有され、取り込んだ側の音声で生成します。**{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしてください。作者がフレーズライブラリにインポートしたカスタム音声（録音・効果音）は、まとめて同梱できます。取り込むときに **{{ui:share.import.audioAuthor}}** か **{{ui:share.import.audioMine}}** を選びます。
+> 音声は設定と文字だけが共有され、取り込んだ側の音声で生成します。**{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしてください。作者がフレーズライブラリにインポートしたカスタム音声（録音・効果音）は、まとめて同梱できます。取り込むときに **{{ui:share.import.audioAuthor}}** か **{{ui:share.import.audioMine}}** を選びます。
 
 > [!TIP]
 > インポートは取り込み先のロードアウトを直接変更し、元に戻せません。今の設定を変えずに試したいときは **{{ui:share.import.targetNew}}** として取り込み、合わなければそのロードアウトを削除してください。

@@ -1,6 +1,6 @@
 # Voices and phrases
 
-Once your announcement text is configured, you need to generate matching audio before it can play. This page covers the five sources of voices and how to manage the **{{ui:voice.tabs.phrases}}**.
+Once your announcement text is configured, you need to generate matching audio before it can play. The voice used for generation is chosen in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**: the preset voice and the cloned, fine-tuned and HTTP voices you add sit side by side in the **{{ui:voice.voices.title}}** list. Whichever one is selected is used from then on, and you can switch at any time. This page covers the five sources of voices and how to manage the **{{ui:voice.tabs.phrases}}**.
 
 | Method | Preparation | Result | Best for |
 | --- | --- | --- | --- |
@@ -10,29 +10,34 @@ Once your announcement text is configured, you need to generate matching audio b
 | [Imported audio](#method-4-import-existing-audio) | Existing audio files | Exactly the original audio | Sound effects, recordings, or not wanting TTS |
 | [HTTP voice service](#method-5-http-voice-service) | A TTS you can call over HTTP | Depends on the service | Anyone with a favorite TTS, or who'd rather not run the model locally |
 
-The first three methods need the voice model installed in **{{ui:voice.tabs.model}}**. Imported audio and HTTP voice services do not.
+The first three methods need the local voice model: while it is not installed, the **{{ui:voice.tabs.voices}}** tab shows **{{ui:voice.model.install}}** below the list. Imported audio and HTTP voice services do not need it.
+
+## After changing the voice
+
+Every clip shows the voice it was generated with, such as "Clone · Tina": in the **{{ui:voice.bindings.column.voice}}** column of the **{{ui:voice.tabs.overview}}** tab, on each row of the phrase library, and next to each announcement's generate button on the feature pages.
+
+Changing the default voice does not regenerate existing audio; it keeps playing. Announcements whose audio is in a voice other than the one now in use are marked **{{ui:voice.overview.filter.mismatched}}**; click **Regenerate in current voice** on the **{{ui:voice.tabs.overview}}** tab to update them all at once.
 
 ## Method 1: Preset voice
 
-In **{{ui:voice.tabs.phrases}} → {{ui:voice.phrases.generate.title}}**, choose **{{ui:voice.phrases.generate.presetSource}}** (selected by default), tick the phrases and click **{{ui:voice.phrases.generate.start}}**. Clicking **{{ui:voice.bindings.generateMissing}}** in the announcement overview also uses the preset voice by default.
+Select **{{ui:voice.voices.preset.title}}** in **{{ui:voice.tabs.voices}}** (it is the default), then click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and click **Generate with …**.
 
 - The preset voice is chosen automatically from the **current UI language** (简体中文 / English / 日本語), regardless of what language the phrase itself is written in.
-- If you switch the UI language and generate again, the preset voice for the new language is used automatically.
+- Switching the UI language switches the preset voice too; announcements generated with another language's preset are then marked **{{ui:voice.overview.filter.mismatched}}**.
+- On a feature page, a single announcement's **{{ui:voice.binding.generationSource}}** can pin the preset voice of a particular language.
 
 ## Method 2: Cloned voice
 
 All you need is one reference clip; no training required.
 
-![Batch generation with a cloned voice](../../../shared/img/voice/voice_2.png)
-
-1. In **{{ui:voice.phrases.generate.title}}**, choose **{{ui:voice.phrases.generate.cloneSource}}**.
-2. Choose **{{ui:voice.phrases.generate.useExisting}}**, or **{{ui:voice.phrases.generate.createNew}}**: fill in **{{ui:voice.phrases.generate.newProfileName}}** and click **{{ui:voice.phrases.generate.pickReference}}**. You can tick **{{ui:voice.phrases.generate.keepReference}}**.
-3. Tick the phrases to generate (you can use **{{ui:voice.phrases.generate.selectAll}}**) and click **{{ui:voice.phrases.generate.start}}**.
+1. In **{{ui:voice.tabs.voices}}**, click **{{ui:voice.voices.addClone}}**, fill in **{{ui:voice.voices.clone.name}}** and click **{{ui:voice.voices.clone.pickReference}}**. You can tick **{{ui:voice.voices.clone.keepReference}}**.
+2. Click **{{ui:voice.voices.clone.add}}**. The new voice becomes the default and shows **{{ui:voice.voices.badge.notGenerated}}**: the voice is extracted the first time it generates audio.
+3. Click **{{ui:voice.bindings.generateMissing}}** or **Regenerate in current voice** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the phrase library and generate them. Once that finishes, the cloned voice is saved.
 
 > [!TIP]
 > For the reference audio, pick **5–10 seconds of the character's clean (dry) voice**: only one person speaking, clear, with no background music or reverb. The cleaner the reference audio, the closer the clone.
 
-Saved voices appear in **{{ui:voice.tabs.model}} → {{ui:voice.model.profiles.title}}**, so next time you can simply select them.
+Saved cloned voices stay in the **{{ui:voice.voices.title}}** list, so you can switch back to them at any time. A cloned voice that has not generated anything yet is only kept until the app closes; add it again after a restart. After you delete a cloned voice, audio made with it still plays but shows **{{ui:voice.phrases.status.stale}}**.
 
 ## Method 3: Fine-tuned voice (advanced)
 
@@ -45,7 +50,7 @@ Rough pipeline:
 3. **Separate vocals**: use [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) to remove background sound, export the `Vocals` dry track, and listen through the whole thing to check it.
 4. **Build the dataset**: split on silence, resample to 24kHz, transcribe with ASR, then proofread the text by hand.
 5. **Train**: generate discrete audio codes and a speaker embedding, then fine-tune Qwen3-TTS 0.6B CustomVoice. Running it in Docker is recommended; the prebuilt image is `ghcr.io/mozi1924/qwen3-tts-easyfinetuning`.
-6. **Export**: export a GGUF deployment folder, then click **{{ui:voice.model.finetuned.import}}** in **{{ui:voice.tabs.model}} → {{ui:voice.model.finetuned.title}}**. After that, choose **{{ui:voice.phrases.generate.finetunedSource}}** in batch generation.
+6. **Export**: export a GGUF deployment folder, then click **{{ui:voice.voices.addFineTuned}}** in **{{ui:voice.tabs.voices}}**. After that, select it in the **{{ui:voice.voices.title}}** list.
 
 Data and environment requirements:
 
@@ -79,7 +84,7 @@ If you already have a TTS you like (a locally hosted TTS server, an OpenAI-compa
 
 ![HTTP voice service setup example](../../../shared/img/changelog/voice_http_en.png)
 
-1. In **{{ui:voice.tabs.model}} → {{ui:voice.http.title}}**, pick a preset and click **{{ui:voice.http.add}}**:
+1. In **{{ui:voice.tabs.voices}}**, click **{{ui:voice.voices.addHttp}}**, pick a preset and click **{{ui:voice.http.add}}**:
    - **{{ui:voice.http.preset.openaiCompatible}}**: POST `/v1/audio/speech`, an interface many local TTS servers also implement;
    - **{{ui:voice.http.preset.googleCloud}}**: enter your API key; the audio is read from `audioContent` in the JSON response;
    - **{{ui:voice.http.preset.customGet}}**: for a local forwarder you write yourself, where one GET returns the audio file. Any TTS that only has a CLI or SDK can be wrapped this way.
@@ -93,7 +98,7 @@ If you already have a TTS you like (a locally hosted TTS server, an OpenAI-compa
 
    Each placeholder is escaped for where it appears (URL encoding, JSON string, XML entities), so a template can simply say `"input": "{text}"`.
 3. Click **{{ui:voice.http.form.testButton}}** to hear a line, then **{{ui:voice.http.form.save}}**.
-4. In **{{ui:voice.phrases.generate.title}}**, choose **{{ui:voice.phrases.generate.httpSource}}** and the service you added. Generation then works like any other source, and **{{ui:voice.bindings.generateMissing}}** uses it too. You can add several services and switch between them.
+4. Once saved, the service appears in the **{{ui:voice.voices.title}}** list; select it to make it the default voice. Generation then works like any other source, and **{{ui:voice.bindings.generateMissing}}** uses it too. You can add several services and switch between them.
 
    On feature pages, a cue whose text is **{{ui:voice.binding.source.auto}}** or **{{ui:voice.binding.source.custom}}** can also use **{{ui:voice.binding.generationSource}}** to pick its own service. With **{{ui:voice.binding.source.custom}}** text, **{{ui:voice.binding.generationLanguage}}** also sets the generation language.
 
@@ -111,9 +116,11 @@ Each phrase in the **{{ui:voice.tabs.phrases}}** has a status:
 | Status | Meaning |
 | --- | --- |
 | **{{ui:voice.phrases.status.ready}}** | Ready to play |
-| **{{ui:voice.phrases.status.stale}}** | The voice or text was changed, so the old audio is out of date |
+| **{{ui:voice.phrases.status.stale}}** | The text changed, or the voice that made it changed (its cloned voice was deleted, the fine-tuned voice replaced, the HTTP service reconfigured), so the old audio is out of date |
 | **{{ui:voice.phrases.status.pending}}** | No audio yet |
 | **{{ui:voice.phrases.status.imported}}** | Comes from an imported file |
+
+By default the list shows every phrase; untick **Show phrases created by broadcasts** to see only phrases you added by hand and imported audio, and search by text or name. Each row shows its language and the voice that generated it; **{{ui:voice.phrases.generateOne}}** and **{{ui:voice.phrases.regenerateOne}}** use the default voice, and importing audio, editing and deleting are in the "⋯" menu at the end of the row.
 
 You can also **{{ui:voice.phrases.add}}** by hand to write frequently used lines, then reuse them on several feature pages by referencing them from the phrase library.
 

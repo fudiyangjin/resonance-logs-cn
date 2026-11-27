@@ -25,7 +25,7 @@
 
 1. **{{ui:monsterMonitor.roster.skills.title}}** で **{{ui:monsterMonitor.roster.skills.fromRecent}}** をクリックし、さっき戦ったエリートを開いて危険なスキルにチェックを入れます。横にクールダウン、開戦時の初回使用までの窓、詠唱時間が表示されます。
 2. そのスキルの下の **{{ui:monsterMonitor.roster.skills.voiceTitle}}** を開き、**{{ui:voice.binding.event.readyIn}}** をオンにして 3 秒にし、**{{ui:voice.binding.countdown}}** にもチェックを入れます。
-3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** を開き、**{{ui:voice.bindings.generateMissing}}** をクリックします。
+3. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** を開き、**{{ui:voice.bindings.generateMissing}}** をクリックします。
 
 ## 結果
 

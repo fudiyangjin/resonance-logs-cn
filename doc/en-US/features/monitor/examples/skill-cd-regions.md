@@ -24,7 +24,7 @@ Related page: [Skill CD](../skill-cd.md)
 
 1. In the **{{ui:skillMonitor.skillCd.voice.classSkills}}** tab of **{{ui:skillMonitor.skillCd.voice.title}}**, click your ultimate and turn on **x seconds before ready** with 3 seconds.
 2. To hear the last seconds counted, also tick **{{ui:voice.binding.countdown}}**.
-3. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}**.
+3. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 
 ## Result
 

@@ -6,18 +6,16 @@ Related page: [Voices and phrases](../voices.md)
 
 ## Step 1: Download and install the voice model
 
-In **{{ui:routes.tools.voice}} → {{ui:voice.tabs.model}}**, verify the model download source and click **{{ui:voice.model.install}}**. Once the model is installed, the app can perform offline voice cloning and synthesis.
+In **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**, verify the model download source and click **{{ui:voice.model.install}}**. Once the model is installed, the app can perform offline voice cloning and synthesis.
 
 ![Download model setting location](../../../../shared/img/voice/voice_model_1.en-US.png)
 
 ## Step 2: Select or create a voice to generate speech (preset or cloned)
 
-Go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.phrases}}** and expand the **{{ui:voice.phrases.generate.title}}** panel below:
-- **Use preset voice (default)**: keep **{{ui:voice.phrases.generate.presetSource}}** selected. The system automatically selects standard speech matching the current UI language. Simply select phrases and generate without extra setup;
-- **Create a new cloned voice**: switch to **{{ui:voice.phrases.generate.cloneSource}}**, click **{{ui:voice.phrases.generate.createNew}}**, enter a **{{ui:voice.phrases.generate.newProfileName}}**, and click **{{ui:voice.phrases.generate.pickReference}}** to select a clean 5–10 second voice clip (WAV format; optionally check **{{ui:voice.phrases.generate.keepReference}}**);
-- Select the phrases you want to generate and click **{{ui:voice.phrases.generate.start}}** to batch-generate audio.
-
-![Create new cloned voice settings location](../../../../shared/img/voice/voice_clone_1.en-US.png)
+In the **{{ui:voice.voices.title}}** list under **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**:
+- **Use preset voice (default)**: keep **{{ui:voice.voices.preset.title}}** selected. The system automatically selects standard speech matching the current UI language, without extra setup;
+- **Create a new cloned voice**: click **{{ui:voice.voices.addClone}}**, enter a **{{ui:voice.voices.clone.name}}**, click **{{ui:voice.voices.clone.pickReference}}** to select a clean 5–10 second voice clip (WAV format; optionally check **{{ui:voice.voices.clone.keepReference}}**), then click **{{ui:voice.voices.clone.add}}**. The new voice becomes the default;
+- Once the voice is selected, click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and generate them. A cloned voice is extracted and saved the first time it generates.
 
 ## Step 3: Directly import any audio as a phrase
 

@@ -18,26 +18,33 @@
    * would otherwise land in the phrase library as a phrase of its own.
    */
   import PlayIcon from "virtual:icons/lucide/play";
-  import { t, type MessageKey } from "$lib/i18n/index.svelte";
+  import { t } from "$lib/i18n/index.svelte";
   import {
-    SETTINGS,
     resolveVoicePriority,
     VOICE_PRIORITY_TIERS,
     type VoicePhraseBinding,
   } from "$lib/settings-store";
   import {
     bindingGenerationSource,
-    lastGenerationError,
-    runVoiceGeneration,
     voiceOperationActive,
     VOICE,
   } from "$lib/stores/voice-store.svelte";
   import { blurOnEnter } from "$lib/utils.svelte";
-  import { bindingPhrases } from "$lib/voice/phrase-key";
+  import { bindingPhrases, type BindingPhrase } from "$lib/voice/phrase-key";
+  import { previewPhraseBinding } from "$lib/voice/preview.svelte";
+  import { PRIORITY_LABEL_KEYS } from "$lib/voice/priority-labels";
+  import { currentPhraseIndex } from "$lib/voice/sync.svelte";
   import {
-    materializeBindingPhraseIds,
-    previewPhraseBinding,
-  } from "$lib/voice/preview.svelte";
+    currentDefaultVoice,
+    currentVoiceLookup,
+    describeOutcome,
+    generateTargets,
+  } from "$lib/voice/voice-actions.svelte";
+  import {
+    entryVoiceState,
+    expectedVoice,
+    type EntryVoiceState,
+  } from "$lib/voice/voice-identity";
   import {
     subjectEvents,
     updateSubjectEvent,
@@ -58,13 +65,42 @@
   /** Why the last "生成语音" failed, shown under the event that ran it. */
   let feedback = $state<{ key: string; text: string } | null>(null);
 
-  const PRIORITY_LABEL_KEYS = {
-    default: "voice.binding.priority.default",
-    low: "voice.binding.priority.low",
-    medium: "voice.binding.priority.medium",
-    high: "voice.binding.priority.high",
-    urgent: "voice.binding.priority.urgent",
-  } satisfies Record<(typeof VOICE_PRIORITY_TIERS)[number]["id"], MessageKey>;
+  const lookup = $derived(currentVoiceLookup());
+  const defaultVoice = $derived(currentDefaultVoice());
+
+  function phrasesOf(
+    event: VoiceBindingEventDef,
+    binding: ManagedBinding,
+    autoText: string,
+  ): BindingPhrase[] {
+    return bindingPhrases({
+      ruleKey: event.key,
+      phrase: binding,
+      autoText,
+      language: event.language ?? "zhCn",
+      supportsTier: event.supportsTierPlaceholder,
+      fixedName: event.fixedPhraseName,
+    });
+  }
+
+  /** Which voice the event's audio is in, and whether it should be regenerated. */
+  function audioState(
+    event: VoiceBindingEventDef,
+    binding: ManagedBinding,
+    autoText: string,
+  ): EntryVoiceState {
+    const phrases = phrasesOf(event, binding, autoText);
+    const index = currentPhraseIndex();
+    return entryVoiceState({
+      phraseIds: phrases.flatMap(
+        (phrase) => index[phrase.name]?.phraseId ?? [],
+      ),
+      expectedCount: phrases.length,
+      bundledFallback: false,
+      expected: expectedVoice(binding, defaultVoice),
+      activeVoiceOf: lookup.activeVoiceOf,
+    });
+  }
 
   async function tryPlay(
     event: VoiceBindingEventDef,
@@ -91,37 +127,15 @@
     binding: ManagedBinding,
     autoText: string,
   ) {
-    const source = bindingGenerationSource(binding);
-    if (!source || voiceOperationActive()) return;
+    if (!bindingGenerationSource(binding) || voiceOperationActive()) return;
     previewingKey = event.key;
     feedback = null;
     try {
-      const phraseIds = await materializeBindingPhraseIds(
-        binding,
-        bindingPhrases({
-          ruleKey: event.key,
-          phrase: binding,
-          autoText,
-          language: event.language ?? "zhCn",
-          supportsTier: event.supportsTierPlaceholder,
-          fixedName: event.fixedPhraseName,
-        }),
-      );
-      if (!phraseIds.length) return;
-      const summary = await runVoiceGeneration({
-        source,
-        phraseIds,
-        backendPreference: SETTINGS.voice.state.generationBackend,
-      });
-      if (summary && summary.failed === 0) return;
-      const text =
-        lastGenerationError() ??
-        (summary
-          ? t("voice.phrases.generate.summary", {
-              completed: summary.completed,
-              failed: summary.failed,
-            })
-          : null);
+      const outcome = await generateTargets([
+        { binding, phrases: phrasesOf(event, binding, autoText) },
+      ]);
+      const failed = outcome.failed > 0 || outcome.error !== null;
+      const text = failed ? describeOutcome(outcome) : null;
       if (text) feedback = { key: event.key, text };
     } finally {
       previewingKey = null;
@@ -158,6 +172,7 @@
 )}
   {@const pinned = binding.generationSource}
   {@const spokenText = binding.source === "custom" ? binding.text : autoText}
+  {@const audio = audioState(event, binding, autoText)}
   <div class="flex flex-wrap items-center gap-2">
     <VoiceSourceSelect
       value={pinned}
@@ -199,6 +214,23 @@
       onclick={() => generate(event, binding, autoText)}
       >{t("voice.binding.generate")}</button
     >
+    {#if audio.voice !== null}
+      {@const voiceText =
+        audio.voice === "mixed"
+          ? t("voice.voices.label.mixed")
+          : lookup.label(audio.voice)}
+      {@const expected = expectedVoice(binding, defaultVoice)}
+      <span
+        class="rounded px-1.5 py-0.5 text-[11px] {audio.mismatched
+          ? 'bg-amber-500/15 text-amber-500'
+          : 'text-muted-foreground'}"
+        title={audio.mismatched && expected
+          ? t("voice.voices.mismatchHint", { voice: lookup.label(expected) })
+          : undefined}
+      >
+        {t("voice.binding.generatedWith", { voice: voiceText })}
+      </span>
+    {/if}
   </div>
   {#if feedback?.key === event.key}
     <p class="text-destructive text-xs break-all">{feedback.text}</p>

@@ -20,7 +20,7 @@ If the search finds nothing, fight the Boss once first: for entries shown as `#n
 
 1. In **{{ui:monsterMonitor.bossDbm.voice.title}}**, add the skill and choose the **on trigger** event.
 2. Choose custom text and enter "Stack, move in".
-3. Go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.bindings}}** and click **{{ui:voice.bindings.generateMissing}}**.
+3. Go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 4. Ultimate warnings matter, so set this announcement's priority to **High** so it isn't blocked by ordinary announcements. See [Playback and priority](../../voice/playback.md#priority-and-queue).
 
 ## Result
