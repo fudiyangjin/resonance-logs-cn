@@ -27,6 +27,7 @@
   import OverlayTextStyleFields from "../skill-monitor/overlay-text-style-fields.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
   import HudSchemeChips from "$lib/components/HudSchemeChips.svelte";
+  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
 
   const classConfigs = $derived(getClassConfigs());
   const selection = $derived(
@@ -205,6 +206,14 @@
       {/each}
     </div>
   {/snippet}
+
+  <SettingsSwitch
+    label={t("monsterMonitor.teammateCd.showFantasies")}
+    description={t("monsterMonitor.teammateCd.showFantasiesDescription")}
+    checked={SETTINGS.monsterMonitor.state.teammateCdShowFantasies === true}
+    onCheckedChange={(checked) =>
+      updateMonsterMonitor(() => ({ teammateCdShowFantasies: checked }))}
+  />
 
   <div class="space-y-2">
     <div class="text-foreground text-sm font-medium">

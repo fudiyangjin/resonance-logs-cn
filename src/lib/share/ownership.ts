@@ -63,6 +63,7 @@ export const MONSTER_FIELD_OWNER = {
   fantasyShowAll: "monster.options",
   entityDurationMonitorAll: "monster.options",
   monsterSkillMonitorAll: "monster.options",
+  teammateCdShowFantasies: "monster.options",
   roster: "monster.options",
   overlayVisibility: "monster.options",
   monitoredBuffIds: "monster.buff",

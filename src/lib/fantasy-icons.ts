@@ -34,6 +34,10 @@ export const FANTASY_SKILL_IDS: readonly number[] = fantasySkillsZhCN.map(
   (row) => row.id,
 );
 
+export function isFantasySkillId(skillId: number): boolean {
+  return FANTASY_NAMES["zh-CN"].has(skillId);
+}
+
 /** Generic stand-in used whenever a fantasy has no resonance skill entry. */
 export const FANTASY_PLACEHOLDER_ICON_PATH =
   "/images/resonance_skill/skill_aoyi_skill_icon_053.png";

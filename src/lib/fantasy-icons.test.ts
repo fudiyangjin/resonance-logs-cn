@@ -6,6 +6,7 @@ import fantasySkillsEnUS from "$lib/config/en-US/fantasy_skills.json";
 import fantasySkillsJaJP from "$lib/config/ja-JP/fantasy_skills.json";
 import {
   FANTASY_SKILL_IDS,
+  isFantasySkillId,
   loadoutCastDisplays,
   recentFantasyCastsByEntity,
   resolveFantasyDisplayName,
@@ -31,13 +32,18 @@ function event(
 
 describe("fantasy catalog", () => {
   it("ships the same ids to the backend", () => {
-    const backend: unknown = JSON.parse(
+    const backend = JSON.parse(
       readFileSync(
         resolve("src-tauri/meter-data/FantasySkillTable.json"),
         "utf8",
       ),
-    );
-    expect(backend).toEqual(FANTASY_SKILL_IDS);
+    ) as { skillId: number }[];
+    expect(backend.map((row) => row.skillId)).toEqual(FANTASY_SKILL_IDS);
+  });
+
+  it("tells fantasies from other skills", () => {
+    expect(isFantasySkillId(3921)).toBe(true);
+    expect(isFantasySkillId(3021)).toBe(false);
   });
 
   it("names the same fantasies in every language", () => {

@@ -2244,7 +2244,11 @@ skillCds: SkillCdState[] }
  * Teammate skills the team-cooldown panel shows. Teammates share every
  * cooldown; this selection is applied locally before publication.
  */
-export type TeammateCdRuntimeSnapshot = { enabled: boolean; classes: TeammateCdClassSkills[] }
+export type TeammateCdRuntimeSnapshot = { enabled: boolean; classes: TeammateCdClassSkills[];
+/**
+ * Each teammate's two equipped fantasies come first in the row.
+ */
+showFantasies: boolean }
 /**
  * Where a teammate row's cooldowns come from.
  */

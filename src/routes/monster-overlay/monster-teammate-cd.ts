@@ -4,12 +4,18 @@ import type {
   TeammateCdPayload,
 } from "$lib/bindings";
 import type { EntityId } from "$lib/entity-id";
+import {
+  isFantasySkillId,
+  resolveFantasyDisplayName,
+  resolveFantasyIcon,
+} from "$lib/fantasy-icons";
 import type {
   TeammateCdSlotKind,
   TeammateCdSlotLayout,
   TeammateCdSlotSide,
   TeammateDeadRowPlacement,
 } from "$lib/settings-store";
+import { findAnySkillByBaseId } from "$lib/skill-mappings";
 import type { SkillDisplay } from "../game-overlay/overlay-types";
 import { orderTeammateUuids } from "./monster-teammate-projection";
 import type {
@@ -19,6 +25,21 @@ import type {
 } from "./monster-types";
 
 export type TeammateCdSkillInfo = { name: string; imagePath?: string };
+
+/** A cell's name and icon: a fantasy under its fantasy's name, any other
+ * skill under its own. */
+export function teammateCdSkillInfo(
+  classKey: string,
+  skillId: number,
+): TeammateCdSkillInfo | undefined {
+  if (isFantasySkillId(skillId)) {
+    return {
+      name: resolveFantasyDisplayName(skillId),
+      imagePath: resolveFantasyIcon(skillId).iconPath,
+    };
+  }
+  return findAnySkillByBaseId(classKey, skillId);
+}
 
 type TeammateCdCellInput = {
   classKeyOf: (classId: number) => string | undefined;

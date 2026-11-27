@@ -2102,12 +2102,15 @@ export const jaJPMessages = {
   "monsterMonitor.tabs.teammateCd": "味方 CD",
   "monsterMonitor.teammateCd.title": "味方スキル CD",
   "monsterMonitor.teammateCd.description":
-    "味方はすべてのスキルクールダウンを共有します。ここでは職業ごとに表示するスキルを選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルは表示され、見えた発動から推算します。",
+    "味方はすべてのスキルクールダウンを共有します。ここでは職業ごとに表示するスキルを選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルと幻想は表示され、見えた発動から推算します。",
+  "monsterMonitor.teammateCd.showFantasies": "味方が装備している幻想を表示",
+  "monsterMonitor.teammateCd.showFantasiesDescription":
+    "味方ごとに装備中の幻想 2 つを、職業に関係なく選択したスキルの前に並べます。共有していない味方は発動・改造段階・ティナのクールダウン加速から推算するため、一部の幻想はずれることがあります。",
   "monsterMonitor.teammateCd.pickSkills":
     "スキルをクリックすると表示／非表示を切り替えます",
   "monsterMonitor.teammateCd.selectedOrder": "表示順（{count} 個）",
   "monsterMonitor.teammateCd.emptyClass":
-    "この職業はまだスキルが選ばれていないため、この職業の味方は表示されません。",
+    "この職業はまだスキルが選ばれていません。幻想を表示していない場合、この職業の味方は表示されません。",
   "monsterMonitor.teammateCd.moveUp": "前へ",
   "monsterMonitor.teammateCd.moveDown": "後ろへ",
   "monsterMonitor.teammateCd.remove": "削除",

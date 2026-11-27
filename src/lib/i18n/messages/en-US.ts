@@ -2132,11 +2132,15 @@ export const enUSMessages = {
   "monsterMonitor.tabs.teammateCd": "Teammate CD",
   "monsterMonitor.teammateCd.title": "Teammate Skill Cooldowns",
   "monsterMonitor.teammateCd.description":
-    "Teammates share all of their skill cooldowns; pick which skills to show for each class here. Both sides need App Settings → Team Sharing turned on. Teammates who do not share still show their role skills, derived from the casts you see.",
+    "Teammates share all of their skill cooldowns; pick which skills to show for each class here. Both sides need App Settings → Team Sharing turned on. Teammates who do not share still show their role skills and fantasies, derived from the casts you see.",
+  "monsterMonitor.teammateCd.showFantasies":
+    "Show teammates' equipped fantasies",
+  "monsterMonitor.teammateCd.showFantasiesDescription":
+    "Each teammate's two equipped fantasies come before the selected skills, for every class. For teammates who do not share they are derived from casts, remodel stages and Tina's cooldown acceleration, so some may be off.",
   "monsterMonitor.teammateCd.pickSkills": "Click a skill to show or hide it",
   "monsterMonitor.teammateCd.selectedOrder": "Display order ({count})",
   "monsterMonitor.teammateCd.emptyClass":
-    "No skills selected for this class yet; teammates of this class are hidden.",
+    "No skills selected for this class yet; unless fantasies are shown, teammates of this class are hidden.",
   "monsterMonitor.teammateCd.moveUp": "Move earlier",
   "monsterMonitor.teammateCd.moveDown": "Move later",
   "monsterMonitor.teammateCd.remove": "Remove",

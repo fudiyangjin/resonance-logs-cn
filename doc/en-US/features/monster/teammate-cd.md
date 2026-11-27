@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammateCd}}** shows teammates' skill cooldowns in the monster overlay: by default beside each teammate's row of the in-game team panel, or as a standalone list panel. It helps a caller or support see when the team's ultimates, mitigation and group buffs come back.
 
-The game only sends **your own** cooldowns to you, so each teammate's cooldowns are shared by that teammate's own copy of the app. All selected skills of a teammate show only while they also run this app with sharing turned on. For teammates without the app only role skills show, derived on your side from the casts you see; see "Teammates without the app" below.
+The game only sends **your own** cooldowns to you, so each teammate's cooldowns are shared by that teammate's own copy of the app. All selected skills of a teammate show only while they also run this app with sharing turned on. For teammates without the app only role skills and their equipped fantasies show, derived on your side from the casts you see; see "Teammates without the app" below.
 
 ## Turn on sharing
 
@@ -20,9 +20,13 @@ The game only sends **your own** cooldowns to you, so each teammate's cooldowns 
 
 In the **{{ui:monsterMonitor.tabs.teammateCd}}** tab:
 
-1. Click a class button to switch class; the number on it is how many skills are selected;
-2. Click a skill icon to show or hide it, and use ← → below to reorder. The "{{ui:skillMonitor.skillCd.duty.title}}" group under the class skills lists only the role skills of that class's role and the encyclopedia role skills;
-3. Teammates of a class with no selected skills are not shown.
+1. With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, each teammate's two equipped fantasies come before the selected skills, for every class, ordered by skill ID (the game does not sync which slot a teammate's fantasy is in);
+2. Click a class button to switch class; the number on it is how many skills are selected;
+3. Click a skill icon to show or hide it, and use ← → below to reorder. The "{{ui:skillMonitor.skillCd.duty.title}}" group under the class skills lists only the role skills of that class's role and the encyclopedia role skills;
+4. Teammates of a class with no selected skills are not shown; with fantasies shown, their equipped fantasies still are.
+
+> [!NOTE]
+> Turning fantasies on moves the selected skill icons two cells outward; the grid itself needs no realignment.
 
 ## Teammates without the app
 
@@ -32,11 +36,21 @@ When a teammate does not run the app or has sharing off, their role-skill cooldo
 - Encyclopedia role skills (such as Thunderfall Grasp) use the teammate's own level.
 - A wipe, a dungeon start and the first entry into a boss room clear everyone's cooldowns in game; they turn ready here as well.
 - Only casts of teammates near you are seen. A skill cast while the teammate is out of sync range (spread out in a 20-player raid, on another channel or in another scene) is missed and then wrongly shows as ready.
-- Class skills and fantasy skills are not derived; they still need the teammate to share.
+- Class skills are not derived; they still need the teammate to share.
+
+### Fantasies
+
+With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, fantasy cooldowns of teammates who do not share are derived from the casts you see as well:
+
+- The teammate's two equipped fantasies show, each with the cooldown of its remodel stage: from stage 3 the cooldown gets shorter, and for charge fantasies it is the time per charge that gets shorter. A fantasy swap updates them.
+- While Tina's team-wide cooldown acceleration lasts, fantasy cooldowns run at the accelerated speed; role skills are not affected.
+- Cooldown reduction and acceleration from gear, modules, talents and the like are not synced to other players, so they cannot be counted; for a teammate with such effects, fantasies are really ready earlier than shown.
+- Fantasies that charge up first, such as Mighty Colossus, count from the start of the cast and may show ready a few seconds early. Valley Ranger's cooldown does not recover over time and is not shown.
+- If the app starts after a teammate is already in view, their equipped fantasies are known only after a scene change or entering a dungeon; until then only fantasies seen cast show, counted as stage 0.
 
 ## Display modes
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel on the left of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills.
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel on the left of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills and fantasies.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: a standalone panel; each row shows a teammate's name, class icon and skill cooldowns, in the in-game team panel order.
 
 > [!NOTE]

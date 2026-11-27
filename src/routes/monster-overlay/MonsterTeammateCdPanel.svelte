@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "$lib/i18n/index.svelte";
-  import { findAnySkillByBaseId, getClassConfigs } from "$lib/skill-mappings";
+  import { getClassConfigs } from "$lib/skill-mappings";
   import { liveMonsterStore, liveTeamStore } from "$lib/stores/live-topics.svelte";
   import { CLASS_MAP, getClassIcon } from "$lib/utils.svelte";
   import {
@@ -19,7 +19,7 @@
     startMonsterResize,
     teammateCdPanelStyle,
   } from "./monster-state.svelte.js";
-  import { buildTeammateCdRows } from "./monster-teammate-cd";
+  import { buildTeammateCdRows, teammateCdSkillInfo } from "./monster-teammate-cd";
 
   const PLACEHOLDER_SLOTS = Array.from({ length: 4 }, (_, index) => index);
 
@@ -40,8 +40,7 @@
       linkOnline: team?.linkOnline ?? false,
       layout: team?.layout ?? null,
       classKeyOf: (classId) => classKeyById.get(classId),
-      skillInfo: (classKey, skillId) =>
-        findAnySkillByBaseId(classKey, skillId),
+      skillInfo: teammateCdSkillInfo,
       classIconOf: (classId) => getClassIcon(CLASS_MAP[classId] ?? ""),
       dead,
       placement: styleConfig.deadRowPlacement,

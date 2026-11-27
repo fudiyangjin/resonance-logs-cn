@@ -236,17 +236,18 @@ function buildTeammateRuntimeSnapshot(): MonitorRuntimeSnapshot["teammate"] {
 }
 
 /**
- * Teammates share every cooldown, and duty-skill cooldowns of teammates that
- * do not share are derived from their casts; this selection (per class, in
- * display order, duty skills included) is what the backend publishes to the
- * teammate CD panel.
+ * Teammates share every cooldown, and duty-skill and fantasy cooldowns of
+ * teammates that do not share are derived from their casts; this selection
+ * (per class, in display order, duty skills included) plus each teammate's
+ * equipped fantasies is what the backend publishes to the teammate CD panel.
  */
 function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] {
   const state = SETTINGS.monsterMonitor.state;
   const visible =
     state.enabled && (state.overlayVisibility?.showTeammateCdPanel ?? false);
-  if (!visible) return { enabled: false, classes: [] };
+  if (!visible) return { enabled: false, classes: [], showFantasies: false };
 
+  const showFantasies = state.teammateCdShowFantasies === true;
   const selection = normalizeTeammateCdSkills(state.teammateCdSkills);
   const classes = getClassConfigs()
     .map((config) => ({
@@ -255,7 +256,11 @@ function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] 
     }))
     .filter((entry) => entry.skillIds.length > 0)
     .sort((a, b) => a.classId - b.classId);
-  return { enabled: classes.length > 0, classes };
+  return {
+    enabled: classes.length > 0 || showFantasies,
+    classes,
+    showFantasies,
+  };
 }
 
 /** `enabled` is whether the battle roster is shown (and published). The

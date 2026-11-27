@@ -1,25 +1,33 @@
-//! Duty-skill cooldowns of teammates that do not share theirs, derived from
-//! what the game syncs about every nearby character:
+//! Duty-skill and fantasy cooldowns of teammates that do not share theirs,
+//! derived from what the game syncs about every nearby character:
 //!
 //! - the learned-skill list (`AttrSkillLevelIdList`) tells which duty skills a
-//!   teammate has and at which level (not which four are equipped);
+//!   teammate has and at which level (not which four are equipped), and which
+//!   two fantasies are equipped at which remodel stage;
 //! - each cast (`AttrSkillId`, with level, begin time and instance uuid in the
-//!   same delta) starts a cooldown whose length depends only on skill and
-//!   level, because duty skills ignore every cooldown effect.
+//!   same delta) starts the table cooldown of that skill at that level or
+//!   stage.
 //!
-//! A cast becomes the sample the server would have sent that teammate, so the
-//! HUD interpolates it exactly like a shared one. Nothing is corrected from
-//! cast intervals.
+//! Duty skills ignore every cooldown effect. Fantasies follow the cooldown
+//! attributes too, which the game does not sync for others; of those only
+//! Time Decree's team-wide acceleration shows, as a buff on the teammate.
+//!
+//! A cast becomes the sample the server would have sent that teammate, and an
+//! acceleration edge re-anchors it the way the server resends the bearer's
+//! cooldowns, so the HUD interpolates it exactly like a shared one. Nothing is
+//! corrected from cast intervals.
 
 use std::collections::HashMap;
 
 use crate::live::duty_skills::{self, Charges, DutySkill};
 use crate::live::entity_id::{canonical_player_uuid, uid_from_uuid};
+use crate::live::fantasy_skills::FantasySkill;
 use crate::live::projections::monster_roster::MAX_SKILL_TIME_SKEW_MS;
 use crate::live::protocol::attrs as attr_type;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
-    BuffTransition, DomainEnvelope, DomainEvent, EntityKind, EntityUuid, SkillLevel, SkillPhase,
+    BuffEvent, BuffTransition, DomainEnvelope, DomainEvent, EntityKind, EntityUuid, SkillLevel,
+    SkillPhase,
 };
 use crate::live::team_link::{CdSample, CharId, ShareIdentity};
 
@@ -35,6 +43,104 @@ const CD_TYPE_CHARGE: i32 = 1;
 /// clear in the same delta.
 const CD_RESET_BUFFS: [(i32, i64); 3] = [(510_072, 3_500), (900_122, 0), (999_962, 0)];
 
+/// 冷却缩减提升, which Time Decree (3921) puts on the whole team for 20 s:
+/// fantasy cooldowns run faster while it lasts. On the local player it comes
+/// with `AttrCdAcceleratePct` 10000 (stage 5 caster), and the server resends
+/// every cooldown on both edges with the progress so far.
+const FANTASY_ACCELERATE_BUFF: i32 = 2_110_034;
+/// The acceleration in ten-thousandths: 5000 at stage 0
+/// (`SkillFightLevelTable` 392101 attrPer) plus 1000 per remodel stage
+/// (`SkillAoyiStarTable` attrPer of 3921).
+const DECREE_ACCELERATE_BASE: f32 = 5_000.0;
+const DECREE_ACCELERATE_PER_STAGE: f32 = 1_000.0;
+const DECREE_MAX_STAGE: u8 = 5;
+
+/// Acceleration rate of a Time Decree cast at `stage`; an unknown stage is
+/// the highest, the one seen in practice.
+fn decree_accelerate_rate(stage: Option<u8>) -> f32 {
+    let stage = stage.unwrap_or(DECREE_MAX_STAGE).min(DECREE_MAX_STAGE);
+    (DECREE_ACCELERATE_BASE + DECREE_ACCELERATE_PER_STAGE * f32::from(stage)) / 10_000.0
+}
+
+/// A skill whose cooldown is derived from casts.
+#[derive(Debug, Clone, Copy)]
+enum CastRule {
+    Duty(&'static DutySkill),
+    Fantasy(FantasySkill),
+}
+
+impl CastRule {
+    fn of(skill_id: i32) -> Option<Self> {
+        duty_skills::get(skill_id)
+            .map(Self::Duty)
+            .or_else(|| FantasySkill::new(skill_id).map(Self::Fantasy))
+    }
+}
+
+/// What one cast puts on cooldown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct CastCooldown {
+    /// The cooldown, or one charge of a multi-charge skill, in ms.
+    duration_ms: i32,
+    max_charges: Option<u8>,
+}
+
+impl CastCooldown {
+    fn duty(rule: &DutySkill, level: u8) -> Self {
+        match rule.charges() {
+            Some(Charges { max, per_charge_ms }) => Self {
+                duration_ms: per_charge_ms,
+                max_charges: Some(max),
+            },
+            None => Self {
+                duration_ms: rule.cooldown_ms(level),
+                max_charges: None,
+            },
+        }
+    }
+
+    fn fantasy(skill: FantasySkill, stage: u8) -> Self {
+        Self {
+            duration_ms: skill.cooldown_ms(stage),
+            max_charges: skill.max_charges(),
+        }
+    }
+
+    /// Progress at which every charge is back.
+    fn full_ms(self) -> i64 {
+        i64::from(self.max_charges.unwrap_or(1)) * i64::from(self.duration_ms)
+    }
+}
+
+/// A synthesized sample with the cooldown it was made from.
+#[derive(Debug, Clone, Copy)]
+struct ObservedSample {
+    sample: CdSample,
+    cooldown: CastCooldown,
+}
+
+impl ObservedSample {
+    /// Cooldown progress (the charge pool of a multi-charge skill) at
+    /// `at_server_ms`, capped once every charge is back.
+    fn progress_at(&self, at_server_ms: i64) -> i64 {
+        let elapsed = at_server_ms
+            .saturating_sub(self.sample.anchor_server_ms)
+            .max(0);
+        let speed = 1.0 + f64::from(self.sample.accelerate_rate);
+        let progress = i64::from(self.sample.valid_cd_time) + (elapsed as f64 * speed) as i64;
+        progress.min(self.cooldown.full_ms())
+    }
+
+    /// What the server resends when the cooldown speed changes: the progress
+    /// so far, running at `accelerate_rate` from then on.
+    fn reanchor(&mut self, at_server_ms: i64, accelerate_rate: f32) {
+        let at = at_server_ms.max(self.sample.anchor_server_ms);
+        self.sample.valid_cd_time = i32::try_from(self.progress_at(at)).unwrap_or(i32::MAX);
+        self.sample.anchor_server_ms = at;
+        self.sample.accelerate_rate = accelerate_rate;
+    }
+}
+
 #[derive(Debug, Default)]
 pub(super) struct ObservedTeam {
     members: HashMap<CharId, ObservedMember>,
@@ -47,8 +153,13 @@ pub(super) struct ObservedMember {
     class_id: i32,
     /// Learned duty skills and their levels; `None` until the list is seen.
     learned: Option<Vec<(i32, u8)>>,
-    /// Latest synthesized sample per duty skill id.
-    samples: HashMap<i32, CdSample>,
+    /// Equipped fantasies and their remodel stages, by skill id; `None`
+    /// until the list is seen.
+    fantasies: Option<Vec<(FantasySkill, u8)>>,
+    /// The Time Decree buff instance on the teammate and its rate.
+    accelerate: Option<(i64, f32)>,
+    /// Latest synthesized sample per skill id.
+    samples: HashMap<i32, ObservedSample>,
     last_cast_uuid: Option<i64>,
     /// Casts before this server time were wiped by a cooldown reset.
     ignore_before_server_ms: i64,
@@ -75,8 +186,24 @@ impl ObservedMember {
         self.learns(skill_id) == Some(true) || self.samples.contains_key(&skill_id)
     }
 
+    /// The equipped fantasies with their stages, by skill id; until the list
+    /// is seen, the fantasies already seen cast.
+    pub(super) fn fantasies(&self) -> Vec<(FantasySkill, u8)> {
+        if let Some(equipped) = &self.fantasies {
+            return equipped.clone();
+        }
+        let mut seen: Vec<(FantasySkill, u8)> = self
+            .samples
+            .keys()
+            .filter_map(|skill_id| FantasySkill::new(*skill_id))
+            .map(|skill| (skill, 0))
+            .collect();
+        seen.sort_unstable();
+        seen
+    }
+
     pub(super) fn samples(&self) -> impl Iterator<Item = &CdSample> {
-        self.samples.values()
+        self.samples.values().map(|observed| &observed.sample)
     }
 
     fn learned_level(&self, skill_id: i32) -> Option<u8> {
@@ -86,17 +213,55 @@ impl ObservedMember {
             .find_map(|(id, level)| (*id == skill_id).then_some(*level))
     }
 
-    fn set_learned(&mut self, levels: &[SkillLevel]) -> bool {
+    /// Remodel stage of an equipped fantasy; 0 (the longest cooldown) while
+    /// unknown.
+    fn fantasy_stage(&self, skill: FantasySkill) -> u8 {
+        self.fantasies
+            .as_ref()
+            .and_then(|equipped| {
+                equipped
+                    .iter()
+                    .find_map(|(id, stage)| (*id == skill).then_some(*stage))
+            })
+            .unwrap_or(0)
+    }
+
+    fn accelerate_rate(&self) -> f32 {
+        self.accelerate.map_or(0.0, |(_, rate)| rate)
+    }
+
+    fn set_skill_levels(&mut self, levels: &[SkillLevel]) -> bool {
         let learned: Vec<(i32, u8)> = levels
             .iter()
             .filter(|level| duty_skills::get(level.skill_id).is_some())
             .map(|level| (level.skill_id, level.level))
             .collect();
-        if self.learned.as_ref() == Some(&learned) {
-            return false;
-        }
+        let mut fantasies: Vec<(FantasySkill, u8)> = levels
+            .iter()
+            .filter_map(|level| {
+                FantasySkill::new(level.skill_id).map(|skill| (skill, level.remodel_level))
+            })
+            .collect();
+        fantasies.sort_unstable();
+        let changed =
+            self.learned.as_ref() != Some(&learned) || self.fantasies.as_ref() != Some(&fantasies);
         self.learned = Some(learned);
-        true
+        self.fantasies = Some(fantasies);
+        changed
+    }
+
+    /// Restarts every fantasy cooldown at the current speed from
+    /// `at_server_ms`. Returns whether there was one.
+    fn reanchor_fantasies(&mut self, at_server_ms: i64) -> bool {
+        let rate = self.accelerate_rate();
+        let mut changed = false;
+        for observed in self.samples.values_mut() {
+            if FantasySkill::new(observed.sample.skill_id()).is_some() {
+                observed.reanchor(at_server_ms, rate);
+                changed = true;
+            }
+        }
+        changed
     }
 }
 
@@ -115,34 +280,20 @@ impl ObservedTeam {
         match &envelope.event {
             DomainEvent::SkillLevelsChanged { entity, levels } => self
                 .member_mut(entity.uuid, entities, identity)
-                .is_some_and(|member| member.set_learned(levels)),
+                .is_some_and(|member| member.set_skill_levels(levels)),
             DomainEvent::SkillLifecycleChanged {
                 caster,
                 skill_id,
                 phase: SkillPhase::Observed,
                 ..
-            } => match duty_skills::get(*skill_id) {
+            } => match CastRule::of(*skill_id) {
                 Some(rule) => {
                     self.observe_cast(envelope, entities, identity, caster.uuid, rule, *skill_id)
                 }
                 None => false,
             },
-            DomainEvent::BuffChanged(event) if event.transition == BuffTransition::Applied => {
-                let Some(delay_ms) = reset_delay_ms(event.state.base_id) else {
-                    return false;
-                };
-                let Some(offset) = entities.server_clock_offset_ms() else {
-                    return false;
-                };
-                let Some(member) = self.member_mut(event.state.target.uuid, entities, identity)
-                else {
-                    return false;
-                };
-                let cleared_at = envelope.occurred_at_ms.saturating_sub(offset) + delay_ms;
-                member.ignore_before_server_ms = member.ignore_before_server_ms.max(cleared_at);
-                let had_samples = !member.samples.is_empty();
-                member.samples.clear();
-                had_samples
+            DomainEvent::BuffChanged(event) => {
+                self.observe_buff(envelope, entities, identity, event)
             }
             _ => false,
         }
@@ -154,7 +305,7 @@ impl ObservedTeam {
         entities: &EntityContext,
         identity: &ShareIdentity,
         caster: EntityUuid,
-        rule: &DutySkill,
+        rule: CastRule,
         skill_id: i32,
     ) -> bool {
         let Some(offset) = entities.server_clock_offset_ms() else {
@@ -185,15 +336,74 @@ impl ObservedTeam {
             .or_else(|| member.learned_level(skill_id))
             .unwrap_or(1);
 
-        let sample = synthesize(
-            rule,
-            skill_id,
-            level,
+        let (cooldown, accelerate_rate) = match rule {
+            CastRule::Duty(rule) => (CastCooldown::duty(rule, level), 0.0),
+            CastRule::Fantasy(skill) => (
+                CastCooldown::fantasy(skill, member.fantasy_stage(skill)),
+                member.accelerate_rate(),
+            ),
+        };
+        if cooldown.duration_ms <= 0 {
+            return false;
+        }
+        let observed = synthesize(
+            cooldown,
+            skill_id * 100 + i32::from(level.max(1)),
             anchor_server_ms,
+            accelerate_rate,
             member.samples.get(&skill_id),
         );
-        member.samples.insert(skill_id, sample);
+        member.samples.insert(skill_id, observed);
         true
+    }
+
+    fn observe_buff(
+        &mut self,
+        envelope: &DomainEnvelope,
+        entities: &EntityContext,
+        identity: &ShareIdentity,
+        event: &BuffEvent,
+    ) -> bool {
+        let state = &event.state;
+        let reset_delay_ms = (event.transition == BuffTransition::Applied)
+            .then(|| reset_delay_ms(state.base_id))
+            .flatten();
+        if reset_delay_ms.is_none() && state.base_id != FANTASY_ACCELERATE_BUFF {
+            return false;
+        }
+        let Some(offset) = entities.server_clock_offset_ms() else {
+            return false;
+        };
+        let Some(member) = self.member_mut(state.target.uuid, entities, identity) else {
+            return false;
+        };
+        let at_server_ms = envelope.occurred_at_ms.saturating_sub(offset);
+
+        if let Some(delay_ms) = reset_delay_ms {
+            let cleared_at = at_server_ms + delay_ms;
+            member.ignore_before_server_ms = member.ignore_before_server_ms.max(cleared_at);
+            let had_samples = !member.samples.is_empty();
+            member.samples.clear();
+            return had_samples;
+        }
+        match event.transition {
+            BuffTransition::Baseline | BuffTransition::Applied => {
+                let stage = entities.fantasy_remodel_level(
+                    state.source.map(|source| source.uuid),
+                    state.source_config_id,
+                );
+                member.accelerate = Some((state.instance_id, decree_accelerate_rate(stage)));
+            }
+            BuffTransition::Removed
+                if member
+                    .accelerate
+                    .is_some_and(|(instance_id, _)| instance_id == state.instance_id) =>
+            {
+                member.accelerate = None;
+            }
+            _ => return false,
+        }
+        member.reanchor_fantasies(at_server_ms)
     }
 
     /// Keeps the roster's members and seeds new ones from the learned lists
@@ -220,7 +430,7 @@ impl ObservedTeam {
                 continue;
             }
             if let Some(member) = self.member_mut(uuid, entities, identity) {
-                changed |= member.set_learned(&state.skill_levels);
+                changed |= member.set_skill_levels(&state.skill_levels);
             }
         }
         changed
@@ -268,42 +478,38 @@ fn reset_delay_ms(base_id: i32) -> Option<i64> {
 }
 
 /// The cooldown sample the server sends the caster for this cast: progress
-/// 0 of the level's cooldown, or for a multi-charge skill the charge pool
-/// left after spending one (an unknown pool starts full).
+/// 0, or for a multi-charge skill the charge pool left after spending one
+/// (an unknown pool starts full).
 fn synthesize(
-    rule: &DutySkill,
-    skill_id: i32,
-    level: u8,
+    cooldown: CastCooldown,
+    skill_level_id: i32,
     anchor_server_ms: i64,
-    previous: Option<&CdSample>,
-) -> CdSample {
-    let skill_level_id = skill_id * 100 + i32::from(level.max(1));
-    let (duration, cd_type, valid_cd_time) = match rule.charges() {
-        None => (rule.cooldown_ms(level), CD_TYPE_NORMAL, 0),
-        Some(Charges { max, per_charge_ms }) => {
-            let full = i64::from(max) * i64::from(per_charge_ms);
+    accelerate_rate: f32,
+    previous: Option<&ObservedSample>,
+) -> ObservedSample {
+    let (cd_type, valid_cd_time) = match cooldown.max_charges {
+        None => (CD_TYPE_NORMAL, 0),
+        Some(_) => {
             let pool = previous
-                .filter(|sample| sample.cd_type == CD_TYPE_CHARGE)
-                .map_or(full, |sample| {
-                    let elapsed = anchor_server_ms.saturating_sub(sample.anchor_server_ms);
-                    (i64::from(sample.valid_cd_time) + elapsed.max(0)).min(full)
+                .filter(|previous| previous.sample.cd_type == CD_TYPE_CHARGE)
+                .map_or(cooldown.full_ms(), |previous| {
+                    previous.progress_at(anchor_server_ms)
                 });
-            let left = (pool - i64::from(per_charge_ms)).max(0);
-            (
-                per_charge_ms,
-                CD_TYPE_CHARGE,
-                i32::try_from(left).unwrap_or(i32::MAX),
-            )
+            let left = (pool - i64::from(cooldown.duration_ms)).max(0);
+            (CD_TYPE_CHARGE, i32::try_from(left).unwrap_or(i32::MAX))
         }
     };
-    CdSample {
-        skill_level_id,
-        duration,
-        cd_type,
-        valid_cd_time,
-        calculated_duration: duration,
-        accelerate_rate: 0.0,
-        anchor_server_ms,
+    ObservedSample {
+        sample: CdSample {
+            skill_level_id,
+            duration: cooldown.duration_ms,
+            cd_type,
+            valid_cd_time,
+            calculated_duration: cooldown.duration_ms,
+            accelerate_rate,
+            anchor_server_ms,
+        },
+        cooldown,
     }
 }
 
@@ -311,13 +517,17 @@ fn synthesize(
 mod tests {
     use super::*;
 
-    fn rule(skill_id: i32) -> &'static DutySkill {
-        duty_skills::get(skill_id).expect("duty skill")
+    fn duty(skill_id: i32, level: u8) -> CastCooldown {
+        CastCooldown::duty(duty_skills::get(skill_id).expect("duty skill"), level)
+    }
+
+    fn fantasy(skill_id: i32, stage: u8) -> CastCooldown {
+        CastCooldown::fantasy(FantasySkill::new(skill_id).expect("fantasy"), stage)
     }
 
     #[test]
     fn a_cast_starts_the_level_cooldown_from_zero() {
-        let sample = synthesize(rule(3024), 3024, 4, 1_000, None);
+        let sample = synthesize(duty(3024, 4), 302_404, 1_000, 0.0, None).sample;
         assert_eq!(sample.skill_level_id, 302_404);
         assert_eq!(sample.duration, 90_000);
         assert_eq!(sample.calculated_duration, 90_000);
@@ -328,23 +538,86 @@ mod tests {
 
     #[test]
     fn charges_spend_from_a_full_pool_and_refill_over_time() {
-        let first = synthesize(rule(3612), 3612, 1, 0, None);
-        assert_eq!(first.cd_type, CD_TYPE_CHARGE);
-        assert_eq!(first.duration, 80_000);
-        assert_eq!(first.valid_cd_time, 80_000, "one charge left");
+        let spirit = duty(3612, 1);
+        let first = synthesize(spirit, 361_201, 0, 0.0, None);
+        assert_eq!(first.sample.cd_type, CD_TYPE_CHARGE);
+        assert_eq!(first.sample.duration, 80_000);
+        assert_eq!(first.sample.valid_cd_time, 80_000, "one charge left");
 
-        let second = synthesize(rule(3612), 3612, 1, 5_000, Some(&first));
-        assert_eq!(second.valid_cd_time, 5_000, "both spent, 5 s refilled");
+        let second = synthesize(spirit, 361_201, 5_000, 0.0, Some(&first));
+        assert_eq!(
+            second.sample.valid_cd_time, 5_000,
+            "both spent, 5 s refilled"
+        );
 
-        let later = synthesize(rule(3612), 3612, 1, 400_000, Some(&second));
-        assert_eq!(later.valid_cd_time, 80_000, "refills cap at full");
+        let later = synthesize(spirit, 361_201, 400_000, 0.0, Some(&second));
+        assert_eq!(later.sample.valid_cd_time, 80_000, "refills cap at full");
     }
 
     #[test]
     fn an_impossible_cast_empties_the_pool() {
-        let first = synthesize(rule(3612), 3612, 1, 0, None);
-        let second = synthesize(rule(3612), 3612, 1, 0, Some(&first));
-        let third = synthesize(rule(3612), 3612, 1, 0, Some(&second));
-        assert_eq!(third.valid_cd_time, 0);
+        let spirit = duty(3612, 1);
+        let first = synthesize(spirit, 361_201, 0, 0.0, None);
+        let second = synthesize(spirit, 361_201, 0, 0.0, Some(&first));
+        let third = synthesize(spirit, 361_201, 0, 0.0, Some(&second));
+        assert_eq!(third.sample.valid_cd_time, 0);
+    }
+
+    #[test]
+    fn a_fantasy_cast_starts_the_cooldown_of_its_stage() {
+        let sample = synthesize(fantasy(3971, 5), 397_101, 0, 0.0, None).sample;
+        assert_eq!(sample.duration, 80_000, "120 s at stage 0");
+        assert_eq!(sample.cd_type, CD_TYPE_NORMAL);
+
+        let charged = synthesize(fantasy(3948, 5), 394_801, 0, 0.0, None).sample;
+        assert_eq!(charged.cd_type, CD_TYPE_CHARGE);
+        assert_eq!(charged.duration, 80_000, "120 s per charge at stage 0");
+        assert_eq!(charged.valid_cd_time, 80_000, "one of two charges left");
+    }
+
+    #[test]
+    fn reanchoring_keeps_the_progress_and_changes_the_speed() {
+        let mut observed = synthesize(fantasy(3971, 5), 397_101, 0, 0.0, None);
+        observed.reanchor(10_000, 1.0);
+        assert_eq!(observed.sample.valid_cd_time, 10_000);
+        assert_eq!(observed.sample.anchor_server_ms, 10_000);
+        // 20 s at double speed, then back to normal.
+        observed.reanchor(30_000, 0.0);
+        assert_eq!(observed.sample.valid_cd_time, 50_000);
+        assert_eq!(observed.sample.accelerate_rate, 0.0);
+        observed.reanchor(500_000, 0.0);
+        assert_eq!(observed.sample.valid_cd_time, 80_000, "capped once ready");
+    }
+
+    #[test]
+    fn an_accelerated_pool_refills_faster() {
+        let spent = synthesize(fantasy(3969, 5), 396_901, 0, 1.0, None);
+        let next = synthesize(fantasy(3969, 5), 396_901, 5_000, 1.0, Some(&spent));
+        assert_eq!(spent.sample.valid_cd_time, 60_000);
+        assert_eq!(next.sample.valid_cd_time, 10_000, "60 + 2×5 − 60 s");
+    }
+
+    #[test]
+    fn replays_a_captured_decree_window() {
+        // A teammate's 3971 at stage 5 (80 s) in capture 1795011854763, times
+        // relative to the cast: Time Decree from 26.882 s to 46.969 s, the
+        // next cast at 60.201 s.
+        let mut observed = synthesize(fantasy(3971, 5), 397_101, 0, 0.0, None);
+        observed.reanchor(26_882, 1.0);
+        observed.reanchor(46_969, 0.0);
+        let sample = observed.sample;
+        let ready = sample.anchor_server_ms + i64::from(sample.duration - sample.valid_cd_time);
+        assert_eq!(ready, 59_913);
+        assert!(
+            (0..1_000).contains(&(60_201 - ready)),
+            "cast right when ready"
+        );
+    }
+
+    #[test]
+    fn decree_acceleration_follows_the_caster_stage() {
+        assert!((decree_accelerate_rate(Some(5)) - 1.0).abs() < f32::EPSILON);
+        assert!((decree_accelerate_rate(Some(0)) - 0.5).abs() < f32::EPSILON);
+        assert!((decree_accelerate_rate(None) - 1.0).abs() < f32::EPSILON);
     }
 }

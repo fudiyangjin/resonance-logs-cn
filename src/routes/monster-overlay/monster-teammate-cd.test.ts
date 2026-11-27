@@ -4,12 +4,18 @@ import type {
   TeamLayoutPayload,
   TeammateCdPayload,
 } from "$lib/bindings";
+import {
+  resolveFantasyDisplayName,
+  resolveFantasyIcon,
+} from "$lib/fantasy-icons";
 import { createDefaultTeammateCdSlotLayout } from "$lib/settings-store";
+import { findDutySkill } from "$lib/skill-mappings";
 import {
   buildTeammateCdRows,
   buildTeammateCdSlots,
   latestCdBySkill,
   teammateCdGridSlots,
+  teammateCdSkillInfo,
   teammateCdSlotPlacement,
 } from "./monster-teammate-cd";
 
@@ -234,5 +240,14 @@ describe("teammateCdGridSlots", () => {
     const twenty = teammateCdGridSlots("twenty");
     expect(twenty).toHaveLength(20);
     expect(twenty[7]).toEqual({ group: 2, row: 3, number: 8 });
+  });
+});
+
+describe("teammateCdSkillInfo", () => {
+  it("names a fantasy by its fantasy and other skills by their own", () => {
+    const decree = teammateCdSkillInfo("", 3921);
+    expect(decree?.name).toBe(resolveFantasyDisplayName(3921));
+    expect(decree?.imagePath).toBe(resolveFantasyIcon(3921).iconPath);
+    expect(teammateCdSkillInfo("", 3313)?.name).toBe(findDutySkill(3313)?.name);
   });
 });

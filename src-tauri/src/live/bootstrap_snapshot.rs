@@ -496,6 +496,8 @@ pub const TEAMMATE_CD_MAX_SKILLS_PER_CLASS: usize = 32;
 pub struct TeammateCdRuntimeSnapshot {
     pub enabled: bool,
     pub classes: Vec<TeammateCdClassSkills>,
+    /// Each teammate's two equipped fantasies come first in the row.
+    pub show_fantasies: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type, Default, PartialEq, Eq)]

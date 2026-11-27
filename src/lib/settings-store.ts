@@ -1494,6 +1494,8 @@ export type MonsterMonitorConfig = {
   panelStyle: CustomPanelStyle;
   teammatePanelStyle: TeammatePanelStyle;
   teammateCdSkills: TeammateCdSkillMap;
+  /** Each teammate's two equipped fantasies, before the selected skills. */
+  teammateCdShowFantasies: boolean;
   teammateCdPanelStyle: TeammateCdPanelStyle;
   hatePanelStyle: CustomPanelStyle;
   fantasyPanelStyle: CustomPanelStyle;
@@ -2376,6 +2378,7 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     panelStyle: createDefaultCustomPanelStyle(),
     teammatePanelStyle: createDefaultTeammatePanelStyle(),
     teammateCdSkills: {},
+    teammateCdShowFantasies: false,
     teammateCdPanelStyle: createDefaultTeammateCdPanelStyle(),
     hatePanelStyle: createDefaultCustomPanelStyle(),
     fantasyPanelStyle: createDefaultCustomPanelStyle(),
@@ -2469,6 +2472,7 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "panelStyle",
   "teammatePanelStyle",
   "teammateCdSkills",
+  "teammateCdShowFantasies",
   "teammateCdPanelStyle",
   "hatePanelStyle",
   "fantasyPanelStyle",

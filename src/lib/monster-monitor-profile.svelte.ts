@@ -253,6 +253,7 @@ export function normalizeMonsterProfileStyles<
     panelStyle: normalizeCustomPanelStyle(profile.panelStyle),
     teammatePanelStyle: ensureTeammatePanelStyle(profile.teammatePanelStyle),
     teammateCdSkills: normalizeTeammateCdSkills(profile.teammateCdSkills),
+    teammateCdShowFantasies: profile.teammateCdShowFantasies === true,
     teammateCdPanelStyle: ensureTeammateCdPanelStyle(
       profile.teammateCdPanelStyle,
     ),

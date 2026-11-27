@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "$lib/i18n/index.svelte";
   import type { TeammateCdSlotKind } from "$lib/settings-store";
-  import { findAnySkillByBaseId, getClassConfigs } from "$lib/skill-mappings";
+  import { getClassConfigs } from "$lib/skill-mappings";
   import {
     liveMonsterStore,
     liveTeamStore,
@@ -18,6 +18,7 @@
   import {
     buildTeammateCdSlots,
     teammateCdGridSlots,
+    teammateCdSkillInfo,
     teammateCdSlotPlacement,
   } from "./monster-teammate-cd";
 
@@ -49,7 +50,7 @@
       linkOnline: team?.linkOnline ?? false,
       layout,
       classKeyOf: (classId) => classKeyById.get(classId),
-      skillInfo: (classKey, skillId) => findAnySkillByBaseId(classKey, skillId),
+      skillInfo: teammateCdSkillInfo,
       dead,
       now: overlayNow(),
       display: computeDisplay,

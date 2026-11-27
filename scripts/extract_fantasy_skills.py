@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
 """
-从 SkillAoyiTable 提取幻想目录：技能 Id 与幻想名称。
+从 SkillAoyiTable 提取幻想目录：技能 Id、各改造阶段的冷却与幻想名称。
 
 SkillAoyiTable 的每一行就是一个可装备的幻想，Id 即技能 Id。不按 SkillTable 的
 SlotPositionId（7/8）判断：那样会混进几十个怪物/特技变体。
+
+冷却（后端按队友的施放推算幻想 CD）：
+- 普通幻想：SkillFightLevelTable[技能Id*100+1].PVECoolTime（幻想只有 1 级），
+  减去 SkillAoyiStarTable 该阶段行 TransformationType 8 的毫秒数；
+- 充能幻想（SkillTable.MaxEnergyChargeNum > 1）：每层充能时间
+  SkillTable.EnergyChargeTime，减去该阶段行 TransformationType 9 的毫秒数；
+- 每个阶段行写的是该阶段的总减免（3 阶 20000、4 阶 20000、5 阶 40000），不累加。
 
 幻想名称取玩家装备的物品名 ItemTable[AoyiItemId].Name，去掉“战斗幻想·”这类
 前缀（如“战斗幻想·蒂娜”→“蒂娜”），中英日各一份。
 
 输出：
-- src-tauri/meter-data/FantasySkillTable.json：升序技能 Id 数组，后端识别幻想
-  施放、携带与 buff 阶段；
+- src-tauri/meter-data/FantasySkillTable.json：按技能 Id 升序，
+  [{ "skillId": 3921, "cooldownMs": [阶段0, …, 最高阶段], "maxCharges"?: 2 }]，
+  充能幻想的 cooldownMs 是每层时间；后端识别幻想施放、携带、buff 阶段并推算 CD；
 - src/lib/config/fantasy_skills.json 及 en-US/、ja-JP/ 下的同名文件：
   [{ "id": 3921, "name": "蒂娜" }, ...]，前端显示幻想名称。
 
@@ -56,6 +64,56 @@ def load_table(path: Path) -> dict:
         return json.load(f)
 
 
+REDUCE_COOLDOWN = 8
+REDUCE_CHARGE_TIME = 9
+
+
+def cooldown_rules(aoyi: dict, skills: dict, fight_levels: dict, stars: dict) -> list[dict]:
+    base_cooldowns = {
+        entry["SkillId"]: round(entry["PVECoolTime"] * 1000)
+        for entry in fight_levels.values()
+        if str(entry["SkillId"]) in aoyi and entry["Level"] == 1
+    }
+    reductions: dict[int, dict[int, list[tuple[int, int]]]] = {}
+    for star in stars.values():
+        if str(star["SkillId"]) in aoyi:
+            # TransformationType 每项为 [类型, 技能Id, 数值]。
+            entries = [
+                (entry[0], entry[2])
+                for entry in star["TransformationType"]
+                if len(entry) >= 3 and entry[0] in (REDUCE_COOLDOWN, REDUCE_CHARGE_TIME)
+            ]
+            reductions.setdefault(star["SkillId"], {})[star["Level"]] = entries
+
+    rules = []
+    for skill_id in sorted(int(key) for key in aoyi):
+        skill = skills[str(skill_id)]
+        max_charges = skill.get("MaxEnergyChargeNum") or 0
+        charged = max_charges > 1
+        if charged:
+            base, kind = skill["EnergyChargeTime"], REDUCE_CHARGE_TIME
+        else:
+            if skill_id not in base_cooldowns:
+                raise SystemExit(f"错误: 幻想 {skill_id} 缺少 1 级 PVECoolTime")
+            base, kind = base_cooldowns[skill_id], REDUCE_COOLDOWN
+        stages = reductions.get(skill_id, {})
+        cooldowns = [base]
+        for stage in range(1, max(stages, default=0) + 1):
+            reduction = 0
+            for entry_kind, value in stages.get(stage, []):
+                if entry_kind != kind:
+                    raise SystemExit(
+                        f"错误: 幻想 {skill_id}（充能={charged}）的 {stage} 阶出现减免类型 {entry_kind}"
+                    )
+                reduction += value
+            cooldowns.append(max(base - reduction, 0))
+        rule: dict = {"skillId": skill_id, "cooldownMs": cooldowns}
+        if charged:
+            rule["maxCharges"] = max_charges
+        rules.append(rule)
+    return rules
+
+
 def fantasy_names(aoyi: dict, items: dict, prefix: str) -> list[dict]:
     rows = []
     for skill_id in sorted(int(key) for key in aoyi):
@@ -67,10 +125,10 @@ def fantasy_names(aoyi: dict, items: dict, prefix: str) -> list[dict]:
     return rows
 
 
-def write_json(path: Path, value) -> None:
+def write_json(path: Path, value: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(value, f, ensure_ascii=False, indent=2 if isinstance(value[0], dict) else None)
+        json.dump(value, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print(f"已生成: {path}，共 {len(value)} 个")
 
@@ -78,7 +136,13 @@ def write_json(path: Path, value) -> None:
 def main() -> int:
     args = parse_args()
     aoyi = load_table(args.ztable / "SkillAoyiTable.json")
-    write_json(BACKEND_OUTPUT, sorted(int(key) for key in aoyi))
+    rules = cooldown_rules(
+        aoyi,
+        load_table(args.ztable / "SkillTable.json"),
+        load_table(args.ztable / "SkillFightLevelTable.json"),
+        load_table(args.ztable / "SkillAoyiStarTable.json"),
+    )
+    write_json(BACKEND_OUTPUT, rules)
     for suffix, locale_dir, prefix in LOCALES:
         ztable = args.ztable.with_name(args.ztable.name + suffix)
         items = load_table(ztable / "ItemTable.json")

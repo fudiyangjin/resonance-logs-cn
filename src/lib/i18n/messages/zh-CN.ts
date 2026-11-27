@@ -1967,11 +1967,14 @@ export const zhCNMessages = {
   "monsterMonitor.tabs.teammateCd": "队友 CD",
   "monsterMonitor.teammateCd.title": "队友技能 CD",
   "monsterMonitor.teammateCd.description":
-    "队友会共享全部技能冷却，这里按职业选择要显示哪些技能。需要双方都在“应用设置 → 队伍共享”中开启。没有共享的队友也会显示职责技能，按看到的施放推算。",
+    "队友会共享全部技能冷却，这里按职业选择要显示哪些技能。需要双方都在“应用设置 → 队伍共享”中开启。没有共享的队友也会显示职责技能和幻想，按看到的施放推算。",
+  "monsterMonitor.teammateCd.showFantasies": "显示队友携带的幻想",
+  "monsterMonitor.teammateCd.showFantasiesDescription":
+    "每位队友携带的 2 个幻想排在已选技能前面，不分职业。没有共享的队友按施放、改造阶段和蒂娜的冷却加速推算，部分幻想可能不准。",
   "monsterMonitor.teammateCd.pickSkills": "点击技能加入或移出显示",
   "monsterMonitor.teammateCd.selectedOrder": "显示顺序（{count} 个）",
   "monsterMonitor.teammateCd.emptyClass":
-    "这个职业还没有选择技能，该职业的队友不会显示。",
+    "这个职业还没有选择技能；没有开启显示幻想时，该职业的队友不会显示。",
   "monsterMonitor.teammateCd.moveUp": "前移",
   "monsterMonitor.teammateCd.moveDown": "后移",
   "monsterMonitor.teammateCd.remove": "移除",

@@ -918,6 +918,7 @@ const monsterProfileSchema = v.object({
   panelStyle: customPanelStyleSchema,
   teammatePanelStyle: teammatePanelStyleSchema,
   teammateCdSkills: teammateCdSkillsSchema,
+  teammateCdShowFantasies: v.optional(v.boolean(), false),
   teammateCdPanelStyle: teammateCdPanelStyleSchema,
   hatePanelStyle: customPanelStyleSchema,
   fantasyPanelStyle: customPanelStyleSchema,

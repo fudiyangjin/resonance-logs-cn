@@ -6,8 +6,8 @@
 //! teammates' shared samples and re-anchors them with this machine's
 //! server-clock offset, so every client derives charges and ready times with
 //! the same [`SkillCdRecord`] math as its own HUD. Teammates that do not
-//! share get their duty-skill cooldowns from observed casts ([`observed`]),
-//! published through the same sample path.
+//! share get their duty-skill and fantasy cooldowns from observed casts
+//! ([`observed`]), published through the same sample path.
 
 mod observed;
 
@@ -28,6 +28,8 @@ use crate::live::team_link::{
     CdSample, CdTable, CharId, ShareIdentity, ShareSnapshot, TeamId, TeamLinkEvent,
     TeammateProfile, TeammateSnapshot,
 };
+
+use observed::ObservedMember;
 
 /// Packet-derived fields of a local record; the anchor is derived from these
 /// once, so a later clock-offset update does not re-send unchanged skills.
@@ -274,8 +276,8 @@ impl TeamCdProjection {
 
 impl TeamCdProjection {
     /// One teammate's row: the shared samples when the teammate shares,
-    /// otherwise the duty cooldowns observed from its casts. `None` when no
-    /// selected skill applies to the teammate.
+    /// otherwise the duty and fantasy cooldowns observed from its casts.
+    /// `None` when no shown skill applies to the teammate.
     fn teammate_row(
         &self,
         char_id: CharId,
@@ -311,9 +313,20 @@ impl TeamCdProjection {
             (None, None) => return None,
         };
 
+        // The equipped fantasies come first; observed rows leave out the
+        // one whose cooldown is not time-driven.
+        let fantasies = observed
+            .filter(|_| self.config.show_fantasies)
+            .map(ObservedMember::fantasies)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|(skill, stage)| {
+                source == TeammateCdSource::Shared || skill.cooldown_ms(*stage) > 0
+            })
+            .map(|(skill, _)| skill.id());
         // A duty skill the teammate is known not to have learned is never
-        // drawn; observed rows have nothing but duty skills to show.
-        let skill_ids: Vec<i32> = self
+        // drawn; observed rows have no class skills to show.
+        let selected = self
             .config
             .skills_for(class_id)
             .iter()
@@ -329,8 +342,8 @@ impl TeamCdProjection {
                         is_duty && observed.is_some_and(|member| member.shows(*skill_id))
                     }
                 }
-            })
-            .collect();
+            });
+        let skill_ids: Vec<i32> = fantasies.chain(selected).collect();
         if skill_ids.is_empty() {
             return None;
         }
@@ -558,6 +571,7 @@ mod tests {
                     class_id: 4,
                     skill_ids: vec![1420],
                 }],
+                show_fantasies: false,
             },
             ..TeamCdProjection::default()
         };
@@ -665,6 +679,7 @@ mod tests {
             config: TeammateCdRuntimeSnapshot {
                 enabled: true,
                 classes: Vec::new(),
+                show_fantasies: false,
             },
             ..TeamCdProjection::default()
         };
@@ -795,10 +810,10 @@ mod tests {
         assert_eq!(local_identity(&entities), None, "left the team");
     }
 
-    /// Duty cooldowns of a teammate that does not share, fed batch by batch
-    /// the way the runtime does: every envelope to `observe`, then the batch
-    /// end.
-    mod observed_duty {
+    /// Duty and fantasy cooldowns of a teammate that does not share, fed
+    /// batch by batch the way the runtime does: every envelope to `observe`,
+    /// then the batch end.
+    mod observed_casts {
         use super::*;
         use crate::live::protocol::attrs as attr_type;
         use crate::live::runtime::events::{
@@ -867,6 +882,7 @@ mod tests {
                                 class_id: HEALER,
                                 skill_ids: selection.to_vec(),
                             }],
+                            show_fantasies: false,
                         },
                         ..TeamCdProjection::default()
                     },
@@ -921,12 +937,22 @@ mod tests {
             }
 
             fn learn(&mut self, skills: &[(i32, u8)]) -> bool {
+                self.learn_with_stages(
+                    &skills
+                        .iter()
+                        .map(|&(skill_id, level)| (skill_id, level, 0))
+                        .collect::<Vec<_>>(),
+                )
+            }
+
+            /// `(skill_id, level, remodel stage)`: the stage is a fantasy's.
+            fn learn_with_stages(&mut self, skills: &[(i32, u8, u8)]) -> bool {
                 let levels: Vec<SkillLevel> = skills
                     .iter()
-                    .map(|&(skill_id, level)| SkillLevel {
+                    .map(|&(skill_id, level, remodel_level)| SkillLevel {
                         skill_id,
                         level,
-                        remodel_level: 0,
+                        remodel_level,
                     })
                     .collect();
                 self.apply(vec![ProtocolObservation::SkillLevelsObserved {
@@ -960,6 +986,16 @@ mod tests {
 
             /// A buff applied to the teammate in the current batch.
             fn buff(&mut self, base_id: i32) -> bool {
+                self.buff_event(BuffTransition::Applied, 1, base_id)
+            }
+
+            /// A buff event on the teammate in the current batch.
+            fn buff_event(
+                &mut self,
+                transition: BuffTransition,
+                instance_id: i64,
+                base_id: i32,
+            ) -> bool {
                 let target = self.entities.entity(uuid(MATE)).expect("mate").entity;
                 let envelope = DomainEnvelope {
                     sequence: 0,
@@ -969,13 +1005,13 @@ mod tests {
                     event_index: 0,
                     segment_id: None,
                     event: DomainEvent::BuffChanged(BuffEvent {
-                        transition: BuffTransition::Applied,
+                        transition,
                         wire_kind: BuffWireKind::Add,
                         duration_updated: false,
                         previous_layer: None,
                         state: BuffState {
                             target,
-                            instance_id: 1,
+                            instance_id,
                             base_id,
                             layer: 1,
                             source: None,
@@ -1129,6 +1165,120 @@ mod tests {
                 row.skill_cds[0].ready_at_ms,
                 Some(begin + OFFSET + 79_000),
                 "both spent; 1 s of the next charge had refilled"
+            );
+        }
+
+        const DECREE: i32 = 3921;
+        const SUPERCONDUCT: i32 = 3971;
+        /// Cooldown not time-driven: never derived.
+        const WATER_BULLET: i32 = 3999;
+        const ACCELERATE_BUFF: i32 = 2_110_034;
+
+        /// A healer with 3313 learned and three fantasies at stage 5 equipped
+        /// (two in the game; three cover the untimed one), fantasies on.
+        fn fantasy_fixture() -> Fixture {
+            let mut fixture = Fixture::new(&[3313]);
+            fixture.projection.config.show_fantasies = true;
+            fixture.join();
+            fixture.learn_with_stages(&[
+                (3313, 1, 0),
+                (SUPERCONDUCT, 1, 5),
+                (DECREE, 1, 5),
+                (WATER_BULLET, 1, 5),
+            ]);
+            fixture
+        }
+
+        fn ready_at(row: &TeammateCdPayload, skill_id: i32) -> Option<i64> {
+            row.skill_cds
+                .iter()
+                .find(|cd| cd.skill_level_id / 100 == skill_id)
+                .expect("cooldown")
+                .ready_at_ms
+        }
+
+        #[test]
+        fn equipped_fantasies_come_before_the_selection() {
+            let mut fixture = fantasy_fixture();
+            assert_eq!(
+                fixture.mate_row().expect("row").skill_ids,
+                vec![DECREE, SUPERCONDUCT, 3313],
+                "by skill id; the untimed fantasy is not derived"
+            );
+
+            fixture.learn_with_stages(&[(3313, 1, 0), (3903, 1, 5)]);
+            assert_eq!(
+                fixture.mate_row().expect("row").skill_ids,
+                vec![3903, 3313],
+                "a fantasy swap follows the list"
+            );
+
+            fixture.projection.config.show_fantasies = false;
+            assert_eq!(fixture.mate_row().expect("row").skill_ids, vec![3313]);
+        }
+
+        #[test]
+        fn a_fantasy_cast_uses_the_cooldown_of_its_stage() {
+            let mut fixture = fantasy_fixture();
+            assert!(fixture.cast(SUPERCONDUCT, 1, 1, 0));
+            let begin = server(fixture.batch);
+            let row = fixture.mate_row().expect("row");
+            let [cd] = row.skill_cds.as_slice() else {
+                panic!("one cooldown expected: {:?}", row.skill_cds);
+            };
+            assert_eq!(cd.skill_level_id, 397_101);
+            assert_eq!(cd.duration, 80_000, "120 s less 40 s at stage 5");
+            assert_eq!(cd.ready_at_ms, Some(begin + OFFSET + 80_000));
+            assert!(!fixture.cast(WATER_BULLET, 2, 1, 0), "untimed");
+        }
+
+        #[test]
+        fn time_decree_speeds_up_fantasies_but_not_duty_skills() {
+            let mut fixture = fantasy_fixture();
+            fixture.cast(SUPERCONDUCT, 1, 1, 0);
+            fixture.cast(3313, 2, 1, 0);
+            let duty_ready = ready_at(&fixture.mate_row().expect("row"), 3313);
+
+            fixture.apply(Vec::new());
+            assert!(fixture.buff_event(BuffTransition::Applied, 7, ACCELERATE_BUFF));
+            // 2 s done, 78 s left at double speed.
+            let applied = wall(fixture.batch);
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(ready_at(&row, SUPERCONDUCT), Some(applied + 39_000));
+            assert_eq!(ready_at(&row, 3313), duty_ready);
+
+            fixture.apply(Vec::new());
+            assert!(
+                !fixture.buff_event(BuffTransition::Removed, 8, ACCELERATE_BUFF),
+                "another instance"
+            );
+            assert!(fixture.buff_event(BuffTransition::Removed, 7, ACCELERATE_BUFF));
+            // 2 + 1×2 s done, 76 s left at normal speed.
+            let removed = wall(fixture.batch);
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(ready_at(&row, SUPERCONDUCT), Some(removed + 76_000));
+            assert_eq!(ready_at(&row, 3313), duty_ready);
+        }
+
+        #[test]
+        fn a_sharing_teammate_shows_its_equipped_fantasies() {
+            let mut fixture = fantasy_fixture();
+            fixture
+                .projection
+                .apply_event(TeamLinkEvent::Snapshot(vec![TeammateSnapshot {
+                    char_id: CharId(MATE),
+                    profile: TeammateProfile {
+                        name: "shared".into(),
+                        class_id: HEALER,
+                    },
+                    samples: Vec::new(),
+                }]));
+            let row = fixture.mate_row().expect("row");
+            assert_eq!(row.source, TeammateCdSource::Shared);
+            assert_eq!(
+                row.skill_ids,
+                vec![DECREE, SUPERCONDUCT, WATER_BULLET, 3313],
+                "shared cooldowns need no derivation"
             );
         }
     }
