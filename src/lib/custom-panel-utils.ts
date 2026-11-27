@@ -1,19 +1,15 @@
 import type {
   CustomPanelGroup,
-  CustomPanelGroupKind,
   InlineBuffEntry,
   SkillMonitorProfile,
 } from "$lib/settings-store";
-import { ensureCustomPanelStyle } from "$lib/skill-monitor-normalize";
+import {
+  ensureCustomPanelStyle,
+  normalizeCustomPanelGroupKind,
+} from "$lib/skill-monitor-normalize";
 
 const DEFAULT_CUSTOM_PANEL_GROUP_POSITION = { x: 700, y: 280 };
 const DEFAULT_CUSTOM_PANEL_GROUP_SCALE = 1;
-
-function normalizeCustomPanelGroupKind(
-  kind: CustomPanelGroupKind | undefined,
-): CustomPanelGroupKind {
-  return kind === "seasonCultivateFactor" ? "seasonCultivateFactor" : "manual";
-}
 
 export function ensureCustomPanelEntries(
   entries: InlineBuffEntry[] | undefined,

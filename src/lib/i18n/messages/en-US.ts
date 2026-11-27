@@ -3358,6 +3358,8 @@ export const enUSMessages = {
     "None go along; these bindings read their text instead",
   "share.publish.summaryPrivate":
     "Not included: HTTP voice secrets, local paths",
+  "share.publish.summaryRejected":
+    "{count} items have broken data and are left out: {names} (an app bug, please report it)",
   "share.publish.exportFile": "Export file",
   "share.publish.copyText": "Copy as text",
   "share.publish.exported": "Exported",

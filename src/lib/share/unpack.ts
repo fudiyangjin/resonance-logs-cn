@@ -39,7 +39,14 @@ export type Unpacked = {
   data: Map<string, unknown>;
 };
 
-function readItem(item: ShareItem): {
+/** `docs/MARKET_PROTOCOL.md`: an item key is at most 64 bytes. */
+const MAX_KEY_BYTES = 64;
+const utf8 = new TextEncoder();
+
+/** Validates (and migrates) one item: every rule an item has lives here.
+ * Exporting runs it too, so a bundle never carries an item this version
+ * could not read back. */
+export function readItem(item: ShareItem): {
   status: UnpackedStatus;
   data?: unknown;
   issue?: string;
@@ -52,9 +59,10 @@ function readItem(item: ShareItem): {
     if (!step) return { status: "unsupported" };
     data = step(data);
   }
-  if (kind.singleton ? item.key !== "" : item.key === "") {
-    return { status: "invalid", issue: "key" };
-  }
+  const keyOk = kind.singleton
+    ? item.key === ""
+    : item.key !== "" && utf8.encode(item.key).length <= MAX_KEY_BYTES;
+  if (!keyOk) return { status: "invalid", issue: "key" };
   const result = v.safeParse(kind.schema, data);
   if (!result.success) {
     const issue = result.issues[0];

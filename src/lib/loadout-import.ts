@@ -493,7 +493,8 @@ const skillCdRegionSchema = v.object({
 const customPanelGroupSchema = v.object({
   id: v.string(),
   name: v.string(),
-  kind: v.picklist(["manual", "seasonCultivateFactor"]),
+  // Groups created before the kind existed are manual ones.
+  kind: v.optional(v.picklist(["manual", "seasonCultivateFactor"]), "manual"),
   entries: v.array(inlineBuffEntrySchema),
   hideZeroCounters: v.optional(v.boolean(), false),
   position: pointSchema,
@@ -501,10 +502,12 @@ const customPanelGroupSchema = v.object({
   style: customPanelStyleSchema,
 });
 
+/** A stored override: a missing field follows the default, so it stays
+ * missing (`ResourceSectionOverride`). */
 const resourceSectionLayoutSchema = v.object({
-  position: pointSchema,
-  scale: finiteNumberSchema,
-  visible: v.boolean(),
+  position: v.optional(pointSchema),
+  scale: v.optional(finiteNumberSchema),
+  visible: v.optional(v.boolean()),
 });
 
 /** Rules from the retired template picker; accepted so older exports still

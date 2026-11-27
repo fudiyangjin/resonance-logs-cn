@@ -3,6 +3,7 @@ import {
   type BuffCoverageEntry,
   type BuffCoverageStyle,
   type BuffGroup,
+  type CustomPanelGroupKind,
   type CustomPanelStyle,
   type OverlaySizes,
   type PanelAreaRowRef,
@@ -178,6 +179,13 @@ export function ensureOverlaySizes(profile: SkillMonitorProfile): OverlaySizes {
     iconBuffSizes: current?.iconBuffSizes ?? {},
     categoryIconSizes: current?.categoryIconSizes ?? {},
   };
+}
+
+/** Groups stored before the kind existed are manual ones. */
+export function normalizeCustomPanelGroupKind(
+  kind: CustomPanelGroupKind | undefined,
+): CustomPanelGroupKind {
+  return kind === "seasonCultivateFactor" ? "seasonCultivateFactor" : "manual";
 }
 
 export function normalizeCustomPanelStyle(
@@ -397,6 +405,7 @@ export function normalizeSkillProfile(
     individualMonitorAllGroup: ensureIndividualMonitorAllGroup(profile),
     customPanelGroups: (profile.customPanelGroups ?? []).map((group) => ({
       ...group,
+      kind: normalizeCustomPanelGroupKind(group.kind),
       style: normalizeCustomPanelStyle(group.style),
     })),
   };

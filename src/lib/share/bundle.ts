@@ -3,7 +3,8 @@
  *
  * Reading only checks the envelope; each item is validated by its kind when
  * the bundle is unpacked (`share/unpack.ts`), so one bad item never rejects
- * the rest. Old `resonance-logs-loadout` files are read as whole bundles.
+ * the rest. Building runs the same check, so an export always reads back.
+ * Old `resonance-logs-loadout` files are read as whole bundles.
  */
 import * as v from "valibot";
 import type { ExportedPhraseAudio } from "$lib/bindings";
@@ -17,6 +18,7 @@ import type { SkillDamageFont } from "$lib/skill-damage-settings";
 import { keyIndex } from "./kind";
 import { profileSetFromLegacy } from "./profile-set";
 import { kindOf, kindOrder, KINDS } from "./registry";
+import { readItem } from "./unpack";
 import {
   MAX_SHARE_BUNDLE_CHARS,
   refId,
@@ -67,41 +69,58 @@ export function withDeps(set: ProfileSet, refs: readonly ItemRef[]): ItemRef[] {
   );
 }
 
-/** Items for `refs` (with their dependencies), as this machine stores them. */
-function localItems(set: ProfileSet, refs: readonly ItemRef[]): ShareItem[] {
-  return withDeps(set, refs).map((ref): ShareItem => {
-    const kind = kindOf(ref.kind)!;
-    return {
-      kind: ref.kind,
-      v: kind.version,
-      key: ref.key,
-      data: kind.extract(set, ref.key),
-    };
-  });
+/** The item `ref` names, as this machine stores it. */
+function localItem(set: ProfileSet, ref: ItemRef): ShareItem {
+  const kind = kindOf(ref.kind)!;
+  return {
+    kind: ref.kind,
+    v: kind.version,
+    key: ref.key,
+    data: kind.extract(set, ref.key),
+  };
 }
+
+/** An item left out of an export: importing would reject it, so the local
+ * data breaks its own schema (a bug, reported to the author). */
+export type RejectedItem = { ref: ItemRef; issue: string };
 
 /**
  * Items for `refs` (with their dependencies). Voice bindings are converted
  * for another machine; the result lists the library phrases whose custom
- * audio the bundle must carry.
+ * audio the bundle must carry. Each item, as written, passes the same check
+ * importing runs; one that does not is left out and listed in `rejected`.
  */
 export function buildItems(
   set: ProfileSet,
   refs: readonly ItemRef[],
   phrases: ReadonlyMap<string, CatalogPhrase>,
   includeAudio: boolean,
-): { items: ShareItem[]; clipPhraseIds: string[] } {
+): { items: ShareItem[]; clipPhraseIds: string[]; rejected: RejectedItem[] } {
   const clips = new Set<string>();
-  const items = localItems(set, refs).map((item) => ({
-    ...item,
-    data: mapPhraseBindings(item.data, (binding) => {
-      const exported = exportBinding(binding, phrases, includeAudio);
-      if (exported.source === "phrase")
-        clips.add(exported.phraseId.slice(CLIP_PREFIX.length));
-      return exported;
-    }),
-  }));
-  return { items, clipPhraseIds: [...clips] };
+  const items: ShareItem[] = [];
+  const rejected: RejectedItem[] = [];
+  for (const ref of withDeps(set, refs)) {
+    const local = localItem(set, ref);
+    const itemClips: string[] = [];
+    const item = {
+      ...local,
+      data: mapPhraseBindings(local.data, (binding) => {
+        const exported = exportBinding(binding, phrases, includeAudio);
+        if (exported.source === "phrase")
+          itemClips.push(exported.phraseId.slice(CLIP_PREFIX.length));
+        return exported;
+      }),
+    };
+    const read = readItem(item);
+    if (read.status !== "ok") {
+      rejected.push({ ref, issue: read.issue ?? read.status });
+      continue;
+    }
+    items.push(item);
+    for (const clip of itemClips) clips.add(clip);
+  }
+  if (rejected.length > 0) console.warn("share export rejected", rejected);
+  return { items, clipPhraseIds: [...clips], rejected };
 }
 
 export function assembleBundle(input: {
@@ -260,7 +279,7 @@ const bundleSchema = v.pipe(
         v.object({
           kind: v.pipe(v.string(), v.regex(/^[a-z]+(\.[a-zA-Z]+)+$/)),
           v: v.pipe(v.number(), v.integer(), v.minValue(1)),
-          key: v.pipe(v.string(), v.maxLength(128)),
+          key: v.string(),
           data: v.unknown(),
         }),
       ),
@@ -303,7 +322,7 @@ export function bundleFromLegacyExport(
   // A loadout file is this machine's own: bindings stay as stored, and the
   // import keeps the phrases the machine still has.
   return assembleBundle({
-    items: localItems(set, listRefs(set)),
+    items: withDeps(set, listRefs(set)).map((ref) => localItem(set, ref)),
     assets: [],
     fonts,
     meta: {

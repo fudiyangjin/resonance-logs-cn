@@ -14,13 +14,13 @@ import {
 } from "$lib/stores/voice-store.svelte";
 import { applyPlan, unappliedRows } from "./apply";
 import {
+  buildItems,
   buildShareBundle,
   readBundleText,
-  withDeps,
   type BundleReadResult,
 } from "./bundle";
 import { pinnedKeys, type ShareImportRecord } from "./imports";
-import { kindOf } from "./registry";
+import { kindTitle } from "./kind";
 import {
   commitImport,
   fontResolver,
@@ -37,12 +37,7 @@ import {
 import { readProfileSet } from "./profile-set";
 import type { ItemRef, ShareAsset, ShareBundle, ShareMeta } from "./types";
 import { unpackBundle, type Unpacked } from "./unpack";
-import {
-  catalogPhrases,
-  customAudioPhrases,
-  mapPhraseBindings,
-  type CatalogPhrase,
-} from "./voice";
+import { catalogPhrases, mapPhraseBindings, type CatalogPhrase } from "./voice";
 
 // --- Export -------------------------------------------------------------------
 
@@ -54,32 +49,51 @@ export type ExportSummary = {
   voiceBindings: number;
   /** Library phrases with custom audio the items bind. */
   customAudio: CatalogPhrase[];
+  /** Items left out because they would not import (see `buildItems`). */
+  rejected: { title: string; issue: string }[];
 };
 
+/** What exporting `refs` writes; it builds the same items the export does. */
 export async function exportSummary(
   loadout: Loadout,
   refs: readonly ItemRef[],
 ): Promise<ExportSummary> {
   await ensureVoiceCatalog();
   const set = readProfileSet(loadout);
-  if (!set) return { items: 0, deps: 0, voiceBindings: 0, customAudio: [] };
-  const all = withDeps(set, refs);
-  const data = all.map((ref) => kindOf(ref.kind)!.extract(set, ref.key));
+  if (!set) {
+    return {
+      items: 0,
+      deps: 0,
+      voiceBindings: 0,
+      customAudio: [],
+      rejected: [],
+    };
+  }
+  const phrases = catalogPhrases(VOICE.status?.catalog);
+  const { items, clipPhraseIds, rejected } = buildItems(
+    set,
+    refs,
+    phrases,
+    true,
+  );
   let voiceBindings = 0;
-  for (const value of data) {
-    mapPhraseBindings(value, (binding) => {
+  for (const item of items) {
+    mapPhraseBindings(item.data, (binding) => {
       voiceBindings += 1;
       return binding;
     });
   }
   return {
-    items: all.length,
-    deps: all.length - refs.length,
+    items: items.length,
+    deps: items.length + rejected.length - refs.length,
     voiceBindings,
-    customAudio: customAudioPhrases(
-      data,
-      catalogPhrases(VOICE.status?.catalog),
-    ),
+    customAudio: clipPhraseIds.map((id) => phrases.get(id)!),
+    rejected: rejected.map(({ ref, issue }) => ({
+      title: ref.key
+        ? `${kindTitle(ref.kind)} #${ref.key}`
+        : kindTitle(ref.kind),
+      issue,
+    })),
   };
 }
 

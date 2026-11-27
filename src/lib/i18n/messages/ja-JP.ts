@@ -3320,6 +3320,8 @@ export const jaJPMessages = {
     "同梱しません。これらは文字の読み上げになります",
   "share.publish.summaryPrivate":
     "含みません：HTTP 音声サービスのキー、ローカルのパス",
+  "share.publish.summaryRejected":
+    "{count} 件はデータに異常があるため含めません：{names}（アプリの不具合です。報告してください）",
   "share.publish.exportFile": "ファイルに書き出し",
   "share.publish.copyText": "テキストでコピー",
   "share.publish.exported": "書き出しました",

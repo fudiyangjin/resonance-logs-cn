@@ -1,6 +1,7 @@
 import type {
   Point,
   ResourceSectionLayout,
+  ResourceSectionOverride,
   SkillMonitorProfile,
 } from "$lib/settings-store";
 import { t } from "$lib/i18n/index.svelte";
@@ -198,15 +199,15 @@ export function updateResourceSectionLayout(
 
 /** Drops stored position/scale (keeps `visible`) so defaults apply again. */
 export function resetResourceSectionLayouts(
-  layouts: Record<string, ResourceSectionLayout> | undefined,
+  layouts: Record<string, ResourceSectionOverride> | undefined,
   fields: ("position" | "scale")[],
-): Record<string, ResourceSectionLayout> {
+): Record<string, ResourceSectionOverride> {
   if (!layouts) return {};
-  const result: Record<string, ResourceSectionLayout> = {};
+  const result: Record<string, ResourceSectionOverride> = {};
   for (const [key, layout] of Object.entries(layouts)) {
-    const next: Partial<ResourceSectionLayout> = { ...layout };
+    const next = { ...layout };
     for (const field of fields) delete next[field];
-    result[key] = next as ResourceSectionLayout;
+    result[key] = next;
   }
   return result;
 }

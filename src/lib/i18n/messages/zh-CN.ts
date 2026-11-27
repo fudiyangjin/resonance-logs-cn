@@ -3144,6 +3144,8 @@ export const zhCNMessages = {
   "share.publish.customAudioOn": "全部带上，对方可直接播放",
   "share.publish.customAudioOff": "全部不带，这些绑定改为朗读文字",
   "share.publish.summaryPrivate": "不包含：HTTP 语音服务密钥、本机路径",
+  "share.publish.summaryRejected":
+    "{count} 项数据异常，不会打包：{names}（这是程序问题，请反馈）",
   "share.publish.exportFile": "导出为文件",
   "share.publish.copyText": "复制为文本",
   "share.publish.exported": "已导出",

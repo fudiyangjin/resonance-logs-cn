@@ -1593,11 +1593,17 @@ export type CustomPanelGroup = {
   style: CustomPanelStyle;
 };
 
+/** A resource section's layout once defaults are filled in (`ensureResourceSections`). */
 export type ResourceSectionLayout = {
   position: Point;
   scale: number;
   visible: boolean;
 };
+
+/** What a profile stores for one section: each missing field follows its
+ * default (stacked position, panel scale, visible). "Reset size/position"
+ * and "revert this edit" drop fields on purpose. */
+export type ResourceSectionOverride = Partial<ResourceSectionLayout>;
 
 export type BuffGroup = {
   id: string;
@@ -1645,7 +1651,7 @@ export type SkillMonitorProfile = {
   /** Per-resource-section layout overrides keyed by resource section key
    * (see `getResourceSectionKey`). Missing keys fall back to the legacy
    * `resourceGroup` position/scale. */
-  resourceSectionLayouts?: Record<string, ResourceSectionLayout>;
+  resourceSectionLayouts?: Record<string, ResourceSectionOverride>;
   factorSlotLabels?: Record<string, string>;
   inlineBuffEntries?: InlineBuffEntry[];
   buffCoverageEntries?: BuffCoverageEntry[];

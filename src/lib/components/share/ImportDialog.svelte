@@ -55,7 +55,6 @@
   let targetMode = $state<"current" | "other" | "new">("current");
   let otherId = $state("");
   let useAuthorAudio = $state(true);
-  let selected = $state.raw<Set<string>>(new Set());
   let outcome = $state.raw<ImportOutcome | null>(null);
   /** Voice bindings the import wrote, counted before the plan changes. */
   let doneVoice = $state(0);
@@ -78,6 +77,17 @@
     fromShare && target?.mode === "merge" ? findShareImport(fromShare.id, target.loadoutId) : null,
   );
   const plan = $derived.by<ImportPlan | null>(() => (opened && target ? planFor(opened, target, updating) : null));
+  /** Each bundle and target starts from its own defaults: they differ between
+   * merging and a new loadout, and per loadout once a share went into it.
+   * Picking items overrides it until the bundle or the target changes. */
+  let selected = $derived.by<Set<string>>(() => {
+    void opened;
+    void targetKey;
+    return untrack(() => {
+      if (!plan || !opened) return new Set();
+      return updating ? updateSelection(plan, opened.read.bundle, updating) : defaultSelectionOf(plan);
+    });
+  });
   const resolved = $derived(plan ? resolveSelection(plan, selected) : null);
   /** Selected items the target has no room for (a full list), from a dry run. */
   const unfit = $derived.by(() => {
@@ -171,18 +181,6 @@
     useAuthorAudio = true;
     stage = "plan";
   }
-
-  // Each bundle and target starts from its own defaults: they differ between
-  // merging and a new loadout, and per loadout once a share went into it.
-  $effect(() => {
-    void opened;
-    void targetKey;
-    untrack(() => {
-      if (!plan || !opened) selected = new Set();
-      else if (updating) selected = updateSelection(plan, opened.read.bundle, updating);
-      else selected = defaultSelectionOf(plan);
-    });
-  });
 
   async function pickFile(event: Event) {
     const input = event.currentTarget as HTMLInputElement;

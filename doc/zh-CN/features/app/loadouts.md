@@ -45,6 +45,7 @@
   2. 勾选要导入的条目，每项标有「{{ui:share.state.new}} / {{ui:share.state.differs}} / {{ui:share.state.same}}」。合并到已有配装时默认只勾选监控内容，面板外观和位置默认不动：你已有的分组、区域和面板保留自己的位置和大小，只更新内容。目标配装和其他配装共用某个子方案时，向导会列出会一起改变的配装；列表已满（例如技能监控最多 10 个）时，放不下的条目会标出来，不会导入；
   3. 点 **{{ui:share.import.confirm}}**。
 - 旧版本导出的整套方案 `.json` 文件照样可以导入。
+- 导出时，如果某个条目的数据异常、导入时读不回来，它不会被打包，确认页会列出这些条目（这是程序问题，请反馈）。
 
 > [!NOTE]
 > 语音只带绑定和文字，导入后用你自己的音色生成：在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 中点 **{{ui:voice.bindings.generateMissing}}**。作者在短语库里导入的自定义音频（录音、音效）可以选择全部附带；导入时可以选 **{{ui:share.import.audioAuthor}}** 或 **{{ui:share.import.audioMine}}**。

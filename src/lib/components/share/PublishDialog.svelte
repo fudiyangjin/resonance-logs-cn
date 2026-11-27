@@ -416,6 +416,17 @@
             </li>
           {/if}
           <li class="text-muted-foreground">✓ {t("share.publish.summaryPrivate")}</li>
+          {#if summary.rejected.length > 0}
+            <li
+              class="text-amber-400"
+              title={summary.rejected.map((item) => `${item.title}: ${item.issue}`).join("\n")}
+            >
+              ⚠ {t("share.publish.summaryRejected", {
+                count: summary.rejected.length,
+                names: new Intl.ListFormat(getLocale()).format(summary.rejected.map((item) => item.title)),
+              })}
+            </li>
+          {/if}
         </ul>
         <p class="text-muted-foreground mt-3 text-xs">{t("share.market.publish.hint")}</p>
       {:else if step === 4 && published}

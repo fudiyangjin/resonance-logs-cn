@@ -1,0 +1,216 @@
+/**
+ * @file What other versions wrote keeps importing, and what this one writes
+ * reads back.
+ *
+ * `fixtures/v2` holds real loadout files from earlier releases;
+ * `fixtures/bundle` holds share bundles as a release wrote them. Both are
+ * what players and the market still have: add a file when a release changes
+ * how a kind is written, and never edit one.
+ */
+import { describe, expect, it } from "vitest";
+import { buildLoadoutPresets } from "$lib/config/loadout-presets";
+import type { LoadoutExport } from "$lib/loadout-import";
+import { resetResourceSectionLayouts } from "$lib/resource-sections";
+import {
+  createDefaultCustomPanelGroup,
+  deepCloneSettings,
+  type CustomPanelGroup,
+  type ResourceSectionOverride,
+} from "$lib/settings-store";
+import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
+import {
+  pickSkillProfileLayout,
+  restoreSkillProfileLayout,
+} from "../../routes/hud-overlay/hud-edit-session";
+import { assembleBundle, buildItems, listRefs, readBundle } from "./bundle";
+import { skillProfileOf } from "./profile-set";
+import { richProfileSet, wholeBundle } from "./test-fixtures";
+import { refId, type ShareItem } from "./types";
+import { unpackBundle } from "./unpack";
+
+const earlierFiles = {
+  ...import.meta.glob<unknown>("./fixtures/v2/*.json", {
+    eager: true,
+    import: "default",
+  }),
+  ...import.meta.glob<unknown>("./fixtures/bundle/*.json", {
+    eager: true,
+    import: "default",
+  }),
+};
+
+function bundleOf(items: ShareItem[]) {
+  return assembleBundle({
+    items,
+    assets: [],
+    fonts: [],
+    meta: {
+      title: "",
+      description: "",
+      whole: true,
+      loadoutName: "",
+      classKey: null,
+      specCfgId: null,
+      screen: null,
+    },
+    appVersion: "",
+    locale: "",
+  });
+}
+
+function presetExport(): LoadoutExport {
+  return deepCloneSettings(buildLoadoutPresets("zh-CN")[0]!.data);
+}
+
+function invalidOrigins(input: unknown): string[] {
+  const read = readBundle(input);
+  if (!read.success) throw new Error(read.issues.join("\n"));
+  return unpackBundle(read.bundle)
+    .items.filter((item) => item.status !== "ok")
+    .map((item) => item.origin);
+}
+
+describe("files from earlier versions", () => {
+  it("has fixtures", () => {
+    expect(Object.keys(earlierFiles).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it.each(Object.entries(earlierFiles))("%s imports every item", (_, input) => {
+    expect(invalidOrigins(input)).toEqual([]);
+  });
+
+  it("keeps a section's missing scale missing, so it follows the default", () => {
+    const read = readBundle(
+      earlierFiles["./fixtures/v2/0.3.1-stormblade.json"],
+    );
+    if (!read.success) throw new Error(read.issues.join("\n"));
+    const source = unpackBundle(read.bundle).source;
+    expect(source.skill.resourceSectionLayouts?.["professionCount"]).toEqual({
+      position: { x: 40, y: 298 },
+      visible: true,
+    });
+  });
+});
+
+describe("layouts the HUD editor writes", () => {
+  const stored = {
+    "bar:12051:12057": {
+      position: { x: 40, y: 170 },
+      scale: 1.4,
+      visible: true,
+    },
+    professionCount: { position: { x: 40, y: 298 }, scale: 1, visible: false },
+  };
+
+  function roundTrip(layouts: Record<string, ResourceSectionOverride>) {
+    const set = richProfileSet();
+    set.skill.resourceSectionLayouts = deepCloneSettings(layouts);
+    const { items, rejected } = buildItems(
+      set,
+      listRefs(set),
+      new Map(),
+      false,
+    );
+    expect(rejected).toEqual([]);
+    return unpackBundle(bundleOf(items)).source.skill.resourceSectionLayouts;
+  }
+
+  it.each([["scale"], ["position"]] as const)(
+    "exports and imports after resetting %s",
+    (field) => {
+      const reset = resetResourceSectionLayouts(stored, [field]);
+      expect(roundTrip(reset)).toEqual(reset);
+    },
+  );
+
+  it("exports and imports after reverting an edit that added a section", () => {
+    const set = richProfileSet();
+    const before = skillProfileOf(set);
+    const saved = pickSkillProfileLayout(before);
+    const edited = {
+      ...before,
+      resourceSectionLayouts: {
+        ...before.resourceSectionLayouts,
+        professionCount: stored.professionCount,
+      },
+    };
+    const reverted = restoreSkillProfileLayout(edited, saved);
+    expect(reverted.resourceSectionLayouts?.["professionCount"]).toEqual({
+      visible: false,
+    });
+    expect(roundTrip(reverted.resourceSectionLayouts!)).toEqual(
+      reverted.resourceSectionLayouts,
+    );
+  });
+});
+
+describe("custom panel groups stored before their kind existed", () => {
+  function withoutKind(): CustomPanelGroup {
+    const { kind: _kind, ...group } = createDefaultCustomPanelGroup();
+    void _kind;
+    return group as CustomPanelGroup;
+  }
+
+  it("are manual once a profile is normalized", () => {
+    const profile = skillProfileOf(richProfileSet());
+    profile.customPanelGroups = [withoutKind()];
+    expect(normalizeSkillProfile(profile).customPanelGroups?.[0]?.kind).toBe(
+      "manual",
+    );
+  });
+
+  it("import from a loadout file", () => {
+    const data = presetExport();
+    data.skillProfile.customPanelGroups = [withoutKind()];
+    expect(invalidOrigins(data)).toEqual([]);
+  });
+});
+
+describe("exporting", () => {
+  it("leaves out an item that would not import, and keeps the rest", () => {
+    const set = richProfileSet();
+    (set.skill as { resourceSectionLayouts?: unknown }).resourceSectionLayouts =
+      { professionCount: { scale: "big" } };
+    const refs = listRefs(set);
+    const { items, rejected } = buildItems(set, refs, new Map(), false);
+    expect(rejected.map((item) => refId(item.ref))).toEqual([
+      "skill.resources|",
+    ]);
+    expect(rejected[0]!.issue).toContain("scale");
+    expect(items.map((item) => refId(item))).toEqual(
+      refs.map((ref) => refId(ref)).filter((id) => id !== "skill.resources|"),
+    );
+  });
+
+  it("writes nothing it could not read back", () => {
+    const bundle = wholeBundle(richProfileSet());
+    expect(invalidOrigins(bundle)).toEqual([]);
+  });
+
+  it("leaves out an item whose key is over the protocol's limit", () => {
+    const set = richProfileSet();
+    const long = "r".repeat(65);
+    set.skill.skillCdRegions![0]!.id = long;
+    const { items, rejected } = buildItems(
+      set,
+      listRefs(set),
+      new Map(),
+      false,
+    );
+    expect(rejected).toEqual([
+      { ref: { kind: "skill.cdRegion", key: long }, issue: "key" },
+    ]);
+    expect(
+      readBundle(JSON.parse(JSON.stringify(bundleOf(items)))).success,
+    ).toBe(true);
+  });
+});
+
+describe("reading", () => {
+  it("takes an over-long key as its item's problem, not the bundle's", () => {
+    const bundle = deepCloneSettings(wholeBundle(richProfileSet()));
+    const region = bundle.items.find((item) => item.kind === "skill.cdRegion")!;
+    region.key = "r".repeat(65);
+    expect(invalidOrigins(bundle)).toEqual([`skill.cdRegion|${region.key}`]);
+  });
+});

@@ -111,24 +111,6 @@ export function catalogPhrases(
   return phrases;
 }
 
-/** The phrase-library clips `values` would carry as custom audio. */
-export function customAudioPhrases(
-  values: readonly unknown[],
-  phrases: ReadonlyMap<string, CatalogPhrase>,
-): CatalogPhrase[] {
-  const found = new Map<string, CatalogPhrase>();
-  for (const value of values) {
-    mapPhraseBindings(value, (binding) => {
-      if (binding.source === "phrase") {
-        const phrase = phrases.get(binding.phraseId.trim());
-        if (phrase?.customAudio) found.set(phrase.id, phrase);
-      }
-      return binding;
-    });
-  }
-  return [...found.values()];
-}
-
 /**
  * A binding as it goes into a bundle. Library phrases become text; with
  * `includeAudio`, custom audio becomes a clip reference instead.

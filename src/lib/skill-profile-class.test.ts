@@ -193,11 +193,11 @@ describe("profile class changes", () => {
     expect(copy.selectedClass).toBe("flame_berserker");
     expect(copy.monitoredSkillIds).toEqual([]);
     copy.monitoredBuffIds.push(999);
-    copy.resourceSectionLayouts!["bar:15001:15007"]!.position.x = 999;
+    copy.resourceSectionLayouts!["bar:15001:15007"]!.position!.x = 999;
     expect(profile.monitoredBuffIds).toEqual([2202716]);
-    expect(profile.resourceSectionLayouts!["bar:15001:15007"]!.position.x).toBe(
-      100,
-    );
+    expect(
+      profile.resourceSectionLayouts!["bar:15001:15007"]!.position!.x,
+    ).toBe(100);
     expect(loadouts[0]!.skillProfileId).toBe("healer");
   });
 

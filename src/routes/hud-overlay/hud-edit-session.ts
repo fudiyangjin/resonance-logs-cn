@@ -18,7 +18,7 @@ import {
   type MonsterMonitorProfileData,
   type OverlayPositions,
   type OverlaySizes,
-  type ResourceSectionLayout,
+  type ResourceSectionOverride,
   type SkillMonitorProfile,
 } from "$lib/settings-store";
 import {
@@ -44,7 +44,7 @@ export type SkillProfileLayout = {
   overlaySizes: OverlaySizes;
   resourceSectionLayouts: Record<
     string,
-    Partial<Pick<ResourceSectionLayout, "position" | "scale">>
+    Pick<ResourceSectionOverride, "position" | "scale">
   >;
   buffGroups: Record<string, Pick<BuffGroup, "position" | "iconSize">>;
   skillCdRegions: Record<string, Pick<SkillCdRegion, "position" | "scale">>;
@@ -92,10 +92,10 @@ export function pickSkillProfileLayout(
     overlaySizes: ensureOverlaySizes(profile),
     resourceSectionLayouts: Object.fromEntries(
       Object.entries(profile.resourceSectionLayouts ?? {}).map(
-        ([key, layout]) => [
-          key,
-          { position: layout.position, scale: layout.scale },
-        ],
+        ([key, { visible: _visible, ...placement }]) => {
+          void _visible;
+          return [key, placement];
+        },
       ),
     ),
     buffGroups: Object.fromEntries(
@@ -170,16 +170,16 @@ export function restoreSkillProfileLayout(
 
 /** Position/scale come back from `saved` (or are dropped so defaults apply); `visible` stays as it is now. */
 function restoreResourceSectionLayouts(
-  current: Record<string, ResourceSectionLayout> | undefined,
+  current: Record<string, ResourceSectionOverride> | undefined,
   saved: SkillProfileLayout["resourceSectionLayouts"],
-): Record<string, ResourceSectionLayout> {
-  const result: Record<string, ResourceSectionLayout> = {};
+): Record<string, ResourceSectionOverride> {
+  const result: Record<string, ResourceSectionOverride> = {};
   const keys = new Set([...Object.keys(current ?? {}), ...Object.keys(saved)]);
   for (const key of keys) {
-    const next: Partial<ResourceSectionLayout> = { ...current?.[key] };
+    const next = { ...current?.[key] };
     delete next.position;
     delete next.scale;
-    result[key] = { ...next, ...saved[key] } as ResourceSectionLayout;
+    result[key] = { ...next, ...saved[key] };
   }
   return result;
 }

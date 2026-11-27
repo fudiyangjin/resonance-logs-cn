@@ -3,7 +3,6 @@ import type { VoicePhraseBinding } from "$lib/settings-store";
 import type { ShareAsset } from "./types";
 import {
   collectClipIds,
-  customAudioPhrases,
   exportBinding,
   importBinding,
   mapPhraseBindings,
@@ -121,29 +120,6 @@ describe("export", () => {
     ).toEqual({
       source: "auto",
     });
-  });
-
-  it("lists every custom audio clip the items use", () => {
-    const data = {
-      a: {
-        gained: {
-          enabled: true,
-          phrase: { source: "phrase", phraseId: "sfx" },
-        },
-      },
-      b: [
-        {
-          lost: {
-            enabled: true,
-            phrase: { source: "phrase", phraseId: "tts" },
-          },
-        },
-      ],
-      c: { phrase: { source: "phrase", phraseId: "rec" } },
-    };
-    expect(
-      customAudioPhrases([data], phrases).map((phrase) => phrase.id),
-    ).toEqual(["sfx", "rec"]);
   });
 });
 

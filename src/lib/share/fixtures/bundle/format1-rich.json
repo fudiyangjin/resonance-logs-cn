@@ -1,0 +1,1870 @@
+{
+  "kind": "resonance-logs-share",
+  "format": 1,
+  "createdBy": {
+    "app": "test",
+    "locale": "zh-CN"
+  },
+  "requires": {
+    "minApp": "0.0.0"
+  },
+  "meta": {
+    "title": "Rich",
+    "description": "",
+    "whole": true,
+    "loadoutName": "Rich",
+    "classKey": "wind_knight",
+    "specCfgId": null,
+    "screen": null
+  },
+  "items": [
+    {
+      "kind": "buff.composite",
+      "v": 1,
+      "key": "-101",
+      "data": {
+        "name": "组合",
+        "memberIds": [2110054, 2110055],
+        "mode": "mostUrgent"
+      }
+    },
+    {
+      "kind": "skill.cdRegion",
+      "v": 1,
+      "key": "skill_cd_region_1",
+      "data": {
+        "index": 0,
+        "name": "",
+        "rows": 2,
+        "columns": 5,
+        "position": {
+          "x": 40,
+          "y": 40
+        },
+        "scale": 1,
+        "gap": 2
+      }
+    },
+    {
+      "kind": "skill.cdRegion",
+      "v": 1,
+      "key": "region_b",
+      "data": {
+        "index": 1,
+        "name": "B",
+        "rows": 1,
+        "columns": 3,
+        "position": {
+          "x": 300,
+          "y": 40
+        },
+        "scale": 1.2,
+        "gap": 4
+      }
+    },
+    {
+      "kind": "buff.group",
+      "v": 1,
+      "key": "grp_a",
+      "data": {
+        "name": "A",
+        "monitorAll": false,
+        "position": {
+          "x": 40,
+          "y": 310
+        },
+        "iconSize": 44,
+        "columns": 6,
+        "rows": 3,
+        "gap": 6,
+        "showName": true,
+        "showTime": true,
+        "showLayer": true,
+        "index": 0
+      }
+    },
+    {
+      "kind": "buff.group",
+      "v": 1,
+      "key": "grp_b",
+      "data": {
+        "name": "B",
+        "monitorAll": false,
+        "position": {
+          "x": 80,
+          "y": 350
+        },
+        "iconSize": 44,
+        "columns": 6,
+        "rows": 3,
+        "gap": 6,
+        "showName": true,
+        "showTime": true,
+        "showLayer": true,
+        "index": 1
+      }
+    },
+    {
+      "kind": "counter.user",
+      "v": 1,
+      "key": "10001",
+      "data": {
+        "name": "计数",
+        "sources": [
+          {
+            "damageBySkillKeySelfTarget": {
+              "skillKeys": [22140403],
+              "increment": 1
+            }
+          }
+        ],
+        "effectSlots": [
+          {
+            "slotId": 1,
+            "threshold": 5,
+            "resetBuffId": 2202671,
+            "onBuffAdd": "reset",
+            "onBuffChange": "noOp",
+            "onBuffRemove": "noOp"
+          }
+        ],
+        "voice": {
+          "1": {
+            "threshold": {
+              "enabled": true,
+              "phrase": {
+                "source": "auto"
+              }
+            }
+          }
+        },
+        "index": 0
+      }
+    },
+    {
+      "kind": "skill.cd",
+      "v": 1,
+      "key": "1002",
+      "data": {
+        "monitored": 0,
+        "regionId": "region_b",
+        "cell": {
+          "row": 0,
+          "column": 1
+        },
+        "voice": null
+      }
+    },
+    {
+      "kind": "skill.cd",
+      "v": 1,
+      "key": "1001",
+      "data": {
+        "monitored": 1,
+        "regionId": "skill_cd_region_1",
+        "cell": {
+          "row": 0,
+          "column": 0
+        },
+        "voice": {
+          "cast": {
+            "enabled": true,
+            "phrase": {
+              "source": "custom",
+              "text": "放了"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "skill.cd",
+      "v": 1,
+      "key": "9999",
+      "data": {
+        "monitored": null,
+        "regionId": null,
+        "cell": null,
+        "voice": {
+          "ready": {
+            "enabled": true,
+            "phrase": {
+              "source": "auto"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "buff.monitor",
+      "v": 1,
+      "key": "2110054",
+      "data": {
+        "monitored": 0,
+        "priority": 1,
+        "groups": [
+          {
+            "id": "grp_a",
+            "index": 0,
+            "priority": null
+          }
+        ],
+        "alert": {
+          "thresholdSeconds": 3,
+          "highlightColor": "#ef4444",
+          "flash": true,
+          "flashIntervalMs": 600,
+          "applyToProgress": true
+        },
+        "voice": {
+          "expiring": {
+            "enabled": true,
+            "phrase": {
+              "source": "auto"
+            },
+            "secondsBefore": 3,
+            "countdown": true
+          }
+        },
+        "alias": "别名",
+        "icon": {
+          "position": {
+            "x": 5,
+            "y": 6
+          },
+          "size": null
+        }
+      }
+    },
+    {
+      "kind": "buff.monitor",
+      "v": 1,
+      "key": "-101",
+      "data": {
+        "monitored": 1,
+        "priority": 0,
+        "groups": [
+          {
+            "id": "grp_b",
+            "index": 0,
+            "priority": null
+          }
+        ],
+        "alert": null,
+        "voice": {
+          "gained": {
+            "enabled": true,
+            "phrase": {
+              "source": "custom",
+              "text": "组合来了"
+            }
+          }
+        },
+        "alias": null,
+        "icon": {
+          "position": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "kind": "buff.monitor",
+      "v": 1,
+      "key": "3000",
+      "data": {
+        "monitored": null,
+        "priority": null,
+        "groups": [
+          {
+            "id": "grp_a",
+            "index": 1,
+            "priority": 0
+          }
+        ],
+        "alert": null,
+        "voice": null,
+        "alias": null,
+        "icon": {
+          "position": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "kind": "buff.coverage",
+      "v": 1,
+      "key": "2110054",
+      "data": {
+        "id": "cov1",
+        "label": "覆盖",
+        "showInLive": true,
+        "index": 0
+      }
+    },
+    {
+      "kind": "panel.attr",
+      "v": 1,
+      "key": "11720",
+      "data": {
+        "enabled": true,
+        "color": "#123456",
+        "format": "percent",
+        "row": 0
+      }
+    },
+    {
+      "kind": "counter.presetVoice",
+      "v": 1,
+      "key": "1",
+      "data": {
+        "1": {
+          "threshold": {
+            "enabled": true,
+            "phrase": {
+              "source": "custom",
+              "text": "满了"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "panel.custom",
+      "v": 1,
+      "key": "panel_a",
+      "data": {
+        "name": "面板",
+        "kind": "manual",
+        "entries": [
+          {
+            "id": "e1",
+            "sourceType": "buff",
+            "sourceId": -101,
+            "label": "组合",
+            "format": "timer"
+          },
+          {
+            "id": "e2",
+            "sourceType": "counter",
+            "sourceId": 10001,
+            "counterSlotId": 1,
+            "label": "计",
+            "format": "timer"
+          }
+        ],
+        "position": {
+          "x": 700,
+          "y": 280
+        },
+        "scale": 1,
+        "style": {
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#ffffff",
+          "valueColor": "#ffffff",
+          "progressColor": "#ffffff",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "index": 0
+      }
+    },
+    {
+      "kind": "dbm.skill",
+      "v": 1,
+      "key": "3310021",
+      "data": {
+        "alias": "撞球",
+        "voice": {
+          "onCast": {
+            "enabled": true,
+            "phrase": {
+              "source": "custom",
+              "text": "撞球"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "entity.duration",
+      "v": 1,
+      "key": "103501:self",
+      "data": {
+        "entry": {
+          "id": "ent1",
+          "label": "",
+          "durationMs": 12000
+        },
+        "index": 0,
+        "voice": {
+          "appeared": {
+            "enabled": true,
+            "phrase": {
+              "source": "auto"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "entity.duration",
+      "v": 1,
+      "key": "103502:any",
+      "data": {
+        "entry": {
+          "id": "ent2",
+          "label": "球"
+        },
+        "index": 1,
+        "voice": null
+      }
+    },
+    {
+      "kind": "monster.skill",
+      "v": 1,
+      "key": "7001",
+      "data": {
+        "entry": {
+          "label": "",
+          "displayMs": 3000,
+          "countdown": true
+        },
+        "index": 0,
+        "voice": {
+          "onCast": {
+            "enabled": true,
+            "phrase": {
+              "source": "custom",
+              "text": "躲"
+            },
+            "castDelaySeconds": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "roster.skill",
+      "v": 1,
+      "key": "7002",
+      "data": {
+        "entry": {
+          "label": "R",
+          "cooldownSeconds": 20
+        },
+        "index": 0,
+        "voice": {
+          "readyIn": {
+            "enabled": true,
+            "phrase": {
+              "source": "auto"
+            },
+            "secondsBefore": 3
+          }
+        }
+      }
+    },
+    {
+      "kind": "monster.buff",
+      "v": 1,
+      "key": "500",
+      "data": {
+        "any": 0,
+        "self": null,
+        "priority": null,
+        "alert": {
+          "thresholdSeconds": 5,
+          "highlightColor": "#ef4444",
+          "flash": true,
+          "flashIntervalMs": 600,
+          "applyToProgress": true
+        },
+        "voice": null,
+        "alias": "怪"
+      }
+    },
+    {
+      "kind": "monster.buff",
+      "v": 1,
+      "key": "501",
+      "data": {
+        "any": 1,
+        "self": null,
+        "priority": 0,
+        "alert": null,
+        "voice": null,
+        "alias": null
+      }
+    },
+    {
+      "kind": "monster.buff",
+      "v": 1,
+      "key": "502",
+      "data": {
+        "any": null,
+        "self": 0,
+        "priority": null,
+        "alert": null,
+        "voice": {
+          "lost": {
+            "enabled": true,
+            "phrase": {
+              "source": "auto"
+            }
+          }
+        },
+        "alias": null
+      }
+    },
+    {
+      "kind": "teammate.buff",
+      "v": 1,
+      "key": "category:food",
+      "data": {
+        "member": true,
+        "column": 0,
+        "style": null
+      }
+    },
+    {
+      "kind": "teammate.buff",
+      "v": 1,
+      "key": "buff:600",
+      "data": {
+        "member": true,
+        "column": 1,
+        "style": {
+          "progressColor": "#ffffff"
+        }
+      }
+    },
+    {
+      "kind": "teammate.cd",
+      "v": 1,
+      "key": "wind_knight",
+      "data": {
+        "skillIds": [1001, 1002]
+      }
+    },
+    {
+      "kind": "fantasy.monster",
+      "v": 1,
+      "key": "3000101",
+      "data": {
+        "whitelisted": 0,
+        "alias": "幻"
+      }
+    },
+    {
+      "kind": "challenge.group",
+      "v": 1,
+      "key": "cg1",
+      "data": {
+        "name": "禁伤",
+        "presetId": null,
+        "damageIds": [1, 2],
+        "index": 0
+      }
+    },
+    {
+      "kind": "damage.group",
+      "v": 1,
+      "key": "group_7d90d857-ede1-4c26-b126-2faad0f10c5d",
+      "data": {
+        "name": "伤害",
+        "enabled": true,
+        "entries": [
+          {
+            "skillId": 1001,
+            "alias": "斩"
+          }
+        ],
+        "allSelfDamage": false,
+        "displayMode": "merge",
+        "mergeSimultaneous": false,
+        "mergeHits": false,
+        "maxVisible": 8,
+        "durationMs": 2500,
+        "format": "grouped",
+        "animation": "pop",
+        "scrollDirection": "up",
+        "labelMode": "text",
+        "iconPath": "",
+        "iconBackground": {
+          "mode": "solid",
+          "color": "#1e232c",
+          "endColor": "#1e232c",
+          "angle": 90
+        },
+        "iconBackgroundOpacity": 0.9,
+        "labelSpacing": 12,
+        "fontId": null,
+        "fontFamily": "",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "numberStyle": {
+          "italic": false,
+          "fill": {
+            "mode": "solid",
+            "color": "#ffd86b",
+            "endColor": "#ffd86b",
+            "angle": 90
+          },
+          "innerGlow": false,
+          "innerGlowSize": 3,
+          "innerGlowColor": {
+            "mode": "solid",
+            "color": "#ffffff",
+            "endColor": "#ffffff",
+            "angle": 90
+          },
+          "outline": false,
+          "outlineWidth": 1,
+          "outlineColor": {
+            "mode": "solid",
+            "color": "#000000",
+            "endColor": "#000000",
+            "angle": 90
+          },
+          "outerGlow": false,
+          "outerGlowSize": 6,
+          "outerGlowColor": {
+            "mode": "solid",
+            "color": "#ffbb33",
+            "endColor": "#ffbb33",
+            "angle": 90
+          },
+          "shadow": true,
+          "shadowSize": 3,
+          "shadowColor": {
+            "mode": "solid",
+            "color": "#000000",
+            "endColor": "#000000",
+            "angle": 90
+          }
+        },
+        "layout": {
+          "x": 500,
+          "y": 300,
+          "scale": 1
+        },
+        "continuousWindowMode": "rolling",
+        "continuousWindowMs": 1500,
+        "continuousStartSkillIds": [],
+        "continuousEndSkillIds": [],
+        "continuousTimeoutMs": 15000,
+        "continuousCastPreset": "ray",
+        "continuousCastCloseDelayMs": 0,
+        "continuousAllDamage": false,
+        "continuousAnimation": "shrink",
+        "continuousFinalAnimation": "pop",
+        "showComboCount": false,
+        "comboFormat": "hit",
+        "comboPosition": "bottom",
+        "comboSpacing": 4,
+        "index": 0,
+        "fontName": null
+      }
+    },
+    {
+      "kind": "skill.options",
+      "v": 1,
+      "key": "",
+      "data": {
+        "enabled": true,
+        "autoHideInDailyScenes": false,
+        "monitoredBuffCategories": [],
+        "buffDisplayMode": "grouped",
+        "individualMonitorAllGroup": null,
+        "textBuffMaxVisible": 7,
+        "overlayVisibility": {
+          "showSkillCdGroup": false,
+          "showResourceGroup": false,
+          "showPanelAttrGroup": true,
+          "showCustomPanelGroup": true,
+          "showShieldDetailGroup": false,
+          "showBuffCoverageGroup": false
+        }
+      }
+    },
+    {
+      "kind": "skill.style",
+      "v": 1,
+      "key": "",
+      "data": {
+        "buffCoverageStyle": {
+          "fontSize": 13,
+          "gap": 4,
+          "nameColor": "#e5e7eb",
+          "valueColor": "#6ee7b7",
+          "progressColor": "#34d399",
+          "progressOpacity": 0.4,
+          "showName": true,
+          "showRemaining": true,
+          "showCount": true,
+          "showStateDot": true,
+          "showProgress": true,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "textBuffPanelStyle": {
+          "displayMode": "modern",
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#fde68a",
+          "valueColor": "#f8fafc",
+          "progressColor": "#67e8f9",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "overlayTextStyle": {
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        }
+      }
+    },
+    {
+      "kind": "skill.resources",
+      "v": 1,
+      "key": "",
+      "data": {
+        "resourceSectionLayouts": {
+          "bar:12051:12057": {
+            "position": {
+              "x": 40,
+              "y": 170
+            },
+            "scale": 1.2,
+            "visible": true
+          },
+          "professionCount": {
+            "visible": false
+          }
+        },
+        "factorSlotLabels": {
+          "1": "因子"
+        }
+      }
+    },
+    {
+      "kind": "monster.options",
+      "v": 1,
+      "key": "",
+      "data": {
+        "enabled": true,
+        "autoHideInDailyScenes": false,
+        "hateListMaxDisplay": 3,
+        "selfAppliedMonitorAll": false,
+        "fantasyShowAll": false,
+        "entityDurationMonitorAll": false,
+        "monsterSkillMonitorAll": false,
+        "roster": {
+          "normalRows": 5,
+          "hpSortDirection": "desc",
+          "tankMode": false,
+          "notAttackingMeFirst": false,
+          "showHpValue": false,
+          "showDistance": false
+        },
+        "overlayVisibility": {
+          "showMonsterBuffPanel": true,
+          "showTeammateBuffPanel": true,
+          "showTeammateCdPanel": false,
+          "showHatePanel": false,
+          "showFantasyPanel": false,
+          "showBossDbmPanel": false,
+          "showStunPanel": false,
+          "showHpPanel": false,
+          "showEntityDurationPanel": false,
+          "showMonsterSkillPanel": false,
+          "showRosterPanel": false
+        }
+      }
+    },
+    {
+      "kind": "monster.style",
+      "v": 1,
+      "key": "",
+      "data": {
+        "panelStyle": {
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#a5f3fc",
+          "valueColor": "#f8fafc",
+          "progressColor": "#22d3ee",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "teammatePanelStyle": {
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#bbf7d0",
+          "valueColor": "#f8fafc",
+          "progressColor": "#4ade80",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76,
+          "rowHeight": 22,
+          "nameColumnWidth": 128,
+          "buffColumnWidth": 72,
+          "deadNameColor": "#ef4444",
+          "deadRowPlacement": "last",
+          "preciseTimer": false
+        },
+        "teammateCdPanelStyle": {
+          "displayMode": "slots",
+          "slots": {
+            "iconSize": 28,
+            "iconGap": 2,
+            "previewKind": "five",
+            "five": {
+              "rowPitch": 44,
+              "side": "left"
+            },
+            "twenty": {
+              "rowPitch": 36,
+              "columnOffset": 340,
+              "blockOffset": 200,
+              "leftSide": "left",
+              "rightSide": "right"
+            }
+          },
+          "iconSize": 36,
+          "iconGap": 4,
+          "rowGap": 4,
+          "nameColumnWidth": 96,
+          "fontSize": 13,
+          "nameColor": "#e2e8f0",
+          "deadNameColor": "#ef4444",
+          "deadRowPlacement": "last",
+          "showClassIcon": true,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "hatePanelStyle": {
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#fda4af",
+          "valueColor": "#f8fafc",
+          "progressColor": "#fb7185",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "fantasyPanelStyle": {
+          "gap": 6,
+          "columnGap": 12,
+          "fontSize": 14,
+          "nameColor": "#ddd6fe",
+          "valueColor": "#f8fafc",
+          "progressColor": "#ffffff",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "bossDbmPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#fde68a",
+          "valueColor": "#f8fafc",
+          "progressColor": "#f59e0b",
+          "progressOpacity": 0.38,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "stunPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#bfdbfe",
+          "valueColor": "#f8fafc",
+          "progressColor": "#60a5fa",
+          "progressOpacity": 0.45,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "hpPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#fecaca",
+          "valueColor": "#f8fafc",
+          "progressColor": "#ef4444",
+          "progressOpacity": 0.45,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "entityDurationPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#99f6e4",
+          "valueColor": "#f8fafc",
+          "progressColor": "#2dd4bf",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "monsterSkillPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#fed7aa",
+          "valueColor": "#f8fafc",
+          "progressColor": "#fb923c",
+          "progressOpacity": 0.4,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76
+        },
+        "rosterPanelStyle": {
+          "gap": 6,
+          "columnGap": 8,
+          "fontSize": 13,
+          "nameColor": "#fecaca",
+          "valueColor": "#f8fafc",
+          "progressColor": "#ef4444",
+          "progressOpacity": 0.45,
+          "textShadowEnabled": true,
+          "backgroundEnabled": false,
+          "backgroundOpacity": 0.76,
+          "width": 240
+        }
+      }
+    },
+    {
+      "kind": "dps.columns",
+      "v": 1,
+      "key": "",
+      "data": {
+        "columnLabels": {
+          "live": {
+            "players": {
+              "first": "",
+              "columns": {
+                "totalDmg": "",
+                "dps": "",
+                "tdps": "",
+                "bossDmg": "",
+                "bossDps": "",
+                "dmgPct": "",
+                "critRate": "",
+                "critDmgRate": "",
+                "luckyRate": "",
+                "luckyDmgRate": "",
+                "hits": "",
+                "hitsPerMinute": ""
+              }
+            },
+            "skills": {
+              "first": "",
+              "columns": {
+                "skillId": "",
+                "totalDmg": "",
+                "dps": "",
+                "dmgPct": "",
+                "critRate": "",
+                "critDmgRate": "",
+                "luckyRate": "",
+                "luckyDmgRate": "",
+                "hits": "",
+                "hitsPerMinute": "",
+                "avgDmg": "",
+                "maxDmg": "",
+                "minDmg": ""
+              }
+            }
+          },
+          "history": {
+            "players": {
+              "first": "",
+              "columns": {
+                "totalDmg": "",
+                "dps": "",
+                "tdps": "",
+                "bossDmg": "",
+                "bossDps": "",
+                "dmgPct": "",
+                "critRate": "",
+                "critDmgRate": "",
+                "luckyRate": "",
+                "luckyDmgRate": "",
+                "hits": "",
+                "hitsPerMinute": ""
+              }
+            },
+            "skills": {
+              "first": "",
+              "columns": {
+                "skillId": "",
+                "totalDmg": "",
+                "dps": "",
+                "dmgPct": "",
+                "critRate": "",
+                "critDmgRate": "",
+                "luckyRate": "",
+                "luckyDmgRate": "",
+                "hits": "",
+                "hitsPerMinute": "",
+                "avgDmg": "",
+                "maxDmg": "",
+                "minDmg": ""
+              }
+            }
+          }
+        },
+        "dpsPlayers": {
+          "skillId": false,
+          "totalDmg": true,
+          "dps": true,
+          "effectiveTotal": true,
+          "effectiveDps": true,
+          "tdps": true,
+          "bossDmg": true,
+          "bossDps": true,
+          "dmgPct": true,
+          "critRate": true,
+          "critDmgRate": false,
+          "luckyRate": true,
+          "luckyDmgRate": false,
+          "hits": false,
+          "hitsPerMinute": false,
+          "avgDmg": false,
+          "maxDmg": false,
+          "minDmg": false,
+          "property": true,
+          "damageMode": true
+        },
+        "dpsSkillBreakdown": {
+          "skillId": false,
+          "totalDmg": true,
+          "dps": false,
+          "effectiveTotal": true,
+          "effectiveDps": true,
+          "tdps": false,
+          "bossDmg": true,
+          "bossDps": true,
+          "dmgPct": true,
+          "critRate": true,
+          "critDmgRate": true,
+          "luckyRate": true,
+          "luckyDmgRate": true,
+          "hits": true,
+          "hitsPerMinute": false,
+          "avgDmg": false,
+          "maxDmg": true,
+          "minDmg": false,
+          "property": true,
+          "damageMode": true
+        },
+        "healPlayers": {
+          "skillId": false,
+          "totalDmg": true,
+          "dps": true,
+          "effectiveTotal": true,
+          "effectiveDps": true,
+          "tdps": false,
+          "bossDmg": true,
+          "bossDps": true,
+          "dmgPct": true,
+          "critRate": true,
+          "critDmgRate": true,
+          "luckyRate": false,
+          "luckyDmgRate": false,
+          "hits": false,
+          "hitsPerMinute": true,
+          "avgDmg": false,
+          "maxDmg": false,
+          "minDmg": false,
+          "property": true,
+          "damageMode": true
+        },
+        "healSkillBreakdown": {
+          "skillId": false,
+          "totalDmg": true,
+          "dps": true,
+          "effectiveTotal": true,
+          "effectiveDps": true,
+          "tdps": false,
+          "bossDmg": true,
+          "bossDps": true,
+          "dmgPct": true,
+          "critRate": true,
+          "critDmgRate": true,
+          "luckyRate": false,
+          "luckyDmgRate": false,
+          "hits": true,
+          "hitsPerMinute": false,
+          "avgDmg": true,
+          "maxDmg": true,
+          "minDmg": true,
+          "property": true,
+          "damageMode": true
+        },
+        "tankedPlayers": {
+          "totalDmg": true,
+          "dps": true,
+          "dmgPct": true,
+          "critRate": false,
+          "critDmgRate": false,
+          "luckyRate": false,
+          "luckyDmgRate": false,
+          "blockRate": true,
+          "luckyBlockRate": true,
+          "hits": false,
+          "hitsPerMinute": false
+        },
+        "tankedSkillBreakdown": {
+          "skillId": false,
+          "totalDmg": true,
+          "dps": true,
+          "dmgPct": true,
+          "critRate": true,
+          "critDmgRate": true,
+          "luckyRate": false,
+          "luckyDmgRate": false,
+          "blockRate": true,
+          "luckyBlockRate": true,
+          "hits": false,
+          "hitsPerMinute": false,
+          "avgDmg": true,
+          "maxDmg": true,
+          "minDmg": true,
+          "property": true,
+          "damageMode": true
+        },
+        "deathReplay": {
+          "time": true,
+          "skill": true,
+          "source": true,
+          "damage": true,
+          "share": false,
+          "property": false,
+          "damageMode": false
+        },
+        "columnOrder": {
+          "dpsPlayers": {
+            "order": [
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "tdps",
+              "bossDmg",
+              "bossDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "hits",
+              "hitsPerMinute"
+            ]
+          },
+          "dpsSkills": {
+            "order": [
+              "skillId",
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "hits",
+              "hitsPerMinute",
+              "avgDmg",
+              "maxDmg",
+              "minDmg"
+            ]
+          },
+          "healPlayers": {
+            "order": [
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "hits",
+              "hitsPerMinute"
+            ]
+          },
+          "healSkills": {
+            "order": [
+              "skillId",
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "hits",
+              "hitsPerMinute",
+              "avgDmg",
+              "maxDmg",
+              "minDmg"
+            ]
+          },
+          "tankedPlayers": {
+            "order": [
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "blockRate",
+              "luckyBlockRate",
+              "hits",
+              "hitsPerMinute"
+            ]
+          },
+          "tankedSkills": {
+            "order": [
+              "skillId",
+              "totalDmg",
+              "dps",
+              "effectiveTotal",
+              "effectiveDps",
+              "dmgPct",
+              "critRate",
+              "critDmgRate",
+              "luckyRate",
+              "luckyDmgRate",
+              "blockRate",
+              "luckyBlockRate",
+              "hits",
+              "hitsPerMinute",
+              "avgDmg",
+              "maxDmg",
+              "minDmg",
+              "property",
+              "damageMode"
+            ]
+          },
+          "deathReplay": {
+            "order": [
+              "time",
+              "skill",
+              "source",
+              "damage",
+              "share",
+              "property",
+              "damageMode"
+            ]
+          }
+        },
+        "sorting": {
+          "dpsPlayers": {
+            "sortKey": "totalDmg",
+            "sortDesc": true
+          },
+          "dpsSkills": {
+            "sortKey": "totalDmg",
+            "sortDesc": true
+          },
+          "healPlayers": {
+            "sortKey": "dmgPct",
+            "sortDesc": true
+          },
+          "healSkills": {
+            "sortKey": "totalDmg",
+            "sortDesc": true
+          },
+          "tankedPlayers": {
+            "sortKey": "totalDmg",
+            "sortDesc": true
+          },
+          "tankedSkills": {
+            "sortKey": "totalDmg",
+            "sortDesc": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "dps.appearance",
+      "v": 1,
+      "key": "",
+      "data": {
+        "appearance": {
+          "themeColors": {
+            "backgroundMain": "rgba(173, 210, 178, 1)",
+            "backgroundLive": "rgba(222, 241, 225, 0.73)",
+            "foreground": "oklch(0.20 0.03 150)",
+            "surface": "rgba(227, 244, 230, 0.38)",
+            "surfaceForeground": "oklch(0.20 0.03 150)",
+            "primary": "oklch(0.75 0.09 150)",
+            "primaryForeground": "oklch(0.98 0.015 95)",
+            "secondary": "oklch(0.90 0.02 145)",
+            "secondaryForeground": "oklch(0.34 0.04 160)",
+            "muted": "oklch(0.90 0.02 150)",
+            "mutedForeground": "oklch(0.42 0.03 140)",
+            "accent": "oklch(0.78 0.08 160)",
+            "accentForeground": "oklch(0.22 0.03 160)",
+            "destructive": "oklch(0.62 0.24 25)",
+            "destructiveForeground": "oklch(0.99 0.01 95)",
+            "border": "oklch(0.86 0.02 150)",
+            "input": "oklch(0.92 0.015 150)",
+            "tooltipBg": "oklch(0.90 0.02 150 / 0.96)",
+            "tooltipBorder": "oklch(0.80 0.02 150 / 0.55)",
+            "tooltipFg": "oklch(0.20 0.03 150)",
+            "tableTextColor": "#1a2a1a",
+            "tableAbbreviatedColor": "#71717a"
+          },
+          "classColors": {
+            "Stormblade": "#674598",
+            "Frost Mage": "#4de3d1",
+            "Flame Berserker": "#e64a19",
+            "Wind Knight": "#0099c6",
+            "Verdant Oracle": "#66aa00",
+            "Heavy Guardian": "#b38915",
+            "Marksman": "#ffee00",
+            "Shield Knight": "#7b9aa2",
+            "Beat Performer": "#ee2e48"
+          },
+          "useClassSpecColors": true,
+          "classSpecColors": {
+            "Iaido": "#9b6cf0",
+            "Moonstrike": "#4a2f80",
+            "Icicle": "#8ff7ee",
+            "Frostbeam": "#2fbfb3",
+            "Voidflame": "#ff6d3a",
+            "Blazecrimson": "#c41e00",
+            "Vanguard": "#4ddff6",
+            "Skyward": "#006b8f",
+            "Smite": "#b9f36e",
+            "Lifebind": "#3b6d00",
+            "Earthfort": "#e6c25a",
+            "Block": "#7b5b08",
+            "Wildpack": "#fff9a6",
+            "Falconry": "#cab400",
+            "Recovery": "#b6d1d6",
+            "Shield": "#4f6b70",
+            "Dissonance": "#ff7b94",
+            "Concerto": "#9f1322"
+          }
+        },
+        "tableCustomization": {
+          "compactMode": true,
+          "compactIncludeDetails": false,
+          "compactDpsKey": "tdps",
+          "playerRowHeight": 22,
+          "playerFontSize": 11,
+          "playerIconSize": 20,
+          "showTableHeader": true,
+          "tableHeaderHeight": 27,
+          "tableHeaderFontSize": 12,
+          "tableHeaderTextColor": "#24248f",
+          "abbreviatedFontSize": 10,
+          "skillRowHeight": 24,
+          "skillFontSize": 12,
+          "skillIconSize": 18,
+          "skillShowHeader": true,
+          "skillHeaderHeight": 22,
+          "skillHeaderFontSize": 10,
+          "skillHeaderTextColor": "#a1a1aa",
+          "skillAbbreviatedFontSize": 9,
+          "skillRowGlowMode": "gradient-underline",
+          "skillRowGlowOpacity": 0.5,
+          "skillRowBorderRadius": 0,
+          "rowGlowMode": "gradient-underline",
+          "rowGlowOpacity": 0.5,
+          "rowGlowBorderHeight": 2,
+          "rowGlowSpread": 8,
+          "rowBorderRadius": 0
+        },
+        "headerCustomization": {
+          "windowPadding": 12,
+          "headerPadding": 8,
+          "headerLayoutMode": "custom",
+          "headerCustomLayout": {
+            "rowGap": 0,
+            "itemGap": 11,
+            "rows": [
+              {
+                "id": "primary",
+                "zones": {
+                  "start": ["timer", "sceneName"],
+                  "end": [
+                    "trainingDummyStatus",
+                    "totalDps",
+                    "totalDamage",
+                    "controlButtons"
+                  ]
+                }
+              },
+              {
+                "id": "secondary",
+                "zones": {
+                  "start": ["bossHealth"],
+                  "end": ["navigationTabs"]
+                }
+              }
+            ]
+          },
+          "showTimer": true,
+          "showActiveTimer": false,
+          "showSceneName": true,
+          "showResetButton": true,
+          "showPauseButton": true,
+          "showHistoryButton": true,
+          "showBossOnlyButton": true,
+          "showSettingsButton": true,
+          "showMinimizeButton": true,
+          "showHeaderControl": true,
+          "showTotalDamage": true,
+          "showTotalDps": true,
+          "showBossHealth": true,
+          "showNavigationTabs": true,
+          "showDeathTab": true,
+          "timerLabelFontSize": 11,
+          "timerFontSize": 14,
+          "activeTimerFontSize": 18,
+          "sceneNameFontSize": 14,
+          "resetButtonSize": 14,
+          "resetButtonPadding": 2,
+          "pauseButtonSize": 14,
+          "pauseButtonPadding": 2,
+          "headerControlSize": 14,
+          "headerControlPadding": 2,
+          "bossOnlyButtonSize": 20,
+          "bossOnlyButtonPadding": 8,
+          "settingsButtonSize": 14,
+          "settingsButtonPadding": 2,
+          "minimizeButtonSize": 14,
+          "minimizeButtonPadding": 2,
+          "historyButtonSize": 14,
+          "historyButtonPadding": 2,
+          "totalDamageLabelFontSize": 11,
+          "totalDamageValueFontSize": 13,
+          "totalDpsLabelFontSize": 11,
+          "totalDpsValueFontSize": 13,
+          "bossHealthLayout": "horizontal",
+          "bossHealthLabelFontSize": 10,
+          "bossHealthNameFontSize": 12,
+          "bossHealthValueFontSize": 12,
+          "bossHealthPercentFontSize": 12,
+          "navTabFontSize": 10,
+          "navTabPaddingX": 8,
+          "navTabPaddingY": 3
+        }
+      }
+    },
+    {
+      "kind": "dps.general",
+      "v": 1,
+      "key": "",
+      "data": {
+        "general": {
+          "showYourName": "Show Your Name - Spec",
+          "showOthersName": "Show Others' Name - Spec",
+          "showYourAbilityScore": true,
+          "showOthersAbilityScore": true,
+          "showYourSeasonStrength": true,
+          "showOthersSeasonStrength": true,
+          "showFantasyCastIcons": true,
+          "relativeToTopDPSPlayer": true,
+          "relativeToTopDPSSkill": true,
+          "relativeToTopHealPlayer": true,
+          "relativeToTopHealSkill": false,
+          "relativeToTopTankedPlayer": true,
+          "relativeToTopTankedSkill": true,
+          "shortenAbilityScore": false,
+          "shortenDps": true,
+          "shortenTps": true,
+          "abbreviationStyle": "cn",
+          "abbreviatedDecimalPlaces": 2,
+          "eventUpdateRateMs": 200,
+          "trainingWindowMs": 183000,
+          "trainingLockPolicy": "eliteDummies",
+          "excludedDamageMonsterIds": []
+        },
+        "history": {
+          "general": {
+            "showYourName": "Show Your Name",
+            "showOthersName": "Show Others' Name",
+            "showYourAbilityScore": true,
+            "showOthersAbilityScore": true,
+            "showYourSeasonStrength": true,
+            "showOthersSeasonStrength": true,
+            "showFantasyCastIcons": true,
+            "relativeToTopDPSPlayer": true,
+            "relativeToTopDPSSkill": true,
+            "relativeToTopHealPlayer": true,
+            "relativeToTopHealSkill": true,
+            "relativeToTopTankedPlayer": true,
+            "relativeToTopTankedSkill": true,
+            "shortenAbilityScore": true,
+            "shortenDps": true,
+            "shortenTps": true,
+            "abbreviationStyle": "western",
+            "abbreviatedDecimalPlaces": 1,
+            "eventUpdateRateMs": 200,
+            "trainingWindowMs": 183000,
+            "trainingLockPolicy": "eliteDummies",
+            "excludedDamageMonsterIds": [],
+            "timelineLaneH": 44,
+            "timelineCurveH": 300,
+            "instantDpsWindowSec": 10
+          },
+          "dpsPlayers": {
+            "skillId": false,
+            "totalDmg": true,
+            "dps": true,
+            "effectiveTotal": true,
+            "effectiveDps": true,
+            "tdps": false,
+            "bossDmg": true,
+            "bossDps": true,
+            "dmgPct": true,
+            "critRate": false,
+            "critDmgRate": false,
+            "luckyRate": false,
+            "luckyDmgRate": false,
+            "hits": false,
+            "hitsPerMinute": false,
+            "avgDmg": false,
+            "maxDmg": false,
+            "minDmg": false,
+            "property": true,
+            "damageMode": true
+          },
+          "dpsSkillBreakdown": {
+            "skillId": false,
+            "totalDmg": true,
+            "dps": true,
+            "effectiveTotal": true,
+            "effectiveDps": true,
+            "tdps": false,
+            "bossDmg": true,
+            "bossDps": true,
+            "dmgPct": true,
+            "critRate": true,
+            "critDmgRate": true,
+            "luckyRate": true,
+            "luckyDmgRate": true,
+            "hits": true,
+            "hitsPerMinute": false,
+            "avgDmg": false,
+            "maxDmg": true,
+            "minDmg": false,
+            "property": true,
+            "damageMode": true
+          },
+          "healPlayers": {
+            "healDealt": true,
+            "hps": true,
+            "effectiveHeal": true,
+            "ehps": true,
+            "healPct": true,
+            "critHealRate": false,
+            "critDmgRate": false,
+            "luckyRate": false,
+            "luckyDmgRate": false,
+            "hitsHeal": false,
+            "hitsPerMinute": false,
+            "avgDmg": false,
+            "maxDmg": false,
+            "minDmg": false
+          },
+          "healSkillBreakdown": {
+            "skillId": false,
+            "totalDmg": true,
+            "dps": true,
+            "effectiveTotal": true,
+            "effectiveDps": true,
+            "tdps": false,
+            "bossDmg": true,
+            "bossDps": true,
+            "dmgPct": true,
+            "critRate": false,
+            "critDmgRate": false,
+            "luckyRate": false,
+            "luckyDmgRate": false,
+            "hits": false,
+            "hitsPerMinute": false,
+            "avgDmg": false,
+            "maxDmg": false,
+            "minDmg": false,
+            "property": true,
+            "damageMode": true
+          },
+          "tankedPlayers": {
+            "damageTaken": true,
+            "tankedPS": true,
+            "tankedPct": true,
+            "critTakenRate": false,
+            "critDmgRate": false,
+            "luckyRate": false,
+            "luckyDmgRate": false,
+            "blockRate": false,
+            "luckyBlockRate": false,
+            "hitsTaken": false,
+            "hitsPerMinute": false
+          },
+          "tankedSkillBreakdown": {
+            "skillId": false,
+            "totalDmg": true,
+            "dps": true,
+            "dmgPct": true,
+            "critRate": false,
+            "critDmgRate": false,
+            "luckyRate": false,
+            "luckyDmgRate": false,
+            "blockRate": false,
+            "luckyBlockRate": false,
+            "hits": false,
+            "hitsPerMinute": false,
+            "avgDmg": false,
+            "maxDmg": false,
+            "minDmg": false,
+            "property": true,
+            "damageMode": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "damage.options",
+      "v": 1,
+      "key": "",
+      "data": {
+        "enabled": true,
+        "autoHideInDailyScenes": false
+      }
+    },
+    {
+      "kind": "layout.skill",
+      "v": 1,
+      "key": "",
+      "data": {
+        "overlayPositions": {
+          "skillCdGroup": {
+            "x": 40,
+            "y": 40
+          },
+          "resourceGroup": {
+            "x": 40,
+            "y": 170
+          },
+          "textBuffPanel": {
+            "x": 360,
+            "y": 40
+          },
+          "specialBuffGroup": {
+            "x": 360,
+            "y": 220
+          },
+          "panelAttrGroup": {
+            "x": 700,
+            "y": 40
+          },
+          "customPanelGroup": {
+            "x": 700,
+            "y": 280
+          },
+          "shieldDetailGroup": {
+            "x": 40,
+            "y": 550
+          },
+          "buffCoverageGroup": {
+            "x": 360,
+            "y": 550
+          },
+          "iconBuffPositions": {
+            "2110054": {
+              "x": 5,
+              "y": 6
+            }
+          },
+          "categoryIconPositions": {}
+        },
+        "overlaySizes": {
+          "skillCdGroupScale": 1,
+          "resourceGroupScale": 1,
+          "textBuffPanelScale": 1,
+          "panelAttrGroupScale": 1,
+          "customPanelGroupScale": 1,
+          "shieldDetailGroupScale": 1,
+          "buffCoverageGroupScale": 1,
+          "panelAttrGap": 4,
+          "panelAttrFontSize": 14,
+          "panelAttrColumnGap": 12,
+          "panelAttrTextStyle": {
+            "textShadowEnabled": true,
+            "backgroundEnabled": false,
+            "backgroundOpacity": 0.76
+          },
+          "iconBuffSizes": {},
+          "categoryIconSizes": {}
+        },
+        "containers": {
+          "buffGroups": {
+            "grp_a": {
+              "position": {
+                "x": 40,
+                "y": 310
+              },
+              "iconSize": 44
+            },
+            "grp_b": {
+              "position": {
+                "x": 80,
+                "y": 350
+              },
+              "iconSize": 44
+            }
+          },
+          "skillCdRegions": {
+            "skill_cd_region_1": {
+              "position": {
+                "x": 40,
+                "y": 40
+              },
+              "scale": 1
+            },
+            "region_b": {
+              "position": {
+                "x": 300,
+                "y": 40
+              },
+              "scale": 1.2
+            }
+          },
+          "customPanelGroups": {
+            "panel_a": {
+              "position": {
+                "x": 700,
+                "y": 280
+              },
+              "scale": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "layout.monster",
+      "v": 1,
+      "key": "",
+      "data": {
+        "overlayPositions": {
+          "monsterBuffPanel": {
+            "x": 40,
+            "y": 40
+          },
+          "teammateBuffPanel": {
+            "x": 420,
+            "y": 40
+          },
+          "teammateCdPanel": {
+            "x": 420,
+            "y": 180
+          },
+          "teammateCdSlotsFive": {
+            "x": 240,
+            "y": 320
+          },
+          "teammateCdSlotsTwenty": {
+            "x": 240,
+            "y": 160
+          },
+          "hatePanel": {
+            "x": 40,
+            "y": 300
+          },
+          "fantasyPanel": {
+            "x": 420,
+            "y": 300
+          },
+          "bossDbmPanel": {
+            "x": 800,
+            "y": 40
+          },
+          "stunPanel": {
+            "x": 40,
+            "y": 460
+          },
+          "hpPanel": {
+            "x": 40,
+            "y": 560
+          },
+          "entityDurationPanel": {
+            "x": 800,
+            "y": 300
+          },
+          "monsterSkillPanel": {
+            "x": 800,
+            "y": 460
+          },
+          "rosterPanel": {
+            "x": 1180,
+            "y": 40
+          }
+        },
+        "overlaySizes": {
+          "monsterBuffPanelScale": 1,
+          "teammateBuffPanelScale": 1,
+          "teammateCdPanelScale": 1,
+          "hatePanelScale": 1,
+          "fantasyPanelScale": 1,
+          "bossDbmPanelScale": 1,
+          "stunPanelScale": 1,
+          "hpPanelScale": 1,
+          "entityDurationPanelScale": 1,
+          "monsterSkillPanelScale": 1,
+          "rosterPanelScale": 1
+        }
+      }
+    },
+    {
+      "kind": "layout.damage",
+      "v": 1,
+      "key": "",
+      "data": {
+        "group_7d90d857-ede1-4c26-b126-2faad0f10c5d": {
+          "x": 500,
+          "y": 300,
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "assets": [],
+  "fonts": []
+}

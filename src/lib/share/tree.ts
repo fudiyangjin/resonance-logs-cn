@@ -96,7 +96,9 @@ export function publishItems(set: ProfileSet): TreeItem[] {
   });
 }
 
-function changeNote(row: PlanRow): string | undefined {
+/** Why an invalid row could not be read, or which fields a changed row changes. */
+function rowNote(row: PlanRow): string | undefined {
+  if (row.issue) return row.issue;
   if (row.state !== "differs" || row.singleton) return undefined;
   return row.changes.length > 0
     ? t("share.import.differsIn", { fields: row.changes.join(", ") })
@@ -104,22 +106,25 @@ function changeNote(row: PlanRow): string | undefined {
 }
 
 export function planItems(rows: readonly PlanRow[]): TreeItem[] {
-  return rows.map((row) => ({
-    id: row.origin,
-    kind: row.kind,
-    domain: row.domain,
-    category: row.category,
-    title: row.title,
-    ...(row.subtitle ? { subtitle: row.subtitle } : {}),
-    state: row.state,
-    ...(changeNote(row) ? { note: changeNote(row)! } : {}),
-    ...(row.foreignClass
-      ? {
-          warning: t("share.import.foreignClass", {
-            className: row.foreignClass,
-          }),
-        }
-      : {}),
-    disabled: !row.selectable,
-  }));
+  return rows.map((row) => {
+    const note = rowNote(row);
+    return {
+      id: row.origin,
+      kind: row.kind,
+      domain: row.domain,
+      category: row.category,
+      title: row.title,
+      ...(row.subtitle ? { subtitle: row.subtitle } : {}),
+      state: row.state,
+      ...(note ? { note } : {}),
+      ...(row.foreignClass
+        ? {
+            warning: t("share.import.foreignClass", {
+              className: row.foreignClass,
+            }),
+          }
+        : {}),
+      disabled: !row.selectable,
+    };
+  });
 }

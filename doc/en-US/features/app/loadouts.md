@@ -45,6 +45,7 @@ You can share a whole loadout or only some of it, such as one dungeon's boss tim
   2. tick the items to import; each is marked {{ui:share.state.new}}, {{ui:share.state.differs}} or {{ui:share.state.same}}. When merging into an existing loadout only monitored content is ticked by default, and panel looks and positions stay as they are: groups, regions and panels you already have keep their position and size, only their content is updated. When the target loadout shares a sub-profile with other loadouts, the wizard lists the loadouts that change along with it; when a list is full (e.g. at most 10 monitored skills), the items with no room are marked and not imported;
   3. click **{{ui:share.import.confirm}}**.
 - Whole-loadout `.json` files exported by older versions still import.
+- When exporting, an item whose data is broken and would not read back on import is left out, and the confirmation step lists it (that is an app bug, please report it).
 
 > [!NOTE]
 > Voice lines travel as bindings and text, and you generate them with your own voice: click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**. Custom audio the author imported into the phrase library (recordings, sound effects) can come along as a whole; when importing you choose **{{ui:share.import.audioAuthor}}** or **{{ui:share.import.audioMine}}**.

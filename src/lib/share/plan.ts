@@ -46,6 +46,8 @@ export type PlanRow = {
   title: string;
   subtitle?: string;
   state: RowState;
+  /** Why an `invalid` row could not be read (field path and message). */
+  issue?: string;
   /** Top-level fields that differ from the target's item. */
   changes: string[];
   /** Origins of the rows this one references. */
@@ -340,6 +342,7 @@ export function planImport(
         ...base,
         title: kind ? kindTitle(kind.id) : item.ref.kind,
         ...(item.ref.key ? { subtitle: `#${item.ref.key}` } : {}),
+        ...(item.issue ? { issue: item.issue } : {}),
         state:
           !kind || item.status === "unsupported" ? "unsupported" : "invalid",
         selectable: false,

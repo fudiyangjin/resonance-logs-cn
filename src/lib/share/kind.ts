@@ -4,6 +4,11 @@
  * Kinds are pure: they read and write a `ProfileSet` (a deep copy), never the
  * settings store. `extract` must return data that `apply` turns back into the
  * same profile fields, which `share/roundtrip.test.ts` checks for every kind.
+ *
+ * Bundles outlive releases (files, the market): once a release shipped a
+ * kind, a DTO change an older app would reject bumps its `version` with a
+ * `migrate` step, and `share/fixtures` (read by `share/compat.test.ts`) keeps
+ * every bundle a release wrote importing.
  */
 import * as v from "valibot";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
