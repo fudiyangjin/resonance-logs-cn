@@ -10,6 +10,7 @@ use crate::database::history_codec::{
 use crate::database::history_query::{HistoryQualityFlag, quality_flags_to_bits};
 use crate::live::history_writer::{HistoryFinalization, HistoryWriterHandle};
 use crate::live::projections::combat::accumulator::{CombatAccumulator, CombatHitFact};
+use crate::live::projections::combat::stats::class::ClassSpec;
 use crate::live::projections::death::DeathReplaySnapshot;
 use crate::live::projections::timeline::TimelineMarker;
 use crate::live::protocol::attrs as attr_type;
@@ -320,7 +321,12 @@ fn history_context(state: &EntityState) -> HistoryEntityContext {
         display_uid: crate::live::entity_id::uid_from_uuid(state.entity.uuid.0),
         name: state.identity.name.clone(),
         class_id: state.identity.profession_id,
-        class_spec: None,
+        class_spec: state
+            .identity
+            .school_id
+            .map(ClassSpec::from_school_id)
+            .filter(|spec| *spec != ClassSpec::Unknown)
+            .map(|spec| spec as i32),
         ability_score: state
             .int_attr(attr_type::ATTR_FIGHT_POINT)
             .and_then(|value| i32::try_from(value).ok()),

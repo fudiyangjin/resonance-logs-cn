@@ -42,6 +42,10 @@ pub const ATTR_PVP_RANK: i32 = 0xf9;
 pub const ATTR_TOTAL_POWER: i32 = 0x105;
 pub const ATTR_PHYSICAL_ATTACK: i32 = 0x106;
 pub const ATTR_MAGIC_ATTACK: i32 = 0x107;
+/// `AttrCurSchoolId`: a character's current spec, sent with its appearance
+/// and again on a respec. Same ids as `ProfessionList` `talent_stage_cfg_id`
+/// (`TalentStageTable` second-tier rows).
+pub const ATTR_CUR_SCHOOL_ID: i32 = 0x100;
 pub const ATTR_WEAPON_TYPE: i32 = 0x108;
 pub const ATTR_SCENE_BASIC_ID: i32 = 0x155;
 pub const ATTR_MAX_STUNNED: i32 = 0x1ba;

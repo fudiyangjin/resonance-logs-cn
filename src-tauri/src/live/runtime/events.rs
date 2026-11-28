@@ -205,6 +205,7 @@ pub struct EntityIdentityPatch {
     pub name: FieldPatch<String>,
     pub monster_id: FieldPatch<i32>,
     pub profession_id: FieldPatch<i32>,
+    pub school_id: FieldPatch<i32>,
     pub owner_uuid: FieldPatch<EntityUuid>,
     pub remodel_level: FieldPatch<u8>,
     pub is_boss: FieldPatch<bool>,
@@ -216,6 +217,10 @@ pub struct EntityIdentity {
     pub name: Option<String>,
     pub monster_id: Option<i32>,
     pub profession_id: Option<i32>,
+    /// The character's current spec as the server reports it, in
+    /// `TalentStageTable` ids: `AttrCurSchoolId` for others, the
+    /// `ProfessionList` talent stage for the local player.
+    pub school_id: Option<i32>,
     pub owner_uuid: Option<EntityUuid>,
     /// `AttrSkillRemodelLevel`. On a fantasy summon it is that fantasy's
     /// remodel stage; on a character, the stage of whatever skill it last cast.

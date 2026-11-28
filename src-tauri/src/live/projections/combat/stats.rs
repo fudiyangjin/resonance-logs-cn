@@ -190,6 +190,36 @@ pub mod class {
                 _ => ClassSpec::Unknown,
             }
         }
+
+        /// The spec of a server-reported school id (`AttrCurSchoolId`, or the
+        /// local `ProfessionList` talent stage): `TalentStageTable`
+        /// second-tier rows, kept in sync with `TALENT_STAGE_SPECS` in
+        /// `src/lib/config/talent-stages.ts`. First-tier stages and other
+        /// values map to [`ClassSpec::Unknown`].
+        #[must_use]
+        pub const fn from_school_id(school_id: i32) -> Self {
+            match school_id {
+                101 => ClassSpec::Iaido,
+                102 => ClassSpec::Moonstrike,
+                104 => ClassSpec::Icicle,
+                105 => ClassSpec::Frostbeam,
+                107 => ClassSpec::Vanguard,
+                108 => ClassSpec::Skyward,
+                110 => ClassSpec::Smite,
+                111 => ClassSpec::Lifebind,
+                113 => ClassSpec::Earthfort,
+                114 => ClassSpec::Block,
+                116 => ClassSpec::Wildpack,
+                117 => ClassSpec::Falconry,
+                119 => ClassSpec::Dissonance,
+                120 => ClassSpec::Concerto,
+                122 => ClassSpec::Recovery,
+                123 => ClassSpec::Shield,
+                128 => ClassSpec::Voidflame,
+                129 => ClassSpec::Blazecrimson,
+                _ => ClassSpec::Unknown,
+            }
+        }
     }
 
     pub fn get_class_spec_from_skill_id(skill_id: i32) -> ClassSpec {
@@ -292,6 +322,50 @@ mod tests {
         }
         assert_eq!(ClassSpec::from_i32(-1), ClassSpec::Unknown);
         assert_eq!(ClassSpec::from_i32(19), ClassSpec::Unknown);
+    }
+
+    #[test]
+    fn school_ids_map_every_spec_to_its_class_once() {
+        use super::class::{
+            BEAT_PERFORMER, FLAME_BERSERKER, FROST_MAGE, HEAVY_GUARDIAN, MARKSMAN, SHIELD_KNIGHT,
+            STORMBLADE, VERDANT_ORACLE, WIND_KNIGHT, get_class_id_from_spec,
+        };
+        let schools = [
+            (101, STORMBLADE),
+            (102, STORMBLADE),
+            (104, FROST_MAGE),
+            (105, FROST_MAGE),
+            (107, WIND_KNIGHT),
+            (108, WIND_KNIGHT),
+            (110, VERDANT_ORACLE),
+            (111, VERDANT_ORACLE),
+            (113, HEAVY_GUARDIAN),
+            (114, HEAVY_GUARDIAN),
+            (116, MARKSMAN),
+            (117, MARKSMAN),
+            (119, BEAT_PERFORMER),
+            (120, BEAT_PERFORMER),
+            (122, SHIELD_KNIGHT),
+            (123, SHIELD_KNIGHT),
+            (128, FLAME_BERSERKER),
+            (129, FLAME_BERSERKER),
+        ];
+        let mut seen = std::collections::BTreeSet::new();
+        for (school_id, class_id) in schools {
+            let spec = ClassSpec::from_school_id(school_id);
+            assert_ne!(spec, ClassSpec::Unknown, "school {school_id}");
+            assert_eq!(get_class_id_from_spec(spec), class_id, "school {school_id}");
+            assert!(
+                seen.insert(spec as i32),
+                "school {school_id} repeats a spec"
+            );
+        }
+        // Every spec except Unknown (discriminant 0) is reachable.
+        assert_eq!(seen, (1..=18).collect());
+        // No school, and first-tier stages (no spec picked yet).
+        for school_id in [0, 100, 103] {
+            assert_eq!(ClassSpec::from_school_id(school_id), ClassSpec::Unknown);
+        }
     }
 
     #[test]

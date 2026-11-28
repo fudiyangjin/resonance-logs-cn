@@ -835,30 +835,28 @@ struct EntityIdentity {
 }
 
 impl EntityIdentity {
-    /// The recorded context, preferring the spec inferred from `stats` (the
-    /// skills actually used) over the recorded one.
+    /// The recorded context, preferring its server-reported spec over the one
+    /// inferred from `stats` (the skills used). Recordings made before the
+    /// spec was recorded only have the inferred one.
     fn infer(
         entity_id: i64,
         context: Option<&HistoryEntityContext>,
         stats: Option<&CombatantStats>,
     ) -> Self {
-        let inferred_spec = stats
-            .map(|stats| stats.class_spec)
-            .filter(|spec| *spec != ClassSpec::Unknown);
-        let context_spec = context.and_then(|value| value.class_spec);
-        let spec_name = inferred_spec.or_else(|| {
-            context_spec
-                .map(ClassSpec::from_i32)
-                .filter(|spec| *spec != ClassSpec::Unknown)
-        });
+        let known = |spec: &ClassSpec| *spec != ClassSpec::Unknown;
+        let spec = context
+            .and_then(|value| value.class_spec)
+            .map(ClassSpec::from_i32)
+            .filter(known)
+            .or_else(|| stats.map(|stats| stats.class_spec).filter(known));
         Self {
             display_uid: context.map_or(entity_id, |value| value.display_uid),
             name: context.and_then(|value| value.name.clone()),
-            class_id: inferred_spec
+            class_id: spec
                 .map(get_class_id_from_spec)
                 .or_else(|| context.and_then(|value| value.class_id)),
-            class_spec: inferred_spec.map(|spec| spec as i32).or(context_spec),
-            class_spec_name: spec_name.map(get_class_spec),
+            class_spec: spec.map(|spec| spec as i32),
+            class_spec_name: spec.map(get_class_spec),
             ability_score: context.and_then(|value| value.ability_score),
             season_strength: context.and_then(|value| value.season_strength),
             monster_id: context.and_then(|value| value.monster_id),
@@ -2395,6 +2393,40 @@ mod tests {
         let entity = &range.entities[0];
         assert_eq!(entity.class_spec, Some(15));
         assert_eq!(entity.class_spec_name.as_deref(), Some("Recovery"));
+    }
+
+    #[test]
+    fn recorded_spec_overrides_the_skill_inferred_one() {
+        let range_entity = |class_spec: Option<i32>| {
+            let mut reducer = HistoryProjectionReducer::new(0..10).expect("reducer");
+            reducer.seed_contexts([HistoryEntityContext {
+                entity_id: 1,
+                display_uid: 1,
+                name: Some("player".to_string()),
+                class_id: Some(1),
+                class_spec,
+                ability_score: None,
+                season_strength: None,
+                monster_id: None,
+            }]);
+            // Skill 1714 alone infers Iaido.
+            let mut hit = actor_hit(1, 0, 1, HistoryMetric::Damage, 100);
+            if let HistoryEvent::Hit(record) = &mut hit.event {
+                record.skill_id = 1_714;
+                record.base_skill_id = Some(1_714);
+            }
+            reducer.apply(&hit);
+            let entity = reducer.finish_range(1).entities.remove(0);
+            (entity.class_spec, entity.class_spec_name)
+        };
+
+        // Moonstrike (discriminant 2) as the server reported it.
+        assert_eq!(
+            range_entity(Some(2)),
+            (Some(2), Some("Moonstrike".to_string()))
+        );
+        // Recordings without a recorded spec keep the inferred one.
+        assert_eq!(range_entity(None), (Some(1), Some("Iaido".to_string())));
     }
 
     #[test]

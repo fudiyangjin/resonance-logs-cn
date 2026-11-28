@@ -1925,6 +1925,7 @@ fn apply_identity_patch(identity: &mut EntityIdentity, patch: EntityIdentityPatc
     apply_optional_patch(&mut identity.name, patch.name);
     apply_optional_patch(&mut identity.monster_id, patch.monster_id);
     apply_optional_patch(&mut identity.profession_id, patch.profession_id);
+    apply_optional_patch(&mut identity.school_id, patch.school_id);
     apply_optional_patch(&mut identity.owner_uuid, patch.owner_uuid);
     apply_optional_patch(&mut identity.remodel_level, patch.remodel_level);
     apply_required_patch(&mut identity.is_boss, patch.is_boss, false);

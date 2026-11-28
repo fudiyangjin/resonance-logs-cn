@@ -557,6 +557,15 @@ impl ProtocolDecoder {
                     }
                     observations.push(integer_attribute(uuid, attr_id, value, origin));
                 }
+                attr_type::ATTR_CUR_SCHOOL_ID => {
+                    let value = decode_optional_varint(raw);
+                    identity.school_id = match i32::try_from(value) {
+                        Ok(0) => FieldPatch::Clear,
+                        Ok(school_id) => FieldPatch::Set(school_id),
+                        Err(_) => FieldPatch::Unchanged,
+                    };
+                    observations.push(integer_attribute(uuid, attr_id, value, origin));
+                }
                 attr_type::ATTR_TOP_SUMMONER_ID => {
                     let value = decode_optional_varint(raw);
                     identity.owner_uuid = if value == 0 {
@@ -963,10 +972,13 @@ impl ProtocolDecoder {
             {
                 patch.profession_id = FieldPatch::Set(profession_id);
             }
-            observations.push(ProtocolObservation::IdentityUpdated { uuid, patch });
             let talent = profession_list
                 .as_ref()
                 .map_or_else(LocalTalent::default, local_talent);
+            if let Some(school_id) = talent.talent_stage_cfg_id {
+                patch.school_id = FieldPatch::Set(school_id);
+            }
+            observations.push(ProtocolObservation::IdentityUpdated { uuid, patch });
             self.profession_list = profession_list;
             observations.push(ProtocolObservation::LocalTalentChanged(talent));
             if let Some(fight_point) = data.char_base.as_ref().and_then(|base| base.fight_point) {
@@ -1062,6 +1074,17 @@ impl ProtocolDecoder {
                 .profession_list
                 .as_ref()
                 .map_or_else(LocalTalent::default, local_talent);
+            if let Some(school_id) = talent.talent_stage_cfg_id {
+                // A respec: the local player is not in the AOI appearance
+                // list, so its talent stage stands in for `AttrCurSchoolId`.
+                observations.push(ProtocolObservation::IdentityUpdated {
+                    uuid: LOCAL_PLAYER,
+                    patch: EntityIdentityPatch {
+                        school_id: FieldPatch::Set(school_id),
+                        ..Default::default()
+                    },
+                });
+            }
             observations.push(ProtocolObservation::LocalTalentChanged(talent));
         }
         observations
@@ -4589,10 +4612,19 @@ mod tests {
 
         assert_eq!(
             observations,
-            vec![ProtocolObservation::LocalTalentChanged(LocalTalent {
-                profession_id: Some(4),
-                talent_stage_cfg_id: Some(108),
-            })]
+            vec![
+                ProtocolObservation::IdentityUpdated {
+                    uuid: LOCAL_PLAYER,
+                    patch: EntityIdentityPatch {
+                        school_id: FieldPatch::Set(108),
+                        ..Default::default()
+                    },
+                },
+                ProtocolObservation::LocalTalentChanged(LocalTalent {
+                    profession_id: Some(4),
+                    talent_stage_cfg_id: Some(108),
+                }),
+            ]
         );
     }
 
@@ -4625,6 +4657,17 @@ mod tests {
                 profession_id: Some(4),
                 talent_stage_cfg_id: Some(108),
             })
+        )));
+        assert!(batch.observations.iter().any(|observation| matches!(
+            observation,
+            ProtocolObservation::IdentityUpdated {
+                uuid,
+                patch: EntityIdentityPatch {
+                    profession_id: FieldPatch::Set(4),
+                    school_id: FieldPatch::Set(108),
+                    ..
+                },
+            } if *uuid == EntityUuid(canonical_player_uuid(42))
         )));
     }
 
@@ -4683,6 +4726,43 @@ mod tests {
                 _ => None,
             })
             .expect("identity patch")
+    }
+
+    fn identity_patch_for_school_attribute(raw_data: Option<Vec<u8>>) -> EntityIdentityPatch {
+        let collection = blueprotobuf::AttrCollection {
+            attrs: vec![blueprotobuf::Attr {
+                id: Some(attr_type::ATTR_CUR_SCHOOL_ID),
+                raw_data,
+            }],
+            ..Default::default()
+        };
+        let mut observations = Vec::new();
+        ProtocolDecoder::decode_attributes(
+            EntityUuid(1),
+            EntityKind::Character,
+            &collection,
+            ObservationOrigin::Snapshot,
+            &mut observations,
+        );
+        observations
+            .into_iter()
+            .find_map(|observation| match observation {
+                ProtocolObservation::IdentityUpdated { patch, .. } => Some(patch),
+                _ => None,
+            })
+            .expect("identity patch")
+    }
+
+    #[test]
+    fn school_attribute_sets_the_identity_spec() {
+        let patch = identity_patch_for_school_attribute(Some(vec![108]));
+        assert_eq!(patch.school_id, FieldPatch::Set(108));
+    }
+
+    #[test]
+    fn school_attribute_without_data_clears_the_identity_spec() {
+        let patch = identity_patch_for_school_attribute(None);
+        assert_eq!(patch.school_id, FieldPatch::Clear);
     }
 
     /// The hate list updates decoded from one attribute; other observations

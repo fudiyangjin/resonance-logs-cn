@@ -31,6 +31,8 @@ struct CombatantProjection {
     uuid: i64,
     name: String,
     class_id: i32,
+    /// The server-reported spec; `Unknown` until one is seen.
+    class_spec: ClassSpec,
     ability_score: i32,
     season_strength: i32,
 }
@@ -50,6 +52,30 @@ impl CombatantProjection {
         if let Some(class_id) = identity.profession_id {
             self.class_id = class_id;
         }
+        let class_spec = identity
+            .school_id
+            .map_or(ClassSpec::Unknown, ClassSpec::from_school_id);
+        if class_spec != ClassSpec::Unknown {
+            self.class_spec = class_spec;
+        }
+    }
+
+    /// The server-reported spec, else the one inferred from skills used —
+    /// the only source for entities whose appearance was never captured.
+    fn spec(&self, stats: &CombatantStats) -> ClassSpec {
+        if self.class_spec == ClassSpec::Unknown {
+            stats.class_spec
+        } else {
+            self.class_spec
+        }
+    }
+
+    fn class_id_for(&self, class_spec: ClassSpec) -> i32 {
+        if class_spec == ClassSpec::Unknown {
+            self.class_id
+        } else {
+            get_class_id_from_spec(class_spec)
+        }
     }
 
     fn apply_context(&mut self, state: &EntityState) {
@@ -63,12 +89,8 @@ impl CombatantProjection {
     }
 
     fn dto(&self, stats: &CombatantStats) -> RawEntityData {
-        let class_spec = stats.class_spec;
-        let class_id = if class_spec == ClassSpec::Unknown {
-            self.class_id
-        } else {
-            get_class_id_from_spec(class_spec)
-        };
+        let class_spec = self.spec(stats);
+        let class_id = self.class_id_for(class_spec);
         RawEntityData {
             entity_uuid: self.uuid.to_string(),
             display_uid: crate::live::entity_id::uid_from_uuid(self.uuid),
@@ -511,14 +533,9 @@ impl CombatProjection {
                 if combatant.name.is_empty() && uid.is_none() {
                     return None;
                 }
-                let class_id = if stats.class_spec == ClassSpec::Unknown {
-                    combatant.class_id
-                } else {
-                    get_class_id_from_spec(stats.class_spec)
-                };
                 Some(crate::database::PlayerNameEntry {
                     name: combatant.name.clone(),
-                    class_id,
+                    class_id: combatant.class_id_for(combatant.spec(stats)),
                     uid,
                 })
             })
@@ -743,6 +760,48 @@ mod tests {
         assert_eq!(projection.accumulator.entities[&10].damage.total, 100);
         assert_eq!(projection.accumulator.entities[&10].taken.total, 0);
         assert_eq!(projection.accumulator.entities[&20].taken.total, 100);
+    }
+
+    #[test]
+    fn server_spec_overrides_the_skill_inferred_one() {
+        let mut projection = CombatProjection::default();
+        projection.start_segment(SegmentId(1), MonoTimeMs(1_000), 1_000);
+        let entities = EntityContext::new();
+        // Skill 1714 alone infers Iaido.
+        apply_hit(
+            &mut projection,
+            hit(true, HitKind::Damage),
+            1_000,
+            MonoTimeMs(1_000),
+            &entities,
+        );
+        let player = |projection: &CombatProjection| {
+            let payload = projection.payload();
+            let row = payload
+                .entities
+                .into_iter()
+                .find(|row| row.entity_uuid == "10")
+                .expect("player row");
+            (row.class_id, row.class_spec_name)
+        };
+        assert_eq!(player(&projection), (1, "Iaido".to_string()));
+
+        // The server reports Moonstrike (school 102).
+        let identity = EntityIdentity {
+            kind: EntityKind::Character,
+            school_id: Some(102),
+            ..EntityIdentity::default()
+        };
+        assert!(projection.observe_identity(entity(10), &identity, &entities));
+        assert_eq!(player(&projection), (1, "Moonstrike".to_string()));
+
+        // A first-tier stage carries no spec and keeps the known one.
+        let identity = EntityIdentity {
+            school_id: Some(100),
+            ..identity
+        };
+        assert!(!projection.observe_identity(entity(10), &identity, &entities));
+        assert_eq!(player(&projection), (1, "Moonstrike".to_string()));
     }
 
     #[test]
