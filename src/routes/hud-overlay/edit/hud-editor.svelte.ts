@@ -4,8 +4,10 @@
  *
  * Gestures only move a preview (`previewFor`, `groupOffset`); the settings are
  * written once when a gesture ends, and only when the rounded value actually
- * changed. Moving the whole layout offsets every profile of every layer, as
- * moving the HUD window used to.
+ * changed. Panels snap and are picked by what they draw (their ink) and stay
+ * on the monitor by their box, since tightly packed boxes overlap. Moving the whole layout offsets every profile of every layer, as
+ * moving the HUD window used to; following the game window moves and scales
+ * it with the same transform an imported share's layout goes through.
  * Keyboard nudges are merged and written after a short pause. The geometry and
  * snapping rules are pure functions (`hud-geometry`, `hud-snap`) so they are
  * unit tested; this class only holds the state between pointer events.
@@ -14,6 +16,19 @@ import { tick } from "svelte";
 import { commands } from "$lib/bindings";
 import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
 import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
+import {
+  frameOn,
+  rememberLayoutFrame,
+  storedLayoutFrame,
+} from "$lib/hud-layout/local-frame";
+import {
+  frameTransform,
+  gameRectOnMonitor,
+  offsetTransform,
+  type FramePanel,
+  type LayoutTransform,
+} from "$lib/hud-layout/transform";
+import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
 import {
   clampValue,
   isMostlyOutside,
@@ -26,19 +41,20 @@ import {
   type Point,
   type Rect,
 } from "../hud-geometry";
-import { applyHudLayoutOffset } from "../hud-layout-offset";
 import { pinUnplacedIcons } from "../../game-overlay/game-layout-targets";
-import { hudPanels, measureHudPanel, onHudPanelChange } from "../hud-panels";
+import {
+  hudPanelUnder,
+  hudPanels,
+  measureHudInk,
+  measureHudPanel,
+  onHudPanelChange,
+  type HudPanelEntry,
+} from "../hud-panels";
 import { hudRuntime, setHudEditLayer } from "../hud-runtime.svelte";
 import { hudViewport } from "../hud-viewport.svelte";
 import { roundLayoutSize, type HudLayoutTarget } from "../layout-target";
 import { arrangeInRows } from "./hud-arrange";
-import {
-  gameWindowReference,
-  gameWindowShift,
-  readGameWindowReference,
-  writeGameWindowReference,
-} from "./hud-game-follow";
+import { frameChange, type FrameChange } from "./hud-game-follow";
 import {
   centreSnapLines,
   guidesFor,
@@ -70,11 +86,15 @@ type Gesture = {
   startX: number;
   startY: number;
   startRect: Rect;
+  startInk: Rect;
   startPosition: Point;
   startSize: number;
   lines: SnapLine[];
   started: boolean;
 };
+
+/** Where a dragged panel (or the whole layout) started. */
+type DragStart = { box: Rect; ink: Rect };
 
 /** Dragging empty canvas: every panel moves together. */
 type MoveAllGesture = {
@@ -82,8 +102,8 @@ type MoveAllGesture = {
   pointerId: number;
   startX: number;
   startY: number;
-  /** Bounding box of the shown panels, kept on the monitor as a whole. */
-  startRect: Rect;
+  /** The shown panels together, kept on the monitor as a whole. */
+  start: DragStart;
   lines: SnapLine[];
   started: boolean;
 };
@@ -102,8 +122,9 @@ class HudEditor {
   dragging = $state(false);
   /** Preview offset of every layer while the whole layout is dragged. */
   groupOffset = $state.raw<Point | null>(null);
-  /** How far the game window moved since the layout was lined up with it. */
-  gameMoved = $state.raw<Point | null>(null);
+  /** The game window moved or was resized since the layout was lined up
+   * with it. */
+  gameChanged = $state.raw<FrameChange | null>(null);
 
   #preview = $state.raw<{ id: string } & HudPanelPreview>({
     id: "",
@@ -148,7 +169,9 @@ class HudEditor {
   end(): void {
     this.#cancelGesture();
     this.flushNudge();
-    this.#rememberGameWindow();
+    // An unanswered game window prompt keeps the old reference, so it is
+    // asked again (and an undone follow stays undone).
+    if (this.active) this.#rememberLayout(!this.gameChanged);
     window.removeEventListener("keydown", this.#onKeyDown);
     this.#stopPanelWatch?.();
     this.#stopPanelWatch = null;
@@ -158,7 +181,7 @@ class HudEditor {
     this.selectedId = null;
     this.rects = {};
     this.gameRect = null;
-    this.gameMoved = null;
+    this.gameChanged = null;
   }
 
   select(id: string | null): void {
@@ -195,12 +218,14 @@ class HudEditor {
     (document.activeElement as HTMLElement | null)?.blur?.();
 
     const origin = hudViewport.origin;
-    const startRect = unionRects(
-      [...hudPanels().values()].map((entry) =>
-        measureHudPanel(entry.element, origin),
-      ),
+    const entries = [...hudPanels().values()];
+    const box = unionRects(
+      entries.map((entry) => measureHudPanel(entry.element, origin)),
     );
-    if (!startRect) return;
+    const ink = unionRects(
+      entries.map((entry) => measureHudInk(entry.element, origin)),
+    );
+    if (!box || !ink) return;
     event.preventDefault();
     const element = document.documentElement;
     element.setPointerCapture(event.pointerId);
@@ -215,33 +240,48 @@ class HudEditor {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      startRect,
+      start: { box, ink },
       lines,
       started: false,
     };
   }
 
-  /** Moves every panel after the game window, then takes it as the new reference. */
-  followGameWindow(): void {
-    const shift = this.gameMoved;
-    if (!shift) return;
-    this.#moveEverything(shift);
-    this.#rememberGameWindow();
-    this.gameMoved = null;
+  /**
+   * Moves (and after a resize, scales) every panel after the game window,
+   * then takes it as the new reference. Panels packed together move as one
+   * and stay on the monitor (`frameTransform`).
+   */
+  async followGameWindow(): Promise<void> {
+    const change = this.gameChanged;
+    if (!change) return;
+    this.gameChanged = null;
+    const transform = frameTransform(change.from, change.to);
+    if (transform) {
+      this.#transformEverything(transform);
+      // The reference keeps the panels' boxes as they are now drawn.
+      await tick();
+    }
+    this.#rememberLayout(true);
   }
 
-  /** Keeps the layout where it is and takes the game window as it is now. */
-  dismissGameMoved(): void {
-    this.#rememberGameWindow();
-    this.gameMoved = null;
+  /** Keeps the layout as it is and takes the game window as it is now. */
+  dismissGameChanged(): void {
+    this.#rememberLayout(true);
+    this.gameChanged = null;
   }
 
-  pointerDown(target: HudLayoutTarget, event: PointerEvent): void {
+  pointerDown(pressed: HudLayoutTarget, event: PointerEvent): void {
     if (!this.active || event.button !== 0) return;
-    const element = event.currentTarget as HTMLElement;
     const onHandle = (event.target as Element | null)?.closest(
       "[data-hud-resize]",
     );
+    // Over another panel's empty box, the panel drawn under the pointer is
+    // the one meant.
+    const picked: HudPanelEntry | null = onHandle
+      ? null
+      : hudPanelUnder(event.clientX, event.clientY);
+    const target = picked?.target ?? pressed;
+    const element = picked?.element ?? (event.currentTarget as HTMLElement);
     event.preventDefault();
     event.stopPropagation();
     // A pending keyboard nudge is written first so the gesture starts from it.
@@ -254,7 +294,7 @@ class HudEditor {
     const lines: SnapLine[] = [...centreSnapLines(hudViewport.canvas)];
     for (const entry of hudPanels().values()) {
       if (entry.target.id === target.id) continue;
-      lines.push(...rectSnapLines(measureHudPanel(entry.element, origin)));
+      lines.push(...rectSnapLines(measureHudInk(entry.element, origin)));
     }
     if (this.gameRect) lines.push(...rectSnapLines(this.gameRect));
 
@@ -266,6 +306,7 @@ class HudEditor {
       startX: event.clientX,
       startY: event.clientY,
       startRect,
+      startInk: measureHudInk(element, origin),
       startPosition: { ...target.position },
       startSize: target.size?.value ?? 1,
       lines,
@@ -289,7 +330,7 @@ class HudEditor {
     }
 
     const moved = this.#dragDelta(
-      gesture.startRect,
+      { box: gesture.startRect, ink: gesture.startInk },
       gesture.lines,
       dx,
       dy,
@@ -304,12 +345,12 @@ class HudEditor {
   }
 
   /**
-   * Where a box dragged by (dx, dy) ends up: Shift keeps one axis, snapping
-   * (unless Alt is held) locks an edge onto a line, and the box stays on the
-   * monitor. Also updates the guides.
+   * Where a panel dragged by (dx, dy) ends up: Shift keeps one axis, snapping
+   * (unless Alt is held) locks an edge of its ink onto a line, and its box
+   * stays on the monitor. Also updates the guides.
    */
   #dragDelta(
-    startRect: Rect,
+    start: DragStart,
     lines: readonly SnapLine[],
     dx: number,
     dy: number,
@@ -326,17 +367,23 @@ class HudEditor {
       }
     }
     const snapping = this.snap && !event.altKey;
-    let rect = translateRect(startRect, dx, dy);
     if (snapping) {
-      const snapped = snapMove(rect, lines, { axes });
+      const snapped = snapMove(translateRect(start.ink, dx, dy), lines, {
+        axes,
+      });
       dx += snapped.dx;
       dy += snapped.dy;
-      rect = translateRect(rect, snapped.dx, snapped.dy);
     }
-    const shift = shiftIntoArea(rect, hudViewport.canvas);
-    rect = translateRect(rect, shift.x, shift.y);
-    this.guides = snapping ? guidesFor(rect, lines, axes) : [];
-    return { x: dx + shift.x, y: dy + shift.y };
+    const shift = shiftIntoArea(
+      translateRect(start.box, dx, dy),
+      hudViewport.canvas,
+    );
+    dx += shift.x;
+    dy += shift.y;
+    this.guides = snapping
+      ? guidesFor(translateRect(start.ink, dx, dy), lines, axes)
+      : [];
+    return { x: dx, y: dy };
   }
 
   #onMoveAllMove = (event: PointerEvent): void => {
@@ -350,7 +397,7 @@ class HudEditor {
       this.dragging = true;
     }
     this.groupOffset = this.#dragDelta(
-      gesture.startRect,
+      gesture.start,
       gesture.lines,
       dx,
       dy,
@@ -392,23 +439,36 @@ class HudEditor {
   #moveEverything(offset: Point): void {
     const rounded = roundPoint(offset);
     if (rounded.x === 0 && rounded.y === 0) return;
+    this.#transformEverything(offsetTransform(rounded));
+  }
+
+  #transformEverything(transform: LayoutTransform): void {
     this.flushNudge();
     pinUnplacedIcons();
-    applyHudLayoutOffset(rounded);
+    applyHudLayoutTransform(transform);
     this.scheduleMeasure();
   }
 
-  /** Takes the game window as it is now as the one the layout is lined up with. */
-  #rememberGameWindow(): void {
-    const rect = this.gameRect;
+  /**
+   * Records the layout frame with the shown panels' boxes as they are now.
+   * `takeWindow`: the game window as it is now becomes the one the layout is
+   * lined up with; otherwise, or without one on this monitor, the reference
+   * stays, unless there is none yet: then the whole monitor is the game.
+   */
+  #rememberLayout(takeWindow: boolean): void {
     const monitor = hudViewport.monitor;
-    if (!rect || !monitor) return;
-    const reference = gameWindowReference(
-      monitor.key,
-      rect,
-      hudViewport.canvas,
+    if (!monitor) return;
+    this.#measureNow();
+    const panels: FramePanel[] = [];
+    for (const [id, box] of Object.entries(this.rects)) {
+      const target = hudPanels().get(id)?.target;
+      if (target) panels.push({ at: { ...target.position }, box });
+    }
+    const current = frameOn(monitor, this.gameRect, panels);
+    const stored = storedLayoutFrame();
+    rememberLayoutFrame(
+      stored && !(takeWindow && current.game) ? { ...stored, panels } : current,
     );
-    if (reference) writeGameWindowReference(reference);
   }
 
   pointerUp(event: PointerEvent): void {
@@ -525,14 +585,17 @@ class HudEditor {
     if (!this.active || this.#measureFrame !== null) return;
     this.#measureFrame = requestAnimationFrame(() => {
       this.#measureFrame = null;
-      if (!this.active) return;
-      const origin = hudViewport.origin;
-      const rects: Record<string, Rect> = {};
-      for (const [id, entry] of hudPanels()) {
-        rects[id] = measureHudPanel(entry.element, origin);
-      }
-      this.rects = rects;
+      if (this.active) this.#measureNow();
     });
+  }
+
+  #measureNow(): void {
+    const origin = hudViewport.origin;
+    const rects: Record<string, Rect> = {};
+    for (const [id, entry] of hudPanels()) {
+      rects[id] = measureHudPanel(entry.element, origin);
+    }
+    this.rects = rects;
   }
 
   #previewResize(
@@ -609,18 +672,11 @@ class HudEditor {
     const rect = await commands.gameWindowRect();
     const monitor = hudViewport.monitor;
     if (!this.active || !monitor || !rect) return;
-    const gameRect = {
-      left: (rect.x - monitor.x) / monitor.scale,
-      top: (rect.y - monitor.y) / monitor.scale,
-      width: rect.width / monitor.scale,
-      height: rect.height / monitor.scale,
-    };
+    const gameRect = gameRectOnMonitor(rect, monitor);
     this.gameRect = gameRect;
-    this.gameMoved = gameWindowShift(
-      readGameWindowReference(),
-      monitor.key,
-      gameRect,
-      hudViewport.canvas,
+    this.gameChanged = frameChange(
+      storedLayoutFrame(),
+      frameOn(monitor, gameRect),
     );
   }
 

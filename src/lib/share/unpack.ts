@@ -2,9 +2,11 @@
  * @file Unpacking a bundle: validates each item with its kind and rebuilds
  * the author's content as a `ProfileSet` (the "source"). Imports read items
  * back out of the source, so ids can be remapped on one coherent set before
- * anything touches the player's loadout.
+ * anything touches the player's loadout. Positions and sizes are moved onto
+ * this machine's screen here, once, so everything after sees them as local.
  */
 import * as v from "valibot";
+import type { LayoutTransform } from "$lib/hud-layout/transform";
 import { kindOf, kindOrder } from "./registry";
 import { OrderBook } from "./order-book";
 import { emptyProfileSet, normalizeProfileSet } from "./profile-set";
@@ -35,8 +37,11 @@ export type Unpacked = {
   items: UnpackedItem[];
   /** The author's content, with every valid item applied. */
   source: ProfileSet;
-  /** Validated (and migrated) data of the `ok` items, by origin. */
+  /** Validated (and migrated) data of the `ok` items, by origin, moved
+   * onto this machine's screen. */
   data: Map<string, unknown>;
+  /** Origins whose positions or sizes the move changed. */
+  moved: ReadonlySet<string>;
 };
 
 /** `docs/MARKET_PROTOCOL.md`: an item key is at most 64 bytes. */
@@ -75,13 +80,22 @@ export function readItem(item: ShareItem): {
   return { status: "ok", data: result.output };
 }
 
-export function unpackBundle(bundle: ShareBundle): Unpacked {
+/**
+ * `relayout` moves the author's positions and sizes onto this machine's
+ * layout frame (`hud-layout/local-frame`); `null` keeps them as written.
+ */
+export function unpackBundle(
+  bundle: ShareBundle,
+  relayout: LayoutTransform | null = null,
+): Unpacked {
   const items: UnpackedItem[] = [];
   const data = new Map<string, unknown>();
+  const moved = new Set<string>();
   for (const item of bundle.items) {
     const origin = refId(item);
     const read = readItem(item);
-    const key = kindOf(item.kind)?.upgradeKey?.(item.key) ?? item.key;
+    const kind = kindOf(item.kind);
+    const key = kind?.upgradeKey?.(item.key) ?? item.key;
     items.push({
       origin,
       ref: { kind: item.kind as KindId, key },
@@ -89,7 +103,19 @@ export function unpackBundle(bundle: ShareBundle): Unpacked {
       ...(read.issue !== undefined ? { issue: read.issue } : {}),
       clips: read.status === "ok" ? collectClipIds(read.data) : [],
     });
-    if (read.status === "ok") data.set(origin, read.data);
+    if (read.status === "ok") {
+      const local =
+        relayout && kind?.relayout
+          ? kind.relayout(read.data, relayout)
+          : read.data;
+      if (
+        local !== read.data &&
+        JSON.stringify(local) !== JSON.stringify(read.data)
+      ) {
+        moved.add(origin);
+      }
+      data.set(origin, local);
+    }
   }
 
   const source = emptyProfileSet();
@@ -115,5 +141,5 @@ export function unpackBundle(bundle: ShareBundle): Unpacked {
       ctx,
     );
   }
-  return { bundle, items, source: normalizeProfileSet(source), data };
+  return { bundle, items, source: normalizeProfileSet(source), data, moved };
 }

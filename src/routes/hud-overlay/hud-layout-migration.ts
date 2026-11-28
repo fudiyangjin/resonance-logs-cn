@@ -1,9 +1,10 @@
 import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
+import { offsetTransform } from "$lib/hud-layout/transform";
+import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
 import { translateHudPanelRect } from "$lib/hud-layout-migration";
 import { SETTINGS } from "$lib/settings-store";
 import { roundPoint } from "./hud-geometry";
-import { applyHudLayoutOffset } from "./hud-layout-offset";
 
 const LOCAL_MIGRATION_MARKER = "hud-overlay-layout-migration-v1";
 /** Panel positions went from window- to monitor-relative. */
@@ -77,6 +78,8 @@ async function migrateToMonitorCoordinates(): Promise<void> {
     x: (position.x - monitor.position.x) / scale,
     y: (position.y - monitor.position.y) / scale,
   });
-  applyHudLayoutOffset(offset);
+  if (offset.x !== 0 || offset.y !== 0) {
+    applyHudLayoutTransform(offsetTransform(offset));
+  }
   localStorage.setItem(MONITOR_MIGRATION_MARKER, "complete");
 }

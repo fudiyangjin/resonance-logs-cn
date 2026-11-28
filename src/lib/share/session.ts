@@ -4,6 +4,15 @@
  * (validating and storing custom audio, applying, committing).
  */
 import { commands, type MarketListing } from "$lib/bindings";
+import {
+  localLayoutFrame,
+  rememberLayoutFrame,
+  shareFrame,
+  shareRelayout,
+  storedLayoutFrame,
+  type ShareRelayout,
+} from "$lib/hud-layout/local-frame";
+import type { StoredLayoutFrame } from "$lib/hud-layout/transform";
 import { getLocale } from "$lib/i18n/index.svelte";
 import { SETTINGS, type Loadout } from "$lib/settings-store";
 import { skillDamageFontsFor } from "$lib/skill-damage-profile.svelte.js";
@@ -100,7 +109,7 @@ export async function exportSummary(
 export type ExportRequest = {
   loadout: Loadout;
   refs: readonly ItemRef[];
-  meta: Omit<ShareMeta, "screen">;
+  meta: Omit<ShareMeta, "frame">;
   includeAudio: boolean;
 };
 
@@ -122,19 +131,10 @@ export async function exportBundle(
       return result.data;
     },
     fonts: skillDamageFontsFor(set.damage),
-    meta: { ...request.meta, screen: screenInfo() },
+    meta: { ...request.meta, frame: shareFrame(await localLayoutFrame()) },
     appVersion: SETTINGS.appVersion.state.value,
     locale: getLocale(),
   });
-}
-
-function screenInfo(): ShareMeta["screen"] {
-  if (typeof window === "undefined") return null;
-  return {
-    width: Math.round(window.screen.width * window.devicePixelRatio),
-    height: Math.round(window.screen.height * window.devicePixelRatio),
-    scale: window.devicePixelRatio,
-  };
 }
 
 // --- Import -------------------------------------------------------------------
@@ -148,23 +148,36 @@ export type ClipSource = "inline" | "market";
 
 export type OpenedBundle = {
   read: BundleReadResult & { success: true };
+  /** Positions and sizes already moved onto this machine's layout frame. */
   unpacked: Unpacked;
   clips: ClipSource;
+  /** How the author's layout was moved; `null` when it imports as written
+   * (same frame, or either one unknown). */
+  relayout: ShareRelayout | null;
 };
 
 /** A market share and its bundle, as its details page opened it. */
 export type OpenedShare = { listing: MarketListing; opened: OpenedBundle };
 
+/** `frame`: this machine's layout frame (`localLayoutFrame()`), which the
+ * author's positions are moved onto. */
 export function openBundle(
   text: string,
   clips: ClipSource,
+  frame: StoredLayoutFrame | null,
 ): OpenedBundle | (BundleReadResult & { success: false }) {
   const read = readBundleText(
     text,
     SETTINGS.skillMonitor.state.buffComposites ?? [],
   );
   if (!read.success) return read;
-  return { read, unpacked: unpackBundle(read.bundle), clips };
+  const relayout = shareRelayout(read.bundle.meta.frame, frame);
+  return {
+    read,
+    unpacked: unpackBundle(read.bundle, relayout?.transform ?? null),
+    clips,
+    relayout,
+  };
 }
 
 /** `record`: the earlier import of this share into the target loadout, so
@@ -285,6 +298,10 @@ export async function runImport(
     linkedTalentStageCfgId: specFree ? spec : null,
   });
   if (!committed) return null;
+  // Positions now follow this frame; edit mode compares against it.
+  if (opened.relayout && !storedLayoutFrame()) {
+    rememberLayoutFrame(opened.relayout.to);
+  }
   return {
     ...committed,
     plan,

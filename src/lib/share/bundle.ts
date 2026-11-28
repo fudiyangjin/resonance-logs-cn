@@ -247,6 +247,45 @@ const fontSchema = v.object({
   ),
 });
 
+const positive = v.pipe(v.number(), v.finite(), v.minValue(1));
+
+/** A frame that does not read is no frame: positions import as written. */
+const finite = v.pipe(v.number(), v.finite());
+const frameRectSchema = v.object({
+  left: finite,
+  top: finite,
+  width: positive,
+  height: positive,
+});
+const frameSchema = v.fallback(
+  v.nullable(
+    v.object({
+      width: positive,
+      height: positive,
+      game: v.nullable(frameRectSchema),
+      // Unreadable boxes only lose the grouping, not the frame.
+      panels: v.optional(
+        v.fallback(
+          v.array(
+            v.object({
+              at: v.object({ x: finite, y: finite }),
+              box: v.object({
+                left: finite,
+                top: finite,
+                width: v.pipe(finite, v.minValue(0)),
+                height: v.pipe(finite, v.minValue(0)),
+              }),
+            }),
+          ),
+          [],
+        ),
+        [],
+      ),
+    }),
+  ),
+  null,
+);
+
 const metaSchema = v.object({
   title: v.optional(v.string(), ""),
   description: v.optional(v.string(), ""),
@@ -254,12 +293,7 @@ const metaSchema = v.object({
   loadoutName: v.optional(v.nullable(v.string()), null),
   classKey: v.optional(v.nullable(v.string()), null),
   specCfgId: v.optional(v.nullable(v.number()), null),
-  screen: v.optional(
-    v.nullable(
-      v.object({ width: v.number(), height: v.number(), scale: v.number() }),
-    ),
-    null,
-  ),
+  frame: v.optional(frameSchema, null),
 });
 
 const bundleSchema = v.pipe(
@@ -332,7 +366,7 @@ export function bundleFromLegacyExport(
       loadoutName: data.name,
       classKey: set.skill.selectedClass,
       specCfgId: data.linkedTalentStageCfgId ?? null,
-      screen: null,
+      frame: null,
     },
     appVersion: "",
     locale: "",

@@ -50,15 +50,17 @@ Buff icons (each Buff in individual mode, each group in grouped mode) appear in 
 ### Aligning and nudging
 
 - While dragging, a panel snaps to the edges and centre lines of other panels, the centre lines of the screen and the edges of the game window (outlined with a dashed frame while editing), and guide lines show what it lines up with. Hold `Alt` to drag freely and `Shift` to move along one axis only; **{{ui:hudEdit.snap}}** in the toolbar turns snapping off.
+- Snapping and guide lines line up what a panel actually shows (icons, text, backgrounds), not its edit frame. Edit frames are often larger than the content (the empty cells of a Buff group, the minimum width of a text panel), so frames overlapping when panels are packed tightly is normal, and another panel's frame does not pull yours away.
+- Where edit frames overlap, clicking what a panel shows selects that panel; `Tab` and the panel list in the toolbar work too.
 - After selecting a panel, the arrow keys move it by 1 pixel and `Shift` + arrow keys by 10 pixels; `Tab` moves to the next panel.
 - `Esc` first clears the selection; press it again with nothing selected to stop editing.
 
 ### Moving everything and following the game window
 
 - Drag empty space to move all panels together. This applies to every profile and every layer, including panels that are not shown right now, just like moving the overlay window used to; the layout snaps to the centre lines of the screen and the edges of the game window.
-- If the game window moved since you last edited, the toolbar says so when you start editing. Click **{{ui:hudEdit.followGame}}** to shift all panels with it, or **{{ui:hudEdit.ignore}}** to keep them where they are. Finishing editing remembers where the game window is for next time. A fullscreen game window never moves, so this notice never shows for it.
+- If the game window moved or changed size since you last edited (a new resolution or Windows display scaling counts too), the toolbar says so when you start editing. Click **{{ui:hudEdit.followGame}}** to move all panels after it: panels against an edge or the middle of the window stay there, and when the size changed they also scale with the window's height, the way the game's own interface does. Panels whose edit frames touch or overlap count as one group: the group moves as a whole and keeps its arrangement, and a group that would leave the screen is moved back onto it whole. Click **{{ui:hudEdit.ignore}}** to keep them where they are. Either button, or finishing editing when there is no prompt, remembers the game window for next time; if you finish editing without answering the prompt, it shows again next time. Importing someone else's loadout adapts its positions to the remembered window too, see [Import and export](../app/loadouts.md#import-and-export).
 - Individual Buff icons you never dragged line up automatically by which Buffs are active. Moving everything first pins those of the current profile where they are shown in the editor, then moves them along.
-- Both can be undone with **{{ui:hudEdit.revert}}**.
+- Both can be undone with **{{ui:hudEdit.revert}}**; undoing a follow also restores the remembered game window, so the prompt shows again.
 
 ### Edit toolbar
 

@@ -1,0 +1,268 @@
+/**
+ * @file Moving a HUD layout from one screen to another.
+ *
+ * A layout frame is what a layout is lined up with: the HUD's monitor and
+ * the game window on it, in canvas coordinates (logical px from the
+ * monitor's top-left). The game anchors its own UI (skill bar, team panel,
+ * boss bar) to its window's edges and centre and scales it with the window's
+ * height, so panels do the same: each keeps its distance from the nearest of
+ * those anchors times the height ratio, and its size scales by that ratio.
+ *
+ * Panels are packed tightly by letting their boxes touch or overlap, so the
+ * frame also records the shown panels' boxes: panels close together move as
+ * one group and keep their shape, and a group that would leave the screen is
+ * moved back onto it whole. Pure functions only.
+ */
+
+export type LayoutPoint = { x: number; y: number };
+
+export type LayoutRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+/** A shown panel when the frame was taken. */
+export type FramePanel = {
+  /** Its stored position: the point the layout walkers hand to `point`. */
+  at: LayoutPoint;
+  /** Its box as edit mode measured it. */
+  box: LayoutRect;
+};
+
+export type LayoutFrame = {
+  /** The HUD's monitor, logical px. */
+  width: number;
+  height: number;
+  /** The game's client area on it; `null`: the game fills the monitor. */
+  game: LayoutRect | null;
+  /** The shown panels when the frame was taken; none for a frame read
+   * outside edit mode. */
+  panels?: readonly FramePanel[];
+};
+
+/** This machine's frame, with the monitor it was taken on (`x,y` of the
+ * monitor), which only edit mode compares; shares carry the frame alone. */
+export type StoredLayoutFrame = LayoutFrame & { monitorKey: string };
+
+/** How every stored HUD position and size changes together. */
+export type LayoutTransform = {
+  /** False when sizes stay as they are (a plain move). */
+  readonly resizes: boolean;
+  point(point: LayoutPoint): LayoutPoint;
+  /** A panel's scale factor. */
+  scale(value: number): number;
+  /** An icon size in px. */
+  icon(value: number): number;
+  /** Any other length in px (the team-panel slot grid). */
+  length(value: number): number;
+};
+
+export const SCALE_MIN = 0.5;
+export const SCALE_MAX = 2.5;
+export const ICON_SIZE_MIN = 24;
+export const ICON_SIZE_MAX = 120;
+/** Size of an icon that never stored one. */
+export const DEFAULT_ICON_SIZE = 44;
+
+/** Smaller differences are rounding noise, not a different frame. */
+const MATCH_TOLERANCE = 2;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+/** Scale values keep two decimals, pixel sizes are whole. */
+export function roundScale(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function offsetTransform(offset: LayoutPoint): LayoutTransform {
+  return {
+    resizes: false,
+    point: (point) => ({ x: point.x + offset.x, y: point.y + offset.y }),
+    scale: (value) => value,
+    icon: (value) => value,
+    length: (value) => value,
+  };
+}
+
+function gameOf(frame: LayoutFrame): LayoutRect {
+  const game = frame.game;
+  if (game && game.width > 0 && game.height > 0) return game;
+  return { left: 0, top: 0, width: frame.width, height: frame.height };
+}
+
+function near(a: number, b: number): boolean {
+  return Math.abs(a - b) <= MATCH_TOLERANCE;
+}
+
+export function framesMatch(a: LayoutFrame, b: LayoutFrame): boolean {
+  const ga = gameOf(a);
+  const gb = gameOf(b);
+  return (
+    near(a.width, b.width) &&
+    near(a.height, b.height) &&
+    near(ga.left, gb.left) &&
+    near(ga.top, gb.top) &&
+    near(ga.width, gb.width) &&
+    near(ga.height, gb.height)
+  );
+}
+
+/**
+ * Boxes at most this far apart move as one group: each panel's edit frame
+ * reaches 10 px past its box, so this is where two frames touch.
+ */
+export const PANEL_GROUP_GAP = 20;
+
+function gapBetween(a: LayoutRect, b: LayoutRect): number {
+  const x = Math.max(a.left - (b.left + b.width), b.left - (a.left + a.width));
+  const y = Math.max(a.top - (b.top + b.height), b.top - (a.top + a.height));
+  return Math.max(x, y, 0);
+}
+
+function boundingBox(rects: readonly LayoutRect[]): LayoutRect {
+  const left = Math.min(...rects.map((rect) => rect.left));
+  const top = Math.min(...rects.map((rect) => rect.top));
+  const right = Math.max(...rects.map((rect) => rect.left + rect.width));
+  const bottom = Math.max(...rects.map((rect) => rect.top + rect.height));
+  return { left, top, width: right - left, height: bottom - top };
+}
+
+type PanelGroup = { box: LayoutRect; members: LayoutPoint[] };
+
+/** Panels whose boxes touch, overlap or nearly do, transitively. */
+export function groupPanels(panels: readonly FramePanel[]): PanelGroup[] {
+  const parent = panels.map((_, index) => index);
+  const root = (index: number): number => {
+    let current = index;
+    while (parent[current] !== current) current = parent[current]!;
+    return current;
+  };
+  for (let a = 0; a < panels.length; a++) {
+    for (let b = a + 1; b < panels.length; b++) {
+      if (gapBetween(panels[a]!.box, panels[b]!.box) <= PANEL_GROUP_GAP) {
+        parent[root(b)] = root(a);
+      }
+    }
+  }
+  const groups = new Map<number, FramePanel[]>();
+  panels.forEach((panel, index) => {
+    const members = groups.get(root(index));
+    if (members) members.push(panel);
+    else groups.set(root(index), [panel]);
+  });
+  return [...groups.values()].map((members) => ({
+    box: boundingBox(members.map((panel) => panel.box)),
+    members: members.map((panel) => panel.at),
+  }));
+}
+
+type Axis = {
+  /** Screen size along the axis (the screen starts at 0). */
+  screen: number;
+  start: number;
+  size: number;
+};
+
+/**
+ * Where a box of `size` starting at `start` goes along one axis. The third
+ * of the game window its centre is in picks the anchor it keeps its distance
+ * from (start edge, centre or end edge); beyond the window it keeps its
+ * distance from the nearer edge. It then stays on the screen.
+ */
+function placeAxis(
+  start: number,
+  size: number,
+  from: Axis,
+  to: Axis,
+  k: number,
+): number {
+  const centre = start + size / 2;
+  const fromEnd = from.start + from.size;
+  let next: number;
+  if (centre < from.start + from.size / 3) {
+    next = to.start + k * (start - from.start);
+  } else if (centre > fromEnd - from.size / 3) {
+    next = to.start + to.size - k * (fromEnd - start);
+  } else {
+    next = to.start + to.size / 2 + k * (start - (from.start + from.size / 2));
+  }
+  return clamp(next, 0, Math.max(0, to.screen - k * size));
+}
+
+const pointKey = (point: LayoutPoint): string =>
+  `${Math.round(point.x)},${Math.round(point.y)}`;
+
+/** Maps a layout lined up with `from` onto `to`; `null` when they match. */
+export function frameTransform(
+  from: LayoutFrame,
+  to: LayoutFrame,
+): LayoutTransform | null {
+  if (framesMatch(from, to)) return null;
+  const a = gameOf(from);
+  const b = gameOf(to);
+  const k = b.height / a.height;
+  const fromX: Axis = { screen: from.width, start: a.left, size: a.width };
+  const toX: Axis = { screen: to.width, start: b.left, size: b.width };
+  const fromY: Axis = { screen: from.height, start: a.top, size: a.height };
+  const toY: Axis = { screen: to.height, start: b.top, size: b.height };
+
+  /** A box's new top-left; members keep their offset from it, scaled. */
+  type Placement = { from: LayoutPoint; to: LayoutPoint };
+  const place = (box: LayoutRect): Placement => ({
+    from: { x: box.left, y: box.top },
+    to: {
+      x: placeAxis(box.left, box.width, fromX, toX, k),
+      y: placeAxis(box.top, box.height, fromY, toY, k),
+    },
+  });
+  const placements = new Map<string, Placement>();
+  for (const group of groupPanels(from.panels ?? [])) {
+    const placement = place(group.box);
+    for (const at of group.members) placements.set(pointKey(at), placement);
+  }
+
+  return {
+    resizes: k !== 1,
+    // A point no measured panel stands on is a box of its own, of no size.
+    point: (point) => {
+      const placement =
+        placements.get(pointKey(point)) ??
+        place({ left: point.x, top: point.y, width: 0, height: 0 });
+      return {
+        x: Math.round(placement.to.x + k * (point.x - placement.from.x)),
+        y: Math.round(placement.to.y + k * (point.y - placement.from.y)),
+      };
+    },
+    scale: (value) => clamp(roundScale(value * k), SCALE_MIN, SCALE_MAX),
+    icon: (value) => clamp(Math.round(value * k), ICON_SIZE_MIN, ICON_SIZE_MAX),
+    length: (value) => Math.round(value * k),
+  };
+}
+
+/** A game window's client rect (physical px) on a monitor, in its canvas. */
+export function gameRectOnMonitor(
+  rect: { x: number; y: number; width: number; height: number },
+  monitor: { x: number; y: number; scale: number },
+): LayoutRect {
+  return {
+    left: (rect.x - monitor.x) / monitor.scale,
+    top: (rect.y - monitor.y) / monitor.scale,
+    width: rect.width / monitor.scale,
+    height: rect.height / monitor.scale,
+  };
+}
+
+/** Whether a rect's centre lies on a canvas of this size. */
+export function centreOnCanvas(
+  rect: LayoutRect,
+  width: number,
+  height: number,
+): boolean {
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  return x >= 0 && x <= width && y >= 0 && y <= height;
+}

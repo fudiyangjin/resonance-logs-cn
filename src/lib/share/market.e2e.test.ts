@@ -138,7 +138,7 @@ async function exportVersion(set: ProfileSet): Promise<{
       loadoutName: set.name,
       classKey: set.skill.selectedClass,
       specCfgId: set.linkedTalentStageCfgId,
-      screen: null,
+      frame: null,
     },
     appVersion: "0.3.1",
     locale: "zh-CN",

@@ -352,21 +352,21 @@
     </div>
   {/if}
 
-  {#if hudEditor.gameMoved}
+  {#if hudEditor.gameChanged}
     <div class="row notice" role="status">
       <MonitorIcon aria-hidden="true" />
-      <span>{t("hudEdit.gameMoved")}</span>
+      <span>{t("hudEdit.gameChanged")}</span>
       <button
         type="button"
         class="btn primary"
-        onclick={() => hudEditor.followGameWindow()}
+        onclick={() => void hudEditor.followGameWindow()}
       >
         {t("hudEdit.followGame")}
       </button>
       <button
         type="button"
         class="btn"
-        onclick={() => hudEditor.dismissGameMoved()}
+        onclick={() => hudEditor.dismissGameChanged()}
       >
         {t("hudEdit.ignore")}
       </button>

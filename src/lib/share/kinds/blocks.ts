@@ -4,6 +4,20 @@
  * assigned to one of these kinds travels with it without further code.
  */
 import * as v from "valibot";
+import type { LayoutTransform } from "$lib/hud-layout/transform";
+import {
+  INDIVIDUAL_ALL_GROUP_POSITION,
+  transformBuffGroup,
+  transformCustomPanelGroup,
+  transformDamageLayout,
+  transformMonsterPositions,
+  transformMonsterSizes,
+  transformOverlayPositions,
+  transformOverlaySizes,
+  transformResourceSections,
+  transformSkillCdRegion,
+  transformTeammateSlots,
+} from "$lib/hud-layout/walk";
 import {
   finiteNumberSchema,
   liveProfileSchema,
@@ -11,6 +25,15 @@ import {
   pointSchema,
   skillProfileSchema,
 } from "$lib/loadout-import";
+import type {
+  BuffGroup,
+  MonsterOverlayPositions,
+  MonsterOverlaySizes,
+  OverlayPositions,
+  OverlaySizes,
+  ResourceSectionOverride,
+  TeammateCdPanelStyle,
+} from "$lib/settings-store";
 import type { SkillDamageLayout } from "$lib/skill-damage-settings";
 import {
   assignFields,
@@ -71,12 +94,15 @@ function pickSchema(
   >;
 }
 
+type Relayout = (data: Block, t: LayoutTransform) => Block;
+
 function blockKind(
   id: KindId,
   domain: BlockDomain,
   category: Category,
   fields: readonly string[],
   schema: v.GenericSchema<unknown, Block>,
+  relayout?: Relayout,
 ): ItemKind<Block> {
   return defineKind<Block>({
     id,
@@ -84,6 +110,7 @@ function blockKind(
     domain,
     category,
     singleton: true,
+    ...(relayout ? { relayout } : {}),
     schema,
     list: () => [""],
     extract: (set) => pickFields(set[domain], fields),
@@ -105,7 +132,11 @@ const liveObject = liveProfileSchema as unknown as v.ObjectSchema<
   undefined
 >;
 
-function skillBlock(id: KindId, category: Category): ItemKind<Block> {
+function skillBlock(
+  id: KindId,
+  category: Category,
+  relayout?: Relayout,
+): ItemKind<Block> {
   const fields = fieldsOwnedBy(SKILL_FIELD_OWNER, id);
   return blockKind(
     id,
@@ -113,10 +144,15 @@ function skillBlock(id: KindId, category: Category): ItemKind<Block> {
     category,
     fields,
     pickSchema(skillObject, fields),
+    relayout,
   );
 }
 
-function monsterBlock(id: KindId, category: Category): ItemKind<Block> {
+function monsterBlock(
+  id: KindId,
+  category: Category,
+  relayout?: Relayout,
+): ItemKind<Block> {
   const fields = fieldsOwnedBy(MONSTER_FIELD_OWNER, id);
   return blockKind(
     id,
@@ -124,6 +160,7 @@ function monsterBlock(id: KindId, category: Category): ItemKind<Block> {
     category,
     fields,
     pickSchema(monsterObject, fields),
+    relayout,
   );
 }
 
@@ -138,12 +175,79 @@ function liveBlock(id: KindId, category: Category): ItemKind<Block> {
   );
 }
 
-export const skillOptionsKind = skillBlock("skill.options", "appearance");
+// Blocks that carry screen geometry besides the layout items: what
+// `hud-layout/walk.ts` transforms in the same fields of a profile.
+
+export const skillOptionsKind = skillBlock(
+  "skill.options",
+  "appearance",
+  (data, t) => {
+    const group = data["individualMonitorAllGroup"] as BuffGroup | null;
+    return group
+      ? {
+          ...data,
+          individualMonitorAllGroup: transformBuffGroup(
+            group,
+            INDIVIDUAL_ALL_GROUP_POSITION,
+            t,
+          ),
+        }
+      : data;
+  },
+);
 export const skillStyleKind = skillBlock("skill.style", "appearance");
-export const skillResourcesKind = skillBlock("skill.resources", "appearance");
+export const skillResourcesKind = skillBlock(
+  "skill.resources",
+  "appearance",
+  (data, t) => {
+    const layouts = data["resourceSectionLayouts"] as
+      | Record<string, ResourceSectionOverride>
+      | undefined;
+    return layouts
+      ? {
+          ...data,
+          resourceSectionLayouts: transformResourceSections(layouts, t),
+        }
+      : data;
+  },
+);
 export const monsterOptionsKind = monsterBlock("monster.options", "appearance");
-export const monsterStyleKind = monsterBlock("monster.style", "appearance");
-export const monsterLayoutKind = monsterBlock("layout.monster", "layout");
+export const monsterStyleKind = monsterBlock(
+  "monster.style",
+  "appearance",
+  (data, t) => {
+    const style = data["teammateCdPanelStyle"] as
+      | TeammateCdPanelStyle
+      | undefined;
+    if (!t.resizes || !style?.slots) return data;
+    return {
+      ...data,
+      teammateCdPanelStyle: {
+        ...style,
+        slots: transformTeammateSlots(style.slots, t),
+      },
+    };
+  },
+);
+export const monsterLayoutKind = monsterBlock(
+  "layout.monster",
+  "layout",
+  (data, t) => ({
+    ...data,
+    overlayPositions: transformMonsterPositions(
+      data["overlayPositions"] as Partial<MonsterOverlayPositions> | undefined,
+      t,
+    ),
+    ...(t.resizes
+      ? {
+          overlaySizes: transformMonsterSizes(
+            data["overlaySizes"] as Partial<MonsterOverlaySizes> | undefined,
+            t,
+          ),
+        }
+      : {}),
+  }),
+);
 export const dpsColumnsKind = liveBlock("dps.columns", "appearance");
 export const dpsAppearanceKind = liveBlock("dps.appearance", "appearance");
 export const dpsGeneralKind = liveBlock("dps.general", "appearance");
@@ -208,6 +312,35 @@ export const skillLayoutKind = defineKind<SkillLayout>({
       { buffGroups: {}, skillCdRegions: {}, customPanelGroups: {} },
     ),
   } as never) as unknown as v.GenericSchema<unknown, SkillLayout>,
+  relayout: (data, t) => {
+    const positions = data["overlayPositions"] as
+      | Partial<OverlayPositions>
+      | undefined;
+    const sizes = data["overlaySizes"] as Partial<OverlaySizes> | undefined;
+    const each = <C>(items: Record<string, C>, map: (item: C) => C) =>
+      Object.fromEntries(
+        Object.entries(items).map(([id, item]) => [id, map(item)]),
+      );
+    const { buffGroups, skillCdRegions, customPanelGroups } = data.containers;
+    return {
+      ...data,
+      overlayPositions: transformOverlayPositions(positions, t),
+      ...(t.resizes && sizes
+        ? { overlaySizes: transformOverlaySizes(sizes, positions, t) }
+        : {}),
+      containers: {
+        buffGroups: each(buffGroups, (group) =>
+          transformBuffGroup(group, group.position, t),
+        ),
+        skillCdRegions: each(skillCdRegions, (region) =>
+          transformSkillCdRegion(region, t),
+        ),
+        customPanelGroups: each(customPanelGroups, (group) =>
+          transformCustomPanelGroup(group, t),
+        ),
+      },
+    };
+  },
   list: () => [""],
   extract: (set) => ({
     ...pickFields(set.skill, skillLayoutFields),
@@ -269,6 +402,13 @@ export const damageLayoutKind = defineKind<DamageLayout>({
       scale: finiteNumberSchema,
     }),
   ),
+  relayout: (data, t) =>
+    Object.fromEntries(
+      Object.entries(data).map(([id, layout]) => [
+        id,
+        transformDamageLayout(layout, t),
+      ]),
+    ),
   list: () => [""],
   extract: (set: ProfileSet) =>
     Object.fromEntries(

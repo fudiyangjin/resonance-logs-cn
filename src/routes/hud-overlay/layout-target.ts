@@ -7,6 +7,13 @@
  * Reads are getters over the settings stores, so they stay reactive.
  */
 import type { HudDomain } from "$lib/hud-domain";
+import {
+  ICON_SIZE_MAX,
+  ICON_SIZE_MIN,
+  SCALE_MAX,
+  SCALE_MIN,
+  roundScale,
+} from "$lib/hud-layout/transform";
 import type { Point } from "./hud-geometry";
 
 /** `scale` multiplies the panel; `px` is an icon size in pixels. */
@@ -40,11 +47,6 @@ export type HudLayoutTarget = {
   reset(): void;
 };
 
-export const SCALE_MIN = 0.5;
-export const SCALE_MAX = 2.5;
-export const ICON_SIZE_MIN = 24;
-export const ICON_SIZE_MAX = 120;
-
 export function scaleSize(value: number): HudLayoutSize {
   return { kind: "scale", value, min: SCALE_MIN, max: SCALE_MAX };
 }
@@ -55,5 +57,5 @@ export function iconSize(value: number): HudLayoutSize {
 
 /** Scale values keep two decimals, pixel sizes are whole. */
 export function roundLayoutSize(kind: HudLayoutSize["kind"], value: number) {
-  return kind === "px" ? Math.round(value) : Math.round(value * 100) / 100;
+  return kind === "px" ? Math.round(value) : roundScale(value);
 }

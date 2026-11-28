@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createDefaultMinimapConfig,
+  createDefaultMonsterMonitorProfile,
   createDefaultSkillMonitorProfile,
   type BuffGroup,
   type SkillMonitorProfile,
@@ -11,10 +12,19 @@ import {
   type SkillCdRegion,
 } from "$lib/skill-cd-layout";
 import {
+  rememberLayoutFrame,
+  storedLayoutFrame,
+} from "$lib/hud-layout/local-frame";
+import type { StoredLayoutFrame } from "$lib/hud-layout/transform";
+import {
+  beginHudEditSession,
+  endHudEditSession,
   layoutChange,
   pickMinimapLayout,
+  pickMonsterLayout,
   pickSkillProfileLayout,
   restoreSkillProfileLayout,
+  revertHudEditSession,
 } from "./hud-edit-session";
 
 function buffGroup(id: string, x: number, iconSize = 44): BuffGroup {
@@ -216,5 +226,58 @@ describe("minimap layout", () => {
       mapPanel: config.mapPanel,
       infoPanel: config.infoPanel,
     });
+  });
+});
+
+describe("monster layout", () => {
+  it("keeps the team-panel slot grid, not the rest of its style", () => {
+    const profile = createDefaultMonsterMonitorProfile("m");
+    const saved = pickMonsterLayout(profile);
+    expect(saved.teammateCdSlots).toEqual(profile.teammateCdPanelStyle.slots);
+    expect(Object.keys(saved).sort()).toEqual([
+      "overlayPositions",
+      "overlaySizes",
+      "teammateCdSlots",
+    ]);
+
+    const restyled = {
+      ...profile,
+      teammateCdPanelStyle: { ...profile.teammateCdPanelStyle, fontSize: 30 },
+    };
+    expect(layoutChange(pickMonsterLayout(restyled), saved)).toBeNull();
+  });
+});
+
+describe("layout frame", () => {
+  const frame = (left: number): StoredLayoutFrame => ({
+    monitorKey: "0,0",
+    width: 2560,
+    height: 1440,
+    game: { left, top: 0, width: 1920, height: 1080 },
+    panels: [
+      {
+        at: { x: 40, y: 40 },
+        box: { left: 40, top: 40, width: 200, height: 60 },
+      },
+    ],
+  });
+
+  it("puts back the window the layout was lined up with", () => {
+    rememberLayoutFrame(frame(0));
+    beginHudEditSession("0,0");
+    // Following a moved game window takes it as the new reference.
+    rememberLayoutFrame(frame(300));
+    revertHudEditSession();
+    expect(storedLayoutFrame()).toEqual(frame(0));
+    endHudEditSession();
+  });
+
+  it("forgets a reference first taken during the session", () => {
+    rememberLayoutFrame(null);
+    beginHudEditSession("0,0");
+    rememberLayoutFrame(frame(300));
+    revertHudEditSession();
+    expect(storedLayoutFrame()).toBeNull();
+    endHudEditSession();
   });
 });

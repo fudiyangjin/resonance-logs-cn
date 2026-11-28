@@ -9,16 +9,19 @@
    * the loadout to go back into.
    */
   import { untrack } from "svelte";
+  import MonitorIcon from "virtual:icons/lucide/monitor";
   import { goto } from "$app/navigation";
   import { toast } from "svelte-sonner";
   import * as Dialog from "$lib/components/ui/dialog";
   import { Button } from "$lib/components/ui/button";
   import ItemTree from "$lib/components/share/ItemTree.svelte";
   import { commands, type MarketListing } from "$lib/bindings";
+  import { frameLabel, localLayoutFrame } from "$lib/hud-layout/local-frame";
   import { getLocale, t } from "$lib/i18n/index.svelte";
   import { loadoutsSharingProfiles } from "$lib/loadout-lifecycle";
   import { activeLoadout, findLoadout, listLoadouts } from "$lib/loadouts.svelte.js";
-  import { applyPlan, countVoiceBindings, unappliedRows } from "$lib/share/apply";
+  import { isHudEditActive, toggleHudEditing } from "$lib/overlay-window-visibility.svelte";
+  import { applyPlan, countVoiceBindings, unappliedRows, writesMovedPlacement } from "$lib/share/apply";
   import type { ImportTarget } from "$lib/share/commit";
   import { defaultSelectionOf, resolveSelection, type ImportPlan } from "$lib/share/plan";
   import {
@@ -58,6 +61,8 @@
   let outcome = $state.raw<ImportOutcome | null>(null);
   /** Voice bindings the import wrote, counted before the plan changes. */
   let doneVoice = $state(0);
+  /** The import wrote positions moved onto this machine's game window. */
+  let doneRelayout = $state(false);
   let busy = $state(false);
   let fileInput: HTMLInputElement | undefined = $state();
   /** The share the opened bundle came from, counted after an import. */
@@ -132,12 +137,20 @@
     };
   });
   const hasAudio = $derived((opened?.read.bundle.assets.length ?? 0) > 0);
+  /** The author's layout was moved onto this machine's game window, and the
+   * selection writes some of it (a layout item, or panels the target lacks). */
+  const relayout = $derived(
+    opened?.relayout && plan && resolved && writesMovedPlacement(plan, opened.unpacked.moved, resolved.rows)
+      ? opened.relayout
+      : null,
+  );
 
   function reset() {
     stage = "source";
     pasted = "";
     opened = null;
     outcome = null;
+    doneRelayout = false;
     busy = false;
     fromShare = null;
     if (initialText) void read(initialText);
@@ -152,7 +165,7 @@
   async function read(text: string) {
     busy = true;
     try {
-      const result = openBundle(text, "inline");
+      const result = openBundle(text, "inline", await localLayoutFrame());
       if (!("unpacked" in result)) {
         toast.error(t(`share.import.error.${result.error}`), {
           description: result.issues.slice(0, 3).join("\n"),
@@ -213,6 +226,7 @@
         return;
       }
       outcome = result;
+      doneRelayout = opened.relayout !== null && writesMovedPlacement(result.plan, opened.unpacked.moved, result.rows);
       stage = "done";
       if (fromShare) {
         recordShareImport({
@@ -234,6 +248,17 @@
 
   function close(next: boolean) {
     open = next;
+  }
+
+  /** Opens the HUD layout editor on the loadout just imported into. */
+  async function viewLayout() {
+    open = false;
+    if (isHudEditActive()) return;
+    try {
+      await toggleHudEditing();
+    } catch (error) {
+      console.error("[share] failed to open the layout editor", error);
+    }
   }
 </script>
 
@@ -324,6 +349,14 @@
             {t("share.import.sharedWith", { names: sharedWith })}
           </p>
         {/if}
+        {#if relayout}
+          <p class="text-muted-foreground flex items-start gap-1.5 text-xs">
+            <MonitorIcon class="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {t("share.import.relayout", { from: frameLabel(relayout.from), to: frameLabel(relayout.to) })}
+            </span>
+          </p>
+        {/if}
 
         {#if hasAudio}
           <fieldset class="border-border/60 flex flex-wrap gap-x-4 gap-y-1 rounded border p-2.5 text-sm">
@@ -358,6 +391,9 @@
           <p class="text-foreground">
             {t("share.done.summary", { added: outcome.added, replaced: outcome.replaced })}
           </p>
+          {#if doneRelayout}
+            <p class="text-muted-foreground">{t("share.done.relayout")}</p>
+          {/if}
           {#if doneVoice > 0}
             <p class="text-muted-foreground">{t("share.done.voice", { count: doneVoice })}</p>
           {/if}
@@ -390,6 +426,9 @@
           </Button>
         {/if}
       {:else if stage === "done"}
+        {#if doneRelayout && outcome?.loadoutId === current?.id}
+          <Button variant="outline" onclick={viewLayout}>{t("share.done.viewLayout")}</Button>
+        {/if}
         {#if doneVoice > 0}
           <Button
             variant="outline"

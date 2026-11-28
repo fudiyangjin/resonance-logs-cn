@@ -11,6 +11,7 @@
  * every bundle a release wrote importing.
  */
 import * as v from "valibot";
+import type { LayoutTransform } from "$lib/hud-layout/transform";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
 import { deepCloneSettings } from "$lib/settings-store";
 import type {
@@ -38,6 +39,13 @@ export interface ItemKind<D = unknown> {
    * one takes the author's, and comparing versions ignores them.
    */
   readonly placement?: readonly string[];
+  /**
+   * The item moved from the screen it was shared on onto this one: every
+   * position and size it carries goes through `t` (`share/unpack.ts`). The
+   * same fields `hud-layout/walk.ts` transforms locally, through the same
+   * helpers; `share/relayout.test.ts` checks the two agree.
+   */
+  relayout?(data: D, t: LayoutTransform): D;
   /** Validates a DTO read from a bundle. */
   readonly schema: v.GenericSchema<unknown, D>;
   /** Steps from an older DTO version, keyed by the version they upgrade from. */

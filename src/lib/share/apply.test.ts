@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildLoadoutPresets } from "$lib/config/loadout-presets";
 import { MAX_MONITORED_SKILLS } from "$lib/skill-cd-layout";
-import { applyPlan, unappliedRows } from "./apply";
+import { frameTransform, roundScale } from "$lib/hud-layout/transform";
+import { applyPlan, unappliedRows, writesMovedPlacement } from "./apply";
 import { readBundleText } from "./bundle";
 import {
   canonical,
@@ -223,6 +224,41 @@ describe("import plan", () => {
       result.skill.customPanelGroups!.find((item) => item.id === "panel_a")
         ?.position,
     ).toEqual({ x: 321, y: 123 });
+  });
+
+  it("puts new containers on this machine's game window, not the author's", () => {
+    const rich = richProfileSet();
+    const panel = rich.skill.customPanelGroups![0]!;
+    // Near the right edge of the author's 2560x1440 screen.
+    panel.position = { x: 2200, y: 40 };
+    const transform = frameTransform(
+      { width: 2560, height: 1440, game: null },
+      { width: 1920, height: 1080, game: null },
+    )!;
+    const unpacked = unpackBundle(wholeBundle(rich), transform);
+    const picked = new Set(["panel.custom|panel_a"]);
+
+    const fresh = planImport(unpacked, vanguard(), { mode: "merge" });
+    const freshRows = resolveSelection(fresh, picked).rows;
+    expect(writesMovedPlacement(fresh, unpacked.moved, freshRows)).toBe(true);
+    const added = applyPlan(fresh, freshRows, {
+      useAuthorAudio: true,
+      clipPhraseIds: null,
+      ...noFonts,
+    }).skill.customPanelGroups!.find((item) => item.id === "panel_a")!;
+    expect([added.position, added.scale]).toEqual([
+      { x: 1650, y: 30 },
+      roundScale(panel.scale * 0.75),
+    ]);
+
+    // A panel the player has keeps their place: nothing moved is written.
+    const target = vanguard();
+    target.skill.customPanelGroups = [
+      { ...clone(panel), position: { x: 700, y: 300 } },
+    ];
+    const merge = planImport(unpacked, target, { mode: "merge" });
+    const mergeRows = resolveSelection(merge, picked).rows;
+    expect(writesMovedPlacement(merge, unpacked.moved, mergeRows)).toBe(false);
   });
 
   it("swaps two skills' cells the author swapped", () => {

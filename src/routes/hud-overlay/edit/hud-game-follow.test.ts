@@ -1,54 +1,76 @@
 import { describe, expect, it } from "vitest";
 
-import type { Rect } from "../hud-geometry";
-import { gameWindowReference, gameWindowShift } from "./hud-game-follow";
+import { frameOn } from "$lib/hud-layout/local-frame";
+import type { LayoutRect } from "$lib/hud-layout/transform";
+import { frameChange } from "./hud-game-follow";
 
-const canvas: Rect = { left: 0, top: 0, width: 1920, height: 1080 };
-const game = (left: number, top: number): Rect => ({
+const monitor = {
+  key: "0,0",
+  x: 0,
+  y: 0,
+  width: 1920,
+  height: 1080,
+  scale: 1,
+};
+const game = (left: number, top: number, width = 1280): LayoutRect => ({
   left,
   top,
-  width: 1280,
-  height: 720,
+  width,
+  height: (width * 9) / 16,
 });
 
-describe("gameWindowShift", () => {
-  const reference = { monitorKey: "0,0", left: 100, top: 80 };
+describe("frameChange", () => {
+  const stored = frameOn(monitor, game(100, 80));
 
-  it("is the move of the top-left corner", () => {
-    expect(gameWindowShift(reference, "0,0", game(340, 50), canvas)).toEqual({
-      x: 240,
-      y: -30,
+  it("is the frame before and after a move", () => {
+    const current = frameOn(monitor, game(340, 50));
+    expect(frameChange(stored, current)).toEqual({
+      from: stored,
+      to: current,
     });
+  });
+
+  it("sees a resize as well", () => {
+    expect(
+      frameChange(stored, frameOn(monitor, game(100, 80, 1600))),
+    ).not.toBeNull();
   });
 
   it("ignores rounding noise", () => {
-    expect(gameWindowShift(reference, "0,0", game(101, 81), canvas)).toBeNull();
+    expect(frameChange(stored, frameOn(monitor, game(101, 81)))).toBeNull();
   });
 
   it("needs a reference on the same monitor", () => {
-    expect(gameWindowShift(null, "0,0", game(340, 50), canvas)).toBeNull();
+    const current = frameOn(monitor, game(340, 50));
+    expect(frameChange(null, current)).toBeNull();
     expect(
-      gameWindowShift(reference, "1920,0", game(340, 50), canvas),
+      frameChange({ ...stored, monitorKey: "1920,0" }, current),
     ).toBeNull();
   });
 
-  it("ignores a game window that is now on another monitor", () => {
-    expect(
-      gameWindowShift(reference, "0,0", game(1500, 50), canvas),
-    ).toBeNull();
+  it("needs a game window on this monitor now", () => {
+    expect(frameChange(stored, frameOn(monitor, game(1500, 50)))).toBeNull();
+    expect(frameChange(stored, frameOn(monitor, null))).toBeNull();
   });
 });
 
-describe("gameWindowReference", () => {
-  it("keeps the top-left corner of a game window on this monitor", () => {
-    expect(gameWindowReference("0,0", game(100, 80), canvas)).toEqual({
+describe("frameOn", () => {
+  it("is the monitor in logical px with the game window on it", () => {
+    expect(
+      frameOn(
+        { ...monitor, width: 3840, height: 2160, scale: 1.5 },
+        game(0, 0),
+      ),
+    ).toEqual({
       monitorKey: "0,0",
-      left: 100,
-      top: 80,
+      width: 2560,
+      height: 1440,
+      game: game(0, 0),
+      panels: [],
     });
   });
 
-  it("keeps nothing for a game window on another monitor", () => {
-    expect(gameWindowReference("0,0", game(2000, 80), canvas)).toBeNull();
+  it("drops a game window whose centre is on another monitor", () => {
+    expect(frameOn(monitor, game(2000, 80)).game).toBeNull();
   });
 });

@@ -83,6 +83,25 @@ export function unappliedRows(
   });
 }
 
+/**
+ * Whether applying `rows` writes positions or sizes that were moved onto
+ * this machine's screen: a layout item, a block carrying them, or a
+ * container the target does not have yet (one it has keeps the player's).
+ */
+export function writesMovedPlacement(
+  plan: ImportPlan,
+  moved: ReadonlySet<string>,
+  rows: readonly PlanRow[],
+): boolean {
+  if (moved.size === 0) return false;
+  const had = keyIndex(plan.target);
+  return rows.some((row) => {
+    const kind = kindOf(row.kind);
+    if (!kind || !row.selectable || !moved.has(row.origin)) return false;
+    return !kind.placement || !had(kind).has(row.ref.key);
+  });
+}
+
 /** Number of voice events the rows bind. */
 export function countVoiceBindings(
   plan: ImportPlan,

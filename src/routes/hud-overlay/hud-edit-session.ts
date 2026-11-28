@@ -8,8 +8,15 @@
  * Whole `overlaySizes` objects are restored because "reset size" also resets
  * the panel-attr gap/font/text style kept there, so a change made to those (or
  * to a buff group's icon size) from the settings page mid-session reverts too.
- * The HUD window's size is not part of it: it follows the panels.
+ * The layout frame is part of it, so undoing a follow of the game window also
+ * puts back the window the layout was lined up with (and its prompt). The
+ * HUD window's size is not: it follows the panels.
  */
+import {
+  rememberLayoutFrame,
+  storedLayoutFrame,
+} from "$lib/hud-layout/local-frame";
+import type { StoredLayoutFrame } from "$lib/hud-layout/transform";
 import {
   SETTINGS,
   deepCloneSettings,
@@ -21,6 +28,7 @@ import {
   type OverlaySizes,
   type ResourceSectionOverride,
   type SkillMonitorProfile,
+  type TeammateCdSlotLayout,
 } from "$lib/settings-store";
 import {
   normalizeSkillCdRegions,
@@ -54,10 +62,19 @@ export type SkillProfileLayout = {
   individualMonitorAllGroup: Pick<BuffGroup, "position" | "iconSize"> | null;
 };
 
+type MonsterLayoutSource = Pick<
+  MonsterMonitorProfileData,
+  "overlayPositions" | "overlaySizes" | "teammateCdPanelStyle"
+>;
+
 export type MonsterLayout = Pick<
   MonsterMonitorProfileData,
   "overlayPositions" | "overlaySizes"
->;
+> & {
+  /** The team-panel slot grid, which following a resized game window
+   * scales; the rest of the style is not layout. */
+  teammateCdSlots: TeammateCdSlotLayout;
+};
 
 export type MinimapLayout = Pick<MinimapConfig, "mapPanel" | "infoPanel">;
 
@@ -71,6 +88,7 @@ type HudEditSession = {
   monsterProfiles: Map<string, MonsterLayout>;
   damageProfiles: Map<string, DamageProfileLayout>;
   minimap: MinimapLayout;
+  frame: StoredLayoutFrame | null;
   monitorKey: string | null;
 };
 
@@ -177,11 +195,27 @@ function restoreResourceSectionLayouts(
   return result;
 }
 
-export function pickMonsterLayout(data: MonsterLayout): MonsterLayout {
+export function pickMonsterLayout(data: MonsterLayoutSource): MonsterLayout {
   return deepCloneSettings({
     overlayPositions: data.overlayPositions,
     overlaySizes: data.overlaySizes,
+    teammateCdSlots: data.teammateCdPanelStyle.slots,
   });
+}
+
+/** The fields of `data` that `layout` puts back. */
+function monsterLayoutFields(
+  data: MonsterLayoutSource,
+  layout: MonsterLayout,
+): MonsterLayoutSource {
+  const { teammateCdSlots, ...rest } = layout;
+  return {
+    ...rest,
+    teammateCdPanelStyle: {
+      ...data.teammateCdPanelStyle,
+      slots: teammateCdSlots,
+    },
+  };
 }
 
 export function pickDamageProfileLayout(
@@ -232,11 +266,13 @@ export function beginHudEditSession(monitorKey: string | null): void {
     ]),
   );
   const minimap = pickMinimapLayout(SETTINGS.minimap.state);
+  const frame = storedLayoutFrame();
   session = {
     skillProfiles,
     monsterProfiles,
     damageProfiles,
     minimap,
+    frame: frame && deepCloneSettings(frame),
     monitorKey,
   };
 }
@@ -261,6 +297,9 @@ export function revertHudEditSession(): string | null {
     current.minimap,
   );
   if (minimap) Object.assign(SETTINGS.minimap.state, minimap);
+  if (!sameLayout(storedLayoutFrame(), current.frame)) {
+    rememberLayoutFrame(current.frame && deepCloneSettings(current.frame));
+  }
   return current.monitorKey;
 }
 
@@ -282,7 +321,9 @@ function restoreMonsterProfiles(saved: Map<string, MonsterLayout>): void {
   const mirrorChange = mirrored
     ? layoutChange(pickMonsterLayout(state), mirrored)
     : null;
-  if (mirrorChange) Object.assign(state, mirrorChange);
+  if (mirrorChange) {
+    Object.assign(state, monsterLayoutFields(state, mirrorChange));
+  }
 
   let changed = false;
   const profiles = state.profiles.map((profile) => {
@@ -291,7 +332,7 @@ function restoreMonsterProfiles(saved: Map<string, MonsterLayout>): void {
     const change = layoutChange(pickMonsterLayout(profile), layout);
     if (!change) return profile;
     changed = true;
-    return { ...profile, ...change };
+    return { ...profile, ...monsterLayoutFields(profile, change) };
   });
   if (changed) state.profiles = profiles;
 }

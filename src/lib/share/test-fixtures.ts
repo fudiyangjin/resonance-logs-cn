@@ -144,6 +144,15 @@ export function richProfileSet(): ProfileSet {
   skill.factorSlotLabels = { "1": "因子" };
   skill.textBuffMaxVisible = 7;
   skill.overlayPositions.iconBuffPositions = { 2110054: { x: 5, y: 6 } };
+  skill.resourceSectionLayouts = {
+    "bar:15001:15007": { position: { x: 60, y: 900 }, scale: 1.1 },
+  };
+  skill.individualMonitorAllGroup = {
+    ...createDefaultBuffGroup("All", 3),
+    id: "grp_all",
+    monitorAll: true,
+    position: { x: 1500, y: 300 },
+  };
 
   const monster = set.monster;
   monster.enabled = true;
@@ -240,7 +249,7 @@ export function wholeBundle(set: ProfileSet): ShareBundle {
       loadoutName: set.name,
       classKey: set.skill.selectedClass,
       specCfgId: set.linkedTalentStageCfgId,
-      screen: null,
+      frame: null,
     },
     appVersion: "test",
     locale: "zh-CN",

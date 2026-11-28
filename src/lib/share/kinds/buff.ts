@@ -11,6 +11,12 @@ import {
   finiteNumberSchema,
   pointSchema,
 } from "$lib/loadout-import";
+import { DEFAULT_ICON_SIZE } from "$lib/hud-layout/transform";
+import {
+  transformBuffGroup,
+  transformCustomPanelGroup,
+} from "$lib/hud-layout/walk";
+import { defaultBuffGroupPosition } from "$lib/skill-monitor-normalize";
 import {
   ensureBuffComposites,
   isBuffCompositeId,
@@ -63,6 +69,21 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
   category: "content",
   singleton: false,
   placement: ["icon"],
+  // A placed icon scales with its position, from the default size if unset
+  // (as `transformIconSizes` does locally).
+  relayout: (data, t) => {
+    const { position, size } = data.icon;
+    return {
+      ...data,
+      icon: {
+        position: position ? t.point(position) : null,
+        size:
+          t.resizes && (position || size !== null)
+            ? t.icon(size ?? DEFAULT_ICON_SIZE)
+            : size,
+      },
+    };
+  },
   schema: v.object({
     monitored: rankSchema,
     priority: rankSchema,
@@ -207,6 +228,8 @@ export const buffGroupKind = defineKind<BuffGroupData>({
   category: "appearance",
   singleton: false,
   placement: ["index", "position", "iconSize"],
+  relayout: (data, t) =>
+    transformBuffGroup(data, defaultBuffGroupPosition(data.index ?? 0), t),
   schema: v.object({
     ...v.omit(buffGroupSchema, ["id", "buffIds", "priorityBuffIds"]).entries,
     index: rankSchema,
@@ -365,6 +388,7 @@ export const customPanelKind = defineKind<CustomPanelData>({
   category: "content",
   singleton: false,
   placement: ["index", "position", "scale"],
+  relayout: (data, t) => transformCustomPanelGroup(data, t),
   schema: v.object({
     ...v.omit(customPanelGroupSchema, ["id"]).entries,
     index: rankSchema,

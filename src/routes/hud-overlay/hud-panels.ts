@@ -5,6 +5,12 @@
  * and out of edit mode. The editor (selection, snapping, panel list) and the
  * HUD window fit read the same registry. One ResizeObserver reports size
  * changes to whoever subscribed.
+ *
+ * A panel is measured two ways. Its box is the room it takes (fixed grids,
+ * minimum widths, room for more rows): screen clamping, the window fit and
+ * grouping for a moved layout use it. Its ink is what it actually draws:
+ * players pack panels tightly by letting their boxes overlap, so snapping,
+ * guides and picking a panel by pointer use the ink.
  */
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -124,4 +130,103 @@ export function measureHudPanel(element: HTMLElement, origin: Point): Rect {
     width: rect.width,
     height: rect.height,
   };
+}
+
+/** Edit-only scaffolding inside a panel (empty grid cells): not ink. */
+const SCAFFOLD_SELECTOR = "[data-hud-scaffold]";
+const NOT_INK = `${CHROME_SELECTOR},${SCAFFOLD_SELECTOR}`;
+const REPLACED = new Set(["img", "svg", "canvas", "video"]);
+const BORDER_SIDES = ["top", "right", "bottom", "left"] as const;
+
+/** Whether a computed colour shows at all. */
+function opaque(color: string): boolean {
+  if (color === "transparent") return false;
+  if (color.startsWith("rgba(")) return !/,\s*0(?:\.0+)?\)$/.test(color);
+  return !/\/\s*0(?:\.0+)?\s*\)$/.test(color);
+}
+
+/** Whether an element draws its own box: a fill, an image, a border or a shadow. */
+function drawsBox(style: CSSStyleDeclaration): boolean {
+  return (
+    opaque(style.backgroundColor) ||
+    style.backgroundImage !== "none" ||
+    style.boxShadow !== "none" ||
+    BORDER_SIDES.some(
+      (side) =>
+        parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+        style.getPropertyValue(`border-${side}-style`) !== "none" &&
+        opaque(style.getPropertyValue(`border-${side}-color`)),
+    )
+  );
+}
+
+function collectInk(element: Element, range: Range, out: Rect[]): void {
+  if (element.matches(NOT_INK)) return;
+  const style = getComputedStyle(element);
+  if (
+    style.display === "none" ||
+    style.visibility === "hidden" ||
+    style.opacity === "0"
+  ) {
+    return;
+  }
+  if (REPLACED.has(element.localName) || drawsBox(style)) {
+    out.push(clientRect(element));
+    return;
+  }
+  for (const child of element.childNodes) {
+    if (child instanceof Element) {
+      collectInk(child, range, out);
+    } else if (child.nodeType === Node.TEXT_NODE && child.textContent?.trim()) {
+      range.selectNodeContents(child);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        out.push({
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * The part of the panel that is drawn, in canvas coordinates: text, images
+ * and boxes with a fill, border or shadow, without the edit chrome and
+ * edit-only scaffolding. The box when nothing is drawn. Reads computed
+ * styles, so it is measured when a gesture starts, not kept.
+ */
+export function measureHudInk(element: HTMLElement, origin: Point): Rect {
+  const ink: Rect[] = [];
+  collectInk(element, document.createRange(), ink);
+  const rect = unionRects(ink.filter((r) => r.width > 0 && r.height > 0));
+  if (!rect) return measureHudPanel(element, origin);
+  return { ...rect, left: rect.left + origin.x, top: rect.top + origin.y };
+}
+
+/**
+ * The topmost panel that draws something at this client point. Boxes overlap
+ * where panels are packed tightly, so the topmost box is not always the panel
+ * the player pointed at; null when no panel draws there.
+ */
+export function hudPanelUnder(x: number, y: number): HudPanelEntry | null {
+  const seen = new Set<HudPanelEntry>();
+  for (const element of document.elementsFromPoint(x, y)) {
+    const root = element.closest(".hud-panel");
+    const entry = root ? byElement.get(root) : undefined;
+    if (!entry || seen.has(entry)) continue;
+    seen.add(entry);
+    const ink = measureHudInk(entry.element, { x: 0, y: 0 });
+    if (
+      x >= ink.left &&
+      x <= ink.left + ink.width &&
+      y >= ink.top &&
+      y <= ink.top + ink.height
+    ) {
+      return entry;
+    }
+  }
+  return null;
 }

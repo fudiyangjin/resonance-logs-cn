@@ -3,6 +3,7 @@
  * attributes and counters.
  */
 import * as v from "valibot";
+import { transformSkillCdRegion } from "$lib/hud-layout/walk";
 import {
   counterVoiceConfigMapSchema,
   finiteNumberSchema,
@@ -162,6 +163,7 @@ export const skillCdRegionKind = defineKind<SkillCdRegionData>({
   category: "appearance",
   singleton: false,
   placement: ["index", "position", "scale"],
+  relayout: (data, t) => transformSkillCdRegion(data, t),
   schema: v.object({
     index: rankSchema,
     name: v.string(),

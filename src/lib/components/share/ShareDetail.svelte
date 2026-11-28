@@ -25,6 +25,7 @@
   import * as Dialog from "$lib/components/ui/dialog";
   import { Input } from "$lib/components/ui/input";
   import { Skeleton } from "$lib/components/ui/skeleton";
+  import { localLayoutFrame } from "$lib/hud-layout/local-frame";
   import { formatDateTime, t } from "$lib/i18n/index.svelte";
   import { activeLoadout, findLoadout } from "$lib/loadouts.svelte.js";
   import { SETTINGS } from "$lib/settings-store";
@@ -152,7 +153,7 @@
       loadError = marketErrorText(text.error);
       return;
     }
-    const result = openBundle(text.data, "market");
+    const result = openBundle(text.data, "market", await localLayoutFrame());
     if (wanted !== code) return;
     if (!("unpacked" in result)) {
       loadError = t(`share.import.error.${result.error}`);

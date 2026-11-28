@@ -44,6 +44,7 @@
               class="empty-slot"
               style:grid-row={Math.floor(index / region.columns) + 1}
               style:grid-column={(index % region.columns) + 1}
+              data-hud-scaffold
               aria-hidden="true"
             ></div>
           {/each}

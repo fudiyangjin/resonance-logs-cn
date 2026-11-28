@@ -7,6 +7,7 @@
  * fragments, so storage can change without breaking published bundles.
  */
 import type { VoiceLanguage } from "$lib/bindings";
+import type { LayoutFrame } from "$lib/hud-layout/transform";
 import type { LoadoutPart } from "$lib/loadout-lifecycle";
 import type { OrderBook } from "./order-book";
 import type { BuffComposite } from "$lib/buff-composites";
@@ -160,7 +161,9 @@ export type ShareMeta = {
   loadoutName: string | null;
   classKey: string | null;
   specCfgId: number | null;
-  screen: { width: number; height: number; scale: number } | null;
+  /** The game window the author's layout is lined up with
+   * (`hud-layout/local-frame`); imports adapt positions from it. */
+  frame: LayoutFrame | null;
 };
 
 export type ShareBundle = {

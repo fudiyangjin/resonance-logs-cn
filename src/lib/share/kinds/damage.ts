@@ -3,6 +3,7 @@
  * by id and name; the font file itself travels in the bundle's `fonts`.
  */
 import * as v from "valibot";
+import { transformDamageLayout } from "$lib/hud-layout/walk";
 import {
   normalizeSkillDamageGroup,
   type SkillDamageGroup,
@@ -22,6 +23,10 @@ export const damageGroupKind = defineKind<DamageGroupData>({
   category: "content",
   singleton: false,
   placement: ["index", "layout"],
+  relayout: (data, t) => ({
+    ...data,
+    layout: transformDamageLayout(data.layout, t),
+  }),
   // Groups are normalized field by field, like the damage profile import.
   schema: v.pipe(
     v.looseObject({

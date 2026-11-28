@@ -51,7 +51,7 @@ function bundleOf(items: ShareItem[]) {
       loadoutName: "",
       classKey: null,
       specCfgId: null,
-      screen: null,
+      frame: null,
     },
     appVersion: "",
     locale: "",

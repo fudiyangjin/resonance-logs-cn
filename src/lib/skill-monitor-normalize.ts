@@ -145,7 +145,9 @@ export function ensurePanelAreaRowOrder(
   return rows;
 }
 
-export function ensureOverlaySizes(profile: SkillMonitorProfile): OverlaySizes {
+export function ensureOverlaySizes(
+  profile: Pick<SkillMonitorProfile, "overlaySizes">,
+): OverlaySizes {
   const current = profile.overlaySizes;
   return {
     skillCdGroupScale:

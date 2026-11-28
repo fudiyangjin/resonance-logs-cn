@@ -29,6 +29,7 @@ import {
 } from "./monster-roster-settings";
 import { COLOR_PRESETS } from "./theme-color-presets";
 import { createDefaultHistoryViewPrefs } from "./history-view-prefs";
+import type { StoredLayoutFrame } from "./hud-layout/transform";
 import type { HistoryRecordingState } from "./history-recording";
 import {
   DEFAULT_HUD_COLOR_SCHEME_ID,
@@ -3901,6 +3902,13 @@ export const SETTINGS = {
   historyView: new RuneStore(
     "historyView",
     createDefaultHistoryViewPrefs(),
+    RUNE_STORE_OPTIONS,
+  ),
+  // The game window the HUD layout is lined up with (hud-layout/local-frame).
+  // Machine state: never in a loadout; shares carry a copy to adapt from.
+  hudLayoutFrame: new RuneStore(
+    "hudLayoutFrame",
+    { frame: null as StoredLayoutFrame | null },
     RUNE_STORE_OPTIONS,
   ),
 };
