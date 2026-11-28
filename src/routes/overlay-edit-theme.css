@@ -5,4 +5,20 @@
   --overlay-edit-handle-bg: rgba(255, 140, 0, 0.95);
   --overlay-edit-panel-border: rgba(255, 214, 102, 0.9);
   --overlay-edit-panel-bg: rgba(56, 36, 20, 0.48);
+  --overlay-edit-selected: rgba(56, 189, 248, 0.95);
+  --overlay-edit-selected-glow: rgba(56, 189, 248, 0.35);
+  --overlay-edit-selected-tag-bg: rgba(2, 132, 199, 0.9);
+  --overlay-edit-guide: rgba(244, 63, 94, 0.95);
+  --overlay-edit-game-outline: rgba(148, 163, 184, 0.8);
+  --overlay-edit-toolbar-bg: rgba(15, 18, 24, 0.9);
+  --overlay-edit-toolbar-border: rgba(255, 255, 255, 0.18);
+  --overlay-edit-toolbar-text: #f8fafc;
+  --overlay-edit-toolbar-muted: rgba(226, 232, 240, 0.72);
+  --overlay-edit-button-bg: rgba(255, 255, 255, 0.08);
+  --overlay-edit-button-hover: rgba(255, 255, 255, 0.16);
+  --overlay-edit-button-on: rgba(56, 189, 248, 0.28);
+  --overlay-edit-primary: rgba(56, 189, 248, 0.95);
+  --overlay-edit-primary-text: #04121c;
+  --overlay-edit-danger: rgba(248, 113, 113, 0.95);
+  --overlay-edit-warning: rgba(251, 191, 36, 0.95);
 }

@@ -7,32 +7,18 @@
   import { overlayNow } from "./overlay-clock.svelte.js";
   import { formatTimerText } from "./overlay-utils";
 
-  type PointerHandler = ((event: PointerEvent) => void) | undefined;
-
   let {
     buff,
     iconSize,
     showName = true,
     showTime = true,
     showLayer = true,
-    standalone = false,
-    editable = false,
-    left = undefined,
-    top = undefined,
-    onPointerDown = undefined,
-    onResizePointerDown = undefined,
   }: {
     buff: IconBuffDisplay;
     iconSize: number;
     showName?: boolean;
     showTime?: boolean;
     showLayer?: boolean;
-    standalone?: boolean;
-    editable?: boolean;
-    left?: number;
-    top?: number;
-    onPointerDown?: PointerHandler;
-    onResizePointerDown?: PointerHandler;
   } = $props();
 
   const temporalNow = $derived(buff.temporal ? overlayNow() : 0);
@@ -61,20 +47,15 @@
 </script>
 
 <div
-  class:overlay-group={standalone}
-  class:editable
   class="icon-buff-cell"
   class:placeholder={buff.isPlaceholder || buff.inactive}
   class:alert-active={Boolean(alert)}
   class:alert-flash={alert?.flash === true}
   style:width={`${iconSize + 8}px`}
-  style:left={left === undefined ? undefined : `${left}px`}
-  style:top={top === undefined ? undefined : `${top}px`}
   style:--alert-color={alert?.highlightColor}
   style:--alert-flash-duration={alert
     ? `${alert.flashIntervalMs}ms`
     : undefined}
-  onpointerdown={onPointerDown}
 >
   {#if showName}
     <div
@@ -114,10 +95,6 @@
       {timeText}
     </div>
   {/if}
-
-  {#if editable && onResizePointerDown}
-    <div class="resize-handle icon" onpointerdown={onResizePointerDown}></div>
-  {/if}
 </div>
 
 <style>
@@ -143,14 +120,6 @@
   .icon-buff-cell.alert-flash .buff-icon-wrap {
     animation: buff-alert-flash var(--alert-flash-duration, 600ms) ease-in-out
       infinite alternate;
-  }
-
-  .icon-buff-cell.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 8px;
-    background: var(--overlay-edit-panel-bg);
-    margin: -6px -4px;
-    padding: 4px 2px;
   }
 
   .buff-name-label {

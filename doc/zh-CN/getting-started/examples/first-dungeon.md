@@ -19,7 +19,7 @@
 1. 打开 **{{ui:routes.tools.skillMonitor}}**，确认页顶 **{{ui:skillMonitor.main.enabled.label}}** 已开启。
 2. 在 **{{ui:skillMonitor.tabs.skillCd}}** 中勾选你最关心的几个技能（最多 10 个）。
 3. 在 **{{ui:skillMonitor.tabs.buff}}** 中搜索并加入自己的爆发 Buff。
-4. 点击 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把浮窗拖到角色附近的余光位置，点完成。
+4. 点击 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把技能 CD 等面板拖到角色附近的余光位置，点 **{{ui:hudEdit.done}}**。
 
 详见 [技能 CD](../../features/monitor/skill-cd.md) 与 [Buff 监控](../../features/monitor/buff.md)。
 

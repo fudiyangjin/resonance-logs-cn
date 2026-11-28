@@ -79,6 +79,24 @@ async migrateHudLayout(complete: boolean) : Promise<Result<HudLayoutMigration, s
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Moves and resizes the HUD window in one step, in physical pixels, without
+ * activating it, so fitting it to its panels never takes focus from the game.
+ */
+async setHudBounds(x: number, y: number, width: number, height: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_hud_bounds", { x, y, width, height }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Client area of the largest visible game window, in physical screen pixels.
+ */
+async gameWindowRect() : Promise<ScreenRect | null> {
+    return await TAURI_INVOKE("game_window_rect");
+},
 async enableBlur() : Promise<void> {
     await TAURI_INVOKE("enable_blur");
 },
@@ -2050,6 +2068,10 @@ cooldownMs: number;
  */
 firstCast: RosterFirstCast | null }
 export type SceneIdsResult = { ids: number[] }
+/**
+ * A rectangle in physical screen pixels.
+ */
+export type ScreenRect = { x: number; y: number; width: number; height: number }
 /**
  * A single shield entry parsed from attr 60050.
  */

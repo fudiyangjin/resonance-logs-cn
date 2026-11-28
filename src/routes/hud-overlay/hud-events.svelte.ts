@@ -6,6 +6,7 @@ import {
   HUD_OVERLAY_LABEL,
   HUD_READY_EVENT,
   HUD_DOMAINS,
+  HUD_RESET_MONITOR_EVENT,
   HUD_STATE_SYNC_EVENT,
   type HudStateSyncEvent,
 } from "$lib/hud-overlay";
@@ -38,19 +39,11 @@ import {
   nextOverlayProjectionDeadline,
 } from "../game-overlay/overlay-display.svelte.js";
 import {
-  onGlobalPointerMove as onGamePointerMove,
-  onGlobalPointerUp as onGamePointerUp,
-} from "../game-overlay/overlay-layout.svelte.js";
-import {
   clearMonsterProjectionDeadlines,
   resetMonsterTeammateDisplayStabilizer,
   syncMonsterProjectionDeadlines,
   updateMonsterDisplay,
 } from "../monster-overlay/monster-display.svelte.js";
-import {
-  onGlobalPointerMove as onMonsterPointerMove,
-  onGlobalPointerUp as onMonsterPointerUp,
-} from "../monster-overlay/monster-layout.svelte.js";
 import { monsterRuntime } from "../monster-overlay/monster-runtime.svelte.js";
 import { resetMonsterRosterDisplay } from "../monster-overlay/monster-roster-display.svelte.js";
 import {
@@ -69,13 +62,15 @@ import {
   detachHudWindow,
   hasVisibleHudDomain,
   hudRuntime,
-  hudVisibility,
   isHudDomainVisible,
   isHudEditing,
+  isHudLayerShown,
   setHudDomainVisible,
 } from "./hud-runtime.svelte.js";
 import { migrateLegacyHudLayout } from "./hud-layout-migration";
 import { beginHudEditSession, endHudEditSession } from "./hud-edit-session";
+import { hudEditor } from "./edit/hud-editor.svelte";
+import { hudViewport } from "./hud-viewport.svelte";
 
 const HUD_READY_RETRY_MS = 500;
 let hudLayoutReady: Promise<void> | null = null;
@@ -111,8 +106,26 @@ export function initHudOverlay(): () => void {
     .catch((error) => {
       console.error("[hud-overlay] failed to initialize click-through", error);
     });
-  hudLayoutReady = migrateLegacyHudLayout().catch((error) => {
-    console.error("[hud-overlay] layout migration failed", error);
+  hudLayoutReady = migrateLegacyHudLayout()
+    .catch((error) => {
+      console.error("[hud-overlay] layout migration failed", error);
+    })
+    .then(() =>
+      hudViewport.attach(currentWindow, (domain) => isHudDomainVisible(domain)),
+    )
+    .catch((error) => {
+      console.error("[hud-overlay] failed to place the HUD window", error);
+    });
+  // While editing, the HUD covers its monitor; stepping away (Alt+Tab) lets
+  // other windows come to the front until the HUD is focused again.
+  const unlistenFocus = currentWindow.onFocusChanged(({ payload: focused }) => {
+    if (hudRuntime.editing) void currentWindow.setAlwaysOnTop(focused);
+  });
+  const unlistenScale = currentWindow.onScaleChanged(() => {
+    void hudLayoutReady?.then(() => hudViewport.refreshMonitor());
+  });
+  const unlistenResetMonitor = listen(HUD_RESET_MONITOR_EVENT, () => {
+    void hudLayoutReady?.then(() => hudViewport.moveToPrimaryMonitor());
   });
 
   hudOverlaySession.setMinimapFrameHandler(handleHudMinimapFrame);
@@ -179,10 +192,7 @@ export function initHudOverlay(): () => void {
 
   const stopGameProjection = $effect.root(() => {
     $effect(() => {
-      if (
-        !hudOverlaySession.active ||
-        (!isHudEditing() && !isHudDomainVisible("game"))
-      ) {
+      if (!hudOverlaySession.active || !isHudLayerShown("game")) {
         clearHudProjectionDeadline(GAME_PROJECTION_DEADLINE_SOURCE);
         return;
       }
@@ -196,10 +206,7 @@ export function initHudOverlay(): () => void {
 
   const stopMonsterProjection = $effect.root(() => {
     $effect(() => {
-      if (
-        !hudOverlaySession.active ||
-        (!isHudEditing() && !isHudDomainVisible("monster"))
-      ) {
+      if (!hudOverlaySession.active || !isHudLayerShown("monster")) {
         clearMonsterDisplay();
         clearMonsterProjectionDeadlines();
         return;
@@ -211,27 +218,13 @@ export function initHudOverlay(): () => void {
 
   const stopDamageProjection = $effect.root(() => {
     $effect(() => {
-      if (
-        !hudOverlaySession.active ||
-        (!isHudEditing() && !isHudDomainVisible("damage"))
-      ) {
+      if (!hudOverlaySession.active || !isHudLayerShown("damage")) {
         clearSkillDamageDeadline();
         return;
       }
       syncSkillDamageDeadline();
     });
   });
-
-  const handlePointerMove = (event: PointerEvent) => {
-    onGamePointerMove(event);
-    onMonsterPointerMove(event);
-  };
-  const handlePointerUp = () => {
-    onGamePointerUp();
-    onMonsterPointerUp();
-  };
-  window.addEventListener("pointermove", handlePointerMove);
-  window.addEventListener("pointerup", handlePointerUp);
 
   hudRuntime.cleanup = () => {
     stopInterests();
@@ -244,11 +237,12 @@ export function initHudOverlay(): () => void {
     if (readyRetryTimer !== null) clearInterval(readyRetryTimer);
     void unlistenStateSync.then((unlisten) => unlisten());
     void unlistenPullGate.then((unlisten) => unlisten());
+    void unlistenFocus.then((unlisten) => unlisten());
+    void unlistenScale.then((unlisten) => unlisten());
+    void unlistenResetMonitor.then((unlisten) => unlisten());
     hudOverlaySession.setMinimapFrameHandler(null);
     hudOverlaySession.stop();
     hudOverlaySession.setSkillDamageFrameHandler(null);
-    window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointerup", handlePointerUp);
     clearMonsterDisplay();
     clearMinimapLayerState();
     overlayRuntime.isMounted = false;
@@ -257,8 +251,10 @@ export function initHudOverlay(): () => void {
     monsterRuntime.isInitialized = false;
     minimapRuntime.isMounted = false;
     minimapRuntime.isInitialized = false;
+    hudEditor.end();
     applyHudEditingState(false);
     endHudEditSession();
+    hudViewport.detach();
     detachHudWindow();
     hudLayoutReady = null;
     hudRuntime.cleanup = null;
@@ -288,7 +284,15 @@ async function applyHudEditMode(editing: boolean): Promise<void> {
   if (hudRuntime.editing === editing) return;
 
   const currentWindow = hudRuntime.currentWindow;
-  if (editing) await beginHudEditSession(currentWindow);
+  if (editing) {
+    beginHudEditSession(hudViewport.monitor?.key ?? null);
+    hudEditor.begin(() => void finishHudEditing());
+    await hudViewport.expandToMonitor();
+  } else {
+    hudEditor.end();
+    // Remember panel sizes before the edit-only layers and placeholders go.
+    hudViewport.fitAfterEditing();
+  }
   if (currentWindow) {
     // Click-through is the latency-sensitive side effect when editing ends.
     // Apply it before any reactive projection or cross-window notification.
@@ -299,6 +303,8 @@ async function applyHudEditMode(editing: boolean): Promise<void> {
   if (!currentWindow) return;
 
   if (editing) {
+    // Only now is editing active, so the result is not dropped as stale.
+    void hudEditor.loadGameRect();
     await currentWindow.show();
     await currentWindow.unminimize();
     await emitLivePullGate(currentWindow, true);
@@ -306,6 +312,7 @@ async function applyHudEditMode(editing: boolean): Promise<void> {
     return;
   }
 
+  await currentWindow.setAlwaysOnTop(true);
   if (!hasVisibleHudDomain()) {
     await emitLivePullGate(currentWindow, false);
     await currentWindow.hide();
@@ -313,38 +320,15 @@ async function applyHudEditMode(editing: boolean): Promise<void> {
 }
 
 export function onHudCanvasPointerDown(event: PointerEvent): void {
-  if (!hudRuntime.editing || event.button !== 0 || !hudRuntime.currentWindow) {
-    return;
-  }
-  const target = event.target as HTMLElement | null;
-  if (
-    target?.closest(
-      ".overlay-group,.edit-banner,.window-drag-bar,button,a,input,textarea,select",
-    )
-  ) {
-    return;
-  }
-  event.preventDefault();
-  void hudRuntime.currentWindow.startDragging();
-}
-
-export function startHudWindowDrag(event: PointerEvent): void {
-  if (!hudRuntime.editing || event.button !== 0 || !hudRuntime.currentWindow) {
-    return;
-  }
-  event.preventDefault();
-  event.stopPropagation();
-  void hudRuntime.currentWindow.startDragging();
+  hudEditor.canvasPointerDown(event);
 }
 
 function currentHudInterests(): HudInterests {
-  const editing = isHudEditing();
-  const visibility = hudVisibility();
   return {
-    game: editing || visibility.game,
-    monster: editing || visibility.monster,
-    minimap: editing || visibility.minimap,
-    damage: editing || visibility.damage,
+    game: isHudLayerShown("game"),
+    monster: isHudLayerShown("monster"),
+    minimap: isHudLayerShown("minimap"),
+    damage: isHudLayerShown("damage"),
   };
 }
 

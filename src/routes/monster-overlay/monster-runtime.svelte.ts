@@ -24,7 +24,6 @@ import {
 } from "./monster-payload-reuse";
 import type {
   MonsterBossBuffSection,
-  MonsterDragState,
   MonsterFantasyRow,
   MonsterHateSection,
   MonsterHpSection,
@@ -32,7 +31,6 @@ import type {
   MonsterStunSection,
   MonsterTeammateBuffColumn,
   MonsterTeammateBuffRow,
-  MonsterResizeState,
 } from "./monster-types";
 
 function buffsByBaseId(buffs: BuffUpdateState[]) {
@@ -166,9 +164,6 @@ class MonsterRuntimeState {
   monsterSkillRows = $state.raw<TextBuffDisplay[]>([]);
   rosterDisplay = $state.raw<MonsterRosterDisplay | null>(null);
   isEditing = $state(false);
-  dragState = $state<MonsterDragState | null>(null);
-  resizeState = $state<MonsterResizeState | null>(null);
-  layoutPreviewRafId = $state<number | null>(null);
 }
 
 export const monsterRuntime = new MonsterRuntimeState();

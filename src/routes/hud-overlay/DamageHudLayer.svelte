@@ -12,7 +12,8 @@
     skillDamageFontFamily,
   } from "$lib/skill-damage-fonts.svelte";
   import type { SkillDamageGroup } from "$lib/skill-damage-settings";
-  import DraggablePanel from "./DraggablePanel.svelte";
+  import HudPanel from "./HudPanel.svelte";
+  import { skillDamageGroupTarget } from "../damage-overlay/damage-layout";
   import { visibleSkillDamageRows } from "../damage-overlay/damage-feed.svelte.js";
 
   let { editing }: { editing: boolean } = $props();
@@ -56,11 +57,8 @@
     )}
     {@const fontFamily = skillDamageFontFamily(group)}
     {#if editing || rows.length > 0}
-      <DraggablePanel
-        rect={group.layout}
-        {editing}
-        title={groupName(group)}
-        anchor={group.scrollDirection === "down" ? "top" : "bottom"}
+      <HudPanel
+        target={skillDamageGroupTarget(group.id)}
         class="skill-damage-panel"
       >
         <div class="damage-rows">
@@ -94,7 +92,7 @@
             {/each}
           {/if}
         </div>
-      </DraggablePanel>
+      </HudPanel>
     {/if}
   {/each}
 </div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/index.svelte";
   import { overlayNow } from "../game-overlay/overlay-clock.svelte.js";
   import {
     overlayPanelBackground,
@@ -10,26 +9,20 @@
     type TeammateColumnColors,
   } from "$lib/teammate-buff-columns";
   import {
-    getTeammatePanelPosition,
-    getTeammatePanelScale,
-    isMonsterEditing,
     isMonsterLayoutScaffold,
     monsterTeammateColumns,
     monsterTeammateRows,
-    startMonsterDrag,
-    startMonsterResize,
     teammateBuffColumnStyles,
     teammatePanelStyle,
   } from "./monster-state.svelte.js";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { monsterPanelTarget } from "./monster-layout.svelte.js";
   import MonsterTeammateBuffCell from "./MonsterTeammateBuffCell.svelte";
 
-  const editing = $derived(isMonsterEditing());
   const scaffold = $derived(isMonsterLayoutScaffold());
   const rows = $derived(monsterTeammateRows());
   const columns = $derived(monsterTeammateColumns());
   const styleConfig = $derived(teammatePanelStyle());
-  const panelPos = $derived(getTeammatePanelPosition());
-  const panelScale = $derived(getTeammatePanelScale());
   const displayColumns = $derived.by(() =>
     columns.length > 0
       ? columns
@@ -56,86 +49,70 @@
   const teammateNowMs = $derived(
     precise ? overlayNow() : Math.floor(overlayNow() / 1000) * 1000,
   );
+  const panelTarget = monsterPanelTarget("teammateBuffPanel");
 </script>
 
 {#if rows.length > 0 || scaffold}
-  <div
-    class="overlay-group teammate-buff-panel"
-    class:editable={editing}
-    class:has-background={styleConfig.backgroundEnabled === true}
-    style:left={`${panelPos.x}px`}
-    style:top={`${panelPos.y}px`}
-    style:transform={`scale(${panelScale})`}
-    style:transform-origin="top left"
-    style:--overlay-text-shadow={overlayTextShadow(
-      styleConfig.textShadowEnabled,
-    )}
-    style:background={overlayPanelBackground(
-      styleConfig.backgroundEnabled,
-      styleConfig.backgroundOpacity,
-    )}
-    onpointerdown={(event) =>
-      startMonsterDrag(event, { kind: "teammatePanel" }, panelPos)}
-  >
-    {#if scaffold}
-      <div class="group-tag">{t("monsterOverlay.teammateGroupTag")}</div>
-    {/if}
-
+  <HudPanel target={panelTarget}>
     <div
-      class="matrix-shell"
-      style:--buff-count={Math.max(displayColumns.length, 1)}
-      style:--font-size={`${styleConfig.fontSize}px`}
-      style:--column-gap={`${styleConfig.columnGap}px`}
-      style:--name-column-width={`${styleConfig.nameColumnWidth}px`}
-      style:--buff-column-width={`${styleConfig.buffColumnWidth}px`}
-      style:--row-height={`${styleConfig.rowHeight}px`}
-      style:--name-color={styleConfig.nameColor}
-      style:--dead-name-color={styleConfig.deadNameColor}
+      class="teammate-buff-panel"
+      class:has-background={styleConfig.backgroundEnabled === true}
+      style:--overlay-text-shadow={overlayTextShadow(
+        styleConfig.textShadowEnabled,
+      )}
+      style:background={overlayPanelBackground(
+        styleConfig.backgroundEnabled,
+        styleConfig.backgroundOpacity,
+      )}
     >
-      <div class="matrix-grid matrix-header">
-        <div class="teammate-header" aria-hidden="true"></div>
-        {#each displayColumns as column (column.key)}
-          <div class="buff-header" title={column.label}>{column.label}</div>
-        {/each}
-      </div>
+      <div
+        class="matrix-shell"
+        style:--buff-count={Math.max(displayColumns.length, 1)}
+        style:--font-size={`${styleConfig.fontSize}px`}
+        style:--column-gap={`${styleConfig.columnGap}px`}
+        style:--name-column-width={`${styleConfig.nameColumnWidth}px`}
+        style:--buff-column-width={`${styleConfig.buffColumnWidth}px`}
+        style:--row-height={`${styleConfig.rowHeight}px`}
+        style:--name-color={styleConfig.nameColor}
+        style:--dead-name-color={styleConfig.deadNameColor}
+      >
+        <div class="matrix-grid matrix-header">
+          <div class="teammate-header" aria-hidden="true"></div>
+          {#each displayColumns as column (column.key)}
+            <div class="buff-header" title={column.label}>{column.label}</div>
+          {/each}
+        </div>
 
-      <div class="matrix-body" style:gap={`${styleConfig.gap}px`}>
-        {#each rows as row (row.teammateEntityUuid)}
-          <div
-            class="matrix-grid teammate-row"
-            class:placeholder={row.isPlaceholder}
-          >
+        <div class="matrix-body" style:gap={`${styleConfig.gap}px`}>
+          {#each rows as row (row.teammateEntityUuid)}
             <div
-              class="teammate-name"
-              class:dead={row.isDead}
-              title={row.teammateName}
+              class="matrix-grid teammate-row"
+              class:placeholder={row.isPlaceholder}
             >
-              {row.teammateName}
+              <div
+                class="teammate-name"
+                class:dead={row.isDead}
+                title={row.teammateName}
+              >
+                {row.teammateName}
+              </div>
+              {#each row.cells as cell, index (cell.key)}
+                {@const colors = columnColors[index] ?? panelColors}
+                <MonsterTeammateBuffCell
+                  {cell}
+                  nowMs={teammateNowMs}
+                  {precise}
+                  progressColor={colors.progressColor}
+                  progressOpacity={styleConfig.progressOpacity ?? 0.4}
+                  valueColor={colors.valueColor}
+                />
+              {/each}
             </div>
-            {#each row.cells as cell, index (cell.key)}
-              {@const colors = columnColors[index] ?? panelColors}
-              <MonsterTeammateBuffCell
-                {cell}
-                nowMs={teammateNowMs}
-                {precise}
-                progressColor={colors.progressColor}
-                progressOpacity={styleConfig.progressOpacity ?? 0.4}
-                valueColor={colors.valueColor}
-              />
-            {/each}
-          </div>
-        {/each}
+          {/each}
+        </div>
       </div>
     </div>
-
-    {#if editing}
-      <div
-        class="resize-handle"
-        onpointerdown={(event) =>
-          startMonsterResize(event, { kind: "teammatePanel" }, panelScale)}
-      ></div>
-    {/if}
-  </div>
+  </HudPanel>
 {/if}
 
 <style>
@@ -148,15 +125,6 @@
     padding: 6px;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.24);
-  }
-
-  .teammate-buff-panel.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    margin: -10px;
-    padding: 8px;
   }
 
   .matrix-shell {

@@ -11,23 +11,17 @@
   import { computeDisplay } from "../game-overlay/overlay-utils";
   import SkillCdCell from "../game-overlay/SkillCdCell.svelte";
   import {
-    getTeammateCdPanelPosition,
-    getTeammateCdPanelScale,
-    isMonsterEditing,
     isMonsterLayoutScaffold,
-    startMonsterDrag,
-    startMonsterResize,
     teammateCdPanelStyle,
   } from "./monster-state.svelte.js";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { monsterPanelTarget } from "./monster-layout.svelte.js";
   import { buildTeammateCdRows, teammateCdSkillInfo } from "./monster-teammate-cd";
 
   const PLACEHOLDER_SLOTS = Array.from({ length: 4 }, (_, index) => index);
 
-  const editing = $derived(isMonsterEditing());
   const scaffold = $derived(isMonsterLayoutScaffold());
   const styleConfig = $derived(teammateCdPanelStyle());
-  const panelPos = $derived(getTeammateCdPanelPosition());
-  const panelScale = $derived(getTeammateCdPanelScale());
   const classKeyById = $derived(
     new Map(getClassConfigs().map((config) => [config.classId, config.classKey])),
   );
@@ -48,87 +42,71 @@
       display: computeDisplay,
     }),
   );
+  const panelTarget = monsterPanelTarget("teammateCdPanel");
 </script>
 
 {#if rows.length > 0 || scaffold}
-  <div
-    class="overlay-group teammate-cd-panel"
-    class:editable={editing}
-    class:has-background={styleConfig.backgroundEnabled}
-    style:left={`${panelPos.x}px`}
-    style:top={`${panelPos.y}px`}
-    style:transform={`scale(${panelScale})`}
-    style:transform-origin="top left"
-    style:--overlay-text-shadow={overlayTextShadow(styleConfig.textShadowEnabled)}
-    style:background={overlayPanelBackground(
-      styleConfig.backgroundEnabled,
-      styleConfig.backgroundOpacity,
-    )}
-    style:--font-size={`${styleConfig.fontSize}px`}
-    style:--name-column-width={`${styleConfig.nameColumnWidth}px`}
-    style:--icon-size={`${styleConfig.iconSize}px`}
-    style:--icon-gap={`${styleConfig.iconGap}px`}
-    style:--row-gap={`${styleConfig.rowGap}px`}
-    style:--name-color={styleConfig.nameColor}
-    style:--dead-name-color={styleConfig.deadNameColor}
-    onpointerdown={(event) =>
-      startMonsterDrag(event, { kind: "teammateCdPanel" }, panelPos)}
-  >
-    {#if scaffold}
-      <div class="group-tag">{t("monsterOverlay.teammateCdGroupTag")}</div>
-    {/if}
-
-    <div class="rows">
-      {#each rows as row (row.teammateEntityUuid)}
-        <div class="teammate-row" class:stale={row.isStale}>
-          {#if styleConfig.nameColumnWidth > 0}
-            <div class="teammate-label" class:dead={row.isDead}>
-              {#if styleConfig.showClassIcon && row.classIconPath}
-                <img class="class-icon" src={row.classIconPath} alt="" />
-              {/if}
-              <span class="teammate-name" title={row.teammateName}>
-                {row.teammateName}
-              </span>
+  <HudPanel target={panelTarget}>
+    <div
+      class="teammate-cd-panel"
+      class:has-background={styleConfig.backgroundEnabled}
+      style:--overlay-text-shadow={overlayTextShadow(styleConfig.textShadowEnabled)}
+      style:background={overlayPanelBackground(
+        styleConfig.backgroundEnabled,
+        styleConfig.backgroundOpacity,
+      )}
+      style:--font-size={`${styleConfig.fontSize}px`}
+      style:--name-column-width={`${styleConfig.nameColumnWidth}px`}
+      style:--icon-size={`${styleConfig.iconSize}px`}
+      style:--icon-gap={`${styleConfig.iconGap}px`}
+      style:--row-gap={`${styleConfig.rowGap}px`}
+      style:--name-color={styleConfig.nameColor}
+      style:--dead-name-color={styleConfig.deadNameColor}
+    >
+      <div class="rows">
+        {#each rows as row (row.teammateEntityUuid)}
+          <div class="teammate-row" class:stale={row.isStale}>
+            {#if styleConfig.nameColumnWidth > 0}
+              <div class="teammate-label" class:dead={row.isDead}>
+                {#if styleConfig.showClassIcon && row.classIconPath}
+                  <img class="class-icon" src={row.classIconPath} alt="" />
+                {/if}
+                <span class="teammate-name" title={row.teammateName}>
+                  {row.teammateName}
+                </span>
+              </div>
+            {/if}
+            <div class="cells">
+              {#each row.cells as cell (cell.skillId)}
+                <SkillCdCell
+                  skillId={cell.skillId}
+                  name={cell.name}
+                  imagePath={cell.imagePath}
+                  display={cell.display}
+                  size={styleConfig.iconSize}
+                />
+              {/each}
             </div>
-          {/if}
-          <div class="cells">
-            {#each row.cells as cell (cell.skillId)}
-              <SkillCdCell
-                skillId={cell.skillId}
-                name={cell.name}
-                imagePath={cell.imagePath}
-                display={cell.display}
-                size={styleConfig.iconSize}
-              />
-            {/each}
           </div>
-        </div>
-      {:else}
-        <div class="teammate-row placeholder">
-          {#if styleConfig.nameColumnWidth > 0}
-            <div class="teammate-label">
-              <span class="teammate-name">
-                {t("monsterOverlay.teammateCd.placeholderName")}
-              </span>
+        {:else}
+          <div class="teammate-row placeholder">
+            {#if styleConfig.nameColumnWidth > 0}
+              <div class="teammate-label">
+                <span class="teammate-name">
+                  {t("monsterOverlay.teammateCd.placeholderName")}
+                </span>
+              </div>
+            {/if}
+            <div class="cells">
+              {#each PLACEHOLDER_SLOTS as slot (slot)}
+                <SkillCdCell size={styleConfig.iconSize} />
+              {/each}
             </div>
-          {/if}
-          <div class="cells">
-            {#each PLACEHOLDER_SLOTS as slot (slot)}
-              <SkillCdCell size={styleConfig.iconSize} />
-            {/each}
           </div>
-        </div>
-      {/each}
+        {/each}
+      </div>
     </div>
-
-    {#if editing}
-      <div
-        class="resize-handle"
-        onpointerdown={(event) =>
-          startMonsterResize(event, { kind: "teammateCdPanel" }, panelScale)}
-      ></div>
-    {/if}
-  </div>
+  </HudPanel>
 {/if}
 
 <style>
@@ -136,15 +114,6 @@
     padding: 6px;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.24);
-  }
-
-  .teammate-cd-panel.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    margin: -10px;
-    padding: 8px;
   }
 
   .rows {

@@ -6,23 +6,20 @@
     overlayTextShadow,
   } from "$lib/overlay-text-style";
   import type { BuffUpdateState } from "$lib/bindings";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
   import BuffCoverageRow from "./BuffCoverageRow.svelte";
+  import { fixedGroupTarget } from "./game-layout-targets";
   import {
     buffAliases,
     buffCoverage,
     buffCoverageEntries,
     buffCoverageStyle,
     buffMap,
-    getGroupPosition,
-    getGroupScale,
     isEditing,
-    startDrag,
-    startResize,
   } from "./overlay-state.svelte.js";
 
+  const panelTarget = fixedGroupTarget("buffCoverageGroup");
   const editing = $derived(isEditing());
-  const groupPos = $derived(getGroupPosition("buffCoverageGroup"));
-  const groupScale = $derived(getGroupScale("buffCoverageGroupScale"));
   const style = $derived(buffCoverageStyle());
   const aliases = $derived(buffAliases());
 
@@ -69,58 +66,38 @@
 </script>
 
 {#if hasData || editing}
-  <div
-    class="overlay-group buff-coverage-group"
-    class:editable={editing}
-    class:has-background={backgroundVar !== undefined}
-    style:left={`${groupPos.x}px`}
-    style:top={`${groupPos.y}px`}
-    style:transform={`scale(${groupScale})`}
-    style:transform-origin="top left"
-    style:--overlay-text-shadow={textShadowVar}
-    style:background={backgroundVar}
-    onpointerdown={(e) =>
-      startDrag(e, { kind: "group", key: "buffCoverageGroup" }, groupPos)}
-  >
-    {#if editing}
-      <div class="group-tag">{t("gameOverlay.group.buffCoverage")}</div>
-    {/if}
-
+  <HudPanel target={panelTarget}>
     <div
-      class="coverage-list"
-      style:gap={`${style.gap}px`}
-      style:font-size={`${style.fontSize}px`}
+      class="buff-coverage-group"
+      class:has-background={backgroundVar !== undefined}
+      class:empty={!hasData}
+      style:--overlay-text-shadow={textShadowVar}
+      style:background={backgroundVar}
     >
-      {#each rows as row (row.key)}
-        <BuffCoverageRow
-          name={row.name}
-          percentText={row.percentText}
-          count={row.count}
-          activeNow={row.activeNow}
-          buff={row.buff}
-          showProgress={style.showProgress}
-          {style}
-        />
-      {/each}
-      {#if editing && rows.length === 0}
-        <div class="coverage-empty" style:color={style.nameColor}>
-          {t("gameOverlay.coverage.empty")}
-        </div>
-      {/if}
-    </div>
-
-    {#if editing}
       <div
-        class="resize-handle"
-        onpointerdown={(e) =>
-          startResize(
-            e,
-            { kind: "group", key: "buffCoverageGroupScale" },
-            groupScale,
-          )}
-      ></div>
-    {/if}
-  </div>
+        class="coverage-list"
+        style:gap={`${style.gap}px`}
+        style:font-size={`${style.fontSize}px`}
+      >
+        {#each rows as row (row.key)}
+          <BuffCoverageRow
+            name={row.name}
+            percentText={row.percentText}
+            count={row.count}
+            activeNow={row.activeNow}
+            buff={row.buff}
+            showProgress={style.showProgress}
+            {style}
+          />
+        {/each}
+        {#if editing && rows.length === 0}
+          <div class="coverage-empty" style:color={style.nameColor}>
+            {t("gameOverlay.coverage.empty")}
+          </div>
+        {/if}
+      </div>
+    </div>
+  </HudPanel>
 {/if}
 
 <style>
@@ -130,12 +107,8 @@
     border: 1px solid rgba(148, 163, 184, 0.24);
   }
 
-  .buff-coverage-group.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    padding: 8px;
+  /* Room to grab the panel in edit mode before any coverage shows up. */
+  .buff-coverage-group.empty {
     min-width: 220px;
     min-height: 40px;
   }

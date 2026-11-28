@@ -45,7 +45,7 @@
                 "width": 1280,
                 "height": 960,
                 "visible": false,
-                "resizable": true,
+                "resizable": false,
                 "shadow": false
             }
         ],

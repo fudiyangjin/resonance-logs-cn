@@ -43,9 +43,37 @@ Buff icons (each Buff in individual mode, each group in grouped mode) appear in 
 
 ## Editing the layout
 
-1. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page; a border appears around each area in the overlay.
-2. Drag an area to move it, and drag its edges or corners to resize it.
-3. Exit editing when you are done; the overlay goes back to click-through.
+1. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page. The overlay temporarily covers its monitor, every panel gets a border and its name, and the button turns into **{{ui:hudEdit.done}}**.
+2. Drag a panel to move it, and drag the dot on its corner to resize it. Panels can go anywhere on the screen, including outside the game window.
+3. Click **{{ui:hudEdit.done}}** or press `Esc` to stop editing. The overlay goes back to click-through and only covers the area its panels use, so it never sits over other programs.
+
+### Aligning and nudging
+
+- While dragging, a panel snaps to the edges and centre lines of other panels, the centre lines of the screen and the edges of the game window (outlined with a dashed frame while editing), and guide lines show what it lines up with. Hold `Alt` to drag freely and `Shift` to move along one axis only; **{{ui:hudEdit.snap}}** in the toolbar turns snapping off.
+- After selecting a panel, the arrow keys move it by 1 pixel and `Shift` + arrow keys by 10 pixels; `Tab` moves to the next panel.
+- `Esc` first clears the selection; press it again with nothing selected to stop editing.
+
+### Moving everything and following the game window
+
+- Drag empty space to move all panels together. This applies to every profile and every layer, including panels that are not shown right now, just like moving the overlay window used to; the layout snaps to the centre lines of the screen and the edges of the game window.
+- If the game window moved since you last edited, the toolbar says so when you start editing. Click **{{ui:hudEdit.followGame}}** to shift all panels with it, or **{{ui:hudEdit.ignore}}** to keep them where they are. Finishing editing remembers where the game window is for next time. A fullscreen game window never moves, so this notice never shows for it.
+- Individual Buff icons you never dragged line up automatically by which Buffs are active. Moving everything first pins those of the current profile where they are shown in the editor, then moves them along.
+- Both can be undone with **{{ui:hudEdit.revert}}**.
+
+### Edit toolbar
+
+| Button | What it does |
+| --- | --- |
+| Layer switches | Only enabled features are shown at first. Features that are off can be shown here too so you can place them in advance; this does not turn them on |
+| Panel list | Lists every shown panel; clicking one selects it and brings it to the front. Panels hidden behind others or off screen can be found here |
+| **{{ui:hudEdit.revert}}** | Goes back to the layout you had when you started editing |
+| **{{ui:hudEdit.resetPositions}}** / **{{ui:hudEdit.resetSizes}}** | Apply to the shown layers only and need a second click to confirm. Resetting positions lays the panels out side by side without overlap |
+| **{{ui:hudEdit.resetPanel}}** | Appears once a panel is selected and resets just that panel |
+| **{{ui:hudEdit.monitor}}** | Appears with more than one monitor and moves the overlay to another one, keeping the panels' places relative to the screen |
+
+The toolbar shows which profiles you are editing: the skill monitor, monster monitor and damage number layouts are saved in their own profiles and switch with them; the minimap layout is shared by all profiles.
+
+Press `Alt` + `Tab` while editing to switch to another window; the overlay steps back so you can change settings at the same time. Click the overlay to carry on editing.
 
 > [!TIP]
 > Once you are happy with the layout, you can use the game's own hide-UI feature to put away the game UI and keep only the overlay, placing skill CDs and resources near your character in your peripheral vision. You can bind the hotkey **Minimize/Restore DPS & Overlay Windows** to put away all overlays at once when you need a screenshot or during cutscenes. See [Example: Hide all overlays with one key](../app/examples/combat-shortcuts.md).

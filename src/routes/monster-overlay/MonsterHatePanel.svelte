@@ -6,83 +6,61 @@
     overlayTextShadow,
   } from "$lib/overlay-text-style";
   import {
-    getHatePanelPosition,
-    getHatePanelScale,
     hatePanelStyle,
-    isMonsterEditing,
     isMonsterLayoutScaffold,
     monsterHateSections,
-    startMonsterDrag,
-    startMonsterResize,
   } from "./monster-state.svelte.js";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { monsterPanelTarget } from "./monster-layout.svelte.js";
 
-  const editing = $derived(isMonsterEditing());
   const scaffold = $derived(isMonsterLayoutScaffold());
   const sections = $derived(monsterHateSections());
   const styleConfig = $derived(hatePanelStyle());
-  const panelPos = $derived(getHatePanelPosition());
-  const panelScale = $derived(getHatePanelScale());
+  const panelTarget = monsterPanelTarget("hatePanel");
 </script>
 
 {#if sections.length > 0 || scaffold}
-  <div
-    class="overlay-group monster-hate-panel"
-    class:editable={editing}
-    class:has-background={styleConfig.backgroundEnabled === true}
-    style:left={`${panelPos.x}px`}
-    style:top={`${panelPos.y}px`}
-    style:transform={`scale(${panelScale})`}
-    style:transform-origin="top left"
-    style:--overlay-text-shadow={overlayTextShadow(
-      styleConfig.textShadowEnabled,
-    )}
-    style:background={overlayPanelBackground(
-      styleConfig.backgroundEnabled,
-      styleConfig.backgroundOpacity,
-    )}
-    onpointerdown={(event) =>
-      startMonsterDrag(event, { kind: "hatePanel" }, panelPos)}
-  >
-    {#if scaffold}
-      <div class="group-tag">{t("monsterOverlay.hateGroupTag")}</div>
-    {/if}
-
-    <div class="section-list">
-      {#each sections as section (section.bossEntityUuid)}
-        <section class="boss-section" class:placeholder={section.isPlaceholder}>
-          <div class="boss-title">
-            {t("monsterOverlay.hateSectionTitle", { title: section.title })}
-          </div>
-          <div class="boss-rows" style:gap={`${styleConfig.gap}px`}>
-            {#each section.rows as row (row.key)}
-              <TextBuffRow
-                label={row.label}
-                valueText={row.valueText}
-                metaText={row.metaText}
-                progressPercent={row.progressPercent}
-                showProgress={row.showProgress}
-                nameColor={styleConfig.nameColor}
-                valueColor={styleConfig.valueColor}
-                progressColor={styleConfig.progressColor}
-                progressOpacity={styleConfig.progressOpacity ?? 0.4}
-                fontSize={styleConfig.fontSize}
-                columnGap={styleConfig.columnGap}
-                placeholder={row.isPlaceholder}
-              />
-            {/each}
-          </div>
-        </section>
-      {/each}
+  <HudPanel target={panelTarget}>
+    <div
+      class="monster-hate-panel"
+      class:has-background={styleConfig.backgroundEnabled === true}
+      style:--overlay-text-shadow={overlayTextShadow(
+        styleConfig.textShadowEnabled,
+      )}
+      style:background={overlayPanelBackground(
+        styleConfig.backgroundEnabled,
+        styleConfig.backgroundOpacity,
+      )}
+    >
+      <div class="section-list">
+        {#each sections as section (section.bossEntityUuid)}
+          <section class="boss-section" class:placeholder={section.isPlaceholder}>
+            <div class="boss-title">
+              {t("monsterOverlay.hateSectionTitle", { title: section.title })}
+            </div>
+            <div class="boss-rows" style:gap={`${styleConfig.gap}px`}>
+              {#each section.rows as row (row.key)}
+                <TextBuffRow
+                  label={row.label}
+                  valueText={row.valueText}
+                  metaText={row.metaText}
+                  progressPercent={row.progressPercent}
+                  showProgress={row.showProgress}
+                  nameColor={styleConfig.nameColor}
+                  valueColor={styleConfig.valueColor}
+                  progressColor={styleConfig.progressColor}
+                  progressOpacity={styleConfig.progressOpacity ?? 0.4}
+                  fontSize={styleConfig.fontSize}
+                  columnGap={styleConfig.columnGap}
+                  placeholder={row.isPlaceholder}
+                />
+              {/each}
+            </div>
+          </section>
+        {/each}
+      </div>
     </div>
-
-    {#if editing}
-      <div
-        class="resize-handle"
-        onpointerdown={(event) =>
-          startMonsterResize(event, { kind: "hatePanel" }, panelScale)}
-      ></div>
-    {/if}
-  </div>
+  </HudPanel>
 {/if}
 
 <style>
@@ -95,15 +73,6 @@
     padding: 6px;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.24);
-  }
-
-  .monster-hate-panel.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    margin: -10px;
-    padding: 8px;
   }
 
   .section-list {

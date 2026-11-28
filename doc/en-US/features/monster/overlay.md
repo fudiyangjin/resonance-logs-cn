@@ -20,7 +20,7 @@ Click a button to toggle its visibility.
 
 ## Edit layout
 
-After clicking **{{ui:monsterMonitor.actions.editLayout}}** at the top, every area can be dragged and resized, and placeholder previews are shown when there is no live data. In edit mode you can use **Reset Position** and **Reset Size**.
+After clicking **{{ui:monsterMonitor.actions.editLayout}}** at the top, every area can be dragged and resized, and placeholder previews are shown when there is no live data. For aligning, nudging and the edit toolbar, see [Editing the layout](../monitor/overlay.md#editing-the-layout).
 
 ## Examples
 

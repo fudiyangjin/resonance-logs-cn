@@ -1,25 +1,17 @@
 <script lang="ts">
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
   import BuffGroupGrid from "./BuffGroupGrid.svelte";
+  import { buffGroupTarget } from "./game-layout-targets";
   import {
     groupedIconBuffs,
-    isEditing,
     isLayoutScaffold,
     normalizedBuffGroups,
-    startDrag,
-    startResize,
   } from "./overlay-state.svelte.js";
   import { t } from "$lib/i18n/index.svelte";
 
-  const editing = $derived(isEditing());
   const scaffold = $derived(isLayoutScaffold());
   const groups = $derived(normalizedBuffGroups());
   const groupedBuffMap = $derived(groupedIconBuffs());
-
-  function getGroupName(group: { name: string; monitorAll: boolean }, index: number): string {
-    return group.name.trim() || (group.monitorAll
-      ? t("skillMonitor.defaults.allBuffGroupName")
-      : t("skillMonitor.defaults.buffGroupName", { index: index + 1 }));
-  }
 </script>
 
 {#if groups.length === 0 && scaffold}
@@ -28,18 +20,12 @@
   </div>
 {/if}
 
-{#each groups as group, groupIndex (group.id)}
+{#each groups as group (group.id)}
   {@const groupBuffs = groupedBuffMap.get(group.id) ?? []}
   {#if groupBuffs.length > 0 || scaffold}
-    <BuffGroupGrid
-      {group}
-      buffs={groupBuffs}
-      editable={editing}
-      tagText={`${getGroupName(group, groupIndex)}${group.monitorAll ? t("skillMonitor.buff.group.allSuffix") : ""}`}
-      onPointerDown={(e) => startDrag(e, { kind: "buffGroup", groupId: group.id }, group.position)}
-      onResizePointerDown={(e) =>
-        startResize(e, { kind: "buffGroup", groupId: group.id }, group.iconSize)}
-    />
+    <HudPanel target={buffGroupTarget(group.id)} scaleMode="none">
+      <BuffGroupGrid {group} buffs={groupBuffs} />
+    </HudPanel>
   {/if}
 {/each}
 

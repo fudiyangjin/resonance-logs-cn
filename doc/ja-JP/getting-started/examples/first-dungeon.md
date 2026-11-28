@@ -19,7 +19,7 @@
 1. **{{ui:routes.tools.skillMonitor}}** を開き、ページ上部の **{{ui:skillMonitor.main.enabled.label}}** がオンになっていることを確認します。
 2. **{{ui:skillMonitor.tabs.skillCd}}** で、特に気になるスキルにいくつかチェックを入れます（最大 10 個）。
 3. **{{ui:skillMonitor.tabs.buff}}** で、自分のバースト系 Buff を検索して追加します。
-4. **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、オーバーレイをキャラクター付近の視界の端に来る位置へドラッグして、完了をクリックします。
+4. **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、スキル CD などのパネルをキャラクター付近の視界の端に来る位置へドラッグして、**{{ui:hudEdit.done}}** をクリックします。
 
 詳しくは [スキル CD](../../features/monitor/skill-cd.md) と [Buff モニター](../../features/monitor/buff.md) を参照してください。
 

@@ -3,16 +3,14 @@
   import { formatNumber, t } from "$lib/i18n/index.svelte";
   import { untrack } from "svelte";
   import { remainingUntilMs } from "$lib/hud-temporal.svelte.js";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { fixedGroupTarget } from "./game-layout-targets";
   import {
     buffAliases,
-    getGroupPosition,
-    getGroupScale,
     isEditing,
     shieldDetailEntries,
     shieldDetailHp,
     shieldDetailStyle,
-    startDrag,
-    startResize,
     overlayNow,
   } from "./overlay-state.svelte.js";
   import {
@@ -20,9 +18,8 @@
     overlayTextShadow,
   } from "$lib/overlay-text-style";
 
+  const panelTarget = fixedGroupTarget("shieldDetailGroup");
   const editing = $derived(isEditing());
-  const groupPos = $derived(getGroupPosition("shieldDetailGroup"));
-  const groupScale = $derived(getGroupScale("shieldDetailGroupScale"));
   const hp = $derived(shieldDetailHp());
   const entries = $derived(shieldDetailEntries());
   const style = $derived(shieldDetailStyle());
@@ -139,140 +136,120 @@
 </script>
 
 {#if hasData || editing}
-  <div
-    class="overlay-group shield-detail-group"
-    class:editable={editing}
-    class:has-background={backgroundVar !== undefined}
-    style:left={`${groupPos.x}px`}
-    style:top={`${groupPos.y}px`}
-    style:transform={`scale(${groupScale})`}
-    style:transform-origin="top left"
-    style:--overlay-text-shadow={textShadowVar}
-    style:background={backgroundVar}
-    onpointerdown={(e) =>
-      startDrag(e, { kind: "group", key: "shieldDetailGroup" }, groupPos)}
-  >
-    {#if editing}
-      <div class="group-tag">{t("gameOverlay.group.shieldDetail")}</div>
-    {/if}
-
+  <HudPanel target={panelTarget}>
     <div
-      class="shield-detail-list"
-      style:gap={`${style.gap}px`}
-      style:font-size={`${style.fontSize}px`}
+      class="shield-detail-group"
+      class:has-background={backgroundVar !== undefined}
+      class:empty={!hasData}
+      style:--overlay-text-shadow={textShadowVar}
+      style:background={backgroundVar}
     >
-      <!-- HP bar (health only, red unfilled) -->
-      {#if hasData}
-        {#if showHpRow}
-          {@const hpPercent = hpPct(hp.current, hp.max)}
-          <div class="detail-row">
-            <span class="row-label hp-label">{t("gameOverlay.shield.hp")}</span>
-            <div class="bar-container" style:width={`${style.barWidth}px`}>
-              <div class="bar-bg hp-bar-bg">
-                <div
-                  class="bar-fill"
-                  style:transform={`scaleX(${hpPercent / 100})`}
-                  style:background={style.hpColor}
-                ></div>
-              </div>
-              <span class="bar-text">
-                {formatNum(hp.current)} / {formatNum(hp.max)}
-              </span>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Total shield bar (multi-layer if exceeds HP max) -->
-        {#if showTotalShieldRow}
-          {@const layers = shieldLayers(totalShield, hp.max)}
-          <div class="detail-row">
-            <span class="row-label hp-label"
-              >{t("gameOverlay.shield.shield")}</span
-            >
-            <div class="bar-container" style:width={`${style.barWidth}px`}>
-              <div class="bar-bg">
-                {#each layers as layer, i}
-                  <div
-                    class="bar-fill shield-layer"
-                    style:transform={`scaleX(${layer.pct / 100})`}
-                    style:background={style.shieldColor}
-                    style:z-index={i + 1}
-                  ></div>
-                  {#if layer.darken > 0}
-                    <div
-                      class="bar-fill shield-layer-darken"
-                      style:transform={`scaleX(${layer.pct / 100})`}
-                      style:background={`rgba(0,0,0,${layer.darken})`}
-                      style:z-index={i + 1}
-                    ></div>
-                  {/if}
-                {/each}
-              </div>
-              <span class="bar-text" style:z-index={layers.length + 2}>
-                {formatNum(totalShield)} / {formatNum(hp.max)}
-                {#if totalShield > hp.max}
-                  <span class="shield-val"
-                    >({((totalShield / hp.max) * 100).toFixed(0)}%)</span
-                  >
-                {/if}
-              </span>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Per-buff shield entries (sorted: recently reduced first) -->
-        {#if showEntryRows}
-          {#each sortedEntries as entry (entry.buffUuid)}
-            {@const pct = entryPct(entry.current, entry.maxShield)}
-            {@const name = entryName(
-              entry.baseId,
-              entry.buffUuid,
-              entry.displayType,
-            )}
-            {@const timeText = remainingText(entry.expireTimeMs)}
-            <div class="detail-row entry-row">
-              <span
-                class="row-label entry-label"
-                title={t("gameOverlay.shield.entryTitle", {
-                  uuid: entry.buffUuid,
-                  baseId: entry.baseId,
-                })}
-              >
-                {name}
-              </span>
+      <div
+        class="shield-detail-list"
+        style:gap={`${style.gap}px`}
+        style:font-size={`${style.fontSize}px`}
+      >
+        <!-- HP bar (health only, red unfilled) -->
+        {#if hasData}
+          {#if showHpRow}
+            {@const hpPercent = hpPct(hp.current, hp.max)}
+            <div class="detail-row">
+              <span class="row-label hp-label">{t("gameOverlay.shield.hp")}</span>
               <div class="bar-container" style:width={`${style.barWidth}px`}>
-                <div class="bar-bg">
+                <div class="bar-bg hp-bar-bg">
                   <div
                     class="bar-fill"
-                    style:transform={`scaleX(${pct / 100})`}
-                    style:background={entryColor(entry.displayType)}
+                    style:transform={`scaleX(${hpPercent / 100})`}
+                    style:background={style.hpColor}
                   ></div>
                 </div>
                 <span class="bar-text">
-                  {formatNum(entry.current)} / {formatNum(entry.maxShield)}
+                  {formatNum(hp.current)} / {formatNum(hp.max)}
                 </span>
               </div>
-              {#if timeText}
-                <span class="time-text">{timeText}</span>
-              {/if}
             </div>
-          {/each}
-        {/if}
-      {/if}
-    </div>
+          {/if}
 
-    {#if editing}
-      <div
-        class="resize-handle"
-        onpointerdown={(e) =>
-          startResize(
-            e,
-            { kind: "group", key: "shieldDetailGroupScale" },
-            groupScale,
-          )}
-      ></div>
-    {/if}
-  </div>
+          <!-- Total shield bar (multi-layer if exceeds HP max) -->
+          {#if showTotalShieldRow}
+            {@const layers = shieldLayers(totalShield, hp.max)}
+            <div class="detail-row">
+              <span class="row-label hp-label"
+                >{t("gameOverlay.shield.shield")}</span
+              >
+              <div class="bar-container" style:width={`${style.barWidth}px`}>
+                <div class="bar-bg">
+                  {#each layers as layer, i}
+                    <div
+                      class="bar-fill shield-layer"
+                      style:transform={`scaleX(${layer.pct / 100})`}
+                      style:background={style.shieldColor}
+                      style:z-index={i + 1}
+                    ></div>
+                    {#if layer.darken > 0}
+                      <div
+                        class="bar-fill shield-layer-darken"
+                        style:transform={`scaleX(${layer.pct / 100})`}
+                        style:background={`rgba(0,0,0,${layer.darken})`}
+                        style:z-index={i + 1}
+                      ></div>
+                    {/if}
+                  {/each}
+                </div>
+                <span class="bar-text" style:z-index={layers.length + 2}>
+                  {formatNum(totalShield)} / {formatNum(hp.max)}
+                  {#if totalShield > hp.max}
+                    <span class="shield-val"
+                      >({((totalShield / hp.max) * 100).toFixed(0)}%)</span
+                    >
+                  {/if}
+                </span>
+              </div>
+            </div>
+          {/if}
+
+          <!-- Per-buff shield entries (sorted: recently reduced first) -->
+          {#if showEntryRows}
+            {#each sortedEntries as entry (entry.buffUuid)}
+              {@const pct = entryPct(entry.current, entry.maxShield)}
+              {@const name = entryName(
+                entry.baseId,
+                entry.buffUuid,
+                entry.displayType,
+              )}
+              {@const timeText = remainingText(entry.expireTimeMs)}
+              <div class="detail-row entry-row">
+                <span
+                  class="row-label entry-label"
+                  title={t("gameOverlay.shield.entryTitle", {
+                    uuid: entry.buffUuid,
+                    baseId: entry.baseId,
+                  })}
+                >
+                  {name}
+                </span>
+                <div class="bar-container" style:width={`${style.barWidth}px`}>
+                  <div class="bar-bg">
+                    <div
+                      class="bar-fill"
+                      style:transform={`scaleX(${pct / 100})`}
+                      style:background={entryColor(entry.displayType)}
+                    ></div>
+                  </div>
+                  <span class="bar-text">
+                    {formatNum(entry.current)} / {formatNum(entry.maxShield)}
+                  </span>
+                </div>
+                {#if timeText}
+                  <span class="time-text">{timeText}</span>
+                {/if}
+              </div>
+            {/each}
+          {/if}
+        {/if}
+      </div>
+    </div>
+  </HudPanel>
 {/if}
 
 <style>
@@ -282,12 +259,8 @@
     border: 1px solid rgba(148, 163, 184, 0.24);
   }
 
-  .shield-detail-group.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    padding: 8px;
+  /* Room to grab the panel in edit mode before any shield shows up. */
+  .shield-detail-group.empty {
     min-width: 260px;
     min-height: 80px;
   }
@@ -382,16 +355,5 @@
     flex-shrink: 0;
     min-width: 32px;
     text-align: right;
-  }
-
-  .resize-handle {
-    position: absolute;
-    right: -6px;
-    bottom: -6px;
-    width: 14px;
-    height: 14px;
-    background: var(--overlay-edit-handle-bg);
-    border-radius: 50%;
-    cursor: nwse-resize;
   }
 </style>

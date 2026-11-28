@@ -6,7 +6,6 @@ import type {
 } from "../game-overlay/overlay-types";
 import type { EntityId } from "$lib/entity-id";
 import type { HudTemporalValue } from "$lib/hud-temporal.svelte.js";
-import type { TeammateCdSlotKind } from "$lib/settings-store";
 import type { RosterMonsterKind } from "$lib/bindings";
 import type { MonsterSkillTiming } from "$lib/config/monster-skill-timing";
 
@@ -159,51 +158,6 @@ export type MonsterTeammateCdSlot = {
   /** The relay link is down; the icons show the last known state. */
   isStale: boolean;
   cells: MonsterTeammateCdCell[];
-};
-
-export type MonsterDragTarget =
-  | { kind: "buffPanel" }
-  | { kind: "teammatePanel" }
-  | { kind: "teammateCdPanel" }
-  | { kind: "teammateCdSlots"; grid: TeammateCdSlotKind }
-  | { kind: "hatePanel" }
-  | { kind: "stunPanel" }
-  | { kind: "hpPanel" }
-  | { kind: "fantasyPanel" }
-  | { kind: "dbmPanel" }
-  | { kind: "entityDurationPanel" }
-  | { kind: "monsterSkillPanel" }
-  | { kind: "rosterPanel" };
-
-export type MonsterResizeTarget =
-  | { kind: "buffPanel" }
-  | { kind: "teammatePanel" }
-  | { kind: "teammateCdPanel" }
-  | { kind: "hatePanel" }
-  | { kind: "stunPanel" }
-  | { kind: "hpPanel" }
-  | { kind: "fantasyPanel" }
-  | { kind: "dbmPanel" }
-  | { kind: "entityDurationPanel" }
-  | { kind: "monsterSkillPanel" }
-  | { kind: "rosterPanel" };
-
-export type MonsterDragState = {
-  target: MonsterDragTarget;
-  startX: number;
-  startY: number;
-  startPos: { x: number; y: number };
-  nextPos: { x: number; y: number };
-  element: HTMLElement | null;
-};
-
-export type MonsterResizeState = {
-  target: MonsterResizeTarget;
-  startX: number;
-  startY: number;
-  startValue: number;
-  nextValue: number;
-  element: HTMLElement | null;
 };
 
 export type GhostArea = {

@@ -21,6 +21,30 @@ export const hudRuntime = $state({
   editing: false,
 });
 
+/**
+ * Layers shown while editing. Starts as the enabled domains; the edit toolbar
+ * can show the others too. Does not change whether a domain is enabled.
+ */
+const editLayers = $state<HudDomainVisibility>({
+  game: false,
+  monster: false,
+  minimap: false,
+  damage: false,
+});
+
+export function hudEditLayers(): HudDomainVisibility {
+  return editLayers;
+}
+
+export function setHudEditLayer(domain: HudDomain, shown: boolean): void {
+  editLayers[domain] = shown;
+}
+
+/** Whether a layer renders: visible outside edit mode, or shown while editing. */
+export function isHudLayerShown(domain: HudDomain): boolean {
+  return hudRuntime.editing ? editLayers[domain] : visibility[domain];
+}
+
 export function hudVisibility(): HudDomainVisibility {
   return visibility;
 }

@@ -1,14 +1,11 @@
 <script lang="ts">
   import ExternalLinkIcon from "virtual:icons/lucide/external-link";
   import MapIcon from "virtual:icons/lucide/map";
-  import PenSquareIcon from "virtual:icons/lucide/pen-square";
   import PlayIcon from "virtual:icons/lucide/play";
   import PauseIcon from "virtual:icons/lucide/pause";
   import { t } from "$lib/i18n/index.svelte";
-  import {
-    toggleHudDomainWithRestore,
-    toggleHudEditing,
-  } from "$lib/overlay-window-visibility.svelte";
+  import HudEditButton from "$lib/components/HudEditButton.svelte";
+  import { toggleHudDomainWithRestore } from "$lib/overlay-window-visibility.svelte";
   import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
 
   let { children } = $props();
@@ -16,14 +13,6 @@
   // Tracks the persisted intent, not the physical window: an unsupported scene
   // must not make the button read as "off" while the monitor is on.
   const overlayEnabled = $derived(isHudDomainEnabled("minimap"));
-
-  async function toggleMinimapOverlayEditMode() {
-    try {
-      await toggleHudEditing();
-    } catch (error) {
-      console.error("Failed to toggle minimap overlay edit mode", error);
-    }
-  }
 </script>
 
 <div class="space-y-6">
@@ -58,15 +47,7 @@
         <ExternalLinkIcon class="h-3.5 w-3.5 opacity-70" />
       </button>
 
-      <button
-        type="button"
-        class="border-border/60 bg-muted/30 text-foreground hover:bg-muted/50 flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-sm transition-colors"
-        onclick={toggleMinimapOverlayEditMode}
-      >
-        <PenSquareIcon class="h-4 w-4" />
-        <span>{t("minimap.actions.editLayout")}</span>
-        <ExternalLinkIcon class="h-3.5 w-3.5 opacity-70" />
-      </button>
+      <HudEditButton label={t("minimap.actions.editLayout")} />
     </div>
   </div>
 

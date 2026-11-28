@@ -1,6 +1,5 @@
 <script lang="ts">
   import ExternalLinkIcon from "virtual:icons/lucide/external-link";
-  import PenSquareIcon from "virtual:icons/lucide/pen-square";
   import PlayIcon from "virtual:icons/lucide/play";
   import PauseIcon from "virtual:icons/lucide/pause";
   import ShieldAlertIcon from "virtual:icons/lucide/shield-alert";
@@ -8,11 +7,9 @@
   import { t } from "$lib/i18n/index.svelte";
   import ProfileSwitcher from "./profile-switcher.svelte";
   import HudColorSchemeDialog from "$lib/components/HudColorSchemeDialog.svelte";
+  import HudEditButton from "$lib/components/HudEditButton.svelte";
   import HudWhitePanelsHint from "$lib/components/HudWhitePanelsHint.svelte";
-  import {
-    toggleHudDomainWithRestore,
-    toggleHudEditing,
-  } from "$lib/overlay-window-visibility.svelte";
+  import { toggleHudDomainWithRestore } from "$lib/overlay-window-visibility.svelte";
   import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
 
   let { children } = $props();
@@ -21,14 +18,6 @@
   // auto-hide must not make the button read as "off" while the monitor is on.
   const overlayEnabled = $derived(isHudDomainEnabled("monster"));
   let schemeDialogOpen = $state(false);
-
-  async function toggleMonsterOverlayEditMode() {
-    try {
-      await toggleHudEditing();
-    } catch (error) {
-      console.error("Failed to toggle monster overlay edit mode", error);
-    }
-  }
 </script>
 
 <div class="space-y-6">
@@ -61,15 +50,7 @@
         <ExternalLinkIcon class="w-3.5 h-3.5 opacity-70" />
       </button>
 
-      <button
-        type="button"
-        class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border/60 bg-muted/30 text-foreground font-medium text-sm hover:bg-muted/50 transition-colors shadow-sm"
-        onclick={toggleMonsterOverlayEditMode}
-      >
-        <PenSquareIcon class="w-4 h-4" />
-        <span>{t("monsterMonitor.actions.editLayout")}</span>
-        <ExternalLinkIcon class="w-3.5 h-3.5 opacity-70" />
-      </button>
+      <HudEditButton label={t("monsterMonitor.actions.editLayout")} />
 
       <button
         type="button"

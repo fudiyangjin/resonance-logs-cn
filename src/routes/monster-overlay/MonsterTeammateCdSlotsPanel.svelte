@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/index.svelte";
   import type { TeammateCdSlotKind } from "$lib/settings-store";
   import { getClassConfigs } from "$lib/skill-mappings";
   import {
@@ -9,11 +8,11 @@
   import { overlayNow } from "../game-overlay/overlay-clock.svelte.js";
   import { computeDisplay } from "../game-overlay/overlay-utils";
   import SkillCdCell from "../game-overlay/SkillCdCell.svelte";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
   import {
-    getTeammateCdSlotsPosition,
     isMonsterEditing,
-    startMonsterDrag,
     teammateCdPanelStyle,
+    teammateCdSlotsTarget,
   } from "./monster-state.svelte.js";
   import {
     buildTeammateCdSlots,
@@ -36,7 +35,6 @@
       : (team?.layout?.kind ?? slotLayout.previewKind),
   );
   const layout = $derived(team?.layout?.kind === kind ? team.layout : null);
-  const position = $derived(getTeammateCdSlotsPosition(kind));
   const classKeyById = $derived(
     new Map(
       getClassConfigs().map((config) => [config.classId, config.classKey]),
@@ -67,83 +65,79 @@
         )
       : [],
   );
+  // Rows and their icon counts decide the grid's extent; the panel root has
+  // no box of its own, so the HUD is told when they change.
+  const gridShape = $derived(
+    [
+      JSON.stringify(slotLayout),
+      ...slots.map((slot) => `${slot.group}:${slot.row}:${slot.cells.length}`),
+      ...placeholders.map((slot) => `p${slot.number}`),
+    ].join("|"),
+  );
 </script>
 
 {#if slots.length > 0 || editing}
-  <div
-    class="overlay-group teammate-cd-slots"
-    class:editable={editing}
-    style:left={`${position.x}px`}
-    style:top={`${position.y}px`}
-    style:--icon-gap={`${slotLayout.iconGap}px`}
-    onpointerdown={(event) =>
-      startMonsterDrag(
-        event,
-        { kind: "teammateCdSlots", grid: kind },
-        position,
-      )}
-  >
-    {#if editing}
-      <div class="group-tag">
-        {t("monsterOverlay.teammateCdGroupTag")} · {t(
-          `monsterOverlay.teammateCd.slotKind.${kind}`,
-        )}
-      </div>
-    {/if}
-
-    {#each placeholders as slot (slot.number)}
-      {@const placement = teammateCdSlotPlacement(
-        slotLayout,
-        kind,
-        slot.group,
-        slot.row,
-      )}
-      <div
-        class="slot-row placeholder"
-        class:left={placement.side === "left"}
-        style:left={`${placement.left}px`}
-        style:top={`${placement.top}px`}
-      >
-        {#each PLACEHOLDER_CELLS as cell (cell)}
-          <SkillCdCell size={slotLayout.iconSize} />
+  <!-- One panel per grid kind, so the editor tracks the grid it shows. -->
+  {#key kind}
+    <HudPanel
+      target={teammateCdSlotsTarget(kind)}
+      frame={false}
+      contentKey={gridShape}
+    >
+      <!-- Rows are placed around the panel's anchor point, the grid's first row. -->
+      <div class="teammate-cd-slots" style:--icon-gap={`${slotLayout.iconGap}px`}>
+        {#each placeholders as slot (slot.number)}
+          {@const placement = teammateCdSlotPlacement(
+            slotLayout,
+            kind,
+            slot.group,
+            slot.row,
+          )}
+          <div
+            class="slot-row placeholder"
+            class:left={placement.side === "left"}
+            style:left={`${placement.left}px`}
+            style:top={`${placement.top}px`}
+          >
+            {#each PLACEHOLDER_CELLS as cell (cell)}
+              <SkillCdCell size={slotLayout.iconSize} />
+            {/each}
+            <span class="slot-number">{slot.number}</span>
+          </div>
         {/each}
-        <span class="slot-number">{slot.number}</span>
-      </div>
-    {/each}
 
-    {#each slots as slot (slot.teammateEntityUuid)}
-      {@const placement = teammateCdSlotPlacement(
-        slotLayout,
-        kind,
-        slot.group,
-        slot.row,
-      )}
-      <div
-        class="slot-row"
-        class:left={placement.side === "left"}
-        class:stale={slot.isStale}
-        class:dead={slot.isDead}
-        style:left={`${placement.left}px`}
-        style:top={`${placement.top}px`}
-      >
-        {#each slot.cells as cell (cell.skillId)}
-          <SkillCdCell
-            skillId={cell.skillId}
-            name={cell.name}
-            imagePath={cell.imagePath}
-            display={cell.display}
-            size={slotLayout.iconSize}
-          />
+        {#each slots as slot (slot.teammateEntityUuid)}
+          {@const placement = teammateCdSlotPlacement(
+            slotLayout,
+            kind,
+            slot.group,
+            slot.row,
+          )}
+          <div
+            class="slot-row"
+            class:left={placement.side === "left"}
+            class:stale={slot.isStale}
+            class:dead={slot.isDead}
+            style:left={`${placement.left}px`}
+            style:top={`${placement.top}px`}
+          >
+            {#each slot.cells as cell (cell.skillId)}
+              <SkillCdCell
+                skillId={cell.skillId}
+                name={cell.name}
+                imagePath={cell.imagePath}
+                display={cell.display}
+                size={slotLayout.iconSize}
+              />
+            {/each}
+          </div>
         {/each}
       </div>
-    {/each}
-  </div>
+    </HudPanel>
+  {/key}
 {/if}
 
 <style>
-  .teammate-cd-slots.editable {
-    cursor: move;
-  }
 
   .slot-row {
     position: absolute;

@@ -32,12 +32,13 @@ const visibility = $state<Record<OverlayWindowLabel, boolean>>({
   damage: false,
   live: false,
 });
-let hudEditing = false;
+// Reactive so every "edit layout" button shows whether editing is on.
+const hudEdit = $state({ editing: false });
 let hudReady = false;
 
 if (typeof window !== "undefined") {
   void listen<HudEditRequestEvent>(HUD_EDIT_REQUEST_EVENT, (event) => {
-    hudEditing = event.payload.editing;
+    hudEdit.editing = event.payload.editing;
     if (hudReady) void synchronizeHudWindow();
   });
   void listen(HUD_READY_EVENT, () => {
@@ -60,8 +61,13 @@ export function isOverlayWindowVisible(label: OverlayWindowLabel): boolean {
   return visibility[label];
 }
 
+/** Whether the HUD is in layout edit mode, as last requested. */
+export function isHudEditActive(): boolean {
+  return hudEdit.editing;
+}
+
 export async function toggleHudEditing(): Promise<void> {
-  hudEditing = !hudEditing;
+  hudEdit.editing = !hudEdit.editing;
   if (hudReady) await synchronizeHudWindow();
 }
 
@@ -152,9 +158,9 @@ async function synchronizeHudWindow(existing?: WebviewWindow): Promise<void> {
     const snapshot = hudVisibilitySnapshot();
     await win.emit(HUD_STATE_SYNC_EVENT, {
       visibility: snapshot,
-      editing: hudEditing,
+      editing: hudEdit.editing,
     });
-    if (shouldShowHudWindow(snapshot, hudEditing)) {
+    if (shouldShowHudWindow(snapshot, hudEdit.editing)) {
       await win.show();
       await win.unminimize();
       await emitLivePullGate(win, true);
@@ -220,7 +226,9 @@ export async function toggleMinimizeMonitorWindows(): Promise<void> {
         // of its domains is on, otherwise there is nothing to render.
         if (s.win.label === "live") {
           await setOverlayWindowVisible("live", true);
-        } else if (shouldShowHudWindow(hudVisibilitySnapshot(), hudEditing)) {
+        } else if (
+          shouldShowHudWindow(hudVisibilitySnapshot(), hudEdit.editing)
+        ) {
           await s.win.show();
           await emitLivePullGate(s.win, true);
         }

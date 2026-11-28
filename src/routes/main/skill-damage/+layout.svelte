@@ -1,15 +1,11 @@
 <script lang="ts">
   import FlameIcon from "virtual:icons/lucide/flame";
-  import PenSquareIcon from "virtual:icons/lucide/pen-square";
   import PlayIcon from "virtual:icons/lucide/play";
   import PauseIcon from "virtual:icons/lucide/pause";
   import ExternalLinkIcon from "virtual:icons/lucide/external-link";
   import { t } from "$lib/i18n/index.svelte";
   import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
-  import {
-    toggleHudDomainWithRestore,
-    toggleHudEditing,
-  } from "$lib/overlay-window-visibility.svelte";
+  import { toggleHudDomainWithRestore } from "$lib/overlay-window-visibility.svelte";
   import {
     activeLoadout,
     removeDamageProfileEverywhere,
@@ -21,6 +17,7 @@
   } from "$lib/skill-damage-profile.svelte";
   import { SETTINGS } from "$lib/settings-store";
   import LoadoutProfileSwitcher from "$lib/components/LoadoutProfileSwitcher.svelte";
+  import HudEditButton from "$lib/components/HudEditButton.svelte";
 
   let { children } = $props();
 
@@ -74,16 +71,7 @@
         <span>{t("skillDamage.actions.toggleOverlay")}</span>
         <ExternalLinkIcon class="h-3.5 w-3.5 opacity-70" />
       </button>
-      <button
-        type="button"
-        class="border-border/60 bg-muted/30 hover:bg-muted/50 flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium"
-        onclick={() =>
-          run(toggleHudEditing, "Failed to edit skill damage layout")}
-      >
-        <PenSquareIcon class="h-4 w-4" />
-        {t("skillDamage.actions.editLayout")}
-        <ExternalLinkIcon class="h-3.5 w-3.5 opacity-70" />
-      </button>
+      <HudEditButton label={t("skillDamage.actions.editLayout")} />
     </div>
   </div>
 

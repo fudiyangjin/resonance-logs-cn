@@ -1,11 +1,20 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
 import { translateHudPanelRect } from "$lib/hud-layout-migration";
 import { SETTINGS } from "$lib/settings-store";
+import { roundPoint } from "./hud-geometry";
+import { applyHudLayoutOffset } from "./hud-layout-offset";
 
 const LOCAL_MIGRATION_MARKER = "hud-overlay-layout-migration-v1";
+/** Panel positions went from window- to monitor-relative. */
+const MONITOR_MIGRATION_MARKER = "hud-overlay-layout-migration-v2";
 
 export async function migrateLegacyHudLayout(): Promise<void> {
+  await migrateSeparateOverlayWindows();
+  await migrateToMonitorCoordinates();
+}
+
+async function migrateSeparateOverlayWindows(): Promise<void> {
   if (localStorage.getItem(LOCAL_MIGRATION_MARKER) === "complete") {
     await completeBackendMigration();
     return;
@@ -48,4 +57,26 @@ async function completeBackendMigration(): Promise<void> {
   if (completed.status === "error") {
     throw new Error(String(completed.error));
   }
+}
+
+/**
+ * Adds the old window's offset from its monitor to every stored position, so
+ * panels keep their place on screen once the window is placed per monitor.
+ * Runs before the window is first moved; without a monitor it waits for the
+ * next launch.
+ */
+async function migrateToMonitorCoordinates(): Promise<void> {
+  if (localStorage.getItem(MONITOR_MIGRATION_MARKER) === "complete") return;
+  const [monitor, position] = await Promise.all([
+    currentMonitor(),
+    getCurrentWindow().outerPosition(),
+  ]);
+  if (!monitor) return;
+  const scale = monitor.scaleFactor > 0 ? monitor.scaleFactor : 1;
+  const offset = roundPoint({
+    x: (position.x - monitor.position.x) / scale,
+    y: (position.y - monitor.position.y) / scale,
+  });
+  applyHudLayoutOffset(offset);
+  localStorage.setItem(MONITOR_MIGRATION_MARKER, "complete");
 }

@@ -10,7 +10,8 @@
   import ResourceAxeBall from "./ResourceAxeBall.svelte";
   import ResourceBarPart from "./ResourceBarPart.svelte";
   import ResourceDotsPart from "./ResourceDotsPart.svelte";
-  import ResourceSectionFrame from "./ResourceSectionFrame.svelte";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { resourceSectionTarget } from "./game-layout-targets";
   import ResourceSiderLine from "./ResourceSiderLine.svelte";
   import {
     buffMap,
@@ -41,27 +42,25 @@
   {#each sections as section (section.key)}
     {@const content = section.content}
     {#if section.layout.visible}
-      <ResourceSectionFrame
-        sectionKey={section.key}
-        label={section.label}
-        layout={section.layout}
-      >
-        {#if content.type === "flowerRotation"}
-          <FlowerRotationCell resource={content.definition} />
-        {:else if content.type === "professionCount"}
-          <ProfessionCountCell />
-        {:else if layout && bar}
-          {#if content.type === "bar"}
-            <ResourceBarPart {layout} {bar} {form} />
-          {:else if content.type === "axeBall" && layout.axeBall}
-            <ResourceAxeBall layout={layout.axeBall} {bar} />
-          {:else if content.type === "dots"}
-            <ResourceDotsPart layout={layout.dots} {bar} />
-          {:else if content.type === "siderLine" && layout.siderLine}
-            <ResourceSiderLine layout={layout.siderLine} {bar} />
+      <HudPanel target={resourceSectionTarget(section.key)}>
+        <div class="resource-section-body">
+          {#if content.type === "flowerRotation"}
+            <FlowerRotationCell resource={content.definition} />
+          {:else if content.type === "professionCount"}
+            <ProfessionCountCell />
+          {:else if layout && bar}
+            {#if content.type === "bar"}
+              <ResourceBarPart {layout} {bar} {form} />
+            {:else if content.type === "axeBall" && layout.axeBall}
+              <ResourceAxeBall layout={layout.axeBall} {bar} />
+            {:else if content.type === "dots"}
+              <ResourceDotsPart layout={layout.dots} {bar} />
+            {:else if content.type === "siderLine" && layout.siderLine}
+              <ResourceSiderLine layout={layout.siderLine} {bar} />
+            {/if}
           {/if}
-        {/if}
-      </ResourceSectionFrame>
+        </div>
+      </HudPanel>
     {/if}
   {/each}
 </div>
@@ -69,5 +68,12 @@
 <style>
   .resource-text-scope {
     display: contents;
+  }
+
+  .resource-section-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
   }
 </style>

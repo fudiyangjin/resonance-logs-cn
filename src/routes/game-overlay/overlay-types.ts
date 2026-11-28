@@ -1,5 +1,5 @@
 import type { BarMotion } from "$lib/bar-motion";
-import type { OverlayPositions, PanelAttrConfig } from "$lib/settings-store";
+import type { PanelAttrConfig } from "$lib/settings-store";
 import type { BuffCategoryKey } from "$lib/config/buff-name-table";
 import type {
   HudAlertState,
@@ -66,53 +66,6 @@ export type TextBuffDisplay = TextBuffRowDisplay;
 export type PanelAreaDisplayRow = {
   key: string;
   attr: PanelAttrConfig;
-};
-
-export type DragTarget =
-  | {
-      kind: "group";
-      key: keyof Omit<
-        OverlayPositions,
-        "iconBuffPositions" | "categoryIconPositions" | "skillCdGroup"
-      >;
-    }
-  | { kind: "skillCdRegion"; regionId: string }
-  | { kind: "customPanelGroup"; groupId: string }
-  | { kind: "resourceSection"; key: string }
-  | { kind: "iconBuff"; baseId: number }
-  | { kind: "categoryIcon"; categoryKey: BuffCategoryKey }
-  | { kind: "buffGroup"; groupId: string }
-  | { kind: "individualAllGroup" };
-
-export type DragState = {
-  target: DragTarget;
-  startX: number;
-  startY: number;
-  startPos: { x: number; y: number };
-  nextPos: { x: number; y: number };
-  element: HTMLElement | null;
-};
-
-export type ResizeTarget =
-  | {
-      kind: "group";
-      key: OverlayScaleKey;
-    }
-  | { kind: "skillCdRegion"; regionId: string }
-  | { kind: "customPanelGroup"; groupId: string }
-  | { kind: "resourceSection"; key: string }
-  | { kind: "iconBuff"; baseId: number }
-  | { kind: "categoryIcon"; categoryKey: BuffCategoryKey }
-  | { kind: "buffGroup"; groupId: string }
-  | { kind: "individualAllGroup" };
-
-export type ResizeState = {
-  target: ResizeTarget;
-  startX: number;
-  startY: number;
-  startValue: number;
-  nextValue: number;
-  element: HTMLElement | null;
 };
 
 export type CustomPanelDisplayRow = TextBuffRowDisplay;

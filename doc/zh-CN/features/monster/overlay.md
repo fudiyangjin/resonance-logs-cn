@@ -20,7 +20,7 @@
 
 ## 编辑布局
 
-点击顶部 **{{ui:monsterMonitor.actions.editLayout}}** 后，每个区域可以拖动和缩放，没有实时数据时显示占位预览。编辑模式下可以 **重置位置**、**重置尺寸**。
+点击顶部 **{{ui:monsterMonitor.actions.editLayout}}** 后，每个区域可以拖动和缩放，没有实时数据时显示占位预览。对齐、微调和编辑工具栏见 [编辑布局](../monitor/overlay.md#编辑布局)。
 
 ## 例
 

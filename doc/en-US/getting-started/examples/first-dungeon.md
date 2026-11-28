@@ -19,7 +19,7 @@ If your spec isn't there, no problem — create a blank loadout first and add th
 1. Open **{{ui:routes.tools.skillMonitor}}** and make sure **{{ui:skillMonitor.main.enabled.label}}** at the top of the page is on.
 2. In **{{ui:skillMonitor.tabs.skillCd}}**, tick the few skills you care about most (up to 10).
 3. In **{{ui:skillMonitor.tabs.buff}}**, search for and add your own burst Buffs.
-4. Click **{{ui:skillMonitor.layout.editOverlayLayout}}**, drag the overlay to a spot near your character where you can see it out of the corner of your eye, then click Done.
+4. Click **{{ui:skillMonitor.layout.editOverlayLayout}}**, drag the skill CD and other panels to a spot near your character where you can see them out of the corner of your eye, then click **{{ui:hudEdit.done}}**.
 
 See [Skill CD](../../features/monitor/skill-cd.md) and [Buff Monitor](../../features/monitor/buff.md) for details.
 

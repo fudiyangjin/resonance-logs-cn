@@ -48,6 +48,11 @@ export function clampDecimal(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+/** Where the n-th buff group sits until it is moved; groups step diagonally. */
+export function defaultBuffGroupPosition(index: number): BuffGroup["position"] {
+  return { x: 40 + index * 40, y: 310 + index * 40 };
+}
+
 export function ensureBuffGroup(group: BuffGroup, index: number): BuffGroup {
   return {
     id: group.id ?? `group_${index + 1}`,
@@ -55,7 +60,7 @@ export function ensureBuffGroup(group: BuffGroup, index: number): BuffGroup {
     buffIds: group.buffIds ?? [],
     priorityBuffIds: group.priorityBuffIds ?? [],
     monitorAll: group.monitorAll ?? false,
-    position: group.position ?? { x: 40 + index * 40, y: 310 + index * 40 },
+    position: group.position ?? defaultBuffGroupPosition(index),
     iconSize: clampRounded(group.iconSize ?? 44, 24, 120),
     columns: clampRounded(group.columns ?? 6, 1, 12),
     rows: clampRounded(group.rows ?? 3, 1, 12),

@@ -25,14 +25,12 @@ use std::sync::{
 
 use tauri::menu::MenuBuilder;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{
-    Emitter, LogicalPosition, LogicalSize, Manager, PhysicalPosition, Position, Size, Window,
-    WindowEvent,
-};
+use tauri::{Emitter, LogicalPosition, LogicalSize, Manager, Position, Size, Window, WindowEvent};
 use tauri_plugin_window_state::{AppHandleExt, StateFlags, WindowExt};
 use tauri_specta::{Builder, collect_commands};
 mod database;
 mod hud_layout;
+mod hud_window;
 use serde_json::json;
 
 /// The label for the live window.
@@ -41,6 +39,8 @@ pub const WINDOW_LIVE_LABEL: &str = "live";
 pub const WINDOW_MAIN_LABEL: &str = "main";
 /// The label for the unified HUD overlay window.
 pub const WINDOW_HUD_OVERLAY_LABEL: &str = "hud-overlay";
+/// Asks the HUD to move to the primary monitor (tray "reset windows").
+const HUD_RESET_MONITOR_EVENT: &str = "hud-overlay-reset-monitor";
 const LIVE_CLICKTHROUGH_CHANGED_EVENT: &str = "live-clickthrough-changed";
 const LIVE_PULL_GATE_EVENT: &str = "live-pull-gate";
 
@@ -71,6 +71,8 @@ fn api_builder() -> Builder<tauri::Wry> {
         live::ipc::commands::get_live_scene,
         live::ipc::commands::get_monster_roster_recent,
         hud_layout::migrate_hud_layout,
+        hud_window::set_hud_bounds,
+        hud_window::game_window_rect,
         live::ipc::commands::enable_blur,
         live::ipc::commands::disable_blur,
         live::ipc::commands::reset_encounter,
@@ -963,37 +965,6 @@ fn show_window_and_focus(window: &tauri::WebviewWindow) {
     }
 }
 
-fn center_window_on_primary_monitor(window: &tauri::WebviewWindow) {
-    let label = window.label();
-    let monitor = match window.primary_monitor() {
-        Ok(Some(monitor)) => monitor,
-        Ok(None) => {
-            warn!("no primary monitor found while centering {}", label);
-            return;
-        }
-        Err(e) => {
-            warn!("failed to query primary monitor for {}: {}", label, e);
-            return;
-        }
-    };
-    let win_size = match window.outer_size() {
-        Ok(size) => size,
-        Err(e) => {
-            warn!("failed to read size of {}: {}", label, e);
-            return;
-        }
-    };
-
-    let monitor_pos = monitor.position();
-    let monitor_size = monitor.size();
-    let x = monitor_pos.x + (monitor_size.width as i32 - win_size.width as i32) / 2;
-    let y = monitor_pos.y + (monitor_size.height as i32 - win_size.height as i32) / 2;
-
-    if let Err(e) = window.set_position(Position::Physical(PhysicalPosition { x, y })) {
-        warn!("failed to center {}: {}", label, e);
-    }
-}
-
 fn disable_live_clickthrough(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
     if let Err(e) = window.set_ignore_cursor_events(false) {
         warn!(
@@ -1069,8 +1040,11 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
                 }
                 show_window_and_focus(&live_meter_window);
 
-                if let Some(window) = tray_app.get_webview_window(WINDOW_HUD_OVERLAY_LABEL) {
-                    center_window_on_primary_monitor(&window);
+                // The HUD keeps its layout relative to the monitor; it moves itself.
+                if let Err(e) =
+                    tray_app.emit_to(WINDOW_HUD_OVERLAY_LABEL, HUD_RESET_MONITOR_EVENT, ())
+                {
+                    warn!("failed to reset HUD monitor: {}", e);
                 }
             }
             "clickthrough" => {

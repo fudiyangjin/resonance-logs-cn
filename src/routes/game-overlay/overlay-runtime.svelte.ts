@@ -12,7 +12,6 @@ import {
 import type { BuffCoverageEntry, ProfessionCountState } from "$lib/bindings";
 import type { BuffDefinition } from "$lib/config/buff-name-table";
 import { reuseIfSame, reuseMap, reuseSet } from "$lib/structural-reuse";
-import type { DragState, ResizeState } from "./overlay-types";
 
 function latestBuffsByBaseId(buffs: BuffUpdateState[]) {
   const result = new Map<number, BuffUpdateState>();
@@ -162,9 +161,6 @@ export const overlayRuntime = $state({
   isMounted: false,
   buffDefinitions: new Map<number, BuffDefinition>(),
   isEditing: false,
-  dragState: null as DragState | null,
-  resizeState: null as ResizeState | null,
-  layoutPreviewRafId: null as number | null,
 });
 
 export function cdMap() {
@@ -246,12 +242,4 @@ export function isEditing() {
 // Whether to render configured-but-inactive placeholders while editing.
 export function isLayoutScaffold() {
   return overlayRuntime.isEditing;
-}
-
-export function dragState() {
-  return overlayRuntime.dragState;
-}
-
-export function resizeState() {
-  return overlayRuntime.resizeState;
 }

@@ -8,56 +8,84 @@
   } from "$lib/overlay-custom-font.svelte";
   import DamageHudLayer from "./DamageHudLayer.svelte";
   import GameHudLayer from "./GameHudLayer.svelte";
-  import HudEditBanner from "./HudEditBanner.svelte";
   import MinimapHudLayer from "./MinimapHudLayer.svelte";
   import MonsterHudLayer from "./MonsterHudLayer.svelte";
+  import HudEditToolbar from "./edit/HudEditToolbar.svelte";
+  import HudGuides from "./edit/HudGuides.svelte";
+  import { hudEditor } from "./edit/hud-editor.svelte";
   import { initHudOverlay, onHudCanvasPointerDown } from "./hud-events.svelte.js";
-  import {
-    hudVisibility,
-    isHudEditing,
-  } from "./hud-runtime.svelte.js";
+  import { isHudEditing, isHudLayerShown } from "./hud-runtime.svelte.js";
+  import { hudViewport } from "./hud-viewport.svelte";
 
   const editing = $derived(isHudEditing());
-  const visibility = $derived(hudVisibility());
   const fontFamily = $derived(overlayCustomFontFamily());
+  const canvas = $derived(hudViewport.canvas);
+  const bounds = $derived(hudViewport.bounds);
+  const groupOffset = $derived(hudEditor.groupOffset);
 
   setupOverlayCustomFonts();
   void initBuffIconDir();
   onMount(initHudOverlay);
 </script>
 
+<!-- Pointer down on empty canvas clears the selection; dragging from there
+     moves the whole layout. -->
+<svelte:window onpointerdown={onHudCanvasPointerDown} />
+
 <div
   class="hud-root"
   class:editing
+  class:moving-all={groupOffset !== null}
   style:font-family={fontFamily}
-  onpointerdown={onHudCanvasPointerDown}
 >
+  <!-- Panels use monitor coordinates; the canvas is shifted by the window's
+       place on the monitor. -->
+  <div
+    class="hud-canvas"
+    style:width={`${canvas.width}px`}
+    style:height={`${canvas.height}px`}
+    style:translate={`${-bounds.left}px ${-bounds.top}px`}
+  >
+    <!-- Every layer moves together while the whole layout is dragged; the
+         guides and the game window outline stay put. -->
+    <div
+      class="hud-layers"
+      style:translate={groupOffset
+        ? `${groupOffset.x}px ${groupOffset.y}px`
+        : undefined}
+    >
+      {#if isHudLayerShown("game")}
+        <div class="domain-layer game-layer">
+          <GameHudLayer />
+        </div>
+      {/if}
+
+      {#if isHudLayerShown("monster")}
+        <div class="domain-layer monster-layer">
+          <MonsterHudLayer />
+        </div>
+      {/if}
+
+      {#if isHudLayerShown("damage")}
+        <div class="domain-layer damage-layer">
+          <DamageHudLayer {editing} />
+        </div>
+      {/if}
+
+      {#if isHudLayerShown("minimap")}
+        <div class="domain-layer minimap-layer">
+          <MinimapHudLayer />
+        </div>
+      {/if}
+    </div>
+
+    {#if editing}
+      <HudGuides />
+    {/if}
+  </div>
+
   {#if editing}
-    <HudEditBanner />
-  {/if}
-
-  {#if editing || visibility.game}
-    <div class="domain-layer game-layer">
-      <GameHudLayer />
-    </div>
-  {/if}
-
-  {#if editing || visibility.monster}
-    <div class="domain-layer monster-layer">
-      <MonsterHudLayer />
-    </div>
-  {/if}
-
-  {#if editing || visibility.damage}
-    <div class="domain-layer damage-layer">
-      <DamageHudLayer {editing} />
-    </div>
-  {/if}
-
-  {#if editing || visibility.minimap}
-    <div class="domain-layer minimap-layer">
-      <MinimapHudLayer {editing} />
-    </div>
+    <HudEditToolbar />
   {/if}
 </div>
 
@@ -74,12 +102,27 @@
   .hud-root.editing {
     background-color: rgba(0, 0, 0, 0.22);
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-    background-size: 20px 20px;
+      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
     box-shadow: inset 0 0 0 3px var(--overlay-edit-frame);
   }
 
+  .hud-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .hud-root.editing {
+    cursor: grab;
+  }
+
+  .hud-root.moving-all {
+    cursor: grabbing;
+  }
+
+  .hud-layers,
   .domain-layer {
     position: absolute;
     inset: 0;
@@ -102,48 +145,15 @@
     z-index: 30;
   }
 
+  /* One stacking context while editing, so a selected panel of any layer can
+     come to the front. */
+  .editing .domain-layer {
+    z-index: auto;
+  }
+
   :global(.overlay-group) {
     position: absolute;
     pointer-events: auto;
-  }
-
-  :global(.group-tag) {
-    position: absolute;
-    top: -22px;
-    left: 0;
-    z-index: 1;
-    display: inline-block;
-    padding: 3px 7px;
-    border: 1px solid var(--overlay-edit-tag-border);
-    border-radius: 6px;
-    color: #fff;
-    background: var(--overlay-edit-tag-bg);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  :global(.resize-handle) {
-    position: absolute;
-    right: -10px;
-    bottom: -10px;
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    background: var(--overlay-edit-handle-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    cursor: nwse-resize;
-  }
-
-  :global(.resize-handle.icon) {
-    right: -8px;
-    bottom: -8px;
-    width: 14px;
-    height: 14px;
-  }
-
-  :global(.info-panel) {
-    min-width: 220px;
   }
 
   :global(html),

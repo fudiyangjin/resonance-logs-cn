@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/index.svelte";
+  import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { skillCdRegionTarget } from "./game-layout-targets";
   import {
     activeBuffIds,
     displayMap,
@@ -9,8 +10,6 @@
     selectedClassKey,
     skillDefinitions,
     skillCdRegions,
-    startDrag,
-    startResize,
   } from "./overlay-state.svelte.js";
   import {
     findActiveSkillDerivation,
@@ -26,39 +25,13 @@
   const skills = $derived(skillDefinitions());
   const activeIds = $derived(activeBuffIds());
   const regions = $derived(skillCdRegions());
-
-  function regionTag(name: string, index: number): string {
-    const group = t("gameOverlay.group.skillCd");
-    if (regions.length <= 1) return group;
-    const label =
-      name.trim() ||
-      t("skillMonitor.defaults.skillCdRegionName", { index: index + 1 });
-    return `${group} · ${label}`;
-  }
 </script>
 
-{#each regions as region, regionIndex (region.id)}
+{#each regions as region (region.id)}
   {@const entries = skillCdEntries(region, skillIds)}
   {@const bounds = editing ? region : skillCdBounds(region)}
   {#if editing || entries.length > 0}
-    <div
-      class="overlay-group skill-group"
-      class:editable={editing}
-      style:left={`${region.position.x}px`}
-      style:top={`${region.position.y}px`}
-      style:transform={`scale(${region.scale})`}
-      style:transform-origin="top left"
-      onpointerdown={(e) =>
-        startDrag(
-          e,
-          { kind: "skillCdRegion", regionId: region.id },
-          region.position,
-        )}
-    >
-      {#if editing}
-        <div class="group-tag">{regionTag(region.name, regionIndex)}</div>
-      {/if}
-
+    <HudPanel target={skillCdRegionTarget(region.id)}>
       <div
         class="skill-cd-grid"
         style:grid-template-columns={`repeat(${bounds.columns}, 52px)`}
@@ -116,32 +89,11 @@
           </div>
         {/each}
       </div>
-
-      {#if editing}
-        <div
-          class="resize-handle"
-          onpointerdown={(e) =>
-            startResize(
-              e,
-              { kind: "skillCdRegion", regionId: region.id },
-              region.scale,
-            )}
-        ></div>
-      {/if}
-    </div>
+    </HudPanel>
   {/if}
 {/each}
 
 <style>
-  .skill-group.editable {
-    border: 2px solid var(--overlay-edit-panel-border);
-    border-radius: 10px;
-    background: var(--overlay-edit-panel-bg);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-    margin: -10px;
-    padding: 8px;
-  }
-
   .skill-cd-grid {
     display: grid;
   }

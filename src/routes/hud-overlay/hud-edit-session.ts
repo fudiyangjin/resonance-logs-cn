@@ -1,14 +1,15 @@
 /**
  * @file The layout an edit session started from, so "undo changes" can put
- * every panel and the HUD window back while edit mode stays open.
+ * every panel back, on the monitor the session started on, while edit mode
+ * stays open.
  *
  * Drag, resize and the reset buttons write settings immediately; this module
  * only remembers what those writes may touch and puts it back by entity id.
  * Whole `overlaySizes` objects are restored because "reset size" also resets
  * the panel-attr gap/font/text style kept there, so a change made to those (or
  * to a buff group's icon size) from the settings page mid-session reverts too.
+ * The HUD window's size is not part of it: it follows the panels.
  */
-import type { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   SETTINGS,
   deepCloneSettings,
@@ -37,8 +38,6 @@ import {
   ensureOverlaySizes,
 } from "../game-overlay/overlay-utils";
 
-type HudWindow = ReturnType<typeof getCurrentWindow>;
-
 export type SkillProfileLayout = {
   overlayPositions: OverlayPositions;
   overlaySizes: OverlaySizes;
@@ -65,12 +64,6 @@ export type MinimapLayout = Pick<MinimapConfig, "mapPanel" | "infoPanel">;
 /** Panel layout of each skill damage group, by group id. */
 export type DamageProfileLayout = Record<string, SkillDamageLayout>;
 
-type WindowGeometry = {
-  target: HudWindow;
-  position: Awaited<ReturnType<HudWindow["outerPosition"]>>;
-  size: Awaited<ReturnType<HudWindow["innerSize"]>>;
-};
-
 type HudEditSession = {
   // Every profile, not just the active one: a loadout switch (manual or by
   // spec) can change which profile is being edited mid-session.
@@ -78,7 +71,7 @@ type HudEditSession = {
   monsterProfiles: Map<string, MonsterLayout>;
   damageProfiles: Map<string, DamageProfileLayout>;
   minimap: MinimapLayout;
-  window: WindowGeometry | null;
+  monitorKey: string | null;
 };
 
 let session: HudEditSession | null = null;
@@ -216,9 +209,7 @@ function sameLayout(a: unknown, b: unknown): boolean {
 }
 
 /** Call before click-through lifts, so no gesture can land ahead of the snapshot. */
-export async function beginHudEditSession(
-  currentWindow: HudWindow | null,
-): Promise<void> {
+export function beginHudEditSession(monitorKey: string | null): void {
   const monster = SETTINGS.monsterMonitor.state;
   const skillProfiles = new Map(
     SETTINGS.skillMonitor.state.profiles.map((profile) => [
@@ -241,15 +232,12 @@ export async function beginHudEditSession(
     ]),
   );
   const minimap = pickMinimapLayout(SETTINGS.minimap.state);
-  const geometry = currentWindow
-    ? await readWindowGeometry(currentWindow)
-    : null;
   session = {
     skillProfiles,
     monsterProfiles,
     damageProfiles,
     minimap,
-    window: geometry,
+    monitorKey,
   };
 }
 
@@ -257,10 +245,14 @@ export function endHudEditSession(): void {
   session = null;
 }
 
-/** Restores the session's starting layout; the session stays open, so it can be undone back to the same point again. */
-export async function revertHudEditSession(): Promise<void> {
+/**
+ * Restores the session's starting layout and returns the monitor it started
+ * on, for the caller to move back to. The session stays open, so it can be
+ * undone back to the same point again.
+ */
+export function revertHudEditSession(): string | null {
   const current = session;
-  if (!current) return;
+  if (!current) return null;
   restoreSkillProfiles(current.skillProfiles);
   restoreMonsterProfiles(current.monsterProfiles);
   restoreDamageProfiles(current.damageProfiles);
@@ -269,7 +261,7 @@ export async function revertHudEditSession(): Promise<void> {
     current.minimap,
   );
   if (minimap) Object.assign(SETTINGS.minimap.state, minimap);
-  if (current.window) await restoreWindowGeometry(current.window);
+  return current.monitorKey;
 }
 
 function restoreSkillProfiles(saved: Map<string, SkillProfileLayout>): void {
@@ -314,31 +306,5 @@ function restoreDamageProfiles(saved: Map<string, DamageProfileLayout>): void {
       const change = layout ? layoutChange(group.layout, layout) : null;
       if (change) group.layout = change;
     }
-  }
-}
-
-async function readWindowGeometry(
-  target: HudWindow,
-): Promise<WindowGeometry | null> {
-  try {
-    const [position, size] = await Promise.all([
-      target.outerPosition(),
-      target.innerSize(),
-    ]);
-    return { target, position, size };
-  } catch (error) {
-    console.error("[hud-overlay] failed to read window geometry", error);
-    return null;
-  }
-}
-
-async function restoreWindowGeometry(geometry: WindowGeometry): Promise<void> {
-  try {
-    await Promise.all([
-      geometry.target.setPosition(geometry.position),
-      geometry.target.setSize(geometry.size),
-    ]);
-  } catch (error) {
-    console.error("[hud-overlay] failed to restore window geometry", error);
   }
 }

@@ -290,6 +290,12 @@ impl Default for GameConnectionFilter {
     }
 }
 
+/// Whether `pid` runs one of the game executables.
+#[cfg(windows)]
+pub(crate) fn is_game_process(pid: u32) -> bool {
+    platform::process_name(pid).is_some_and(|name| GAME_PROCESS_NAMES.contains(&name.as_str()))
+}
+
 #[cfg(windows)]
 mod platform {
     use super::{
@@ -491,7 +497,7 @@ mod platform {
         u16::from_be_bytes([port[0], port[1]])
     }
 
-    fn process_name(pid: u32) -> Option<String> {
+    pub(super) fn process_name(pid: u32) -> Option<String> {
         let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
         if handle.is_null() {
             return None;

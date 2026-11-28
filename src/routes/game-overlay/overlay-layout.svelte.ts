@@ -7,11 +7,12 @@ import {
   activeProfile,
   updateActiveProfile,
 } from "./overlay-profile.svelte.js";
-import { overlayRuntime } from "./overlay-runtime.svelte.js";
+import { defaultBuffGroupPosition } from "$lib/skill-monitor-normalize";
 import {
   resetResourceSectionLayouts,
   updateResourceSectionLayout,
 } from "$lib/resource-sections";
+import type { ResourceSectionOverride } from "$lib/settings-store";
 import { iconDisplayBuffs } from "./overlay-display.svelte.js";
 import {
   resetSkillCdRegionPositions,
@@ -19,12 +20,7 @@ import {
   setSkillCdRegionLayout,
   type SkillCdPoint,
 } from "$lib/skill-cd-layout";
-import type {
-  DragTarget,
-  IconBuffDisplay,
-  OverlayScaleKey,
-  ResizeTarget,
-} from "./overlay-types";
+import type { IconBuffDisplay, OverlayScaleKey } from "./overlay-types";
 import {
   ensureBuffGroups,
   ensureCustomPanelGroups,
@@ -107,12 +103,6 @@ function updateIndividualAllGroup(
   });
 }
 
-export function setOverlayWindow(
-  currentWindow: typeof overlayRuntime.currentWindow,
-) {
-  overlayRuntime.currentWindow = currentWindow;
-}
-
 export function getOverlayPositions() {
   const profile = activeProfile();
   if (!profile) return DEFAULT_OVERLAY_POSITIONS;
@@ -151,16 +141,6 @@ export function getCategoryIconPosition(
     x: 40 + (fallbackIndex % 8) * 58,
     y: 310 + Math.floor(fallbackIndex / 8) * 64,
   };
-}
-
-export function getDisplayIconPosition(
-  buff: IconBuffDisplay,
-  fallbackIndex = 0,
-) {
-  if (buff.categoryKey) {
-    return getCategoryIconPosition(buff.categoryKey, fallbackIndex);
-  }
-  return getIconBuffPosition(buff.baseId);
 }
 
 export function getGroupScale(key: OverlaySizeKey): number {
@@ -352,189 +332,6 @@ export function setCategoryIconSize(
   }));
 }
 
-export function startDrag(
-  e: PointerEvent,
-  target: DragTarget,
-  startPos: { x: number; y: number },
-) {
-  if (!overlayRuntime.isEditing || e.button !== 0) return;
-  e.preventDefault();
-  e.stopPropagation();
-  overlayRuntime.dragState = {
-    target,
-    startX: e.clientX,
-    startY: e.clientY,
-    startPos,
-    nextPos: startPos,
-    element: previewElement(e),
-  };
-}
-
-export function startResize(
-  e: PointerEvent,
-  target: ResizeTarget,
-  startValue: number,
-) {
-  if (!overlayRuntime.isEditing || e.button !== 0) return;
-  e.preventDefault();
-  e.stopPropagation();
-  overlayRuntime.resizeState = {
-    target,
-    startX: e.clientX,
-    startY: e.clientY,
-    startValue,
-    nextValue: startValue,
-    element: previewElement(e),
-  };
-}
-
-export function onGlobalPointerMove(e: PointerEvent) {
-  if (overlayRuntime.resizeState) {
-    const delta =
-      e.clientX -
-      overlayRuntime.resizeState.startX +
-      (e.clientY - overlayRuntime.resizeState.startY);
-    const targetKind = overlayRuntime.resizeState.target.kind;
-    // Icon targets resize in px; every other target scales.
-    const isIconSize =
-      targetKind === "iconBuff" ||
-      targetKind === "categoryIcon" ||
-      targetKind === "buffGroup" ||
-      targetKind === "individualAllGroup";
-    overlayRuntime.resizeState.nextValue = isIconSize
-      ? clampIconSize(overlayRuntime.resizeState.startValue + delta / 2)
-      : clampGroupScale(overlayRuntime.resizeState.startValue + delta / 300);
-    scheduleLayoutPreview();
-    return;
-  }
-
-  if (!overlayRuntime.dragState) return;
-  const nextPos = {
-    x: Math.max(
-      0,
-      Math.min(
-        window.innerWidth - 20,
-        overlayRuntime.dragState.startPos.x +
-          (e.clientX - overlayRuntime.dragState.startX),
-      ),
-    ),
-    y: Math.max(
-      0,
-      Math.min(
-        window.innerHeight - 20,
-        overlayRuntime.dragState.startPos.y +
-          (e.clientY - overlayRuntime.dragState.startY),
-      ),
-    ),
-  };
-  overlayRuntime.dragState.nextPos = nextPos;
-  scheduleLayoutPreview();
-}
-
-export function onGlobalPointerUp() {
-  cancelScheduledLayoutPreview();
-  commitDragPreview();
-  commitResizePreview();
-  clearLayoutPreviewStyles();
-  overlayRuntime.dragState = null;
-  overlayRuntime.resizeState = null;
-}
-
-function previewElement(event: PointerEvent): HTMLElement | null {
-  const current = event.currentTarget;
-  if (!(current instanceof HTMLElement)) return null;
-  return current.classList.contains("overlay-group")
-    ? current
-    : current.closest<HTMLElement>(".overlay-group");
-}
-
-function scheduleLayoutPreview() {
-  if (overlayRuntime.layoutPreviewRafId !== null) return;
-  overlayRuntime.layoutPreviewRafId = window.requestAnimationFrame(() => {
-    overlayRuntime.layoutPreviewRafId = null;
-    applyLayoutPreviewStyles();
-  });
-}
-
-function cancelScheduledLayoutPreview() {
-  if (overlayRuntime.layoutPreviewRafId === null) return;
-  window.cancelAnimationFrame(overlayRuntime.layoutPreviewRafId);
-  overlayRuntime.layoutPreviewRafId = null;
-}
-
-function applyLayoutPreviewStyles() {
-  const drag = overlayRuntime.dragState;
-  if (drag?.element) {
-    drag.element.style.translate = `${drag.nextPos.x - drag.startPos.x}px ${
-      drag.nextPos.y - drag.startPos.y
-    }px`;
-  }
-  const resize = overlayRuntime.resizeState;
-  if (resize?.element) {
-    const ratio =
-      resize.startValue > 0 ? resize.nextValue / resize.startValue : 1;
-    resize.element.style.scale = String(ratio);
-  }
-}
-
-function clearLayoutPreviewStyles() {
-  const elements = [
-    overlayRuntime.dragState?.element,
-    overlayRuntime.resizeState?.element,
-  ];
-  for (const element of elements) {
-    if (!element) continue;
-    element.style.removeProperty("translate");
-    element.style.removeProperty("scale");
-  }
-}
-
-function commitDragPreview() {
-  const drag = overlayRuntime.dragState;
-  if (!drag) return;
-  const nextPos = drag.nextPos;
-  if (drag.target.kind === "group") {
-    setGroupPosition(drag.target.key, nextPos);
-  } else if (drag.target.kind === "skillCdRegion") {
-    setSkillCdRegionPosition(drag.target.regionId, nextPos);
-  } else if (drag.target.kind === "customPanelGroup") {
-    setCustomPanelGroupPosition(drag.target.groupId, nextPos);
-  } else if (drag.target.kind === "resourceSection") {
-    setResourceSectionPosition(drag.target.key, nextPos);
-  } else if (drag.target.kind === "individualAllGroup") {
-    setIndividualAllGroupPosition(nextPos);
-  } else if (drag.target.kind === "buffGroup") {
-    setBuffGroupPosition(drag.target.groupId, nextPos);
-  } else if (drag.target.kind === "categoryIcon") {
-    setCategoryIconPosition(drag.target.categoryKey, nextPos);
-  } else {
-    setIconBuffPosition(drag.target.baseId, nextPos);
-  }
-}
-
-function commitResizePreview() {
-  const resize = overlayRuntime.resizeState;
-  if (!resize) return;
-  const nextValue = resize.nextValue;
-  if (resize.target.kind === "group") {
-    setGroupScale(resize.target.key, nextValue);
-  } else if (resize.target.kind === "skillCdRegion") {
-    setSkillCdRegionScale(resize.target.regionId, nextValue);
-  } else if (resize.target.kind === "customPanelGroup") {
-    setCustomPanelGroupScale(resize.target.groupId, nextValue);
-  } else if (resize.target.kind === "resourceSection") {
-    setResourceSectionScale(resize.target.key, nextValue);
-  } else if (resize.target.kind === "individualAllGroup") {
-    setIndividualAllGroupIconSize(nextValue);
-  } else if (resize.target.kind === "buffGroup") {
-    setBuffGroupIconSize(resize.target.groupId, nextValue);
-  } else if (resize.target.kind === "categoryIcon") {
-    setCategoryIconSize(resize.target.categoryKey, nextValue);
-  } else {
-    setIconBuffSize(resize.target.baseId, nextValue);
-  }
-}
-
 export function resetOverlaySizes() {
   updateActiveProfile((profile) => ({
     ...profile,
@@ -569,12 +366,143 @@ export function resetOverlayPositions() {
       },
     })),
     inlineBuffEntries: [],
-    buffGroups: ensureBuffGroups(profile).map((group) => ({
+    // Unset positions fall back to per-index defaults that do not overlap.
+    buffGroups: ensureBuffGroups(profile).map((group, index) => ({
       ...group,
-      position: { x: 40, y: 40 },
+      position: defaultBuffGroupPosition(index),
     })),
     individualMonitorAllGroup: profile.individualMonitorAllGroup
-      ? { ...profile.individualMonitorAllGroup, position: { x: 40, y: 40 } }
+      ? {
+          ...profile.individualMonitorAllGroup,
+          position: { ...DEFAULT_INDIVIDUAL_ALL_GROUP_POSITION },
+        }
       : null,
   }));
+}
+
+const DEFAULT_ICON_SIZE = 44;
+const DEFAULT_INDIVIDUAL_ALL_GROUP_POSITION = { x: 40, y: 310 };
+
+/** One fixed panel back to its default place and scale. */
+export function resetGroupLayout(
+  key: OverlayPositionKey,
+  scaleKey: OverlaySizeKey,
+) {
+  updateActiveProfile((profile) => ({
+    ...profile,
+    overlayPositions: {
+      ...ensureOverlayPositions(profile),
+      [key]: { ...DEFAULT_OVERLAY_POSITIONS[key] },
+    },
+    overlaySizes: {
+      ...ensureOverlaySizes(profile),
+      [scaleKey]: DEFAULT_OVERLAY_SIZES[scaleKey],
+    },
+  }));
+}
+
+export function resetSkillCdRegionLayout(regionId: string) {
+  updateActiveProfile((profile) => {
+    const defaults = resetSkillCdRegionPositions(profile).find(
+      (region) => region.id === regionId,
+    );
+    if (!defaults) return profile;
+    return {
+      ...profile,
+      skillCdRegions: setSkillCdRegionLayout(profile, regionId, {
+        position: defaults.position,
+        scale: 1,
+      }),
+    };
+  });
+}
+
+export function resetCustomPanelGroupLayout(groupId: string) {
+  updateCustomPanelGroups((groups) =>
+    groups.map((group, index) =>
+      group.id === groupId
+        ? {
+            ...group,
+            position: {
+              x: DEFAULT_OVERLAY_POSITIONS.customPanelGroup.x + index * 40,
+              y: DEFAULT_OVERLAY_POSITIONS.customPanelGroup.y + index * 40,
+            },
+            scale: 1,
+          }
+        : group,
+    ),
+  );
+}
+
+/** Drops the stored position and scale so the stacked default applies again. */
+export function resetResourceSectionLayout(key: string) {
+  updateActiveProfile((profile) => {
+    const stored = profile.resourceSectionLayouts?.[key];
+    if (!stored) return profile;
+    const next: ResourceSectionOverride = { ...stored };
+    delete next.position;
+    delete next.scale;
+    return {
+      ...profile,
+      resourceSectionLayouts: {
+        ...profile.resourceSectionLayouts,
+        [key]: next,
+      },
+    };
+  });
+}
+
+export function resetBuffGroupLayout(groupId: string) {
+  updateBuffGroups((groups) =>
+    groups.map((group, index) =>
+      group.id === groupId
+        ? {
+            ...group,
+            position: defaultBuffGroupPosition(index),
+            iconSize: DEFAULT_ICON_SIZE,
+          }
+        : group,
+    ),
+  );
+}
+
+export function resetIndividualAllGroupLayout() {
+  updateIndividualAllGroup((group) => ({
+    ...group,
+    position: { ...DEFAULT_INDIVIDUAL_ALL_GROUP_POSITION },
+    iconSize: DEFAULT_ICON_SIZE,
+  }));
+}
+
+/** Forgets one icon's stored place and size; it falls back to the icon grid. */
+export function resetIconLayout(
+  icon: { baseId: number } | { categoryKey: BuffCategoryKey },
+) {
+  updateActiveProfile((profile) => {
+    const positions = ensureOverlayPositions(profile);
+    const sizes = ensureOverlaySizes(profile);
+    if ("categoryKey" in icon) {
+      const categoryPositions = { ...(positions.categoryIconPositions ?? {}) };
+      const categorySizes = { ...(sizes.categoryIconSizes ?? {}) };
+      delete categoryPositions[icon.categoryKey];
+      delete categorySizes[icon.categoryKey];
+      return {
+        ...profile,
+        overlayPositions: {
+          ...positions,
+          categoryIconPositions: categoryPositions,
+        },
+        overlaySizes: { ...sizes, categoryIconSizes: categorySizes },
+      };
+    }
+    const iconPositions = { ...positions.iconBuffPositions };
+    const iconSizes = { ...sizes.iconBuffSizes };
+    delete iconPositions[icon.baseId];
+    delete iconSizes[icon.baseId];
+    return {
+      ...profile,
+      overlayPositions: { ...positions, iconBuffPositions: iconPositions },
+      overlaySizes: { ...sizes, iconBuffSizes: iconSizes },
+    };
+  });
 }
