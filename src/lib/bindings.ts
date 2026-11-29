@@ -2493,6 +2493,12 @@ export type VoiceSubject =
  */
 { kind: "rosterSkill"; skillId: number } |
 /**
+ * A fantasy skill (by skill id). `Started` = a teammate (not the local
+ * player) cast it; the rule's tier phrases follow the caster's remodel
+ * stage of that fantasy.
+ */
+{ kind: "teammateFantasy"; skillId: number } |
+/**
  * One effect slot of a counter rule.
  */
 { kind: "counter"; ruleId: number; slotId: number } |

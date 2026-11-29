@@ -40,6 +40,8 @@ export type VoiceBindingSubject =
   | { kind: "monsterSkill"; skillId: number }
   /** A battle-roster watched skill: a monster on the roster cast it. */
   | { kind: "rosterSkill"; skillId: number }
+  /** A fantasy (skill id): a teammate cast it. */
+  | { kind: "teammateFantasy"; skillId: number }
   | { kind: "minimapCue"; cueId: string }
   | { kind: "gameAlert"; alertKind: GameAlertKind };
 
@@ -66,11 +68,13 @@ export type VoiceEventSpec = {
   /** Whether the config carries `secondsBefore` (an `ExpiringIn` trigger). */
   expiring: boolean;
   /**
-   * Whether custom text for this event may use the `${阶数}` /
-   * `${remodelLevel}` fantasy-tier placeholder. Only buff/monsterBuff
-   * gained/lost triggers carry a resolvable tier.
+   * Whether the event knows a fantasy tier: custom text may use the
+   * `${阶数}` / `${remodelLevel}` placeholder and the config may carry
+   * per-tier rows (`tierRanges`). Buff / monster-buff gained and lost (the
+   * tier of the fantasy that applied it) and a teammate's fantasy cast (the
+   * caster's tier) do.
    */
-  supportsTierPlaceholder: boolean;
+  supportsTier: boolean;
   /** Label for `phrase.source === "auto"`; alerts use bundled presets. */
   autoSourceLabelKey?: MessageKey;
   autoText: (secondsBefore: number) => string;
@@ -85,6 +89,7 @@ export type OverviewGroup =
   | "entity"
   | "monsterSkill"
   | "rosterSkill"
+  | "teammateFantasy"
   | "minimap"
   | "alerts";
 
@@ -118,7 +123,10 @@ export type MonsterVoiceSlice = Pick<
   | "monsterSkillVoiceConfigs"
   | "rosterSkillEntries"
   | "rosterSkillVoiceConfigs"
->;
+  | "teammateFantasyVoiceConfigs"
+> &
+  /** Only names teammate fantasies, as their panel does. */
+  Partial<Pick<MonsterMonitorConfig, "fantasyAliases">>;
 
 /**
  * Snapshot of everything the adapters need to enumerate, label and read
@@ -152,6 +160,7 @@ export type VoiceBindingWriter = {
         | "entityVoiceConfigs"
         | "monsterSkillVoiceConfigs"
         | "rosterSkillVoiceConfigs"
+        | "teammateFantasyVoiceConfigs"
       >
     >,
   ): void;

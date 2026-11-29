@@ -8,6 +8,7 @@ import { monsterBuffAdapter } from "./subjects/monster-buff";
 import { monsterSkillAdapter } from "./subjects/monster-skill";
 import { rosterSkillAdapter } from "./subjects/roster-skill";
 import { skillAdapter } from "./subjects/skill";
+import { teammateFantasyAdapter } from "./subjects/teammate-fantasy";
 import type {
   VoiceBindingSubject,
   VoiceBindingSubjectKind,
@@ -28,6 +29,7 @@ export const VOICE_SUBJECT_ADAPTERS: readonly VoiceSubjectAdapter[] = [
   entityAdapter,
   monsterSkillAdapter,
   rosterSkillAdapter,
+  teammateFantasyAdapter,
   minimapCueAdapter,
   gameAlertAdapter,
 ] as readonly VoiceSubjectAdapter[];

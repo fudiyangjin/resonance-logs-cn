@@ -129,13 +129,20 @@ describe("collectBindings + phraseRequests", () => {
     expect(bindings[0]).toMatchObject({
       autoText: "狂暴已生效",
       language: "zhCn",
-      tiered: false,
+      tierTargets: {},
       trigger: {
         subject: { kind: "buff", buffId: 101 },
         event: { kind: "started" },
       },
     });
-    expect(bindings[1]!.tiered).toBe(true);
+    expect(Object.keys(bindings[1]!.tierTargets)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+    ]);
 
     expect(phraseRequests(bindings)).toEqual([
       {
@@ -562,8 +569,9 @@ describe("compileVoiceRules", () => {
       eventLabelKey: "voice.binding.event.onCast",
     });
     const lost = entries.find((e) => e.id === "voice:buff:101:lost")!;
-    expect(lost.tierPhraseIds).toEqual(["P-lost-2"]);
-    expect(lost.phrases).toHaveLength(7);
+    expect(lost.parts).toHaveLength(1);
+    expect(lost.parts[0]!.phraseIds).toContain("P-lost-2");
+    expect(lost.parts[0]!.phrases).toHaveLength(7);
     const mb = entries.find(
       (e) => e.id === "voice:monsterBuff:anySource:55:gained",
     )!;
@@ -848,5 +856,143 @@ describe("leadTiming", () => {
       leadAdvanceMs: 0,
       countdownFrom: 5,
     });
+  });
+});
+
+describe("per-tier rows", () => {
+  const emptyMonster = {
+    monitoredBuffIds: [],
+    selfAppliedBuffIds: [],
+    selfAppliedMonitorAll: false,
+    dbmAliases: {},
+    entityDurationEntries: [],
+    monsterSkillEntries: [],
+    rosterSkillEntries: [],
+  };
+
+  it("compiles tiers 0-4 to the base phrase's audio and tier 5 to its row", () => {
+    const bindings = collectBindings(
+      view({
+        skillProfile: {
+          selectedClass: "",
+          buffVoiceConfigs: {
+            "101": {
+              gained: {
+                ...custom("蒂娜来了"),
+                tierRanges: [
+                  {
+                    fromTier: 0,
+                    toTier: 4,
+                    phrase: { source: "phrase", phraseId: "P-recorded" },
+                  },
+                  {
+                    fromTier: 5,
+                    toTier: 5,
+                    phrase: { source: "custom", text: "满阶蒂娜" },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      }),
+    );
+    const index = indexOf(bindings, {
+      "voice:buff:101:gained": "P-base",
+      "voice:buff:101:gained:tier5": "P-high",
+    });
+    const [rule] = compileVoiceRules(bindings, index);
+    expect(rule).toMatchObject({
+      phraseId: "P-base",
+      phraseIdByTier: {
+        0: "P-recorded",
+        1: "P-recorded",
+        2: "P-recorded",
+        3: "P-recorded",
+        4: "P-recorded",
+        5: "P-high",
+      },
+    });
+    expect(phraseRequests(bindings).map((request) => request.text)).toEqual([
+      "蒂娜来了",
+      "满阶蒂娜",
+    ]);
+  });
+
+  it("leaves a tier out until its row's phrase exists", () => {
+    const bindings = collectBindings(
+      view({
+        skillProfile: {
+          selectedClass: "",
+          buffVoiceConfigs: {
+            "101": {
+              lost: {
+                ...auto(),
+                tierRanges: [
+                  {
+                    fromTier: 5,
+                    toTier: 5,
+                    phrase: { source: "custom", text: "满阶没了" },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      }),
+    );
+    const [rule] = compileVoiceRules(
+      bindings,
+      indexOf(bindings, { "voice:buff:101:lost": "P-base" }),
+    );
+    expect(rule!.phraseId).toBe("P-base");
+    expect(rule!.phraseIdByTier).toBeUndefined();
+  });
+
+  it("compiles a teammate fantasy cast to a started rule with tier phrases", () => {
+    const bindings = collectBindings(
+      view({
+        monster: {
+          ...emptyMonster,
+          fantasyAliases: { "3921": "时间" },
+          teammateFantasyVoiceConfigs: {
+            "3921": {
+              cast: {
+                ...auto(),
+                tierRanges: [
+                  {
+                    fromTier: 5,
+                    toTier: 5,
+                    phrase: { source: "custom", text: "满阶时间" },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      }),
+    );
+    expect(bindings.map((binding) => binding.ruleKey)).toEqual([
+      "voice:teammateFantasy:3921:cast",
+    ]);
+    expect(bindings[0]!.autoText).toBe("队友时间已释放");
+    const index = indexOf(bindings, {
+      "voice:teammateFantasy:3921:cast": "P-cast",
+      "voice:teammateFantasy:3921:cast:tier5": "P-cast-5",
+    });
+    expect(compileVoiceRules(bindings, index)).toEqual([
+      {
+        id: "voice:teammateFantasy:3921:cast",
+        enabled: true,
+        trigger: {
+          subject: { kind: "teammateFantasy", skillId: 3921 },
+          event: { kind: "started" },
+        },
+        phraseId: "P-cast",
+        phraseIdByTier: { 5: "P-cast-5" },
+        priority: 0,
+        cooldownMs: 2000,
+      },
+    ]);
   });
 });

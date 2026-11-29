@@ -2053,6 +2053,13 @@ export const zhCNMessages = {
   "monsterMonitor.fantasy.groupTitle": "队友幻想",
   "monsterMonitor.fantasy.empty": "尚未添加队友幻想",
   "monsterMonitor.fantasy.styleTitle": "队友幻想面板样式",
+  "monsterMonitor.fantasy.voice.group": "队友幻想施放",
+  "monsterMonitor.fantasy.voice.title": "队友施放播报",
+  "monsterMonitor.fantasy.voice.description":
+    "队友（不含自己）施放这些幻想时播报，可以按施放者的幻想阶数播不同的语音。和上面的面板列表、显示开关无关。",
+  "monsterMonitor.fantasy.voice.search": "搜索要播报的幻想名称或技能 ID",
+  "monsterMonitor.fantasy.voice.empty": "尚未添加播报的幻想",
+  "monsterMonitor.fantasy.voice.remove": "移除",
   "monsterMonitor.priority.title": "Buff 优先级",
   "monsterMonitor.priority.description":
     "自定义怪物 Buff 的显示排序。排在前面的 Buff 会优先显示。",
@@ -3009,6 +3016,15 @@ export const zhCNMessages = {
   "voice.binding.customPlaceholder": "输入自定义播报文本",
   "voice.binding.tierPlaceholderHint":
     "可使用 ${阶数}（或 ${remodelLevel}）插入幻想阶数，如「蒂娜${阶数}已生效」在5阶时播报为「蒂娜5阶已生效」",
+  "voice.binding.tierRanges.add": "+ 按阶数另设语音",
+  "voice.binding.tierRanges.from": "起始阶数",
+  "voice.binding.tierRanges.until": "结束阶数",
+  "voice.binding.tierRanges.tier": "{tier} 阶",
+  "voice.binding.tierRanges.to": "至",
+  "voice.binding.tierRanges.remove": "删除",
+  "voice.binding.tierRanges.textPlaceholder": "这几阶播报的文本",
+  "voice.binding.tierRanges.hint":
+    "阶数未知或没有设置的阶数播上面的语音；文本里也可以用 ${阶数}",
   "voice.binding.pickPhrase": "选择短语",
   "voice.binding.secondsBefore": "提前 {seconds} 秒",
   "voice.binding.finishBefore": "提前念完",
@@ -3067,6 +3083,7 @@ export const zhCNMessages = {
   "voice.bindings.navigate.entity": "前往实体持续时间",
   "voice.bindings.navigate.monsterSkill": "前往怪物技能",
   "voice.bindings.navigate.rosterSkill": "前往战斗名单",
+  "voice.bindings.navigate.teammateFantasy": "前往队友幻想",
   "voice.bindings.generateMissing": "一键生成缺失语音",
   "voice.bindings.generateMissing.none": "没有待生成的语音",
   "voice.bindings.tryPlay": "试听",

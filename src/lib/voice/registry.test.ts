@@ -47,6 +47,7 @@ describe("VOICE_SUBJECT_ADAPTERS", () => {
         "monsterSkill",
         "rosterSkill",
         "skill",
+        "teammateFantasy",
       ].sort(),
     );
     expect(overviewGroups().map((group) => group.group)).toEqual([
@@ -58,6 +59,7 @@ describe("VOICE_SUBJECT_ADAPTERS", () => {
       "entity",
       "monsterSkill",
       "rosterSkill",
+      "teammateFantasy",
       "minimap",
       "alerts",
     ]);
@@ -172,11 +174,7 @@ describe("auto text golden values", () => {
       ["expiring", "狂暴还有3秒失效"],
       ["lost", "狂暴已失效"],
     ]);
-    expect(buffEvents.map((e) => e.supportsTierPlaceholder)).toEqual([
-      true,
-      false,
-      true,
-    ]);
+    expect(buffEvents.map((e) => e.supportsTier)).toEqual([true, false, true]);
 
     const monsterEvents = byKind("monsterBuff").events(view, {
       kind: "monsterBuff",
@@ -433,5 +431,42 @@ describe("rosterSkill adapter", () => {
       { enabled: false, phrase: { source: "auto" } },
     );
     expect(Object.keys(patched)).toEqual(["rosterSkillVoiceConfigs"]);
+  });
+});
+
+describe("teammate fantasy adapter", () => {
+  const a = byKind("teammateFantasy");
+  const s = { kind: "teammateFantasy", skillId: 3921 } as const;
+
+  it("is its own list, named like the fantasy panel, and takes tier phrases", () => {
+    const view = emptyView();
+    view.monster.teammateFantasyVoiceConfigs = {
+      "3921": { cast: { enabled: true, phrase: { source: "auto" } } },
+    };
+    view.monster.fantasyAliases = { "3921": "时间" };
+    expect(a.enumerate(view)).toEqual([s]);
+    const [event] = a.events(view, s);
+    expect(event).toMatchObject({ eventKind: "cast", supportsTier: true });
+    expect(event!.autoText(0)).toBe("队友时间已释放");
+    expect(a.trigger(s, "cast", 0)).toEqual({
+      subject: { kind: "teammateFantasy", skillId: 3921 },
+      event: { kind: "started" },
+    });
+
+    let patched: Record<string, unknown> = {};
+    a.write(
+      {
+        updateSkillProfile: () => {},
+        patchMonster: (patch) => {
+          patched = patch(view.monster);
+        },
+        updateMechanicVoiceConfigs: () => {},
+        updateAlertConfigs: () => {},
+      },
+      s,
+      "cast",
+      { enabled: false, phrase: { source: "auto" } },
+    );
+    expect(Object.keys(patched)).toEqual(["teammateFantasyVoiceConfigs"]);
   });
 });

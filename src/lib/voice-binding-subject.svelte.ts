@@ -34,8 +34,11 @@ export type VoiceBindingEventDef = {
   language?: VoiceLanguage;
   /** Label for `phrase.source === "auto"`. Alerts use bundled presets. */
   autoSourceLabelKey?: MessageKey;
-  /** Whether custom text may use the `${阶数}` / `${remodelLevel}` placeholder. */
-  supportsTierPlaceholder: boolean;
+  /**
+   * Whether the event knows a fantasy tier: custom text may use the
+   * `${阶数}` / `${remodelLevel}` placeholder and per-tier rows apply.
+   */
+  supportsTier: boolean;
   /** Bundled-prompt subjects keep fixed phrase names (see `phrase-key.ts`). */
   fixedPhraseName: boolean;
 };
@@ -70,7 +73,7 @@ export function subjectEvents(
     ...(spec.autoSourceLabelKey
       ? { autoSourceLabelKey: spec.autoSourceLabelKey }
       : {}),
-    supportsTierPlaceholder: spec.supportsTierPlaceholder,
+    supportsTier: spec.supportsTier,
     fixedPhraseName: adapter.fixedPhraseName === true,
   }));
 }
@@ -106,7 +109,8 @@ export function updateSubjectEvent(
       phrase: config.phrase,
       autoText: spec.autoText(secondsBeforeOf(config)),
       language: adapter.language(view),
-      supportsTier: spec.supportsTierPlaceholder,
+      supportsTier: spec.supportsTier,
+      tierRanges: config.tierRanges,
       fixedName: adapter.fixedPhraseName === true,
       includePreview: true,
     }).map((phrase) => phrase.name);

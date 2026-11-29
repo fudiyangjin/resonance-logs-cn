@@ -66,14 +66,14 @@ export const dbmAdapter: VoiceSubjectAdapter<DbmSubject> = {
         eventKind: "onCast",
         labelKey: "voice.binding.event.onCast",
         expiring: false,
-        supportsTierPlaceholder: false,
+        supportsTier: false,
         autoText: () => dbmAutoText(name, "onCast"),
       },
       {
         eventKind: "expiring",
         labelKey: "voice.binding.event.expiring",
         expiring: true,
-        supportsTierPlaceholder: false,
+        supportsTier: false,
         autoText: (s) => dbmAutoText(name, "expiring", s),
       },
     ];

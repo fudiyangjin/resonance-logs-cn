@@ -363,6 +363,13 @@ pub enum VoiceSubject {
         #[serde(rename = "skillId")]
         skill_id: i32,
     },
+    /// A fantasy skill (by skill id). `Started` = a teammate (not the local
+    /// player) cast it; the rule's tier phrases follow the caster's remodel
+    /// stage of that fantasy.
+    TeammateFantasy {
+        #[serde(rename = "skillId")]
+        skill_id: i32,
+    },
     /// One effect slot of a counter rule.
     Counter {
         #[serde(rename = "ruleId")]
@@ -429,7 +436,7 @@ impl VoiceTrigger {
                     S::MonsterSkill { .. },
                     E::Started | E::MonsterSkillCast { .. }
                 )
-                | (S::Alert { .. }, E::Started)
+                | (S::TeammateFantasy { .. } | S::Alert { .. }, E::Started)
         );
         if ok {
             Ok(())

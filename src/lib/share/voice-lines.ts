@@ -6,7 +6,6 @@
 import type { MessageKey } from "$lib/i18n/index.svelte";
 import { collectBindings } from "$lib/voice/compile";
 import type { BindingPhraseInput } from "$lib/voice/phrase-key";
-import { adapterFor } from "$lib/voice/registry";
 import type { VoiceBindingView } from "$lib/voice/subject-types";
 import type { ProfileSet } from "./types";
 
@@ -54,13 +53,6 @@ export function shareVoiceLines(
         : binding.phrase.source === "auto"
           ? binding.autoText
           : "",
-    input: {
-      ruleKey: binding.ruleKey,
-      phrase: binding.phrase,
-      autoText: binding.autoText,
-      language: binding.language,
-      supportsTier: binding.tiered,
-      fixedName: adapterFor(binding.subject).fixedPhraseName === true,
-    },
+    input: binding.phraseInput,
   }));
 }

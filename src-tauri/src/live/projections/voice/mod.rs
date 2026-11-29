@@ -12,7 +12,8 @@
 //! watched entities, boss mechanics and roster skill cooldowns once per
 //! batch, and only when their input's revision moved. Casts and alerts are
 //! plain event edges; roster casts arrive pre-judged from the battle roster
-//! (see [`VoiceProjection::on_roster_cast`]).
+//! (see [`VoiceProjection::on_roster_cast`]), and a teammate's fantasy cast
+//! speaks the phrase of the caster's remodel stage.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
@@ -24,8 +25,8 @@ use crate::live::projections::monster_roster::MonsterRosterProjection;
 use crate::live::projections::monster_skill_watch::is_world_monster;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
-    BatchId, BuffTransition, DomainEnvelope, DomainEvent, MonoTimeMs, SkillPhase, TimerKey,
-    VoiceLeadSubject, VoiceRuleHandle, VoiceTimer,
+    BatchId, BuffTransition, DomainEnvelope, DomainEvent, EntityUuid, MonoTimeMs, SkillPhase,
+    TimerKey, VoiceLeadSubject, VoiceRuleHandle, VoiceTimer,
 };
 use crate::live::runtime::scheduler::DeadlineScheduler;
 use crate::voice::models::{
@@ -42,6 +43,7 @@ mod monster_cast;
 mod roster;
 mod rule_book;
 mod skill;
+mod teammate_fantasy;
 #[cfg(test)]
 mod tests;
 
@@ -129,6 +131,8 @@ pub struct VoiceProjection {
     /// is one cue.
     cast_batch: Option<BatchId>,
     casts_fired: HashSet<SubjectKey>,
+    /// Each teammate's last announced cast instance (`AttrSkillUuid`).
+    teammate_casts: HashMap<EntityUuid, i64>,
     seen: SeenInputs,
     /// Cues matched since the last [`Self::take_cues`].
     pending_cues: Vec<VoiceCueIntent>,
@@ -230,6 +234,7 @@ impl VoiceProjection {
         self.entity_presence.clear();
         self.cast_batch = None;
         self.casts_fired.clear();
+        self.teammate_casts.clear();
         self.seen = SeenInputs::default();
     }
 
@@ -262,7 +267,8 @@ impl VoiceProjection {
                 };
                 self.refresh_buffs(entities, reason, now_ms, now_mono, scheduler);
             }
-            DomainEvent::EntityDisappeared { .. } => {
+            DomainEvent::EntityDisappeared { entity } => {
+                self.teammate_casts.remove(&entity.uuid);
                 self.refresh_buffs(
                     entities,
                     VoiceSyncReason::Runtime,
@@ -295,7 +301,26 @@ impl VoiceProjection {
                 phase: SkillPhase::CastStarted,
                 ..
             } if entities.local_player() == Some(*caster) => {
-                self.fire_started(SubjectKey::Skill(*skill_id), now_ms);
+                self.fire_started(SubjectKey::Skill(*skill_id), now_ms, None);
+            }
+            DomainEvent::SkillLifecycleChanged {
+                caster,
+                skill_id,
+                phase: SkillPhase::Observed,
+                ..
+            } if !self
+                .book
+                .matching(SubjectKey::TeammateFantasy(*skill_id))
+                .is_empty()
+                && teammate_fantasy::is_teammate(entities, *caster) =>
+            {
+                self.on_teammate_fantasy_cast(
+                    *caster,
+                    *skill_id,
+                    envelope.batch_id,
+                    now_ms,
+                    entities,
+                );
             }
             DomainEvent::SkillLifecycleChanged {
                 caster,
@@ -310,15 +335,19 @@ impl VoiceProjection {
             {
                 let key = SubjectKey::MonsterSkill(*skill_id);
                 if self.is_first_cast(key, envelope.batch_id) {
-                    self.fire_started(key, now_ms);
+                    self.fire_started(key, now_ms, None);
                     self.schedule_monster_cast(*skill_id, now_ms, now_mono, scheduler);
                 }
             }
             DomainEvent::BossMechanicStarted(mechanic) => {
-                self.fire_started(SubjectKey::BossDbm(mechanic.base_skill_id), now_ms);
+                self.fire_started(SubjectKey::BossDbm(mechanic.base_skill_id), now_ms, None);
             }
             DomainEvent::MatchmakingPopped => {
-                self.fire_started(SubjectKey::Alert(AlertKind::MatchmakingPopped), now_ms);
+                self.fire_started(
+                    SubjectKey::Alert(AlertKind::MatchmakingPopped),
+                    now_ms,
+                    None,
+                );
             }
             DomainEvent::SceneChanged { .. } => {
                 self.monster_casts.clear();
@@ -332,10 +361,14 @@ impl VoiceProjection {
                 );
             }
             DomainEvent::ReadyCheckStarted => {
-                self.fire_started(SubjectKey::Alert(AlertKind::ReadyCheckStarted), now_ms);
+                self.fire_started(
+                    SubjectKey::Alert(AlertKind::ReadyCheckStarted),
+                    now_ms,
+                    None,
+                );
             }
             DomainEvent::TeamVoteStarted => {
-                self.fire_started(SubjectKey::Alert(AlertKind::TeamVoteStarted), now_ms);
+                self.fire_started(SubjectKey::Alert(AlertKind::TeamVoteStarted), now_ms, None);
             }
             DomainEvent::DeadlineReached {
                 key,
@@ -461,7 +494,7 @@ impl VoiceProjection {
     /// Fires `key`'s `Started` rules at most once per batch.
     fn fire_cast_once(&mut self, key: SubjectKey, batch: BatchId, now_ms: i64) {
         if self.is_first_cast(key, batch) {
-            self.fire_started(key, now_ms);
+            self.fire_started(key, now_ms, None);
         }
     }
 
@@ -477,8 +510,8 @@ impl VoiceProjection {
     }
 
     /// Fires every `Started` rule on `key`: casts and alerts are
-    /// instantaneous edges.
-    fn fire_started(&mut self, key: SubjectKey, now_ms: i64) {
+    /// instantaneous edges. `tier` picks a rule's tier phrase when known.
+    fn fire_started(&mut self, key: SubjectKey, now_ms: i64, tier: Option<u8>) {
         let mut handles = std::mem::take(&mut self.handles);
         handles.clear();
         handles.extend(self.book.matching(key).iter().copied().filter(|handle| {
@@ -487,7 +520,7 @@ impl VoiceProjection {
                 .is_some_and(|rule| rule.trigger.event == VoiceEvent::Started)
         }));
         for &handle in &handles {
-            self.fire(handle, now_ms, None, None);
+            self.fire(handle, now_ms, tier, None);
         }
         self.handles = handles;
     }

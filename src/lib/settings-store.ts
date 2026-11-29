@@ -503,9 +503,27 @@ export function resolveVoicePriority(priority: number | undefined): number {
 }
 
 /** A single trigger (e.g. "buff gained") toggled on/off with its phrase. */
+/**
+ * One row of an event's per-tier phrases: a fantasy remodel stage from
+ * `fromTier` to `toTier` (both inclusive, 0-5) speaks `phrase` instead of
+ * the event's own phrase. Custom text may use the tier placeholder; auto
+ * speaks the event's auto text (also what a shared library phrase becomes
+ * when it cannot travel).
+ */
+export type VoiceTierRange = {
+  fromTier: number;
+  toTier: number;
+  phrase: VoicePhraseBinding;
+};
+
 export type VoiceEventConfig = {
   enabled: boolean;
   phrase: VoicePhraseBinding;
+  /**
+   * Buff / monster-buff gained and lost, teammate fantasy cast only. Tiers
+   * no row covers, and an unknown tier, speak `phrase`.
+   */
+  tierRanges?: VoiceTierRange[] | undefined;
   /** Monster skill only. An absent value starts the phrase on detection. */
   castDelaySeconds?: number | undefined;
   /** Monster skill only. Count down to the end of its display time. */
@@ -649,6 +667,27 @@ export type RosterSkillVoiceConfig = MonsterSkillVoiceConfig & {
 };
 
 export type RosterSkillVoiceConfigMap = Record<string, RosterSkillVoiceConfig>;
+
+/** Voice bindings for one fantasy: when a teammate casts it. */
+export type TeammateFantasyVoiceConfig = {
+  cast?: VoiceEventConfig;
+};
+
+export type TeammateFantasyVoiceConfigMap = Record<
+  string,
+  TeammateFantasyVoiceConfig
+>;
+
+/** Teammate fantasy voice configs without the empty entries. */
+export function ensureTeammateFantasyVoiceConfigs(
+  configs: TeammateFantasyVoiceConfigMap | null | undefined,
+): TeammateFantasyVoiceConfigMap {
+  const next: TeammateFantasyVoiceConfigMap = {};
+  for (const [skillId, config] of Object.entries(configs ?? {})) {
+    if (config?.cast) next[skillId] = config;
+  }
+  return next;
+}
 
 /** Monster-skill or roster-skill voice configs without the empty entries. */
 export function ensureMonsterSkillVoiceConfigs<
@@ -1485,6 +1524,12 @@ export type MonsterMonitorConfig = {
    * (as a string). Spoken only for monsters on the roster.
    */
   rosterSkillVoiceConfigs?: RosterSkillVoiceConfigMap;
+  /**
+   * Voice bindings for teammates' fantasy casts, keyed by fantasy skill id
+   * (as a string). A list of its own: the fantasy panel's whitelist plays
+   * no part.
+   */
+  teammateFantasyVoiceConfigs?: TeammateFantasyVoiceConfigMap;
   fantasyShowAll: boolean;
   buffPriorityIds: number[];
   buffAliases: BuffAliasMap;
@@ -2369,6 +2414,7 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     entityVoiceConfigs: {},
     monsterSkillVoiceConfigs: {},
     rosterSkillVoiceConfigs: {},
+    teammateFantasyVoiceConfigs: {},
     fantasyShowAll: false,
     buffPriorityIds: [],
     buffAliases: {},
@@ -2464,6 +2510,7 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "entityVoiceConfigs",
   "monsterSkillVoiceConfigs",
   "rosterSkillVoiceConfigs",
+  "teammateFantasyVoiceConfigs",
   "fantasyShowAll",
   "buffPriorityIds",
   "buffAlerts",

@@ -66,6 +66,54 @@ export function resolveFantasyDisplayName(
   return `#${skillId}`;
 }
 
+/** A fantasy as the teammate fantasy settings list it. */
+export type FantasyOption = {
+  skillId: number;
+  /** The user's alias, else the fantasy's name. */
+  label: string;
+  /** Chinese name, searchable whatever the UI language. */
+  zhName: string;
+};
+
+/** Every fantasy, by label. */
+export function fantasyOptions(
+  aliases: Readonly<Record<string, string>> | undefined,
+  locale = getLocale(),
+): FantasyOption[] {
+  return FANTASY_SKILL_IDS.map(
+    (skillId): FantasyOption => ({
+      skillId,
+      label:
+        aliases?.[String(skillId)]?.trim() ||
+        resolveFantasyDisplayName(skillId, locale),
+      zhName: resolveFantasyDisplayName(skillId, "zh-CN"),
+    }),
+  ).sort(
+    (left, right) =>
+      left.label.localeCompare(right.label, "zh-Hans-CN") ||
+      left.skillId - right.skillId,
+  );
+}
+
+/** Options whose id, label or Chinese name contains `keyword`, at most 40. */
+export function searchFantasyOptions(
+  options: readonly FantasyOption[],
+  keyword: string,
+  excluded: (skillId: number) => boolean,
+): FantasyOption[] {
+  const needle = keyword.trim().toLowerCase();
+  if (!needle) return [];
+  return options
+    .filter(
+      (item) =>
+        !excluded(item.skillId) &&
+        (`${item.skillId}`.includes(needle) ||
+          item.label.toLowerCase().includes(needle) ||
+          item.zhName.toLowerCase().includes(needle)),
+    )
+    .slice(0, 40);
+}
+
 export type FantasyCastDisplay = {
   id: string;
   name: string;

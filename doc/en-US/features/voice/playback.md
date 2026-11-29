@@ -41,10 +41,21 @@ Some buffs are applied by a fantasy, and the source fantasy has a tier from **0 
 
 The app only recognizes these two exact tokens (in any UI language). The placeholder is always replaced with the tier number followed by the Chinese tier character 阶 (for example `5阶`), whatever the UI language is. For example, with the custom text "Tina${remodelLevel} active", when your Tina is tier 5 the announcement is "Tina5阶 active". Preview the line to check how your voice pronounces it.
 
-- It only works in the "On gain / On expiry" events of **Live Monitor Buff** and **Monster Buff**. "x seconds left", counters, Boss DBM and dungeon mechanics do not expand the tier.
+- It only works in the "On gain / On expiry" events of **Live Monitor Buff** and **Monster Buff**, and in **{{ui:voice.binding.event.cast}}** of [teammate fantasies](../monster/status.md#teammate-cast-voice). "x seconds left", counters, Boss DBM and dungeon mechanics do not expand the tier.
 - The app generates one audio clip for each tier 0–5, plus a fallback line with the placeholder removed, which is used when the tier cannot be determined.
-- **Preview** plays the tier 5 example; in real combat the audio is picked according to the tier detected at that moment.
+- **Preview** plays the tier 5 example (or the highest tier without a voice of its own, when tier 5 has one); in real combat the audio is picked according to the tier detected at that moment.
 - After editing the text, remember to click **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.overview}}**.
+
+### Different voices by tier
+
+Once one of the events above is on, **{{ui:voice.binding.tierRanges.add}}** appears below it. Each row picks a range of tiers and what those tiers say: the automatic line, custom text (which may also use the placeholder) or a phrase library reference. Each row has its own voice, generate and preview buttons.
+
+For example, to say "Tina is up" at tiers 0–4 and "Max Tina" at tier 5: set the voice above to "Tina is up", then add a row "Tier 5 to Tier 5" with "Max Tina".
+
+- Rows never overlap. A tier no row covers, and an unknown tier, plays the voice above.
+- Row text without the placeholder is one audio clip for all its tiers; with it, one clip per tier.
+- The tier is taken when the buff appears or disappears, or when the teammate casts. A buff refreshed by a higher tier while it is still up is not announced again.
+- Exported loadouts and shared schemes carry the rows.
 
 Buffs whose source fantasy tier can be detected are also shown as "Name | Tier n" in the overlay, whether or not voice is configured. For a complete example, see [Example: Voice alert when Tina's CD is ready](../monitor/examples/tina-cd.md).
 

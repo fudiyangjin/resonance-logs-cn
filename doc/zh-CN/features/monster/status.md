@@ -23,6 +23,16 @@
 
 **{{ui:monsterMonitor.fantasy.styleTitle}}** 可以调整行距、字号和颜色。
 
+### 队友施放播报
+
+**{{ui:monsterMonitor.fantasy.voice.title}}** 在队友施放所选幻想时播报，默认文案如「队友蒂娜已释放」。
+
+- 搜索幻想名称或技能 ID 添加，开启 **{{ui:voice.binding.event.cast}}** 后才会保存；
+- 只播报队伍里的其他人：自己施放不播（自己的幻想在 [技能 CD](../monitor/skill-cd.md) 里设置），附近不在队伍里的玩家也不播；20 人团时团里所有人都算；
+- 这份列表和上面的面板列表、**{{ui:monsterMonitor.fantasy.showAll}}**、浮窗是否显示都无关；
+- 可以 [按施放者的幻想阶数播不同的语音](../voice/playback.md#按阶数播不同的语音)，例如满阶的时间法令单独提醒；
+- 文案里不能带队友的名字：语音是按文字提前生成的。几名队友同时放同一个幻想只播一次。
+
 > [!NOTE]
 > **韧性条区**、**生命条区** 默认关闭，需要在 [启用窗口](./overlay.md) 中打开。
 

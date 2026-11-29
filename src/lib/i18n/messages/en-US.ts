@@ -2225,6 +2225,14 @@ export const enUSMessages = {
   "monsterMonitor.fantasy.groupTitle": "Teammate Fantasies",
   "monsterMonitor.fantasy.empty": "No teammate fantasies added",
   "monsterMonitor.fantasy.styleTitle": "Teammate Fantasy Panel Style",
+  "monsterMonitor.fantasy.voice.group": "Teammate Fantasy Casts",
+  "monsterMonitor.fantasy.voice.title": "Teammate Cast Voice",
+  "monsterMonitor.fantasy.voice.description":
+    "Announced when a teammate (not you) casts one of these fantasies; each can play a different voice by the caster's fantasy tier. The panel list and display switch above play no part.",
+  "monsterMonitor.fantasy.voice.search":
+    "Search a fantasy name or skill ID to announce",
+  "monsterMonitor.fantasy.voice.empty": "No fantasies announced yet",
+  "monsterMonitor.fantasy.voice.remove": "Remove",
   "monsterMonitor.priority.title": "Buff Priority",
   "monsterMonitor.priority.description":
     "Customize monster buff display order. Buffs higher in the list are shown first.",
@@ -3213,6 +3221,15 @@ export const enUSMessages = {
   "voice.binding.customPlaceholder": "Enter custom broadcast text",
   "voice.binding.tierPlaceholderHint":
     'Use ${remodelLevel} (or ${阶数}) to insert the fantasy tier, e.g. "Tina Tier ${remodelLevel} active" becomes "Tina Tier 5 active" at tier 5',
+  "voice.binding.tierRanges.add": "+ Different voice for some tiers",
+  "voice.binding.tierRanges.from": "From tier",
+  "voice.binding.tierRanges.until": "To tier",
+  "voice.binding.tierRanges.tier": "Tier {tier}",
+  "voice.binding.tierRanges.to": "to",
+  "voice.binding.tierRanges.remove": "Remove",
+  "voice.binding.tierRanges.textPlaceholder": "Text spoken for these tiers",
+  "voice.binding.tierRanges.hint":
+    "An unknown tier, or one no row covers, plays the voice above; ${remodelLevel} also works in this text",
   "voice.binding.pickPhrase": "Select phrase",
   "voice.binding.secondsBefore": "{seconds}s before",
   "voice.binding.finishBefore": "Finish by then",
@@ -3274,6 +3291,7 @@ export const enUSMessages = {
   "voice.bindings.navigate.entity": "Go to Entity Duration",
   "voice.bindings.navigate.monsterSkill": "Go to Monster Skills",
   "voice.bindings.navigate.rosterSkill": "Go to Battle Roster",
+  "voice.bindings.navigate.teammateFantasy": "Go to Teammate Fantasies",
   "voice.bindings.generateMissing": "Generate missing voices",
   "voice.bindings.generateMissing.none": "No pending voices to generate",
   "voice.bindings.tryPlay": "Preview",

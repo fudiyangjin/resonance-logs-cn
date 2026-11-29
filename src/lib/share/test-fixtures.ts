@@ -70,7 +70,19 @@ export function richProfileSet(): ProfileSet {
   };
   skill.buffVoiceConfigs = {
     "-101": { gained: said("组合来了") },
-    "2110054": { expiring: { ...auto, secondsBefore: 3, countdown: true } },
+    "2110054": {
+      expiring: { ...auto, secondsBefore: 3, countdown: true },
+      gained: {
+        ...said("蒂娜来了"),
+        tierRanges: [
+          {
+            fromTier: 5,
+            toTier: 5,
+            phrase: { source: "custom", text: "满阶蒂娜" },
+          },
+        ],
+      },
+    },
   };
   skill.buffGroups = [
     {
@@ -172,6 +184,21 @@ export function richProfileSet(): ProfileSet {
   monster.teammateCdSkills = { wind_knight: [1001, 1002] };
   monster.fantasyWhitelistSkillIds = [3925];
   monster.fantasyAliases = { "3925": "幻" };
+  // Voiced but not whitelisted: the voice list is its own.
+  monster.teammateFantasyVoiceConfigs = {
+    "3921": {
+      cast: {
+        ...auto,
+        tierRanges: [
+          {
+            fromTier: 0,
+            toTier: 4,
+            phrase: { source: "custom", text: "低阶" },
+          },
+        ],
+      },
+    },
+  };
   monster.dbmAliases = { "3310021": "撞球" };
   monster.dbmVoiceConfigs = { "3310021": { onCast: said("撞球") } };
   monster.entityDurationEntries = [

@@ -11,10 +11,12 @@ import {
   type VoicePhraseBinding,
 } from "$lib/settings-store";
 import {
-  bindingPhrases,
-  hasTierPlaceholder,
   managedSlotOf,
+  planPhrases,
+  tierPlan,
   type BindingPhrase,
+  type BindingPhraseInput,
+  type TierTarget,
 } from "./phrase-key";
 import { VOICE_SUBJECT_ADAPTERS } from "./registry";
 import type {
@@ -30,6 +32,7 @@ export {
   type BindingPhrase,
   type BindingPhraseInput,
 } from "./phrase-key";
+export type { TierTarget } from "./phrase-key";
 
 export const DEFAULT_COOLDOWN_MS = 2000;
 const DEFAULT_SECONDS_BEFORE = 5;
@@ -49,11 +52,16 @@ export type VoiceBinding = {
   /** `null` for frontend-played subjects (minimap cues). */
   trigger: VoiceTrigger | null;
   castDisplayMs?: number | undefined;
-  /** Custom text using the fantasy tier placeholder compiles to tier variants. */
-  tiered: boolean;
   bundledFallback: boolean;
+  /** What `phrases` were planned from; GC re-plans it with the preview. */
+  phraseInput: BindingPhraseInput;
   /** The managed phrases this binding speaks through (no preview variant). */
   phrases: readonly BindingPhrase[];
+  /**
+   * Tiers that speak something other than the base phrase: tier-placeholder
+   * text and per-tier rows. Empty otherwise.
+   */
+  tierTargets: Partial<Record<number, TierTarget>>;
 };
 
 export type PhraseRequest = {
@@ -155,6 +163,16 @@ export function collectBindings(
         const seconds = secondsBeforeOf(config);
         const ruleKey = adapter.ruleKey(subject, spec.eventKind);
         const autoText = spec.autoText(seconds);
+        const phraseInput: BindingPhraseInput = {
+          ruleKey,
+          phrase: config.phrase,
+          autoText,
+          language,
+          supportsTier: spec.supportsTier,
+          tierRanges: config.tierRanges,
+          fixedName: adapter.fixedPhraseName === true,
+        };
+        const plan = tierPlan(phraseInput);
         bindings.push({
           ruleKey,
           subject,
@@ -173,23 +191,14 @@ export function collectBindings(
             adapter.runtime === "backend"
               ? adapter.trigger(subject, spec.eventKind, seconds)
               : null,
-          tiered:
-            spec.supportsTierPlaceholder &&
-            config.phrase.source === "custom" &&
-            hasTierPlaceholder(config.phrase.text),
           bundledFallback: adapter.readyWithoutPhrase(
             view,
             subject,
             spec.eventKind,
           ),
-          phrases: bindingPhrases({
-            ruleKey,
-            phrase: config.phrase,
-            autoText,
-            language,
-            supportsTier: spec.supportsTierPlaceholder,
-            fixedName: adapter.fixedPhraseName === true,
-          }),
+          phraseInput,
+          phrases: planPhrases(plan),
+          tierTargets: plan.targets,
         });
       }
     }
@@ -291,16 +300,20 @@ export function resolvePhraseId(
   return base ? phraseIdFor(base.name, index, resolution) : null;
 }
 
+/** Phrase id per tier that speaks something other than the base phrase. */
 export function resolveTierPhraseIds(
   binding: VoiceBinding,
   index: PhraseIndex,
   resolution: PhraseResolution = "playable",
 ): Record<number, string> {
   const byTier: Record<number, string> = {};
-  for (const phrase of binding.phrases) {
-    if (phrase.variant?.kind !== "tier") continue;
-    const id = phraseIdFor(phrase.name, index, resolution);
-    if (id) byTier[phrase.variant.tier] = id;
+  for (const [tier, target] of Object.entries(binding.tierTargets)) {
+    if (!target) continue;
+    const id =
+      "phraseId" in target
+        ? target.phraseId
+        : phraseIdFor(target.name, index, resolution);
+    if (id) byTier[Number(tier)] = id;
   }
   return byTier;
 }
@@ -323,10 +336,8 @@ export function compileVoiceRules(
       priority: resolveVoicePriority(binding.config.priority),
       cooldownMs: DEFAULT_COOLDOWN_MS,
     };
-    if (binding.tiered) {
-      const byTier = resolveTierPhraseIds(binding, index);
-      rule.phraseIdByTier = Object.keys(byTier).length > 0 ? byTier : null;
-    }
+    const byTier = resolveTierPhraseIds(binding, index);
+    if (Object.keys(byTier).length > 0) rule.phraseIdByTier = byTier;
     if (
       binding.subject.kind === "monsterSkill" &&
       rule.trigger.event.kind === "started"

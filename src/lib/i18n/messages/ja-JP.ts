@@ -2190,6 +2190,15 @@ export const jaJPMessages = {
   "monsterMonitor.fantasy.groupTitle": "味方幻想",
   "monsterMonitor.fantasy.empty": "味方幻想は未追加です",
   "monsterMonitor.fantasy.styleTitle": "味方幻想パネルスタイル",
+  "monsterMonitor.fantasy.voice.group": "味方幻想の発動",
+  "monsterMonitor.fantasy.voice.title": "味方の発動を読み上げ",
+  "monsterMonitor.fantasy.voice.description":
+    "味方（自分を除く）がこれらのファンタジーを発動したときに読み上げます。発動者のファンタジー階級ごとに別の音声にできます。上のパネル一覧や表示スイッチとは関係ありません。",
+  "monsterMonitor.fantasy.voice.search":
+    "読み上げるファンタジー名またはスキル ID を検索",
+  "monsterMonitor.fantasy.voice.empty":
+    "読み上げるファンタジーはまだありません",
+  "monsterMonitor.fantasy.voice.remove": "削除",
   "monsterMonitor.priority.title": "Buff 優先度",
   "monsterMonitor.priority.description":
     "モンスター Buff の表示順序をカスタマイズ。リストの上位 Buff が先に表示されます。",
@@ -3175,6 +3184,15 @@ export const jaJPMessages = {
   "voice.binding.customPlaceholder": "カスタムの読み上げテキストを入力",
   "voice.binding.tierPlaceholderHint":
     "${阶数}（または ${remodelLevel}）でファンタジーの階級を挿入できます。例:「ティナ${阶数}が発効」は5階のとき「ティナ5阶が発効」と読み上げられます",
+  "voice.binding.tierRanges.add": "+ 階級ごとに別の音声",
+  "voice.binding.tierRanges.from": "開始階級",
+  "voice.binding.tierRanges.until": "終了階級",
+  "voice.binding.tierRanges.tier": "{tier}階",
+  "voice.binding.tierRanges.to": "〜",
+  "voice.binding.tierRanges.remove": "削除",
+  "voice.binding.tierRanges.textPlaceholder": "この階級で読み上げるテキスト",
+  "voice.binding.tierRanges.hint":
+    "階級が不明なとき、または設定のない階級では上の音声を再生します。このテキストでも ${阶数} を使えます",
   "voice.binding.pickPhrase": "フレーズを選択",
   "voice.binding.secondsBefore": "{seconds} 秒前",
   "voice.binding.finishBefore": "先に言い終える",
@@ -3236,6 +3254,7 @@ export const jaJPMessages = {
   "voice.bindings.navigate.entity": "エンティティ持続時間へ",
   "voice.bindings.navigate.monsterSkill": "モンスタースキルへ",
   "voice.bindings.navigate.rosterSkill": "戦闘リストへ",
+  "voice.bindings.navigate.teammateFantasy": "味方幻想へ",
   "voice.bindings.generateMissing": "不足分の音声を一括生成",
   "voice.bindings.generateMissing.none": "生成待ちの音声はありません",
   "voice.bindings.tryPlay": "試聴",

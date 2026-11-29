@@ -197,6 +197,32 @@ describe("collectVoicePhraseRefs", () => {
     expect(expected).toHaveLength(8);
     expect([...refs.names]).toEqual(expected);
   });
+
+  it("keeps per-tier rows' phrases and library picks behind a library phrase", () => {
+    const refs = collectVoicePhraseRefs([
+      skillView({
+        buffVoiceConfigs: {
+          "101": {
+            gained: {
+              ...bound({ source: "phrase", phraseId: "P-base" }),
+              tierRanges: [
+                {
+                  fromTier: 0,
+                  toTier: 4,
+                  phrase: { source: "phrase", phraseId: "P-low" },
+                },
+                { fromTier: 5, toTier: 5, phrase: custom("满阶狂暴") },
+              ],
+            },
+          },
+        },
+      }),
+    ]);
+    expect([...refs.phraseIds].sort()).toEqual(["P-base", "P-low"]);
+    expect([...refs.names]).toEqual([
+      buffName("custom", "gained", "满阶狂暴", { kind: "tier", tier: 5 }),
+    ]);
+  });
 });
 
 describe("classifyOrphanPhrases", () => {

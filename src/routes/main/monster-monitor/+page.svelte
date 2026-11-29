@@ -29,10 +29,7 @@
     lookupDbmDefaultName,
     type DbmSearchItem,
   } from "$lib/config/dbm-table";
-  import {
-    FANTASY_SKILL_IDS,
-    resolveFantasyDisplayName,
-  } from "$lib/fantasy-icons";
+  import { fantasyOptions, searchFantasyOptions } from "$lib/fantasy-icons";
   import { t } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
@@ -70,6 +67,7 @@
   import { blurOnEnter } from "$lib/utils.svelte";
   import { resolveMonsterBuffSourceScope as resolveScopeIn } from "$lib/voice/association";
   import ColorField from "$lib/components/ColorField.svelte";
+  import FantasyVoiceSection from "./fantasy-voice-section.svelte";
   import PanelStyleSection from "./panel-style-section.svelte";
   import TabEntityDuration from "./tab-entity-duration.svelte";
   import TabMonsterRoster from "./tab-monster-roster.svelte";
@@ -127,12 +125,6 @@
     | "monsterSkill"
     | "entityDuration"
     | "overlay";
-  type FantasyOption = {
-    skillId: number;
-    label: string;
-    /** Chinese name, searchable whatever the UI language. */
-    zhName: string;
-  };
   type TeammateColumnItem = TeammateColumnRef & { label: string };
 
   const availableBuffDefinitions = getAvailableBuffDefinitions();
@@ -416,37 +408,19 @@
       ? searchBuffsByName(teammateSearchKeyword, buffAliases)
       : ([] as BuffNameInfo[]),
   );
-  const fantasyOptions = $derived.by(() =>
-    FANTASY_SKILL_IDS.map(
-      (skillId): FantasyOption => ({
-        skillId,
-        label: fantasyLabel(skillId),
-        zhName: resolveFantasyDisplayName(skillId, "zh-CN"),
-      }),
-    ).sort(
-      (left, right) =>
-        left.label.localeCompare(right.label, "zh-Hans-CN") ||
-        left.skillId - right.skillId,
-    ),
+  const fantasyChoices = $derived(
+    fantasyOptions(monsterMonitor.fantasyAliases),
   );
   const selectedFantasyOptions = $derived.by(() =>
-    fantasyOptions.filter((item) =>
+    fantasyChoices.filter((item) =>
       fantasyWhitelistSkillIds.includes(item.skillId),
     ),
   );
-  const fantasySearchResults = $derived.by(() => {
-    const keyword = fantasySearchKeyword.trim().toLowerCase();
-    if (!keyword) return [] as FantasyOption[];
-    return fantasyOptions
-      .filter(
-        (item) =>
-          !fantasyWhitelistSkillIds.includes(item.skillId) &&
-          (`${item.skillId}`.includes(keyword) ||
-            item.label.toLowerCase().includes(keyword) ||
-            item.zhName.toLowerCase().includes(keyword)),
-      )
-      .slice(0, 40);
-  });
+  const fantasySearchResults = $derived(
+    searchFantasyOptions(fantasyChoices, fantasySearchKeyword, (skillId) =>
+      fantasyWhitelistSkillIds.includes(skillId),
+    ),
+  );
   const prioritySearchResults = $derived.by(() => {
     if (prioritySearchKeyword.trim().length === 0) return [];
 
@@ -490,11 +464,6 @@
       return true;
     });
   });
-
-  function fantasyLabel(skillId: number): string {
-    const alias = monsterMonitor.fantasyAliases?.[String(skillId)]?.trim();
-    return alias || resolveFantasyDisplayName(skillId);
-  }
 
   function removeAlertIfUnmonitored(
     state: typeof SETTINGS.monsterMonitor.state,
@@ -2120,6 +2089,8 @@
         </div>
       </div>
     </section>
+
+    <FantasyVoiceSection />
 
     <PanelStyleSection
       titleKey="monsterMonitor.fantasy.styleTitle"

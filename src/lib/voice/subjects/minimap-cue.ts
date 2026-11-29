@@ -45,7 +45,7 @@ export const minimapCueAdapter: VoiceSubjectAdapter<MinimapCueSubject> = {
         eventKind: "onCast",
         labelKey: "voice.binding.event.onCast",
         expiring: false,
-        supportsTierPlaceholder: false,
+        supportsTier: false,
         autoText: () => cue?.autoText ?? "",
       },
     ];

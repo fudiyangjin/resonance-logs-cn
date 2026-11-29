@@ -291,6 +291,30 @@ export function entryVoiceState(input: {
   };
 }
 
+/** The audio of several parts of one binding, judged as one. */
+export function mergeVoiceStates(
+  states: readonly EntryVoiceState[],
+): EntryVoiceState {
+  let done = 0;
+  let total = 0;
+  let voice: VoiceIdentity | "mixed" | null = null;
+  let mismatched = false;
+  for (const state of states) {
+    done += state.done;
+    total += state.total;
+    mismatched ||= state.mismatched;
+    if (state.voice === null) continue;
+    if (voice === null) voice = state.voice;
+    else if (
+      voice !== "mixed" &&
+      (state.voice === "mixed" || !sameVoice(voice, state.voice))
+    ) {
+      voice = "mixed";
+    }
+  }
+  return { done, total, voice, mismatched };
+}
+
 export type VoiceOption =
   | { key: string; voice: { kind: "preset"; locale: AppLocale } }
   | {

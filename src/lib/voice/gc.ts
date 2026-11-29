@@ -51,19 +51,16 @@ export function collectVoicePhraseRefs(
       if (binding.phrase.source === "phrase") {
         const id = binding.phrase.phraseId.trim();
         if (id) phraseIds.add(id);
-        continue;
+      }
+      // Per-tier rows may pick library phrases whatever the base phrase is.
+      for (const target of Object.values(binding.tierTargets)) {
+        if (target && "phraseId" in target) phraseIds.add(target.phraseId);
       }
       // Tier text also keeps the "试听" variant the binding control makes.
-      const phrases = binding.tiered
-        ? bindingPhrases({
-            ruleKey: binding.ruleKey,
-            phrase: binding.phrase,
-            autoText: binding.autoText,
-            language: binding.language,
-            supportsTier: true,
-            includePreview: true,
-          })
-        : binding.phrases;
+      const phrases = bindingPhrases({
+        ...binding.phraseInput,
+        includePreview: true,
+      });
       for (const phrase of phrases) names.add(phrase.name);
     }
   }

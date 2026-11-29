@@ -103,6 +103,7 @@ pub(super) enum SubjectKey {
     BossDbm(i32),
     MonsterSkill(i32),
     RosterSkill(i32),
+    TeammateFantasy(i32),
     Counter { rule_id: i32, slot_id: i32 },
     Alert(AlertKind),
 }
@@ -117,6 +118,7 @@ impl SubjectKey {
             VoiceSubject::BossDbm { base_skill_id } => Self::BossDbm(*base_skill_id),
             VoiceSubject::MonsterSkill { skill_id } => Self::MonsterSkill(*skill_id),
             VoiceSubject::RosterSkill { skill_id } => Self::RosterSkill(*skill_id),
+            VoiceSubject::TeammateFantasy { skill_id } => Self::TeammateFantasy(*skill_id),
             VoiceSubject::Counter { rule_id, slot_id } => Self::Counter {
                 rule_id: *rule_id,
                 slot_id: *slot_id,
@@ -311,8 +313,14 @@ impl RuleBook {
                 }
             }
             // Cast edges only: a nearby monster's skill has no cooldown the
-            // watch list tracks.
-            (VoiceSubject::MonsterSkill { .. } | VoiceSubject::Alert { .. }, _) => {}
+            // watch list tracks, and a teammate's fantasy cast is announced
+            // as it happens.
+            (
+                VoiceSubject::MonsterSkill { .. }
+                | VoiceSubject::TeammateFantasy { .. }
+                | VoiceSubject::Alert { .. },
+                _,
+            ) => {}
         }
     }
 

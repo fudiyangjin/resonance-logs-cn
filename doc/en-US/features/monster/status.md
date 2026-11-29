@@ -23,6 +23,16 @@ These three tabs correspond to three areas of the monster overlay, and all of th
 
 **{{ui:monsterMonitor.fantasy.styleTitle}}** lets you adjust row spacing, font size and colors.
 
+### Teammate cast voice
+
+**{{ui:monsterMonitor.fantasy.voice.title}}** speaks when a teammate casts one of the chosen fantasies. The automatic line reads like "队友蒂娜已释放" ("teammate Tina cast").
+
+- Search a fantasy name or skill ID to add it; it is kept once **{{ui:voice.binding.event.cast}}** is switched on;
+- Only other members of your team count: your own casts are silent (voice your own fantasies in [Skill CD](../monitor/skill-cd.md)), and so are nearby players outside the team. In a 20-player raid, everyone in the raid counts;
+- The list has nothing to do with the panel list above, **{{ui:monsterMonitor.fantasy.showAll}}**, or whether the overlay shows;
+- It can [play a different voice by the caster's fantasy tier](../voice/playback.md#different-voices-by-tier), e.g. a separate line for a max-tier Time Decree;
+- The line cannot include the teammate's name, since voices are generated from text ahead of time. Several teammates casting the same fantasy at once are announced once.
+
 > [!NOTE]
 > **Stun Bar Area** and **HP Bar Area** are off by default; turn them on in [Enable Window](./overlay.md).
 

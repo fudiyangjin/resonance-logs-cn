@@ -98,7 +98,7 @@ export function castSkillAdapter<K extends CastSkillKind>(
           eventKind,
           labelKey: def.labelKey,
           expiring: def.expiring,
-          supportsTierPlaceholder: false,
+          supportsTier: false,
           autoText: (secondsBefore: number) =>
             def.autoText(name, secondsBefore),
         };

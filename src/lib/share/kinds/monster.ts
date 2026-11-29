@@ -9,12 +9,15 @@ import {
   positiveI32Schema,
   teammateColumnSchema,
   teammateColumnStyleSchema,
+  teammateFantasyVoiceConfigSchema,
 } from "$lib/loadout-import";
 import type { BuffCategoryKey } from "$lib/config/buff-name-table";
 import {
+  ensureTeammateFantasyVoiceConfigs,
   normalizeTeammateCdSkills,
   type BuffAlertRule,
   type BuffVoiceConfig,
+  type TeammateFantasyVoiceConfig,
   type TeammateBuffColumnKey,
   type TeammateBuffColumnStyle,
 } from "$lib/settings-store";
@@ -266,12 +269,19 @@ export const teammateCdKind = defineKind<TeammateCd>({
 
 // --- Fantasy whitelist ------------------------------------------------------
 
-type Fantasy = { whitelisted: number | null; alias: string | null };
+type Fantasy = {
+  whitelisted: number | null;
+  alias: string | null;
+  /** The teammate-cast voice binding; absent from older packages. */
+  voice: TeammateFantasyVoiceConfig | null;
+};
 
 /**
  * Keyed by fantasy skill id. The kind id predates that: packages written
  * before schema v9 key the item by the summon's monster id, which
- * `upgradeKey` converts, so they keep importing.
+ * `upgradeKey` converts, so they keep importing. The teammate-cast voice
+ * list is separate from the whitelist, so a voiced fantasy is an item even
+ * when it isn't whitelisted.
  */
 export const fantasyMonsterKind = defineKind<Fantasy>({
   id: "fantasy.monster",
@@ -279,16 +289,26 @@ export const fantasyMonsterKind = defineKind<Fantasy>({
   domain: "monster",
   category: "content",
   singleton: false,
-  schema: v.object({ whitelisted: rankSchema, alias: nullable(v.string()) }),
+  schema: v.object({
+    whitelisted: rankSchema,
+    alias: nullable(v.string()),
+    voice: v.optional(nullable(teammateFantasyVoiceConfigSchema), null),
+  }) as unknown as v.GenericSchema<unknown, Fantasy>,
   upgradeKey: (key) => String(toFantasySkillId(Number(key))),
   list: (set) =>
     uniqueKeys([
       ...set.monster.fantasyWhitelistSkillIds.map(String),
       ...Object.keys(set.monster.fantasyAliases ?? {}),
+      ...Object.keys(
+        ensureTeammateFantasyVoiceConfigs(
+          set.monster.teammateFantasyVoiceConfigs,
+        ),
+      ),
     ]),
   extract: (set, key) => ({
     whitelisted: indexOrNull(set.monster.fantasyWhitelistSkillIds, Number(key)),
     alias: set.monster.fantasyAliases?.[key] ?? null,
+    voice: clone(set.monster.teammateFantasyVoiceConfigs?.[key] ?? null),
   }),
   apply: (set, key, data, ctx) => {
     const id = Number(key);
@@ -303,6 +323,11 @@ export const fantasyMonsterKind = defineKind<Fantasy>({
       set.monster.fantasyAliases,
       key,
       data.alias,
+    );
+    set.monster.teammateFantasyVoiceConfigs = setRecord(
+      set.monster.teammateFantasyVoiceConfigs,
+      key,
+      data.voice,
     );
   },
   describe: (_set, key, data) => ({

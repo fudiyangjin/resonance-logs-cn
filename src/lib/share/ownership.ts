@@ -78,6 +78,7 @@ export const MONSTER_FIELD_OWNER = {
   teammateCdSkills: "teammate.cd",
   fantasyWhitelistSkillIds: "fantasy.monster",
   fantasyAliases: "fantasy.monster",
+  teammateFantasyVoiceConfigs: "fantasy.monster",
   dbmAliases: "dbm.skill",
   dbmVoiceConfigs: "dbm.skill",
   entityDurationEntries: "entity.duration",

@@ -79,7 +79,7 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
         eventKind: "threshold",
         labelKey: "voice.binding.event.threshold",
         expiring: false,
-        supportsTierPlaceholder: false,
+        supportsTier: false,
         autoText: () => counterAutoText(label, "threshold"),
       });
     }
@@ -88,7 +88,7 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
         eventKind: "expiring",
         labelKey: "voice.binding.event.expiring",
         expiring: true,
-        supportsTierPlaceholder: false,
+        supportsTier: false,
         autoText: (s) => counterAutoText(label, "expiring", s),
       });
     }

@@ -19,7 +19,15 @@ import type { AppLocale } from "$lib/i18n/locales";
 import type {
   VoiceBindingGenerationSource,
   VoicePhraseBinding,
+  VoiceTierRange,
 } from "$lib/settings-store";
+import {
+  normalizeTierRanges,
+  TIER_LEVELS,
+  uncoveredTiers,
+} from "./tier-ranges";
+
+export { TIER_LEVELS } from "./tier-ranges";
 
 export type ManagedPhraseSource = "auto" | "custom";
 
@@ -35,7 +43,6 @@ export type ManagedPhraseName = {
   hash?: string;
 };
 
-export const TIER_LEVELS = [0, 1, 2, 3, 4, 5] as const;
 /** Tier used to render the "试听" preview for text containing the placeholder. */
 export const PREVIEW_TIER = 5;
 
@@ -149,27 +156,45 @@ export type BindingPhraseInput = {
   /** Auto text with `secondsBefore` already substituted. */
   autoText: string;
   language: VoiceLanguage;
-  /** The event may use the fantasy-tier placeholder. */
+  /** The event may use the fantasy-tier placeholder and per-tier rows. */
   supportsTier: boolean;
+  /** The event's per-tier rows; read only when `supportsTier`. */
+  tierRanges?: readonly VoiceTierRange[] | undefined;
   /** Bundled-prompt subjects keep fixed names. */
   fixedName?: boolean;
   /** Also yield the "试听" variant of tier-placeholder text. */
   includePreview?: boolean;
 };
 
-/**
- * Every managed phrase behind one binding event: the base phrase (for tier
- * text, the placeholder-stripped fallback), tiers 0-5 and, on request, the
- * preview variant. Phrase references and empty text yield none. The one
- * place phrase names are built, shared by compile, preview, the HUD and GC.
- */
-export function bindingPhrases(input: BindingPhraseInput): BindingPhrase[] {
-  const { phrase } = input;
-  if (phrase.source === "phrase") return [];
-  const raw = (
-    phrase.source === "custom" ? phrase.text : input.autoText
-  ).trim();
-  if (!raw) return [];
+/** What one tier speaks: a managed phrase (by name) or a library phrase. */
+export type TierTarget = { name: string } | { phraseId: string };
+
+export type TierRowPlan = {
+  range: VoiceTierRange;
+  /** The row's managed phrases, lowest tier first; none for a library phrase. */
+  phrases: BindingPhrase[];
+};
+
+/** Every phrase behind one binding event, and which one each tier speaks. */
+export type TierPlan = {
+  /**
+   * The event's own phrase: for tier-placeholder text the
+   * placeholder-stripped fallback, the variants of the tiers no row covers
+   * and, on request, the preview variant; otherwise the one phrase.
+   */
+  base: BindingPhrase[];
+  /** The normalized rows, in tier order. */
+  rows: TierRowPlan[];
+  /** Tiers that speak something other than the base phrase. */
+  targets: Partial<Record<number, TierTarget>>;
+  /** The example tier the base phrase is previewed with. */
+  previewTier: number;
+};
+
+type ManagedPhraseBinding = Exclude<VoicePhraseBinding, { source: "phrase" }>;
+
+/** Names the managed phrases of one phrase binding of the event. */
+function phraseMaker(input: BindingPhraseInput, phrase: ManagedPhraseBinding) {
   const language =
     phrase.source === "custom" && phrase.generationSource?.mode === "http"
       ? (phrase.httpLanguage ?? input.language)
@@ -179,10 +204,7 @@ export function bindingPhrases(input: BindingPhraseInput): BindingPhrase[] {
   const ruleKey = phrase.generationSource
     ? `${input.ruleKey}:source${contentHash(sourceSlotKey(phrase.generationSource), language)}`
     : input.ruleKey;
-  const make = (
-    text: string,
-    variant?: ManagedPhraseVariant,
-  ): BindingPhrase => ({
+  return (text: string, variant?: ManagedPhraseVariant): BindingPhrase => ({
     name: managedPhraseName({
       source: phrase.source,
       ruleKey,
@@ -193,24 +215,115 @@ export function bindingPhrases(input: BindingPhraseInput): BindingPhrase[] {
     language,
     ...(variant ? { variant } : {}),
   });
+}
+
+function basePhrases(
+  input: BindingPhraseInput,
+  uncovered: readonly number[],
+  previewTier: number,
+  targets: Partial<Record<number, TierTarget>>,
+): BindingPhrase[] {
+  const { phrase } = input;
+  if (phrase.source === "phrase") return [];
+  const raw = (
+    phrase.source === "custom" ? phrase.text : input.autoText
+  ).trim();
+  if (!raw) return [];
+  const make = phraseMaker(input, phrase);
   const tiered =
     input.supportsTier && phrase.source === "custom" && hasTierPlaceholder(raw);
   if (!tiered) return [make(raw)];
-  const phrases = [
-    make(expandTierPlaceholder(raw, null)),
-    ...TIER_LEVELS.map((tier) =>
-      make(expandTierPlaceholder(raw, tier), { kind: "tier", tier }),
-    ),
-  ];
+  const phrases = [make(expandTierPlaceholder(raw, null))];
+  for (const tier of uncovered) {
+    const variant = make(expandTierPlaceholder(raw, tier), {
+      kind: "tier",
+      tier,
+    });
+    targets[tier] = { name: variant.name };
+    phrases.push(variant);
+  }
   if (input.includePreview) {
     phrases.push(
-      make(expandTierPlaceholder(raw, PREVIEW_TIER), {
+      make(expandTierPlaceholder(raw, previewTier), {
         kind: "previewTier",
-        tier: PREVIEW_TIER,
+        tier: previewTier,
       }),
     );
   }
   return phrases.filter((candidate) => candidate.text);
+}
+
+/**
+ * A row's phrases: plain text (or the auto text) is one phrase for the whole
+ * row, named after its first tier; placeholder text one per tier; a library
+ * phrase none.
+ */
+function rowPhrases(
+  input: BindingPhraseInput,
+  range: VoiceTierRange,
+  targets: Partial<Record<number, TierTarget>>,
+): BindingPhrase[] {
+  const tiers = TIER_LEVELS.filter(
+    (tier) => range.fromTier <= tier && tier <= range.toTier,
+  );
+  if (range.phrase.source === "phrase") {
+    const phraseId = range.phrase.phraseId.trim();
+    if (phraseId) for (const tier of tiers) targets[tier] = { phraseId };
+    return [];
+  }
+  const raw = (
+    range.phrase.source === "custom" ? range.phrase.text : input.autoText
+  ).trim();
+  if (!raw) return [];
+  const make = phraseMaker(input, range.phrase);
+  if (range.phrase.source === "auto" || !hasTierPlaceholder(raw)) {
+    const phrase = make(raw, { kind: "tier", tier: range.fromTier });
+    for (const tier of tiers) targets[tier] = { name: phrase.name };
+    return [phrase];
+  }
+  return tiers.map((tier) => {
+    const phrase = make(expandTierPlaceholder(raw, tier), {
+      kind: "tier",
+      tier,
+    });
+    targets[tier] = { name: phrase.name };
+    return phrase;
+  });
+}
+
+/**
+ * The one place phrase names are built, shared by compile, preview, the
+ * HUD and GC. Names stay `:tier{N}` variants of the binding's rule key, so
+ * the naming contract with the backend is unchanged.
+ */
+export function tierPlan(input: BindingPhraseInput): TierPlan {
+  const ranges = input.supportsTier
+    ? normalizeTierRanges(input.tierRanges)
+    : [];
+  const uncovered = uncoveredTiers(ranges);
+  const previewTier = uncovered.at(-1) ?? PREVIEW_TIER;
+  const targets: Partial<Record<number, TierTarget>> = {};
+  const base = basePhrases(input, uncovered, previewTier, targets);
+  const rows = ranges.map((range) => ({
+    range,
+    phrases: rowPhrases(input, range, targets),
+  }));
+  return { base, rows, targets, previewTier };
+}
+
+/**
+ * Every managed phrase behind one binding event: the base phrase (for tier
+ * text, the placeholder-stripped fallback plus the uncovered tiers), the
+ * per-tier rows' phrases and, on request, the preview variant. A library
+ * phrase and empty text yield none.
+ */
+export function bindingPhrases(input: BindingPhraseInput): BindingPhrase[] {
+  return planPhrases(tierPlan(input));
+}
+
+/** A plan's phrases: the base phrase's, then each row's. */
+export function planPhrases(plan: TierPlan): BindingPhrase[] {
+  return [...plan.base, ...plan.rows.flatMap((row) => row.phrases)];
 }
 
 export function voiceLanguageForLocale(locale: AppLocale): VoiceLanguage {

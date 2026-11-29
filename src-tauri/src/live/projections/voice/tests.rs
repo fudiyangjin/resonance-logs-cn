@@ -3084,4 +3084,161 @@ mod entity_monitor_bridge {
         ));
         assert!(h.voice.book.is_empty());
     }
+
+    mod teammate_fantasy {
+        use super::*;
+        use crate::live::runtime::events::SkillLevel;
+        use crate::live::runtime::team_roster::test_support::{joined_team, player};
+
+        /// 时间法令.
+        const FANTASY: i32 = 3921;
+
+        fn mate() -> EntityUuid {
+            player(21)
+        }
+
+        fn fantasy_rule(event: VoiceEvent, tiers: &[(u8, &str)]) -> VoiceRule {
+            let mut rule = rule(
+                "teammate-fantasy",
+                trigger(VoiceSubject::TeammateFantasy { skill_id: FANTASY }, event),
+                "cast",
+                0,
+            );
+            if !tiers.is_empty() {
+                rule.phrase_id_by_tier = Some(
+                    tiers
+                        .iter()
+                        .map(|(tier, phrase)| (*tier, (*phrase).to_string()))
+                        .collect(),
+                );
+            }
+            rule
+        }
+
+        /// Tiers 0-4 speak "low", tier 5 "high".
+        fn tiered_rule() -> VoiceRule {
+            fantasy_rule(
+                VoiceEvent::Started,
+                &[
+                    (0, "low"),
+                    (1, "low"),
+                    (2, "low"),
+                    (3, "low"),
+                    (4, "low"),
+                    (5, "high"),
+                ],
+            )
+        }
+
+        /// `members` join one team; each carries the fantasy at its stage
+        /// (`None`: its loadout was never seen).
+        fn with_team(rules: Vec<VoiceRule>, members: &[(EntityUuid, Option<u8>)]) -> Harness {
+            let mut h = Harness::new(rules, vec![]);
+            let uuids: Vec<EntityUuid> = members.iter().map(|(uuid, _)| *uuid).collect();
+            let mut observations = vec![joined_team(7, &uuids)];
+            for &(uuid, stage) in members {
+                observations.push(ProtocolObservation::EntityAppeared {
+                    uuid,
+                    kind: EntityKind::Character,
+                });
+                if let Some(remodel_level) = stage {
+                    observations.push(ProtocolObservation::SkillLevelsObserved {
+                        entity_uuid: uuid,
+                        levels: vec![SkillLevel {
+                            skill_id: FANTASY,
+                            level: 1,
+                            remodel_level,
+                        }]
+                        .into(),
+                    });
+                }
+            }
+            h.step(2, observations);
+            h
+        }
+
+        /// `caster` casts the fantasy as cast instance `instance`.
+        fn cast_instance(caster: EntityUuid, instance: i64) -> Vec<ProtocolObservation> {
+            vec![
+                int_attr(caster, attr_type::ATTR_SKILL_UUID, instance),
+                cast(caster, FANTASY, SkillPhase::Observed),
+            ]
+        }
+
+        #[test]
+        fn speaks_the_phrase_of_the_casters_remodel_stage() {
+            let mut h = with_team(
+                vec![tiered_rule()],
+                &[(mate(), Some(5)), (player(22), Some(2))],
+            );
+
+            h.step(10, cast_instance(mate(), 900));
+            assert_eq!(h.fired(), ["high"]);
+            h.step(20, cast_instance(player(22), 901));
+            assert_eq!(h.fired(), ["low"]);
+        }
+
+        #[test]
+        fn an_unknown_stage_speaks_the_base_phrase() {
+            let mut h = with_team(vec![tiered_rule()], &[(mate(), None)]);
+
+            h.step(10, cast_instance(mate(), 900));
+            assert_eq!(h.fired(), ["cast"]);
+        }
+
+        #[test]
+        fn a_repeated_delta_of_the_same_cast_is_silent() {
+            let mut h = with_team(vec![tiered_rule()], &[(mate(), Some(5))]);
+
+            h.step(10, cast_instance(mate(), 900));
+            assert_eq!(h.fired(), ["high"]);
+            h.step(30, vec![cast(mate(), FANTASY, SkillPhase::Observed)]);
+            assert!(h.fired().is_empty(), "same cast instance");
+            h.step(50, cast_instance(mate(), 901));
+            assert_eq!(h.fired(), ["high"]);
+        }
+
+        #[test]
+        fn the_local_player_and_strangers_are_silent() {
+            let stranger = player(30);
+            let mut h = with_team(vec![tiered_rule()], &[(mate(), Some(5))]);
+            h.step(
+                3,
+                vec![ProtocolObservation::EntityAppeared {
+                    uuid: stranger,
+                    kind: EntityKind::Character,
+                }],
+            );
+
+            h.step(10, cast_instance(stranger, 900));
+            h.step(20, cast_instance(OTHER_PLAYER, 901));
+            h.step(30, vec![cast(LOCAL, FANTASY, SkillPhase::CastStarted)]);
+            assert!(h.fired().is_empty());
+        }
+
+        #[test]
+        fn teammates_casting_in_one_batch_are_one_cue() {
+            let mut h = with_team(
+                vec![tiered_rule()],
+                &[(mate(), Some(5)), (player(22), Some(2))],
+            );
+            let mut observations = cast_instance(mate(), 900);
+            observations.extend(cast_instance(player(22), 901));
+
+            h.step(10, observations);
+            assert_eq!(h.fired().len(), 1);
+        }
+
+        #[test]
+        fn only_the_cast_edge_is_a_teammate_fantasy_trigger() {
+            let mut h = with_team(
+                vec![fantasy_rule(VoiceEvent::Ended, &[])],
+                &[(mate(), Some(5))],
+            );
+
+            assert!(h.voice.book.is_empty(), "the invalid rule was dropped");
+            h.step(10, cast_instance(mate(), 900));
+            assert!(h.fired().is_empty());
+        }
+    }
 }

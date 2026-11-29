@@ -73,19 +73,19 @@ const ENTITY_EVENT_SPECS: Record<
     eventKind: "appeared",
     labelKey: "voice.binding.event.appeared",
     expiring: false,
-    supportsTierPlaceholder: false,
+    supportsTier: false,
   },
   expiring: {
     eventKind: "expiring",
     labelKey: "voice.binding.event.expiring",
     expiring: true,
-    supportsTierPlaceholder: false,
+    supportsTier: false,
   },
   gone: {
     eventKind: "gone",
     labelKey: "voice.binding.event.gone",
     expiring: false,
-    supportsTierPlaceholder: false,
+    supportsTier: false,
   },
 };
 

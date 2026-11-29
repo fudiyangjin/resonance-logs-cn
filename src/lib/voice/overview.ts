@@ -7,17 +7,29 @@ import {
 import {
   collectBindings,
   resolvePhraseId,
-  resolveTierPhraseIds,
   type BindingPhrase,
   type PhraseIndex,
   type VoiceBinding,
 } from "./compile";
+import { tierPlan } from "./phrase-key";
 import { byKind } from "./registry";
 import type {
   OverviewGroup,
   OverviewGroupMeta,
   VoiceBindingView,
 } from "./subject-types";
+
+/**
+ * Audio generated with one voice: the binding's own phrase, or one of its
+ * per-tier rows (which may pin a voice of its own).
+ */
+export type VoiceBindingPart = {
+  binding: VoicePhraseBinding;
+  /** Its managed phrases (none for a library phrase). */
+  phrases: readonly BindingPhrase[];
+  /** The ids of those that exist, or the picked library phrase. */
+  phraseIds: string[];
+};
 
 export type VoiceBindingOverviewEntry = {
   id: string;
@@ -34,19 +46,30 @@ export type VoiceBindingOverviewEntry = {
   language: VoiceLanguage;
   /** True when the app bundle already contains playable audio for this binding. */
   bundledFallback: boolean;
-  /** Per-tier (0-5) variant phrase ids for tier-placeholder custom text; empty otherwise. */
-  tierPhraseIds: string[];
-  /** The managed phrases the binding compiles to (empty for a picked phrase). */
-  phrases: readonly BindingPhrase[];
+  /** The base phrase, then each per-tier row; generated and judged apart. */
+  parts: VoiceBindingPart[];
   priority: number;
   navigateTo: OverviewGroup;
   monsterBuffSourceScope?: MonsterBuffSourceScope;
 };
 
+function partOf(
+  binding: VoicePhraseBinding,
+  phrases: readonly BindingPhrase[],
+  index: PhraseIndex,
+): VoiceBindingPart {
+  const phraseIds =
+    binding.source === "phrase"
+      ? [binding.phraseId.trim()].filter(Boolean)
+      : phrases.flatMap((phrase) => index[phrase.name]?.phraseId ?? []);
+  return { binding, phrases, phraseIds };
+}
+
 export function overviewEntryOf(
   binding: VoiceBinding,
   index: PhraseIndex,
 ): VoiceBindingOverviewEntry {
+  const plan = tierPlan(binding.phraseInput);
   return {
     id: binding.ruleKey,
     subjectLabel: binding.subjectLabel,
@@ -56,8 +79,10 @@ export function overviewEntryOf(
     phraseId: resolvePhraseId(binding, index, "exact"),
     language: binding.language,
     bundledFallback: binding.bundledFallback,
-    tierPhraseIds: Object.values(resolveTierPhraseIds(binding, index, "exact")),
-    phrases: binding.phrases,
+    parts: [
+      partOf(binding.phrase, plan.base, index),
+      ...plan.rows.map((row) => partOf(row.range.phrase, row.phrases, index)),
+    ],
     priority: resolveVoicePriority(binding.config.priority),
     navigateTo: binding.group,
     ...(binding.subject.kind === "monsterBuff"
@@ -91,6 +116,7 @@ export function overviewGroups(): readonly OverviewGroupMeta[] {
       "entity",
       "monsterSkill",
       "rosterSkill",
+      "teammateFantasy",
       "minimap",
       "alerts",
     ] as const
@@ -105,6 +131,7 @@ export function overviewGroups(): readonly OverviewGroupMeta[] {
         entity: "entity",
         monsterSkill: "monsterSkill",
         rosterSkill: "rosterSkill",
+        teammateFantasy: "teammateFantasy",
         minimap: "minimapCue",
         alerts: "gameAlert",
       } as const

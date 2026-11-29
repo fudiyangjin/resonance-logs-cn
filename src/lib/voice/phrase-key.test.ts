@@ -9,6 +9,7 @@ import {
   parseManagedPhraseName,
   PREVIEW_TIER,
   TIER_LEVELS,
+  tierPlan,
   voiceLanguageForLocale,
 } from "./phrase-key";
 
@@ -324,5 +325,126 @@ describe("pinned generation voices", () => {
     expect(managedPhraseName(parseManagedPhraseName(pinned.name)!)).toBe(
       pinned.name,
     );
+  });
+});
+
+describe("tierPlan", () => {
+  const base = {
+    ruleKey: "voice:buff:2110034:gained",
+    autoText: "蒂娜已生效",
+    language: "zhCn" as const,
+    supportsTier: true,
+  };
+  const custom = (text: string) => ({ source: "custom", text }) as const;
+
+  it("speaks one row's phrase across its tiers, the base phrase elsewhere", () => {
+    const plan = tierPlan({
+      ...base,
+      phrase: custom("蒂娜来了"),
+      tierRanges: [{ fromTier: 5, toTier: 5, phrase: custom("满阶蒂娜") }],
+    });
+    expect(plan.base.map((phrase) => phrase.text)).toEqual(["蒂娜来了"]);
+    expect(plan.rows).toHaveLength(1);
+    const [high] = plan.rows[0]!.phrases;
+    expect(high).toMatchObject({
+      text: "满阶蒂娜",
+      variant: { kind: "tier", tier: 5 },
+      name: `custom:voice:buff:2110034:gained:tier5~${contentHash("满阶蒂娜", "zhCn")}`,
+    });
+    expect(plan.targets).toEqual({ 5: { name: high!.name } });
+  });
+
+  it("generates plain row text once for the whole row", () => {
+    const plan = tierPlan({
+      ...base,
+      phrase: { source: "auto" },
+      tierRanges: [{ fromTier: 0, toTier: 4, phrase: custom("蒂娜") }],
+    });
+    const [phrase] = plan.rows[0]!.phrases;
+    expect(plan.rows[0]!.phrases).toHaveLength(1);
+    expect(phrase!.variant).toEqual({ kind: "tier", tier: 0 });
+    expect(Object.keys(plan.targets)).toEqual(["0", "1", "2", "3", "4"]);
+    expect(Object.values(plan.targets)).toEqual(
+      Array.from({ length: 5 }, () => ({ name: phrase!.name })),
+    );
+  });
+
+  it("expands the placeholder per tier, in rows and only where the base phrase still speaks", () => {
+    const plan = tierPlan({
+      ...base,
+      phrase: custom("${阶数}蒂娜"),
+      tierRanges: [{ fromTier: 4, toTier: 5, phrase: custom("高阶${阶数}") }],
+      includePreview: true,
+    });
+    expect(plan.base.map((phrase) => phrase.text)).toEqual([
+      "蒂娜",
+      "0阶蒂娜",
+      "1阶蒂娜",
+      "2阶蒂娜",
+      "3阶蒂娜",
+      "3阶蒂娜",
+    ]);
+    // The preview uses the highest tier the base phrase still speaks for.
+    expect(plan.previewTier).toBe(3);
+    expect(plan.base.at(-1)!.variant).toEqual({ kind: "previewTier", tier: 3 });
+    expect(plan.rows[0]!.phrases.map((phrase) => phrase.text)).toEqual([
+      "高阶4阶",
+      "高阶5阶",
+    ]);
+    expect(Object.keys(plan.targets)).toEqual(["0", "1", "2", "3", "4", "5"]);
+  });
+
+  it("points rows at library phrases, whatever the base phrase is", () => {
+    const plan = tierPlan({
+      ...base,
+      phrase: { source: "phrase", phraseId: "base" },
+      tierRanges: [
+        {
+          fromTier: 0,
+          toTier: 1,
+          phrase: { source: "phrase", phraseId: "low" },
+        },
+        { fromTier: 5, toTier: 5, phrase: custom("满阶") },
+      ],
+    });
+    expect(plan.base).toEqual([]);
+    expect(plan.targets[0]).toEqual({ phraseId: "low" });
+    expect(plan.targets[1]).toEqual({ phraseId: "low" });
+    expect(plan.targets[2]).toBeUndefined();
+    expect(
+      bindingPhrases({
+        ...base,
+        phrase: { source: "phrase", phraseId: "base" },
+        tierRanges: plan.rows.map((row) => row.range),
+      }).map((phrase) => phrase.text),
+    ).toEqual(["满阶"]);
+  });
+
+  it("speaks the event's auto text once for an auto row", () => {
+    const plan = tierPlan({
+      ...base,
+      phrase: custom("蒂娜来了"),
+      tierRanges: [{ fromTier: 4, toTier: 5, phrase: { source: "auto" } }],
+    });
+    expect(plan.rows[0]!.phrases).toEqual([
+      {
+        name: `auto:voice:buff:2110034:gained:tier4~${contentHash("蒂娜已生效", "zhCn")}`,
+        text: "蒂娜已生效",
+        language: "zhCn",
+        variant: { kind: "tier", tier: 4 },
+      },
+    ]);
+    expect(Object.keys(plan.targets)).toEqual(["4", "5"]);
+  });
+
+  it("ignores rows on an event without a tier", () => {
+    const plan = tierPlan({
+      ...base,
+      supportsTier: false,
+      phrase: { source: "auto" },
+      tierRanges: [{ fromTier: 5, toTier: 5, phrase: custom("满阶") }],
+    });
+    expect(plan.rows).toEqual([]);
+    expect(plan.targets).toEqual({});
   });
 });

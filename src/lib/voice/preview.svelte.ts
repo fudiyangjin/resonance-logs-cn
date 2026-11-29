@@ -9,7 +9,7 @@
 import { commands } from "$lib/bindings";
 import type { VoicePhraseBinding } from "$lib/settings-store";
 import {
-  bindingPhrases,
+  tierPlan,
   type BindingPhrase,
   type BindingPhraseInput,
 } from "./phrase-key";
@@ -19,19 +19,34 @@ import { upsertManagedPhrase } from "./sync.svelte";
  * Resolves a binding to a phrase id and plays it through the test-trigger
  * pipeline. Custom text with the tier placeholder has no single phrase, so
  * it is previewed expanded with an example tier under a dedicated variant.
+ * With `row`, previews that per-tier row instead: its phrase at its highest
+ * tier.
  */
 export async function previewPhraseBinding(
   input: BindingPhraseInput,
+  row?: number,
 ): Promise<void> {
-  if (input.phrase.source === "phrase") {
-    const id = input.phrase.phraseId.trim();
-    if (id) await commands.voiceTestTrigger(id);
-    return;
+  const plan = tierPlan({ ...input, includePreview: true });
+  let target: BindingPhrase | undefined;
+  if (row !== undefined) {
+    const rowPlan = plan.rows[row];
+    if (!rowPlan) return;
+    if (rowPlan.range.phrase.source === "phrase") {
+      const id = rowPlan.range.phrase.phraseId.trim();
+      if (id) await commands.voiceTestTrigger(id);
+      return;
+    }
+    target = rowPlan.phrases.at(-1);
+  } else {
+    if (input.phrase.source === "phrase") {
+      const id = input.phrase.phraseId.trim();
+      if (id) await commands.voiceTestTrigger(id);
+      return;
+    }
+    target =
+      plan.base.find((phrase) => phrase.variant?.kind === "previewTier") ??
+      plan.base.find((phrase) => !phrase.variant);
   }
-  const phrases = bindingPhrases({ ...input, includePreview: true });
-  const target =
-    phrases.find((phrase) => phrase.variant?.kind === "previewTier") ??
-    phrases.find((phrase) => !phrase.variant);
   if (!target) return;
   const phraseId = await upsertManagedPhrase(
     target.name,

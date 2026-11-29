@@ -300,6 +300,18 @@ const voiceEventSchema = v.object({
   priority: v.optional(finiteNumberSchema),
 });
 
+const voiceTierRangeSchema = v.object({
+  fromTier: finiteNumberSchema,
+  toTier: finiteNumberSchema,
+  phrase: voicePhraseBindingSchema,
+});
+
+/** An event that knows a fantasy tier: it may carry per-tier rows. */
+const voiceTieredEventSchema = v.object({
+  ...voiceEventSchema.entries,
+  tierRanges: v.optional(v.array(voiceTierRangeSchema)),
+});
+
 const voiceExpiringEventSchema = v.object({
   enabled: v.boolean(),
   phrase: voicePhraseBindingSchema,
@@ -310,9 +322,9 @@ const voiceExpiringEventSchema = v.object({
 });
 
 const buffVoiceConfigSchema = v.object({
-  gained: v.optional(voiceEventSchema),
+  gained: v.optional(voiceTieredEventSchema),
   expiring: v.optional(voiceExpiringEventSchema),
-  lost: v.optional(voiceEventSchema),
+  lost: v.optional(voiceTieredEventSchema),
 });
 
 const counterSlotVoiceConfigSchema = v.object({
@@ -390,6 +402,15 @@ const rosterSkillVoiceConfigMapSchema = v.record(
     onCast: v.optional(voiceEventSchema),
     readyIn: v.optional(voiceExpiringEventSchema),
   }),
+);
+
+const teammateFantasyVoiceConfigSchema = v.object({
+  cast: v.optional(voiceTieredEventSchema),
+});
+
+const teammateFantasyVoiceConfigMapSchema = v.record(
+  numericKeySchema,
+  teammateFantasyVoiceConfigSchema,
 );
 
 const buffAlertRuleSchema = v.object({
@@ -909,6 +930,10 @@ const monsterProfileSchema = v.object({
     rosterSkillVoiceConfigMapSchema,
     defaultClone(defaultMonster.rosterSkillVoiceConfigs ?? {}),
   ),
+  teammateFantasyVoiceConfigs: v.optional(
+    teammateFantasyVoiceConfigMapSchema,
+    defaultClone(defaultMonster.teammateFantasyVoiceConfigs ?? {}),
+  ),
   fantasyShowAll: v.boolean(),
   buffPriorityIds: numberArraySchema,
   buffAlerts: buffAlertMapSchema,
@@ -1360,6 +1385,7 @@ export {
   teammateColumnSchema,
   teammateColumnStyleSchema,
   teammateCdSkillsSchema,
+  teammateFantasyVoiceConfigSchema,
   userCounterRuleSchema,
   voiceLanguageSchema,
 };

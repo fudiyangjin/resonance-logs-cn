@@ -61,7 +61,7 @@ export const gameAlertAdapter: VoiceSubjectAdapter<GameAlertSubject> = {
       eventKind: "onCast",
       labelKey: "voice.alerts.event",
       expiring: false,
-      supportsTierPlaceholder: false,
+      supportsTier: false,
       autoSourceLabelKey: "voice.binding.source.preset",
       autoText: () => view.t(ALERT_DEFS[subject.alertKind].autoTextKey),
     },

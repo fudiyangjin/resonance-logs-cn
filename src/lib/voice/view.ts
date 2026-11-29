@@ -50,6 +50,7 @@ const EMPTY_MONSTER_SLICE: MonsterVoiceSlice = {
   monsterSkillVoiceConfigs: {},
   rosterSkillEntries: [],
   rosterSkillVoiceConfigs: {},
+  teammateFantasyVoiceConfigs: {},
 };
 
 /**

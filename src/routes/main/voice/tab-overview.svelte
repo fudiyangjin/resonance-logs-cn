@@ -33,6 +33,7 @@
   import {
     entryVoiceState,
     expectedVoice,
+    mergeVoiceStates,
     voiceMismatch,
     type EntryVoiceState,
     type VoiceIdentity,
@@ -72,31 +73,36 @@
 
   type Row = {
     entry: VoiceBindingOverviewEntry;
+    /** The voice the first part in another voice should be in. */
     expected: VoiceIdentity | null;
     state: EntryVoiceState;
     ready: boolean;
   };
 
-  function phraseIdsOf(entry: VoiceBindingOverviewEntry): string[] {
-    return [entry.phraseId, ...entry.tierPhraseIds].filter(
-      (id): id is string => !!id,
-    );
-  }
-
   const rows = $derived.by((): Row[] =>
     listVoiceBindingOverview(buildVoiceBindingView(), currentPhraseIndex()).map(
       (entry) => {
-        const expected = expectedVoice(entry.binding, defaultVoice);
-        const state = entryVoiceState({
-          phraseIds: phraseIdsOf(entry),
-          expectedCount:
-            entry.binding.source === "phrase"
-              ? 1
-              : Math.max(1, entry.phrases.length),
-          bundledFallback: entry.bundledFallback,
-          expected,
-          activeVoiceOf: lookup.activeVoiceOf,
+        // The base phrase and each per-tier row may be in a voice of
+        // their own, so each part is judged against its own voice.
+        const parts = entry.parts.map((part) => {
+          const expected = expectedVoice(part.binding, defaultVoice);
+          const state = entryVoiceState({
+            phraseIds: part.phraseIds,
+            expectedCount:
+              part.binding.source === "phrase"
+                ? 1
+                : Math.max(1, part.phrases.length),
+            bundledFallback: entry.bundledFallback,
+            expected,
+            activeVoiceOf: lookup.activeVoiceOf,
+          });
+          return { expected, state };
         });
+        const state = mergeVoiceStates(parts.map((part) => part.state));
+        const expected =
+          parts.find((part) => part.state.mismatched)?.expected ??
+          parts[0]?.expected ??
+          null;
         return { entry, expected, state, ready: state.done >= state.total };
       },
     ),
@@ -163,14 +169,15 @@
 
   async function generate(target: Row[], mode: "missing" | "mismatched") {
     message = null;
+    const parts = target.flatMap((row) => row.entry.parts);
     const expectedOf = new Map(
-      target.map((row) => [row.entry.binding, row.expected]),
+      parts.map((part) => [
+        part.binding,
+        expectedVoice(part.binding, defaultVoice),
+      ]),
     );
     const outcome = await generateTargets(
-      target.map((row) => ({
-        binding: row.entry.binding,
-        phrases: row.entry.phrases,
-      })),
+      parts.map((part) => ({ binding: part.binding, phrases: part.phrases })),
       (phraseId, { binding }) => {
         const actual = lookup.activeVoiceOf(phraseId);
         if (mode === "missing") return actual === null;
