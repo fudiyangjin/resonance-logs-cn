@@ -1,25 +1,27 @@
-# Enable Window & Layout
+# Overlay Display & Layout
 
-**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.overlay}}** decides which areas are shown in the live monitor overlay. Every switch is **saved per profile**, so different class profiles can show different areas.
+**{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}** in the page header is the master switch of the live monitor overlay; the state is shown under the title: **{{ui:hudDomain.status.on}}**, **{{ui:hudDomain.status.dailyHidden}}** (daily-scene auto-hide is on) or **{{ui:hudDomain.status.off}}**. The dot next to **{{ui:routes.tools.skillMonitor}}** in the sidebar also shows that the overlay is on.
+
+Whether each area is shown is decided by **{{ui:hudPanel.showOnOverlay}}** at the top of its tab; a green dot on the tab means it is shown. Every switch is **saved per profile**, so different class profiles can show different areas. While the overlay itself is off, the tab says so and offers a button to turn it on.
 
 ## Overlay areas
 
-Class resources use **{{ui:skillMonitor.profile.classLabel}}** at the top of the page. The class label and **{{ui:skillMonitor.profile.changeClass}}** link remain visible when resources are disabled; the link moves keyboard focus to the class selector.
+Class resources use the class chosen in **{{ui:skillMonitor.profile.classLabel}}** in the **{{ui:skillMonitor.main.general.title}}** card at the top of the page. The **{{ui:skillMonitor.tabs.resource}}** tab shows the current class and a **{{ui:skillMonitor.profile.changeClass}}** link, which moves keyboard focus to the class selector.
 
-| Area                         | Content source                                                            |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| **Skill CD Area**            | [Skill CD](./skill-cd.md); each skill area is a separate area             |
-| **Resource Monitor Area**    | Energy, stacks and other resources of the current class                   |
-| **Character Attribute Area** | [Character Panel](./panel-attr.md)                                        |
-| **Custom Monitor Area**      | [Custom Monitor](./custom-panel.md); each monitor area is a separate area |
-| **HP/Shield Area**           | [HP/Shield Area](./shield.md)                                             |
-| **Buff Coverage Area**       | [Buff Coverage](./buff-coverage.md)                                       |
+| Area | Switch on tab | Content source |
+| --- | --- | --- |
+| **Skill CD Area** | **{{ui:skillMonitor.tabs.skillCd}}** | [Skill CD](./skill-cd.md); each skill area is a separate area |
+| **Resource Monitor Area** | **{{ui:skillMonitor.tabs.resource}}** | Energy, stacks and other resources of the current class, see [Resource sections](#resource-sections) |
+| **Character Attribute Area** | **{{ui:skillMonitor.tabs.panelAttr}}** | [Character Panel](./panel-attr.md) |
+| **Custom Monitor Area** | **{{ui:skillMonitor.tabs.customPanel}}** | [Custom Monitor](./custom-panel.md); each monitor area is a separate area |
+| **HP/Shield Area** | **{{ui:skillMonitor.tabs.shieldDetail}}** | [HP/Shield Area](./shield.md) |
+| **Buff Coverage Area** | **{{ui:skillMonitor.tabs.buffCoverage}}** | [Buff Coverage](./buff-coverage.md) |
 
 Buff icons (each Buff in individual mode, each group in grouped mode) appear in the overlay as separate areas; whether they are shown depends on what you select in [Buff Monitor](./buff.md).
 
 ### Resource sections
 
-**{{ui:skillMonitor.overlay.resourceSections}}** splits the current class's resources into several small blocks, each of which can be **shown / hidden and dragged separately**. They follow the game's own resource HUD; below is an example for each class (the values are only for illustration):
+**{{ui:skillMonitor.overlay.resourceSections}}** on the **{{ui:skillMonitor.tabs.resource}}** tab splits the current class's resources into several small blocks, each of which can be **shown / hidden and dragged separately**. They follow the game's own resource HUD; below is an example for each class (the values are only for illustration):
 
 ![Resource bar and resource points of each class](../../../shared/img/monitor/resource_1.en-US.png)
 
@@ -35,15 +37,17 @@ Buff icons (each Buff in individual mode, each group in grouped mode) appear in 
 
 ![Healing flowers countdown in the resource area](../../../shared/img/changelog/v0.2.4_1.gif)
 
-**{{ui:skillMonitor.overlay.resourceTextStyle}}** (below the section toggles) sets the size and colour of the numbers on the resource bar, resource points and shield bar (for example `100/400`); the size is saved when you release the slider. The class counter uses the game's digit images and is not affected.
+**{{ui:skillMonitor.overlay.resourceTextStyle}}** (also on the **{{ui:skillMonitor.tabs.resource}}** tab) sets the size and colour of the numbers on the resource bar, resource points and shield bar (for example `100/400`); the size is saved when you release the slider. The class counter uses the game's digit images and is not affected.
 
 ### Text style
 
-**{{ui:skillMonitor.overlay.sharedTextStyle}}** adjusts the text size and color on skill, resource and Buff icons all at once.
+**{{ui:hudTextStyle.base.title}}** in the **{{ui:skillMonitor.main.general.title}}** card at the top of the page sets the text shadow and background. Icon panels such as skill cooldowns and Buff icons use it directly; text panels (text Buffs, character attributes, custom monitors, HP/shield, Buff coverage) follow it once **{{ui:overlay.style.followBase}}** is on in their own style, and use their own settings again when it is off.
+
+When you update, text panels that already looked like the default follow it automatically, so nothing changes on screen; the same happens when you import someone else's loadout.
 
 ## Editing the layout
 
-1. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page. The overlay temporarily covers its monitor, every panel gets a border and its name, and the button turns into **{{ui:hudEdit.done}}**.
+1. Click **{{ui:hudEdit.open}}** at the top of the page. The overlay temporarily covers its monitor, every panel gets a border and its name, and the button turns into **{{ui:hudEdit.done}}**.
 2. Drag a panel to move it, and drag the dot on its corner to resize it. Panels can go anywhere on the screen, including outside the game window.
 3. Click **{{ui:hudEdit.done}}** or press `Esc` to stop editing. The overlay goes back to click-through and only covers the area its panels use, so it never sits over other programs.
 
@@ -73,7 +77,7 @@ Buff icons (each Buff in individual mode, each group in grouped mode) appear in 
 | **{{ui:hudEdit.resetPanel}}** | Appears once a panel is selected and resets just that panel |
 | **{{ui:hudEdit.monitor}}** | Appears with more than one monitor and moves the overlay to another one, keeping the panels' places relative to the screen |
 
-The toolbar shows which profiles you are editing: the skill monitor, monster monitor and damage number layouts are saved in their own profiles and switch with them; the minimap layout is shared by all profiles.
+The toolbar shows which profiles you are editing: the **{{ui:hudEdit.layer.game}}**, **{{ui:hudEdit.layer.monster}}** and **{{ui:hudEdit.layer.damage}}** layouts are saved in their own profiles and switch with them; the **{{ui:hudEdit.layer.minimap}}** layout is shared by all profiles.
 
 Press `Alt` + `Tab` while editing to switch to another window; the overlay steps back so you can change settings at the same time. Click the overlay to carry on editing.
 

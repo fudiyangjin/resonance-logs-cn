@@ -23,16 +23,16 @@
 
 | スイッチ | 役割 |
 | --- | --- |
-| **{{ui:monsterMonitor.enabled}}** | マスタースイッチ |
+| **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}**（ページ見出し） | マスタースイッチ。見出しの下に現在の状態が表示されます |
 | **{{ui:monsterMonitor.autoHideInDailyScenes.label}}** | 日常シーンでオーバーレイを自動的に非表示にする |
-| **{{ui:monsterMonitor.actions.toggleOverlay}}** | モンスターオーバーレイの表示 / 非表示 |
-| **{{ui:monsterMonitor.actions.editLayout}}** | 各エリアをドラッグ・リサイズ。リアルタイムデータがない場合はプレースホルダーでプレビュー |
+| **{{ui:hudEdit.open}}** | 各エリアをドラッグ・リサイズ。リアルタイムデータがない場合はプレースホルダーでプレビュー |
+| **{{ui:hudTextStyle.base.title}}** | **{{ui:overlay.style.followBase}}** がオンのパネルは、ここの文字の影と背景に従います |
 
-モンスターモニターには独自の**設定サブプロファイル**（新規作成、名前変更、削除）があり、ロードアウトがそのうち 1 つを参照します。[ロードアウト](../app/loadouts.md) を参照してください。
+モンスターモニターには独自の**設定サブプロファイル**があり（ページ見出し右側のドロップダウンで切り替え・新規作成・名前変更・削除）、ロードアウトがそのうち 1 つを参照します。[ロードアウト](../app/loadouts.md) を参照してください。
 
 ## ページ構成
 
-タブは **{{ui:monsterMonitor.tabGroups.target}}**・**{{ui:monsterMonitor.tabGroups.team}}**・**{{ui:monsterMonitor.tabGroups.alert}}**・**{{ui:monsterMonitor.tabGroups.window}}** にグループ分けされ、ウィンドウが狭いときはグループ単位で折り返します。タブの緑の点は、そのエリアがモンスターオーバーレイに表示中であることを示します。切り替えは **{{ui:monsterMonitor.tabs.overlay}}** で行います。
+タブは **{{ui:monsterMonitor.tabGroups.target}}**・**{{ui:monsterMonitor.tabGroups.team}}**・**{{ui:monsterMonitor.tabGroups.alert}}** にグループ分けされ、ウィンドウが狭いときはグループ単位で折り返します。各タブ上部の **{{ui:hudPanel.showOnOverlay}}** で、そのエリアをモンスターオーバーレイに表示するかを決めます。タブの緑の点は表示中であることを示します。
 
 | タブ | ドキュメント | 例 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@
 | **{{ui:monsterMonitor.tabs.bossDbm}}** | [Boss DBM](./boss-dbm.md) | [Boss スキルに別名を付けて音声で予告する](./examples/boss-alias.md) |
 | **{{ui:monsterMonitor.tabs.monsterSkill}}** | [モンスタースキル](./monster-skill.md) | [エリートの危険な詠唱を知らせる](./examples/elite-cast-warning.md) |
 | **{{ui:monsterMonitor.tabs.entityDuration}}** | [エンティティ持続](./entity-duration.md) | [鎌車の残り時間を表示する](./examples/scythe-cart.md) |
-| **{{ui:monsterMonitor.tabs.overlay}}** | [ウィンドウを有効化](./overlay.md) | [ロールに合わせてモンスターオーバーレイを配置する](./examples/tank-overlay.md) |
+| 各タブ上部の **{{ui:hudPanel.showOnOverlay}}** | [オーバーレイの表示とレイアウト](./overlay.md) | [ロールに合わせてモンスターオーバーレイを配置する](./examples/tank-overlay.md) |
 
 ## ライブモニターとの違い
 

@@ -6,8 +6,8 @@ Related page: [Threat List](../hate.md)
 
 ## Step 1: Turn on the Hate List Area
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**, turn on the **Hate List Area** (off by default).
-2. Click **{{ui:monsterMonitor.actions.editLayout}}** and drag the threat list near the Boss HP bar, so you don't have to look far away from the Boss.
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.hate}}**, turn on **{{ui:hudPanel.showOnOverlay}}** at the top (off by default).
+2. Click **{{ui:hudEdit.open}}** and drag the threat list near the Boss HP bar, so you don't have to look far away from the Boss.
 
 ## Step 2: Adjust the display
 

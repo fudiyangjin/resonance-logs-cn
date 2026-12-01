@@ -15,8 +15,8 @@ In the voice announcements, check **x seconds left** for the Scythe Cart, enter 
 
 ## Step 3: Check the display
 
-1. In **{{ui:monsterMonitor.tabs.overlay}}**, make sure **Entity Duration Area** is shown.
-2. Use **{{ui:monsterMonitor.actions.editLayout}}** to adjust its position.
+1. Make sure **{{ui:hudPanel.showOnOverlay}}** is on at the top of the **{{ui:monsterMonitor.tabs.entityDuration}}** tab.
+2. Use **{{ui:hudEdit.open}}** to adjust its position.
 3. Cast the Scythe Cart once; "Scythe Cart" and a countdown appear in the Entity Duration Area.
 
 ## Watching teammates' Scythe Carts

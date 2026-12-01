@@ -20,8 +20,8 @@
 
 ## 第 3 步：对齐游戏队伍栏
 
-1. 在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开 **队友 CD 区**，显示方式保持 **{{ui:monsterMonitor.teammateCd.mode.slots}}**。
-2. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，在 **{{ui:monsterMonitor.teammateCd.slots.editKind}}** 中选 **{{ui:monsterOverlay.teammateCd.slotKind.five}}**。
+1. 在 **{{ui:monsterMonitor.tabs.teammateCd}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**，显示方式保持 **{{ui:monsterMonitor.teammateCd.mode.slots}}**。
+2. 点击 **{{ui:hudEdit.open}}**，在 **{{ui:monsterMonitor.teammateCd.slots.editKind}}** 中选 **{{ui:monsterOverlay.teammateCd.slotKind.five}}**。
 3. 拖动带编号的占位图标，让第 1 格贴到队伍栏第 1 行旁边；再调整 **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}**，让第 5 格对齐第 5 行。
 4. 用 **{{ui:monsterMonitor.teammateCd.slots.side}}** 决定图标往哪边排。
 

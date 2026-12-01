@@ -9,7 +9,7 @@
 - **{{ui:monsterMonitor.teammate.styleTitle}}**：**{{ui:monsterMonitor.style.rowHeight}}**、**{{ui:monsterMonitor.style.nameColumnWidth}}**、**{{ui:monsterMonitor.style.buffColumnWidth}}**、**{{ui:monsterMonitor.style.deadNameColor}}**、**{{ui:monsterMonitor.style.deadRowPlacement}}**。死亡した味方は行を残し、名前は死亡時の色になり、選んだ位置へ並びます
 - **{{ui:monsterMonitor.style.preciseTimer}}**：既定ではオフで、カウントダウンは秒単位で表示されます。オンにすると0.1秒単位で表示し、進捗バーを100msごとに更新します。
 
-オーバーレイに表示するかどうかは、[ウィンドウを有効化](./overlay.md) の **味方 Buff エリア** で切り替えます。
+オーバーレイに表示するかどうかは、このタブ上部の **{{ui:hudPanel.showOnOverlay}}** で切り替えます。
 
 ## 例
 

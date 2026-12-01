@@ -66,12 +66,14 @@
 
 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 管理窗口顶部那一条：
 
+- **{{ui:themes.header.overall}}**：**{{ui:themes.header.scale}}** 按比例放大或缩小标题栏的文字、按钮和标签，各项之间的比例不变，松开滑条后保存；**{{ui:themes.header.buttonSize}}** 和 **{{ui:themes.header.buttonPadding}}** 对所有按钮生效。
+
 - **布局模式**：**{{ui:themes.header.layoutMode.classic}}** 保持固定两行；**{{ui:themes.header.layoutMode.custom}}** 可以把计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、导航标签、控制按钮自由分配到多行，并调整顺序与间距。
 - **Boss 血量**：可选 **{{ui:themes.header.bossHealthLayout.vertical}}** 或 **{{ui:themes.header.bossHealthLayout.horizontal}}**，横向适合窄窗口让血量独占一行。
 - **按钮**：分别控制重置、暂停、**{{ui:themes.header.showHeaderControl}}**、设置、最小化按钮。
 - **计时**：**{{ui:themes.header.showActiveTimer}}** 会在计时器旁显示真秒伤使用的活跃时间。
 - **导航标签**：可以关闭 **{{ui:themes.header.showDeathTab}}**，不影响死亡数据本身。
-- 各项字号、窗口与标题栏内边距。
+- 打开 **{{ui:themes.header.showDetails}}** 后，可以单独调整各项字号、窗口与标题栏内边距。
 
 ![标题栏自由布局](../../../shared/img/dps/dps_6.png)
 

@@ -16,18 +16,18 @@
 
 ## ステップ 2：スキル CD と Buff のオーバーレイを開く
 
-1. **{{ui:routes.tools.skillMonitor}}** を開き、ページ上部の **{{ui:skillMonitor.main.enabled.label}}** がオンになっていることを確認します。
+1. **{{ui:routes.tools.skillMonitor}}** を開き、見出しの下に **{{ui:hudDomain.status.on}}** と表示されていることを確認します（オフなら **{{ui:hudDomain.toggle.show}}** をクリック）。
 2. **{{ui:skillMonitor.tabs.skillCd}}** で、特に気になるスキルにいくつかチェックを入れます（最大 10 個）。
 3. **{{ui:skillMonitor.tabs.buff}}** で、自分のバースト系 Buff を検索して追加します。
-4. **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、スキル CD などのパネルをキャラクター付近の視界の端に来る位置へドラッグして、**{{ui:hudEdit.done}}** をクリックします。
+4. **{{ui:hudEdit.open}}** をクリックし、スキル CD などのパネルをキャラクター付近の視界の端に来る位置へドラッグして、**{{ui:hudEdit.done}}** をクリックします。
 
 詳しくは [スキル CD](../../features/monitor/skill-cd.md) と [Buff モニター](../../features/monitor/buff.md) を参照してください。
 
 ## ステップ 3：モンスターオーバーレイとダンジョンギミックを開く
 
-1. **{{ui:routes.tools.monsterMonitor}}** を開き、**{{ui:monsterMonitor.enabled}}** をオンにします。
-2. **{{ui:monsterMonitor.tabs.overlay}}** で **Boss DBM エリア**（既定ではオフ）をオンにします。Boss が詠唱を始めると予告バーが表示されます。
-3. このダンジョンが [対応ダンジョン](../../features/minimap/dungeons.md) の一覧にある場合は、さらに **{{ui:routes.tools.minimap}}** で **{{ui:minimap.settings.enabled.label}}** をオンにします。
+1. **{{ui:routes.tools.monsterMonitor}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。
+2. **{{ui:monsterMonitor.tabs.bossDbm}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}**（既定ではオフ）をオンにします。Boss が詠唱を始めると予告バーが表示されます。
+3. このダンジョンが [対応ダンジョン](../../features/minimap/dungeons.md) の一覧にある場合は、さらに **{{ui:routes.tools.minimap}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。
 
 ## ステップ 4：DPS ウィンドウのレイアウトを確認する
 

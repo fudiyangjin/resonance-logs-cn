@@ -6,8 +6,8 @@
 
 ## ステップ 1：Boss DBM エリアをオンにする
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}** で **Boss DBM エリア** をオンにします。
-2. **{{ui:monsterMonitor.actions.editLayout}}** で、警告エリアを画面中央上部にドラッグします。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}** で上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします。
+2. **{{ui:hudEdit.open}}** で、警告エリアを画面中央上部にドラッグします。
 
 ## ステップ 2：スキル別名を設定する
 

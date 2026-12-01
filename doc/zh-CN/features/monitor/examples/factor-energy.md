@@ -33,7 +33,7 @@
 ## 第 4 步：调整样式与位置
 
 1. 在 **{{ui:skillMonitor.customPanel.style.title}}** 中调大字号、设置进度条颜色。
-2. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把因子区拖到技能 CD 旁边。
+2. 点击页面顶部 **{{ui:hudEdit.open}}**，把因子区拖到技能 CD 旁边。
 
 ## 进阶：和其他 Buff 放在一起看
 

@@ -23,8 +23,8 @@ In **{{ui:monsterMonitor.teammate.styleTitle}}**:
 
 ## Step 4: Place it
 
-1. In **{{ui:monsterMonitor.tabs.overlay}}**, make sure the **Teammate Buff Area** is on (it is by default).
-2. Click **{{ui:monsterMonitor.actions.editLayout}}** and drag the table next to the game's party panel.
+1. Make sure **{{ui:hudPanel.showOnOverlay}}** is on at the top of the **{{ui:monsterMonitor.tabs.teammate}}** tab (it is by default).
+2. Click **{{ui:hudEdit.open}}** and drag the table next to the game's party panel.
 
 ## Result
 

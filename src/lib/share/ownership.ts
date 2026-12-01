@@ -98,6 +98,7 @@ export const MONSTER_FIELD_OWNER = {
   entityDurationPanelStyle: "monster.style",
   monsterSkillPanelStyle: "monster.style",
   rosterPanelStyle: "monster.style",
+  hudTextStyle: "monster.style",
   overlayPositions: "layout.monster",
   overlaySizes: "layout.monster",
 } as const satisfies Record<keyof MonsterMonitorProfileData, FieldOwner>;

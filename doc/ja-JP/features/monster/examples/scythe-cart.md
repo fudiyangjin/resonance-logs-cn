@@ -15,8 +15,8 @@
 
 ## ステップ 3：表示を確認する
 
-1. **{{ui:monsterMonitor.tabs.overlay}}** で **エンティティ持続エリア** が表示になっていることを確認します。
-2. **{{ui:monsterMonitor.actions.editLayout}}** で位置を調整します。
+1. **{{ui:monsterMonitor.tabs.entityDuration}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** がオンになっていることを確認します。
+2. **{{ui:hudEdit.open}}** で位置を調整します。
 3. 鎌車を一度出すと、エンティティ持続エリアに「鎌車」とカウントダウンが表示されます。
 
 ## 味方の鎌車も見る

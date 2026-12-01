@@ -23,16 +23,16 @@ The overlay switches automatically with your character's **attack target**; you 
 
 | Switch | Effect |
 | --- | --- |
-| **{{ui:monsterMonitor.enabled}}** | Master switch |
+| **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}** (page header) | Master switch; the current state is shown under the title |
 | **{{ui:monsterMonitor.autoHideInDailyScenes.label}}** | Automatically hides the overlay in daily scenes |
-| **{{ui:monsterMonitor.actions.toggleOverlay}}** | Shows / hides the monster overlay |
-| **{{ui:monsterMonitor.actions.editLayout}}** | Drag and resize each area; placeholder previews are shown when there is no live data |
+| **{{ui:hudEdit.open}}** | Drag and resize each area; placeholder previews are shown when there is no live data |
+| **{{ui:hudTextStyle.base.title}}** | Panels with **{{ui:overlay.style.followBase}}** on follow this text shadow and background |
 
-Monster Monitor has its own **configuration sub-profiles** (create, rename, delete), and the main loadout references one of them. See [Loadouts](../app/loadouts.md).
+Monster Monitor has its own **configuration sub-profiles**, switched, created, renamed and deleted from the drop-down on the right of the page header, and the main loadout references one of them. See [Loadouts](../app/loadouts.md).
 
 ## Page layout
 
-Tabs are grouped into **{{ui:monsterMonitor.tabGroups.target}}**, **{{ui:monsterMonitor.tabGroups.team}}**, **{{ui:monsterMonitor.tabGroups.alert}}** and **{{ui:monsterMonitor.tabGroups.window}}**; in a narrow window a group wraps as a whole. A green dot on a tab means its area is shown on the monster overlay; the switches are in **{{ui:monsterMonitor.tabs.overlay}}**.
+Tabs are grouped into **{{ui:monsterMonitor.tabGroups.target}}**, **{{ui:monsterMonitor.tabGroups.team}}** and **{{ui:monsterMonitor.tabGroups.alert}}**; in a narrow window a group wraps as a whole. **{{ui:hudPanel.showOnOverlay}}** at the top of each tab decides whether its area appears on the monster overlay; a green dot on the tab means it is shown.
 
 | Tab | Documentation | Examples |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Tabs are grouped into **{{ui:monsterMonitor.tabGroups.target}}**, **{{ui:monster
 | **{{ui:monsterMonitor.tabs.bossDbm}}** | [Boss DBM](./boss-dbm.md) | [Give a Boss skill an alias and a voice warning](./examples/boss-alias.md) |
 | **{{ui:monsterMonitor.tabs.monsterSkill}}** | [Monster Skills](./monster-skill.md) | [Warning for an elite's dangerous cast](./examples/elite-cast-warning.md) |
 | **{{ui:monsterMonitor.tabs.entityDuration}}** | [Entity Duration](./entity-duration.md) | [Show the Scythe Cart's remaining time](./examples/scythe-cart.md) |
-| **{{ui:monsterMonitor.tabs.overlay}}** | [Enable Window](./overlay.md) | [Set up the monster overlay for your role](./examples/tank-overlay.md) |
+| **{{ui:hudPanel.showOnOverlay}}** at the top of each tab | [Overlay Display & Layout](./overlay.md) | [Set up the monster overlay for your role](./examples/tank-overlay.md) |
 
 ## How it differs from Live Monitor
 

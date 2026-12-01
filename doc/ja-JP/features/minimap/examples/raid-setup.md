@@ -6,8 +6,8 @@
 
 ## ステップ 1：オーバーレイを有効にして配置する
 
-1. **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}** で **{{ui:minimap.settings.enabled.label}}** をオンにします。
-2. **{{ui:minimap.actions.editLayout}}**：**{{ui:minimap.panels.map}}** をキャラクターに被らない画面の端に、**{{ui:minimap.panels.info}}** をその下に置きます。終わったら **{{ui:minimap.edit.done}}** をクリックします。
+1. **{{ui:routes.tools.minimap}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。
+2. **{{ui:hudEdit.open}}**：**{{ui:minimap.panels.map}}** をキャラクターに被らない画面の端に、**{{ui:minimap.panels.info}}** をその下に置きます。終わったら **{{ui:minimap.edit.done}}** をクリックします。
 
 ## ステップ 2：余計な表示を減らす
 

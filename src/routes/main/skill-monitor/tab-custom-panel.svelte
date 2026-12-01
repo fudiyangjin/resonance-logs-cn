@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import { onMount } from "svelte";
   import PencilIcon from "virtual:icons/lucide/pencil";
   import PlusIcon from "virtual:icons/lucide/plus";
@@ -8,19 +9,13 @@
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import type {
-    BuffDefinition,
-    BuffNameInfo,
-  } from "$lib/config/buff-name-table";
-  import type {
     CustomPanelGroup,
-    CustomPanelGroupKind,
     CustomPanelStyle,
     InlineBuffEntry,
-    InlineBuffFormat,
     UserCounterRule,
   } from "$lib/settings-store";
   import CounterRuleEditor from "./counter-rule-editor.svelte";
-  import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
   import {
     getCounterDisplayLabel,
@@ -38,99 +33,40 @@
   } from "$lib/voice-binding-subject.svelte.js";
   import { commands } from "$lib/bindings";
 
-  type CounterRuleOption = CounterRulePreset & { origin: "preset" | "user" };
 
   interface Props {
-    /** Presets plus the user rules that pass validation. */
-    counterRules: CounterRuleOption[];
-    presetCounterRules: CounterRulePreset[];
-    slotTemplates: SlotTemplate[];
-    /** Every user rule, including ones that fail validation. */
-    userCounterRules: UserCounterRule[];
-    selectedClassKey: string;
-    availableBuffMap: Map<number, BuffDefinition>;
-    getBuffDisplayName: (buffId: number) => string;
-    getBuffIconPreviewSrc: (buffId: number) => string | null;
-    inlineBuffSearch: string;
-    filteredInlineBuffSearchResults: BuffNameInfo[];
-    customPanelGroups: CustomPanelGroup[];
-    factorSlotLabels: Record<string, string>;
-    setFactorSlotLabel: (slotTemplateId: string, name: string) => void;
-    setInlineBuffSearch: (value: string) => void;
-    addCustomPanelGroup: (kind?: CustomPanelGroupKind) => void;
-    removeCustomPanelGroup: (groupId: string) => void;
-    renameCustomPanelGroup: (groupId: string, name: string) => void;
-    updateCustomPanelGroupStyle: (
-      groupId: string,
-      updater: (style: CustomPanelStyle) => CustomPanelStyle,
-    ) => void;
-    setCustomPanelGroupHideZeroCounters: (
-      groupId: string,
-      checked: boolean,
-    ) => void;
-    addCustomPanelEntry: (
-      groupId: string,
-      sourceType: "buff" | "counter",
-      sourceId: number,
-      counterSlotId?: number,
-    ) => void;
-    saveUserCounterRule: (
-      body: { name: string } & CounterRuleDefinition,
-      ruleId: number | null,
-    ) => void;
-    removeUserCounterRule: (ruleId: number) => void;
-    removeCustomPanelEntry: (groupId: string, entryId: string) => void;
-    setCustomPanelEntryLabel: (
-      groupId: string,
-      entryId: string,
-      label: string,
-    ) => void;
-    setCustomPanelEntryHideWhenZero: (
-      groupId: string,
-      entryId: string,
-      checked: boolean,
-    ) => void;
-    setCustomPanelEntryFormat: (
-      groupId: string,
-      entryId: string,
-      format: InlineBuffFormat,
-    ) => void;
-    moveCustomPanelEntry: (
-      groupId: string,
-      entryId: string,
-      direction: "up" | "down",
-    ) => void;
+    editor: SkillMonitorEditor;
   }
 
-  let {
-    counterRules,
-    presetCounterRules,
-    slotTemplates,
-    userCounterRules,
-    selectedClassKey,
-    availableBuffMap,
-    getBuffDisplayName,
-    getBuffIconPreviewSrc,
-    inlineBuffSearch,
-    filteredInlineBuffSearchResults,
-    customPanelGroups,
-    factorSlotLabels,
-    setFactorSlotLabel,
-    setInlineBuffSearch,
-    addCustomPanelGroup,
-    removeCustomPanelGroup,
-    renameCustomPanelGroup,
-    updateCustomPanelGroupStyle,
-    setCustomPanelGroupHideZeroCounters,
-    addCustomPanelEntry,
-    saveUserCounterRule,
-    removeUserCounterRule,
-    removeCustomPanelEntry,
-    setCustomPanelEntryLabel,
-    setCustomPanelEntryHideWhenZero,
-    setCustomPanelEntryFormat,
-    moveCustomPanelEntry,
-  }: Props = $props();
+  let { editor }: Props = $props();
+
+  const counterRules = $derived(editor.allCounterRules);
+  const presetCounterRules = $derived(editor.counterRules);
+  const slotTemplates = $derived(editor.slotTemplates);
+  const userCounterRules = $derived(editor.userCounterRules);
+  const selectedClassKey = $derived(editor.selectedClassKey);
+  const availableBuffMap = $derived(editor.availableBuffMap);
+  const getBuffDisplayName = $derived(editor.getBuffDisplayName);
+  const getBuffIconPreviewSrc = $derived(editor.getBuffIconPreviewSrc);
+  const inlineBuffSearch = $derived(editor.inlineBuffSearch);
+  const filteredInlineBuffSearchResults = $derived(editor.filteredInlineBuffSearchResults);
+  const customPanelGroups = $derived(editor.customPanelGroups);
+  const factorSlotLabels = $derived(editor.factorSlotLabels);
+  const setFactorSlotLabel = $derived(editor.setFactorSlotLabel);
+  const setInlineBuffSearch = $derived(editor.setInlineBuffSearch);
+  const addCustomPanelGroup = $derived(editor.addCustomPanelGroup);
+  const removeCustomPanelGroup = $derived(editor.removeCustomPanelGroup);
+  const renameCustomPanelGroup = $derived(editor.renameCustomPanelGroup);
+  const updateCustomPanelGroupStyle = $derived(editor.updateCustomPanelGroupStyle);
+  const setCustomPanelGroupHideZeroCounters = $derived(editor.setCustomPanelGroupHideZeroCounters);
+  const addCustomPanelEntry = $derived(editor.addCustomPanelEntry);
+  const saveUserCounterRule = $derived(editor.saveUserCounterRule);
+  const removeUserCounterRule = $derived(editor.removeUserCounterRule);
+  const removeCustomPanelEntry = $derived(editor.removeCustomPanelEntry);
+  const setCustomPanelEntryLabel = $derived(editor.setCustomPanelEntryLabel);
+  const setCustomPanelEntryHideWhenZero = $derived(editor.setCustomPanelEntryHideWhenZero);
+  const setCustomPanelEntryFormat = $derived(editor.setCustomPanelEntryFormat);
+  const moveCustomPanelEntry = $derived(editor.moveCustomPanelEntry);
 
   let selectedGroupId = $state<string | null>(customPanelGroups[0]?.id ?? null);
   /** The rule open in the counter editor; `"new"` while creating one. */
@@ -583,6 +519,10 @@
           onTextShadowEnabled={setSelectedGroupTextShadowEnabled}
           onBackgroundEnabled={setSelectedGroupBackgroundEnabled}
           onBackgroundOpacity={setSelectedGroupBackgroundOpacity}
+          followBase={selectedGroup.style.followBase}
+          onFollowBase={(value) =>
+            updateSelectedGroupStyle((style) => ({ ...style, followBase: value }))}
+          base={editor.overlayTextStyle}
         />
       </div>
     </div>

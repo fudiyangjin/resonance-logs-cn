@@ -17,8 +17,8 @@ Related page: [Character Panel](../panel-attr.md)
 
 ## Step 3: Turn on the Character Attribute Area
 
-1. In **{{ui:skillMonitor.tabs.overlay}}**, make sure the **Character Attribute Area** is on (it is by default).
-2. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page and drag the area next to your skill CDs.
+1. Make sure **{{ui:hudPanel.showOnOverlay}}** is on at the top of the **{{ui:skillMonitor.tabs.panelAttr}}** tab (it is by default).
+2. Click **{{ui:hudEdit.open}}** at the top of the page and drag the area next to your skill CDs.
 
 ## Result
 

@@ -6,8 +6,8 @@
 
 ## 第 1 步：开启并摆放浮窗
 
-1. **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}**，打开 **{{ui:minimap.settings.enabled.label}}**。
-2. **{{ui:minimap.actions.editLayout}}**：把 **{{ui:minimap.panels.map}}** 放在屏幕一侧，不挡角色；**{{ui:minimap.panels.info}}** 放在它下方。完成后点 **{{ui:minimap.edit.done}}**。
+1. 打开 **{{ui:routes.tools.minimap}}**，点页头的 **{{ui:hudDomain.toggle.show}}**。
+2. **{{ui:hudEdit.open}}**：把 **{{ui:minimap.panels.map}}** 放在屏幕一侧，不挡角色；**{{ui:minimap.panels.info}}** 放在它下方。完成后点 **{{ui:minimap.edit.done}}**。
 
 ## 第 2 步：减少干扰
 

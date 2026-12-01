@@ -11,7 +11,7 @@
 
 If attributes are incomplete or clearly lagging, change scenes once to restore a full sync.
 
-Whether this area is shown in the overlay is controlled by **Character Attribute Area** in [Enable Window](./overlay.md).
+Whether this area is shown in the overlay is controlled by **{{ui:hudPanel.showOnOverlay}}** at the top of this tab, see [Overlay Display & Layout](./overlay.md).
 
 ## Examples
 

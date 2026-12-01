@@ -351,8 +351,8 @@
     gap: 8px;
     padding: 8px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
   }
 
   .skill-row {
@@ -365,7 +365,7 @@
     gap: 6px;
     padding: 10px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
   }
 
   .expanded-skill {
@@ -377,15 +377,15 @@
   .order-button {
     flex: 0 0 auto;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid var(--border);
     padding: 4px 8px;
     color: var(--foreground, #fff);
     font-size: 12px;
   }
 
   .order-button:hover:not(:disabled) {
-    border-color: rgba(96, 165, 250, 0.65);
-    background: rgba(30, 41, 59, 0.55);
+    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+    background: var(--muted);
   }
 
   .order-button:disabled {

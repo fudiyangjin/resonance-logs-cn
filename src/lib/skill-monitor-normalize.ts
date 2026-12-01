@@ -15,10 +15,11 @@ import {
   type TextBuffPanelStyle,
   createDefaultBuffCoverageStyle,
   createDefaultCustomPanelStyle,
-  createDefaultOverlayTextStyle,
+  createDefaultPanelTextStyle,
   createDefaultSkillMonitorProfile,
   MAX_BUFF_COVERAGE_ENTRIES,
   ensureOverlayTextStyle,
+  ensurePanelTextStyle,
 } from "$lib/settings-store";
 import { dropLegacyUserCounterRules } from "$lib/user-counter-rules";
 import { normalizeRosterPanelWidth } from "$lib/monster-roster-settings";
@@ -35,7 +36,7 @@ export const DEFAULT_OVERLAY_SIZES: OverlaySizes = {
   panelAttrGap: 4,
   panelAttrFontSize: 14,
   panelAttrColumnGap: 12,
-  panelAttrTextStyle: createDefaultOverlayTextStyle(),
+  panelAttrTextStyle: createDefaultPanelTextStyle(),
   iconBuffSizes: {},
   categoryIconSizes: {},
 };
@@ -182,7 +183,7 @@ export function ensureOverlaySizes(
       0,
       240,
     ),
-    panelAttrTextStyle: ensureOverlayTextStyle(current?.panelAttrTextStyle),
+    panelAttrTextStyle: ensurePanelTextStyle(current?.panelAttrTextStyle),
     iconBuffSizes: current?.iconBuffSizes ?? {},
     categoryIconSizes: current?.categoryIconSizes ?? {},
   };
@@ -211,7 +212,7 @@ export function normalizeCustomPanelStyle(
       0,
       1,
     ),
-    ...ensureOverlayTextStyle(style),
+    ...ensurePanelTextStyle(style),
   };
 }
 
@@ -269,7 +270,7 @@ export function ensureTextBuffPanelStyle(
       0,
       1,
     ),
-    ...ensureOverlayTextStyle(current),
+    ...ensurePanelTextStyle(current),
   };
 }
 
@@ -327,7 +328,7 @@ export function ensureBuffCoverageStyle(
     showCount: current?.showCount ?? base.showCount,
     showStateDot: current?.showStateDot ?? base.showStateDot,
     showProgress: current?.showProgress ?? base.showProgress,
-    ...ensureOverlayTextStyle(current),
+    ...ensurePanelTextStyle(current),
   };
 }
 
@@ -345,7 +346,7 @@ export function ensureShieldDetailStyle(
     hpColor: current?.hpColor ?? "#4ade80",
     shieldColor: current?.shieldColor ?? "#60a5fa",
     healShieldColor: current?.healShieldColor ?? "#fde68a",
-    ...ensureOverlayTextStyle(current),
+    ...ensurePanelTextStyle(current),
   };
 }
 

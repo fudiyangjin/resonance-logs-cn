@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "$lib/components/page/PageHeader.svelte";
   /**
    * @file Share codes and the public market: open a code, browse public
    * shares (when the server runs the market), manage this install's shares,
@@ -141,17 +142,12 @@
 {/if}
 
 <div class="space-y-6" class:hidden={detail !== null}>
-  <div class="flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-lg">
-        <Share2Icon class="h-5 w-5" />
-      </div>
-      <div>
-        <h1 class="text-foreground text-xl font-bold">{t("share.market.page.title")}</h1>
-        <p class="text-muted-foreground text-sm">{t("share.market.page.description")}</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
+  <PageHeader
+    icon={Share2Icon}
+    title={t("share.market.page.title")}
+    description={t("share.market.page.description")}
+  >
+    {#snippet actions()}
       <Button variant="outline" onclick={openImport}>
         <UploadIcon class="h-4 w-4" />
         {t("share.market.page.importFile")}
@@ -160,8 +156,8 @@
         <Share2Icon class="h-4 w-4" />
         {t("share.market.page.publish")}
       </Button>
-    </div>
-  </div>
+    {/snippet}
+  </PageHeader>
 
   <section class="border-border/60 bg-card/40 space-y-2 rounded-lg border px-4 py-3">
     <h2 class="text-foreground text-base font-semibold">{t("share.market.page.openTitle")}</h2>

@@ -6,8 +6,8 @@
 
 ## 第 1 步：打开战斗名单区
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**，打开 **战斗名单区**（默认关闭）。
-2. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，把名单拖到屏幕一侧。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.roster}}**，打开顶部的 **{{ui:hudPanel.showOnOverlay}}**（默认关闭）。
+2. 点击 **{{ui:hudEdit.open}}**，把名单拖到屏幕一侧。
 
 ## 第 2 步：设置坦克视角
 

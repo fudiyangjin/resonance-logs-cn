@@ -6,8 +6,8 @@ Related page: [Stun, HP and Teammate Fantasies](../status.md)
 
 ## Step 1: Turn on the stun and HP bars
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**, turn on the **Stun Bar Area** and the **HP Bar Area** (both off by default).
-2. Click **{{ui:monsterMonitor.actions.editLayout}}** and stack them at the top center of the screen, stun above HP.
+1. In **{{ui:routes.tools.monsterMonitor}}**, turn on **{{ui:hudPanel.showOnOverlay}}** at the top of both the **{{ui:monsterMonitor.tabs.stun}}** and **{{ui:monsterMonitor.tabs.hp}}** tabs (both off by default).
+2. Click **{{ui:hudEdit.open}}** and stack them at the top center of the screen, stun above HP.
 
 ## Step 2: Adjust the style
 
@@ -16,7 +16,7 @@ Related page: [Stun, HP and Teammate Fantasies](../status.md)
 
 ## Step 3 (optional): Teammates' fantasies
 
-Open **{{ui:monsterMonitor.tabs.fantasy}}** and turn on **{{ui:monsterMonitor.fantasy.showAll}}**, or search only for the fantasies you care about; then turn on the **Teammate Fantasy Area** in Enable Window.
+Open **{{ui:monsterMonitor.tabs.fantasy}}** and turn on **{{ui:monsterMonitor.fantasy.showAll}}**, or search only for the fantasies you care about; then turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab.
 
 ## Result
 

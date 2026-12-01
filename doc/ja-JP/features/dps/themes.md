@@ -66,12 +66,14 @@
 
 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** では、ウィンドウ上部のバーを管理します：
 
+- **{{ui:themes.header.overall}}**：**{{ui:themes.header.scale}}** でヘッダーの文字・ボタン・タブを比率を保ったまま拡大縮小します（スライダーを離すと保存）。**{{ui:themes.header.buttonSize}}** と **{{ui:themes.header.buttonPadding}}** はすべてのボタンに共通です。
+
 - **レイアウトモード**：**{{ui:themes.header.layoutMode.classic}}** は固定の 2 行構成です。**{{ui:themes.header.layoutMode.custom}}** では、タイマー、エンカウント名、訓練用ダミーの状態、総ダメージ、総 DPS、Boss HP、ナビゲーションタブ、操作ボタンを複数行に自由に配置し、順序や間隔も調整できます。
 - **Boss HP**：**{{ui:themes.header.bossHealthLayout.vertical}}** または **{{ui:themes.header.bossHealthLayout.horizontal}}** を選択できます。横は狭いウィンドウで HP に 1 行を割り当てたいときに向いています。
 - **ボタン**：リセット、一時停止、**{{ui:themes.header.showHeaderControl}}**、設定、最小化の各ボタンを個別に切り替えます。
 - **タイマー**：**{{ui:themes.header.showActiveTimer}}** をオンにすると、True DPS に使われるアクティブ時間がタイマーの横に表示されます。
 - **ナビゲーションタブ**：**{{ui:themes.header.showDeathTab}}** をオフにできます。死亡データ自体には影響しません。
-- 各項目の文字サイズ、ウィンドウとヘッダーの余白。
+- **{{ui:themes.header.showDetails}}** をオンにすると、各項目の文字サイズとウィンドウ・ヘッダーの余白を個別に調整できます。
 
 ![ヘッダーのカスタムレイアウト](../../../shared/img/dps/dps_6.png)
 

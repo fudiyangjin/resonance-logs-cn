@@ -140,6 +140,35 @@
     background: transparent;
     color: var(--foreground);
   }
+
+  /* One look for every native dropdown; size and width stay on the element. */
+  select {
+    border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklch, var(--muted) 30%, transparent);
+    color: var(--foreground);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 50%, transparent);
+  }
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* The open list is drawn by the system over white: it must not inherit
+     the control's translucent background, or light theme text vanishes.
+     Use the theme's popover pair, forced opaque where supported. */
+  select option,
+  select optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    background-color: rgb(from var(--popover) r g b);
+    color: rgb(from var(--popover-foreground) r g b);
+  }
 }
 
 @layer components {

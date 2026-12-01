@@ -33,7 +33,7 @@ Names in the season node zone come straight from the node Buffs, so there is not
 ## Step 4: Adjust style and position
 
 1. In **{{ui:skillMonitor.customPanel.style.title}}**, increase the font size and set the progress bar color.
-2. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page and drag the factor zone next to your skill CDs.
+2. Click **{{ui:hudEdit.open}}** at the top of the page and drag the factor zone next to your skill CDs.
 
 ## Advanced: view it alongside other Buffs
 

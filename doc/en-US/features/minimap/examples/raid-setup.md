@@ -6,8 +6,8 @@ Related page: [Dungeon Mechanics](../README.md)
 
 ## Step 1: Turn on and place the overlay
 
-1. **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}**, turn on **{{ui:minimap.settings.enabled.label}}**.
-2. **{{ui:minimap.actions.editLayout}}**: place **{{ui:minimap.panels.map}}** on one side of the screen where it doesn't cover your character, and **{{ui:minimap.panels.info}}** below it. Click **{{ui:minimap.edit.done}}** when finished.
+1. Open **{{ui:routes.tools.minimap}}** and click **{{ui:hudDomain.toggle.show}}** in the page header.
+2. **{{ui:hudEdit.open}}**: place **{{ui:minimap.panels.map}}** on one side of the screen where it doesn't cover your character, and **{{ui:minimap.panels.info}}** below it. Click **{{ui:minimap.edit.done}}** when finished.
 
 ## Step 2: Reduce clutter
 

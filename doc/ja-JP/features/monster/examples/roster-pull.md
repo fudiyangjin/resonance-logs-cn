@@ -6,8 +6,8 @@
 
 ## ステップ 1：戦闘リストエリアをオンにする
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}** で **戦闘リストエリア** をオンにします（既定でオフ）。
-2. **{{ui:monsterMonitor.actions.editLayout}}** をクリックし、リストを画面の端へドラッグします。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.roster}}** で上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします（既定でオフ）。
+2. **{{ui:hudEdit.open}}** をクリックし、リストを画面の端へドラッグします。
 
 ## ステップ 2：タンク向けに設定する
 

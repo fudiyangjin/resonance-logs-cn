@@ -6,7 +6,7 @@
 
 ## ステップ 1：スキルグループを作る
 
-1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、**{{ui:skillDamage.enabled}}** をオンにします。
+1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。
 2. **{{ui:skillDamage.addGroup}}** をクリックし、**{{ui:skillDamage.groupName}}** に「寒氷射線」と入力します。
 3. グループ設定の一番下で「寒氷射線」を検索し、そのダメージを追加します。
 
@@ -20,7 +20,7 @@
 
 ## ステップ 3：位置を決める
 
-ページ上部の **{{ui:skillDamage.actions.editLayout}}** をクリックし、このグループのエリアをキャラクターの横へドラッグします。
+ページ上部の **{{ui:hudEdit.open}}** をクリックし、このグループのエリアをキャラクターの横へドラッグします。
 
 ## 結果
 

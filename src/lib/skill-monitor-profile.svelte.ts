@@ -13,6 +13,22 @@ import {
   uniqueSkillProfileCopyName,
   type SkillProfileEditContext,
 } from "$lib/skill-profile-class";
+import { t } from "$lib/i18n/index.svelte";
+import { profileDisplayName } from "$lib/profile-switcher-utils";
+
+/** Name offered for a private copy of `profile` ("… (copy)"). */
+export function skillProfileCopyName(
+  profile: SkillMonitorProfile,
+  profiles: readonly SkillMonitorProfile[],
+): string {
+  return t("skillMonitor.profile.copyName", {
+    name: profileDisplayName(
+      "skill",
+      profile.name,
+      profiles.findIndex((item) => item.id === profile.id),
+    ),
+  });
+}
 
 function resolveActiveIndex(profiles: SkillMonitorProfile[]): number {
   if (profiles.length === 0) return -1;

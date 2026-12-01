@@ -9,7 +9,7 @@
 - **{{ui:monsterMonitor.teammate.styleTitle}}**: **{{ui:monsterMonitor.style.rowHeight}}**, **{{ui:monsterMonitor.style.nameColumnWidth}}**, **{{ui:monsterMonitor.style.buffColumnWidth}}**, **{{ui:monsterMonitor.style.deadNameColor}}**, and **{{ui:monsterMonitor.style.deadRowPlacement}}**. A dead teammate keeps a row, the name uses the dead color, and the row moves to the chosen position.
 - **{{ui:monsterMonitor.style.preciseTimer}}**: Off by default, so countdowns show whole seconds. Turn it on to show countdowns to 0.1s and update the progress bar every 100ms.
 
-Whether it appears in the overlay is controlled by **Teammate Buff Area** in [Enable Window](./overlay.md).
+Whether it appears in the overlay is controlled by **{{ui:hudPanel.showOnOverlay}}** at the top of this tab.
 
 ## Examples
 

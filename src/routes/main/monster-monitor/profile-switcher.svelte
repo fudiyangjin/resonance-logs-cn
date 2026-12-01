@@ -14,12 +14,12 @@
     createMonsterProfile,
     renameMonsterProfile,
   } from "$lib/monster-monitor-profile.svelte.js";
-  import LoadoutProfileSwitcher from "$lib/components/LoadoutProfileSwitcher.svelte";
+  import ProfilePicker from "$lib/components/ProfilePicker.svelte";
 
   const loadout = $derived(activeLoadout());
 </script>
 
-<LoadoutProfileSwitcher
+<ProfilePicker
   kind="monster"
   i18nPrefix="monsterMonitor.profile"
   profiles={SETTINGS.monsterMonitor.state.profiles}

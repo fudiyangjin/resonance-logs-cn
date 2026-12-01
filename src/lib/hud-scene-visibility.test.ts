@@ -3,6 +3,7 @@ import { isSupportedMinimapScene } from "./config/daily-scene-blacklist";
 import { registeredMinimapSceneIds } from "../routes/minimap-overlay/scene-registry";
 import {
   domainRequiresSupportedScene,
+  hudDomainStatus,
   resolveSceneVisibility,
   type SceneVisibilityInput,
 } from "./hud-scene-visibility";
@@ -98,5 +99,34 @@ describe("domainRequiresSupportedScene", () => {
     expect(domainRequiresSupportedScene("minimap")).toBe(true);
     expect(domainRequiresSupportedScene("game")).toBe(false);
     expect(domainRequiresSupportedScene("monster")).toBe(false);
+  });
+});
+
+describe("hudDomainStatus", () => {
+  it("names why an enabled domain is hidden", () => {
+    expect(hudDomainStatus(input())).toBe("on");
+    expect(hudDomainStatus(input({ enabled: false }))).toBe("off");
+    expect(
+      hudDomainStatus(
+        input({ sceneId: DAILY_SCENE, autoHideInDailyScenes: true }),
+      ),
+    ).toBe("dailyHidden");
+    expect(
+      hudDomainStatus(
+        input({ requiresSupportedScene: true, sceneId: PLAIN_SCENE }),
+      ),
+    ).toBe("unsupportedScene");
+  });
+
+  it("reports off before any scene rule", () => {
+    expect(
+      hudDomainStatus(
+        input({
+          enabled: false,
+          sceneId: DAILY_SCENE,
+          autoHideInDailyScenes: true,
+        }),
+      ),
+    ).toBe("off");
   });
 });

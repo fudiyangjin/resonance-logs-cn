@@ -18,8 +18,8 @@
 
 ## 第 3 步：打开血量护盾区
 
-1. 在 **{{ui:skillMonitor.tabs.overlay}}** 中打开 **血量护盾区**（默认关闭）。
-2. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把它拖到屏幕中下方、角色附近。
+1. 在 **{{ui:skillMonitor.tabs.shieldDetail}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**（默认关闭）。
+2. 点击页面顶部 **{{ui:hudEdit.open}}**，把它拖到屏幕中下方、角色附近。
 
 ## 效果
 

@@ -71,7 +71,7 @@ Each watched skill can expand **{{ui:monsterMonitor.roster.skills.voiceTitle}}**
 
 Both events share these rules:
 
-- They keep playing while the roster panel is hidden or **{{ui:monsterMonitor.enabled}}** is off;
+- They keep playing while the roster panel is hidden or after **{{ui:hudDomain.toggle.hide}}**;
 - Removing the watched skill also removes its voice bindings.
 
 > [!NOTE]
@@ -87,7 +87,7 @@ Mechanic markers, scene objects and other monsters whose HP does not matter can 
 - or search every monster by name or monster id.
 
 > [!NOTE]
-> **Battle Roster** is off by default; turn it on in [Enable Window](./overlay.md). The roster is only tracked while it is on, or while a watched skill has a voice broadcast.
+> **Battle Roster** is off by default; turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab. The roster is only tracked while it is on, or while a watched skill has a voice broadcast.
 
 ## Examples
 

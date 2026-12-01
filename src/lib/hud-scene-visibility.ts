@@ -33,18 +33,31 @@ export type SceneVisibilityInput = HudDomainRules & {
 };
 
 /**
- * Resolves a domain's visibility from its persisted intent plus the scene.
+ * Why a domain is or is not on screen. `dailyHidden` and `unsupportedScene`
+ * are "on, but hidden here", so the pages can say so instead of looking off.
+ */
+export type HudDomainStatus = "off" | "dailyHidden" | "unsupportedScene" | "on";
+
+/**
+ * Resolves a domain's status from its persisted intent plus the scene.
  *
  * Order matters: `enabled` is the user's explicit intent and outranks every
  * scene rule, so a disabled domain stays hidden regardless of scene.
  */
-export function resolveSceneVisibility(input: SceneVisibilityInput): boolean {
-  if (!input.enabled) return false;
-  if (input.autoHideInDailyScenes && isDailyScene(input.sceneId)) return false;
-  if (input.requiresSupportedScene && !isSupportedMinimapScene(input.sceneId)) {
-    return false;
+export function hudDomainStatus(input: SceneVisibilityInput): HudDomainStatus {
+  if (!input.enabled) return "off";
+  if (input.autoHideInDailyScenes && isDailyScene(input.sceneId)) {
+    return "dailyHidden";
   }
-  return true;
+  if (input.requiresSupportedScene && !isSupportedMinimapScene(input.sceneId)) {
+    return "unsupportedScene";
+  }
+  return "on";
+}
+
+/** Whether the domain should be on screen right now. */
+export function resolveSceneVisibility(input: SceneVisibilityInput): boolean {
+  return hudDomainStatus(input) === "on";
 }
 
 /** Only `minimap` has per-scene content; the other two work everywhere. */

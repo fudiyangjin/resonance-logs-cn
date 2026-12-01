@@ -6,7 +6,7 @@ Related page: [Skill Damage Display](../README.md)
 
 ## Step 1: Turn it on and create a skill group
 
-1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and turn on **{{ui:skillDamage.enabled}}**.
+1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and click **{{ui:hudDomain.toggle.show}}** in the page header.
 2. Click **{{ui:skillDamage.addGroup}}** and enter "Ultimate" as the **{{ui:skillDamage.groupName}}**.
 
 ## Step 2: Add the ultimate's damage
@@ -25,7 +25,7 @@ Related page: [Skill Damage Display](../README.md)
 
 ## Step 4: Place it
 
-Click **{{ui:skillDamage.actions.editLayout}}** at the top of the page, drag the "Ultimate" group's area above your character and drag a corner to resize it. Leave edit mode when you are done.
+Click **{{ui:hudEdit.open}}** at the top of the page, drag the "Ultimate" group's area above your character and drag a corner to resize it. Leave edit mode when you are done.
 
 ## Result
 

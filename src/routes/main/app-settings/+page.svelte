@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "$lib/components/page/PageHeader.svelte";
   /**
    * @file Application-level settings (network / shortcuts / diagnostics /
    * language / what history records). These are global — they don't travel
@@ -45,21 +46,11 @@
 </script>
 
 <div class="space-y-6">
-  <div class="flex items-center gap-3">
-    <div
-      class="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-lg"
-    >
-      <CogIcon class="h-5 w-5" />
-    </div>
-    <div>
-      <h1 class="text-foreground text-xl font-bold">
-        {t("appSettings.title")}
-      </h1>
-      <p class="text-muted-foreground text-sm">
-        {t("appSettings.description")}
-      </p>
-    </div>
-  </div>
+  <PageHeader
+    icon={CogIcon}
+    title={t("appSettings.title")}
+    description={t("appSettings.description")}
+  />
 
   <Tabs.Root bind:value={activeTab}>
     <Tabs.List>

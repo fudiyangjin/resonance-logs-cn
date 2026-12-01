@@ -140,6 +140,14 @@ const overlayTextStyleEntries = {
 
 const overlayTextStyleSchema = v.object(overlayTextStyleEntries);
 
+// `followBase` postdates the text panels; a missing flag is written on
+// import by `adoptSkillTextStyles` / `adoptMonsterTextStyles`.
+const panelTextStyleEntries = {
+  ...overlayTextStyleEntries,
+  followBase: v.optional(v.boolean()),
+};
+const panelTextStyleSchema = v.object(panelTextStyleEntries);
+
 const customPanelStyleSchema = v.object({
   gap: finiteNumberSchema,
   columnGap: finiteNumberSchema,
@@ -148,7 +156,7 @@ const customPanelStyleSchema = v.object({
   valueColor: v.string(),
   progressColor: v.string(),
   progressOpacity: finiteNumberSchema,
-  ...overlayTextStyleEntries,
+  ...panelTextStyleEntries,
 });
 
 // `width` postdates the roster; older exports and presets have none.
@@ -168,7 +176,7 @@ const teammatePanelStyleSchema = v.object({
   valueColor: v.string(),
   progressColor: v.string(),
   progressOpacity: finiteNumberSchema,
-  ...overlayTextStyleEntries,
+  ...panelTextStyleEntries,
   rowHeight: finiteNumberSchema,
   nameColumnWidth: finiteNumberSchema,
   buffColumnWidth: finiteNumberSchema,
@@ -229,7 +237,7 @@ const teammateCdPanelStyleSchema = v.optional(
     deadNameColor: v.string(),
     deadRowPlacement: v.picklist(TEAMMATE_DEAD_ROW_PLACEMENTS),
     showClassIcon: v.boolean(),
-    ...overlayTextStyleEntries,
+    ...panelTextStyleEntries,
   }),
   defaultClone(teammateCdPanelStyleDefaults),
 );
@@ -247,7 +255,7 @@ const textBuffPanelStyleSchema = v.object({
   valueColor: v.string(),
   progressColor: v.string(),
   progressOpacity: finiteNumberSchema,
-  ...overlayTextStyleEntries,
+  ...panelTextStyleEntries,
 });
 
 const shieldDetailStyleSchema = v.object({
@@ -260,7 +268,7 @@ const shieldDetailStyleSchema = v.object({
   hpColor: v.string(),
   shieldColor: v.string(),
   healShieldColor: v.string(),
-  ...overlayTextStyleEntries,
+  ...panelTextStyleEntries,
 });
 
 const resourceTextStyleSchema = v.object({
@@ -484,6 +492,7 @@ const buffCoverageStyleSchema = v.object({
   textShadowEnabled: v.boolean(),
   backgroundEnabled: v.boolean(),
   backgroundOpacity: finiteNumberSchema,
+  followBase: v.optional(v.boolean()),
 });
 
 const skillCdGridSizeSchema = v.pipe(
@@ -591,8 +600,8 @@ const overlaySizesSchema = v.object({
   // Also predates some old exports — same reasoning as
   // `overlayTextStyleEntries` above.
   panelAttrTextStyle: v.optional(
-    overlayTextStyleSchema,
-    defaultClone(overlayTextStyleDefaults),
+    panelTextStyleSchema,
+    defaultClone({ ...overlayTextStyleDefaults, followBase: true }),
   ),
   iconBuffSizes: v.record(buffKeySchema, finiteNumberSchema),
   categoryIconSizes: v.optional(categoryNumberRecordSchema, {}),
@@ -971,6 +980,7 @@ const monsterProfileSchema = v.object({
     rosterPanelStyleSchema,
     defaultClone(defaultMonster.rosterPanelStyle),
   ),
+  hudTextStyle: v.optional(overlayTextStyleSchema),
 });
 
 const liveGeneralEntries = {

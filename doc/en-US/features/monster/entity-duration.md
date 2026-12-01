@@ -49,7 +49,7 @@ Notes:
 
 - Only entities you create are shown; entities the game reports no caster for do not appear;
 - Entities already on the field when you turn the switch on are timed from that moment;
-- Requires **{{ui:monsterMonitor.enabled}}** and the Entity Duration Area shown in **{{ui:monsterMonitor.tabs.overlay}}**;
+- Requires the page header to say **{{ui:hudDomain.status.on}}** and **{{ui:hudPanel.showOnOverlay}}** to be on at the top of this tab;
 - The switch is saved with the profile and included in loadout exports; turn it off once your entries are set up.
 
 ## Voice announcements
@@ -61,7 +61,7 @@ Three events can be configured: **on appear / x seconds left / on disappear**:
 - If the entity disappears early, only "disappear" is announced;
 - After you change the duration, entities already on the field restart timing with the new length;
 - Voice bindings are stored per entity ID, so they keep working when you change the caster scope; deleting the entry deletes them too;
-- With **{{ui:monsterMonitor.enabled}}** off, the overlay no longer shows entities, but their voice announcements keep working.
+- After **{{ui:hudDomain.toggle.hide}}**, the overlay no longer shows entities, but their voice announcements keep working.
 
 ## Examples
 

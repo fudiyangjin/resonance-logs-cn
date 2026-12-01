@@ -15,8 +15,8 @@
 ## 开启浮窗
 
 1. 打开 **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}**。
-2. 打开 **{{ui:minimap.settings.enabled.label}}**，或者点击页面顶部的 **{{ui:minimap.actions.toggleOverlay}}**，两者是同一个开关。
-3. 点击 **{{ui:minimap.actions.editLayout}}**，拖动、缩放两个面板，完成后点 **{{ui:minimap.edit.done}}**。
+2. 点击页面顶部的 **{{ui:hudDomain.toggle.show}}**。页头会显示当前状态；当前场景不是已支持的副本时显示 **{{ui:hudDomain.status.unsupportedScene}}**。
+3. 点击 **{{ui:hudEdit.open}}**，拖动、缩放两个面板，完成后点 **{{ui:minimap.edit.done}}**。
 
 浮窗由两个面板组成，可在 **{{ui:minimap.overlay.title}}** 中分别开关：
 

@@ -1,16 +1,16 @@
 # Set up the monster overlay for your role
 
-Related page: [Enable Window](../overlay.md)
+Related page: [Overlay Display & Layout](../overlay.md)
 
 **Scenario**: You are using the Monster Monitor for the first time and only two default areas show up. As a tank, you want threat, stun, the Battle Roster and Boss warnings, laid out where they don't block your view.
 
 ## Step 1: Turn on the Monster Monitor
 
-Open **{{ui:routes.tools.monsterMonitor}}**, make sure **{{ui:monsterMonitor.enabled}}** is on, then click **{{ui:monsterMonitor.actions.toggleOverlay}}** at the top of the page to show the monster overlay.
+Open **{{ui:routes.tools.monsterMonitor}}** and click **{{ui:hudDomain.toggle.show}}** at the top of the page to show the monster overlay; the header then says **{{ui:hudDomain.status.on}}**.
 
 ## Step 2: Turn on the areas you need
 
-In **{{ui:monsterMonitor.tabs.overlay}}**, turn on the areas for your role:
+Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the tabs for your role:
 
 | Role | Suggested areas |
 | --- | --- |
@@ -22,7 +22,7 @@ Turn off what you don't need; the less on screen, the clearer it is. A green dot
 
 ## Step 3: Place them
 
-1. Click **{{ui:monsterMonitor.actions.editLayout}}**; areas without live data show a placeholder preview.
+1. Click **{{ui:hudEdit.open}}**; areas without live data show a placeholder preview.
 2. Put the threat list and the roster on one side, and the stun bar and Boss warnings at the top center; drag corners to resize.
 3. If things get messy, **Reset position** and **Reset size** bring back the defaults.
 

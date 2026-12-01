@@ -4,6 +4,7 @@
    * only this page's content selected.
    */
   import Share2Icon from "virtual:icons/lucide/share-2";
+  import { Button } from "$lib/components/ui/button";
   import PublishDialog from "$lib/components/share/PublishDialog.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { activeLoadout } from "$lib/loadouts.svelte.js";
@@ -15,14 +16,14 @@
   const loadout = $derived(activeLoadout());
 </script>
 
-<button
-  type="button"
-  class="border-border/60 text-foreground hover:bg-muted/40 flex items-center gap-1.5 rounded border px-3 py-1.5 text-sm transition-colors disabled:opacity-50"
+<Button
+  variant="outline"
+  size="sm"
   disabled={!loadout}
   onclick={() => (open = true)}
 >
-  <Share2Icon class="h-4 w-4" />
+  <Share2Icon aria-hidden="true" />
   {t("share.entry.sharePage")}
-</button>
+</Button>
 
 <PublishDialog bind:open loadoutId={loadout?.id ?? null} {domains} />

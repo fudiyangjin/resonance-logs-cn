@@ -6,7 +6,7 @@
 
 ## 第 1 步：新建技能组
 
-1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，打开 **{{ui:skillDamage.enabled}}**。
+1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，点页头的 **{{ui:hudDomain.toggle.show}}**。
 2. 点击 **{{ui:skillDamage.addGroup}}**，**{{ui:skillDamage.groupName}}** 填「寒冰射线」。
 3. 在组设置底部搜索「寒冰射线」，把它的伤害添加进来。
 
@@ -20,7 +20,7 @@
 
 ## 第 3 步：摆放位置
 
-点击页面顶部 **{{ui:skillDamage.actions.editLayout}}**，把这个组的区域拖到角色旁边。
+点击页面顶部 **{{ui:hudEdit.open}}**，把这个组的区域拖到角色旁边。
 
 ## 效果
 

@@ -111,7 +111,7 @@
   <label class="block space-y-1">
     {@render labelled(label)}
     <select
-      class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-2 py-1.5 text-sm focus:ring-2 focus:outline-none"
+      class="w-full px-2 py-1.5 text-sm"
       {value}
       onchange={(event) => {
         const action = toAction(
@@ -253,7 +253,7 @@
           "skillMonitor.customPanel.counterEditor.slot.displayMode",
         )}
         <select
-          class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-2 py-1.5 text-sm focus:ring-2 focus:outline-none"
+          class="w-full px-2 py-1.5 text-sm"
           value={slot.displayMode}
           onchange={(event) => {
             const mode = COUNTER_DISPLAY_MODES.find(

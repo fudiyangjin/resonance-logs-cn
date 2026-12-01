@@ -100,7 +100,7 @@
     <div class="border-border/40 bg-muted/20 space-y-1.5 rounded border p-2">
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <select
-          class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+          class="px-1.5 py-1 text-xs"
           aria-label={t("voice.binding.tierRanges.from")}
           value={range.fromTier}
           onchange={(ev) =>
@@ -116,7 +116,7 @@
           >{t("voice.binding.tierRanges.to")}</span
         >
         <select
-          class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+          class="px-1.5 py-1 text-xs"
           aria-label={t("voice.binding.tierRanges.until")}
           value={range.toTier}
           onchange={(ev) =>
@@ -129,7 +129,7 @@
           {/each}
         </select>
         <select
-          class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+          class="px-1.5 py-1 text-xs"
           value={range.phrase.source}
           onchange={(ev) =>
             setSource(
@@ -189,7 +189,7 @@
         />
       {:else}
         <select
-          class="border-border/60 bg-muted/30 text-foreground w-full rounded border px-2 py-1 text-xs"
+          class="w-full px-2 py-1 text-xs"
           value={range.phrase.phraseId}
           onchange={(ev) =>
             update(index, {

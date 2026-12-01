@@ -7,6 +7,7 @@
     TEAMMATE_CD_SLOT_KINDS,
     TEAMMATE_CD_SLOT_LIMITS,
     TEAMMATE_CD_SLOT_SIDES,
+    ensureOverlayTextStyle,
     ensureTeammateCdPanelStyle,
     isTeammateDeadRowPlacement,
     normalizeTeammateCdSkills,
@@ -24,10 +25,10 @@
     skillBgColour,
     type SkillDefinition,
   } from "$lib/skill-mappings";
-  import OverlayTextStyleFields from "../skill-monitor/overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
   import HudSchemeChips from "$lib/components/HudSchemeChips.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
   const classConfigs = $derived(getClassConfigs());
   const selection = $derived(
@@ -356,7 +357,7 @@
         <label class="style-field">
           <span>{t(`monsterMonitor.teammateCd.slots.${key}`)}</span>
           <select
-            class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+            class="px-2 py-1 text-sm"
             value={grid[key]}
             onchange={(event) => {
               const side = (event.currentTarget as HTMLSelectElement).value;
@@ -412,7 +413,7 @@
       <label class="style-field">
         <span>{t("monsterMonitor.style.deadRowPlacement")}</span>
         <select
-          class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+          class="px-2 py-1 text-sm"
           value={panelStyle.deadRowPlacement}
           onchange={(event) => {
             const placement = (event.currentTarget as HTMLSelectElement).value;
@@ -476,6 +477,9 @@
       onTextShadowEnabled={(value) => updateStyle("textShadowEnabled", value)}
       onBackgroundEnabled={(value) => updateStyle("backgroundEnabled", value)}
       onBackgroundOpacity={(value) => updateStyle("backgroundOpacity", value)}
+      followBase={panelStyle.followBase}
+      onFollowBase={(value) => updateStyle("followBase", value)}
+      base={ensureOverlayTextStyle(SETTINGS.monsterMonitor.state.hudTextStyle)}
     />
   {/if}
 </section>
@@ -487,8 +491,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.22);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
     font-size: 13px;
     color: var(--foreground, #fff);
   }
@@ -502,8 +506,8 @@
     width: 96px;
     padding: 2px 6px;
     border-radius: 6px;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    background: rgba(15, 23, 42, 0.35);
+    border: 1px solid var(--border);
+    background: color-mix(in oklch, var(--muted) 60%, transparent);
     color: inherit;
     font-size: 12px;
   }

@@ -6,9 +6,9 @@
 
 ## 开启
 
-1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，打开 **{{ui:skillDamage.enabled}}**（默认关闭）。页面顶部的 **{{ui:skillDamage.actions.toggleOverlay}}** 按钮也是同一个开关。
+1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，点页头的 **{{ui:hudDomain.toggle.show}}**（默认关闭）。页头下方显示当前状态。
 2. 在技能组设置底部搜索并添加技能。默认的技能组是空的，不添加技能就什么也不显示；也可以打开 **{{ui:skillDamage.allSelfDamage}}**，显示自己所有技能的伤害。
-3. 点击页面顶部 **{{ui:skillDamage.actions.editLayout}}**，把每个技能组的显示区域拖到合适的位置。
+3. 点击页面顶部 **{{ui:hudEdit.open}}**，把每个技能组的显示区域拖到合适的位置。
 
 **{{ui:skillDamage.autoHideInDailyScenes.label}}**：进入主城等日常场景时自动隐藏，离开后恢复。
 

@@ -17,8 +17,8 @@
 
 ## ステップ 3：スキル CD エリアをオンにして配置する
 
-1. **{{ui:skillMonitor.tabs.overlay}}** で **スキル CD エリア** をオンにします。
-2. ページ上部の **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、2 つのエリアをキャラクターの左右にドラッグして、それぞれ大きさを調整します。
+1. **{{ui:skillMonitor.tabs.skillCd}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします。
+2. ページ上部の **{{ui:hudEdit.open}}** をクリックし、2 つのエリアをキャラクターの左右にドラッグして、それぞれ大きさを調整します。
 
 ## ステップ 4：必殺技の完了前に知らせる
 

@@ -289,7 +289,7 @@
               <label class="text-muted-foreground flex items-center gap-2 text-xs">
                 {t("share.market.spec.label")}
                 <select
-                  class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+                  class="px-2 py-1 text-sm"
                   value={editSpec ?? ""}
                   onchange={(event) =>
                     (editSpec = event.currentTarget.value ? Number(event.currentTarget.value) : null)}

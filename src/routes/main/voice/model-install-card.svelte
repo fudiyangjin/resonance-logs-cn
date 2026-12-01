@@ -70,7 +70,7 @@
     <label class="text-muted-foreground text-xs">
       {t("voice.model.downloadSource")}
       <select
-        class="border-border/60 bg-background text-foreground mt-1 block rounded border px-3 py-2 text-sm"
+        class="mt-1 block px-3 py-2 text-sm"
         value={SETTINGS.voice.state.modelDownloadSource}
         disabled={busy}
         onchange={(event) => {

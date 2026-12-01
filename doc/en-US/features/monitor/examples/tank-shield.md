@@ -18,8 +18,8 @@ Set **{{ui:skillMonitor.shieldDetail.hpColor}}**, **{{ui:skillMonitor.shieldDeta
 
 ## Step 3: Turn on the HP/Shield Area
 
-1. Turn on the **HP/Shield Area** in **{{ui:skillMonitor.tabs.overlay}}** (off by default).
-2. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page and drag it to the lower middle of the screen, near your character.
+1. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:skillMonitor.tabs.shieldDetail}}** tab (off by default).
+2. Click **{{ui:hudEdit.open}}** at the top of the page and drag it to the lower middle of the screen, near your character.
 
 ## Result
 

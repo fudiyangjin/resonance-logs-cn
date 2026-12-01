@@ -6,8 +6,8 @@
 
 ## ステップ 1：スタンバーと HP バーをオンにする
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}** で **スタンバーゲージエリア** と **HP バーエリア** をオンにします（どちらも既定でオフ）。
-2. **{{ui:monsterMonitor.actions.editLayout}}** をクリックし、2 本を画面の中央上部に重ね、スタンを上、HP を下に置きます。
+1. **{{ui:routes.tools.monsterMonitor}}** の **{{ui:monsterMonitor.tabs.stun}}** タブと **{{ui:monsterMonitor.tabs.hp}}** タブで、それぞれ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします（どちらも既定でオフ）。
+2. **{{ui:hudEdit.open}}** をクリックし、2 本を画面の中央上部に重ね、スタンを上、HP を下に置きます。
 
 ## ステップ 2：スタイルを調整する
 
@@ -16,7 +16,7 @@
 
 ## ステップ 3（任意）：味方の幻想を見る
 
-**{{ui:monsterMonitor.tabs.fantasy}}** を開き、**{{ui:monsterMonitor.fantasy.showAll}}** をオンにするか、気になる幻想だけを検索します。そのうえで、ウィンドウの有効化で **味方幻想エリア** をオンにします。
+**{{ui:monsterMonitor.tabs.fantasy}}** を開き、**{{ui:monsterMonitor.fantasy.showAll}}** をオンにするか、気になる幻想だけを検索します。そのうえで、このタブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします。
 
 ## 結果
 

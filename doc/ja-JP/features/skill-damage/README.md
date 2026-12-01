@@ -6,9 +6,9 @@
 
 ## 有効にする
 
-1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、**{{ui:skillDamage.enabled}}** をオンにします（既定はオフ）。ページ上部の **{{ui:skillDamage.actions.toggleOverlay}}** ボタンも同じスイッチです。
+1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします（既定はオフ）。見出しの下に現在の状態が表示されます。
 2. スキルグループ設定の一番下でスキルを検索して追加します。既定のスキルグループは空なので、スキルを追加するまで何も表示されません。**{{ui:skillDamage.allSelfDamage}}** をオンにすると、自分のすべてのスキルのダメージを表示できます。
-3. ページ上部の **{{ui:skillDamage.actions.editLayout}}** をクリックし、各スキルグループの表示エリアを好きな位置へドラッグします。
+3. ページ上部の **{{ui:hudEdit.open}}** をクリックし、各スキルグループの表示エリアを好きな位置へドラッグします。
 
 **{{ui:skillDamage.autoHideInDailyScenes.label}}**：メインシティなどの日常シーンでは自動的に非表示にし、離れると元に戻します。
 

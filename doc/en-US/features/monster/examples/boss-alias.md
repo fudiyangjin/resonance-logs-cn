@@ -6,8 +6,8 @@ Related page: [Boss DBM](../boss-dbm.md)
 
 ## Step 1: Turn on the Boss DBM area
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**, turn on **Boss DBM Area**.
-2. **{{ui:monsterMonitor.actions.editLayout}}**, drag the warning area to the top center of the screen.
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}**, turn on **{{ui:hudPanel.showOnOverlay}}** at the top.
+2. **{{ui:hudEdit.open}}**, drag the warning area to the top center of the screen.
 
 ## Step 2: Set the skill alias
 

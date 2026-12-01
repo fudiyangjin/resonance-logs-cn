@@ -15,8 +15,8 @@ When you enter a supported dungeon, the app automatically loads the matching mec
 ## Turning on the overlay
 
 1. Open **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}**.
-2. Turn on **{{ui:minimap.settings.enabled.label}}**, or click **{{ui:minimap.actions.toggleOverlay}}** at the top of the page; both are the same switch.
-3. Click **{{ui:minimap.actions.editLayout}}**, drag and resize the two panels, then click **{{ui:minimap.edit.done}}**.
+2. Click **{{ui:hudDomain.toggle.show}}** at the top of the page. The header shows the current state; outside a supported dungeon it says **{{ui:hudDomain.status.unsupportedScene}}**.
+3. Click **{{ui:hudEdit.open}}**, drag and resize the two panels, then click **{{ui:minimap.edit.done}}**.
 
 The overlay consists of two panels, which can be toggled separately in **{{ui:minimap.overlay.title}}**:
 

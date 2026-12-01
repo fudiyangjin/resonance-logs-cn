@@ -1,6 +1,6 @@
 # よくある質問 · ライブモニター
 
-関連ドキュメント：[ライブモニター](../features/monitor/README.md) · [スキル CD](../features/monitor/skill-cd.md) · [Buff モニター](../features/monitor/buff.md) · [カスタムモニター](../features/monitor/custom-panel.md) · [ウィンドウの有効化とレイアウト](../features/monitor/overlay.md)
+関連ドキュメント：[ライブモニター](../features/monitor/README.md) · [スキル CD](../features/monitor/skill-cd.md) · [Buff モニター](../features/monitor/buff.md) · [カスタムモニター](../features/monitor/custom-panel.md) · [オーバーレイの表示とレイアウト](../features/monitor/overlay.md)
 
 ### スキル CD やステータスの表示が欠けるときは？
 
@@ -25,7 +25,7 @@
 ### オーバーレイが表示されない？
 
 1. ページ上部のライブモニターのスイッチがオンになっていることを確認します。
-2. **{{ui:skillMonitor.tabs.overlay}}** で、該当エリアが表示になっていることを確認します。
+2. 該当タブ上部の **{{ui:hudPanel.showOnOverlay}}** がオンになっていることを確認します（タブに緑の点が付きます）。
 3. オーバーレイが画面外にある可能性があります。トレイアイコンを右クリックして **Reset All Windows** を選んでください。
 
 ### 職業を変えたのに、オーバーレイの内容が前の職業のまま？

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "$lib/components/page/PageHeader.svelte";
   import { onMount } from "svelte";
   import { Button } from "$lib/components/ui/button";
   import CalculatorIcon from "virtual:icons/lucide/calculator";
@@ -129,24 +130,12 @@
 </script>
 
 <div class="space-y-6">
-  <!-- Header -->
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div
-        class="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 text-primary"
-      >
-        <CalculatorIcon class="w-5 h-5" />
-      </div>
-      <div>
-        <h1 class="text-xl font-bold text-foreground">
-          {t("moduleCalc.title")}
-        </h1>
-        <p class="text-sm text-muted-foreground">
-          {t("moduleCalc.description")}
-        </p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
+  <PageHeader
+    icon={CalculatorIcon}
+    title={t("moduleCalc.title")}
+    description={t("moduleCalc.description")}
+  >
+    {#snippet actions()}
       <Button
         variant="outline"
         onclick={refreshModules}
@@ -171,8 +160,8 @@
         {/if}
         {t("moduleCalc.start")}
       </Button>
-    </div>
-  </div>
+    {/snippet}
+  </PageHeader>
 
   {#if MODULE_CALC.error}
     <div

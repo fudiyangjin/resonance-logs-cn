@@ -101,7 +101,7 @@
     <label class="flex items-center gap-2 text-xs font-medium">
       {t("voice.countdown.source")}
       <select
-        class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+        class="px-1.5 py-1 text-xs"
         value={voice.source}
         onchange={(ev) =>
           setVoice(

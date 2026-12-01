@@ -23,7 +23,7 @@
 
 ## 第 4 步：打开怪物技能区
 
-在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开 **怪物技能区**（默认关闭），点击 **{{ui:monsterMonitor.actions.editLayout}}** 拖到屏幕中间偏上。
+在 **{{ui:monsterMonitor.tabs.monsterSkill}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**（默认关闭），点击 **{{ui:hudEdit.open}}** 拖到屏幕中间偏上。
 
 ## 效果
 

@@ -123,7 +123,7 @@
       {#each minRequirements as req, idx}
         <div class="flex items-center gap-2">
           <select
-            class="h-9 rounded-md border border-border bg-background px-2 text-sm"
+            class="h-9 px-2 text-sm"
             value={req.attrId ?? ""}
             onchange={(e) =>
               updateMin(

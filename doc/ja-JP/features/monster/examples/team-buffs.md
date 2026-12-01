@@ -23,8 +23,8 @@
 
 ## ステップ 4：位置を決める
 
-1. **{{ui:monsterMonitor.tabs.overlay}}** で **味方 Buff エリア** がオンになっているか確認します（既定でオン）。
-2. **{{ui:monsterMonitor.actions.editLayout}}** をクリックし、表をゲームのパーティ表示の横へドラッグします。
+1. **{{ui:monsterMonitor.tabs.teammate}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** がオンになっているか確認します（既定でオン）。
+2. **{{ui:hudEdit.open}}** をクリックし、表をゲームのパーティ表示の横へドラッグします。
 
 ## 結果
 

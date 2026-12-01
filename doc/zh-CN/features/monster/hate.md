@@ -8,7 +8,7 @@
 - **{{ui:monsterMonitor.hate.styleTitle}}**：间距、字号、颜色、进度条。
 
 > [!NOTE]
-> **仇恨列表区** 默认关闭，需要在 [启用窗口](./overlay.md) 中打开。
+> **仇恨列表区** 默认关闭，需要在本标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**。
 
 ## 例
 

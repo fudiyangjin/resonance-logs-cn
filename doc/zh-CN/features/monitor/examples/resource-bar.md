@@ -1,6 +1,6 @@
 # 用资源分区盯职业资源
 
-对应页面：[启用窗口与布局](../overlay.md)
+对应页面：[浮窗显示与布局](../overlay.md)
 
 **场景**：游戏的武器资源条离角色太远，你想把资源条和资源点挪到角色旁边，只留下自己需要的几块。如果你玩森语者愈合专精，还想看清「愈合三花」下一朵什么时候长出来。
 
@@ -13,7 +13,7 @@
 
 ## 第 2 步：打开资源监控区
 
-1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.overlay}}**，打开 **资源监控区**。
+1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.resource}}**，打开顶部的 **{{ui:hudPanel.showOnOverlay}}**。
 2. 下方的 **{{ui:skillMonitor.overlay.resourceSections}}** 列出当前职业的各块资源：资源条、资源点、盾条、职业计数等（赤炎狂战士还有赤痕球）。只保留需要的几块，其余隐藏。
 
 ![各职业的资源条和资源点](../../../../shared/img/monitor/resource_1.zh-CN.png)
@@ -24,7 +24,7 @@
 
 ## 第 3 步：摆放位置
 
-1. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**，每一块资源都可以单独拖动和缩放。
+1. 点击页面顶部 **{{ui:hudEdit.open}}**，每一块资源都可以单独拖动和缩放。
 2. 把资源条放在角色脚下，资源点放在旁边；数字太小时，在 **{{ui:skillMonitor.overlay.resourceTextStyle}}** 中调大字号。
 3. 完成后退出编辑，浮窗恢复点击穿透。
 

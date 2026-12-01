@@ -8,6 +8,7 @@ import {
   type TextBuffPanelStyle,
 } from "$lib/settings-store";
 import { buildConfiguredBuffPlan } from "$lib/buff-monitor-plan";
+import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
 import { ensureBuffComposites } from "$lib/buff-composites";
 import { ensureResourceSections } from "$lib/resource-sections";
@@ -101,11 +102,18 @@ const _overlayVisibility = $derived.by(() =>
     ? ensureOverlayVisibility(_activeProfile)
     : DEFAULT_OVERLAY_VISIBILITY,
 );
+// Text panels draw the profile's default text style while they follow it.
 const _textBuffPanelStyle = $derived.by<TextBuffPanelStyle>(() =>
-  ensureTextBuffPanelStyle(_activeProfile),
+  resolvePanelTextStyle(
+    ensureTextBuffPanelStyle(_activeProfile),
+    _overlayTextStyle,
+  ),
 );
 const _shieldDetailStyle = $derived.by<ShieldDetailStyle>(() =>
-  ensureShieldDetailStyle(_activeProfile),
+  resolvePanelTextStyle(
+    ensureShieldDetailStyle(_activeProfile),
+    _overlayTextStyle,
+  ),
 );
 const _resourceTextStyle = $derived.by<ResourceTextStyle>(() =>
   ensureResourceTextStyle(_activeProfile),
@@ -114,7 +122,10 @@ const _buffCoverageEntries = $derived.by(
   () => _configuredBuffPlan.coverageEntries,
 );
 const _buffCoverageStyle = $derived.by(() =>
-  ensureBuffCoverageStyle(_activeProfile),
+  resolvePanelTextStyle(
+    ensureBuffCoverageStyle(_activeProfile),
+    _overlayTextStyle,
+  ),
 );
 const _overlayTextStyle = $derived.by<OverlayTextStyle>(() =>
   ensureOverlayTextStyle(_activeProfile?.overlayTextStyle),

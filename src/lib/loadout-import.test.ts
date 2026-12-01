@@ -634,9 +634,12 @@ describe("parseLoadoutExport", () => {
     expect(result.success).toBe(true);
     if (!result.success) return;
     const textStyleDefaults = createDefaultOverlayTextStyle();
-    expect(result.output.skillProfile.overlaySizes.panelAttrTextStyle).toEqual(
-      textStyleDefaults,
-    );
+    // A missing attribute-panel style is the default one, following the
+    // page's default text style.
+    expect(result.output.skillProfile.overlaySizes.panelAttrTextStyle).toEqual({
+      ...textStyleDefaults,
+      followBase: true,
+    });
     expect(result.output.skillProfile.customPanelStyle).toMatchObject(
       textStyleDefaults,
     );

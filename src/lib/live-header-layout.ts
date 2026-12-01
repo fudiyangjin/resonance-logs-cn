@@ -222,3 +222,69 @@ export function normalizeHeaderLayout(
     rows,
   };
 }
+
+/** The header sizes `headerScale` scales (fonts, buttons, tabs). */
+export type HeaderMetricsSource = {
+  headerScale?: number;
+  timerLabelFontSize: number;
+  timerFontSize: number;
+  activeTimerFontSize: number;
+  sceneNameFontSize: number;
+  controlButtonSize: number;
+  controlButtonPadding: number;
+  totalDamageLabelFontSize: number;
+  totalDamageValueFontSize: number;
+  totalDpsLabelFontSize: number;
+  totalDpsValueFontSize: number;
+  bossHealthLabelFontSize: number;
+  bossHealthNameFontSize: number;
+  bossHealthValueFontSize: number;
+  bossHealthPercentFontSize: number;
+  navTabFontSize: number;
+  navTabPaddingX: number;
+  navTabPaddingY: number;
+};
+
+export type HeaderMetrics = Omit<HeaderMetricsSource, "headerScale">;
+
+export const HEADER_SCALE_MIN = 50;
+export const HEADER_SCALE_MAX = 200;
+
+export function clampHeaderScale(value: unknown): number {
+  const scale = Number(value);
+  if (!Number.isFinite(scale)) return 100;
+  return Math.min(
+    HEADER_SCALE_MAX,
+    Math.max(HEADER_SCALE_MIN, Math.round(scale)),
+  );
+}
+
+/**
+ * Header sizes at the chosen overall scale, rounded to half pixels. Window
+ * and header padding and the layout gaps are not scaled.
+ */
+export function resolveHeaderMetrics(
+  source: HeaderMetricsSource,
+): HeaderMetrics {
+  const factor = clampHeaderScale(source.headerScale ?? 100) / 100;
+  const scaled = (value: number) => Math.round(value * factor * 2) / 2;
+  return {
+    timerLabelFontSize: scaled(source.timerLabelFontSize),
+    timerFontSize: scaled(source.timerFontSize),
+    activeTimerFontSize: scaled(source.activeTimerFontSize),
+    sceneNameFontSize: scaled(source.sceneNameFontSize),
+    controlButtonSize: scaled(source.controlButtonSize),
+    controlButtonPadding: scaled(source.controlButtonPadding),
+    totalDamageLabelFontSize: scaled(source.totalDamageLabelFontSize),
+    totalDamageValueFontSize: scaled(source.totalDamageValueFontSize),
+    totalDpsLabelFontSize: scaled(source.totalDpsLabelFontSize),
+    totalDpsValueFontSize: scaled(source.totalDpsValueFontSize),
+    bossHealthLabelFontSize: scaled(source.bossHealthLabelFontSize),
+    bossHealthNameFontSize: scaled(source.bossHealthNameFontSize),
+    bossHealthValueFontSize: scaled(source.bossHealthValueFontSize),
+    bossHealthPercentFontSize: scaled(source.bossHealthPercentFontSize),
+    navTabFontSize: scaled(source.navTabFontSize),
+    navTabPaddingX: scaled(source.navTabPaddingX),
+    navTabPaddingY: scaled(source.navTabPaddingY),
+  };
+}

@@ -4,6 +4,8 @@
    * loadouts, reassign which skill/monster sub-profile each one references,
    * apply built-in class presets, and import/export loadouts as JSON.
    */
+  import PageHeader from "$lib/components/page/PageHeader.svelte";
+  import { Button } from "$lib/components/ui/button";
   import LayersIcon from "virtual:icons/lucide/layers";
   import PlusIcon from "virtual:icons/lucide/plus";
   import CopyIcon from "virtual:icons/lucide/copy";
@@ -183,41 +185,22 @@
 <ImportDialog bind:open={importOpen} />
 
 <div class="space-y-6">
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div
-        class="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-lg"
-      >
-        <LayersIcon class="h-5 w-5" />
-      </div>
-      <div>
-        <h1 class="text-foreground text-xl font-bold">
-          {t("loadout.page.title")}
-        </h1>
-        <p class="text-muted-foreground text-sm">
-          {t("loadout.page.description")}
-        </p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button
-        type="button"
-        class="border-border/60 text-foreground hover:bg-muted/40 flex items-center gap-1.5 rounded border px-3 py-2 text-sm transition-colors"
-        onclick={() => (importOpen = true)}
-      >
-        <UploadIcon class="h-4 w-4" />
+  <PageHeader
+    icon={LayersIcon}
+    title={t("loadout.page.title")}
+    description={t("loadout.page.description")}
+  >
+    {#snippet actions()}
+      <Button variant="outline" onclick={() => (importOpen = true)}>
+        <UploadIcon aria-hidden="true" />
         {t("loadout.page.importButton")}
-      </button>
-      <button
-        type="button"
-        class="bg-primary text-primary-foreground flex items-center gap-1.5 rounded px-3 py-2 text-sm font-medium transition-opacity hover:opacity-90"
-        onclick={handleNewLoadout}
-      >
-        <PlusIcon class="h-4 w-4" />
+      </Button>
+      <Button onclick={handleNewLoadout}>
+        <PlusIcon aria-hidden="true" />
         {t("loadout.page.new")}
-      </button>
-    </div>
-  </div>
+      </Button>
+    {/snippet}
+  </PageHeader>
 
   <div
     class="border-border/60 bg-card/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
@@ -322,7 +305,7 @@
             <label class="text-muted-foreground flex flex-col gap-1 text-xs">
               {t("loadout.page.skillProfileLabel")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 rounded border px-2.5 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                class="px-2.5 py-1.5 text-sm"
                 value={loadout.skillProfileId}
                 onchange={(event) =>
                   setLoadoutSkillProfile(
@@ -340,7 +323,7 @@
             <label class="text-muted-foreground flex flex-col gap-1 text-xs">
               {t("loadout.page.monsterProfileLabel")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 rounded border px-2.5 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                class="px-2.5 py-1.5 text-sm"
                 value={loadout.monsterProfileId}
                 onchange={(event) =>
                   setLoadoutMonsterProfile(
@@ -358,7 +341,7 @@
             <label class="text-muted-foreground flex flex-col gap-1 text-xs">
               {t("loadout.page.liveProfileLabel")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 rounded border px-2.5 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                class="px-2.5 py-1.5 text-sm"
                 value={loadout.liveProfileId}
                 onchange={(event) =>
                   setLoadoutLiveProfile(
@@ -376,7 +359,7 @@
             <label class="text-muted-foreground flex flex-col gap-1 text-xs">
               {t("loadout.page.damageProfileLabel")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 rounded border px-2.5 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                class="px-2.5 py-1.5 text-sm"
                 value={loadout.damageProfileId}
                 onchange={(event) =>
                   setLoadoutDamageProfile(
@@ -394,7 +377,7 @@
             <label class="text-muted-foreground flex flex-col gap-1 text-xs">
               {t("loadout.page.linkedSpecLabel")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 rounded border px-2.5 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                class="px-2.5 py-1.5 text-sm"
                 value={loadout.linkedTalentStageCfgId === null
                   ? ""
                   : String(loadout.linkedTalentStageCfgId)}

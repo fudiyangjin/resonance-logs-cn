@@ -1,6 +1,6 @@
 # FAQ · Monster Monitor
 
-Related guides: [Monster Monitor](../features/monster/README.md) · [Target Buffs](../features/monster/buff.md) · [Boss DBM](../features/monster/boss-dbm.md) · [Entity Duration](../features/monster/entity-duration.md) · [Enable Window](../features/monster/overlay.md)
+Related guides: [Monster Monitor](../features/monster/README.md) · [Target Buffs](../features/monster/buff.md) · [Boss DBM](../features/monster/boss-dbm.md) · [Entity Duration](../features/monster/entity-duration.md) · [Overlay Display & Layout](../features/monster/overlay.md)
 
 ### What's the difference between Monster Monitor and Live Monitor?
 
@@ -16,13 +16,13 @@ Your **current attack target**. It follows automatically when you switch targets
 ### No Buffs show up on a training dummy or trash mob?
 
 1. The dummy isn't your current attack target: deal damage to it first.
-2. Monster Monitor or its overlay isn't on: make sure **{{ui:monsterMonitor.enabled}}** is enabled and you've clicked **{{ui:monsterMonitor.actions.toggleOverlay}}**.
+2. Monster Monitor or its overlay isn't on: click **{{ui:hudDomain.toggle.show}}** in the page header and check that the header says **{{ui:hudDomain.status.on}}**.
 3. You haven't added the Buffs you want to see: add them in **{{ui:monsterMonitor.tabs.buff}}**, or first turn on "monitor all" to look up their names.
 4. The target is already dead: its data stops updating, so switch to another target.
 
 ### No Boss DBM warnings show up?
 
-1. The **Boss DBM area** is off by default; turn it on in **{{ui:monsterMonitor.tabs.overlay}}**.
+1. The **Boss DBM area** is off by default; turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.bossDbm}}** tab.
 2. Make sure both Monster Monitor and its overlay are on.
 3. Not every Boss skill has a warning event; when there are no events the area stays hidden (in edit layout mode you can see a placeholder).
 

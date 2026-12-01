@@ -15,8 +15,8 @@
 
 ## 第 3 步：确认显示
 
-1. **{{ui:monsterMonitor.tabs.overlay}}** 中确认 **实体监控区** 为显示。
-2. **{{ui:monsterMonitor.actions.editLayout}}** 调整位置。
+1. 确认 **{{ui:monsterMonitor.tabs.entityDuration}}** 标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 已打开。
+2. **{{ui:hudEdit.open}}** 调整位置。
 3. 放一次镰车，实体监控区出现「镰车」与倒计时。
 
 ## 看队友的镰车

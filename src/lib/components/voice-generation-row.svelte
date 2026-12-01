@@ -82,7 +82,7 @@
     <label class="flex items-center gap-2 text-xs">
       {t("voice.binding.generationLanguage")}
       <select
-        class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-xs"
+        class="px-2 py-1 text-xs"
         value={binding.httpLanguage ?? language}
         onchange={(ev) =>
           onchange({

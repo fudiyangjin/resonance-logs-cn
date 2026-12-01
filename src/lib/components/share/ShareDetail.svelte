@@ -310,7 +310,7 @@
         {#if reporting}
           <div class="space-y-2 text-xs">
             <select
-              class="border-border/60 bg-muted/30 text-foreground w-full rounded border px-2 py-1 text-sm"
+              class="w-full px-2 py-1 text-sm"
               aria-label={t("share.market.report.button")}
               bind:value={reportReason}
             >

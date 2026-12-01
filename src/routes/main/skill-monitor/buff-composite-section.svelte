@@ -343,7 +343,7 @@
           <label class="text-muted-foreground flex items-center gap-2 text-xs">
             <span>{t("skillMonitor.buff.composite.mode")}</span>
             <select
-              class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-xs"
+              class="px-2 py-1 text-xs"
               value={draft.mode ?? ""}
               onchange={(event) => {
                 if (!draft) return;
@@ -364,7 +364,7 @@
             >
               <span>{t("skillMonitor.buff.composite.condition")}</span>
               <select
-                class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-xs"
+                class="px-2 py-1 text-xs"
                 value={draft.minActive === undefined
                   ? ""
                   : String(draft.minActive)}
@@ -393,7 +393,7 @@
             >
               <span>{t("skillMonitor.buff.composite.icon")}</span>
               <select
-                class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-xs"
+                class="px-2 py-1 text-xs"
                 value={draft.iconBuffId === undefined
                   ? ""
                   : String(draft.iconBuffId)}

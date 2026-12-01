@@ -33,7 +33,7 @@
 ## ステップ 4：スタイルと位置を調整する
 
 1. **{{ui:skillMonitor.customPanel.style.title}}** でフォントサイズを大きくし、プログレスバーの色を設定します。
-2. ページ上部の **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、因子エリアをスキル CD の横までドラッグします。
+2. ページ上部の **{{ui:hudEdit.open}}** をクリックし、因子エリアをスキル CD の横までドラッグします。
 
 ## 応用：ほかの Buff と並べて見る
 

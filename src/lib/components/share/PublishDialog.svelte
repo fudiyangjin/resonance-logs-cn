@@ -306,7 +306,7 @@
           <label class="text-muted-foreground mb-3 flex items-center gap-2 text-xs">
             {t("share.market.revision.source")}
             <select
-              class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+              class="px-2 py-1 text-sm"
               value={sourceId}
               onchange={(event) => pickSource(event.currentTarget.value)}
             >
@@ -363,7 +363,7 @@
                     <label class="text-muted-foreground flex items-center gap-2 text-xs">
                       {t("share.market.spec.label")}
                       <select
-                        class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+                        class="px-2 py-1 text-sm"
                         value={specChoice ?? ""}
                         onchange={(event) =>
                           (specChoice = event.currentTarget.value ? Number(event.currentTarget.value) : null)}

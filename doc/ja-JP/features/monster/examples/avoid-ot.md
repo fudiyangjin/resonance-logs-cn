@@ -6,8 +6,8 @@
 
 ## ステップ 1：ヘイトリストエリアをオンにする
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}** で **ヘイトリストエリア** をオンにします（既定でオフ）。
-2. **{{ui:monsterMonitor.actions.editLayout}}** をクリックし、ヘイトリストを Boss の HP バーの近くへドラッグします。Boss から視線を大きく外さずに済みます。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.hate}}** で上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします（既定でオフ）。
+2. **{{ui:hudEdit.open}}** をクリックし、ヘイトリストを Boss の HP バーの近くへドラッグします。Boss から視線を大きく外さずに済みます。
 
 ## ステップ 2：表示を調整する
 

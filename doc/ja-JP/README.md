@@ -52,7 +52,7 @@ Resonance Logs CN は『ブループロトコル：スターレゾナンス』�
 | [キャラクターパネル](./features/monitor/panel-attr.md) | ステータスをリアルタイム表示 | [バースト中のステータス](./features/monitor/examples/burst-attributes.md) |
 | [HP/シールドエリア](./features/monitor/shield.md) | 自分の HP とシールド | [タンクのシールド](./features/monitor/examples/tank-shield.md) |
 | [カスタムモニター](./features/monitor/custom-panel.md) | 通常エリア、ファクター設定エリア、シーズンノードエリア、カウンター | [ファクターエリア](./features/monitor/examples/factor-energy.md) · [プリセットカウンター](./features/monitor/examples/preset-counter.md) |
-| [ウィンドウの有効化とレイアウト](./features/monitor/overlay.md) | オーバーレイ各エリアのオン/オフとレイアウト編集 | [リソース区分と三花](./features/monitor/examples/resource-bar.md) |
+| [オーバーレイの表示とレイアウト](./features/monitor/overlay.md) | オーバーレイ各エリアのオン/オフとレイアウト編集 | [リソース区分と三花](./features/monitor/examples/resource-bar.md) |
 
 ### モンスターモニター
 
@@ -68,7 +68,7 @@ Resonance Logs CN は『ブループロトコル：スターレゾナンス』�
 | [Boss DBM](./features/monster/boss-dbm.md) | Boss スキルの予告バー | [Boss スキルの音声予告](./features/monster/examples/boss-alias.md) |
 | [エンティティ持続](./features/monster/entity-duration.md) | 召喚物などエンティティの存在時間 | [鎌車の残り時間](./features/monster/examples/scythe-cart.md) |
 | [モンスタースキル](./features/monster/monster-skill.md) | 周囲のモンスターが指定スキルを使うと表示 | [エリートの詠唱通知](./features/monster/examples/elite-cast-warning.md) |
-| [ウィンドウを有効化](./features/monster/overlay.md) | モンスターオーバーレイ各エリアのオン/オフ | [ロール別の配置](./features/monster/examples/tank-overlay.md) |
+| [オーバーレイの表示とレイアウト](./features/monster/overlay.md) | モンスターオーバーレイ各エリアのオン/オフと文字スタイル | [ロール別の配置](./features/monster/examples/tank-overlay.md) |
 
 ### スキルダメージ表示
 

@@ -232,7 +232,7 @@
   <div class="flex items-start gap-2">
     <div class="min-w-0 flex-1 space-y-1">
       <select
-        class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-2 py-1.5 text-sm focus:ring-2 focus:outline-none sm:w-72"
+        class="w-full px-2 py-1.5 text-sm sm:w-72"
         aria-label={t("skillMonitor.customPanel.counterEditor.kindLabel")}
         value={source.kind}
         onchange={(event) =>

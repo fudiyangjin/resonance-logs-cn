@@ -16,18 +16,18 @@ If your spec isn't there, no problem — create a blank loadout first and add th
 
 ## Step 2: Turn on the skill CD and Buff overlay
 
-1. Open **{{ui:routes.tools.skillMonitor}}** and make sure **{{ui:skillMonitor.main.enabled.label}}** at the top of the page is on.
+1. Open **{{ui:routes.tools.skillMonitor}}** and make sure the page header says **{{ui:hudDomain.status.on}}** (click **{{ui:hudDomain.toggle.show}}** if not).
 2. In **{{ui:skillMonitor.tabs.skillCd}}**, tick the few skills you care about most (up to 10).
 3. In **{{ui:skillMonitor.tabs.buff}}**, search for and add your own burst Buffs.
-4. Click **{{ui:skillMonitor.layout.editOverlayLayout}}**, drag the skill CD and other panels to a spot near your character where you can see them out of the corner of your eye, then click **{{ui:hudEdit.done}}**.
+4. Click **{{ui:hudEdit.open}}**, drag the skill CD and other panels to a spot near your character where you can see them out of the corner of your eye, then click **{{ui:hudEdit.done}}**.
 
 See [Skill CD](../../features/monitor/skill-cd.md) and [Buff Monitor](../../features/monitor/buff.md) for details.
 
 ## Step 3: Turn on the monster overlay and Dungeon Mechanics
 
-1. Open **{{ui:routes.tools.monsterMonitor}}** and turn on **{{ui:monsterMonitor.enabled}}**.
-2. In **{{ui:monsterMonitor.tabs.overlay}}**, turn on the **Boss DBM area** (off by default). A warning bar pops up when the Boss starts a cast.
-3. If this dungeon is on the [Supported Dungeons](../../features/minimap/dungeons.md) list, also go to **{{ui:routes.tools.minimap}}** and turn on **{{ui:minimap.settings.enabled.label}}**.
+1. Open **{{ui:routes.tools.monsterMonitor}}** and click **{{ui:hudDomain.toggle.show}}** in the page header.
+2. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.bossDbm}}** tab (off by default). A warning bar pops up when the Boss starts a cast.
+3. If this dungeon is on the [Supported Dungeons](../../features/minimap/dungeons.md) list, also go to **{{ui:routes.tools.minimap}}** and click **{{ui:hudDomain.toggle.show}}** in the page header.
 
 ## Step 4: Check the DPS window layout
 

@@ -17,8 +17,8 @@ Related page: [Skill CD](../skill-cd.md)
 
 ## Step 3: Turn on the Skill CD Area and place it
 
-1. Turn on the **Skill CD Area** in **{{ui:skillMonitor.tabs.overlay}}**.
-2. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page, drag the two areas to either side of your character and scale each one.
+1. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:skillMonitor.tabs.skillCd}}** tab.
+2. Click **{{ui:hudEdit.open}}** at the top of the page, drag the two areas to either side of your character and scale each one.
 
 ## Step 4: Cue before the ultimate is ready
 

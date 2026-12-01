@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "$lib/i18n/index.svelte";
   import { SETTINGS } from "$lib/settings-store";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 </script>
 
 <div class="space-y-3">

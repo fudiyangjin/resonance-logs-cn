@@ -17,8 +17,8 @@
 
 ## 第 3 步：打开技能CD区并摆放
 
-1. 在 **{{ui:skillMonitor.tabs.overlay}}** 中打开 **技能CD区**。
-2. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把两个区域分别拖到角色两侧，各自缩放到合适大小。
+1. 在 **{{ui:skillMonitor.tabs.skillCd}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**。
+2. 点击页面顶部 **{{ui:hudEdit.open}}**，把两个区域分别拖到角色两侧，各自缩放到合适大小。
 
 ## 第 4 步：大招就绪前提醒
 

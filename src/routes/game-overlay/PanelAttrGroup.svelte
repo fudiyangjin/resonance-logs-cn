@@ -7,8 +7,10 @@
     overlayTextShadow,
   } from "$lib/overlay-text-style";
   import { formatAttrValue } from "./overlay-utils";
+  import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
   import {
     getOverlaySizes,
+    overlayTextStyle,
     panelAreaRows,
     panelAttrMap,
   } from "./overlay-state.svelte.js";
@@ -18,7 +20,9 @@
   const sizes = $derived(getOverlaySizes());
   const attrs = $derived(panelAttrMap());
 
-  const textStyle = $derived(sizes.panelAttrTextStyle);
+  const textStyle = $derived(
+    resolvePanelTextStyle(sizes.panelAttrTextStyle, overlayTextStyle()),
+  );
   const textShadowVar = $derived(overlayTextShadow(textStyle.textShadowEnabled));
   const backgroundVar = $derived(
     overlayPanelBackground(textStyle.backgroundEnabled, textStyle.backgroundOpacity),

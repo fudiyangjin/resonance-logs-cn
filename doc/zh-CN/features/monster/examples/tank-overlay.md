@@ -1,16 +1,16 @@
 # 按职责摆好怪物遮罩
 
-对应页面：[启用窗口](../overlay.md)
+对应页面：[浮窗显示与布局](../overlay.md)
 
 **场景**：第一次使用怪物监控，打开后只看到两块默认区域。你是坦克，想把仇恨、韧性、战斗名单和 Boss 预警都打开，并排在不挡视线的位置。
 
 ## 第 1 步：打开怪物监控
 
-打开 **{{ui:routes.tools.monsterMonitor}}**，确认已打开 **{{ui:monsterMonitor.enabled}}**，再点击页面顶部的 **{{ui:monsterMonitor.actions.toggleOverlay}}** 显示怪物遮罩。
+打开 **{{ui:routes.tools.monsterMonitor}}**，点击页面顶部的 **{{ui:hudDomain.toggle.show}}** 显示怪物遮罩，页头会显示 **{{ui:hudDomain.status.on}}**。
 
 ## 第 2 步：打开需要的区域
 
-在 **{{ui:monsterMonitor.tabs.overlay}}** 中，按职责打开对应的区域：
+按职责打开对应标签顶部的 **{{ui:hudPanel.showOnOverlay}}**：
 
 | 职责 | 建议打开 |
 | --- | --- |
@@ -22,7 +22,7 @@
 
 ## 第 3 步：摆放位置
 
-1. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，没有实时数据的区域会显示占位预览。
+1. 点击 **{{ui:hudEdit.open}}**，没有实时数据的区域会显示占位预览。
 2. 把仇恨列表和战斗名单放在一侧，韧性条和 Boss 预警放在屏幕中上方；拖动边角缩放。
 3. 摆乱了可以用 **重置位置**、**重置尺寸** 恢复默认。
 

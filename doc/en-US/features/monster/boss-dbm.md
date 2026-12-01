@@ -4,9 +4,9 @@
 
 ## Turning it on
 
-1. Make sure **{{ui:monsterMonitor.enabled}}** is on.
-2. In **{{ui:monsterMonitor.tabs.overlay}}**, turn on **Boss DBM Area** (off by default).
-3. Click **{{ui:monsterMonitor.actions.editLayout}}** and drag the warning area to a prominent spot near the top center of the screen. Placeholder bars are shown in edit mode, so you can position it outside of combat.
+1. Make sure the page header says **{{ui:hudDomain.status.on}}** (click **{{ui:hudDomain.toggle.show}}** if not).
+2. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab (off by default).
+3. Click **{{ui:hudEdit.open}}** and drag the warning area to a prominent spot near the top center of the screen. Placeholder bars are shown in edit mode, so you can position it outside of combat.
 
 You **don't** need to add the skills to watch manually: bars appear automatically when the Boss uses a DBM-tagged mechanic and disappear when it ends. When several are active at once, they are sorted by time.
 

@@ -17,8 +17,8 @@
 
 ## ステップ 3：キャラクター属性エリアをオンにする
 
-1. **{{ui:skillMonitor.tabs.overlay}}** で **キャラクター属性エリア** がオンになっているか確認します（既定でオン）。
-2. ページ上部の **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、属性エリアをスキル CD の横へドラッグします。
+1. **{{ui:skillMonitor.tabs.panelAttr}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** がオンになっているか確認します（既定でオン）。
+2. ページ上部の **{{ui:hudEdit.open}}** をクリックし、属性エリアをスキル CD の横へドラッグします。
 
 ## 結果
 

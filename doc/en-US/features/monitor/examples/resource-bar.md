@@ -1,6 +1,6 @@
 # Keep an eye on class resources with resource sections
 
-Related page: [Enable Window & Layout](../overlay.md)
+Related page: [Overlay Display & Layout](../overlay.md)
 
 **Scenario**: The game's weapon resource bar is far from your character. You want the bar and resource points right next to your character, keeping only the parts you need. If you play a Verdant Oracle with the Lifebind specialization, you also want to see when the next of the "three healing flowers" grows.
 
@@ -13,7 +13,7 @@ Resources follow **{{ui:skillMonitor.profile.title}} → {{ui:skillMonitor.profi
 
 ## Step 2: Turn on the Resource Monitor Area
 
-1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.overlay}}** and turn on the **Resource Monitor Area**.
+1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.resource}}** and turn on **{{ui:hudPanel.showOnOverlay}}** at the top.
 2. **{{ui:skillMonitor.overlay.resourceSections}}** below lists the class's resource parts: resource bar, resource points, shield bar, class counter and so on (Twin Striker also has the Crimson Mark orb). Keep only the parts you need and hide the rest.
 
 ![Resource bars and resource points of each class](../../../../shared/img/monitor/resource_1.en-US.png)
@@ -24,7 +24,7 @@ The class counter follows the game HUD: stack numbers, wind marks, rank letters,
 
 ## Step 3: Place them
 
-1. Click **{{ui:skillMonitor.layout.editOverlayLayout}}** at the top of the page. Every resource part can be dragged and scaled on its own.
+1. Click **{{ui:hudEdit.open}}** at the top of the page. Every resource part can be dragged and scaled on its own.
 2. Put the resource bar under your character and the resource points next to it. If the numbers are too small, make them bigger in **{{ui:skillMonitor.overlay.resourceTextStyle}}**.
 3. Leave edit mode when you are done; the overlay becomes click-through again.
 

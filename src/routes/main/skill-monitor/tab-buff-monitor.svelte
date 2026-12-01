@@ -1,258 +1,129 @@
 <script lang="ts">
+  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import ChevronDown from "virtual:icons/lucide/chevron-down";
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import BuffAlertThresholdInput from "$lib/components/buff-alert-threshold-input.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import type {
-    BuffCategoryDefinition,
-    BuffCategoryKey,
-    BuffDefinition,
     BuffNameInfo,
   } from "$lib/config/buff-name-table";
   import type {
-    BuffAlertMap,
-    BuffAlertRule,
-    BuffDisplayMode,
     BuffGroup,
-    OverlayTextStyle,
-    TextBuffPanelDisplayMode,
-    TextBuffPanelStyle,
   } from "$lib/settings-store";
   import { t } from "$lib/i18n/index.svelte";
   import { blurOnEnter } from "$lib/utils.svelte";
-  import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import BuffCompositeSection from "./buff-composite-section.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
-  import type { PanelColorPatch } from "$lib/hud-color-schemes";
 
   type BuffGroupUpdateHandler = (
     updater: (curr: BuffGroup) => BuffGroup,
   ) => void;
 
+
   interface Props {
-    buffSearch: string;
-    filteredBuffs: BuffNameInfo[];
-    monitoredBuffIds: number[];
-    monitoredBuffCategories: BuffCategoryKey[];
-    expandedSelectedBuffIds: number[];
-    selectedBuffCategories: BuffCategoryDefinition[];
-    availableBuffs: BuffDefinition[];
-    buffCategoryDefinitions: BuffCategoryDefinition[];
-    availableBuffMap: Map<number, BuffDefinition>;
-    buffAliasSectionExpanded: boolean;
-    setBuffAliasSectionExpanded: (expanded: boolean) => void;
-    buffAliasSearch: string;
-    setBuffAliasSearch: (value: string) => void;
-    buffAliasSearchResults: BuffNameInfo[];
-    buffAliasEditingBuffId: number | null;
-    setBuffAliasEditingBuffId: (buffId: number | null) => void;
-    configuredBuffAliasIds: number[];
-    getBuffDisplayName: (buffId: number) => string;
-    getBuffDefaultName: (buffId: number) => string;
-    getBuffAlias: (buffId: number) => string;
-    setBuffAlias: (buffId: number, alias: string) => void;
-    resetBuffAlias: (buffId: number) => void;
-    buffIconSectionExpanded: boolean;
-    setBuffIconSectionExpanded: (expanded: boolean) => void;
-    buffIconSearch: string;
-    setBuffIconSearch: (value: string) => void;
-    buffIconSearchResults: BuffNameInfo[];
-    buffIconEditingBuffId: number | null;
-    setBuffIconEditingBuffId: (buffId: number | null) => void;
-    configuredBuffIconIds: number[];
-    getBuffIconPreviewSrc: (buffId: number) => string | null;
-    hasBuffIconOverride: (buffId: number) => boolean;
-    chooseBuffIconImage: (buffId: number) => void;
-    resetBuffIcon: (buffId: number) => void;
-    isBuffSelected: (buffId: number) => boolean;
-    isBuffCategorySelected: (categoryKey: BuffCategoryKey) => boolean;
-    toggleBuff: (buffId: number) => void;
-    toggleBuffCategory: (categoryKey: BuffCategoryKey) => void;
-    clearBuffs: () => void;
-    setBuffSearch: (value: string) => void;
-
-    buffDisplayMode: BuffDisplayMode;
-    setBuffDisplayMode: (mode: BuffDisplayMode) => void;
-    textBuffMaxVisible: number;
-    setTextBuffMaxVisible: (value: number) => void;
-    textBuffPanelStyle: TextBuffPanelStyle;
-    setTextBuffPanelDisplayMode: (value: TextBuffPanelDisplayMode) => void;
-    setTextBuffPanelGap: (value: number) => void;
-    setTextBuffPanelFontSize: (value: number) => void;
-    setTextBuffPanelColumnGap: (value: number) => void;
-    applyTextBuffPanelColors: (patch: PanelColorPatch) => void;
-    setTextBuffPanelTextShadowEnabled: (value: boolean) => void;
-    setTextBuffPanelBackgroundEnabled: (value: boolean) => void;
-    setTextBuffPanelBackgroundOpacity: (value: number) => void;
-    overlayTextStyle: OverlayTextStyle;
-    setOverlayTextShadowEnabled: (value: boolean) => void;
-    setOverlayBackgroundEnabled: (value: boolean) => void;
-    setOverlayBackgroundOpacity: (value: number) => void;
-
-    globalPrioritySearch: string;
-    globalPrioritySearchResults: BuffNameInfo[];
-    setGlobalPrioritySearch: (value: string) => void;
-    buffPriorityIds: number[];
-    toggleGlobalPriority: (buffId: number) => void;
-    moveGlobalPriority: (buffId: number, direction: "up" | "down") => void;
-    buffAlerts: BuffAlertMap;
-    buffAlertSectionExpanded: boolean;
-    setBuffAlertSectionExpanded: (expanded: boolean) => void;
-    alertSearch: string;
-    alertSearchResults: BuffNameInfo[];
-    alertEligibleBuffIds: number[];
-    setAlertSearch: (value: string) => void;
-    upsertBuffAlert: (buffId: number, patch: Partial<BuffAlertRule>) => void;
-    removeBuffAlert: (buffId: number) => void;
-
-    voiceBuffSectionExpanded: boolean;
-    setVoiceBuffSectionExpanded: (expanded: boolean) => void;
-    voiceBuffSearch: string;
-    setVoiceBuffSearch: (value: string) => void;
-    voiceBuffSearchResults: BuffNameInfo[];
-    configuredVoiceBuffIds: number[];
-    removeVoiceBuffBinding: (buffId: number) => void;
-
-    individualMonitorAllGroup: BuffGroup | null;
-    addIndividualMonitorAll: () => void;
-    removeIndividualMonitorAll: () => void;
-    updateIndividualMonitorAllGroup: (
-      updater: (group: BuffGroup) => BuffGroup,
-    ) => void;
-
-    buffGroups: BuffGroup[];
-    addBuffGroup: () => void;
-    removeBuffGroup: (groupId: string) => void;
-    updateBuffGroup: (
-      groupId: string,
-      updater: (group: BuffGroup) => BuffGroup,
-    ) => void;
-    getGroupSearchKeyword: (groupId: string) => string;
-    setGroupSearchKeyword: (groupId: string, value: string) => void;
-    getGroupSearchResults: (group: BuffGroup) => BuffNameInfo[];
-    getGroupPrioritySearchKeyword: (groupId: string) => string;
-    setGroupPrioritySearchKeyword: (groupId: string, value: string) => void;
-    getGroupPrioritySearchResults: (group: BuffGroup) => BuffNameInfo[];
-    getGroupPriorityIds: (group: BuffGroup) => number[];
-    toggleBuffCategoryInGroup: (
-      groupId: string,
-      categoryKey: BuffCategoryKey,
-    ) => void;
-    hasCompleteBuffCategoryInGroup: (
-      group: BuffGroup,
-      categoryKey: BuffCategoryKey,
-    ) => boolean;
-    toggleBuffInGroup: (groupId: string, buffId: number) => void;
-    togglePriorityInGroup: (groupId: string, buffId: number) => void;
-    moveGroupPriority: (
-      groupId: string,
-      buffId: number,
-      direction: "up" | "down",
-    ) => void;
+    editor: SkillMonitorEditor;
   }
 
-  let {
-    buffSearch,
-    filteredBuffs,
-    monitoredBuffIds,
-    monitoredBuffCategories,
-    expandedSelectedBuffIds,
-    selectedBuffCategories,
-    availableBuffs,
-    buffCategoryDefinitions,
-    availableBuffMap,
-    buffAliasSectionExpanded,
-    setBuffAliasSectionExpanded,
-    buffAliasSearch,
-    setBuffAliasSearch,
-    buffAliasSearchResults,
-    buffAliasEditingBuffId,
-    setBuffAliasEditingBuffId,
-    configuredBuffAliasIds,
-    getBuffDisplayName,
-    getBuffDefaultName,
-    getBuffAlias,
-    setBuffAlias,
-    resetBuffAlias,
-    buffIconSectionExpanded,
-    setBuffIconSectionExpanded,
-    buffIconSearch,
-    setBuffIconSearch,
-    buffIconSearchResults,
-    buffIconEditingBuffId,
-    setBuffIconEditingBuffId,
-    configuredBuffIconIds,
-    getBuffIconPreviewSrc,
-    hasBuffIconOverride,
-    chooseBuffIconImage,
-    resetBuffIcon,
-    isBuffSelected,
-    isBuffCategorySelected,
-    toggleBuff,
-    toggleBuffCategory,
-    clearBuffs,
-    setBuffSearch,
-    buffDisplayMode,
-    setBuffDisplayMode,
-    textBuffMaxVisible,
-    setTextBuffMaxVisible,
-    textBuffPanelStyle,
-    setTextBuffPanelDisplayMode,
-    setTextBuffPanelGap,
-    setTextBuffPanelFontSize,
-    setTextBuffPanelColumnGap,
-    applyTextBuffPanelColors,
-    setTextBuffPanelTextShadowEnabled,
-    setTextBuffPanelBackgroundEnabled,
-    setTextBuffPanelBackgroundOpacity,
-    overlayTextStyle,
-    setOverlayTextShadowEnabled,
-    setOverlayBackgroundEnabled,
-    setOverlayBackgroundOpacity,
-    globalPrioritySearch,
-    globalPrioritySearchResults,
-    setGlobalPrioritySearch,
-    buffPriorityIds,
-    toggleGlobalPriority,
-    moveGlobalPriority,
-    buffAlerts,
-    buffAlertSectionExpanded,
-    setBuffAlertSectionExpanded,
-    alertSearch,
-    alertSearchResults,
-    alertEligibleBuffIds,
-    setAlertSearch,
-    upsertBuffAlert,
-    removeBuffAlert,
-    voiceBuffSectionExpanded,
-    setVoiceBuffSectionExpanded,
-    voiceBuffSearch,
-    setVoiceBuffSearch,
-    voiceBuffSearchResults,
-    configuredVoiceBuffIds,
-    removeVoiceBuffBinding,
-    individualMonitorAllGroup,
-    addIndividualMonitorAll,
-    removeIndividualMonitorAll,
-    updateIndividualMonitorAllGroup,
-    buffGroups,
-    addBuffGroup,
-    removeBuffGroup,
-    updateBuffGroup,
-    getGroupSearchKeyword,
-    setGroupSearchKeyword,
-    getGroupSearchResults,
-    getGroupPrioritySearchKeyword,
-    setGroupPrioritySearchKeyword,
-    getGroupPrioritySearchResults,
-    getGroupPriorityIds,
-    toggleBuffCategoryInGroup,
-    hasCompleteBuffCategoryInGroup,
-    toggleBuffInGroup,
-    togglePriorityInGroup,
-    moveGroupPriority,
-  }: Props = $props();
+  let { editor }: Props = $props();
+
+  const buffSearch = $derived(editor.buffSearch);
+  const filteredBuffs = $derived(editor.filteredBuffs);
+  const monitoredBuffIds = $derived(editor.monitoredBuffIds);
+  const monitoredBuffCategories = $derived(editor.monitoredBuffCategories);
+  const expandedSelectedBuffIds = $derived(editor.expandedSelectedBuffIds);
+  const selectedBuffCategories = $derived(editor.selectedBuffCategories);
+  const availableBuffs = $derived(editor.availableBuffs);
+  const buffCategoryDefinitions = $derived(editor.buffCategoryDefinitions);
+  const availableBuffMap = $derived(editor.availableBuffMap);
+  const buffAliasSectionExpanded = $derived(editor.buffAliasSectionExpanded);
+  const setBuffAliasSectionExpanded = $derived(editor.setBuffAliasSectionExpanded);
+  const buffAliasSearch = $derived(editor.buffAliasSearch);
+  const setBuffAliasSearch = $derived(editor.setBuffAliasSearch);
+  const buffAliasSearchResults = $derived(editor.buffAliasSearchResults);
+  const buffAliasEditingBuffId = $derived(editor.buffAliasEditingBuffId);
+  const setBuffAliasEditingBuffId = $derived(editor.setBuffAliasEditingBuffId);
+  const configuredBuffAliasIds = $derived(editor.configuredBuffAliasIds);
+  const getBuffDisplayName = $derived(editor.getBuffDisplayName);
+  const getBuffDefaultName = $derived(editor.getBuffDefaultName);
+  const getBuffAlias = $derived(editor.getBuffAlias);
+  const setBuffAlias = $derived(editor.setBuffAlias);
+  const resetBuffAlias = $derived(editor.resetBuffAlias);
+  const buffIconSectionExpanded = $derived(editor.buffIconSectionExpanded);
+  const setBuffIconSectionExpanded = $derived(editor.setBuffIconSectionExpanded);
+  const buffIconSearch = $derived(editor.buffIconSearch);
+  const setBuffIconSearch = $derived(editor.setBuffIconSearch);
+  const buffIconSearchResults = $derived(editor.buffIconSearchResults);
+  const buffIconEditingBuffId = $derived(editor.buffIconEditingBuffId);
+  const setBuffIconEditingBuffId = $derived(editor.setBuffIconEditingBuffId);
+  const configuredBuffIconIds = $derived(editor.configuredBuffIconIds);
+  const getBuffIconPreviewSrc = $derived(editor.getBuffIconPreviewSrc);
+  const hasBuffIconOverride = $derived(editor.hasBuffIconOverride);
+  const chooseBuffIconImage = $derived(editor.chooseBuffIconImage);
+  const resetBuffIcon = $derived(editor.resetBuffIcon);
+  const isBuffSelected = $derived(editor.isBuffSelected);
+  const isBuffCategorySelected = $derived(editor.isBuffCategorySelected);
+  const toggleBuff = $derived(editor.toggleBuff);
+  const toggleBuffCategory = $derived(editor.toggleBuffCategory);
+  const clearBuffs = $derived(editor.clearBuffs);
+  const setBuffSearch = $derived(editor.setBuffSearch);
+  const buffDisplayMode = $derived(editor.buffDisplayMode);
+  const setBuffDisplayMode = $derived(editor.setBuffDisplayMode);
+  const textBuffMaxVisible = $derived(editor.textBuffMaxVisible);
+  const setTextBuffMaxVisible = $derived(editor.setTextBuffMaxVisible);
+  const textBuffPanelStyle = $derived(editor.textBuffPanelStyle);
+  const setTextBuffPanelDisplayMode = $derived(editor.setTextBuffPanelDisplayMode);
+  const setTextBuffPanelGap = $derived(editor.setTextBuffPanelGap);
+  const setTextBuffPanelFontSize = $derived(editor.setTextBuffPanelFontSize);
+  const setTextBuffPanelColumnGap = $derived(editor.setTextBuffPanelColumnGap);
+  const applyTextBuffPanelColors = $derived(editor.applyTextBuffPanelColors);
+  const setTextBuffPanelTextShadowEnabled = $derived(editor.setTextBuffPanelTextShadowEnabled);
+  const setTextBuffPanelBackgroundEnabled = $derived(editor.setTextBuffPanelBackgroundEnabled);
+  const setTextBuffPanelBackgroundOpacity = $derived(editor.setTextBuffPanelBackgroundOpacity);
+  const overlayTextStyle = $derived(editor.overlayTextStyle);
+  const globalPrioritySearch = $derived(editor.globalPrioritySearch);
+  const globalPrioritySearchResults = $derived(editor.globalPrioritySearchResults);
+  const setGlobalPrioritySearch = $derived(editor.setGlobalPrioritySearch);
+  const buffPriorityIds = $derived(editor.buffPriorityIds);
+  const toggleGlobalPriority = $derived(editor.toggleGlobalPriority);
+  const moveGlobalPriority = $derived(editor.moveGlobalPriority);
+  const buffAlerts = $derived(editor.buffAlerts);
+  const buffAlertSectionExpanded = $derived(editor.buffAlertSectionExpanded);
+  const setBuffAlertSectionExpanded = $derived(editor.setBuffAlertSectionExpanded);
+  const alertSearch = $derived(editor.alertSearch);
+  const alertSearchResults = $derived(editor.alertSearchResults);
+  const alertEligibleBuffIds = $derived(editor.alertEligibleBuffIds);
+  const setAlertSearch = $derived(editor.setAlertSearch);
+  const upsertBuffAlert = $derived(editor.upsertBuffAlert);
+  const removeBuffAlert = $derived(editor.removeBuffAlert);
+  const voiceBuffSectionExpanded = $derived(editor.voiceBuffSectionExpanded);
+  const setVoiceBuffSectionExpanded = $derived(editor.setVoiceBuffSectionExpanded);
+  const voiceBuffSearch = $derived(editor.voiceBuffSearch);
+  const setVoiceBuffSearch = $derived(editor.setVoiceBuffSearch);
+  const voiceBuffSearchResults = $derived(editor.voiceBuffSearchResults);
+  const configuredVoiceBuffIds = $derived(editor.configuredVoiceBuffIds);
+  const removeVoiceBuffBinding = $derived(editor.removeVoiceBuffBinding);
+  const individualMonitorAllGroup = $derived(editor.individualMonitorAllGroup);
+  const addIndividualMonitorAll = $derived(editor.addIndividualMonitorAll);
+  const removeIndividualMonitorAll = $derived(editor.removeIndividualMonitorAll);
+  const updateIndividualMonitorAllGroup = $derived(editor.updateIndividualMonitorAllGroup);
+  const buffGroups = $derived(editor.buffGroups);
+  const addBuffGroup = $derived(editor.addBuffGroup);
+  const removeBuffGroup = $derived(editor.removeBuffGroup);
+  const updateBuffGroup = $derived(editor.updateBuffGroup);
+  const getGroupSearchKeyword = $derived(editor.getGroupSearchKeyword);
+  const setGroupSearchKeyword = $derived(editor.setGroupSearchKeyword);
+  const getGroupSearchResults = $derived(editor.getGroupSearchResults);
+  const getGroupPrioritySearchKeyword = $derived(editor.getGroupPrioritySearchKeyword);
+  const setGroupPrioritySearchKeyword = $derived(editor.setGroupPrioritySearchKeyword);
+  const getGroupPrioritySearchResults = $derived(editor.getGroupPrioritySearchResults);
+  const getGroupPriorityIds = $derived(editor.getGroupPriorityIds);
+  const toggleBuffCategoryInGroup = $derived(editor.toggleBuffCategoryInGroup);
+  const hasCompleteBuffCategoryInGroup = $derived(editor.hasCompleteBuffCategoryInGroup);
+  const toggleBuffInGroup = $derived(editor.toggleBuffInGroup);
+  const togglePriorityInGroup = $derived(editor.togglePriorityInGroup);
+  const moveGroupPriority = $derived(editor.moveGroupPriority);
 
   function buffSearchStatusLabel(buffId: number): string | null {
     return isBuffSelected(buffId)
@@ -1014,20 +885,10 @@
       onTextShadowEnabled={setTextBuffPanelTextShadowEnabled}
       onBackgroundEnabled={setTextBuffPanelBackgroundEnabled}
       onBackgroundOpacity={setTextBuffPanelBackgroundOpacity}
+      followBase={textBuffPanelStyle.followBase}
+      onFollowBase={editor.setTextBuffPanelFollowBase}
+      base={overlayTextStyle}
     />
-    <div class="border-t border-border/40 pt-3">
-      <div class="text-muted-foreground mb-2 text-xs font-medium">
-        {t("skillMonitor.overlay.sharedTextStyle")}
-      </div>
-      <OverlayTextStyleFields
-        textShadowEnabled={overlayTextStyle.textShadowEnabled}
-        backgroundEnabled={overlayTextStyle.backgroundEnabled}
-        backgroundOpacity={overlayTextStyle.backgroundOpacity}
-        onTextShadowEnabled={setOverlayTextShadowEnabled}
-        onBackgroundEnabled={setOverlayBackgroundEnabled}
-        onBackgroundOpacity={setOverlayBackgroundOpacity}
-      />
-    </div>
   </div>
 
   <div

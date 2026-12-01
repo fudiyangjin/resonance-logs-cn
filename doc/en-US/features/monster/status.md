@@ -34,7 +34,7 @@ These three tabs correspond to three areas of the monster overlay, and all of th
 - The line cannot include the teammate's name, since voices are generated from text ahead of time. Several teammates casting the same fantasy at once are announced once.
 
 > [!NOTE]
-> **Stun Bar Area** and **HP Bar Area** are off by default; turn them on in [Enable Window](./overlay.md).
+> **Stun Bar Area** and **HP Bar Area** are off by default; turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.stun}}** and **{{ui:monsterMonitor.tabs.hp}}** tabs.
 
 ## Examples
 

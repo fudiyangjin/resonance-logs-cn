@@ -23,7 +23,7 @@
 
 ## ステップ 4：モンスタースキルエリアをオンにする
 
-**{{ui:monsterMonitor.tabs.overlay}}** で **モンスタースキルエリア** をオンにし（既定でオフ）、**{{ui:monsterMonitor.actions.editLayout}}** をクリックして画面中央の少し上へドラッグします。
+**{{ui:monsterMonitor.tabs.monsterSkill}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにし（既定でオフ）、**{{ui:hudEdit.open}}** をクリックして画面中央の少し上へドラッグします。
 
 ## 結果
 

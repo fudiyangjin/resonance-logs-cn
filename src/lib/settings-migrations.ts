@@ -47,6 +47,10 @@ import {
   type SkillMonitorState,
 } from "./settings-store";
 import { normalizeDpsColumnLabels } from "./column-labels";
+import {
+  adoptMonsterTextStyles,
+  adoptSkillTextStyles,
+} from "./hud-text-style-inheritance";
 import { normalizeChallengeWatch } from "./challenge-watch";
 import { ensureExcludedDamageMonsterIds } from "./damage-exclusion";
 import { extractSkillDamageFromMonster } from "./skill-damage-migration";
@@ -75,7 +79,7 @@ import {
 import { pruneMonsterVoice, pruneSkillProfileVoice } from "./voice/association";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 9;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 10;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -532,6 +536,19 @@ export function reconcileMonitoringState(
   }
   if (state.schemaVersion < 9) {
     adoptAllLegacyFantasyFields(state.monsterMonitor);
+  }
+  if (state.schemaVersion < 10) {
+    // Text panels that already look like their page's default follow it;
+    // must run before normalization treats a missing flag as "own style".
+    state.skillMonitor.profiles =
+      state.skillMonitor.profiles.map(adoptSkillTextStyles);
+    state.monsterMonitor.profiles = state.monsterMonitor.profiles.map(
+      adoptMonsterTextStyles,
+    );
+    Object.assign(
+      state.monsterMonitor,
+      adoptMonsterTextStyles(state.monsterMonitor),
+    );
   }
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,

@@ -8,7 +8,7 @@
     SKILL_DAMAGE_WINDOW_TIMEOUT_MS,
     type SkillDamageGroup,
   } from "$lib/skill-damage-settings";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import SecondsInput from "./seconds-input.svelte";
   import WindowSkillPicker from "./window-skill-picker.svelte";
 
@@ -28,7 +28,7 @@
   <label class="flex items-center gap-2 text-sm">
     {t("skillDamage.windowMode")}
     <select
-      class="bg-background rounded border p-2"
+      class="p-2"
       bind:value={group.continuousWindowMode}
     >
       <option value="rolling">{t("skillDamage.windowRolling")}</option>
@@ -65,7 +65,7 @@
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.windowPreset")}
       <select
-        class="bg-background rounded border p-2"
+        class="p-2"
         bind:value={group.continuousCastPreset}
       >
         <option value="ray">{t("skillDamage.castRay")}</option>
@@ -94,7 +94,7 @@
       <label class="flex items-center gap-2 text-sm">
         {t(item.label)}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group[item.key]}
         >
           {#each SKILL_DAMAGE_ANIMATIONS as animation (animation)}
@@ -113,7 +113,7 @@
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.comboFormat")}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group.comboFormat}
         >
           <option value="hit">{t("skillDamage.comboFormatHit")}</option>
@@ -125,7 +125,7 @@
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.comboPosition")}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group.comboPosition}
         >
           <option value="bottom">{t("skillDamage.comboBottom")}</option>

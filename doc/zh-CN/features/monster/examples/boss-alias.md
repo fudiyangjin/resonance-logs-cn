@@ -6,8 +6,8 @@
 
 ## 第 1 步：开启 Boss DBM 区
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**，打开 **Boss DBM 区**。
-2. **{{ui:monsterMonitor.actions.editLayout}}**，把预警区拖到屏幕中上方。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}**，打开顶部的 **{{ui:hudPanel.showOnOverlay}}**。
+2. **{{ui:hudEdit.open}}**，把预警区拖到屏幕中上方。
 
 ## 第 2 步：设置技能别名
 

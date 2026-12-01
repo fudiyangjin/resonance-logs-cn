@@ -8,11 +8,7 @@
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
   import { goto } from "$app/navigation";
   import { liveSceneStore } from "$lib/stores/live-topics.svelte";
-  import { readHudDomainRules } from "$lib/hud-domain-rules.svelte";
-  import {
-    domainRequiresSupportedScene,
-    resolveSceneVisibility,
-  } from "$lib/hud-scene-visibility";
+  import { hudDomainStatusOf } from "$lib/hud-domain-status.svelte";
   import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
   import { SETTINGS } from "$lib/settings-store";
   import { applyCustomFonts } from "$lib/font-loader";
@@ -60,7 +56,6 @@
   let lastRuntimeSnapshotKey = "";
   let runtimeSnapshotInitialized = false;
   let runtimeSyncTimer: ReturnType<typeof setTimeout> | null = null;
-  let currentSceneId = $state<number | null>(null);
 
   function queueRuntimeSnapshotSync(
     runtimeSnapshot: ReturnType<typeof buildMonitorRuntimeSnapshot>,
@@ -105,16 +100,8 @@
 
   // The HUD domains share one physical overlay window, so their visibility
   // is resolved by one shared rule instead of hand-rolled effects. `enabled`
-  // (flipped by the toggle buttons and the settings switches alike) is the
-  // only intent input; everything else is derived.
-  function resolveHudDomainVisible(domain: HudDomain): boolean {
-    return resolveSceneVisibility({
-      ...readHudDomainRules(domain),
-      sceneId: currentSceneId,
-      requiresSupportedScene: domainRequiresSupportedScene(domain),
-    });
-  }
-
+  // (flipped by the page-header toggles) is the only intent input;
+  // everything else is derived.
   function syncHudDomain(domain: HudDomain, shouldShow: boolean) {
     // untrack() the current visibility so this only reacts to the resolved
     // value, never to the window state it writes itself.
@@ -123,7 +110,7 @@
   }
 
   for (const domain of HUD_DOMAINS) {
-    $effect(() => syncHudDomain(domain, resolveHudDomainVisible(domain)));
+    $effect(() => syncHudDomain(domain, hudDomainStatusOf(domain) === "on"));
   }
 
   $effect(() => {
@@ -264,11 +251,6 @@
     };
   });
 
-  $effect(() => {
-    const snapshot = liveSceneStore.data;
-    if (snapshot) currentSceneId = snapshot.sceneId;
-  });
-
   // Subscribe to a single primitive: `$derived` dedupes identical numbers,
   // so scene changes and other scene-topic revisions never re-run the effect.
   const localTalentStageCfgId = $derived(
@@ -360,13 +342,16 @@
       background: transparent;
     }
 
-    /* Hide scrollbars globally but keep scrolling functional */
+    /* Thin, theme-tinted scrollbars: long settings pages must show that
+       there is more below. */
     * {
-      -ms-overflow-style: none; /* IE and Edge */
-      scrollbar-width: none; /* Firefox */
-    }
-    *::-webkit-scrollbar {
-      display: none; /* Chrome, Safari, Edge */
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(
+          in oklch,
+          var(--muted-foreground) 40%,
+          transparent
+        )
+        transparent;
     }
   }
 </style>

@@ -67,7 +67,7 @@
     <select
       id={MONITOR_CLASS_SELECT_ID}
       aria-describedby="monitor-class-help"
-      class="w-full scroll-mt-4 rounded border border-border/60 bg-muted/30 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 sm:w-72"
+      class="w-full scroll-mt-4 px-3 py-2 text-sm sm:w-72"
       value={profile.selectedClass}
       onchange={selectClass}
     >

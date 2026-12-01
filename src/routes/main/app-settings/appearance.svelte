@@ -6,11 +6,11 @@
    * (theme colors, class/spec colors) live under DPS → 主题 instead, scoped
    * to the active loadout.
    */
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
-  import SettingsSlider from "../dps/settings/settings-slider.svelte";
-  import SettingsSelect from "../dps/settings/settings-select.svelte";
-  import SettingsColorAlpha from "../dps/settings/settings-color-alpha.svelte";
-  import SettingsFilePicker from "../dps/settings/settings-file-picker.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
+  import SettingsSlider from "$lib/components/settings/settings-slider.svelte";
+  import SettingsSelect from "$lib/components/settings/settings-select.svelte";
+  import SettingsColorAlpha from "$lib/components/settings/settings-color-alpha.svelte";
+  import SettingsFilePicker from "$lib/components/settings/settings-file-picker.svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,

@@ -6,9 +6,9 @@
 
 ## Turning it on
 
-1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and turn on **{{ui:skillDamage.enabled}}** (off by default). The **{{ui:skillDamage.actions.toggleOverlay}}** button at the top of the page is the same switch.
+1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and click **{{ui:hudDomain.toggle.show}}** in the page header (off by default). The current state is shown under the title.
 2. Search for skills at the bottom of the skill group settings and add them. The default skill group is empty, so nothing is shown until you add skills; or turn on **{{ui:skillDamage.allSelfDamage}}** to show the damage of all your skills.
-3. Click **{{ui:skillDamage.actions.editLayout}}** at the top of the page and drag each skill group's display area into place.
+3. Click **{{ui:hudEdit.open}}** at the top of the page and drag each skill group's display area into place.
 
 **{{ui:skillDamage.autoHideInDailyScenes.label}}**: hides the numbers in daily scenes such as the main city and brings them back when you leave.
 

@@ -139,7 +139,7 @@
     align-items: center;
     gap: 6px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid var(--border);
     padding: 4px 10px;
     font-size: 13px;
     transition:
@@ -148,7 +148,7 @@
   }
 
   .excluded-chip:hover {
-    border-color: rgba(248, 113, 113, 0.55);
-    background: rgba(127, 29, 29, 0.24);
+    border-color: color-mix(in oklch, var(--destructive) 55%, transparent);
+    background: color-mix(in oklch, var(--destructive) 15%, transparent);
   }
 </style>

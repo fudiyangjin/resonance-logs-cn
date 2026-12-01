@@ -61,7 +61,7 @@
   <p class="text-muted-foreground text-xs">{t("burst.recordHint")}</p>
   <div class="flex flex-wrap items-center gap-2">
     <select
-      class="bg-background rounded border p-1"
+      class="p-1"
       aria-label={t("burst.class")}
       value={profession?.classId}
       onchange={(e) => {
@@ -74,7 +74,7 @@
         </option>{/each}
     </select>
     <select
-      class="bg-background rounded border p-1"
+      class="p-1"
       aria-label={t("burst.cast")}
       value={selectedId}
       onchange={(e) => (chosen = Number(e.currentTarget.value))}

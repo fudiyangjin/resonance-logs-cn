@@ -172,7 +172,7 @@
           {t("skillMonitor.customPanel.counterEditor.copyFromPreset")}
         </span>
         <select
-          class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-2 py-2 text-sm focus:ring-2 focus:outline-none sm:w-64"
+          class="w-full px-2 py-2 text-sm sm:w-64"
           value=""
           onchange={(event) => {
             const select = event.currentTarget as HTMLSelectElement;

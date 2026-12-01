@@ -1,43 +1,25 @@
 <script lang="ts">
-  import type {
-    ShieldDetailStyle,
-  } from "$lib/settings-store";
+  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
 
+
   interface Props {
-    shieldDetailStyle: ShieldDetailStyle;
-    setShieldDetailStyleFlag: (
-      key:
-        | "showHpBar"
-        | "showTotalShieldBar"
-        | "showShieldEntries",
-      value: boolean,
-    ) => void;
-    setShieldDetailFontSize: (value: number) => void;
-    setShieldDetailBarWidth: (value: number) => void;
-    setShieldDetailGap: (value: number) => void;
-    setShieldDetailColor: (
-      key: "hpColor" | "shieldColor" | "healShieldColor",
-      value: string,
-    ) => void;
-    setShieldDetailTextShadowEnabled: (value: boolean) => void;
-    setShieldDetailBackgroundEnabled: (value: boolean) => void;
-    setShieldDetailBackgroundOpacity: (value: number) => void;
+    editor: SkillMonitorEditor;
   }
 
-  let {
-    shieldDetailStyle,
-    setShieldDetailStyleFlag,
-    setShieldDetailFontSize,
-    setShieldDetailBarWidth,
-    setShieldDetailGap,
-    setShieldDetailColor,
-    setShieldDetailTextShadowEnabled,
-    setShieldDetailBackgroundEnabled,
-    setShieldDetailBackgroundOpacity,
-  }: Props = $props();
+  let { editor }: Props = $props();
+
+  const shieldDetailStyle = $derived(editor.shieldDetailStyle);
+  const setShieldDetailStyleFlag = $derived(editor.setShieldDetailStyleFlag);
+  const setShieldDetailFontSize = $derived(editor.setShieldDetailFontSize);
+  const setShieldDetailBarWidth = $derived(editor.setShieldDetailBarWidth);
+  const setShieldDetailGap = $derived(editor.setShieldDetailGap);
+  const setShieldDetailColor = $derived(editor.setShieldDetailColor);
+  const setShieldDetailTextShadowEnabled = $derived(editor.setShieldDetailTextShadowEnabled);
+  const setShieldDetailBackgroundEnabled = $derived(editor.setShieldDetailBackgroundEnabled);
+  const setShieldDetailBackgroundOpacity = $derived(editor.setShieldDetailBackgroundOpacity);
 </script>
 
 <div class="space-y-4">
@@ -160,6 +142,9 @@
       onTextShadowEnabled={setShieldDetailTextShadowEnabled}
       onBackgroundEnabled={setShieldDetailBackgroundEnabled}
       onBackgroundOpacity={setShieldDetailBackgroundOpacity}
+      followBase={shieldDetailStyle.followBase}
+      onFollowBase={editor.setShieldDetailFollowBase}
+      base={editor.overlayTextStyle}
     />
   </div>
 </div>

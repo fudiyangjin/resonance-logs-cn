@@ -6,8 +6,8 @@ Related page: [Battle Roster](../roster.md)
 
 ## Step 1: Turn on the Battle Roster
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**, turn on the **Battle Roster** (off by default).
-2. Click **{{ui:monsterMonitor.actions.editLayout}}** and drag the roster to one side of the screen.
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.roster}}**, turn on **{{ui:hudPanel.showOnOverlay}}** at the top (off by default).
+2. Click **{{ui:hudEdit.open}}** and drag the roster to one side of the screen.
 
 ## Step 2: Set up the tank view
 

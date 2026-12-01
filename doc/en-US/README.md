@@ -52,7 +52,7 @@ Resonance Logs CN is a combat helper for *Blue Protocol: Star Resonance*: it tra
 | [Character Panel](./features/monitor/panel-attr.md) | Live attribute display | [Attributes during burst](./features/monitor/examples/burst-attributes.md) |
 | [HP/Shield Area](./features/monitor/shield.md) | Your own HP and shields | [Tank shields](./features/monitor/examples/tank-shield.md) |
 | [Custom Monitor](./features/monitor/custom-panel.md) | Standard areas, factor config area, season node area, counters | [Factor area](./features/monitor/examples/factor-energy.md) · [Preset counters](./features/monitor/examples/preset-counter.md) |
-| [Enable Window & Layout](./features/monitor/overlay.md) | Overlay area toggles and layout editing | [Resource sections & Lifebind flowers](./features/monitor/examples/resource-bar.md) |
+| [Overlay Display & Layout](./features/monitor/overlay.md) | Overlay area toggles and layout editing | [Resource sections & Lifebind flowers](./features/monitor/examples/resource-bar.md) |
 
 ### Monster Monitor
 
@@ -68,7 +68,7 @@ Resonance Logs CN is a combat helper for *Blue Protocol: Star Resonance*: it tra
 | [Boss DBM](./features/monster/boss-dbm.md) | Boss skill warning bars | [Boss skill voice warnings](./features/monster/examples/boss-alias.md) |
 | [Entity Duration](./features/monster/entity-duration.md) | How long summons and other entities stay around | [Scythe Cart remaining time](./features/monster/examples/scythe-cart.md) |
 | [Monster Skills](./features/monster/monster-skill.md) | Shown when a nearby monster casts a listed skill | [Elite cast warning](./features/monster/examples/elite-cast-warning.md) |
-| [Enable Window](./features/monster/overlay.md) | Toggles for each area of the monster overlay | [Overlay for your role](./features/monster/examples/tank-overlay.md) |
+| [Overlay Display & Layout](./features/monster/overlay.md) | Toggles and text style for each area of the monster overlay | [Overlay for your role](./features/monster/examples/tank-overlay.md) |
 
 ### Skill Damage Display
 

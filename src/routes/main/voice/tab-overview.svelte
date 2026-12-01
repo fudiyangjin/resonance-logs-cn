@@ -39,7 +39,7 @@
     type VoiceIdentity,
   } from "$lib/voice/voice-identity";
   import { openRoute, openVoiceTab } from "$lib/voice/voice-page.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import GenerationProgress from "./generation-progress.svelte";
   import { PRIORITY_LABEL_KEYS } from "$lib/voice/priority-labels";
 
@@ -217,7 +217,7 @@
       <label class="text-muted-foreground text-xs">
         {t("voice.overview.queuePolicy")}
         <select
-          class="border-border/60 bg-muted/30 text-foreground mt-2 w-full rounded border px-3 py-2 text-sm"
+          class="mt-2 w-full px-3 py-2 text-sm"
           value={voice.queuePolicy}
           onchange={(event) => {
             SETTINGS.voice.state.queuePolicy = event.currentTarget

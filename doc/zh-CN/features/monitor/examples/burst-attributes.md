@@ -17,8 +17,8 @@
 
 ## 第 3 步：打开角色属性区
 
-1. 在 **{{ui:skillMonitor.tabs.overlay}}** 中确认 **角色属性区** 已打开（默认打开）。
-2. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把属性区拖到技能 CD 旁边。
+1. 在 **{{ui:skillMonitor.tabs.panelAttr}}** 标签顶部确认 **{{ui:hudPanel.showOnOverlay}}** 已打开（默认打开）。
+2. 点击页面顶部 **{{ui:hudEdit.open}}**，把属性区拖到技能 CD 旁边。
 
 ## 效果
 

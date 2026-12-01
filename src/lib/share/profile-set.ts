@@ -9,6 +9,10 @@ import {
   type BuffComposite,
 } from "$lib/buff-composites";
 import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
+import {
+  adoptMonsterTextStyles,
+  adoptSkillTextStyles,
+} from "$lib/hud-text-style-inheritance";
 import type { LoadoutExport } from "$lib/loadout-import";
 import { getLiveProfileSnapshot } from "$lib/live-meter-profile.svelte.js";
 import {
@@ -141,7 +145,11 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
   const knownComposites = new Set(
     set.globals.composites.map((composite: BuffComposite) => composite.id),
   );
-  const skillProfile = normalizeSkillProfile(skillProfileOf(set));
+  // Imported text panels get their `followBase` before normalization would
+  // read a missing flag as "own style".
+  const skillProfile = normalizeSkillProfile(
+    adoptSkillTextStyles(skillProfileOf(set)),
+  );
   const withGroups: SkillMonitorProfile = {
     ...skillProfile,
     customPanelGroups: ensureCustomPanelGroups(skillProfile),
@@ -153,7 +161,7 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
   const monster = pruneMonsterVoice(
     normalizeMonsterProfileStyles({
       ...createMonsterDefaults(),
-      ...set.monster,
+      ...adoptMonsterTextStyles(set.monster),
     }),
   );
   const damage = normalizeSkillDamageProfile({

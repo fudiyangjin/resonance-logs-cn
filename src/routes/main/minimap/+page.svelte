@@ -14,9 +14,9 @@
   import { t } from "$lib/i18n/index.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import { allMinimapVoiceCueSeasonGroups } from "../../minimap-overlay/scene-registry";
-  import SettingsColor from "../dps/settings/settings-color.svelte";
-  import SettingsSlider from "../dps/settings/settings-slider.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsColor from "$lib/components/settings/settings-color.svelte";
+  import SettingsSlider from "$lib/components/settings/settings-slider.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
   const defaultMinimapConfig = createDefaultMinimapConfig();
 
@@ -156,12 +156,6 @@
         {t("minimap.settings.display.description")}
       </p>
     </div>
-
-    <SettingsSwitch
-      bind:checked={minimapSettings.enabled}
-      label={t("minimap.settings.enabled.label")}
-      description={t("minimap.settings.enabled.description")}
-    />
 
     <SettingsSwitch
       bind:checked={minimapSettings.autoHideInDailyScenes}

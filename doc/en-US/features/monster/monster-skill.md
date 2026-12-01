@@ -54,11 +54,11 @@ Each skill can have an **On trigger** cue that plays as soon as a nearby monster
 
 - One cast is announced once;
 - Removing the entry also removes its voice binding;
-- With **{{ui:monsterMonitor.enabled}}** off the overlay shows nothing, but voice cues still play.
+- After **{{ui:hudDomain.toggle.hide}}** the overlay shows nothing, but voice cues still play.
 
 ## Enabling the panel
 
-Turn on the **Monster Skills** area in **{{ui:monsterMonitor.tabs.overlay}}** (off by default), then use **{{ui:monsterMonitor.actions.editLayout}}** to drag it into place. Without live data, edit mode previews the first skills on your list.
+Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab (off by default), then use **{{ui:hudEdit.open}}** to drag it into place. Without live data, edit mode previews the first skills on your list.
 
 The panel style covers row gap, column gap, font size, name color, value color, progress bar color, progress bar opacity, text shadow and background.
 

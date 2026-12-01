@@ -11,7 +11,7 @@
 
 ## 第 2 步：决定是否在浮窗中显示
 
-- 想在战斗中实时看自己的覆盖率：打开该条目的 **{{ui:skillMonitor.buffCoverage.entry.showInLive}}**，并在 [启用窗口](.././overlay.md) 中开启 **Buff覆盖率区**。
+- 想在战斗中实时看自己的覆盖率：打开该条目的 **{{ui:skillMonitor.buffCoverage.entry.showInLive}}**，并在 **{{ui:skillMonitor.tabs.buffCoverage}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**，见 [浮窗显示与布局](.././overlay.md)。
 - 只想事后复盘：保持关闭，统计照样进行。
 
 ![实时覆盖率](../../../../shared/img/changelog/v0.2.3_1.png)

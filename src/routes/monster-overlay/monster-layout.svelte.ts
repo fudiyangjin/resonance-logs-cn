@@ -1,6 +1,8 @@
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
+import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
 import {
   SETTINGS,
+  ensureOverlayTextStyle,
   ensureTeammateCdPanelStyle,
   ensureTeammatePanelStyle,
   type MonsterOverlayPositions,
@@ -176,69 +178,104 @@ export function teammateCdSlotsTarget(
   };
 }
 
+/** Default text style the monster panels follow. */
+export function monsterHudTextStyle() {
+  return ensureOverlayTextStyle(SETTINGS.monsterMonitor.state.hudTextStyle);
+}
+
 export function teammateCdPanelStyle() {
-  return ensureTeammateCdPanelStyle(
-    SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
+  return resolvePanelTextStyle(
+    ensureTeammateCdPanelStyle(
+      SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function monsterSkillPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.monsterSkillPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.monsterSkillPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function entityDurationPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.entityDurationPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.entityDurationPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function monsterPanelStyle() {
-  return normalizeCustomPanelStyle(SETTINGS.monsterMonitor.state.panelStyle);
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(SETTINGS.monsterMonitor.state.panelStyle),
+    monsterHudTextStyle(),
+  );
 }
 
 export function dbmPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.bossDbmPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.bossDbmPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function hatePanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.hatePanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.hatePanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function stunPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.stunPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.stunPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function hpPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.hpPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.hpPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function rosterPanelStyle() {
-  return normalizeRosterPanelStyle(
-    SETTINGS.monsterMonitor.state.rosterPanelStyle ??
-      SETTINGS.monsterMonitor.state.hpPanelStyle,
+  return resolvePanelTextStyle(
+    normalizeRosterPanelStyle(
+      SETTINGS.monsterMonitor.state.rosterPanelStyle ??
+        SETTINGS.monsterMonitor.state.hpPanelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
 export function teammatePanelStyle() {
-  return ensureTeammatePanelStyle(
-    SETTINGS.monsterMonitor.state.teammatePanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    ensureTeammatePanelStyle(
+      SETTINGS.monsterMonitor.state.teammatePanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 
@@ -248,9 +285,12 @@ export function teammateBuffColumnStyles() {
 }
 
 export function fantasyPanelStyle() {
-  return normalizeCustomPanelStyle(
-    SETTINGS.monsterMonitor.state.fantasyPanelStyle ??
-      SETTINGS.monsterMonitor.state.panelStyle,
+  return resolvePanelTextStyle(
+    normalizeCustomPanelStyle(
+      SETTINGS.monsterMonitor.state.fantasyPanelStyle ??
+        SETTINGS.monsterMonitor.state.panelStyle,
+    ),
+    monsterHudTextStyle(),
   );
 }
 

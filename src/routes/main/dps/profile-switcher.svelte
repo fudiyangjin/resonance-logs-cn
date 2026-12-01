@@ -15,12 +15,12 @@
     createLiveProfile,
     renameLiveProfile,
   } from "$lib/live-meter-profile.svelte.js";
-  import LoadoutProfileSwitcher from "$lib/components/LoadoutProfileSwitcher.svelte";
+  import ProfilePicker from "$lib/components/ProfilePicker.svelte";
 
   const loadout = $derived(activeLoadout());
 </script>
 
-<LoadoutProfileSwitcher
+<ProfilePicker
   kind="live"
   i18nPrefix="live.profile"
   profiles={SETTINGS.monitoring.state.liveMeter.profiles}

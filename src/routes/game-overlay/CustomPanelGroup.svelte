@@ -2,10 +2,12 @@
   import TextBuffRow from "$lib/components/TextBuffRow.svelte";
   import HudPanel from "../hud-overlay/HudPanel.svelte";
   import { customPanelGroupTarget } from "./game-layout-targets";
+  import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
   import {
     customPanelGroups,
     customPanelRowsByGroup,
     isLayoutScaffold,
+    overlayTextStyle,
   } from "./overlay-state.svelte.js";
   import { t } from "$lib/i18n/index.svelte";
   import {
@@ -16,11 +18,12 @@
   const scaffold = $derived(isLayoutScaffold());
   const groups = $derived(customPanelGroups());
   const rowsByGroup = $derived(customPanelRowsByGroup());
+  const baseTextStyle = $derived(overlayTextStyle());
 </script>
 
 {#each groups as group (group.id)}
   {@const rows = rowsByGroup.get(group.id) ?? []}
-  {@const styleConfig = group.style}
+  {@const styleConfig = resolvePanelTextStyle(group.style, baseTextStyle)}
   {@const backgroundVar = overlayPanelBackground(
     styleConfig.backgroundEnabled,
     styleConfig.backgroundOpacity,

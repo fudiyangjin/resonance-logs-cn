@@ -6,7 +6,12 @@
   import { t, getLocale, setLocale } from "$lib/i18n/index.svelte";
   import { page } from "$app/state";
   import { onMount } from "svelte";
-  import { TOOL_ROUTES } from "./routes.svelte";
+  import { TOOL_ROUTES, type ToolRoute } from "./routes.svelte";
+  import { hudDomainStatusOf } from "$lib/hud-domain-status.svelte";
+  import {
+    HUD_STATUS_LABEL_KEYS,
+    hudStatusTone,
+  } from "$lib/components/page/hud-domain-status-text";
   import { getVersion } from "@tauri-apps/api/app";
   import {
     APP_LOCALES,
@@ -53,6 +58,32 @@
   // for target="_blank" links.
   const userGuideUrl = $derived(USER_GUIDE_URLS[getLocale()]);
 </script>
+
+{#snippet navItem(route: ToolRoute)}
+  {@const active = isActiveRoute(route.href)}
+  {@const status = route.hudDomain ? hudDomainStatusOf(route.hudDomain) : null}
+  <a
+    href={route.href}
+    aria-current={active ? "page" : undefined}
+    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 {active
+      ? 'bg-muted text-foreground shadow-sm'
+      : 'text-muted-foreground hover:text-foreground hover:bg-popover/50'}"
+  >
+    <route.icon class="w-5 h-5 shrink-0" aria-hidden="true" />
+    <span class="min-w-0 flex-1 truncate">{t(route.labelKey)}</span>
+    {#if status && status !== "off"}
+      {@const tone = hudStatusTone(status)}
+      <span
+        class="size-2 shrink-0 rounded-full {tone === 'on'
+          ? 'bg-emerald-500'
+          : 'border-[1.5px] border-amber-500'}"
+        role="img"
+        title={t(HUD_STATUS_LABEL_KEYS[status])}
+        aria-label={t(HUD_STATUS_LABEL_KEYS[status])}
+      ></span>
+    {/if}
+  </a>
+{/snippet}
 
 <aside
   class="flex flex-col w-56 shrink-0 bg-card/50 border-r border-border/50 h-full"
@@ -124,18 +155,8 @@
     >
       {t("toolbox.section.tools")}
     </p>
-    {#each Object.entries(TOOL_ROUTES) as [href, route] (href)}
-      <a
-        {href}
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {isActiveRoute(
-          href,
-        )
-          ? 'bg-muted text-foreground shadow-sm'
-          : 'text-muted-foreground hover:text-foreground hover:bg-popover/50'}"
-      >
-        <route.icon class="w-5 h-5 shrink-0" />
-        <span>{t(route.labelKey)}</span>
-      </a>
+    {#each TOOL_ROUTES as route (route.href)}
+      {@render navItem(route)}
     {/each}
   </nav>
 

@@ -400,6 +400,48 @@ describe("monitoring settings reconciliation", () => {
       migrated.monsterMonitor,
     );
   });
+
+  it("lets text panels that look like the default follow it at schema ten", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 9;
+    const skill = state.skillMonitor.profiles[0]! as unknown as Record<
+      string,
+      Record<string, unknown>
+    >;
+    const dark = {
+      textShadowEnabled: false,
+      backgroundEnabled: true,
+      backgroundOpacity: 0.5,
+    };
+    // Stored before the flag existed.
+    delete skill["textBuffPanelStyle"]!["followBase"];
+    skill["shieldDetailStyle"] = { ...skill["shieldDetailStyle"], ...dark };
+    delete skill["shieldDetailStyle"]["followBase"];
+    const monster = state.monsterMonitor as unknown as Record<
+      string,
+      Record<string, unknown>
+    >;
+    delete monster["hudTextStyle"];
+    for (const key of ["panelStyle", "hatePanelStyle", "stunPanelStyle"]) {
+      monster[key] = { ...monster[key] };
+      delete monster[key]!["followBase"];
+    }
+    monster["stunPanelStyle"] = { ...monster["stunPanelStyle"], ...dark };
+
+    const migrated = reconcileMonitoringState(state);
+    const migratedSkill = migrated.skillMonitor.profiles[0]!;
+    expect(migratedSkill.textBuffPanelStyle!.followBase).toBe(true);
+    expect(migratedSkill.shieldDetailStyle!.followBase).toBe(false);
+    expect(migratedSkill.shieldDetailStyle).toMatchObject(dark);
+    expect(migrated.monsterMonitor.hudTextStyle).toEqual({
+      textShadowEnabled: true,
+      backgroundEnabled: false,
+      backgroundOpacity: 0.76,
+    });
+    expect(migrated.monsterMonitor.hatePanelStyle.followBase).toBe(true);
+    expect(migrated.monsterMonitor.stunPanelStyle.followBase).toBe(false);
+    expect(reconcileMonitoringState(migrated)).toEqual(migrated);
+  });
 });
 
 describe("legacy monitoring migration", () => {
@@ -517,6 +559,7 @@ describe("legacy monitoring migration", () => {
               textShadowEnabled: true,
               backgroundEnabled: false,
               backgroundOpacity: 0.76,
+              followBase: true,
             },
           },
         ];
@@ -978,42 +1021,29 @@ describe("incremental monitoring migration", () => {
 });
 
 describe("live header customization backfill", () => {
-  it("copies pause button metrics when dummy button size is missing", () => {
+  it("folds the legacy per-button sizes into the shared button size", () => {
     const state = createDefaultMonitoringSettingsState();
     const originalWindowPadding =
       state.liveMeter.profiles[0]!.headerCustomization.windowPadding;
     const header = {
       ...state.liveMeter.profiles[0]!.headerCustomization,
-      pauseButtonSize: 14,
-      pauseButtonPadding: 4,
-    } as Partial<(typeof state.liveMeter.profiles)[0]["headerCustomization"]>;
-    delete header.headerControlSize;
-    delete header.headerControlPadding;
+      resetButtonSize: 14,
+      resetButtonPadding: 4,
+      settingsButtonSize: 14,
+    } as Record<string, unknown>;
+    delete header["controlButtonSize"];
+    delete header["controlButtonPadding"];
     state.liveMeter.profiles[0]!.headerCustomization =
-      header as (typeof state.liveMeter.profiles)[0]["headerCustomization"];
+      header as unknown as (typeof state.liveMeter.profiles)[0]["headerCustomization"];
 
     const migrated = reconcileMonitoringState(state);
+    const merged = migrated.liveMeter.profiles[0]!.headerCustomization;
 
-    expect(
-      migrated.liveMeter.profiles[0]!.headerCustomization.headerControlSize,
-    ).toBe(14);
-    expect(
-      migrated.liveMeter.profiles[0]!.headerCustomization.headerControlPadding,
-    ).toBe(4);
-    expect(
-      migrated.liveMeter.profiles[0]!.headerCustomization.windowPadding,
-    ).toBe(originalWindowPadding);
-  });
-
-  it("keeps an explicit dummy button size instead of the pause size", () => {
-    const state = createDefaultMonitoringSettingsState();
-    state.liveMeter.profiles[0]!.headerCustomization.pauseButtonSize = 14;
-    state.liveMeter.profiles[0]!.headerCustomization.headerControlSize = 22;
-
-    const migrated = reconcileMonitoringState(state);
-
-    expect(
-      migrated.liveMeter.profiles[0]!.headerCustomization.headerControlSize,
-    ).toBe(22);
+    expect(merged.controlButtonSize).toBe(14);
+    expect(merged.controlButtonPadding).toBe(4);
+    expect(merged).not.toHaveProperty("resetButtonSize");
+    expect(merged).not.toHaveProperty("settingsButtonSize");
+    expect(merged.windowPadding).toBe(originalWindowPadding);
+    expect(merged.headerScale).toBe(100);
   });
 });

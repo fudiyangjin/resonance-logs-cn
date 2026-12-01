@@ -6,8 +6,8 @@
 
 ## 第 1 步：打开韧性条区和生命条区
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**，打开 **韧性条区** 和 **生命条区**（默认都关闭）。
-2. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，把两条叠放在屏幕中上方，韧性在上、生命在下。
+1. **{{ui:routes.tools.monsterMonitor}}**，在 **{{ui:monsterMonitor.tabs.stun}}** 和 **{{ui:monsterMonitor.tabs.hp}}** 两个标签顶部分别打开 **{{ui:hudPanel.showOnOverlay}}**（默认都关闭）。
+2. 点击 **{{ui:hudEdit.open}}**，把两条叠放在屏幕中上方，韧性在上、生命在下。
 
 ## 第 2 步：调整样式
 
@@ -16,7 +16,7 @@
 
 ## 第 3 步（可选）：看队友的幻想
 
-打开 **{{ui:monsterMonitor.tabs.fantasy}}**，打开 **{{ui:monsterMonitor.fantasy.showAll}}**，或者只搜索你关心的几个幻想；再在启用窗口中打开 **队友幻想区**。
+打开 **{{ui:monsterMonitor.tabs.fantasy}}**，打开 **{{ui:monsterMonitor.fantasy.showAll}}**，或者只搜索你关心的几个幻想；再在本标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**。
 
 ## 效果
 

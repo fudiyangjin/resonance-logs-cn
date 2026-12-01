@@ -95,7 +95,7 @@
     bind:value={text}
   />
   <select
-    class="border-border/60 bg-muted/30 text-foreground rounded border px-3 py-2 text-sm"
+    class="px-3 py-2 text-sm"
     aria-label={t("voice.phrases.language")}
     bind:value={language}
   >

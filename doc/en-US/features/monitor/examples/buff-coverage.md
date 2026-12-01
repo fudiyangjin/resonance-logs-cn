@@ -11,7 +11,7 @@ Related page: [Buff Coverage](../buff-coverage.md)
 
 ## Step 2: Decide whether to show it in the overlay
 
-- To watch your own coverage live during combat: turn on **{{ui:skillMonitor.buffCoverage.entry.showInLive}}** for the entry, and enable **Buff Coverage Area** in [Enable Window](.././overlay.md).
+- To watch your own coverage live during combat: turn on **{{ui:skillMonitor.buffCoverage.entry.showInLive}}** for the entry, and turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:skillMonitor.tabs.buffCoverage}}** tab, see [Overlay Display & Layout](.././overlay.md).
 - To review only afterwards: leave it off; tracking still happens.
 
 ![Live coverage](../../../../shared/img/changelog/v0.2.3_1.png)

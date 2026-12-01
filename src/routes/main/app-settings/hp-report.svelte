@@ -3,7 +3,7 @@
   import { commands, type HpReportStatus } from "$lib/bindings";
   import { t } from "$lib/i18n/index.svelte";
   import { hpReportStatus } from "$lib/stores/hp-report-status.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
   let enabled = $state(false);
   let error = $state<string | null>(null);

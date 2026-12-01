@@ -16,18 +16,18 @@
 
 ## 第 2 步：打开技能 CD 与 Buff 浮窗
 
-1. 打开 **{{ui:routes.tools.skillMonitor}}**，确认页顶 **{{ui:skillMonitor.main.enabled.label}}** 已开启。
+1. 打开 **{{ui:routes.tools.skillMonitor}}**，确认页头显示 **{{ui:hudDomain.status.on}}**（未开启时点 **{{ui:hudDomain.toggle.show}}**）。
 2. 在 **{{ui:skillMonitor.tabs.skillCd}}** 中勾选你最关心的几个技能（最多 10 个）。
 3. 在 **{{ui:skillMonitor.tabs.buff}}** 中搜索并加入自己的爆发 Buff。
-4. 点击 **{{ui:skillMonitor.layout.editOverlayLayout}}**，把技能 CD 等面板拖到角色附近的余光位置，点 **{{ui:hudEdit.done}}**。
+4. 点击 **{{ui:hudEdit.open}}**，把技能 CD 等面板拖到角色附近的余光位置，点 **{{ui:hudEdit.done}}**。
 
 详见 [技能 CD](../../features/monitor/skill-cd.md) 与 [Buff 监控](../../features/monitor/buff.md)。
 
 ## 第 3 步：打开怪物遮罩和副本机制
 
-1. 打开 **{{ui:routes.tools.monsterMonitor}}**，开启 **{{ui:monsterMonitor.enabled}}**。
-2. 在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开 **Boss DBM 区**（默认关闭），Boss 读条时会弹出预警条。
-3. 如果这个副本在 [已支持副本](../../features/minimap/dungeons.md) 列表中，再到 **{{ui:routes.tools.minimap}}** 打开 **{{ui:minimap.settings.enabled.label}}**。
+1. 打开 **{{ui:routes.tools.monsterMonitor}}**，点页头的 **{{ui:hudDomain.toggle.show}}**。
+2. 在 **{{ui:monsterMonitor.tabs.bossDbm}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**（默认关闭），Boss 读条时会弹出预警条。
+3. 如果这个副本在 [已支持副本](../../features/minimap/dungeons.md) 列表中，再到 **{{ui:routes.tools.minimap}}** 点页头的 **{{ui:hudDomain.toggle.show}}**。
 
 ## 第 4 步：确认 DPS 窗口排版
 

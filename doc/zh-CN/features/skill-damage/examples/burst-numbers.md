@@ -6,7 +6,7 @@
 
 ## 第 1 步：开启并新建技能组
 
-1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，打开 **{{ui:skillDamage.enabled}}**。
+1. 打开左侧栏 **{{ui:routes.tools.skillDamage}}**，点页头的 **{{ui:hudDomain.toggle.show}}**。
 2. 点击 **{{ui:skillDamage.addGroup}}**，**{{ui:skillDamage.groupName}}** 填「大招」。
 
 ## 第 2 步：添加大招的伤害
@@ -25,7 +25,7 @@
 
 ## 第 4 步：摆放位置
 
-点击页面顶部 **{{ui:skillDamage.actions.editLayout}}**，把「大招」组的区域拖到角色上方，拖动边角缩放。完成后退出编辑。
+点击页面顶部 **{{ui:hudEdit.open}}**，把「大招」组的区域拖到角色上方，拖动边角缩放。完成后退出编辑。
 
 ## 效果
 

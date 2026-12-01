@@ -34,7 +34,7 @@
 - 文案里不能带队友的名字：语音是按文字提前生成的。几名队友同时放同一个幻想只播一次。
 
 > [!NOTE]
-> **韧性条区**、**生命条区** 默认关闭，需要在 [启用窗口](./overlay.md) 中打开。
+> **韧性条区**、**生命条区** 默认关闭，需要分别在 **{{ui:monsterMonitor.tabs.stun}}**、**{{ui:monsterMonitor.tabs.hp}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**。
 
 ## 例
 

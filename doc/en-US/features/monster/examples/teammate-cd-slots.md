@@ -20,8 +20,8 @@ Open **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammateC
 
 ## Step 3: Line up with the party panel
 
-1. Turn on the **Teammate CD Area** in **{{ui:monsterMonitor.tabs.overlay}}** and keep the display mode at **{{ui:monsterMonitor.teammateCd.mode.slots}}**.
-2. Click **{{ui:monsterMonitor.actions.editLayout}}** and pick **{{ui:monsterOverlay.teammateCd.slotKind.five}}** in **{{ui:monsterMonitor.teammateCd.slots.editKind}}**.
+1. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.teammateCd}}** tab and keep the display mode at **{{ui:monsterMonitor.teammateCd.mode.slots}}**.
+2. Click **{{ui:hudEdit.open}}** and pick **{{ui:monsterOverlay.teammateCd.slotKind.five}}** in **{{ui:monsterMonitor.teammateCd.slots.editKind}}**.
 3. Drag the numbered placeholder icons so slot 1 sits next to the first row of the party panel; then adjust **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}** so slot 5 lines up with the fifth row.
 4. Use **{{ui:monsterMonitor.teammateCd.slots.side}}** to choose which way the icons extend.
 

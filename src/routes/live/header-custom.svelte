@@ -17,7 +17,7 @@
   import HistoryIcon from "virtual:icons/lucide/history";
 
   import { onMount } from "svelte";
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import {
@@ -34,6 +34,7 @@
   import { SETTINGS } from "$lib/settings-store";
   import {
     normalizeHeaderLayout,
+    resolveHeaderMetrics,
     type HeaderLayoutComponentId,
   } from "$lib/live-header-layout";
   import { ipcNumber, ipcRatio } from "$lib/ipc-decimal";
@@ -50,6 +51,23 @@
 
   // Get header settings
   const h = $derived(SETTINGS.live.headerCustomization.state);
+  // Fonts, buttons and tabs at the header's overall size.
+  const m = $derived(resolveHeaderMetrics(h));
+
+  const NAV_TABS = [
+    { path: "/live/dps", labelKey: "live.tabs.dps" },
+    { path: "/live/heal", labelKey: "live.tabs.heal" },
+    { path: "/live/tanked", labelKey: "live.tabs.tanked" },
+    { path: "/live/death", labelKey: "live.tabs.death" },
+  ] as const;
+  const visibleNavTabs = $derived(
+    NAV_TABS.filter((tab) => tab.path !== "/live/death" || h.showDeathTab),
+  );
+
+  function isNavActive(path: string): boolean {
+    const pathname = page.url.pathname;
+    return pathname === path || pathname.startsWith(path + "/");
+  }
   const abbreviationStyle = $derived(
     SETTINGS.live.general.state.abbreviationStyle,
   );
@@ -61,7 +79,7 @@
   // Training dummy / reset / pause act on the live runtime, so they are
   // hidden while a saved encounter is displayed.
   const showLiveControls = $derived(!liveView.isHistory);
-  const isOnHistoryPicker = $derived(isLiveHistoryPath($page.url.pathname));
+  const isOnHistoryPicker = $derived(isLiveHistoryPath(page.url.pathname));
   const historyBosses = $derived(
     liveView.history?.summary.bosses.map((boss) => ({
       ...boss,
@@ -252,23 +270,23 @@
 
 {#snippet timerItem()}
   <div class="flex shrink-0 items-center gap-2">
-    {#if h.timerLabelFontSize > 0}
+    {#if m.timerLabelFontSize > 0}
       <span
         class="text-muted-foreground leading-none font-medium tracking-wider uppercase"
-        style="font-size: {h.timerLabelFontSize}px"
+        style="font-size: {m.timerLabelFontSize}px"
         >{t("live.header.timer")}</span
       >
     {/if}
     <span
       class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-      style="font-size: {h.timerFontSize}px"
+      style="font-size: {m.timerFontSize}px"
       {@attach tooltip(() => t("live.header.tooltip.timeElapsed"))}
       >{formatElapsed(displayElapsedMs)}</span
     >
     {#if h.showActiveTimer}
       <span
         class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-        style="font-size: {h.activeTimerFontSize}px"
+        style="font-size: {m.activeTimerFontSize}px"
         {@attach tooltip(() => t("live.header.tooltip.activeCombatTime"))}
       >
         / {formatElapsed(displayHeaderInfo.activeCombatTimeMs)}
@@ -280,7 +298,7 @@
 {#snippet sceneNameItem()}
   <span
     class="text-muted-foreground shrink-0 leading-none font-medium"
-    style="font-size: {h.sceneNameFontSize}px"
+    style="font-size: {m.sceneNameFontSize}px"
     {@attach tooltip(() => displaySceneName || "")}>{displaySceneName}</span
   >
 {/snippet}
@@ -292,11 +310,11 @@
   >
     <CrosshairIcon
       class="text-muted-foreground shrink-0"
-      style="width: {h.sceneNameFontSize}px; height: {h.sceneNameFontSize}px"
+      style="width: {m.sceneNameFontSize}px; height: {m.sceneNameFontSize}px"
     />
     <span
       class="leading-none font-medium"
-      style="font-size: {h.sceneNameFontSize}px"
+      style="font-size: {m.sceneNameFontSize}px"
     >
       {formatTrainingDummyLabel(trainingDummyState)}
     </span>
@@ -307,13 +325,13 @@
   <div class="flex shrink-0 items-center gap-2">
     <span
       class="text-muted-foreground font-bold tracking-wider uppercase"
-      style="font-size: {h.totalDamageLabelFontSize}px"
+      style="font-size: {m.totalDamageLabelFontSize}px"
       {@attach tooltip(() => t("live.header.tooltip.totalDamage"))}
       >{t("live.header.totalDamage")}</span
     >
     <span
       class="text-foreground font-bold"
-      style="font-size: {h.totalDamageValueFontSize}px"
+      style="font-size: {m.totalDamageValueFontSize}px"
       {@attach tooltip(() => formatNumber(displayHeaderInfo.totalDmg))}
       ><AbbreviatedNumber
         num={Number(displayHeaderInfo.totalDmg)}
@@ -327,13 +345,13 @@
   <div class="flex shrink-0 items-center gap-2">
     <span
       class="text-muted-foreground font-bold tracking-wider uppercase"
-      style="font-size: {h.totalDpsLabelFontSize}px"
+      style="font-size: {m.totalDpsLabelFontSize}px"
       {@attach tooltip(() => t("live.header.tooltip.totalDps"))}
       >{t("live.header.totalDps")}</span
     >
     <span
       class="text-foreground font-bold"
-      style="font-size: {h.totalDpsValueFontSize}px"
+      style="font-size: {m.totalDpsValueFontSize}px"
       {@attach tooltip(() => formatNumber(displayHeaderInfo.totalDps))}
       ><AbbreviatedNumber
         num={displayHeaderInfo.totalDps}
@@ -347,7 +365,7 @@
   <div class="flex shrink-0 items-center gap-2">
     <span
       class="text-muted-foreground font-bold tracking-wider uppercase"
-      style="font-size: {h.bossHealthLabelFontSize}px"
+      style="font-size: {m.bossHealthLabelFontSize}px"
       {@attach tooltip(() => t("live.header.tooltip.bossHealth"))}
       >{t("live.header.boss")}</span
     >
@@ -363,13 +381,13 @@
           <div class="flex items-center gap-1 whitespace-nowrap">
             <span
               class="text-foreground truncate font-semibold tracking-tight"
-              style="font-size: {h.bossHealthNameFontSize}px"
+              style="font-size: {m.bossHealthNameFontSize}px"
               {@attach tooltip(() => boss.displayName)}
               >{boss.displayName} -</span
             >
             <span
               class="text-foreground font-semibold tabular-nums"
-              style="font-size: {h.bossHealthValueFontSize}px"
+              style="font-size: {m.bossHealthValueFontSize}px"
               >{boss.isDefeated
                 ? t("live.history.bossDefeated")
                 : t("live.history.bossAlive")}</span
@@ -392,13 +410,13 @@
           <div class="flex items-center gap-1 whitespace-nowrap">
             <span
               class="text-foreground truncate font-semibold tracking-tight"
-              style="font-size: {h.bossHealthNameFontSize}px"
+              style="font-size: {m.bossHealthNameFontSize}px"
               {@attach tooltip(() => boss.displayName)}
               >{boss.displayName} -</span
             >
             <span
               class="text-foreground font-semibold tabular-nums"
-              style="font-size: {h.bossHealthValueFontSize}px"
+              style="font-size: {m.bossHealthValueFontSize}px"
             >
               <AbbreviatedNumber
                 num={boss.currentHp !== null ? boss.currentHp : 0}
@@ -410,7 +428,7 @@
                 </span>
                 <span
                   class="text-destructive ml-1"
-                  style="font-size: {h.bossHealthPercentFontSize}px"
+                  style="font-size: {m.bossHealthPercentFontSize}px"
                   >({formatNumber(hpPercent, {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
@@ -424,7 +442,7 @@
     {:else}
       <span
         class="font-medium text-neutral-500 italic"
-        style="font-size: {h.bossHealthNameFontSize}px"
+        style="font-size: {m.bossHealthNameFontSize}px"
         >{t("live.empty.noBoss")}</span
       >
     {/if}
@@ -437,14 +455,14 @@
       class="{isOnHistoryPicker || !showLiveControls
         ? 'bg-amber-500/15 text-amber-500'
         : 'text-muted-foreground'} hover:text-foreground hover:bg-popover/60 rounded-lg transition-all duration-200"
-      style="padding: {h.historyButtonPadding ?? h.resetButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       aria-pressed={isOnHistoryPicker}
       aria-label={t("live.header.tooltip.history")}
       onclick={toggleHistoryPicker}
       {@attach tooltip(() => t("live.header.tooltip.history"))}
     >
       <HistoryIcon
-        style="width: {h.historyButtonSize ?? h.resetButtonSize}px; height: {h.historyButtonSize ?? h.resetButtonSize}px"
+        style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
       />
     </button>
   {/if}
@@ -454,7 +472,7 @@
       class="{isTrainingDummyActive
         ? 'bg-muted text-foreground border-border shadow-sm'
         : 'text-muted-foreground border-transparent'} hover:text-foreground hover:bg-popover/60 rounded-lg border transition-all duration-200 disabled:opacity-60"
-      style="padding: {h.headerControlPadding ?? h.pauseButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       aria-pressed={isTrainingDummyActive}
       aria-label={isTrainingDummyActive
         ? t("live.header.trainingDummy.disable")
@@ -468,7 +486,7 @@
       )}
     >
       <CrosshairIcon
-        style="width: {h.headerControlSize ?? h.pauseButtonSize}px; height: {h.headerControlSize ?? h.pauseButtonSize}px"
+        style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
       />
     </button>
   {/if}
@@ -476,12 +494,12 @@
   {#if showLiveControls && h.showResetButton}
     <button
       class="text-muted-foreground hover:text-foreground hover:bg-popover/60 rounded-lg transition-all duration-200"
-      style="padding: {h.resetButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       onclick={handleResetEncounter}
       {@attach tooltip(() => t("live.header.tooltip.resetEncounter"))}
     >
       <RefreshCwIcon
-        style="width: {h.resetButtonSize}px; height: {h.resetButtonSize}px"
+        style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
       />
     </button>
   {/if}
@@ -491,18 +509,18 @@
       class="{isEncounterPaused
         ? 'bg-[oklch(0.9_0.02_145)]/30 text-[oklch(0.65_0.1_145)]'
         : 'text-muted-foreground'} hover:text-foreground hover:bg-popover/60 rounded-lg transition-all duration-200"
-      style="padding: {h.pauseButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       onclick={() => void togglePauseEncounter()}
     >
       {#if isEncounterPaused}
         <PlayIcon
           {@attach tooltip(() => t("live.header.tooltip.resumeEncounter"))}
-          style="width: {h.pauseButtonSize}px; height: {h.pauseButtonSize}px"
+          style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
         />
       {:else}
         <PauseIcon
           {@attach tooltip(() => t("live.header.tooltip.pauseEncounter"))}
-          style="width: {h.pauseButtonSize}px; height: {h.pauseButtonSize}px"
+          style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
         />
       {/if}
     </button>
@@ -511,12 +529,12 @@
   {#if h.showSettingsButton}
     <button
       class="text-muted-foreground hover:text-foreground hover:bg-popover/60 rounded-lg transition-all duration-200"
-      style="padding: {h.settingsButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       onclick={() => openSettings()}
       {@attach tooltip(() => t("live.header.tooltip.settings"))}
     >
       <SettingsIcon
-        style="width: {h.settingsButtonSize}px; height: {h.settingsButtonSize}px"
+        style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
       />
     </button>
   {/if}
@@ -524,12 +542,12 @@
   {#if h.showMinimizeButton}
     <button
       class="text-muted-foreground hover:text-foreground hover:bg-popover/60 rounded-lg transition-all duration-200"
-      style="padding: {h.minimizeButtonPadding}px"
+      style="padding: {m.controlButtonPadding}px"
       onclick={hideLiveWindow}
       {@attach tooltip(() => t("live.header.tooltip.minimize"))}
     >
       <MinusIcon
-        style="width: {h.minimizeButtonSize}px; height: {h.minimizeButtonSize}px"
+        style="width: {m.controlButtonSize}px; height: {m.controlButtonSize}px"
       />
     </button>
   {/if}
@@ -541,55 +559,26 @@
   </div>
 {/snippet}
 
-{#snippet navigationTabsItem()}
-  <div
-    class="border-border bg-popover/30 flex shrink-0 items-stretch overflow-hidden rounded-lg border"
+{#snippet navTabs(extraClass: string)}
+  <nav
+    class="border-border bg-popover/30 flex shrink-0 items-stretch overflow-hidden rounded-lg border {extraClass}"
   >
-    <button
-      class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-        'dps',
-      )
-        ? 'bg-muted text-foreground'
-        : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-      style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-      aria-current={$page.url.pathname.includes("dps") ? "page" : undefined}
-      onclick={() => goto(resolve("/live/dps"))}>{t("live.tabs.dps")}</button
-    >
-    <button
-      class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-        'heal',
-      )
-        ? 'bg-muted text-foreground'
-        : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-      style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-      aria-current={$page.url.pathname.includes("heal") ? "page" : undefined}
-      onclick={() => goto(resolve("/live/heal"))}>{t("live.tabs.heal")}</button
-    >
-    <button
-      class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-        'tanked',
-      )
-        ? 'bg-muted text-foreground'
-        : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-      style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-      aria-current={$page.url.pathname.includes("tanked") ? "page" : undefined}
-      onclick={() => goto(resolve("/live/tanked"))}
-      >{t("live.tabs.tanked")}</button
-    >
-    {#if h.showDeathTab}
+    {#each visibleNavTabs as tab (tab.path)}
+      {@const active = isNavActive(tab.path)}
       <button
-        class="flex h-full items-center font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-          'death',
-        )
+        class="border-border flex h-full items-center font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 not-last:border-r {active
           ? 'bg-muted text-foreground'
           : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-        style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-        aria-current={$page.url.pathname.includes("death") ? "page" : undefined}
-        onclick={() => goto(resolve("/live/death"))}
-        >{t("live.tabs.death")}</button
+        style="font-size: {m.navTabFontSize}px; padding: {m.navTabPaddingY}px {m.navTabPaddingX}px"
+        aria-current={active ? "page" : undefined}
+        onclick={() => goto(resolve(tab.path))}>{t(tab.labelKey)}</button
       >
-    {/if}
-  </div>
+    {/each}
+  </nav>
+{/snippet}
+
+{#snippet navigationTabsItem()}
+  {@render navTabs("")}
 {/snippet}
 
 {#snippet headerLayoutComponent(componentId: HeaderLayoutComponentId)}
@@ -661,23 +650,23 @@
       >
         {#if h.showTimer}
           <div class="flex shrink-0 items-center gap-2">
-            {#if h.timerLabelFontSize > 0}
+            {#if m.timerLabelFontSize > 0}
               <span
                 class="text-muted-foreground leading-none font-medium tracking-wider uppercase"
-                style="font-size: {h.timerLabelFontSize}px"
+                style="font-size: {m.timerLabelFontSize}px"
                 >{t("live.header.timer")}</span
               >
             {/if}
             <span
               class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-              style="font-size: {h.timerFontSize}px"
+              style="font-size: {m.timerFontSize}px"
               {@attach tooltip(() => t("live.header.tooltip.timeElapsed"))}
               >{formatElapsed(displayElapsedMs)}</span
             >
             {#if h.showActiveTimer}
               <span
                 class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-                style="font-size: {h.activeTimerFontSize}px"
+                style="font-size: {m.activeTimerFontSize}px"
                 {@attach tooltip(() =>
                   t("live.header.tooltip.activeCombatTime"),
                 )}
@@ -691,7 +680,7 @@
         {#if h.showSceneName && displaySceneName}
           <span
             class="text-muted-foreground shrink-0 leading-none font-medium"
-            style="font-size: {h.sceneNameFontSize}px"
+            style="font-size: {m.sceneNameFontSize}px"
             {@attach tooltip(() => displaySceneName || "")}
             >{displaySceneName}</span
           >
@@ -706,11 +695,11 @@
           >
             <CrosshairIcon
               class="text-muted-foreground shrink-0"
-              style="width: {h.sceneNameFontSize}px; height: {h.sceneNameFontSize}px"
+              style="width: {m.sceneNameFontSize}px; height: {m.sceneNameFontSize}px"
             />
             <span
               class="leading-none font-medium"
-              style="font-size: {h.sceneNameFontSize}px"
+              style="font-size: {m.sceneNameFontSize}px"
             >
               {formatTrainingDummyLabel(trainingDummyState)}
             </span>
@@ -738,13 +727,13 @@
             <div class="flex shrink-0 items-center gap-2">
               <span
                 class="text-muted-foreground font-bold tracking-wider uppercase"
-                style="font-size: {h.totalDamageLabelFontSize}px"
+                style="font-size: {m.totalDamageLabelFontSize}px"
                 {@attach tooltip(() => t("live.header.tooltip.totalDamage"))}
                 >{t("live.header.totalDamage")}</span
               >
               <span
                 class="text-foreground font-bold"
-                style="font-size: {h.totalDamageValueFontSize}px"
+                style="font-size: {m.totalDamageValueFontSize}px"
                 {@attach tooltip(() =>
                   formatNumber(displayHeaderInfo.totalDmg),
                 )}
@@ -760,13 +749,13 @@
             <div class="flex shrink-0 items-center gap-2">
               <span
                 class="text-muted-foreground font-bold tracking-wider uppercase"
-                style="font-size: {h.totalDpsLabelFontSize}px"
+                style="font-size: {m.totalDpsLabelFontSize}px"
                 {@attach tooltip(() => t("live.header.tooltip.totalDps"))}
                 >{t("live.header.totalDps")}</span
               >
               <span
                 class="text-foreground font-bold"
-                style="font-size: {h.totalDpsValueFontSize}px"
+                style="font-size: {m.totalDpsValueFontSize}px"
                 {@attach tooltip(() =>
                   formatNumber(displayHeaderInfo.totalDps),
                 )}
@@ -787,62 +776,7 @@
 
     <!-- Row 2, Col 2: DPS/HEAL/TANKED Tabs -->
     {#if h.showNavigationTabs}
-      <div
-        class="border-border bg-popover/30 col-start-2 row-start-2 flex shrink-0 items-stretch justify-self-end overflow-hidden rounded-lg border"
-      >
-        <button
-          class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-            'dps',
-          )
-            ? 'bg-muted text-foreground'
-            : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-          style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-          aria-current={$page.url.pathname.includes("dps") ? "page" : undefined}
-          onclick={() => goto(resolve("/live/dps"))}
-          >{t("live.tabs.dps")}</button
-        >
-        <button
-          class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-            'heal',
-          )
-            ? 'bg-muted text-foreground'
-            : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-          style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-          aria-current={$page.url.pathname.includes("heal")
-            ? "page"
-            : undefined}
-          onclick={() => goto(resolve("/live/heal"))}
-          >{t("live.tabs.heal")}</button
-        >
-        <button
-          class="border-border flex h-full items-center border-r font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-            'tanked',
-          )
-            ? 'bg-muted text-foreground'
-            : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-          style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-          aria-current={$page.url.pathname.includes("tanked")
-            ? "page"
-            : undefined}
-          onclick={() => goto(resolve("/live/tanked"))}
-          >{t("live.tabs.tanked")}</button
-        >
-        {#if h.showDeathTab}
-          <button
-            class="flex h-full items-center font-bold tracking-wider whitespace-nowrap uppercase transition-all duration-200 {$page.url.pathname.includes(
-              'death',
-            )
-              ? 'bg-muted text-foreground'
-              : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-            style="font-size: {h.navTabFontSize}px; padding: {h.navTabPaddingY}px {h.navTabPaddingX}px"
-            aria-current={$page.url.pathname.includes("death")
-              ? "page"
-              : undefined}
-            onclick={() => goto(resolve("/live/death"))}
-            >{t("live.tabs.death")}</button
-          >
-        {/if}
-      </div>
+      {@render navTabs("col-start-2 row-start-2 justify-self-end")}
     {/if}
   </header>
 {/if}

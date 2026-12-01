@@ -66,12 +66,14 @@ With **{{ui:themes.compact.enable}}** turned on, player tables hide headers, sho
 
 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** manages the bar at the top of the window:
 
+- **{{ui:themes.header.overall}}**: **{{ui:themes.header.scale}}** scales the header's text, buttons and tabs together, keeping their proportions (saved when you release the slider); **{{ui:themes.header.buttonSize}}** and **{{ui:themes.header.buttonPadding}}** apply to every button.
+
 - **Layout Mode**: **{{ui:themes.header.layoutMode.classic}}** keeps a fixed two-row layout; **{{ui:themes.header.layoutMode.custom}}** lets you freely distribute the timer, encounter name, training dummy status, total damage, total DPS, Boss HP, navigation tabs, and control buttons across multiple rows, and adjust their order and spacing.
 - **Boss HP**: choose **{{ui:themes.header.bossHealthLayout.vertical}}** or **{{ui:themes.header.bossHealthLayout.horizontal}}**; horizontal suits narrow windows, giving HP a row of its own.
 - **Buttons**: individually toggle the Reset, Pause, **{{ui:themes.header.showHeaderControl}}**, Settings, and Minimize buttons.
 - **Timer**: **{{ui:themes.header.showActiveTimer}}** shows the active time used by True DPS next to the timer.
 - **Navigation tabs**: you can turn off **{{ui:themes.header.showDeathTab}}** without affecting the death data itself.
-- Font sizes of each item, and window and header padding.
+- Turn on **{{ui:themes.header.showDetails}}** to set the font size of each item and the window and header padding individually.
 
 ![Header custom layout](../../../shared/img/dps/dps_6.png)
 

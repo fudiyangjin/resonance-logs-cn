@@ -10,7 +10,7 @@
     type HeaderLayoutZone,
   } from "$lib/live-header-layout";
   import { t } from "$lib/i18n/index.svelte";
-  import SettingsSlider from "./settings-slider.svelte";
+  import SettingsSlider from "$lib/components/settings/settings-slider.svelte";
 
   let {
     layout = $bindable(cloneHeaderCustomLayout()),

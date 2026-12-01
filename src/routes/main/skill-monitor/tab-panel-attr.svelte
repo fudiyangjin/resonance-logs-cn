@@ -1,54 +1,38 @@
 <script lang="ts">
+  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import ChevronDown from "virtual:icons/lucide/chevron-down";
   import type {
-    OverlayTextStyle,
-    PanelAttrConfig,
     PanelAreaRowRef,
   } from "$lib/settings-store";
   import { t } from "$lib/i18n/index.svelte";
   import { resolvePanelAttrLabel } from "$lib/i18n/panel-attrs";
-  import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
 
+
   interface Props {
-    attrSectionExpanded: boolean;
-    monitoredPanelAttrs: PanelAttrConfig[];
-    panelAttrGap: number;
-    panelAttrFontSize: number;
-    panelAttrColumnGap: number;
-    panelAttrTextStyle: OverlayTextStyle;
-    panelAreaRowOrder: PanelAreaRowRef[];
-    setAttrSectionExpanded: (expanded: boolean) => void;
-    setPanelAttrEnabled: (attrId: number, enabled: boolean) => void;
-    setPanelAttrColor: (attrId: number, color: string) => void;
-    setPanelAttrGap: (value: number) => void;
-    setPanelAttrFontSize: (value: number) => void;
-    setPanelAttrColumnGap: (value: number) => void;
-    setPanelAttrTextShadowEnabled: (value: boolean) => void;
-    setPanelAttrBackgroundEnabled: (value: boolean) => void;
-    setPanelAttrBackgroundOpacity: (value: number) => void;
-    movePanelAreaRow: (row: PanelAreaRowRef, direction: "up" | "down") => void;
+    editor: SkillMonitorEditor;
   }
 
-  let {
-    attrSectionExpanded,
-    monitoredPanelAttrs,
-    panelAttrGap,
-    panelAttrFontSize,
-    panelAttrColumnGap,
-    panelAttrTextStyle,
-    panelAreaRowOrder,
-    setAttrSectionExpanded,
-    setPanelAttrEnabled,
-    setPanelAttrColor,
-    setPanelAttrGap,
-    setPanelAttrFontSize,
-    setPanelAttrColumnGap,
-    setPanelAttrTextShadowEnabled,
-    setPanelAttrBackgroundEnabled,
-    setPanelAttrBackgroundOpacity,
-    movePanelAreaRow,
-  }: Props = $props();
+  let { editor }: Props = $props();
+
+  const attrSectionExpanded = $derived(editor.attrSectionExpanded);
+  const monitoredPanelAttrs = $derived(editor.monitoredPanelAttrs);
+  const panelAttrGap = $derived(editor.panelAttrGap);
+  const panelAttrFontSize = $derived(editor.panelAttrFontSize);
+  const panelAttrColumnGap = $derived(editor.panelAttrColumnGap);
+  const panelAttrTextStyle = $derived(editor.panelAttrTextStyle);
+  const panelAreaRowOrder = $derived(editor.panelAreaRowOrder);
+  const setAttrSectionExpanded = $derived(editor.setAttrSectionExpanded);
+  const setPanelAttrEnabled = $derived(editor.setPanelAttrEnabled);
+  const setPanelAttrColor = $derived(editor.setPanelAttrColor);
+  const setPanelAttrGap = $derived(editor.setPanelAttrGap);
+  const setPanelAttrFontSize = $derived(editor.setPanelAttrFontSize);
+  const setPanelAttrColumnGap = $derived(editor.setPanelAttrColumnGap);
+  const setPanelAttrTextShadowEnabled = $derived(editor.setPanelAttrTextShadowEnabled);
+  const setPanelAttrBackgroundEnabled = $derived(editor.setPanelAttrBackgroundEnabled);
+  const setPanelAttrBackgroundOpacity = $derived(editor.setPanelAttrBackgroundOpacity);
+  const movePanelAreaRow = $derived(editor.movePanelAreaRow);
 
   const enabledPanelAttrs = $derived(monitoredPanelAttrs.filter((item) => item.enabled));
   const rowList = $derived.by(() => {
@@ -171,6 +155,9 @@
           onTextShadowEnabled={setPanelAttrTextShadowEnabled}
           onBackgroundEnabled={setPanelAttrBackgroundEnabled}
           onBackgroundOpacity={setPanelAttrBackgroundOpacity}
+          followBase={panelAttrTextStyle.followBase}
+          onFollowBase={editor.setPanelAttrFollowBase}
+          base={editor.overlayTextStyle}
         />
       </div>
 

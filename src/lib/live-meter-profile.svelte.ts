@@ -15,6 +15,7 @@ import {
   SETTINGS,
   createReferenceLiveMeterProfileData,
   deepCloneSettings,
+  LEGACY_HEADER_BUTTON_KEYS,
   mergeLiveHeaderCustomization,
   normalizeDeathReplayColumnOrder,
   normalizeDpsSkillColumnOrder,
@@ -253,6 +254,10 @@ function applyProfileData(data: LiveMeterProfileData): void {
     stores.headerCustomization.state,
     mergeLiveHeaderCustomization(cloned.headerCustomization),
   );
+  // The per-button sizes were folded into one; drop the stale keys.
+  for (const key of LEGACY_HEADER_BUTTON_KEYS) {
+    delete (stores.headerCustomization.state as Record<string, unknown>)[key];
+  }
   stores.columnOrder.dpsPlayers.state.order =
     cloned.columnOrder.dpsPlayers.order;
   stores.columnOrder.dpsSkills.state.order = normalizeDpsSkillColumnOrder(

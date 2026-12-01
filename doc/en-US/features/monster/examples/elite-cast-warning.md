@@ -23,7 +23,7 @@ Turn on the **On trigger** announcement for the skill, pick custom text and ente
 
 ## Step 4: Turn on the Monster Skills Area
 
-Turn on the **Monster Skills Area** in **{{ui:monsterMonitor.tabs.overlay}}** (off by default), then click **{{ui:monsterMonitor.actions.editLayout}}** and drag it a little above the center of the screen.
+Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.monsterSkill}}** tab (off by default), then click **{{ui:hudEdit.open}}** and drag it a little above the center of the screen.
 
 ## Result
 

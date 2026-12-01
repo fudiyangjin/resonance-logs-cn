@@ -6,7 +6,7 @@ Related page: [Skill Damage Display](../README.md)
 
 ## Step 1: Create a skill group
 
-1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and turn on **{{ui:skillDamage.enabled}}**.
+1. Open **{{ui:routes.tools.skillDamage}}** in the sidebar and click **{{ui:hudDomain.toggle.show}}** in the page header.
 2. Click **{{ui:skillDamage.addGroup}}** and enter "Frost Ray" as the **{{ui:skillDamage.groupName}}**.
 3. Search for "Frost Ray" at the bottom of the group settings and add its damage.
 
@@ -20,7 +20,7 @@ Related page: [Skill Damage Display](../README.md)
 
 ## Step 3: Place it
 
-Click **{{ui:skillDamage.actions.editLayout}}** at the top of the page and drag the group's area next to your character.
+Click **{{ui:hudEdit.open}}** at the top of the page and drag the group's area next to your character.
 
 ## Result
 

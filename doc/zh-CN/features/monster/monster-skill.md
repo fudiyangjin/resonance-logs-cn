@@ -54,11 +54,11 @@
 
 - 同一次释放只播报一次；
 - 删除条目时语音绑定一起删除；
-- 关闭 **{{ui:monsterMonitor.enabled}}** 后浮窗不再显示，但语音播报照常工作。
+- 点 **{{ui:hudDomain.toggle.hide}}** 后浮窗不再显示，但语音播报照常工作。
 
 ## 开启面板
 
-在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开 **怪物技能区**（默认关闭），再点击 **{{ui:monsterMonitor.actions.editLayout}}** 把它拖到合适的位置。编辑模式下没有数据时会显示列表中前几个技能作为占位。
+在本标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**（默认关闭），再点击 **{{ui:hudEdit.open}}** 把它拖到合适的位置。编辑模式下没有数据时会显示列表中前几个技能作为占位。
 
 面板样式可以调整行间距、列间距、字号、名称颜色、数值颜色、进度条颜色、进度条透明度、文字阴影和背景。
 

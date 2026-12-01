@@ -6,7 +6,7 @@
 
 ## ステップ 1：有効にしてスキルグループを作る
 
-1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、**{{ui:skillDamage.enabled}}** をオンにします。
+1. サイドバーの **{{ui:routes.tools.skillDamage}}** を開き、ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。
 2. **{{ui:skillDamage.addGroup}}** をクリックし、**{{ui:skillDamage.groupName}}** に「必殺技」と入力します。
 
 ## ステップ 2：必殺技のダメージを追加する
@@ -25,7 +25,7 @@
 
 ## ステップ 4：位置を決める
 
-ページ上部の **{{ui:skillDamage.actions.editLayout}}** をクリックし、「必殺技」グループのエリアをキャラクターの上へドラッグし、角をドラッグして大きさを調整します。終わったら編集を終了します。
+ページ上部の **{{ui:hudEdit.open}}** をクリックし、「必殺技」グループのエリアをキャラクターの上へドラッグし、角をドラッグして大きさを調整します。終わったら編集を終了します。
 
 ## 結果
 

@@ -8,7 +8,7 @@
 <div class="flex flex-wrap items-center gap-2 text-sm">
   <span>{label}</span>
   <select
-    class="bg-background rounded border p-1"
+    class="p-1"
     bind:value={paint.mode}
     aria-label={label}
   >

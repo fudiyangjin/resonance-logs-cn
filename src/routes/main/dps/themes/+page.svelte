@@ -1,10 +1,10 @@
 <script lang="ts">
   import * as Tabs from "$lib/components/ui/tabs/index.js";
-  import SettingsSelect from "../settings/settings-select.svelte";
-  import SettingsSlider from "../settings/settings-slider.svelte";
-  import SettingsSwitch from "../settings/settings-switch.svelte";
-  import SettingsColor from "../settings/settings-color.svelte";
-  import SettingsColorAlpha from "../settings/settings-color-alpha.svelte";
+  import SettingsSelect from "$lib/components/settings/settings-select.svelte";
+  import SettingsSlider from "$lib/components/settings/settings-slider.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
+  import SettingsColor from "$lib/components/settings/settings-color.svelte";
+  import SettingsColorAlpha from "$lib/components/settings/settings-color-alpha.svelte";
   import HeaderLayoutEditor from "../settings/header-layout-editor.svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
@@ -17,12 +17,17 @@
     type CustomThemeColors,
   } from "$lib/settings-store";
   import { COLOR_PRESETS } from "$lib/theme-color-presets";
+  import {
+    HEADER_SCALE_MAX,
+    HEADER_SCALE_MIN,
+    clampHeaderScale,
+  } from "$lib/live-header-layout";
   import { CLASS_NAMES, getClassColorRaw } from "$lib/utils.svelte";
   import { activeLoadout } from "$lib/loadouts.svelte.js";
   import { applyReferenceStyleToActiveLiveProfile } from "$lib/live-meter-profile.svelte.js";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import ColorField from "$lib/components/ColorField.svelte";
-  import ChevronDown from "virtual:icons/lucide/chevron-down";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
 
   const themesTabs = [
     { id: "general", labelKey: "themes.tabs.general" },
@@ -92,20 +97,9 @@
         timerFontSize: 12,
         activeTimerFontSize: 12,
         sceneNameFontSize: 10,
-        resetButtonSize: 14,
-        resetButtonPadding: 4,
-        pauseButtonSize: 14,
-        pauseButtonPadding: 4,
-        headerControlSize: 14,
-        headerControlPadding: 4,
-        bossOnlyButtonSize: 14,
-        bossOnlyButtonPadding: 4,
-        settingsButtonSize: 14,
-        settingsButtonPadding: 4,
-        minimizeButtonSize: 14,
-        minimizeButtonPadding: 4,
-        historyButtonPadding: 4,
-        historyButtonSize: 14,
+        controlButtonSize: 14,
+        controlButtonPadding: 4,
+        headerScale: 100,
         totalDamageLabelFontSize: 9,
         totalDamageValueFontSize: 12,
         totalDpsLabelFontSize: 9,
@@ -166,20 +160,9 @@
         timerFontSize: 14,
         activeTimerFontSize: 14,
         sceneNameFontSize: 11,
-        resetButtonSize: 16,
-        resetButtonPadding: 6,
-        pauseButtonSize: 16,
-        pauseButtonPadding: 6,
-        headerControlSize: 16,
-        headerControlPadding: 6,
-        bossOnlyButtonSize: 16,
-        bossOnlyButtonPadding: 6,
-        settingsButtonSize: 16,
-        settingsButtonPadding: 6,
-        minimizeButtonSize: 16,
-        minimizeButtonPadding: 6,
-        historyButtonPadding: 6,
-        historyButtonSize: 16,
+        controlButtonSize: 16,
+        controlButtonPadding: 6,
+        headerScale: 100,
         totalDamageLabelFontSize: 10,
         totalDamageValueFontSize: 14,
         totalDpsLabelFontSize: 10,
@@ -239,20 +222,9 @@
         timerFontSize: 18,
         activeTimerFontSize: 18,
         sceneNameFontSize: 14,
-        resetButtonSize: 20,
-        resetButtonPadding: 8,
-        pauseButtonSize: 20,
-        pauseButtonPadding: 8,
-        headerControlSize: 20,
-        headerControlPadding: 8,
-        bossOnlyButtonSize: 20,
-        bossOnlyButtonPadding: 8,
-        settingsButtonSize: 20,
-        settingsButtonPadding: 8,
-        minimizeButtonSize: 20,
-        minimizeButtonPadding: 8,
-        historyButtonPadding: 8,
-        historyButtonSize: 20,
+        controlButtonSize: 20,
+        controlButtonPadding: 8,
+        headerScale: 100,
         totalDamageLabelFontSize: 14,
         totalDamageValueFontSize: 18,
         totalDpsLabelFontSize: 14,
@@ -312,20 +284,9 @@
         timerFontSize: 24,
         activeTimerFontSize: 24,
         sceneNameFontSize: 18,
-        resetButtonSize: 26,
-        resetButtonPadding: 10,
-        pauseButtonSize: 26,
-        pauseButtonPadding: 10,
-        headerControlSize: 26,
-        headerControlPadding: 10,
-        bossOnlyButtonSize: 26,
-        bossOnlyButtonPadding: 10,
-        settingsButtonSize: 26,
-        settingsButtonPadding: 10,
-        minimizeButtonSize: 26,
-        minimizeButtonPadding: 10,
-        historyButtonPadding: 10,
-        historyButtonSize: 26,
+        controlButtonSize: 26,
+        controlButtonPadding: 10,
+        headerScale: 100,
         totalDamageLabelFontSize: 16,
         totalDamageValueFontSize: 24,
         totalDpsLabelFontSize: 16,
@@ -367,6 +328,22 @@
 
   let activeTab = $state("general");
 
+  // Header: one overall size; the per-item sizes stay behind a switch.
+  let showHeaderDetails = $state(false);
+  let headerScaleDraft = $state(
+    clampHeaderScale(SETTINGS.live.headerCustomization.state.headerScale),
+  );
+  $effect(() => {
+    headerScaleDraft = clampHeaderScale(
+      SETTINGS.live.headerCustomization.state.headerScale,
+    );
+  });
+  // Every settings write saves the whole file: preview while dragging,
+  // save once on release.
+  function commitHeaderScale(value: number) {
+    SETTINGS.live.headerCustomization.state.headerScale = clampHeaderScale(value);
+  }
+
   // Recommended (reference) style: overwrites the whole active DPS profile,
   // so confirm first and name every loadout sharing that profile.
   const REFERENCE_PREVIEW = COLOR_PRESETS["green"]!.preview;
@@ -387,9 +364,9 @@
       : t("themes.presets.reference.confirmDescription"),
   );
 
-  // Collapsible section state - all collapsed by default
+  // The first section opens by default; the rest stay collapsed.
   let expandedSections = $state({
-    colorThemes: false,
+    colorThemes: true,
     classSpecColors: false,
     liveDisplay: false,
     headerSettings: false,
@@ -399,9 +376,6 @@
     skillTableSettings: false,
   });
 
-  function toggleSection(section: keyof typeof expandedSections) {
-    expandedSections[section] = !expandedSections[section];
-  }
 
   // Table size presets removed — sliders shown by default
 
@@ -518,690 +492,638 @@
     <Tabs.Content value="general">
       <div class="space-y-3">
         <!-- Color Themes Section -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.section.colorThemes")}
+          collapsible
+          bind:open={expandedSections.colorThemes}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("colorThemes")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.section.colorThemes")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.colorThemes
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedSections.colorThemes}
-            <div class="px-4 pb-4 space-y-3">
-              <div class="mt-3 pt-3 border-t border-border/50">
-                <div class="flex items-center justify-between mb-3">
-                  <div>
-                    <h3 class="text-sm font-semibold text-foreground">
-                      {t("themes.section.customColorTheme")}
-                    </h3>
-                    <p class="text-xs text-muted-foreground mt-0.5">
-                      {t("themes.section.customColorThemeDescription")}
-                    </p>
-                  </div>
-                  <button
-                    onclick={resetCustomThemeColors}
-                    class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
-                    >{t("themes.action.reset")}</button
-                  >
+          <div class="space-y-3">
+            <div class="mt-3 pt-3 border-t border-border/50">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-foreground">
+                    {t("themes.section.customColorTheme")}
+                  </h3>
+                  <p class="text-xs text-muted-foreground mt-0.5">
+                    {t("themes.section.customColorThemeDescription")}
+                  </p>
                 </div>
-
-                {#each categoryOrder as category}
-                  {#if colorCategories[category]}
-                    <div class="mb-4">
-                      <h4
-                        class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1"
-                      >
-                        {colorCategoryLabel(category)}
-                      </h4>
-                      <div class="space-y-1">
-                        {#each colorCategories[category] ?? [] as colorKey}
-                          {@const colorInfo =
-                            CUSTOM_THEME_COLOR_LABELS[colorKey]}
-                          {#if colorInfo}
-                            <SettingsColorAlpha
-                              label={customThemeColorLabel(colorKey)}
-                              description={customThemeColorDescription(
-                                colorKey,
-                              )}
-                              value={SETTINGS.live.appearance.state
-                                .themeColors?.[colorKey] ??
-                                DEFAULT_CUSTOM_THEME_COLORS[colorKey] ??
-                                "rgba(128, 128, 128, 1)"}
-                              oninput={(value: string) =>
-                                updateCustomThemeColor(colorKey, value)}
-                            />
-                          {/if}
-                        {/each}
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
+                <button
+                  onclick={resetCustomThemeColors}
+                  class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
+                  >{t("themes.action.reset")}</button
+                >
               </div>
+
+              {#each categoryOrder as category}
+                {#if colorCategories[category]}
+                  <div class="mb-4">
+                    <h4
+                      class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1"
+                    >
+                      {colorCategoryLabel(category)}
+                    </h4>
+                    <div class="space-y-1">
+                      {#each colorCategories[category] ?? [] as colorKey}
+                        {@const colorInfo =
+                          CUSTOM_THEME_COLOR_LABELS[colorKey]}
+                        {#if colorInfo}
+                          <SettingsColorAlpha
+                            label={customThemeColorLabel(colorKey)}
+                            description={customThemeColorDescription(
+                              colorKey,
+                            )}
+                            value={SETTINGS.live.appearance.state
+                              .themeColors?.[colorKey] ??
+                              DEFAULT_CUSTOM_THEME_COLORS[colorKey] ??
+                              "rgba(128, 128, 128, 1)"}
+                            oninput={(value: string) =>
+                              updateCustomThemeColor(colorKey, value)}
+                          />
+                        {/if}
+                      {/each}
+                    </div>
+                  </div>
+                {/if}
+              {/each}
             </div>
-          {/if}
-        </div>
+          </div>
+        </SettingsCard>
 
         <!-- Class & Spec Colors Section -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.section.classSpecColors")}
+          collapsible
+          bind:open={expandedSections.classSpecColors}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("classSpecColors")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.section.classSpecColors")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.classSpecColors
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedSections.classSpecColors}
-            <div class="px-4 pb-4 space-y-3">
-              <p class="text-xs text-muted-foreground">
-                {t("themes.classSpec.description")}
-              </p>
+          <div class="space-y-3">
+            <p class="text-xs text-muted-foreground">
+              {t("themes.classSpec.description")}
+            </p>
 
-              <!-- Tab buttons for Class/Spec -->
-              <div
-                class="flex items-center border border-border rounded-lg overflow-hidden bg-popover/30 w-fit"
+            <!-- Tab buttons for Class/Spec -->
+            <div
+              class="flex items-center border border-border rounded-lg overflow-hidden bg-popover/30 w-fit"
+            >
+              <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium transition-colors {colorMode ===
+                'class'
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
+                onclick={() => setColorMode("class")}
               >
-                <button
-                  type="button"
-                  class="px-4 py-2 text-sm font-medium transition-colors {colorMode ===
-                  'class'
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-                  onclick={() => setColorMode("class")}
-                >
-                  {t("themes.classSpec.classColors")}
-                </button>
-                <button
-                  type="button"
-                  class="px-4 py-2 text-sm font-medium transition-colors border-l border-border {colorMode ===
-                  'spec'
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
-                  onclick={() => setColorMode("spec")}
-                >
-                  {t("themes.classSpec.specColors")}
-                </button>
-              </div>
-
-              {#if colorMode === "class"}
-                <div class="flex items-center justify-between">
-                  <p class="text-xs text-muted-foreground">
-                    {t("themes.classSpec.classDescription")}
-                  </p>
-                  <button
-                    onclick={resetClassColors}
-                    class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
-                    >{t("themes.action.reset")}</button
-                  >
-                </div>
-                <div class="grid grid-cols-2 gap-2 mt-2">
-                  {#each CLASS_NAMES as className}
-                    <div
-                      class="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-popover/50 transition-colors"
-                    >
-                      <ColorField
-                        value={getClassColorRaw(className)}
-                        ariaLabel={className}
-                        onchange={(hex) => updateClassColor(className, hex)}
-                      />
-                      <span class="text-sm font-medium text-foreground"
-                        >{className}</span
-                      >
-                    </div>
-                  {/each}
-                </div>
-              {:else}
-                <div class="flex items-center justify-between">
-                  <p class="text-xs text-muted-foreground">
-                    {t("themes.classSpec.specDescription")}
-                  </p>
-                  <button
-                    onclick={resetClassSpecColors}
-                    class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
-                    >{t("themes.action.reset")}</button
-                  >
-                </div>
-                <div class="grid grid-cols-2 gap-2 mt-2">
-                  {#each CLASS_SPEC_NAMES as specName}
-                    <div
-                      class="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-popover/50 transition-colors"
-                    >
-                      <ColorField
-                        value={getClassColorRaw("", specName)}
-                        ariaLabel={specName}
-                        onchange={(hex) => updateClassSpecColor(specName, hex)}
-                      />
-                      <span class="text-sm font-medium text-foreground"
-                        >{specName}</span
-                      >
-                    </div>
-                  {/each}
-                </div>
-              {/if}
+                {t("themes.classSpec.classColors")}
+              </button>
+              <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium transition-colors border-l border-border {colorMode ===
+                'spec'
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-popover/60'}"
+                onclick={() => setColorMode("spec")}
+              >
+                {t("themes.classSpec.specColors")}
+              </button>
             </div>
-          {/if}
-        </div>
+
+            {#if colorMode === "class"}
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-muted-foreground">
+                  {t("themes.classSpec.classDescription")}
+                </p>
+                <button
+                  onclick={resetClassColors}
+                  class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
+                  >{t("themes.action.reset")}</button
+                >
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                {#each CLASS_NAMES as className}
+                  <div
+                    class="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-popover/50 transition-colors"
+                  >
+                    <ColorField
+                      value={getClassColorRaw(className)}
+                      ariaLabel={className}
+                      onchange={(hex) => updateClassColor(className, hex)}
+                    />
+                    <span class="text-sm font-medium text-foreground"
+                      >{className}</span
+                    >
+                  </div>
+                {/each}
+              </div>
+            {:else}
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-muted-foreground">
+                  {t("themes.classSpec.specDescription")}
+                </p>
+                <button
+                  onclick={resetClassSpecColors}
+                  class="px-3 py-1.5 text-xs font-medium rounded-md bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
+                  >{t("themes.action.reset")}</button
+                >
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                {#each CLASS_SPEC_NAMES as specName}
+                  <div
+                    class="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-popover/50 transition-colors"
+                  >
+                    <ColorField
+                      value={getClassColorRaw("", specName)}
+                      ariaLabel={specName}
+                      onchange={(hex) => updateClassSpecColor(specName, hex)}
+                    />
+                    <span class="text-sm font-medium text-foreground"
+                      >{specName}</span
+                    >
+                  </div>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        </SettingsCard>
 
         <!-- Compact Mode (player tables; detail pages optional) -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.compact.title")}
+          collapsible
+          bind:open={expandedSections.compactMode}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("compactMode")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.compact.title")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.compactMode
-                ? 'rotate-180'
-                : ''}"
+          <div class="space-y-3">
+            <p class="text-xs text-muted-foreground">
+              {t("themes.compact.description")}
+            </p>
+            <SettingsSwitch
+              bind:checked={
+                SETTINGS.live.tableCustomization.state.compactMode
+              }
+              label={t("themes.compact.enable")}
+              description={t("themes.compact.enableDescription")}
             />
-          </button>
-          {#if expandedSections.compactMode}
-            <div class="px-4 pb-4 space-y-3">
-              <p class="text-xs text-muted-foreground">
-                {t("themes.compact.description")}
-              </p>
+            {#if SETTINGS.live.tableCustomization.state.compactMode}
               <SettingsSwitch
                 bind:checked={
-                  SETTINGS.live.tableCustomization.state.compactMode
+                  SETTINGS.live.tableCustomization.state.compactIncludeDetails
                 }
-                label={t("themes.compact.enable")}
-                description={t("themes.compact.enableDescription")}
+                label={t("themes.compact.includeDetails")}
+                description={t("themes.compact.includeDetailsDescription")}
               />
-              {#if SETTINGS.live.tableCustomization.state.compactMode}
-                <SettingsSwitch
-                  bind:checked={
-                    SETTINGS.live.tableCustomization.state.compactIncludeDetails
-                  }
-                  label={t("themes.compact.includeDetails")}
-                  description={t("themes.compact.includeDetailsDescription")}
-                />
-                <SettingsSelect
-                  bind:selected={
-                    SETTINGS.live.tableCustomization.state.compactDpsKey
-                  }
-                  label={t("themes.compact.dpsKey")}
-                  description={t("themes.compact.dpsKeyDescription")}
-                  values={[
-                    { label: t("themes.compact.option.dps"), value: "dps" },
-                    { label: t("themes.compact.option.tdps"), value: "tdps" },
-                  ]}
-                />
-              {/if}
-            </div>
-          {/if}
-        </div>
+              <SettingsSelect
+                bind:selected={
+                  SETTINGS.live.tableCustomization.state.compactDpsKey
+                }
+                label={t("themes.compact.dpsKey")}
+                description={t("themes.compact.dpsKeyDescription")}
+                values={[
+                  { label: t("themes.compact.option.dps"), value: "dps" },
+                  { label: t("themes.compact.option.tdps"), value: "tdps" },
+                ]}
+              />
+            {/if}
+          </div>
+        </SettingsCard>
         <!-- Table Row Settings (moved from Live > Table Settings) -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.table.playerSettings")}
+          collapsible
+          bind:open={expandedSections.tableRowSettings}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("tableRowSettings")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.table.playerSettings")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.tableRowSettings
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedSections.tableRowSettings}
-            <div class="px-4 pb-4 space-y-3">
-              <p class="text-xs text-muted-foreground">
-                {t("themes.table.playerSettingsDescription")}
-              </p>
-              <div class="mt-2 space-y-2">
-                <h4 class="text-sm font-medium text-foreground">
-                  {t("themes.table.playerRows")}
-                </h4>
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.playerRowHeight
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.table.rowHeight")}
-                  description={t("themes.table.playerRowHeightDescription")}
-                  unit="px"
-                />
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.playerFontSize
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.table.fontSize")}
-                  description={t("themes.table.playerFontSizeDescription")}
-                  unit="px"
-                />
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.playerIconSize
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.table.iconSize")}
-                  description={t("themes.table.iconSizeDescription")}
-                  unit="px"
-                />
+          <div class="space-y-3">
+            <p class="text-xs text-muted-foreground">
+              {t("themes.table.playerSettingsDescription")}
+            </p>
+            <div class="mt-2 space-y-2">
+              <h4 class="text-sm font-medium text-foreground">
+                {t("themes.table.playerRows")}
+              </h4>
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.playerRowHeight
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.table.rowHeight")}
+                description={t("themes.table.playerRowHeightDescription")}
+                unit="px"
+              />
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.playerFontSize
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.table.fontSize")}
+                description={t("themes.table.playerFontSizeDescription")}
+                unit="px"
+              />
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.playerIconSize
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.table.iconSize")}
+                description={t("themes.table.iconSizeDescription")}
+                unit="px"
+              />
 
-                <div class="flex items-center gap-2">
-                  <span class="text-sm text-muted-foreground"
-                    >{t("themes.table.mode")}</span
+              <div class="flex items-center gap-2">
+                <span class="text-sm text-muted-foreground"
+                  >{t("themes.table.mode")}</span
+                >
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {SETTINGS.live
+                      .tableCustomization.state.rowGlowMode ===
+                    'gradient-underline'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (SETTINGS.live.tableCustomization.state.rowGlowMode =
+                        "gradient-underline")}
+                    >{t("themes.table.glow.gradientUnderline")}</button
                   >
-                  <div class="flex items-center gap-1">
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {SETTINGS.live
-                        .tableCustomization.state.rowGlowMode ===
-                      'gradient-underline'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (SETTINGS.live.tableCustomization.state.rowGlowMode =
-                          "gradient-underline")}
-                      >{t("themes.table.glow.gradientUnderline")}</button
-                    >
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {SETTINGS.live
-                        .tableCustomization.state.rowGlowMode === 'gradient'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (SETTINGS.live.tableCustomization.state.rowGlowMode =
-                          "gradient")}>{t("themes.table.glow.gradient")}</button
-                    >
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {SETTINGS.live
-                        .tableCustomization.state.rowGlowMode === 'solid'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (SETTINGS.live.tableCustomization.state.rowGlowMode =
-                          "solid")}>{t("themes.table.glow.solid")}</button
-                    >
-                  </div>
-                </div>
-
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.rowGlowOpacity
-                  }
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  label={t("themes.table.rowGlowOpacity")}
-                  description={t("themes.table.rowGlowOpacityDescription")}
-                />
-
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.rowBorderRadius
-                  }
-                  min={0}
-                  max={24}
-                  step={1}
-                  label={t("themes.table.rowBorderRadius")}
-                  description={t("themes.table.rowBorderRadiusDescription")}
-                  unit="px"
-                />
-              </div>
-              <!-- Table Header & Number Styling -->
-              <div class="space-y-4 pt-4 border-t border-border/30">
-                <!-- Table Header Customization -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.table.headerSettings")}
-                  </h3>
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.tableCustomization.state.showTableHeader
-                    }
-                    label={t("themes.table.showHeader")}
-                    description={t("themes.table.showHeaderDescription")}
-                  />
-                  {#if SETTINGS.live.tableCustomization.state.showTableHeader}
-                    <SettingsSlider
-                      bind:value={
-                        SETTINGS.live.tableCustomization.state.tableHeaderHeight
-                      }
-                      min={0}
-                      max={100}
-                      step={1}
-                      label={t("themes.table.headerHeight")}
-                      description={t("themes.table.headerHeightDescription")}
-                      unit="px"
-                    />
-                    <SettingsSlider
-                      bind:value={
-                        SETTINGS.live.tableCustomization.state
-                          .tableHeaderFontSize
-                      }
-                      min={0}
-                      max={100}
-                      step={1}
-                      label={t("themes.table.headerFontSize")}
-                      description={t("themes.table.headerFontSizeDescription")}
-                      unit="px"
-                    />
-                    <SettingsColor
-                      bind:value={
-                        SETTINGS.live.tableCustomization.state
-                          .tableHeaderTextColor
-                      }
-                      label={t("themes.table.headerTextColor")}
-                      description={t("themes.table.headerTextColorDescription")}
-                    />
-                  {/if}
-                </div>
-
-                <!-- Abbreviated Numbers -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.table.abbreviatedNumbers")}
-                  </h3>
-                  <SettingsSlider
-                    bind:value={
-                      SETTINGS.live.tableCustomization.state.abbreviatedFontSize
-                    }
-                    min={0}
-                    max={100}
-                    step={1}
-                    label={t("themes.table.suffixFontSize")}
-                    description={t("themes.table.suffixFontSizeDescription")}
-                    unit="px"
-                  />
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {SETTINGS.live
+                      .tableCustomization.state.rowGlowMode === 'gradient'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (SETTINGS.live.tableCustomization.state.rowGlowMode =
+                        "gradient")}>{t("themes.table.glow.gradient")}</button
+                  >
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {SETTINGS.live
+                      .tableCustomization.state.rowGlowMode === 'solid'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (SETTINGS.live.tableCustomization.state.rowGlowMode =
+                        "solid")}>{t("themes.table.glow.solid")}</button
+                  >
                 </div>
               </div>
+
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.rowGlowOpacity
+                }
+                min={0}
+                max={1}
+                step={0.01}
+                label={t("themes.table.rowGlowOpacity")}
+                description={t("themes.table.rowGlowOpacityDescription")}
+              />
+
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.rowBorderRadius
+                }
+                min={0}
+                max={24}
+                step={1}
+                label={t("themes.table.rowBorderRadius")}
+                description={t("themes.table.rowBorderRadiusDescription")}
+                unit="px"
+              />
             </div>
-          {/if}
-        </div>
-        <!-- Skill Table Settings -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-        >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("skillTableSettings")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.skillTable.settings")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.skillTableSettings
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedSections.skillTableSettings}
-            <div class="px-4 pb-4 space-y-4">
-              <p class="text-xs text-muted-foreground">
-                {t("themes.skillTable.description")}
-              </p>
-
+            <!-- Table Header & Number Styling -->
+            <div class="space-y-4 pt-4 border-t border-border/30">
+              <!-- Table Header Customization -->
               <div class="space-y-2 pt-3 border-t border-border/30">
                 <h3 class="text-sm font-semibold text-foreground">
-                  {t("themes.skillTable.rows")}
-                </h3>
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.skillRowHeight
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.skillTable.rowHeight")}
-                  description={t("themes.skillTable.rowHeightDescription")}
-                  unit="px"
-                />
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.skillFontSize
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.skillTable.fontSize")}
-                  description={t("themes.skillTable.fontSizeDescription")}
-                  unit="px"
-                />
-                <SettingsSlider
-                  bind:value={
-                    SETTINGS.live.tableCustomization.state.skillIconSize
-                  }
-                  min={0}
-                  max={100}
-                  step={1}
-                  label={t("themes.skillTable.iconSize")}
-                  description={t("themes.skillTable.iconSizeDescription")}
-                  unit="px"
-                />
-                <div class="flex items-center gap-2 mt-2">
-                  <span class="text-sm text-muted-foreground"
-                    >{t("themes.table.mode")}</span
-                  >
-                  <div class="flex items-center gap-1">
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
-                      'gradient-underline'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (tableCustomizationState.skillRowGlowMode =
-                          "gradient-underline")}
-                      >{t("themes.table.glow.gradientUnderline")}</button
-                    >
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
-                      'gradient'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (tableCustomizationState.skillRowGlowMode = "gradient")}
-                      >{t("themes.table.glow.gradient")}</button
-                    >
-                    <button
-                      type="button"
-                      class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
-                      'solid'
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground hover:bg-popover/30'}"
-                      onclick={() =>
-                        (tableCustomizationState.skillRowGlowMode = "solid")}
-                      >{t("themes.table.glow.solid")}</button
-                    >
-                  </div>
-                </div>
-
-                <SettingsSlider
-                  bind:value={tableCustomizationState.skillRowGlowOpacity}
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  label={t("themes.skillTable.rowGlowOpacity")}
-                  description={t("themes.skillTable.rowGlowOpacityDescription")}
-                />
-
-                <SettingsSlider
-                  bind:value={tableCustomizationState.skillRowBorderRadius}
-                  min={0}
-                  max={24}
-                  step={1}
-                  label={t("themes.skillTable.rowBorderRadius")}
-                  description={t(
-                    "themes.skillTable.rowBorderRadiusDescription",
-                  )}
-                  unit="px"
-                />
-              </div>
-
-              <div class="space-y-2 pt-3 border-t border-border/30">
-                <h3 class="text-sm font-semibold text-foreground">
-                  {t("themes.skillTable.header")}
+                  {t("themes.table.headerSettings")}
                 </h3>
                 <SettingsSwitch
                   bind:checked={
-                    SETTINGS.live.tableCustomization.state.skillShowHeader
+                    SETTINGS.live.tableCustomization.state.showTableHeader
                   }
-                  label={t("themes.skillTable.showHeader")}
-                  description={t("themes.skillTable.showHeaderDescription")}
+                  label={t("themes.table.showHeader")}
+                  description={t("themes.table.showHeaderDescription")}
                 />
-                {#if SETTINGS.live.tableCustomization.state.skillShowHeader}
+                {#if SETTINGS.live.tableCustomization.state.showTableHeader}
                   <SettingsSlider
                     bind:value={
-                      SETTINGS.live.tableCustomization.state.skillHeaderHeight
+                      SETTINGS.live.tableCustomization.state.tableHeaderHeight
                     }
                     min={0}
                     max={100}
                     step={1}
-                    label={t("themes.skillTable.headerHeight")}
-                    description={t("themes.skillTable.headerHeightDescription")}
+                    label={t("themes.table.headerHeight")}
+                    description={t("themes.table.headerHeightDescription")}
                     unit="px"
                   />
                   <SettingsSlider
                     bind:value={
-                      SETTINGS.live.tableCustomization.state.skillHeaderFontSize
+                      SETTINGS.live.tableCustomization.state
+                        .tableHeaderFontSize
                     }
                     min={0}
                     max={100}
                     step={1}
-                    label={t("themes.skillTable.headerFontSize")}
-                    description={t(
-                      "themes.skillTable.headerFontSizeDescription",
-                    )}
+                    label={t("themes.table.headerFontSize")}
+                    description={t("themes.table.headerFontSizeDescription")}
                     unit="px"
                   />
                   <SettingsColor
                     bind:value={
                       SETTINGS.live.tableCustomization.state
-                        .skillHeaderTextColor
+                        .tableHeaderTextColor
                     }
-                    label={t("themes.skillTable.headerTextColor")}
-                    description={t(
-                      "themes.skillTable.headerTextColorDescription",
-                    )}
+                    label={t("themes.table.headerTextColor")}
+                    description={t("themes.table.headerTextColorDescription")}
                   />
                 {/if}
               </div>
 
+              <!-- Abbreviated Numbers -->
               <div class="space-y-2 pt-3 border-t border-border/30">
                 <h3 class="text-sm font-semibold text-foreground">
-                  {t("themes.skillTable.abbreviatedNumbers")}
+                  {t("themes.table.abbreviatedNumbers")}
                 </h3>
                 <SettingsSlider
                   bind:value={
-                    SETTINGS.live.tableCustomization.state
-                      .skillAbbreviatedFontSize
+                    SETTINGS.live.tableCustomization.state.abbreviatedFontSize
                   }
                   min={0}
                   max={100}
                   step={1}
-                  label={t("themes.skillTable.suffixFontSize")}
-                  description={t("themes.skillTable.suffixFontSizeDescription")}
+                  label={t("themes.table.suffixFontSize")}
+                  description={t("themes.table.suffixFontSizeDescription")}
                   unit="px"
                 />
               </div>
             </div>
-          {/if}
-        </div>
+          </div>
+        </SettingsCard>
+        <!-- Skill Table Settings -->
+        <SettingsCard
+          title={t("themes.skillTable.settings")}
+          collapsible
+          bind:open={expandedSections.skillTableSettings}
+        >
+          <div class="space-y-4">
+            <p class="text-xs text-muted-foreground">
+              {t("themes.skillTable.description")}
+            </p>
+
+            <div class="space-y-2 pt-3 border-t border-border/30">
+              <h3 class="text-sm font-semibold text-foreground">
+                {t("themes.skillTable.rows")}
+              </h3>
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.skillRowHeight
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.skillTable.rowHeight")}
+                description={t("themes.skillTable.rowHeightDescription")}
+                unit="px"
+              />
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.skillFontSize
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.skillTable.fontSize")}
+                description={t("themes.skillTable.fontSizeDescription")}
+                unit="px"
+              />
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state.skillIconSize
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.skillTable.iconSize")}
+                description={t("themes.skillTable.iconSizeDescription")}
+                unit="px"
+              />
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-sm text-muted-foreground"
+                  >{t("themes.table.mode")}</span
+                >
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
+                    'gradient-underline'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (tableCustomizationState.skillRowGlowMode =
+                        "gradient-underline")}
+                    >{t("themes.table.glow.gradientUnderline")}</button
+                  >
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
+                    'gradient'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (tableCustomizationState.skillRowGlowMode = "gradient")}
+                    >{t("themes.table.glow.gradient")}</button
+                  >
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-xs rounded {tableCustomizationState.skillRowGlowMode ===
+                    'solid'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-popover/30'}"
+                    onclick={() =>
+                      (tableCustomizationState.skillRowGlowMode = "solid")}
+                    >{t("themes.table.glow.solid")}</button
+                  >
+                </div>
+              </div>
+
+              <SettingsSlider
+                bind:value={tableCustomizationState.skillRowGlowOpacity}
+                min={0}
+                max={1}
+                step={0.01}
+                label={t("themes.skillTable.rowGlowOpacity")}
+                description={t("themes.skillTable.rowGlowOpacityDescription")}
+              />
+
+              <SettingsSlider
+                bind:value={tableCustomizationState.skillRowBorderRadius}
+                min={0}
+                max={24}
+                step={1}
+                label={t("themes.skillTable.rowBorderRadius")}
+                description={t(
+                  "themes.skillTable.rowBorderRadiusDescription",
+                )}
+                unit="px"
+              />
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-border/30">
+              <h3 class="text-sm font-semibold text-foreground">
+                {t("themes.skillTable.header")}
+              </h3>
+              <SettingsSwitch
+                bind:checked={
+                  SETTINGS.live.tableCustomization.state.skillShowHeader
+                }
+                label={t("themes.skillTable.showHeader")}
+                description={t("themes.skillTable.showHeaderDescription")}
+              />
+              {#if SETTINGS.live.tableCustomization.state.skillShowHeader}
+                <SettingsSlider
+                  bind:value={
+                    SETTINGS.live.tableCustomization.state.skillHeaderHeight
+                  }
+                  min={0}
+                  max={100}
+                  step={1}
+                  label={t("themes.skillTable.headerHeight")}
+                  description={t("themes.skillTable.headerHeightDescription")}
+                  unit="px"
+                />
+                <SettingsSlider
+                  bind:value={
+                    SETTINGS.live.tableCustomization.state.skillHeaderFontSize
+                  }
+                  min={0}
+                  max={100}
+                  step={1}
+                  label={t("themes.skillTable.headerFontSize")}
+                  description={t(
+                    "themes.skillTable.headerFontSizeDescription",
+                  )}
+                  unit="px"
+                />
+                <SettingsColor
+                  bind:value={
+                    SETTINGS.live.tableCustomization.state
+                      .skillHeaderTextColor
+                  }
+                  label={t("themes.skillTable.headerTextColor")}
+                  description={t(
+                    "themes.skillTable.headerTextColorDescription",
+                  )}
+                />
+              {/if}
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-border/30">
+              <h3 class="text-sm font-semibold text-foreground">
+                {t("themes.skillTable.abbreviatedNumbers")}
+              </h3>
+              <SettingsSlider
+                bind:value={
+                  SETTINGS.live.tableCustomization.state
+                    .skillAbbreviatedFontSize
+                }
+                min={0}
+                max={100}
+                step={1}
+                label={t("themes.skillTable.suffixFontSize")}
+                description={t("themes.skillTable.suffixFontSizeDescription")}
+                unit="px"
+              />
+            </div>
+          </div>
+        </SettingsCard>
       </div>
     </Tabs.Content>
   {:else if activeTab === "live"}
     <Tabs.Content value="live">
       <div class="space-y-3">
         <!-- Live Meter Display Settings -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.liveDisplay.title")}
+          collapsible
+          bind:open={expandedSections.liveDisplay}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("liveDisplay")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.liveDisplay.title")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.liveDisplay
-                ? 'rotate-180'
-                : ''}"
+          <div class="space-y-2">
+            <SettingsSwitch
+              bind:checked={SETTINGS.accessibility.state.clickthrough}
+              label={t("themes.liveDisplay.clickthrough")}
+              description={SETTINGS.accessibility.state.clickthrough
+                ? t("themes.liveDisplay.clickthroughEnabled")
+                : t("themes.liveDisplay.clickthroughDisabled")}
             />
-          </button>
-          {#if expandedSections.liveDisplay}
-            <div class="px-4 pb-4 space-y-2">
-              <SettingsSwitch
-                bind:checked={SETTINGS.accessibility.state.clickthrough}
-                label={t("themes.liveDisplay.clickthrough")}
-                description={SETTINGS.accessibility.state.clickthrough
-                  ? t("themes.liveDisplay.clickthroughEnabled")
-                  : t("themes.liveDisplay.clickthroughDisabled")}
-              />
-            </div>
-          {/if}
-        </div>
+          </div>
+        </SettingsCard>
 
         <!-- Header Settings -->
-        <div
-          class="rounded-lg border bg-card/40 border-border/60 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+        <SettingsCard
+          title={t("themes.header.title")}
+          collapsible
+          bind:open={expandedSections.headerSettings}
         >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
-            onclick={() => toggleSection("headerSettings")}
-          >
-            <h2 class="text-base font-semibold text-foreground">
-              {t("themes.header.title")}
-            </h2>
-            <ChevronDown
-              class="w-5 h-5 text-muted-foreground transition-transform duration-200 {expandedSections.headerSettings
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedSections.headerSettings}
-            <div class="px-4 pb-4 space-y-4">
-              <!-- Custom Header Settings -->
-              <div class="space-y-4 pt-2 border-t border-border/50">
-                <!-- Layout & Padding -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-semibold text-foreground">
-                      {t("themes.header.layoutPadding")}
-                    </h3>
-                  </div>
+          <div class="space-y-4">
+            <!-- Custom Header Settings -->
+            <div class="space-y-4 pt-2 border-t border-border/50">
+              <!-- Overall size -->
+              <div class="space-y-2">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.overall")}
+                </h3>
+                <SettingsSlider
+                  bind:value={headerScaleDraft}
+                  onValueCommit={commitHeaderScale}
+                  min={HEADER_SCALE_MIN}
+                  max={HEADER_SCALE_MAX}
+                  step={5}
+                  label={t("themes.header.scale")}
+                  description={t("themes.header.scaleDescription")}
+                  unit="%"
+                />
+                <div class="grid grid-cols-2 gap-2">
+                  <SettingsSlider
+                    bind:value={
+                      SETTINGS.live.headerCustomization.state.controlButtonSize
+                    }
+                    min={12}
+                    max={32}
+                    step={1}
+                    label={t("themes.header.buttonSize")}
+                    unit="px"
+                  />
+                  <SettingsSlider
+                    bind:value={
+                      SETTINGS.live.headerCustomization.state.controlButtonPadding
+                    }
+                    min={2}
+                    max={16}
+                    step={1}
+                    label={t("themes.header.buttonPadding")}
+                    unit="px"
+                  />
+                </div>
+                <SettingsSwitch
+                  bind:checked={showHeaderDetails}
+                  label={t("themes.header.showDetails")}
+                  description={t("themes.header.showDetailsDescription")}
+                />
+              </div>
+
+              <!-- Layout & Padding -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-foreground">
+                    {t("themes.header.layoutPadding")}
+                  </h3>
+                </div>
+                {#if showHeaderDetails}
                   <SettingsSlider
                     bind:value={
                       SETTINGS.live.headerCustomization.state.windowPadding
@@ -1224,62 +1146,64 @@
                     description={t("themes.header.headerPaddingDescription")}
                     unit="px"
                   />
-                </div>
+                {/if}
+              </div>
 
-                <!-- Header Layout -->
-                <div class="space-y-3 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.layout")}
-                  </h3>
-                  <SettingsSelect
-                    bind:selected={
-                      SETTINGS.live.headerCustomization.state.headerLayoutMode
+              <!-- Header Layout -->
+              <div class="space-y-3 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.layout")}
+                </h3>
+                <SettingsSelect
+                  bind:selected={
+                    SETTINGS.live.headerCustomization.state.headerLayoutMode
+                  }
+                  label={t("themes.header.layoutMode")}
+                  description={t("themes.header.layoutModeDescription")}
+                  values={[
+                    {
+                      label: t("themes.header.layoutMode.classic"),
+                      value: "classic",
+                    },
+                    {
+                      label: t("themes.header.layoutMode.custom"),
+                      value: "custom",
+                    },
+                  ]}
+                />
+                {#if SETTINGS.live.headerCustomization.state.headerLayoutMode === "custom"}
+                  <HeaderLayoutEditor
+                    bind:layout={
+                      SETTINGS.live.headerCustomization.state
+                        .headerCustomLayout
                     }
-                    label={t("themes.header.layoutMode")}
-                    description={t("themes.header.layoutModeDescription")}
-                    values={[
-                      {
-                        label: t("themes.header.layoutMode.classic"),
-                        value: "classic",
-                      },
-                      {
-                        label: t("themes.header.layoutMode.custom"),
-                        value: "custom",
-                      },
-                    ]}
                   />
-                  {#if SETTINGS.live.headerCustomization.state.headerLayoutMode === "custom"}
-                    <HeaderLayoutEditor
-                      bind:layout={
-                        SETTINGS.live.headerCustomization.state
-                          .headerCustomLayout
-                      }
-                    />
-                  {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Timer Settings -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.timer")}
-                  </h3>
+              <!-- Timer Settings -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.timer")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showTimer
+                  }
+                  label={t("themes.header.showTimer")}
+                  description={t("themes.header.showTimerDescription")}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showTimer}
                   <SettingsSwitch
                     bind:checked={
-                      SETTINGS.live.headerCustomization.state.showTimer
+                      SETTINGS.live.headerCustomization.state.showActiveTimer
                     }
-                    label={t("themes.header.showTimer")}
-                    description={t("themes.header.showTimerDescription")}
+                    label={t("themes.header.showActiveTimer")}
+                    description={t(
+                      "themes.header.showActiveTimerDescription",
+                    )}
                   />
-                  {#if SETTINGS.live.headerCustomization.state.showTimer}
-                    <SettingsSwitch
-                      bind:checked={
-                        SETTINGS.live.headerCustomization.state.showActiveTimer
-                      }
-                      label={t("themes.header.showActiveTimer")}
-                      description={t(
-                        "themes.header.showActiveTimerDescription",
-                      )}
-                    />
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state
@@ -1305,7 +1229,9 @@
                       description={t("themes.header.timerFontSizeDescription")}
                       unit="px"
                     />
-                    {#if SETTINGS.live.headerCustomization.state.showActiveTimer}
+                  {/if}
+                  {#if SETTINGS.live.headerCustomization.state.showActiveTimer}
+                    {#if showHeaderDetails}
                       <SettingsSlider
                         bind:value={
                           SETTINGS.live.headerCustomization.state
@@ -1322,21 +1248,23 @@
                       />
                     {/if}
                   {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Scene Name -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.sceneName")}
-                  </h3>
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showSceneName
-                    }
-                    label={t("themes.header.showSceneName")}
-                    description={t("themes.header.showSceneNameDescription")}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showSceneName}
+              <!-- Scene Name -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.sceneName")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showSceneName
+                  }
+                  label={t("themes.header.showSceneName")}
+                  description={t("themes.header.showSceneNameDescription")}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showSceneName}
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state
@@ -1352,245 +1280,91 @@
                       unit="px"
                     />
                   {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Control Buttons -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.controlButtons")}
-                  </h3>
+              <!-- Control Buttons -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.controlButtons")}
+                </h3>
 
-                  <!-- History Button -->
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showHistoryButton
-                    }
-                    label={t("themes.header.showHistoryButton")}
-                    description={t(
-                      "themes.header.showHistoryButtonDescription",
-                    )}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showHistoryButton}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .historyButtonSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .historyButtonPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
+                <!-- History Button -->
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showHistoryButton
+                  }
+                  label={t("themes.header.showHistoryButton")}
+                  description={t(
+                    "themes.header.showHistoryButtonDescription",
+                  )}
+                />
 
-                  <!-- Reset Button -->
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showResetButton
-                    }
-                    label={t("themes.header.showResetButton")}
-                    description={t("themes.header.showResetButtonDescription")}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showResetButton}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .resetButtonSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .resetButtonPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
+                <!-- Reset Button -->
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showResetButton
+                  }
+                  label={t("themes.header.showResetButton")}
+                  description={t("themes.header.showResetButtonDescription")}
+                />
 
-                  <!-- Pause Button -->
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showPauseButton
-                    }
-                    label={t("themes.header.showPauseButton")}
-                    description={t("themes.header.showPauseButtonDescription")}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showPauseButton}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .pauseButtonSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .pauseButtonPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
+                <!-- Pause Button -->
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showPauseButton
+                  }
+                  label={t("themes.header.showPauseButton")}
+                  description={t("themes.header.showPauseButtonDescription")}
+                />
 
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showHeaderControl
-                    }
-                    label={t("themes.header.showHeaderControl")}
-                    description={t(
-                      "themes.header.showHeaderControlDescription",
-                    )}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showHeaderControl}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .headerControlSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .headerControlPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showHeaderControl
+                  }
+                  label={t("themes.header.showHeaderControl")}
+                  description={t(
+                    "themes.header.showHeaderControlDescription",
+                  )}
+                />
 
-                  <!-- Settings Button -->
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showSettingsButton
-                    }
-                    label={t("themes.header.showSettingsButton")}
-                    description={t(
-                      "themes.header.showSettingsButtonDescription",
-                    )}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showSettingsButton}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .settingsButtonSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .settingsButtonPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
+                <!-- Settings Button -->
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showSettingsButton
+                  }
+                  label={t("themes.header.showSettingsButton")}
+                  description={t(
+                    "themes.header.showSettingsButtonDescription",
+                  )}
+                />
 
-                  <!-- Minimize Button -->
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showMinimizeButton
-                    }
-                    label={t("themes.header.showMinimizeButton")}
-                    description={t(
-                      "themes.header.showMinimizeButtonDescription",
-                    )}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showMinimizeButton}
-                    <div class="grid grid-cols-2 gap-2 pl-4">
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .minimizeButtonSize
-                        }
-                        min={12}
-                        max={32}
-                        step={1}
-                        label={t("themes.header.iconSize")}
-                        unit="px"
-                      />
-                      <SettingsSlider
-                        bind:value={
-                          SETTINGS.live.headerCustomization.state
-                            .minimizeButtonPadding
-                        }
-                        min={2}
-                        max={16}
-                        step={1}
-                        label={t("themes.header.padding")}
-                        unit="px"
-                      />
-                    </div>
-                  {/if}
-                </div>
+                <!-- Minimize Button -->
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showMinimizeButton
+                  }
+                  label={t("themes.header.showMinimizeButton")}
+                  description={t(
+                    "themes.header.showMinimizeButtonDescription",
+                  )}
+                />
+              </div>
 
-                <!-- Total Damage -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.totalDamage")}
-                  </h3>
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showTotalDamage
-                    }
-                    label={t("themes.header.showTotalDamage")}
-                    description={t("themes.header.showTotalDamageDescription")}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showTotalDamage}
+              <!-- Total Damage -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.totalDamage")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showTotalDamage
+                  }
+                  label={t("themes.header.showTotalDamage")}
+                  description={t("themes.header.showTotalDamageDescription")}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showTotalDamage}
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state
@@ -1620,21 +1394,23 @@
                       unit="px"
                     />
                   {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Total DPS -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.totalDps")}
-                  </h3>
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showTotalDps
-                    }
-                    label={t("themes.header.showTotalDps")}
-                    description={t("themes.header.showTotalDpsDescription")}
-                  />
-                  {#if SETTINGS.live.headerCustomization.state.showTotalDps}
+              <!-- Total DPS -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.totalDps")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showTotalDps
+                  }
+                  label={t("themes.header.showTotalDps")}
+                  description={t("themes.header.showTotalDpsDescription")}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showTotalDps}
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state
@@ -1662,40 +1438,42 @@
                       unit="px"
                     />
                   {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Boss Health -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.bossHealth")}
-                  </h3>
-                  <SettingsSwitch
-                    bind:checked={
-                      SETTINGS.live.headerCustomization.state.showBossHealth
+              <!-- Boss Health -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.bossHealth")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showBossHealth
+                  }
+                  label={t("themes.header.showBossHealth")}
+                  description={t("themes.header.showBossHealthDescription")}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showBossHealth}
+                  <SettingsSelect
+                    bind:selected={
+                      SETTINGS.live.headerCustomization.state.bossHealthLayout
                     }
-                    label={t("themes.header.showBossHealth")}
-                    description={t("themes.header.showBossHealthDescription")}
+                    label={t("themes.header.bossHealthLayout")}
+                    description={t(
+                      "themes.header.bossHealthLayoutDescription",
+                    )}
+                    values={[
+                      {
+                        label: t("themes.header.bossHealthLayout.vertical"),
+                        value: "vertical",
+                      },
+                      {
+                        label: t("themes.header.bossHealthLayout.horizontal"),
+                        value: "horizontal",
+                      },
+                    ]}
                   />
-                  {#if SETTINGS.live.headerCustomization.state.showBossHealth}
-                    <SettingsSelect
-                      bind:selected={
-                        SETTINGS.live.headerCustomization.state.bossHealthLayout
-                      }
-                      label={t("themes.header.bossHealthLayout")}
-                      description={t(
-                        "themes.header.bossHealthLayoutDescription",
-                      )}
-                      values={[
-                        {
-                          label: t("themes.header.bossHealthLayout.vertical"),
-                          value: "vertical",
-                        },
-                        {
-                          label: t("themes.header.bossHealthLayout.horizontal"),
-                          value: "horizontal",
-                        },
-                      ]}
-                    />
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state
@@ -1753,30 +1531,32 @@
                       unit="px"
                     />
                   {/if}
-                </div>
+                {/if}
+              </div>
 
-                <!-- Navigation Tabs -->
-                <div class="space-y-2 pt-3 border-t border-border/30">
-                  <h3 class="text-sm font-semibold text-foreground">
-                    {t("themes.header.navigationTabs")}
-                  </h3>
+              <!-- Navigation Tabs -->
+              <div class="space-y-2 pt-3 border-t border-border/30">
+                <h3 class="text-sm font-semibold text-foreground">
+                  {t("themes.header.navigationTabs")}
+                </h3>
+                <SettingsSwitch
+                  bind:checked={
+                    SETTINGS.live.headerCustomization.state.showNavigationTabs
+                  }
+                  label={t("themes.header.showNavigationTabs")}
+                  description={t(
+                    "themes.header.showNavigationTabsDescription",
+                  )}
+                />
+                {#if SETTINGS.live.headerCustomization.state.showNavigationTabs}
                   <SettingsSwitch
                     bind:checked={
-                      SETTINGS.live.headerCustomization.state.showNavigationTabs
+                      SETTINGS.live.headerCustomization.state.showDeathTab
                     }
-                    label={t("themes.header.showNavigationTabs")}
-                    description={t(
-                      "themes.header.showNavigationTabsDescription",
-                    )}
+                    label={t("themes.header.showDeathTab")}
+                    description={t("themes.header.showDeathTabDescription")}
                   />
-                  {#if SETTINGS.live.headerCustomization.state.showNavigationTabs}
-                    <SettingsSwitch
-                      bind:checked={
-                        SETTINGS.live.headerCustomization.state.showDeathTab
-                      }
-                      label={t("themes.header.showDeathTab")}
-                      description={t("themes.header.showDeathTabDescription")}
-                    />
+                  {#if showHeaderDetails}
                     <SettingsSlider
                       bind:value={
                         SETTINGS.live.headerCustomization.state.navTabFontSize
@@ -1811,11 +1591,11 @@
                       unit="px"
                     />
                   {/if}
-                </div>
+                {/if}
               </div>
             </div>
-          {/if}
-        </div>
+          </div>
+        </SettingsCard>
       </div>
     </Tabs.Content>
   {:else if activeTab === "presets"}

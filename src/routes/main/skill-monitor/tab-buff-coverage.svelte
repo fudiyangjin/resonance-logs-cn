@@ -1,70 +1,39 @@
 <script lang="ts">
+  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
-  import type {
-    BuffDefinition,
-    BuffNameInfo,
-  } from "$lib/config/buff-name-table";
   import {
     MAX_BUFF_COVERAGE_ENTRIES,
-    type BuffCoverageEntry,
-    type BuffCoverageStyle,
   } from "$lib/settings-store";
   import { t } from "$lib/i18n/index.svelte";
-  import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
-  import type { PanelColorPatch } from "$lib/hud-color-schemes";
+
 
   interface Props {
-    buffCoverageEntries: BuffCoverageEntry[];
-    buffCoverageStyle: BuffCoverageStyle;
-    coverageBuffSearch: string;
-    coverageBuffSearchResults: BuffNameInfo[];
-    availableBuffMap: Map<number, BuffDefinition>;
-    getBuffIconPreviewSrc: (buffId: number) => string | null;
-    setCoverageBuffSearch: (value: string) => void;
-    getBuffDisplayName: (buffId: number) => string;
-    addBuffCoverageEntry: (buffId: number) => void;
-    removeBuffCoverageEntry: (entryId: string) => void;
-    setBuffCoverageEntryShowInLive: (entryId: string, value: boolean) => void;
-    moveBuffCoverageEntry: (entryId: string, direction: -1 | 1) => void;
-    setBuffCoverageStyleFlag: (
-      key:
-        | "showName"
-        | "showRemaining"
-        | "showCount"
-        | "showStateDot"
-        | "showProgress",
-      value: boolean,
-    ) => void;
-    setBuffCoverageFontSize: (value: number) => void;
-    setBuffCoverageGap: (value: number) => void;
-    applyBuffCoverageColors: (patch: PanelColorPatch) => void;
-    setBuffCoverageTextShadowEnabled: (value: boolean) => void;
-    setBuffCoverageBackgroundEnabled: (value: boolean) => void;
-    setBuffCoverageBackgroundOpacity: (value: number) => void;
+    editor: SkillMonitorEditor;
   }
 
-  let {
-    buffCoverageEntries,
-    buffCoverageStyle,
-    coverageBuffSearch,
-    coverageBuffSearchResults,
-    availableBuffMap,
-    getBuffIconPreviewSrc,
-    setCoverageBuffSearch,
-    getBuffDisplayName,
-    addBuffCoverageEntry,
-    removeBuffCoverageEntry,
-    setBuffCoverageEntryShowInLive,
-    moveBuffCoverageEntry,
-    setBuffCoverageStyleFlag,
-    setBuffCoverageFontSize,
-    setBuffCoverageGap,
-    applyBuffCoverageColors,
-    setBuffCoverageTextShadowEnabled,
-    setBuffCoverageBackgroundEnabled,
-    setBuffCoverageBackgroundOpacity,
-  }: Props = $props();
+  let { editor }: Props = $props();
+
+  const buffCoverageEntries = $derived(editor.buffCoverageEntries);
+  const buffCoverageStyle = $derived(editor.buffCoverageStyle);
+  const coverageBuffSearch = $derived(editor.coverageBuffSearch);
+  const coverageBuffSearchResults = $derived(editor.coverageBuffSearchResults);
+  const availableBuffMap = $derived(editor.availableBuffMap);
+  const getBuffIconPreviewSrc = $derived(editor.getBuffIconPreviewSrc);
+  const setCoverageBuffSearch = $derived(editor.setCoverageBuffSearch);
+  const getBuffDisplayName = $derived(editor.getBuffDisplayName);
+  const addBuffCoverageEntry = $derived(editor.addBuffCoverageEntry);
+  const removeBuffCoverageEntry = $derived(editor.removeBuffCoverageEntry);
+  const setBuffCoverageEntryShowInLive = $derived(editor.setBuffCoverageEntryShowInLive);
+  const moveBuffCoverageEntry = $derived(editor.moveBuffCoverageEntry);
+  const setBuffCoverageStyleFlag = $derived(editor.setBuffCoverageStyleFlag);
+  const setBuffCoverageFontSize = $derived(editor.setBuffCoverageFontSize);
+  const setBuffCoverageGap = $derived(editor.setBuffCoverageGap);
+  const applyBuffCoverageColors = $derived(editor.applyBuffCoverageColors);
+  const setBuffCoverageTextShadowEnabled = $derived(editor.setBuffCoverageTextShadowEnabled);
+  const setBuffCoverageBackgroundEnabled = $derived(editor.setBuffCoverageBackgroundEnabled);
+  const setBuffCoverageBackgroundOpacity = $derived(editor.setBuffCoverageBackgroundOpacity);
 
   const configuredIds = $derived(
     new Set(buffCoverageEntries.map((entry) => entry.buffId)),
@@ -326,6 +295,9 @@
       onTextShadowEnabled={setBuffCoverageTextShadowEnabled}
       onBackgroundEnabled={setBuffCoverageBackgroundEnabled}
       onBackgroundOpacity={setBuffCoverageBackgroundOpacity}
+      followBase={buffCoverageStyle.followBase}
+      onFollowBase={editor.setBuffCoverageFollowBase}
+      base={editor.overlayTextStyle}
     />
   </div>
 </div>

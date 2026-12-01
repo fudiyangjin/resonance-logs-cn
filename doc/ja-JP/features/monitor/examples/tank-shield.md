@@ -18,8 +18,8 @@
 
 ## ステップ 3：HP/シールドエリアをオンにする
 
-1. **{{ui:skillMonitor.tabs.overlay}}** で **HP/シールドエリア** をオンにします（既定でオフ）。
-2. ページ上部の **{{ui:skillMonitor.layout.editOverlayLayout}}** をクリックし、画面の中央下、キャラクターの近くへドラッグします。
+1. **{{ui:skillMonitor.tabs.shieldDetail}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします（既定でオフ）。
+2. ページ上部の **{{ui:hudEdit.open}}** をクリックし、画面の中央下、キャラクターの近くへドラッグします。
 
 ## 結果
 

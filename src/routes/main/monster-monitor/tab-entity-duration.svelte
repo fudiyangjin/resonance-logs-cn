@@ -1,6 +1,6 @@
 <script lang="ts">
   import ChevronDownIcon from "virtual:icons/lucide/chevron-down";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import type { EntityDurationPreset } from "$lib/config/entity-duration-presets";
   import {
@@ -383,14 +383,14 @@
     gap: 8px;
     padding: 8px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
   }
 
   .order-button {
     flex: 0 0 auto;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid var(--border);
     padding: 4px 8px;
     color: var(--foreground, #fff);
     font-size: 12px;
@@ -401,8 +401,8 @@
   }
 
   .order-button:hover:not(:disabled) {
-    border-color: rgba(96, 165, 250, 0.65);
-    background: rgba(30, 41, 59, 0.55);
+    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+    background: var(--muted);
   }
 
   .order-button:disabled {
@@ -415,7 +415,7 @@
   }
 
   .order-button.danger:hover:not(:disabled) {
-    border-color: rgba(248, 113, 113, 0.55);
-    background: rgba(127, 29, 29, 0.24);
+    border-color: color-mix(in oklch, var(--destructive) 55%, transparent);
+    background: color-mix(in oklch, var(--destructive) 15%, transparent);
   }
 </style>

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SettingsSelect from "./settings-select.svelte";
-  import SettingsDropdown from "./settings-dropdown.svelte";
+  import SettingsSelect from "$lib/components/settings/settings-select.svelte";
+  import SettingsDropdown from "$lib/components/settings/settings-dropdown.svelte";
   import { SETTINGS } from "$lib/settings-store";
   import { invoke } from "@tauri-apps/api/core";
   import { onMount } from "svelte";

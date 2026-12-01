@@ -333,7 +333,7 @@
               />
               {t("share.import.targetOther")}
               <select
-                class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+                class="px-2 py-1 text-sm"
                 bind:value={otherId}
                 disabled={targetMode !== "other"}
               >

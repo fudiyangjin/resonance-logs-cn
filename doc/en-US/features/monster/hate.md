@@ -8,7 +8,7 @@
 - **{{ui:monsterMonitor.hate.styleTitle}}**: spacing, font size, colors, progress bar.
 
 > [!NOTE]
-> **Hate List Area** is off by default; turn it on in [Enable Window](./overlay.md).
+> **Hate List Area** is off by default; turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab.
 
 ## Examples
 

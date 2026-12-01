@@ -15,8 +15,8 @@
 ## オーバーレイを有効にする
 
 1. **{{ui:routes.tools.minimap}} → {{ui:minimap.tabs.minimap}}** を開きます。
-2. **{{ui:minimap.settings.enabled.label}}** をオンにするか、ページ上部の **{{ui:minimap.actions.toggleOverlay}}** をクリックします。どちらも同じスイッチです。
-3. **{{ui:minimap.actions.editLayout}}** をクリックして 2 つのパネルをドラッグ・リサイズし、終わったら **{{ui:minimap.edit.done}}** をクリックします。
+2. ページ上部の **{{ui:hudDomain.toggle.show}}** をクリックします。見出しの下に現在の状態が表示され、対応ダンジョン外では **{{ui:hudDomain.status.unsupportedScene}}** と表示されます。
+3. **{{ui:hudEdit.open}}** をクリックして 2 つのパネルをドラッグ・リサイズし、終わったら **{{ui:minimap.edit.done}}** をクリックします。
 
 オーバーレイは 2 つのパネルで構成され、**{{ui:minimap.overlay.title}}** でそれぞれオン / オフできます：
 

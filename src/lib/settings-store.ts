@@ -1208,7 +1208,7 @@ export type OverlaySizes = {
   panelAttrGap: number;
   panelAttrFontSize: number;
   panelAttrColumnGap: number;
-  panelAttrTextStyle: OverlayTextStyle;
+  panelAttrTextStyle: PanelTextStyle;
   iconBuffSizes: Record<number, number>;
   categoryIconSizes?: Partial<Record<BuffCategoryKey, number>>;
 };
@@ -1228,6 +1228,13 @@ export type OverlayTextStyle = {
   backgroundOpacity: number;
 };
 
+/**
+ * A HUD text panel's shadow / background. With `followBase` the panel draws
+ * its page's default text style instead and keeps these values for when it
+ * stops following.
+ */
+export type PanelTextStyle = OverlayTextStyle & { followBase: boolean };
+
 export type CustomPanelStyle = {
   gap: number;
   columnGap: number;
@@ -1236,7 +1243,7 @@ export type CustomPanelStyle = {
   valueColor: string;
   progressColor: string;
   progressOpacity: number;
-} & OverlayTextStyle;
+} & PanelTextStyle;
 
 /** Battle roster panel: a fixed-width HP column, the skill column on top. */
 export type RosterPanelStyle = CustomPanelStyle & {
@@ -1339,7 +1346,7 @@ export type TeammateCdPanelStyle = {
   deadNameColor: string;
   deadRowPlacement: TeammateDeadRowPlacement;
   showClassIcon: boolean;
-} & OverlayTextStyle;
+} & PanelTextStyle;
 
 /**
  * Base skill ids shown per teammate class, keyed by `classKey` from
@@ -1365,7 +1372,7 @@ export type ShieldDetailStyle = {
   hpColor: string;
   shieldColor: string;
   healShieldColor: string;
-} & OverlayTextStyle;
+} & PanelTextStyle;
 
 export type MonsterOverlayPositions = {
   monsterBuffPanel: Point;
@@ -1558,6 +1565,8 @@ export type MonsterMonitorConfig = {
   roster: MonsterRosterOptions;
   rosterSkillEntries: RosterSkillEntry[];
   rosterPanelStyle: RosterPanelStyle;
+  /** Default text style the monster panels follow (`followBase`). */
+  hudTextStyle: OverlayTextStyle;
 };
 
 export type TextBuffPanelDisplayMode = "modern" | "classic";
@@ -1571,7 +1580,7 @@ export type TextBuffPanelStyle = {
   valueColor: string;
   progressColor: string;
   progressOpacity: number;
-} & OverlayTextStyle;
+} & PanelTextStyle;
 
 export type BuffDisplayMode = "individual" | "grouped";
 
@@ -1615,7 +1624,7 @@ export type BuffCoverageStyle = {
   showCount: boolean;
   showStateDot: boolean;
   showProgress: boolean;
-} & OverlayTextStyle;
+} & PanelTextStyle;
 
 /** A counter rule built in the counter editor: the same `sources` +
  * `effectSlots` shape as a preset in `config/counter_rules.json`. */
@@ -1873,13 +1882,13 @@ function createDefaultOverlaySizes(): OverlaySizes {
     panelAttrGap: 4,
     panelAttrFontSize: 14,
     panelAttrColumnGap: 12,
-    panelAttrTextStyle: createDefaultOverlayTextStyle(),
+    panelAttrTextStyle: createDefaultPanelTextStyle(),
     iconBuffSizes: {},
     categoryIconSizes: {},
   };
 }
 
-function createDefaultOverlayVisibility(): OverlayVisibility {
+export function createDefaultOverlayVisibility(): OverlayVisibility {
   return {
     showSkillCdGroup: false,
     showResourceGroup: false,
@@ -1903,7 +1912,7 @@ export function createDefaultBuffCoverageStyle(): BuffCoverageStyle {
     showCount: true,
     showStateDot: true,
     showProgress: true,
-    ...createDefaultOverlayTextStyle(),
+    ...createDefaultPanelTextStyle(),
   };
 }
 
@@ -1912,6 +1921,20 @@ export function createDefaultOverlayTextStyle(): OverlayTextStyle {
     textShadowEnabled: true,
     backgroundEnabled: false,
     backgroundOpacity: 0.76,
+  };
+}
+
+export function createDefaultPanelTextStyle(): PanelTextStyle {
+  return { ...createDefaultOverlayTextStyle(), followBase: true };
+}
+
+/** A missing `followBase` means the panel keeps its own style. */
+export function ensurePanelTextStyle(
+  style: Partial<PanelTextStyle> | null | undefined,
+): PanelTextStyle {
+  return {
+    ...ensureOverlayTextStyle(style),
+    followBase: style?.followBase === true,
   };
 }
 
@@ -1938,7 +1961,7 @@ export function createDefaultCustomPanelStyle(): CustomPanelStyle {
     valueColor: "#ffffff",
     progressColor: "#ffffff",
     progressOpacity: 0.4,
-    ...createDefaultOverlayTextStyle(),
+    ...createDefaultPanelTextStyle(),
   };
 }
 
@@ -2029,7 +2052,7 @@ function createDefaultMonsterOverlaySizes(): MonsterOverlaySizes {
   };
 }
 
-function createDefaultMonsterOverlayVisibility(): MonsterOverlayVisibility {
+export function createDefaultMonsterOverlayVisibility(): MonsterOverlayVisibility {
   return {
     showMonsterBuffPanel: true,
     showTeammateBuffPanel: true,
@@ -2074,7 +2097,7 @@ export function createDefaultTeammateCdPanelStyle(): TeammateCdPanelStyle {
     deadNameColor: "#ef4444",
     deadRowPlacement: "last",
     showClassIcon: true,
-    ...createDefaultOverlayTextStyle(),
+    ...createDefaultPanelTextStyle(),
   };
 }
 
@@ -2202,7 +2225,7 @@ export function ensureTeammateCdPanelStyle(
       ? placement
       : base.deadRowPlacement,
     showClassIcon: style?.showClassIcon ?? base.showClassIcon,
-    ...ensureOverlayTextStyle(style),
+    ...ensurePanelTextStyle(style),
   };
 }
 
@@ -2260,7 +2283,7 @@ export function ensureTeammatePanelStyle(
       0,
       Math.min(1, Number(style?.progressOpacity ?? base.progressOpacity)),
     ),
-    ...ensureOverlayTextStyle(style),
+    ...ensurePanelTextStyle(style),
     rowHeight: Math.max(
       16,
       Math.min(
@@ -2441,6 +2464,7 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     roster: createDefaultMonsterRosterOptions(),
     rosterSkillEntries: [],
     rosterPanelStyle: createDefaultRosterPanelStyle(),
+    hudTextStyle: createDefaultOverlayTextStyle(),
   };
 }
 
@@ -2536,6 +2560,7 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "roster",
   "rosterSkillEntries",
   "rosterPanelStyle",
+  "hudTextStyle",
 ] as const satisfies readonly (keyof MonsterMonitorProfileData)[];
 
 // Compile-time exhaustiveness guard: if a field is added to
@@ -2782,20 +2807,11 @@ export function createDefaultLiveMeterProfileData(): LiveMeterProfileData {
       timerFontSize: 18,
       activeTimerFontSize: 18,
       sceneNameFontSize: 14,
-      resetButtonSize: 20,
-      resetButtonPadding: 8,
-      pauseButtonSize: 20,
-      pauseButtonPadding: 8,
-      headerControlSize: 20,
-      headerControlPadding: 8,
-      bossOnlyButtonSize: 20,
-      bossOnlyButtonPadding: 8,
-      settingsButtonSize: 20,
-      settingsButtonPadding: 8,
-      minimizeButtonSize: 20,
-      minimizeButtonPadding: 8,
-      historyButtonSize: 20,
-      historyButtonPadding: 8,
+      /** Every header button (icon size / padding, px at 100%). */
+      controlButtonSize: 20,
+      controlButtonPadding: 8,
+      /** Overall size of the header's text and buttons, in percent. */
+      headerScale: 100,
       totalDamageLabelFontSize: 14,
       totalDamageValueFontSize: 18,
       totalDpsLabelFontSize: 14,
@@ -2954,18 +2970,8 @@ export function createReferenceLiveMeterProfileData(): LiveMeterProfileData {
       showDeathTab: true,
       timerLabelFontSize: 11,
       timerFontSize: 14,
-      resetButtonSize: 14,
-      resetButtonPadding: 2,
-      pauseButtonSize: 14,
-      pauseButtonPadding: 2,
-      headerControlSize: 14,
-      headerControlPadding: 2,
-      settingsButtonSize: 14,
-      settingsButtonPadding: 2,
-      minimizeButtonSize: 14,
-      minimizeButtonPadding: 2,
-      historyButtonSize: 14,
-      historyButtonPadding: 2,
+      controlButtonSize: 14,
+      controlButtonPadding: 2,
       totalDamageLabelFontSize: 11,
       totalDamageValueFontSize: 13,
       totalDpsLabelFontSize: 11,
@@ -2996,25 +3002,57 @@ export function createReferenceLiveMeterProfileData(): LiveMeterProfileData {
   };
 }
 
+/** Per-button size keys replaced by `controlButtonSize` / `controlButtonPadding`. */
+export const LEGACY_HEADER_BUTTON_KEYS = [
+  "resetButtonSize",
+  "resetButtonPadding",
+  "pauseButtonSize",
+  "pauseButtonPadding",
+  "headerControlSize",
+  "headerControlPadding",
+  "bossOnlyButtonSize",
+  "bossOnlyButtonPadding",
+  "settingsButtonSize",
+  "settingsButtonPadding",
+  "minimizeButtonSize",
+  "minimizeButtonPadding",
+  "historyButtonSize",
+  "historyButtonPadding",
+] as const;
+
+type LegacyHeaderButtons = Partial<
+  Record<(typeof LEGACY_HEADER_BUTTON_KEYS)[number], number>
+>;
+
+/**
+ * Fills defaults and folds the old per-button sizes into the shared button
+ * size (every shipped look used one size for all visible buttons; the reset
+ * button's, then the pause button's, wins).
+ */
 export function mergeLiveHeaderCustomization(
   header:
-    | Partial<LiveMeterProfileData["headerCustomization"]>
+    | (Partial<LiveMeterProfileData["headerCustomization"]> &
+        LegacyHeaderButtons)
     | null
     | undefined,
 ): LiveMeterProfileData["headerCustomization"] {
   const defaults = createDefaultLiveMeterProfileData().headerCustomization;
-  return {
+  const merged: Record<string, unknown> = {
     ...defaults,
     ...header,
-    headerControlSize:
-      header?.headerControlSize ??
+    controlButtonSize:
+      header?.controlButtonSize ??
+      header?.resetButtonSize ??
       header?.pauseButtonSize ??
-      defaults.headerControlSize,
-    headerControlPadding:
-      header?.headerControlPadding ??
+      defaults.controlButtonSize,
+    controlButtonPadding:
+      header?.controlButtonPadding ??
+      header?.resetButtonPadding ??
       header?.pauseButtonPadding ??
-      defaults.headerControlPadding,
+      defaults.controlButtonPadding,
   };
+  for (const key of LEGACY_HEADER_BUTTON_KEYS) delete merged[key];
+  return merged as LiveMeterProfileData["headerCustomization"];
 }
 
 export function createDefaultLiveMeterState(): LiveMeterState {
@@ -3596,20 +3634,9 @@ const DEFAULT_SETTINGS = {
       timerFontSize: 18,
       activeTimerFontSize: 18,
       sceneNameFontSize: 14,
-      resetButtonSize: 20,
-      resetButtonPadding: 8,
-      pauseButtonSize: 20,
-      pauseButtonPadding: 8,
-      headerControlSize: 20,
-      headerControlPadding: 8,
-      bossOnlyButtonSize: 20,
-      bossOnlyButtonPadding: 8,
-      settingsButtonSize: 20,
-      settingsButtonPadding: 8,
-      minimizeButtonSize: 20,
-      minimizeButtonPadding: 8,
-      historyButtonSize: 20,
-      historyButtonPadding: 8,
+      controlButtonSize: 20,
+      controlButtonPadding: 8,
+      headerScale: 100,
       totalDamageLabelFontSize: 14,
       totalDamageValueFontSize: 18,
       totalDpsLabelFontSize: 14,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "$lib/components/page/PageHeader.svelte";
   import MicIcon from "virtual:icons/lucide/mic";
   import { t } from "$lib/i18n/index.svelte";
 
@@ -6,17 +7,11 @@
 </script>
 
 <div class="space-y-6">
-  <div class="flex items-center gap-3">
-    <div
-      class="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 text-primary"
-    >
-      <MicIcon class="w-5 h-5" />
-    </div>
-    <div>
-      <h1 class="text-xl font-bold text-foreground">{t("voice.title")}</h1>
-      <p class="text-sm text-muted-foreground">{t("voice.description")}</p>
-    </div>
-  </div>
+  <PageHeader
+    icon={MicIcon}
+    title={t("voice.title")}
+    description={t("voice.description")}
+  />
 
   <div class="min-h-0">
     {@render children()}

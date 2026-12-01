@@ -263,7 +263,7 @@
           {t("voice.http.form.body")}
         </span>
         <select
-          class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-xs"
+          class="px-2 py-1 text-xs"
           bind:value={draft.request.body.encoding}
         >
           {#each ENCODINGS as encoding (encoding.value)}
@@ -343,7 +343,7 @@
     >
     <div class="flex flex-wrap gap-2">
       <select
-        class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-2 text-sm"
+        class="px-2 py-2 text-sm"
         bind:value={testLanguage}
       >
         {#each LANGUAGES as language (language.value)}

@@ -23,8 +23,8 @@
 
 ## 第 4 步：摆放位置
 
-1. 在 **{{ui:monsterMonitor.tabs.overlay}}** 中确认 **队友 Buff 区** 已打开（默认打开）。
-2. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，把表格拖到游戏队伍栏旁边。
+1. 确认 **{{ui:monsterMonitor.tabs.teammate}}** 标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 已打开（默认打开）。
+2. 点击 **{{ui:hudEdit.open}}**，把表格拖到游戏队伍栏旁边。
 
 ## 效果
 

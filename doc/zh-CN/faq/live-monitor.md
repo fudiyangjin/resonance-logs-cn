@@ -1,6 +1,6 @@
 # 常见问题 · 实时监控
 
-相关说明：[实时监控](../features/monitor/README.md) · [技能 CD](../features/monitor/skill-cd.md) · [Buff 监控](../features/monitor/buff.md) · [自定义监控](../features/monitor/custom-panel.md) · [启用窗口与布局](../features/monitor/overlay.md)
+相关说明：[实时监控](../features/monitor/README.md) · [技能 CD](../features/monitor/skill-cd.md) · [Buff 监控](../features/monitor/buff.md) · [自定义监控](../features/monitor/custom-panel.md) · [浮窗显示与布局](../features/monitor/overlay.md)
 
 ### 技能 CD、属性显示不全怎么办？
 
@@ -25,7 +25,7 @@
 ### 浮窗没有出现？
 
 1. 确认页面顶部的实时监控开关已打开。
-2. 在 **{{ui:skillMonitor.tabs.overlay}}** 中确认对应区域为显示。
+2. 确认对应标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 已打开（标签上有绿点）。
 3. 浮窗可能在屏幕外：右键托盘图标选 **Reset All Windows**。
 
 ### 换职业后浮窗内容还是上一个职业的？

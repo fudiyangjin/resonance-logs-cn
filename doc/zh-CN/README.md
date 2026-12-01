@@ -52,7 +52,7 @@ Resonance Logs CN 是《星痕共鸣》的战斗辅助工具：统计伤害与�
 | [角色面板](./features/monitor/panel-attr.md) | 实时显示属性 | [爆发期看属性](./features/monitor/examples/burst-attributes.md) |
 | [血量护盾区](./features/monitor/shield.md) | 自身血量与护盾 | [坦克看护盾](./features/monitor/examples/tank-shield.md) |
 | [自定义监控](./features/monitor/custom-panel.md) | 普通区、因子配置区、赛季节点区、计数器 | [因子区](./features/monitor/examples/factor-energy.md) · [预设计数器](./features/monitor/examples/preset-counter.md) |
-| [启用窗口与布局](./features/monitor/overlay.md) | 浮窗区域开关与布局编辑 | [资源分区与愈合三花](./features/monitor/examples/resource-bar.md) |
+| [浮窗显示与布局](./features/monitor/overlay.md) | 浮窗区域开关与布局编辑 | [资源分区与愈合三花](./features/monitor/examples/resource-bar.md) |
 
 ### 怪物监控
 
@@ -68,7 +68,7 @@ Resonance Logs CN 是《星痕共鸣》的战斗辅助工具：统计伤害与�
 | [Boss DBM](./features/monster/boss-dbm.md) | Boss 技能预警条 | [Boss 技能语音预警](./features/monster/examples/boss-alias.md) |
 | [实体持续](./features/monster/entity-duration.md) | 召唤物等实体的存在时间 | [镰车剩余时间](./features/monster/examples/scythe-cart.md) |
 | [怪物技能](./features/monster/monster-skill.md) | 附近怪物释放指定技能时显示 | [精英怪读条提醒](./features/monster/examples/elite-cast-warning.md) |
-| [启用窗口](./features/monster/overlay.md) | 怪物浮窗各区域开关 | [按职责摆遮罩](./features/monster/examples/tank-overlay.md) |
+| [浮窗显示与布局](./features/monster/overlay.md) | 怪物浮窗各区域开关与文字样式 | [按职责摆遮罩](./features/monster/examples/tank-overlay.md) |
 
 ### 技能伤害显示
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
-  import { page as pageStore } from "$app/stores";
+  import { page as appPage } from "$app/state";
   import { commands } from "$lib/bindings";
   import type { EncounterSummaryDto, EncounterFiltersDto } from "$lib/bindings";
   import UnifiedSearch from "$lib/components/unified-search.svelte";
@@ -333,7 +333,7 @@
     loadBossNames();
     loadSceneNames();
 
-    const sp = $pageStore.url.searchParams;
+    const sp = appPage.url.searchParams;
 
     // Restore pagination from query params (e.g. /main/dps/history?page=4&pageSize=10)
     const initialPage = parseNonNegativeInt(sp.get("page"), 0);
@@ -385,7 +385,7 @@
   async function onView(enc: EncounterSummaryDto) {
     // Carry the current pagination state into the detail URL so the
     // in-app "back" button can return you to the same page.
-    goto(`/main/dps/history/${enc.id}${$pageStore.url.search}`);
+    goto(`/main/dps/history/${enc.id}${appPage.url.search}`);
   }
 </script>
 

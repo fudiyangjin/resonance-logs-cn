@@ -1,6 +1,6 @@
 # FAQ · Live Monitor
 
-Related guides: [Live Monitor](../features/monitor/README.md) · [Skill CD](../features/monitor/skill-cd.md) · [Buff Monitor](../features/monitor/buff.md) · [Custom Monitor](../features/monitor/custom-panel.md) · [Enable Window & Layout](../features/monitor/overlay.md)
+Related guides: [Live Monitor](../features/monitor/README.md) · [Skill CD](../features/monitor/skill-cd.md) · [Buff Monitor](../features/monitor/buff.md) · [Custom Monitor](../features/monitor/custom-panel.md) · [Overlay Display & Layout](../features/monitor/overlay.md)
 
 ### Skill CDs or attributes are incomplete — what do I do?
 
@@ -25,7 +25,7 @@ Use [Category Quick Monitor](../features/monitor/buff.md#category-quick-watch).
 ### The overlay doesn't appear?
 
 1. Make sure the Live Monitor switch at the top of the page is on.
-2. In **{{ui:skillMonitor.tabs.overlay}}**, make sure the relevant area is set to show.
+2. Make sure **{{ui:hudPanel.showOnOverlay}}** is on at the top of the relevant tab (the tab has a green dot).
 3. The overlay may be off-screen: right-click the tray icon and choose **Reset All Windows**.
 
 ### After changing class, the overlay still shows the previous class?

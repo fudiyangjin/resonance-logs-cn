@@ -1,25 +1,27 @@
-# 启用窗口与布局
+# 浮窗显示与布局
 
-**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.overlay}}** 决定实时监控浮窗中显示哪些区域。每个开关都**按方案保存**，不同职业方案可以显示不同的区域。
+页头的 **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}** 是实时监控浮窗的总开关，下方显示当前状态：**{{ui:hudDomain.status.on}}**、**{{ui:hudDomain.status.dailyHidden}}**（打开了日常场景自动隐藏）或 **{{ui:hudDomain.status.off}}**。左侧栏 **{{ui:routes.tools.skillMonitor}}** 旁的圆点也表示浮窗在显示。
+
+每个区域是否显示，由对应标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 决定；标签上的绿点表示已显示。每个开关都**按方案保存**，不同职业方案可以显示不同的区域。浮窗总开关没开时，标签顶部会提示并提供开启按钮。
 
 ## 浮窗区域
 
-职业资源使用页面顶部的 **{{ui:skillMonitor.profile.classLabel}}**。资源开关关闭时，当前职业及 **{{ui:skillMonitor.profile.changeClass}}** 入口仍会显示；该入口将键盘焦点移到顶部职业选择框。
+资源条使用页面顶部 **{{ui:skillMonitor.main.general.title}}** 卡片里 **{{ui:skillMonitor.profile.classLabel}}** 选择的职业。**{{ui:skillMonitor.tabs.resource}}** 标签显示当前职业及 **{{ui:skillMonitor.profile.changeClass}}** 入口；该入口将键盘焦点移到职业选择框。
 
-| 区域             | 内容来源                                                  |
-| ---------------- | --------------------------------------------------------- |
-| **技能CD区**     | [技能 CD](./skill-cd.md)；每个技能区域都是独立的区域      |
-| **资源监控区**   | 当前职业的能量、层数等资源                                |
-| **角色属性区**   | [角色面板](./panel-attr.md)                               |
-| **自定义监控区** | [自定义监控](./custom-panel.md)，每个监控区是一个独立区域 |
-| **血量护盾区**   | [血量护盾区](./shield.md)                                 |
-| **Buff覆盖率区** | [Buff 覆盖率](./buff-coverage.md)                         |
+| 区域 | 开关所在标签 | 内容来源 |
+| --- | --- | --- |
+| **技能CD区** | **{{ui:skillMonitor.tabs.skillCd}}** | [技能 CD](./skill-cd.md)；每个技能区域都是独立的区域 |
+| **资源监控区** | **{{ui:skillMonitor.tabs.resource}}** | 当前职业的能量、层数等资源，见下方 [资源分区](#资源分区) |
+| **角色属性区** | **{{ui:skillMonitor.tabs.panelAttr}}** | [角色面板](./panel-attr.md) |
+| **自定义监控区** | **{{ui:skillMonitor.tabs.customPanel}}** | [自定义监控](./custom-panel.md)，每个监控区是一个独立区域 |
+| **血量护盾区** | **{{ui:skillMonitor.tabs.shieldDetail}}** | [血量护盾区](./shield.md) |
+| **Buff覆盖率区** | **{{ui:skillMonitor.tabs.buffCoverage}}** | [Buff 覆盖率](./buff-coverage.md) |
 
 Buff 图标（独立模式下每个 Buff、分组模式下每个分组）会作为独立区域出现在浮窗中，是否显示由 [Buff 监控](./buff.md) 中的选择决定。
 
 ### 资源分区
 
-**{{ui:skillMonitor.overlay.resourceSections}}** 把当前职业的资源拆成几个小块，每一块都可以**单独显示 / 隐藏、单独拖动**。样式按游戏内的资源栏还原，下图是各职业的示例（数值仅作演示）：
+**{{ui:skillMonitor.tabs.resource}}** 标签里的 **{{ui:skillMonitor.overlay.resourceSections}}** 把当前职业的资源拆成几个小块，每一块都可以**单独显示 / 隐藏、单独拖动**。样式按游戏内的资源栏还原，下图是各职业的示例（数值仅作演示）：
 
 ![各职业的资源条和资源点](../../../shared/img/monitor/resource_1.zh-CN.png)
 
@@ -35,15 +37,17 @@ Buff 图标（独立模式下每个 Buff、分组模式下每个分组）会作�
 
 ![资源区中的愈合三花倒计时](../../../shared/img/changelog/v0.2.4_1.gif)
 
-**{{ui:skillMonitor.overlay.resourceTextStyle}}**（在资源分区开关下方）调整资源条、资源点和盾条上数字（例如 `100/400`）的字号和颜色，松开滑条后保存。职业计数用的是游戏数字图，不受影响。
+**{{ui:skillMonitor.overlay.resourceTextStyle}}**（同在 **{{ui:skillMonitor.tabs.resource}}** 标签）调整资源条、资源点和盾条上数字（例如 `100/400`）的字号和颜色，松开滑条后保存。职业计数用的是游戏数字图，不受影响。
 
 ### 文字样式
 
-**{{ui:skillMonitor.overlay.sharedTextStyle}}** 统一调整技能、资源和 Buff 图标上的文字大小与颜色。
+页面顶部 **{{ui:skillMonitor.main.general.title}}** 卡片里的 **{{ui:hudTextStyle.base.title}}** 设定文字阴影和背景：技能 CD、Buff 图标等图标类面板直接使用；文字面板（文字 Buff、角色属性、自定义监控、血量护盾、Buff 覆盖率）在自己的样式里打开 **{{ui:overlay.style.followBase}}** 后也跟随这里，关闭后恢复面板自己的设置。
+
+升级到这个版本时，原本就和默认样式一致的文字面板会自动打开跟随，显示效果不变；导入别人分享的方案也一样。
 
 ## 编辑布局
 
-1. 点击页面顶部 **{{ui:skillMonitor.layout.editOverlayLayout}}**。浮窗暂时铺满所在的显示器，每个面板出现边框和名称，按钮变为 **{{ui:hudEdit.done}}**。
+1. 点击页面顶部 **{{ui:hudEdit.open}}**。浮窗暂时铺满所在的显示器，每个面板出现边框和名称，按钮变为 **{{ui:hudEdit.done}}**。
 2. 拖动面板移动位置，拖动面板角上的圆点缩放。面板可以放在屏幕上任意位置，包括游戏窗口外面。
 3. 点击 **{{ui:hudEdit.done}}** 或按 `Esc` 退出编辑。浮窗恢复点击穿透，并且只占面板所在的区域，不会盖住其他程序。
 
@@ -73,7 +77,7 @@ Buff 图标（独立模式下每个 Buff、分组模式下每个分组）会作�
 | **{{ui:hudEdit.resetPanel}}** | 选中面板后出现，只重置这一个面板 |
 | **{{ui:hudEdit.monitor}}** | 有多个显示器时出现，把浮窗换到另一个显示器，面板的相对位置不变 |
 
-工具栏上会显示正在编辑的方案：技能监控、怪物监控和伤害数字的位置分别保存在各自的方案里，换方案后位置跟着切换；小地图的位置所有方案通用。
+工具栏上会显示正在编辑的方案：**{{ui:hudEdit.layer.game}}**、**{{ui:hudEdit.layer.monster}}** 和 **{{ui:hudEdit.layer.damage}}** 的位置分别保存在各自的方案里，换方案后位置跟着切换；**{{ui:hudEdit.layer.minimap}}** 的位置所有方案通用。
 
 编辑时按 `Alt` + `Tab` 切到其他窗口，浮窗会让到后面，方便同时在设置页修改；点回浮窗即可继续编辑。
 

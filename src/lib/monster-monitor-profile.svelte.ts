@@ -14,6 +14,7 @@ import {
   createDefaultMonsterMonitorProfile,
   createReferenceMonsterMonitorProfile,
   deepCloneSettings,
+  ensureOverlayTextStyle,
   ensureTeammateCdPanelStyle,
   ensureTeammatePanelStyle,
   extractMonsterProfileData,
@@ -285,5 +286,6 @@ export function normalizeMonsterProfileStyles<
     rosterPanelStyle: normalizeRosterPanelStyle(
       profile.rosterPanelStyle ?? defaults.rosterPanelStyle,
     ),
+    hudTextStyle: ensureOverlayTextStyle(profile.hudTextStyle),
   };
 }

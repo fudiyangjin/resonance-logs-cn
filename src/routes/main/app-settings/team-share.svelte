@@ -3,7 +3,7 @@
   import { commands, type TeamShareStatus } from "$lib/bindings";
   import { t } from "$lib/i18n/index.svelte";
   import { teamShareStatus } from "$lib/stores/team-share-status.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
   let enabled = $state(false);
   let error = $state<string | null>(null);

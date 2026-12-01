@@ -6,8 +6,10 @@
     pruneUnusedSkillDamageFonts,
   } from "$lib/skill-damage-profile.svelte";
   import { createSkillDamageGroup } from "$lib/skill-damage-settings";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import SkillDamageGroupEditor from "./skill-damage-group-editor.svelte";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
+  import { Button } from "$lib/components/ui/button";
 
   const profile = $derived(activeSkillDamageProfile());
   const groups = $derived(profile?.groups ?? []);
@@ -35,54 +37,54 @@
 </script>
 
 {#if profile}
-  <section class="space-y-4 rounded-lg border p-4">
-    <div class="flex justify-end">
+  <SettingsCard title={t("skillMonitor.main.general.title")}>
+    {#snippet actions()}
       <SharePageButton domains={["damage"]} />
-    </div>
-    <SettingsSwitch
-      bind:checked={profile.enabled}
-      label={t("skillDamage.enabled")}
-    />
+    {/snippet}
     <SettingsSwitch
       bind:checked={profile.autoHideInDailyScenes}
       label={t("skillDamage.autoHideInDailyScenes.label")}
       description={t("skillDamage.autoHideInDailyScenes.description")}
     />
-    <div class="flex flex-wrap items-center gap-2">
-      <label class="text-sm"
-        >{t("skillDamage.group")}
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="text-muted-foreground flex flex-col gap-1 text-xs">
+        {t("skillDamage.group")}
         <select
-          class="bg-background rounded border p-2"
+          class="h-9 min-w-48 px-2 text-sm"
           value={selected?.id ?? ""}
           onchange={(event) => (selectedId = event.currentTarget.value)}
         >
-          {#each groups as group (group.id)}<option value={group.id}
-              >{group.name || t("skillDamage.defaultGroup")}</option
-            >{/each}
+          {#each groups as group (group.id)}
+            <option value={group.id}>
+              {group.name || t("skillDamage.defaultGroup")}
+            </option>
+          {/each}
         </select>
       </label>
-      <button class="rounded border px-3 py-2 text-sm" onclick={addGroup}
-        >{t("skillDamage.addGroup")}</button
-      >
+      <Button variant="outline" onclick={addGroup}>
+        {t("skillDamage.addGroup")}
+      </Button>
       {#if selected}
-        <button
-          class="rounded border px-3 py-2 text-sm"
-          onclick={deleteSelectedGroup}>{t("skillDamage.deleteGroup")}</button
-        >
+        <Button variant="outline" class="text-destructive" onclick={deleteSelectedGroup}>
+          {t("skillDamage.deleteGroup")}
+        </Button>
       {/if}
     </div>
-    {#if selected}<label class="flex items-center gap-2 text-sm"
-        >{t("skillDamage.groupName")}<input
-          class="bg-background flex-1 rounded border p-2"
+    {#if selected}
+      <label class="text-muted-foreground flex flex-col gap-1 text-xs">
+        {t("skillDamage.groupName")}
+        <input
+          class="border-input bg-background text-foreground h-9 rounded-md border px-2 text-sm"
           placeholder={t("skillDamage.defaultGroup")}
           bind:value={selected.name}
-        /></label
-      >{/if}
-  </section>
+        />
+      </label>
+    {/if}
+  </SettingsCard>
   {#if selected}
     <!-- Copied profiles share group ids, so the key includes the profile. -->
-    {#key `${profile.id}:${selected.id}`}<SkillDamageGroupEditor
-        group={selected}
-      />{/key}
+    {#key `${profile.id}:${selected.id}`}
+      <SkillDamageGroupEditor group={selected} />
+    {/key}
   {/if}
 {/if}

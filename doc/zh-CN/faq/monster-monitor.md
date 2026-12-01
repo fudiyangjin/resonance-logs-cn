@@ -1,6 +1,6 @@
 # 常见问题 · 怪物监控
 
-相关说明：[怪物监控](../features/monster/README.md) · [目标 Buff](../features/monster/buff.md) · [Boss DBM](../features/monster/boss-dbm.md) · [实体持续](../features/monster/entity-duration.md) · [启用窗口](../features/monster/overlay.md)
+相关说明：[怪物监控](../features/monster/README.md) · [目标 Buff](../features/monster/buff.md) · [Boss DBM](../features/monster/boss-dbm.md) · [实体持续](../features/monster/entity-duration.md) · [浮窗显示与布局](../features/monster/overlay.md)
 
 ### 怪物监控和实时监控有什么区别？
 
@@ -16,13 +16,13 @@
 ### 木桩或小怪上看不到 Buff？
 
 1. 木桩不是当前攻击目标：先对它造成伤害。
-2. 怪物监控或浮窗没打开：确认 **{{ui:monsterMonitor.enabled}}** 已开启，并点了 **{{ui:monsterMonitor.actions.toggleOverlay}}**。
+2. 怪物监控或浮窗没打开：点页头的 **{{ui:hudDomain.toggle.show}}**，确认页头显示 **{{ui:hudDomain.status.on}}**。
 3. 没有添加要看的 Buff：在 **{{ui:monsterMonitor.tabs.buff}}** 中加入，或先开启「监控全部」查找名称。
 4. 目标已经死亡：数据停止更新，换一个目标。
 
 ### 看不到 Boss DBM 预警？
 
-1. **Boss DBM 区** 默认关闭，在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开。
+1. **Boss DBM 区** 默认关闭，在 **{{ui:monsterMonitor.tabs.bossDbm}}** 标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**。
 2. 确认怪物监控和浮窗都已打开。
 3. 不是所有 Boss 技能都有预警事件，没有事件时该区域不显示（编辑布局模式下能看到占位）。
 

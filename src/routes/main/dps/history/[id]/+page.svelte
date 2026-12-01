@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import type { EncounterDetailData, EncounterRangeData } from "$lib/bindings";
   import { commands } from "$lib/bindings";
   import DeathList from "$lib/components/death-replay/death-list.svelte";
@@ -84,27 +84,27 @@
   ];
 
   const encounterId = $derived.by(() => {
-    const parsed = Number.parseInt($page.params.id ?? "", 10);
+    const parsed = Number.parseInt(page.params.id ?? "", 10);
     return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
   });
 
   // ---- URL-driven drill-down state (refresh / back-forward safe) ----------
-  const entityUuid = $derived($page.url.searchParams.get("entityUuid"));
+  const entityUuid = $derived(page.url.searchParams.get("entityUuid"));
   const skillType = $derived(
-    ($page.url.searchParams.get("skillType") ?? "dps") as HistorySkillType,
+    (page.url.searchParams.get("skillType") ?? "dps") as HistorySkillType,
   );
   const selectedSkillTargetUuid = $derived(
-    $page.url.searchParams.get("targetEntityUuid"),
+    page.url.searchParams.get("targetEntityUuid"),
   );
   const selectedTakenMonsterId = $derived(
-    $page.url.searchParams.get("takenMonsterId"),
+    page.url.searchParams.get("takenMonsterId"),
   );
   // The death branch is handled separately; this narrows the skill view type.
   const skillViewType = $derived(
     skillType === "death" ? ("dps" as const) : skillType,
   );
   const selectedDeathTs = $derived.by(() => {
-    const raw = $page.url.searchParams.get("deathTs");
+    const raw = page.url.searchParams.get("deathTs");
     if (!raw) return null;
     const parsed = Number(raw);
     return Number.isFinite(parsed) ? parsed : null;
@@ -577,7 +577,7 @@
 
   // ---- Navigation (URL query driven) ----------------------------------------
   function navigateWith(mutate: (sp: SvelteURLSearchParams) => void) {
-    const sp = new SvelteURLSearchParams($page.url.searchParams);
+    const sp = new SvelteURLSearchParams(page.url.searchParams);
     mutate(sp);
     const qs = sp.toString();
     goto(`/main/dps/history/${encounterId}${qs ? `?${qs}` : ""}`);
@@ -689,7 +689,7 @@
 
   function backToHistory() {
     // Return to the history list while preserving list state.
-    const sp = new SvelteURLSearchParams($page.url.searchParams);
+    const sp = new SvelteURLSearchParams(page.url.searchParams);
     sp.delete("entityUuid");
     sp.delete("skillType");
     sp.delete("targetEntityUuid");

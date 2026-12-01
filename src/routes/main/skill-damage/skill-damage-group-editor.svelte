@@ -35,8 +35,8 @@
   import DamageNumberStyleEditor from "./damage-number-style-editor.svelte";
   import SecondsInput from "./seconds-input.svelte";
   import SkillDamageIconPicker from "./skill-damage-icon-picker.svelte";
-  import SettingsFilePicker from "../dps/settings/settings-file-picker.svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsFilePicker from "$lib/components/settings/settings-file-picker.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
   let { group }: { group: SkillDamageGroup } = $props();
 
@@ -163,7 +163,7 @@
   <label class="flex items-center gap-2 text-sm"
     >{t("skillDamage.displayMode")}
     <select
-      class="bg-background rounded border p-2"
+      class="p-2"
       bind:value={group.displayMode}
     >
       <option value="merge">{t("skillDamage.mergeMode")}</option><option
@@ -188,7 +188,7 @@
   <label class="flex items-center gap-2 text-sm"
     >{t("skillDamage.labelMode")}
     <select
-      class="bg-background rounded border p-2"
+      class="p-2"
       value={group.labelMode}
       onchange={(event) =>
         setLabelMode(event.currentTarget.value as SkillDamageLabelMode)}
@@ -231,7 +231,7 @@
       <label class="flex items-center gap-2 text-sm"
         >{t("skillDamage.scrollDirection")}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group.scrollDirection}
         >
           <option value="up">{t("skillDamage.scrollUp")}</option><option
@@ -265,7 +265,7 @@
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.maxVisible")}
       <select
-        class="bg-background rounded border p-2"
+        class="p-2"
         bind:value={group.maxVisible}
       >
         {#each Array.from({ length: SKILL_DAMAGE_MAX_VISIBLE }, (_, index) => index + 1) as count (count)}<option
@@ -283,7 +283,7 @@
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.format")}
       <select
-        class="bg-background rounded border p-2"
+        class="p-2"
         bind:value={group.format}
       >
         <option value="integer">{t("skillDamage.integer")}</option>
@@ -296,7 +296,7 @@
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.animation")}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group.animation}
         >
           {#each SKILL_DAMAGE_ANIMATIONS as animation (animation)}
@@ -347,7 +347,7 @@
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.fontSource")}
       <select
-        class="bg-background rounded border p-2"
+        class="p-2"
         value={group.fontId ?? ""}
         onchange={(event) => selectFont(event.currentTarget.value || null)}
       >
@@ -398,7 +398,7 @@
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.fontWeight")}
         <select
-          class="bg-background rounded border p-2"
+          class="p-2"
           bind:value={group.fontWeight}
         >
           {#each SKILL_DAMAGE_FONT_WEIGHTS as weight (weight)}<option

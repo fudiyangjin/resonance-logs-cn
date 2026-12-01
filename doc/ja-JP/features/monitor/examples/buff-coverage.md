@@ -11,7 +11,7 @@
 
 ## ステップ 2：オーバーレイに表示するか決める
 
-- 戦闘中に自分の稼働率をリアルタイムで見たい場合：その項目の **{{ui:skillMonitor.buffCoverage.entry.showInLive}}** をオンにし、[ウィンドウを有効化](.././overlay.md) で **バフ稼働率エリア** をオンにします。
+- 戦闘中に自分の稼働率をリアルタイムで見たい場合：その項目の **{{ui:skillMonitor.buffCoverage.entry.showInLive}}** をオンにし、**{{ui:skillMonitor.tabs.buffCoverage}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにします（[オーバーレイの表示とレイアウト](.././overlay.md) を参照）。
 - 後で振り返るだけの場合：オフのままで構いません。集計は通常どおり行われます。
 
 ![リアルタイムの稼働率](../../../../shared/img/changelog/v0.2.3_1.png)

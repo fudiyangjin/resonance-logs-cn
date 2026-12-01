@@ -4,9 +4,9 @@
 
 ## 开启
 
-1. 确认 **{{ui:monsterMonitor.enabled}}** 已开启。
-2. 在 **{{ui:monsterMonitor.tabs.overlay}}** 中打开 **Boss DBM 区**（默认关闭）。
-3. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，把预警区拖到屏幕中上方显眼的位置。编辑模式下会显示占位条，便于在没有战斗时摆位。
+1. 确认页头显示 **{{ui:hudDomain.status.on}}**（未开启时点 **{{ui:hudDomain.toggle.show}}**）。
+2. 在本标签顶部打开 **{{ui:hudPanel.showOnOverlay}}**（默认关闭）。
+3. 点击 **{{ui:hudEdit.open}}**，把预警区拖到屏幕中上方显眼的位置。编辑模式下会显示占位条，便于在没有战斗时摆位。
 
 **不需要**手动添加要监控的技能：Boss 释放带 DBM 标记的机制时自动出现，结束后自动消失，多条同时进行时按时间排序。
 

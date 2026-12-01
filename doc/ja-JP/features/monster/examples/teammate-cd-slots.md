@@ -20,8 +20,8 @@
 
 ## ステップ 3：パーティ表示に合わせる
 
-1. **{{ui:monsterMonitor.tabs.overlay}}** で **味方 CD エリア** をオンにし、表示方式は **{{ui:monsterMonitor.teammateCd.mode.slots}}** のままにします。
-2. **{{ui:monsterMonitor.actions.editLayout}}** をクリックし、**{{ui:monsterMonitor.teammateCd.slots.editKind}}** で **{{ui:monsterOverlay.teammateCd.slotKind.five}}** を選びます。
+1. **{{ui:monsterMonitor.tabs.teammateCd}}** タブ上部の **{{ui:hudPanel.showOnOverlay}}** をオンにし、表示方式は **{{ui:monsterMonitor.teammateCd.mode.slots}}** のままにします。
+2. **{{ui:hudEdit.open}}** をクリックし、**{{ui:monsterMonitor.teammateCd.slots.editKind}}** で **{{ui:monsterOverlay.teammateCd.slotKind.five}}** を選びます。
 3. 番号付きのプレースホルダーアイコンをドラッグして、1 番目のマスをパーティ表示の 1 行目の横に合わせます。次に **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}** を調整して、5 番目のマスを 5 行目に合わせます。
 4. **{{ui:monsterMonitor.teammateCd.slots.side}}** で、アイコンをどちら側へ並べるか決めます。
 

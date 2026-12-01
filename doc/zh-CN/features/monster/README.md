@@ -23,16 +23,16 @@
 
 | 开关 | 作用 |
 | --- | --- |
-| **{{ui:monsterMonitor.enabled}}** | 总开关 |
+| **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}**（页头） | 总开关；页头下方显示当前状态 |
 | **{{ui:monsterMonitor.autoHideInDailyScenes.label}}** | 在日常场景自动隐藏浮窗 |
-| **{{ui:monsterMonitor.actions.toggleOverlay}}** | 显示 / 隐藏怪物遮罩 |
-| **{{ui:monsterMonitor.actions.editLayout}}** | 拖动、缩放各区域；无实时数据时显示占位预览 |
+| **{{ui:hudEdit.open}}** | 拖动、缩放各区域；无实时数据时显示占位预览 |
+| **{{ui:hudTextStyle.base.title}}** | 打开 **{{ui:overlay.style.followBase}}** 的面板跟随这里的文字阴影和背景 |
 
-怪物监控有自己的**配置子方案**（新建、重命名、删除），总方案会引用其中一个，见 [监控方案](../app/loadouts.md)。
+怪物监控有自己的**配置子方案**，在页头右侧的下拉里切换、新建、重命名、删除，总方案会引用其中一个，见 [监控方案](../app/loadouts.md)。
 
 ## 页面结构
 
-标签按 **{{ui:monsterMonitor.tabGroups.target}}**、**{{ui:monsterMonitor.tabGroups.team}}**、**{{ui:monsterMonitor.tabGroups.alert}}**、**{{ui:monsterMonitor.tabGroups.window}}** 分组，窗口较窄时整组换行。标签上的绿点表示对应区域已在怪物遮罩中显示，开关在 **{{ui:monsterMonitor.tabs.overlay}}** 中。
+标签按 **{{ui:monsterMonitor.tabGroups.target}}**、**{{ui:monsterMonitor.tabGroups.team}}**、**{{ui:monsterMonitor.tabGroups.alert}}** 分组，窗口较窄时整组换行。每个标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 决定对应区域是否出现在怪物遮罩中，标签上的绿点表示已显示。
 
 | 标签 | 文档 | 例 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@
 | **{{ui:monsterMonitor.tabs.bossDbm}}** | [Boss DBM](./boss-dbm.md) | [给 Boss 技能起别名并语音预警](./examples/boss-alias.md) |
 | **{{ui:monsterMonitor.tabs.monsterSkill}}** | [怪物技能](./monster-skill.md) | [精英怪危险读条提醒](./examples/elite-cast-warning.md) |
 | **{{ui:monsterMonitor.tabs.entityDuration}}** | [实体持续](./entity-duration.md) | [显示镰车剩余时间](./examples/scythe-cart.md) |
-| **{{ui:monsterMonitor.tabs.overlay}}** | [启用窗口](./overlay.md) | [按职责摆好怪物遮罩](./examples/tank-overlay.md) |
+| 各标签顶部的 **{{ui:hudPanel.showOnOverlay}}** | [浮窗显示与布局](./overlay.md) | [按职责摆好怪物遮罩](./examples/tank-overlay.md) |
 
 ## 和实时监控有什么不同
 

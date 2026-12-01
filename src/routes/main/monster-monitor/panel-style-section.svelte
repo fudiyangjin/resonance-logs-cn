@@ -6,14 +6,18 @@
    */
   import type { Snippet } from "svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
-  import type { CustomPanelStyle } from "$lib/settings-store";
+  import {
+    SETTINGS,
+    ensureOverlayTextStyle,
+    type CustomPanelStyle,
+  } from "$lib/settings-store";
   import type {
     HudPanelKey,
     PanelColorPatch,
     PanelColors,
   } from "$lib/hud-color-schemes";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
-  import OverlayTextStyleFields from "../skill-monitor/overlay-text-style-fields.svelte";
+  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
 
   interface Props {
     /** Omitted when the tab already titles the section. */
@@ -34,6 +38,10 @@
     /** Rendered between the colors and the text style switches. */
     footer?: Snippet | undefined;
   }
+
+  const monsterBaseTextStyle = $derived(
+    ensureOverlayTextStyle(SETTINGS.monsterMonitor.state.hudTextStyle),
+  );
 
   let {
     titleKey,
@@ -112,6 +120,9 @@
     onTextShadowEnabled={(v) => updatePanelStyle("textShadowEnabled", v)}
     onBackgroundEnabled={(v) => updatePanelStyle("backgroundEnabled", v)}
     onBackgroundOpacity={(v) => updatePanelStyle("backgroundOpacity", v)}
+    followBase={panelStyle.followBase}
+    onFollowBase={(v) => updatePanelStyle("followBase", v)}
+    base={monsterBaseTextStyle}
   />
 </section>
 
@@ -122,8 +133,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.22);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
     font-size: 13px;
     color: var(--foreground, #fff);
   }

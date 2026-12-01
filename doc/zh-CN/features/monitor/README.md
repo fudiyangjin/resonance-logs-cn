@@ -14,9 +14,9 @@
 
 ## 顶部开关
 
-顶部的 **{{ui:skillMonitor.profile.title}}** 显示当前总方案、实际引用的监控配置及 **{{ui:skillMonitor.profile.classLabel}}**。配置名称不决定职业；请以职业选择框为准。技能 CD 和资源设置中的 **{{ui:skillMonitor.profile.changeClass}}** 都会定位到这里。
+页头右侧的 **{{ui:skillMonitor.profile.title}}** 下拉显示当前总方案实际引用的监控配置（名称后是职业），也可以在这里新建、复制、重命名和删除。页面顶部 **{{ui:skillMonitor.main.general.title}}** 卡片里的 **{{ui:skillMonitor.profile.classLabel}}** 决定职业；配置名称不决定职业，请以职业选择框为准。技能 CD 和资源设置中的 **{{ui:skillMonitor.profile.changeClass}}** 都会定位到这里。
 
-多个总方案共用配置时，会列出共用方案。修改职业会影响它们；可选择 **{{ui:skillMonitor.profile.copyForCurrent}}**，保留其他方案原来的配置。顶部的 **{{ui:skillMonitor.profile.copy}}** 也可复制完整监控配置并仅关联当前方案。
+多个总方案共用配置时，会列出共用方案。修改职业会影响它们；可选择 **{{ui:skillMonitor.profile.copyForCurrent}}**，保留其他方案原来的配置。配置下拉里的 **{{ui:skillMonitor.profile.copy}}** 也可复制完整监控配置并仅关联当前方案。
 
 切换职业前若已有监控技能或技能语音，会先显示将清空的数量；取消不会修改配置。确认后清空技能及技能语音，保留技能区域尺寸、其他监控内容和资源布局。共用配置即使没有技能，也会先确认。
 
@@ -24,10 +24,10 @@
 
 | 开关                                                     | 作用                                             |
 | -------------------------------------------------------- | ------------------------------------------------ |
-| **{{ui:skillMonitor.main.enabled.label}}**               | 总开关，关闭后浮窗不再接收数据                   |
+| **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}**（页头）  | 总开关，关闭后浮窗不再接收数据；页头下方显示当前状态 |
 | **{{ui:skillMonitor.main.autoHideInDailyScenes.label}}** | 在主城等日常场景自动隐藏浮窗，进入战斗场景后恢复 |
-| **{{ui:skillMonitor.layout.toggleOverlayWindow}}**       | 显示 / 隐藏浮窗                                  |
-| **{{ui:skillMonitor.layout.editOverlayLayout}}**         | 进入布局编辑，拖动和缩放各个区域                 |
+| **{{ui:hudEdit.open}}**         | 进入布局编辑，拖动和缩放各个区域                 |
+| **{{ui:hudTextStyle.base.title}}** | 图标类面板的文字阴影和背景；文字面板打开 **{{ui:overlay.style.followBase}}** 后也跟随 |
 
 ## 页面结构
 
@@ -39,7 +39,9 @@
 | **{{ui:skillMonitor.tabs.customPanel}}**  | 因子区、赛季节点区、自由组合的 Buff 与计数器 | [自定义监控](./custom-panel.md)   | [自动显示因子能量与赛季节点](./examples/factor-energy.md) · [用预设计数器盯炎角的绝对幸运](./examples/preset-counter.md)                                                         |
 | **{{ui:skillMonitor.tabs.shieldDetail}}** | HP 与护盾条                                  | [血量护盾区](./shield.md)         | [坦克看还能扛多少](./examples/tank-shield.md)                                                                                                                                    |
 | **{{ui:skillMonitor.tabs.buffCoverage}}** | 增益覆盖率                                   | [Buff 覆盖率](./buff-coverage.md) | [复盘队伍的增益覆盖率](./examples/buff-coverage.md) · [在实时窗口查看历史战斗的 Buff 覆盖率](../dps/examples/live-buff-coverage.md)                                              |
-| **{{ui:skillMonitor.tabs.overlay}}**      | 控制以上各区域是否显示                       | [启用窗口与布局](./overlay.md)    | [用资源分区盯职业资源](./examples/resource-bar.md)                                                                                                                               |
+| **{{ui:skillMonitor.tabs.resource}}**     | 职业资源条、资源点和职业计数                 | [浮窗显示与布局](./overlay.md#资源分区) | [用资源分区盯职业资源](./examples/resource-bar.md)                                                                                                                               |
+
+每个标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 决定这一区域是否出现在浮窗中，标签上的绿点表示已显示，见 [浮窗显示与布局](./overlay.md)。
 
 所有配置都保存在当前总方案的 **技能监控子方案** 中，切换方案即可整套切换，见 [监控方案](../app/loadouts.md)。
 

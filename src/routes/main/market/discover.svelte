@@ -152,7 +152,7 @@
       {/if}
     </div>
     <select
-      class="border-border/60 bg-muted/30 text-foreground h-9 rounded border px-2 text-sm"
+      class="h-9 px-2 text-sm"
       value={String(specMode)}
       onchange={(event) => setSpec(event.currentTarget.value)}
       aria-label={t("share.market.spec.label")}
@@ -168,7 +168,7 @@
       {/each}
     </select>
     <select
-      class="border-border/60 bg-muted/30 text-foreground h-9 rounded border px-2 text-sm"
+      class="h-9 px-2 text-sm"
       bind:value={domain}
       aria-label={t("share.market.discover.domain")}
     >
@@ -178,7 +178,7 @@
       {/each}
     </select>
     <select
-      class="border-border/60 bg-muted/30 text-foreground h-9 rounded border px-2 text-sm"
+      class="h-9 px-2 text-sm"
       bind:value={sort}
       aria-label={t("share.market.discover.sort")}
     >

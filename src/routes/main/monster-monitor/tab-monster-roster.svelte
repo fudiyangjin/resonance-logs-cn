@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import SettingsSwitch from "../dps/settings/settings-switch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import IdSearchResultGrid, {
     type IdSearchResultItem,
   } from "$lib/components/IdSearchResultGrid.svelte";
@@ -171,7 +171,7 @@
   <label class="style-field">
     <span>{t("monsterMonitor.roster.hpSortDirection")}</span>
     <select
-      class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1 text-sm"
+      class="px-2 py-1 text-sm"
       value={options.hpSortDirection}
       onchange={(event) => {
         const hpSortDirection = event.currentTarget.value;
@@ -349,8 +349,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.22);
+    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
     font-size: 13px;
     color: var(--foreground, #fff);
   }
@@ -365,7 +365,7 @@
     align-items: center;
     gap: 6px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid var(--border);
     padding: 4px 10px;
     font-size: 13px;
     transition:
@@ -374,20 +374,20 @@
   }
 
   .blocked-chip:hover {
-    border-color: rgba(248, 113, 113, 0.55);
-    background: rgba(127, 29, 29, 0.24);
+    border-color: color-mix(in oklch, var(--destructive) 55%, transparent);
+    background: color-mix(in oklch, var(--destructive) 15%, transparent);
   }
 
   .refresh-button {
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid var(--border);
     padding: 4px 10px;
     font-size: 12px;
     color: var(--foreground, #fff);
   }
 
   .refresh-button:hover {
-    border-color: rgba(96, 165, 250, 0.65);
-    background: rgba(30, 41, 59, 0.55);
+    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+    background: var(--muted);
   }
 </style>

@@ -134,7 +134,7 @@
 
         {#if enabled}
           <select
-            class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+            class="px-1.5 py-1 text-xs"
             value={binding.source}
             onchange={(ev) =>
               setSource(
@@ -152,7 +152,7 @@
           <label class="flex items-center gap-1 text-xs text-muted-foreground">
             <span>{t("voice.binding.priority")}</span>
             <select
-              class="border-border/60 bg-muted/30 text-foreground rounded border px-1.5 py-1 text-xs"
+              class="px-1.5 py-1 text-xs"
               value={priority ?? ""}
               onchange={(ev) => {
                 const value = (ev.currentTarget as HTMLSelectElement).value;
@@ -346,7 +346,7 @@
           {/if}
         {:else}
           <select
-            class="border-border/60 bg-muted/30 text-foreground w-full rounded border px-2 py-1 text-xs"
+            class="w-full px-2 py-1 text-xs"
             value={binding.phraseId}
             onchange={(ev) =>
               updateSubjectEvent(subject, event.eventKind, {

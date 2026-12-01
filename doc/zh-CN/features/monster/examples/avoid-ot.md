@@ -6,8 +6,8 @@
 
 ## 第 1 步：打开仇恨列表区
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.overlay}}**，打开 **仇恨列表区**（默认关闭）。
-2. 点击 **{{ui:monsterMonitor.actions.editLayout}}**，把仇恨列表拖到 Boss 血条附近，视线不用离开 Boss 太远。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.hate}}**，打开顶部的 **{{ui:hudPanel.showOnOverlay}}**（默认关闭）。
+2. 点击 **{{ui:hudEdit.open}}**，把仇恨列表拖到 Boss 血条附近，视线不用离开 Boss 太远。
 
 ## 第 2 步：调整显示
 

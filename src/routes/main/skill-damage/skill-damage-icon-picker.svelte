@@ -119,7 +119,7 @@
 <div class="space-y-3">
   <label class="flex items-center gap-2 text-sm"
     >{t("skillDamage.iconCategory")}
-    <select class="bg-background rounded border p-2" bind:value={category}>
+    <select class="p-2" bind:value={category}>
       <option value="skill">{t("skillDamage.skillIcons")}</option>
       <option value="talent">{t("skillDamage.talentIcons")}</option>
     </select>
