@@ -503,6 +503,8 @@ export function resolveVoicePriority(priority: number | undefined): number {
 export type VoiceEventConfig = {
   enabled: boolean;
   phrase: VoicePhraseBinding;
+  /** Local buff gain only. An absent value broadcasts on initial gain. */
+  minimumBuffStacks?: number | undefined;
   /** Monster skill only. An absent value starts the phrase on detection. */
   castDelaySeconds?: number | undefined;
   /** Monster skill only. Count down to the end of its display time. */

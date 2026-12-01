@@ -3086,6 +3086,7 @@ export const enUSMessages = {
   "voice.phrases.generate.stage": "{stage}: {status}",
   "voice.phrases.generate.summary": "{completed} completed, {failed} failed",
 
+  "voice.binding.minimumBuffStacks": "Broadcast on stack increases to {stacks} or above",
   "voice.binding.event.gained": "Broadcast on gain",
   "voice.binding.event.expiring": "Broadcast x seconds before expiry",
   "voice.binding.event.lost": "Broadcast on expiry",

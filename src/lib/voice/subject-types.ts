@@ -209,6 +209,7 @@ export interface VoiceSubjectAdapter<
     subject: S,
     eventKind: VoiceBindingEventKind,
     secondsBefore: number,
+    config?: VoiceEventConfigAny,
   ): VoiceTrigger | null;
   language(view: VoiceBindingView): VoiceLanguage;
 }

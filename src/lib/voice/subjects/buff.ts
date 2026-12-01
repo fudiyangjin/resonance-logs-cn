@@ -150,11 +150,22 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
       ),
     }));
   },
-  trigger: (subject, eventKind, secondsBefore) =>
-    buffTrigger(
-      { kind: "buff", buffId: subject.buffId },
-      eventKind,
-      secondsBefore,
-    ),
+  trigger: (subject, eventKind, secondsBefore, config) => {
+    const target = { kind: "buff" as const, buffId: subject.buffId };
+    const minimumStacks = config?.minimumBuffStacks;
+    if (
+      eventKind === "gained" &&
+      minimumStacks !== undefined &&
+      Number.isInteger(minimumStacks) &&
+      minimumStacks >= 1 &&
+      minimumStacks <= 2147483647
+    ) {
+      return {
+        subject: target,
+        event: { kind: "buffStacksReached", minimumStacks },
+      };
+    }
+    return buffTrigger(target, eventKind, secondsBefore);
+  },
   language: () => "zhCn",
 };
