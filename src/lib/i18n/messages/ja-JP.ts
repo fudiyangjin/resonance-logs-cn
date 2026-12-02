@@ -3053,6 +3053,7 @@ export const jaJPMessages = {
   "voice.phrases.generate.stage": "{stage}：{status}",
   "voice.phrases.generate.summary": "完了 {completed} 件、失敗 {failed} 件",
 
+  "voice.binding.minimumBuffStacks": "スタックが増加して {stacks} 以上になったときに読み上げ",
   "voice.binding.event.gained": "獲得時に読み上げ",
   "voice.binding.event.expiring": "残り x 秒で読み上げ",
   "voice.binding.event.lost": "終了時に読み上げ",

@@ -2881,6 +2881,7 @@ export const zhCNMessages = {
   "voice.phrases.generate.stage": "{stage}：{status}",
   "voice.phrases.generate.summary": "完成 {completed} 条，失败 {failed} 条",
 
+  "voice.binding.minimumBuffStacks": "叠层后达到或超过 {stacks} 层时播报",
   "voice.binding.event.gained": "生效时播报",
   "voice.binding.event.expiring": "剩 x 秒播报",
   "voice.binding.event.lost": "失效时播报",
