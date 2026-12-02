@@ -10,11 +10,12 @@
 
 切换一次场景后，打开 **{{ui:routes.tools.moduleCalc}}**，点击 **{{ui:moduleCalc.refresh}}**，确认 **{{ui:moduleCalc.dataStatus.title}}** 中的模组数量和背包一致。
 
-## 第 2 步：缩小范围
+## 第 2 步：排除低总值模组和用不上的属性
 
 1. **排除总值低的模组**：拖到 8 左右，观察「总值筛选后」的数量明显下降。
-2. **目标属性**：选中智力加持和暴击专注，只计算带这两种属性的模组。
-3. **{{ui:moduleCalc.filters.excludeAttributes}}**：把明显用不上的属性（例如特攻治疗加持、抵御物理）排除掉。
+2. **{{ui:moduleCalc.filters.excludeAttributes}}**：把明显用不上的属性（例如特攻治疗加持、抵御物理）排除掉。这些属性不再计入得分，带它们的模组仍会参与计算。
+
+这里不用 **{{ui:moduleCalc.filters.targetAttributes}}**：它会直接去掉不带所选属性的模组，容易漏掉好组合。
 
 ## 第 3 步：设置最小要求
 
@@ -27,14 +28,14 @@
 
 1. **{{ui:moduleCalc.settings.moduleCount}}** 选 4 模组，点 **{{ui:moduleCalc.start}}**。
 2. 在结果中点 **{{ui:moduleCalc.results.viewDetail}}**，对比前几名方案：得分接近时，优先选择第三个属性也较高的方案。
+3. 想要更强的组合，就把其中一个要求提到 20 再算一次；没有结果时退回上一次的要求。这样一步一步就能找到当前职业的最强组合。
 
 ## 没有结果怎么办
 
 提示 **{{ui:moduleCalc.error.noSolutions}}**，说明没有任何组合能同时满足条件。依次尝试：
 
 - 把最小要求从 16 降到 12；
-- 调低或取消「排除总值低的模组」；
-- 取消目标属性，只保留最小要求。
+- 调低或取消「排除总值低的模组」。
 
 > [!TIP]
 > 找到满意的方案后，记下每个模组的属性，回到游戏中照着装备即可。

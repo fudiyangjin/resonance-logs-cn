@@ -264,10 +264,17 @@ export const zhCNMessages = {
   "moduleCalc.filters.title": "筛选设置",
   "moduleCalc.filters.minTotalValue": "排除总值低于多少的模组:",
   "moduleCalc.filters.level": "{level}级",
-  "moduleCalc.filters.targetAttributes":
-    "目标属性, 选中后只会计算携带该属性的模组(模组数超过1000时可利用该设置先进行筛选)",
+  "moduleCalc.filters.tip":
+    "推荐直接使用最小属性要求 + 排除属性，一步一步筛选出当前职业的最强组合。",
+  "moduleCalc.filters.targetAttributes": "目标属性",
+  "moduleCalc.filters.targetAttributesHint":
+    "预筛选：只有携带所选属性的模组才会参与计算。请谨慎选择，不要只选一个。",
   "moduleCalc.filters.excludeAttributes": "排除属性",
+  "moduleCalc.filters.excludeAttributesHint":
+    "不筛选模组，仅把所选属性的计算贡献值清零。",
   "moduleCalc.filters.minRequirements": "最小属性要求",
+  "moduleCalc.filters.minRequirementsHint":
+    "方案中该属性的合计值至少达到设定值，例如 20、16。",
   "moduleCalc.filters.selectAttribute": "选择属性",
   "moduleCalc.filters.remove": "移除",
   "moduleCalc.filters.add": "+ 添加",
@@ -3263,7 +3270,7 @@ export const zhCNMessages = {
   "share.market.error.invalid_audio": "有自定义音频格式不受支持（需 0.2–30 秒的 WAV）",
   "share.market.error.generic": "操作失败（{code}）：{message}",
   "appSettings.authorCredential.title": "作者凭证",
-  "appSettings.authorCredential.description": "你生成的分享码归属于本机的匿名凭证（与队伍共享、Boss 血量上报共用）。重装或换电脑后导入它，就能继续更新和删除以前的分享。",
+  "appSettings.authorCredential.description": "你生成的分享码归属于本机的匿名凭证。重装或换电脑后导入它，就能继续更新和删除以前的分享。",
   "appSettings.authorCredential.warning": "凭证文件等同于密码，拿到它的人可以修改或删除你的分享，请勿发给别人。",
   "appSettings.authorCredential.export": "导出凭证",
   "appSettings.authorCredential.import": "导入凭证",

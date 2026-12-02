@@ -270,10 +270,17 @@ export const jaJPMessages = {
   "moduleCalc.filters.title": "フィルター設定",
   "moduleCalc.filters.minTotalValue": "合計値が以下のモジュールを除外:",
   "moduleCalc.filters.level": "Lv.{level}",
-  "moduleCalc.filters.targetAttributes":
-    "対象属性。選択すると、これらの属性を持つモジュールのみを計算します。モジュールが1000個を超える場合の事前フィルターに使用できます。",
+  "moduleCalc.filters.tip":
+    "おすすめ：最小属性要件と除外属性を組み合わせ、段階的に絞り込んで現在のクラスで最強の構成を見つけましょう。",
+  "moduleCalc.filters.targetAttributes": "対象属性",
+  "moduleCalc.filters.targetAttributesHint":
+    "事前フィルター：選んだ属性を持つモジュールだけが計算に参加します。慎重に選び、1 つだけを選ぶのは避けてください。",
   "moduleCalc.filters.excludeAttributes": "除外属性",
+  "moduleCalc.filters.excludeAttributesHint":
+    "モジュールは除外せず、選んだ属性の計算上の寄与を 0 にするだけです。",
   "moduleCalc.filters.minRequirements": "最小属性要件",
+  "moduleCalc.filters.minRequirementsHint":
+    "構成内のその属性の合計値が設定値以上である必要があります（例：20、16）。",
   "moduleCalc.filters.selectAttribute": "属性を選択",
   "moduleCalc.filters.remove": "削除",
   "moduleCalc.filters.add": "+ 追加",
@@ -3443,7 +3450,7 @@ export const jaJPMessages = {
   "share.market.error.invalid_audio": "対応していないカスタム音声があります（0.2〜30 秒の WAV）",
   "share.market.error.generic": "失敗しました（{code}）：{message}",
   "appSettings.authorCredential.title": "作成者認証情報",
-  "appSettings.authorCredential.description": "作成した共有コードはこの環境の匿名認証情報（チーム共有・ボス HP 報告と共通）に紐づきます。再インストール後や別の PC でインポートすると、以前の共有を引き続き管理できます。",
+  "appSettings.authorCredential.description": "作成した共有コードはこの環境の匿名認証情報に紐づきます。再インストール後や別の PC でインポートすると、以前の共有を引き続き管理できます。",
   "appSettings.authorCredential.warning": "このファイルはパスワードと同じです。持っている人はあなたの共有を変更・削除できるため、他人に渡さないでください。",
   "appSettings.authorCredential.export": "認証情報をエクスポート",
   "appSettings.authorCredential.import": "認証情報をインポート",

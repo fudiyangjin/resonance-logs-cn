@@ -14,7 +14,7 @@ What's shown is the most recently received character data. After obtaining or di
 
 ## It says "{{ui:moduleCalc.error.noSolutions}}"?
 
-The filters are too strict and no combination can satisfy them. Loosen them one at a time: lower the minimum attribute requirements, lower the total-value exclusion threshold, and reduce the target attributes or excluded attributes.
+The filters are too strict and no combination can satisfy them. Loosen them one at a time: lower the minimum attribute requirements, lower the total-value exclusion threshold, and clear the target attributes or select more of them. Excluded attributes don't remove any modules, so they don't affect whether there are results.
 
 ## It says at least 4 (or 5) modules are required?
 
@@ -22,7 +22,7 @@ Fewer modules are taking part in the calculation than the number of modules you'
 
 ## Calculation is slow?
 
-- Narrow the range first with **Exclude modules with low total value** and **Target attributes** — this is especially effective when you have more than 1000 modules.
+- Narrow the range first with **Exclude modules with low total value**. If you have more than 1000 modules, you can also pre-filter with **{{ui:moduleCalc.filters.targetAttributes}}**, but select several of them, not just one.
 - Make sure CUDA or OpenCL shows as **{{ui:moduleCalc.settings.available}}** in **{{ui:moduleCalc.settings.gpuAcceleration}}**.
 - There are far more 5-module combinations than 4-module ones, so they also take much longer.
 

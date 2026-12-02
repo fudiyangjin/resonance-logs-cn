@@ -10,11 +10,12 @@ The example below uses "Intellect Boost" and "Crit Focus"; in practice, replace 
 
 After changing zones once, open **{{ui:routes.tools.moduleCalc}}**, click **{{ui:moduleCalc.refresh}}**, and check that the module count in **{{ui:moduleCalc.dataStatus.title}}** matches your bag.
 
-## Step 2: Narrow the range
+## Step 2: Exclude low-value modules and attributes you don't need
 
 1. **Exclude modules with total value below**: drag it to around 8 and watch the "After Total Filter" count drop noticeably.
-2. **Target attributes**: select Intellect Boost and Crit Focus so that only modules carrying these two attributes are calculated.
-3. **{{ui:moduleCalc.filters.excludeAttributes}}**: exclude attributes you clearly won't use (for example Healing Boost and Armor).
+2. **{{ui:moduleCalc.filters.excludeAttributes}}**: exclude attributes you clearly won't use (for example Healing Boost and Armor). These attributes no longer count toward the score; modules that carry them still take part in the calculation.
+
+**{{ui:moduleCalc.filters.targetAttributes}}** isn't used here: it removes every module that doesn't carry a selected attribute, which can easily make you miss good builds.
 
 ## Step 3: Set minimum requirements
 
@@ -27,14 +28,14 @@ In **{{ui:moduleCalc.filters.minRequirements}}**:
 
 1. Set **{{ui:moduleCalc.settings.moduleCount}}** to 4 modules and click **{{ui:moduleCalc.start}}**.
 2. In the results, click **{{ui:moduleCalc.results.viewDetail}}** and compare the top few builds: when the scores are close, prefer the build whose third attribute is also high.
+3. For a stronger build, raise one of the requirements to 20 and calculate again; if there are no results, go back to the previous requirements. Step by step, this finds the strongest build for your current class.
 
 ## What if there are no results
 
 If you see **{{ui:moduleCalc.error.noSolutions}}**, no combination can satisfy all the conditions at once. Try the following in order:
 
 - Lower the minimum requirements from 16 to 12;
-- Lower or clear "Exclude modules with total value below";
-- Clear the target attributes and keep only the minimum requirements.
+- Lower or clear "Exclude modules with total value below".
 
 > [!TIP]
 > Once you've found a build you like, note down each module's attributes and equip them accordingly in the game.

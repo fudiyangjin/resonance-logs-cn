@@ -274,10 +274,17 @@ export const enUSMessages = {
   "moduleCalc.filters.title": "Filter Settings",
   "moduleCalc.filters.minTotalValue": "Exclude modules with total value below:",
   "moduleCalc.filters.level": "Level {level}",
-  "moduleCalc.filters.targetAttributes":
-    "Target attributes. When selected, only modules with these attributes are calculated. Use this to pre-filter when you have more than 1000 modules.",
+  "moduleCalc.filters.tip":
+    "Recommended: use Minimum Attribute Requirements together with Excluded Attributes, and narrow things down step by step to the strongest build for your current class.",
+  "moduleCalc.filters.targetAttributes": "Target Attributes",
+  "moduleCalc.filters.targetAttributesHint":
+    "Pre-filter: only modules that carry a selected attribute take part in the calculation. Choose carefully, and don't select just one.",
   "moduleCalc.filters.excludeAttributes": "Excluded Attributes",
+  "moduleCalc.filters.excludeAttributesHint":
+    "Doesn't filter out any modules; only sets the selected attributes' contribution to the calculation to zero.",
   "moduleCalc.filters.minRequirements": "Minimum Attribute Requirements",
+  "moduleCalc.filters.minRequirementsHint":
+    "The build's combined value of the attribute must reach the set value, e.g. 20 or 16.",
   "moduleCalc.filters.selectAttribute": "Select attribute",
   "moduleCalc.filters.remove": "Remove",
   "moduleCalc.filters.add": "+ Add",
@@ -3482,7 +3489,7 @@ export const enUSMessages = {
   "share.market.error.invalid_audio": "A custom clip isn't supported (WAV, 0.2–30 seconds)",
   "share.market.error.generic": "Failed ({code}): {message}",
   "appSettings.authorCredential.title": "Author credential",
-  "appSettings.authorCredential.description": "Your share codes belong to this install's anonymous credential (shared with team sharing and boss HP reports). Import it after reinstalling or on a new PC to keep managing your shares.",
+  "appSettings.authorCredential.description": "Your share codes belong to this install's anonymous credential. Import it after reinstalling or on a new PC to keep managing your shares.",
   "appSettings.authorCredential.warning": "The file works like a password: whoever has it can change or delete your shares. Don't give it to anyone.",
   "appSettings.authorCredential.export": "Export credential",
   "appSettings.authorCredential.import": "Import credential",

@@ -33,14 +33,14 @@ So stacking a few attributes up to a high threshold (for example 16 or 20) is us
 | Setting | Effect | When to use it |
 | --- | --- | --- |
 | **Exclude modules with total value below** | Modules whose total attribute value is below the set value are left out of the calculation | When you have many modules and the calculation is slow, to weed out obvious junk first |
-| **Target attributes** | Only modules that carry the selected attributes are calculated | When you only want certain attributes; also recommended to narrow the range first if you have more than 1000 modules |
-| **{{ui:moduleCalc.filters.excludeAttributes}}** | Modules that carry the selected attributes are left out of the calculation | When some attributes are completely useless for your class |
-| **{{ui:moduleCalc.filters.minRequirements}}** | The build's combined value of an attribute must reach the set value | When you need an attribute to reach at least a certain level, for example a combined total ≥ 16 |
+| **{{ui:moduleCalc.filters.targetAttributes}}** | Pre-filter: only modules that carry a selected attribute take part in the calculation | Only when you have a lot of modules and the calculation is too slow. Choose carefully and don't select just one, or you can easily miss good builds |
+| **{{ui:moduleCalc.filters.excludeAttributes}}** | Doesn't filter out any modules; only sets the selected attributes' contribution to the calculation to zero | When some attributes are completely useless for your class and you don't want them to raise the score |
+| **{{ui:moduleCalc.filters.minRequirements}}** | The build's combined value of an attribute must reach the set value | When you need an attribute to reach at least a certain level, for example a combined total ≥ 20 or ≥ 16 |
 
 **{{ui:moduleCalc.dataStatus.title}}** shows both the total number of modules and the number left after the total-value filter, which you can use as a guide while adjusting.
 
 > [!TIP]
-> Minimum attribute requirements are more precise than target attributes: target attributes only guarantee that "the module carries this attribute", while minimum attribute requirements guarantee that "the whole build adds up to enough". You can use both together.
+> The recommended approach is to use **{{ui:moduleCalc.filters.minRequirements}}** + **{{ui:moduleCalc.filters.excludeAttributes}}** and narrow things down step by step to the strongest build for your current class: set minimum requirements for your core attributes (for example 20 and 16), exclude the attributes you don't need, calculate, then adjust the requirements a step at a time. Target attributes remove every module that doesn't carry a selected attribute, so selecting too few can easily make you miss good builds.
 
 ## GPU acceleration
 

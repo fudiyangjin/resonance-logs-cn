@@ -57,8 +57,11 @@
 </script>
 
 <div class="rounded-lg border border-border/60 bg-card/40 p-4 space-y-4">
-  <div class="text-base font-semibold text-foreground">
-    {t("moduleCalc.filters.title")}
+  <div class="space-y-1">
+    <div class="text-base font-semibold text-foreground">
+      {t("moduleCalc.filters.title")}
+    </div>
+    <p class="text-xs text-muted-foreground">{t("moduleCalc.filters.tip")}</p>
   </div>
 
   <div class="space-y-2">
@@ -81,8 +84,13 @@
   </div>
 
   <div class="space-y-2">
-    <div class="text-sm text-muted-foreground">
-      {t("moduleCalc.filters.targetAttributes")}
+    <div class="space-y-0.5">
+      <div class="text-sm text-foreground">
+        {t("moduleCalc.filters.targetAttributes")}
+      </div>
+      <p class="text-xs text-muted-foreground">
+        {t("moduleCalc.filters.targetAttributesHint")}
+      </p>
     </div>
     <div class="flex flex-wrap gap-2">
       {#each attributeOptions as opt}
@@ -98,8 +106,13 @@
   </div>
 
   <div class="space-y-2">
-    <div class="text-sm text-muted-foreground">
-      {t("moduleCalc.filters.excludeAttributes")}
+    <div class="space-y-0.5">
+      <div class="text-sm text-foreground">
+        {t("moduleCalc.filters.excludeAttributes")}
+      </div>
+      <p class="text-xs text-muted-foreground">
+        {t("moduleCalc.filters.excludeAttributesHint")}
+      </p>
     </div>
     <div class="flex flex-wrap gap-2">
       {#each attributeOptions as opt}
@@ -116,8 +129,13 @@
   </div>
 
   <div class="space-y-3">
-    <div class="text-sm text-muted-foreground">
-      {t("moduleCalc.filters.minRequirements")}
+    <div class="space-y-0.5">
+      <div class="text-sm text-foreground">
+        {t("moduleCalc.filters.minRequirements")}
+      </div>
+      <p class="text-xs text-muted-foreground">
+        {t("moduleCalc.filters.minRequirementsHint")}
+      </p>
     </div>
     <div class="space-y-2">
       {#each minRequirements as req, idx}
