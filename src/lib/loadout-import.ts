@@ -332,17 +332,22 @@ const voiceExpiringEventSchema = v.object({
   countdown: v.optional(v.boolean()),
 });
 
-const buffVoiceConfigSchema = v.object({
-  gained: v.optional(
-    v.object({
-      ...voiceTieredEventSchema.entries,
-      minimumBuffStacks: v.optional(
-        v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2147483647)),
-      ),
-    }),
-  ),
+/** A local buff's layer count event; `stacksOf` brings values into range. */
+const voiceStacksEventSchema = v.object({
+  ...voiceTieredEventSchema.entries,
+  minStacks: finiteNumberSchema,
+  repeat: v.picklist(["once", "everyLayer"]),
+});
+
+const monsterBuffVoiceConfigSchema = v.object({
+  gained: v.optional(voiceTieredEventSchema),
   expiring: v.optional(voiceExpiringEventSchema),
   lost: v.optional(voiceTieredEventSchema),
+});
+
+const buffVoiceConfigSchema = v.object({
+  ...monsterBuffVoiceConfigSchema.entries,
+  stacks: v.optional(voiceStacksEventSchema),
 });
 
 const counterSlotVoiceConfigSchema = v.object({
@@ -368,6 +373,10 @@ const entityVoiceConfigSchema = v.object({
 });
 
 const buffVoiceConfigMapSchema = v.record(buffKeySchema, buffVoiceConfigSchema);
+const monsterBuffVoiceConfigMapSchema = v.record(
+  buffKeySchema,
+  monsterBuffVoiceConfigSchema,
+);
 const skillVoiceConfigMapSchema = v.record(
   numericKeySchema,
   skillVoiceConfigSchema,
@@ -926,7 +935,7 @@ const monsterProfileSchema = v.object({
     defaultClone(defaultMonster.dbmVoiceConfigs ?? {}),
   ),
   monsterBuffVoiceConfigs: v.optional(
-    buffVoiceConfigMapSchema,
+    monsterBuffVoiceConfigMapSchema,
     defaultClone(defaultMonster.monsterBuffVoiceConfigs ?? {}),
   ),
   entityVoiceConfigs: v.optional(
@@ -1386,6 +1395,7 @@ export {
   entityVoiceConfigSchema,
   finiteNumberSchema,
   liveProfileSchema,
+  monsterBuffVoiceConfigSchema,
   monsterProfileSchema,
   monsterSkillVoiceConfigMapSchema,
   panelAttrSchema,

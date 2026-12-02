@@ -2948,10 +2948,15 @@ export const zhCNMessages = {
   "voice.phrases.generate.cancelling": "正在取消…",
   "voice.phrases.generate.summary": "完成 {completed} 条，失败 {failed} 条",
 
-  "voice.binding.minimumBuffStacks": "叠层后达到或超过 {stacks} 层时播报",
   "voice.binding.event.gained": "生效时播报",
   "voice.binding.event.expiring": "剩 x 秒播报",
   "voice.binding.event.lost": "失效时播报",
+  "voice.binding.event.stacks": "叠层时播报",
+  "voice.binding.stacks.min": "达到 {stacks} 层起",
+  "voice.binding.stacks.repeat.once": "只播一次",
+  "voice.binding.stacks.repeat.everyLayer": "每层都播",
+  "voice.binding.stacks.repeat.hint":
+    "只播一次：从不到 N 层叠到 N 层及以上时播一次，降到 N 层以下后可再次播报；每层都播：达到 N 层时和之后每多叠一层都播。同一条播报 2 秒内不重复。",
   "voice.binding.event.threshold": "达到目标时播报",
   "voice.binding.event.onCast": "触发时播报",
   "voice.binding.event.cast": "释放时播报",

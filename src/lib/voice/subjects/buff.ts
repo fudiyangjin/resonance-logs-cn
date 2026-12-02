@@ -1,25 +1,69 @@
 import type { VoiceSubject } from "$lib/bindings";
 import { resolveBuffDisplayName } from "$lib/config/buff-name-table";
 import {
+  createDefaultVoiceStacksEventConfig,
   ensureBuffVoiceConfigs,
   type BuffVoiceConfig,
   type BuffVoiceConfigMap,
+  type VoiceStacksEventConfig,
 } from "$lib/settings-store";
 import {
   mergeVoiceConfigPatch,
   type VoiceBindingEventKind,
   type VoiceBindingSubject,
   type VoiceBindingView,
+  type VoiceEventConfigAny,
   type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
 
 export type BuffEventKind = "gained" | "expiring" | "lost";
 
+/** A local buff also speaks on its layer count; a target's buff does not. */
+export type LocalBuffEventKind = BuffEventKind | "stacks";
+
 export function isBuffEventKind(
   kind: VoiceBindingEventKind,
 ): kind is BuffEventKind {
   return kind === "gained" || kind === "expiring" || kind === "lost";
+}
+
+function isLocalBuffEventKind(
+  kind: VoiceBindingEventKind,
+): kind is LocalBuffEventKind {
+  return isBuffEventKind(kind) || kind === "stacks";
+}
+
+/** Highest layer minimum a stack event takes. */
+export const MAX_BUFF_STACKS = 999;
+
+export type BuffStacks = Pick<VoiceStacksEventConfig, "minStacks" | "repeat">;
+
+/** `value` as a layer minimum: a whole number from 1 to `MAX_BUFF_STACKS`. */
+export function clampMinStacks(value: number): number {
+  return Math.min(MAX_BUFF_STACKS, Math.max(1, Math.round(value) || 1));
+}
+
+/**
+ * The stack settings of `config`, normalized: the one place a hand-edited
+ * or imported value is brought into range. Defaults until configured.
+ */
+export function stacksOf(config: VoiceEventConfigAny | undefined): BuffStacks {
+  const stacks =
+    config && "minStacks" in config
+      ? config
+      : createDefaultVoiceStacksEventConfig();
+  return {
+    minStacks: clampMinStacks(stacks.minStacks),
+    repeat: stacks.repeat === "everyLayer" ? "everyLayer" : "once",
+  };
+}
+
+export function buffStacksAutoText(
+  name: string,
+  { minStacks, repeat }: BuffStacks,
+): string {
+  return repeat === "once" ? `${name}已叠到${minStacks}层` : `${name}叠层`;
 }
 
 export function buffLabel(view: VoiceBindingView, buffId: number): string {
@@ -101,8 +145,8 @@ export function buffConfigIds(
 export function writeBuffConfig(
   configs: BuffVoiceConfigMap | null | undefined,
   buffId: number,
-  eventKind: BuffEventKind,
-  next: BuffVoiceConfig[BuffEventKind],
+  eventKind: LocalBuffEventKind,
+  next: BuffVoiceConfig[LocalBuffEventKind],
 ): BuffVoiceConfigMap {
   return mergeVoiceConfigPatch(ensureBuffVoiceConfigs(configs), {
     [String(buffId)]: { [eventKind]: next },
@@ -125,7 +169,16 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
   label: (view, subject) => buffLabel(view, subject.buffId),
   events: (view, subject) => {
     const name = buffLabel(view, subject.buffId);
-    return buffEventSpecs((event, s) => buffAutoText(name, event, s));
+    return [
+      ...buffEventSpecs((event, s) => buffAutoText(name, event, s)),
+      {
+        eventKind: "stacks",
+        labelKey: "voice.binding.event.stacks",
+        expiring: false,
+        supportsTier: true,
+        autoText: (_, config) => buffStacksAutoText(name, stacksOf(config)),
+      },
+    ];
   },
   readyWithoutPhrase: () => false,
   enumerate: (view) =>
@@ -134,12 +187,12 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
       buffId,
     })),
   read: (view, subject, eventKind) => {
-    if (!isBuffEventKind(eventKind)) return undefined;
+    if (!isLocalBuffEventKind(eventKind)) return undefined;
     const configs = ensureBuffVoiceConfigs(view.skillProfile?.buffVoiceConfigs);
     return configs[String(subject.buffId)]?.[eventKind];
   },
   write: (writer, subject, eventKind, next) => {
-    if (!isBuffEventKind(eventKind)) return;
+    if (!isLocalBuffEventKind(eventKind)) return;
     writer.updateSkillProfile((profile) => ({
       ...profile,
       buffVoiceConfigs: writeBuffConfig(
@@ -152,20 +205,14 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
   },
   trigger: (subject, eventKind, secondsBefore, config) => {
     const target = { kind: "buff" as const, buffId: subject.buffId };
-    const minimumStacks = config?.minimumBuffStacks;
-    if (
-      eventKind === "gained" &&
-      minimumStacks !== undefined &&
-      Number.isInteger(minimumStacks) &&
-      minimumStacks >= 1 &&
-      minimumStacks <= 2147483647
-    ) {
-      return {
-        subject: target,
-        event: { kind: "buffStacksReached", minimumStacks },
-      };
+    if (eventKind !== "stacks") {
+      return buffTrigger(target, eventKind, secondsBefore);
     }
-    return buffTrigger(target, eventKind, secondsBefore);
+    const { minStacks, repeat } = stacksOf(config);
+    return {
+      subject: target,
+      event: { kind: "buffStacksReached", minStacks, repeat },
+    };
   },
   language: () => "zhCn",
 };

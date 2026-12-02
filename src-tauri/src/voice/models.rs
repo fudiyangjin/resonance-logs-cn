@@ -387,10 +387,12 @@ pub enum VoiceSubject {
 pub enum VoiceEvent {
     /// Buff gained / mechanic fired / alert raised.
     Started,
-    /// A local buff reached the configured minimum stack count.
+    /// A local buff's layer count rose to `min_stacks` or above; `repeat`
+    /// says whether every further layer speaks again.
     BuffStacksReached {
-        #[serde(rename = "minimumStacks")]
-        minimum_stacks: i32,
+        #[serde(rename = "minStacks")]
+        min_stacks: u16,
+        repeat: BuffStackRepeat,
     },
     /// A nearby monster cast, with optional delayed playback and countdown.
     MonsterSkillCast {
@@ -408,6 +410,17 @@ pub enum VoiceEvent {
     },
     /// A counter slot reached its effective threshold.
     Threshold,
+}
+
+/// How often [`VoiceEvent::BuffStacksReached`] speaks while the layer count
+/// stays at or above its minimum.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, Type, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub enum BuffStackRepeat {
+    /// Once per climb from below the minimum (a lost buff counts as 0).
+    Once,
+    /// On reaching the minimum and on every layer gained above it.
+    EveryLayer,
 }
 
 /// Which real-time game event should trigger a voice cue.
@@ -445,7 +458,8 @@ impl VoiceTrigger {
                 | (
                     S::Buff { .. },
                     E::BuffStacksReached {
-                        minimum_stacks: 1..
+                        min_stacks: 1..,
+                        ..
                     }
                 )
         );

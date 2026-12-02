@@ -193,24 +193,61 @@ describe("collectBindings + phraseRequests", () => {
     expect(phraseRequests(bindings)).toEqual([]);
   });
 
-  it("compiles a local buff gain with a minimum stack count", () => {
+  it("compiles a local buff's stack event next to its gain", () => {
     const bindings = collectBindings(
       view({
         skillProfile: {
           selectedClass: "",
           buffVoiceConfigs: {
-            "101": { gained: { ...auto(), minimumBuffStacks: 3 } },
+            "55": {
+              stacks: { ...auto(), minStacks: 5, repeat: "everyLayer" },
+            },
+            "101": {
+              gained: auto(),
+              stacks: { ...auto(), minStacks: 3, repeat: "once" },
+            },
           },
         },
       }),
     );
 
-    expect(bindings.map((binding) => binding.trigger)).toEqual([
-      {
-        subject: { kind: "buff", buffId: 101 },
-        event: { kind: "buffStacksReached", minimumStacks: 3 },
-      },
+    expect(
+      bindings.map(({ ruleKey, trigger, autoText }) => [
+        ruleKey,
+        trigger?.event,
+        autoText,
+      ]),
+    ).toEqual([
+      [
+        "voice:buff:55:stacks",
+        { kind: "buffStacksReached", minStacks: 5, repeat: "everyLayer" },
+        "破甲叠层",
+      ],
+      ["voice:buff:101:gained", { kind: "started" }, "狂暴已生效"],
+      [
+        "voice:buff:101:stacks",
+        { kind: "buffStacksReached", minStacks: 3, repeat: "once" },
+        "狂暴已叠到3层",
+      ],
     ]);
+  });
+
+  it("brings an imported stack minimum into range", () => {
+    const stacksEvent = (minStacks: number) =>
+      collectBindings(
+        view({
+          skillProfile: {
+            selectedClass: "",
+            buffVoiceConfigs: {
+              "101": { stacks: { ...auto(), minStacks, repeat: "once" } },
+            },
+          },
+        }),
+      )[0]?.trigger?.event;
+
+    expect(stacksEvent(0)).toMatchObject({ minStacks: 1 });
+    expect(stacksEvent(2.6)).toMatchObject({ minStacks: 3 });
+    expect(stacksEvent(100_000)).toMatchObject({ minStacks: 999 });
   });
 
   it("includes switched-off events only on request", () => {

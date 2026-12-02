@@ -173,8 +173,14 @@ describe("auto text golden values", () => {
       ["gained", "狂暴已生效"],
       ["expiring", "狂暴还有3秒失效"],
       ["lost", "狂暴已失效"],
+      ["stacks", "狂暴已叠到2层"],
     ]);
-    expect(buffEvents.map((e) => e.supportsTier)).toEqual([true, false, true]);
+    expect(buffEvents.map((e) => e.supportsTier)).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
 
     const monsterEvents = byKind("monsterBuff").events(view, {
       kind: "monsterBuff",

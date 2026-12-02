@@ -40,7 +40,7 @@
 
 | 位置 | 可用事件 | 例 |
 | --- | --- | --- |
-| [实时监控 · Buff](../monitor/buff.md) | 生效时 / 剩 x 秒 / 失效时 | [蒂娜 CD 转好时语音提醒](../monitor/examples/tina-cd.md) |
+| [实时监控 · Buff](../monitor/buff.md) | 生效时 / 剩 x 秒 / 失效时 / 叠层时（达到 N 层起，只播一次或每层都播） | [蒂娜 CD 转好时语音提醒](../monitor/examples/tina-cd.md) |
 | [实时监控 · 技能 CD](../monitor/skill-cd.md) | 释放时 / 就绪时 / 就绪前 x 秒 | — |
 | [实时监控 · 自定义面板计数器](../monitor/custom-panel.md) | 达到目标时 | — |
 | [怪物监控 · Buff](../monster/buff.md) | 生效时 / 剩 x 秒 / 失效时 | [盯住自己挂的易伤，快掉时提醒](../monster/examples/vulnerability.md) |

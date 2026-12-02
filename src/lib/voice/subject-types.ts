@@ -21,6 +21,7 @@ import type {
   SkillMonitorProfile,
   VoiceEventConfig,
   VoiceExpiringEventConfig,
+  VoiceStacksEventConfig,
 } from "$lib/settings-store";
 import type { MinimapVoiceCueDef } from "../../routes/minimap-overlay/scene-types";
 
@@ -51,6 +52,8 @@ export type VoiceBindingEventKind =
   | "gained"
   | "expiring"
   | "lost"
+  /** A local buff's layer count rose to the configured minimum or above. */
+  | "stacks"
   | "threshold"
   | "onCast"
   | "cast"
@@ -59,7 +62,10 @@ export type VoiceBindingEventKind =
   | "appeared"
   | "gone";
 
-export type VoiceEventConfigAny = VoiceEventConfig | VoiceExpiringEventConfig;
+export type VoiceEventConfigAny =
+  | VoiceEventConfig
+  | VoiceExpiringEventConfig
+  | VoiceStacksEventConfig;
 
 /** Static description of one configurable event of a subject. */
 export type VoiceEventSpec = {
@@ -77,7 +83,12 @@ export type VoiceEventSpec = {
   supportsTier: boolean;
   /** Label for `phrase.source === "auto"`; alerts use bundled presets. */
   autoSourceLabelKey?: MessageKey;
-  autoText: (secondsBefore: number) => string;
+  /**
+   * The auto phrase. `config` carries event-specific settings beyond the
+   * lead time (a stack event's minimum and repeat); absent until the event
+   * is first configured.
+   */
+  autoText: (secondsBefore: number, config?: VoiceEventConfigAny) => string;
 };
 
 export type OverviewGroup =
@@ -214,6 +225,7 @@ export interface VoiceSubjectAdapter<
     eventKind: VoiceBindingEventKind,
     next: VoiceEventConfigAny,
   ): void;
+  /** `config` as in `VoiceEventSpec.autoText`. */
   trigger(
     subject: S,
     eventKind: VoiceBindingEventKind,

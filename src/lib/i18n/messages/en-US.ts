@@ -3150,10 +3150,15 @@ export const enUSMessages = {
   "voice.phrases.generate.cancelling": "Cancelling…",
   "voice.phrases.generate.summary": "{completed} completed, {failed} failed",
 
-  "voice.binding.minimumBuffStacks": "Broadcast on stack increases to {stacks} or above",
   "voice.binding.event.gained": "Broadcast on gain",
   "voice.binding.event.expiring": "Broadcast x seconds before expiry",
   "voice.binding.event.lost": "Broadcast on expiry",
+  "voice.binding.event.stacks": "Broadcast on stacking",
+  "voice.binding.stacks.min": "from {stacks} stacks",
+  "voice.binding.stacks.repeat.once": "Once",
+  "voice.binding.stacks.repeat.everyLayer": "Every stack",
+  "voice.binding.stacks.repeat.hint":
+    "Once: speaks when the stacks climb from below N to N or more, and again after dropping below N. Every stack: speaks on reaching N and on each further stack. The same cue does not repeat within 2 seconds.",
   "voice.binding.event.threshold": "Broadcast on reaching target",
   "voice.binding.event.onCast": "Broadcast on trigger",
   "voice.binding.event.cast": "Broadcast on cast",

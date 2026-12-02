@@ -40,7 +40,7 @@
 
 | 場所 | 使えるイベント | 例 |
 | --- | --- | --- |
-| [ライブモニター · Buff](../monitor/buff.md) | 獲得時 / 残り x 秒 / 終了時 | [ティナの CD が戻ったら音声で知らせる](../monitor/examples/tina-cd.md) |
+| [ライブモニター · Buff](../monitor/buff.md) | 獲得時 / 残り x 秒 / 終了時 / スタック時（N スタック以上で、1 回だけまたはスタックごと） | [ティナの CD が戻ったら音声で知らせる](../monitor/examples/tina-cd.md) |
 | [ライブモニター · スキル CD](../monitor/skill-cd.md) | 発動時 / 完了時 / 完了 x 秒前 | — |
 | [ライブモニター · カスタムパネルのカウンター](../monitor/custom-panel.md) | 目標達成時 | — |
 | [モンスターモニター · Buff](../monster/buff.md) | 獲得時 / 残り x 秒 / 終了時 | [自分が付与した脆弱を監視する](../monster/examples/vulnerability.md) |

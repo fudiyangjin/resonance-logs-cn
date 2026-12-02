@@ -1021,6 +1021,19 @@ export type BuffOwner = "local" |
  */
 { spec: number }
 /**
+ * How often [`VoiceEvent::BuffStacksReached`] speaks while the layer count
+ * stays at or above its minimum.
+ */
+export type BuffStackRepeat =
+/**
+ * Once per climb from below the minimum (a lost buff counts as 0).
+ */
+"once" |
+/**
+ * On reaching the minimum and on every layer gained above it.
+ */
+"everyLayer"
+/**
  * Represents a buff update state.
  */
 export type BuffUpdateState = { baseId: number; layer: number; durationMs: number; createTimeMs: number; sourceRemodelLevel: number | null;
@@ -2341,9 +2354,10 @@ export type VoiceEvent =
  */
 { kind: "started" } |
 /**
- * A local buff reached the configured minimum stack count.
+ * A local buff's layer count rose to `min_stacks` or above; `repeat`
+ * says whether every further layer speaks again.
  */
-{ kind: "buffStacksReached"; minimumStacks: number } |
+{ kind: "buffStacksReached"; minStacks: number; repeat: BuffStackRepeat } |
 /**
  * A nearby monster cast, with optional delayed playback and countdown.
  */

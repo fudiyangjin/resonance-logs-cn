@@ -40,7 +40,7 @@ Everywhere you can bind announcements:
 
 | Location | Available events | Examples |
 | --- | --- | --- |
-| [Live Monitor · Buff](../monitor/buff.md) | On gain / x seconds left / On expiry | [Voice reminder when Tina's CD is ready](../monitor/examples/tina-cd.md) |
+| [Live Monitor · Buff](../monitor/buff.md) | On gain / x seconds left / On expiry / On stacking (from N stacks, once or every stack) | [Voice reminder when Tina's CD is ready](../monitor/examples/tina-cd.md) |
 | [Live Monitor · Skill CD](../monitor/skill-cd.md) | On cast / On ready / x seconds before ready | — |
 | [Live Monitor · Custom panel counters](../monitor/custom-panel.md) | On reaching target | — |
 | [Monster Monitor · Buff](../monster/buff.md) | On gain / x seconds left / On expiry | [Watch the vulnerability you applied](../monster/examples/vulnerability.md) |

@@ -162,7 +162,7 @@ export function collectBindings(
         if (!config || (!includeDisabled && !config.enabled)) continue;
         const seconds = secondsBeforeOf(config);
         const ruleKey = adapter.ruleKey(subject, spec.eventKind);
-        const autoText = spec.autoText(seconds);
+        const autoText = spec.autoText(seconds, config);
         const phraseInput: BindingPhraseInput = {
           ruleKey,
           phrase: config.phrase,

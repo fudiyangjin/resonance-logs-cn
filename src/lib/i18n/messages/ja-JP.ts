@@ -3114,10 +3114,15 @@ export const jaJPMessages = {
   "voice.phrases.generate.cancelling": "キャンセル中…",
   "voice.phrases.generate.summary": "完了 {completed} 件、失敗 {failed} 件",
 
-  "voice.binding.minimumBuffStacks": "スタックが増加して {stacks} 以上になったときに読み上げ",
   "voice.binding.event.gained": "獲得時に読み上げ",
   "voice.binding.event.expiring": "残り x 秒で読み上げ",
   "voice.binding.event.lost": "終了時に読み上げ",
+  "voice.binding.event.stacks": "スタック時に読み上げ",
+  "voice.binding.stacks.min": "{stacks} スタック以上で",
+  "voice.binding.stacks.repeat.once": "1 回だけ",
+  "voice.binding.stacks.repeat.everyLayer": "スタックごと",
+  "voice.binding.stacks.repeat.hint":
+    "1 回だけ：N 未満から N 以上になったときに 1 回読み上げ、N 未満に下がると再び読み上げます。スタックごと：N に達したときと、その後スタックが増えるたびに読み上げます。同じ読み上げは 2 秒以内に繰り返しません。",
   "voice.binding.event.threshold": "目標達成時に読み上げ",
   "voice.binding.event.onCast": "発生時に読み上げ",
   "voice.binding.event.cast": "発動時に読み上げ",

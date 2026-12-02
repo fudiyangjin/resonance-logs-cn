@@ -4,7 +4,8 @@
    * (a monitored buff / counter slot / boss DBM mechanic), each with
    * a row per configurable event (enabled toggle, phrase source picker,
    * for expiring events the "seconds before" with its two timing switches
-   * (finish by then / count down), and a preview button).
+   * (finish by then / count down), for a buff's stack event its minimum
+   * and repeat (`voice-stack-options.svelte`), and a preview button).
    * Generated text (auto or custom) also gets a voice picker and a
    * generate button; an alert's auto line is a bundled recording and
    * gets neither. An event that knows a fantasy tier also gets per-tier
@@ -38,6 +39,7 @@
     type VoiceBindingSubject,
   } from "$lib/voice-binding-subject.svelte.js";
   import VoiceGenerationRow from "./voice-generation-row.svelte";
+  import VoiceStackOptions from "./voice-stack-options.svelte";
   import VoiceTierRanges from "./voice-tier-ranges.svelte";
 
   let { subject }: { subject: VoiceBindingSubject } = $props();
@@ -112,7 +114,7 @@
     {@const expiringConfig =
       event.expiring && config && "secondsBefore" in config ? config : null}
     {@const seconds = expiringConfig?.secondsBefore ?? 5}
-    {@const autoText = event.autoText(seconds)}
+    {@const autoText = event.autoText(seconds, config)}
     {@const input = phraseInput(event, config, binding, autoText)}
     {@const basePhrases = tierPlan(input).base}
     {@const autoSourceLabelKey =
@@ -175,53 +177,8 @@
             </select>
           </label>
 
-          {#if subject.kind === "buff" && event.eventKind === "gained"}
-            {@const minimumStacks = config?.minimumBuffStacks}
-            {@const label = t("voice.binding.minimumBuffStacks", {
-              stacks: "x",
-            })}
-            {@const [beforeStacks, afterStacks] = t(
-              "voice.binding.minimumBuffStacks",
-              { stacks: "{stacks}" },
-            ).split("{stacks}")}
-            <div class="text-muted-foreground flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
-                aria-label={label}
-                checked={minimumStacks !== undefined}
-                onchange={(ev) =>
-                  updateSubjectEvent(subject, event.eventKind, {
-                    minimumBuffStacks: ev.currentTarget.checked ? 1 : undefined,
-                  })}
-              />
-              {#if beforeStacks}<span aria-hidden="true">{beforeStacks}</span
-                >{/if}
-              <input
-                type="number"
-                min="1"
-                max="2147483647"
-                step="1"
-                aria-label={label}
-                class="border-border/60 bg-muted/30 text-foreground w-20 rounded border px-1.5 py-1 text-center text-xs"
-                placeholder="x"
-                disabled={minimumStacks === undefined}
-                value={minimumStacks}
-                {@attach blurOnEnter}
-                onchange={(ev) => {
-                  const input = ev.currentTarget;
-                  const next = Math.min(
-                    2147483647,
-                    Math.max(1, Math.trunc(input.valueAsNumber) || 1),
-                  );
-                  input.value = String(next);
-                  updateSubjectEvent(subject, event.eventKind, {
-                    minimumBuffStacks: next,
-                  });
-                }}
-              />
-              {#if afterStacks}<span aria-hidden="true">{afterStacks}</span
-                >{/if}
-            </div>
+          {#if event.eventKind === "stacks"}
+            <VoiceStackOptions {subject} {config} />
           {/if}
 
           {#if subject.kind === "monsterSkill" && event.eventKind === "onCast"}

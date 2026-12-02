@@ -1,7 +1,7 @@
 //! Buff subjects: per `(scope, base id)` aggregates of the local player's
 //! and the current target's buffs, rebuilt on every event that can change
-//! them. Gained/lost edges are the difference between two aggregates; lead
-//! cues are derived from the latest one.
+//! them. Gained/lost/layer edges are the difference between two aggregates;
+//! lead cues are derived from the latest one.
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -12,7 +12,7 @@ use crate::live::projections::buff_presence::BuffCompositeCatalog;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{BuffState, MonoTimeMs, VoiceBuffScope, VoiceLeadSubject};
 use crate::live::runtime::scheduler::DeadlineScheduler;
-use crate::voice::models::{VoiceEvent, VoiceTrigger};
+use crate::voice::models::{BuffStackRepeat, VoiceEvent, VoiceTrigger};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct BuffAggregate {
@@ -63,6 +63,8 @@ impl BuffAggregateBuilder {
 
 pub(super) type BuffAggregateMap = HashMap<VoiceBuffScope, HashMap<i32, BuffAggregate>>;
 
+/// A change of one aggregate between two rebuilds: it appeared, went away,
+/// or its layer count moved. `None` is an absent buff.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct BuffEdge {
     pub(super) scope: VoiceBuffScope,
@@ -70,6 +72,31 @@ pub(super) struct BuffEdge {
     pub(super) previous_layer: Option<i32>,
     pub(super) current_layer: Option<i32>,
     pub(super) fantasy_tier: Option<u8>,
+}
+
+impl BuffEdge {
+    pub(super) fn gained(self) -> bool {
+        self.previous_layer.is_none() && self.current_layer.is_some()
+    }
+
+    pub(super) fn lost(self) -> bool {
+        self.previous_layer.is_some() && self.current_layer.is_none()
+    }
+
+    /// Whether the layer count rose to `min` or above: `Once` only when it
+    /// climbs from below `min`, `EveryLayer` on every rise at or above it.
+    /// An absent buff counts as 0 layers.
+    pub(super) fn stacks_reached(self, min: u16, repeat: BuffStackRepeat) -> bool {
+        let min = i32::from(min);
+        let previous = self.previous_layer.unwrap_or(0);
+        self.current_layer.is_some_and(|current| {
+            current >= min
+                && match repeat {
+                    BuffStackRepeat::Once => previous < min,
+                    BuffStackRepeat::EveryLayer => current > previous,
+                }
+        })
+    }
 }
 
 /// The aggregates the projection last saw.
@@ -86,7 +113,7 @@ impl BuffAggregates {
     }
 
     /// Swaps in `current` and, when `emit_edges`, returns the aggregates
-    /// that appeared (gained) or disappeared (lost).
+    /// that appeared, disappeared or changed their layer count.
     pub(super) fn replace(&mut self, current: BuffAggregateMap, emit_edges: bool) -> Vec<BuffEdge> {
         if !emit_edges {
             self.0 = current;
@@ -289,13 +316,10 @@ fn matches_buff_edge(trigger: &VoiceTrigger, edge: BuffEdge) -> bool {
         return false;
     }
     match trigger.event {
-        VoiceEvent::Started => edge.previous_layer.is_none() && edge.current_layer.is_some(),
-        VoiceEvent::Ended => edge.previous_layer.is_some() && edge.current_layer.is_none(),
-        VoiceEvent::BuffStacksReached { minimum_stacks } => {
-            edge.current_layer.is_some_and(|layer| {
-                layer >= minimum_stacks
-                    && edge.previous_layer.is_none_or(|previous| layer > previous)
-            })
+        VoiceEvent::Started => edge.gained(),
+        VoiceEvent::Ended => edge.lost(),
+        VoiceEvent::BuffStacksReached { min_stacks, repeat } => {
+            edge.stacks_reached(min_stacks, repeat)
         }
         _ => false,
     }

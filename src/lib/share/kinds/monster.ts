@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import {
   buffAlertRuleSchema,
-  buffVoiceConfigSchema,
+  monsterBuffVoiceConfigSchema,
   positiveI32Schema,
   teammateColumnSchema,
   teammateColumnStyleSchema,
@@ -16,7 +16,7 @@ import {
   ensureTeammateFantasyVoiceConfigs,
   normalizeTeammateCdSkills,
   type BuffAlertRule,
-  type BuffVoiceConfig,
+  type MonsterBuffVoiceConfig,
   type TeammateFantasyVoiceConfig,
   type TeammateBuffColumnKey,
   type TeammateBuffColumnStyle,
@@ -45,7 +45,7 @@ type MonsterBuff = {
   self: number | null;
   priority: number | null;
   alert: BuffAlertRule | null;
-  voice: BuffVoiceConfig | null;
+  voice: MonsterBuffVoiceConfig | null;
   alias: string | null;
 };
 
@@ -60,7 +60,7 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
     self: rankSchema,
     priority: rankSchema,
     alert: nullable(buffAlertRuleSchema),
-    voice: nullable(buffVoiceConfigSchema),
+    voice: nullable(monsterBuffVoiceConfigSchema),
     alias: nullable(v.string()),
   }) as unknown as v.GenericSchema<unknown, MonsterBuff>,
   list: (set) => {

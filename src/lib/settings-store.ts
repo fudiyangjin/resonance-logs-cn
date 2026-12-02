@@ -16,7 +16,7 @@ import {
   type MinimapMarkerColors,
 } from "./minimap-marker-settings";
 export type { MinimapMarkerColors } from "./minimap-marker-settings";
-import type { CounterSource } from "./bindings";
+import type { BuffStackRepeat, CounterSource } from "./bindings";
 import { buffCompositeAliases, type BuffComposite } from "./buff-composites";
 import type { BuffIconOverrideMap } from "./buff-icons";
 import type {
@@ -521,12 +521,11 @@ export type VoiceEventConfig = {
   enabled: boolean;
   phrase: VoicePhraseBinding;
   /**
-   * Buff / monster-buff gained and lost, teammate fantasy cast only. Tiers
-   * no row covers, and an unknown tier, speak `phrase`.
+   * Buff / monster-buff gained and lost, local buff stacks, teammate
+   * fantasy cast only. Tiers no row covers, and an unknown tier, speak
+   * `phrase`.
    */
   tierRanges?: VoiceTierRange[] | undefined;
-  /** Local buff gain only. An absent value broadcasts on initial gain. */
-  minimumBuffStacks?: number | undefined;
   /** Monster skill only. An absent value starts the phrase on detection. */
   castDelaySeconds?: number | undefined;
   /** Monster skill only. Count down to the end of its display time. */
@@ -573,11 +572,31 @@ export function createDefaultVoiceExpiringEventConfig(
   return { ...createDefaultVoiceEventConfig(), secondsBefore };
 }
 
-/** Voice bindings for a single monitored buff: gained / about to expire / lost. */
-export type BuffVoiceConfig = {
+/**
+ * Like `VoiceEventConfig`, but for a local buff's layer count: speaks once
+ * it rises to `minStacks` or above, once per climb or on every layer.
+ */
+export type VoiceStacksEventConfig = VoiceEventConfig & {
+  minStacks: number;
+  repeat: BuffStackRepeat;
+};
+
+export function createDefaultVoiceStacksEventConfig(): VoiceStacksEventConfig {
+  return { ...createDefaultVoiceEventConfig(), minStacks: 2, repeat: "once" };
+}
+
+/** Voice bindings for a target's buff: gained / about to expire / lost. */
+export type MonsterBuffVoiceConfig = {
   gained?: VoiceEventConfig;
   expiring?: VoiceExpiringEventConfig;
   lost?: VoiceEventConfig;
+};
+
+export type MonsterBuffVoiceConfigMap = Record<string, MonsterBuffVoiceConfig>;
+
+/** A local buff also speaks on its layer count. */
+export type BuffVoiceConfig = MonsterBuffVoiceConfig & {
+  stacks?: VoiceStacksEventConfig;
 };
 
 export type BuffVoiceConfigMap = Record<string, BuffVoiceConfig>;
@@ -587,7 +606,7 @@ export function ensureBuffVoiceConfigs(
 ): BuffVoiceConfigMap {
   const next: BuffVoiceConfigMap = {};
   for (const [buffId, config] of Object.entries(configs ?? {})) {
-    if (config.gained || config.expiring || config.lost) {
+    if (config.gained || config.expiring || config.lost || config.stacks) {
       next[buffId] = config;
     }
   }
@@ -1516,11 +1535,10 @@ export type MonsterMonitorConfig = {
   dbmVoiceConfigs?: DbmVoiceConfigMap;
   /**
    * Voice bindings for the current attack target's buffs, keyed by buff
-   * base id (as a string). Same shape as the skill-monitor profile's
-   * `buffVoiceConfigs` (gained/expiring/lost); reuses `BuffVoiceConfigMap`
-   * since the two are otherwise unrelated settings scopes.
+   * base id (as a string). The skill-monitor profile's `buffVoiceConfigs`
+   * without the local-only layer-count event.
    */
-  monsterBuffVoiceConfigs?: BuffVoiceConfigMap;
+  monsterBuffVoiceConfigs?: MonsterBuffVoiceConfigMap;
   /** Voice bindings for entity-duration entries, keyed `"{monsterId}:{scope}"`. */
   entityVoiceConfigs?: EntityVoiceConfigMap;
   /** Voice bindings for monster-skill entries, keyed by skill id (as a string). */

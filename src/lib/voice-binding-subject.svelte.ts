@@ -8,8 +8,10 @@ import type { VoiceLanguage } from "$lib/bindings";
 import {
   createDefaultVoiceEventConfig,
   createDefaultVoiceExpiringEventConfig,
+  createDefaultVoiceStacksEventConfig,
   type VoiceEventConfig,
   type VoiceExpiringEventConfig,
+  type VoiceStacksEventConfig,
 } from "$lib/settings-store";
 import { secondsBeforeOf } from "$lib/voice/compile";
 import { bindingPhrases } from "$lib/voice/phrase-key";
@@ -18,6 +20,7 @@ import type {
   VoiceBindingEventKind,
   VoiceBindingSubject,
   VoiceEventConfigAny,
+  VoiceEventSpec,
 } from "$lib/voice/subject-types";
 import { releaseSilentPhrases } from "$lib/voice/sync.svelte";
 import { buildVoiceBindingView, SETTINGS_WRITER } from "$lib/voice/view";
@@ -29,8 +32,8 @@ export type VoiceBindingEventDef = {
   eventKind: VoiceBindingEventKind;
   labelKey: MessageKey;
   expiring: boolean;
-  config: VoiceEventConfig | VoiceExpiringEventConfig | undefined;
-  autoText: (secondsBefore: number) => string;
+  config: VoiceEventConfigAny | undefined;
+  autoText: VoiceEventSpec["autoText"];
   language?: VoiceLanguage;
   /** Label for `phrase.source === "auto"`. Alerts use bundled presets. */
   autoSourceLabelKey?: MessageKey;
@@ -44,9 +47,12 @@ export type VoiceBindingEventDef = {
 };
 
 function defaultEventConfig(
-  expiring: boolean,
-): VoiceEventConfig | VoiceExpiringEventConfig {
-  return expiring
+  spec: VoiceEventSpec | undefined,
+): VoiceEventConfigAny {
+  if (spec?.eventKind === "stacks") {
+    return createDefaultVoiceStacksEventConfig();
+  }
+  return spec?.expiring
     ? createDefaultVoiceExpiringEventConfig()
     : createDefaultVoiceEventConfig();
 }
@@ -86,7 +92,9 @@ export function subjectHasBindings(subject: VoiceBindingSubject): boolean {
 export function updateSubjectEvent(
   subject: VoiceBindingSubject,
   eventKind: VoiceBindingEventKind,
-  patch: Partial<VoiceEventConfig & VoiceExpiringEventConfig>,
+  patch: Partial<
+    VoiceEventConfig & VoiceExpiringEventConfig & VoiceStacksEventConfig
+  >,
 ): void {
   const adapter = adapterFor(subject);
   const view = buildVoiceBindingView();
@@ -95,7 +103,7 @@ export function updateSubjectEvent(
     .events(view, subject)
     .find((spec) => spec.eventKind === eventKind);
   const next = {
-    ...(current ?? defaultEventConfig(spec?.expiring ?? false)),
+    ...(current ?? defaultEventConfig(spec)),
     ...patch,
   };
   adapter.write(SETTINGS_WRITER, subject, eventKind, next);
@@ -107,7 +115,7 @@ export function updateSubjectEvent(
     bindingPhrases({
       ruleKey: adapter.ruleKey(subject, eventKind),
       phrase: config.phrase,
-      autoText: spec.autoText(secondsBeforeOf(config)),
+      autoText: spec.autoText(secondsBeforeOf(config), config),
       language: adapter.language(view),
       supportsTier: spec.supportsTier,
       tierRanges: config.tierRanges,

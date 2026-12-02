@@ -99,7 +99,14 @@ For the full setup, see [Show only the Attribute Symphony that needs refreshing 
 
 ## Voice announcements
 
-In the **{{ui:skillMonitor.buff.voice.title}}** section, search for a monitored Buff and add a rule. You can choose three events, **on gain / x seconds left / on expiry**, and the text can be generated automatically, written yourself, or taken from the phrase library. See [Voice](../voice/README.md#binding-announcements-on-feature-pages) for details.
+In the **{{ui:skillMonitor.buff.voice.title}}** section, search for a monitored Buff and add a rule. You can choose four events, **on gain / x seconds left / on expiry / on stacking**, and the text can be generated automatically, written yourself, or taken from the phrase library. See [Voice](../voice/README.md#binding-announcements-on-feature-pages) for details.
+
+**{{ui:voice.binding.event.stacks}}** speaks when the stacks reach N or more, and can be on together with on gain. Next to N, choose:
+
+- **{{ui:voice.binding.stacks.repeat.once}}**: speaks once when the stacks climb from below N to N or more. After they drop below N (including the Buff ending), climbing back speaks again.
+- **{{ui:voice.binding.stacks.repeat.everyLayer}}**: speaks on reaching N and again on every further stack; losing stacks speaks nothing.
+
+The auto text is "(name) reached N stacks" or "(name) stacked" (spoken in Chinese). The same cue does not repeat within 2 seconds, so a fast stack-up may skip a few stacks.
 
 ![Buff voice announcement settings](../../../shared/img/voice/voice_1.png)
 

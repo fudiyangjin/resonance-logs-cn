@@ -7,7 +7,7 @@ use crate::live::runtime::events::{
     EntityUuid, EventMeta, FieldPatch, ObservedBuff, ObservedBuffChange, ProtocolBatch,
     ProtocolObservation, TimerScope, VoiceBuffScope, VoiceLeadSubject,
 };
-use crate::voice::models::{MonsterBuffSourceScope, VoiceSubject, VoiceTrigger};
+use crate::voice::models::{BuffStackRepeat, MonsterBuffSourceScope, VoiceSubject, VoiceTrigger};
 
 fn trigger(subject: VoiceSubject, event: VoiceEvent) -> VoiceTrigger {
     VoiceTrigger::new(subject, event)
@@ -201,63 +201,80 @@ fn apply_observations(
 // Buff aggregates, edges and lead cues.
 // ---------------------------------------------------------------------------
 
-#[test]
-fn local_buff_voice_fires_on_stack_increases_at_or_above_threshold() {
+/// Whether a "3 layers or more" rule speaks at each step of one script:
+/// gained at 1, stacks 3 → 5 → 5 → 4 → 2 → 4, lost, regained at 4.
+fn stack_cues(repeat: BuffStackRepeat) -> Vec<bool> {
     let mut entities = local_context();
     let mut scheduler = DeadlineScheduler::default();
     let mut projection = projection_with(vec![rule(
         "stacks",
         trigger(
             local_buff(77),
-            VoiceEvent::BuffStacksReached { minimum_stacks: 3 },
+            VoiceEvent::BuffStacksReached {
+                min_stacks: 3,
+                repeat,
+            },
         ),
         "stacks",
         0,
     )]);
-    apply_observations(
-        &mut projection,
-        &mut entities,
-        &mut scheduler,
-        2,
-        vec![ProtocolObservation::BuffChanged {
-            target_uuid: EntityUuid(1),
-            change: ObservedBuffChange::Applied {
-                buff: buff(10, Some(20_000)),
-            },
-        }],
-    );
-    assert!(fired_phrases(&mut projection).is_empty());
-
-    for (sequence, layer, should_fire) in [
-        (3, 3, true),
-        (4, 5, true),
-        (5, 5, false),
-        (6, 4, false),
-        (7, 2, false),
-        (8, 4, true),
-    ] {
+    let change = |change: ObservedBuffChange| ProtocolObservation::BuffChanged {
+        target_uuid: EntityUuid(1),
+        change,
+    };
+    let layer = |layer: i32| {
+        change(ObservedBuffChange::Delta {
+            instance_id: 10,
+            layer: Some(layer),
+            duration_ms: None,
+            create_time: None,
+            effect_ids: None,
+            energy_display_id: None,
+        })
+    };
+    let mut regained = buff(11, Some(20_000));
+    regained.layer = 4;
+    let steps = [
+        change(ObservedBuffChange::Applied {
+            buff: buff(10, Some(20_000)),
+        }),
+        layer(3),
+        layer(5),
+        layer(5),
+        layer(4),
+        layer(2),
+        layer(4),
+        change(ObservedBuffChange::Remove { instance_id: 10 }),
+        change(ObservedBuffChange::Applied { buff: regained }),
+    ];
+    let mut cues = Vec::new();
+    for (sequence, step) in (2..).zip(steps) {
         apply_observations(
             &mut projection,
             &mut entities,
             &mut scheduler,
             sequence,
-            vec![ProtocolObservation::BuffChanged {
-                target_uuid: EntityUuid(1),
-                change: ObservedBuffChange::Delta {
-                    instance_id: 10,
-                    layer: Some(layer),
-                    duration_ms: None,
-                    create_time: None,
-                    effect_ids: None,
-                    energy_display_id: None,
-                },
-            }],
+            vec![step],
         );
-        assert_eq!(
-            fired_phrases(&mut projection).len(),
-            if should_fire { 1 } else { 0 }
-        );
+        cues.push(!fired_phrases(&mut projection).is_empty());
     }
+    cues
+}
+
+#[test]
+fn buff_stacks_once_speaks_each_climb_past_the_minimum() {
+    assert_eq!(
+        stack_cues(BuffStackRepeat::Once),
+        [false, true, false, false, false, false, true, false, true]
+    );
+}
+
+#[test]
+fn buff_stacks_every_layer_speaks_each_rise_at_or_above_the_minimum() {
+    assert_eq!(
+        stack_cues(BuffStackRepeat::EveryLayer),
+        [false, true, true, false, false, false, true, false, true]
+    );
 }
 
 #[test]
@@ -278,7 +295,7 @@ fn multiple_instances_emit_only_first_gained_and_last_lost() {
         true,
     );
     assert_eq!(gained.len(), 1);
-    assert!(gained[0].previous_layer.is_none());
+    assert!(gained[0].gained());
 
     entities.apply_batch(batch(
         3,
@@ -326,7 +343,7 @@ fn multiple_instances_emit_only_first_gained_and_last_lost() {
         true,
     );
     assert_eq!(lost.len(), 1);
-    assert!(lost[0].current_layer.is_none());
+    assert!(lost[0].lost());
 }
 
 #[test]
@@ -363,7 +380,7 @@ fn composite_aggregate_follows_its_members() {
     let gained =
         composite_edges(aggregates.replace(collect_buff_aggregates(&entities, &catalog), true));
     assert_eq!(gained.len(), 1);
-    assert!(gained[0].previous_layer.is_none());
+    assert!(gained[0].gained());
     assert_eq!(gained[0].scope, VoiceBuffScope::LocalPlayer);
     assert_eq!(gained[0].fantasy_tier, None);
     assert_eq!(
@@ -383,7 +400,7 @@ fn composite_aggregate_follows_its_members() {
     let lost =
         composite_edges(aggregates.replace(collect_buff_aggregates(&entities, &catalog), true));
     assert_eq!(lost.len(), 1);
-    assert!(lost[0].current_layer.is_none());
+    assert!(lost[0].lost());
 }
 
 #[test]
@@ -409,8 +426,10 @@ fn most_urgent_composite_aggregate_spans_any_member() {
         let edges: Vec<bool> = aggregates
             .replace(collect_buff_aggregates(entities, &catalog), true)
             .into_iter()
-            .filter(|edge| edge.base_id == -2)
-            .map(|edge| edge.previous_layer.is_none())
+            // Presence edges only: the layer of a composite that needs one
+            // member is the member count, which moves in between.
+            .filter(|edge| edge.base_id == -2 && (edge.gained() || edge.lost()))
+            .map(BuffEdge::gained)
             .collect();
         let expires = aggregates
             .get(VoiceBuffScope::LocalPlayer, -2)
@@ -467,7 +486,7 @@ fn entity_disappearance_emits_one_lost_edge_for_each_aggregate() {
     assert_eq!(lost.len(), 1);
     assert_eq!(lost[0].scope, VoiceBuffScope::LocalPlayer);
     assert_eq!(lost[0].base_id, 77);
-    assert!(lost[0].current_layer.is_none());
+    assert!(lost[0].lost());
 }
 
 #[test]

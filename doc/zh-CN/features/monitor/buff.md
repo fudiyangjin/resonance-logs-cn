@@ -99,7 +99,14 @@ Buff 别名同时用于 [因子区](./custom-panel.md#因子配置区) 中 Buff 
 
 ## 语音播报
 
-在 **{{ui:skillMonitor.buff.voice.title}}** 区块中搜索已监控的 Buff 并添加规则，可选 **生效时 / 剩 x 秒 / 失效时** 三种事件，文案可以自动生成、自定义或引用短句库。详见 [语音播报](../voice/README.md#在功能页绑定播报)。
+在 **{{ui:skillMonitor.buff.voice.title}}** 区块中搜索已监控的 Buff 并添加规则，可选 **生效时 / 剩 x 秒 / 失效时 / 叠层时** 四种事件，文案可以自动生成、自定义或引用短句库。详见 [语音播报](../voice/README.md#在功能页绑定播报)。
+
+**{{ui:voice.binding.event.stacks}}** 在层数叠到设定的 N 层及以上时播报，可以和「生效时」同时开启。N 旁边可选：
+
+- **{{ui:voice.binding.stacks.repeat.once}}**：从不到 N 层叠到 N 层及以上时播一次；层数降到 N 层以下（包括 Buff 消失）后，再叠上来会再播。
+- **{{ui:voice.binding.stacks.repeat.everyLayer}}**：达到 N 层时播，之后每多叠一层再播一次；层数下降不播。
+
+自动文案分别是「名称已叠到N层」和「名称叠层」。同一条播报 2 秒内不重复，叠得很快时中间几层可能不念。
 
 ![Buff 语音播报配置](../../../shared/img/voice/voice_1.png)
 
