@@ -189,7 +189,7 @@ export function collectBindings(
               : undefined,
           trigger:
             adapter.runtime === "backend"
-              ? adapter.trigger(subject, spec.eventKind, seconds)
+              ? adapter.trigger(subject, spec.eventKind, seconds, config)
               : null,
           bundledFallback: adapter.readyWithoutPhrase(
             view,

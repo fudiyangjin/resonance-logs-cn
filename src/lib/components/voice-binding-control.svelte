@@ -175,6 +175,55 @@
             </select>
           </label>
 
+          {#if subject.kind === "buff" && event.eventKind === "gained"}
+            {@const minimumStacks = config?.minimumBuffStacks}
+            {@const label = t("voice.binding.minimumBuffStacks", {
+              stacks: "x",
+            })}
+            {@const [beforeStacks, afterStacks] = t(
+              "voice.binding.minimumBuffStacks",
+              { stacks: "{stacks}" },
+            ).split("{stacks}")}
+            <div class="text-muted-foreground flex items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                aria-label={label}
+                checked={minimumStacks !== undefined}
+                onchange={(ev) =>
+                  updateSubjectEvent(subject, event.eventKind, {
+                    minimumBuffStacks: ev.currentTarget.checked ? 1 : undefined,
+                  })}
+              />
+              {#if beforeStacks}<span aria-hidden="true">{beforeStacks}</span
+                >{/if}
+              <input
+                type="number"
+                min="1"
+                max="2147483647"
+                step="1"
+                aria-label={label}
+                class="border-border/60 bg-muted/30 text-foreground w-20 rounded border px-1.5 py-1 text-center text-xs"
+                placeholder="x"
+                disabled={minimumStacks === undefined}
+                value={minimumStacks}
+                {@attach blurOnEnter}
+                onchange={(ev) => {
+                  const input = ev.currentTarget;
+                  const next = Math.min(
+                    2147483647,
+                    Math.max(1, Math.trunc(input.valueAsNumber) || 1),
+                  );
+                  input.value = String(next);
+                  updateSubjectEvent(subject, event.eventKind, {
+                    minimumBuffStacks: next,
+                  });
+                }}
+              />
+              {#if afterStacks}<span aria-hidden="true">{afterStacks}</span
+                >{/if}
+            </div>
+          {/if}
+
           {#if subject.kind === "monsterSkill" && event.eventKind === "onCast"}
             {@const delay = event.config?.castDelaySeconds}
             {@const [beforeDelay, afterDelay] = t(

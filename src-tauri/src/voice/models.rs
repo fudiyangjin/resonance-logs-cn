@@ -387,6 +387,11 @@ pub enum VoiceSubject {
 pub enum VoiceEvent {
     /// Buff gained / mechanic fired / alert raised.
     Started,
+    /// A local buff reached the configured minimum stack count.
+    BuffStacksReached {
+        #[serde(rename = "minimumStacks")]
+        minimum_stacks: i32,
+    },
     /// A nearby monster cast, with optional delayed playback and countdown.
     MonsterSkillCast {
         #[serde(rename = "delayMs")]
@@ -437,6 +442,12 @@ impl VoiceTrigger {
                     E::Started | E::MonsterSkillCast { .. }
                 )
                 | (S::TeammateFantasy { .. } | S::Alert { .. }, E::Started)
+                | (
+                    S::Buff { .. },
+                    E::BuffStacksReached {
+                        minimum_stacks: 1..
+                    }
+                )
         );
         if ok {
             Ok(())

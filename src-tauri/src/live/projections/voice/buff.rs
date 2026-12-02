@@ -16,12 +16,14 @@ use crate::voice::models::{VoiceEvent, VoiceTrigger};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct BuffAggregate {
+    pub(super) layer: i32,
     pub(super) expires_mono_ms: Option<MonoTimeMs>,
     pub(super) fantasy_tier: Option<u8>,
 }
 
 #[derive(Debug, Default)]
 pub(super) struct BuffAggregateBuilder {
+    layer: i32,
     latest_expiry: Option<MonoTimeMs>,
     has_unbounded_instance: bool,
     fantasy_tier: Option<u8>,
@@ -33,6 +35,7 @@ impl BuffAggregateBuilder {
         // base id.
         let tier = entities
             .fantasy_remodel_level(buff.source.map(|source| source.uuid), buff.source_config_id);
+        self.layer = self.layer.max(buff.layer);
         self.fantasy_tier = self.fantasy_tier.max(tier);
         if buff.duration_ms.is_none_or(|duration| duration == 0) || buff.expires_mono_ms.is_none() {
             self.has_unbounded_instance = true;
@@ -49,6 +52,7 @@ impl BuffAggregateBuilder {
 
     pub(super) fn finish(self) -> BuffAggregate {
         BuffAggregate {
+            layer: self.layer,
             expires_mono_ms: (!self.has_unbounded_instance)
                 .then_some(self.latest_expiry)
                 .flatten(),
@@ -63,7 +67,8 @@ pub(super) type BuffAggregateMap = HashMap<VoiceBuffScope, HashMap<i32, BuffAggr
 pub(super) struct BuffEdge {
     pub(super) scope: VoiceBuffScope,
     pub(super) base_id: i32,
-    pub(super) gained: bool,
+    pub(super) previous_layer: Option<i32>,
+    pub(super) current_layer: Option<i32>,
     pub(super) fantasy_tier: Option<u8>,
 }
 
@@ -97,16 +102,19 @@ impl BuffAggregates {
         for (scope, base_id) in keys {
             let previous = self.get(scope, base_id);
             let next = current.get(&scope).and_then(|buffs| buffs.get(&base_id));
-            let edge = match (previous, next) {
-                (None, Some(aggregate)) => (true, aggregate.fantasy_tier),
-                (Some(aggregate), None) => (false, aggregate.fantasy_tier),
-                _ => continue,
-            };
+            let previous_layer = previous.map(|aggregate| aggregate.layer);
+            let current_layer = next.map(|aggregate| aggregate.layer);
+            if previous_layer == current_layer {
+                continue;
+            }
             edges.push(BuffEdge {
                 scope,
                 base_id,
-                gained: edge.0,
-                fantasy_tier: edge.1,
+                previous_layer,
+                current_layer,
+                fantasy_tier: next
+                    .or(previous)
+                    .and_then(|aggregate| aggregate.fantasy_tier),
             });
         }
         self.0 = current;
@@ -251,6 +259,7 @@ pub(super) fn collect_buff_aggregates(
                     .insert(
                         composite.id,
                         BuffAggregate {
+                            layer: presence.layer,
                             expires_mono_ms: presence.expires_mono_ms(),
                             fantasy_tier: None,
                         },
@@ -280,8 +289,14 @@ fn matches_buff_edge(trigger: &VoiceTrigger, edge: BuffEdge) -> bool {
         return false;
     }
     match trigger.event {
-        VoiceEvent::Started => edge.gained,
-        VoiceEvent::Ended => !edge.gained,
+        VoiceEvent::Started => edge.previous_layer.is_none() && edge.current_layer.is_some(),
+        VoiceEvent::Ended => edge.previous_layer.is_some() && edge.current_layer.is_none(),
+        VoiceEvent::BuffStacksReached { minimum_stacks } => {
+            edge.current_layer.is_some_and(|layer| {
+                layer >= minimum_stacks
+                    && edge.previous_layer.is_none_or(|previous| layer > previous)
+            })
+        }
         _ => false,
     }
 }

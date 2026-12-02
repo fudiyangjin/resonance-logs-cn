@@ -333,7 +333,14 @@ const voiceExpiringEventSchema = v.object({
 });
 
 const buffVoiceConfigSchema = v.object({
-  gained: v.optional(voiceTieredEventSchema),
+  gained: v.optional(
+    v.object({
+      ...voiceTieredEventSchema.entries,
+      minimumBuffStacks: v.optional(
+        v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2147483647)),
+      ),
+    }),
+  ),
   expiring: v.optional(voiceExpiringEventSchema),
   lost: v.optional(voiceTieredEventSchema),
 });

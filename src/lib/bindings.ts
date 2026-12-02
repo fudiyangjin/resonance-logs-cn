@@ -2341,6 +2341,10 @@ export type VoiceEvent =
  */
 { kind: "started" } |
 /**
+ * A local buff reached the configured minimum stack count.
+ */
+{ kind: "buffStacksReached"; minimumStacks: number } |
+/**
  * A nearby monster cast, with optional delayed playback and countdown.
  */
 { kind: "monsterSkillCast"; delayMs: number; countdownWindowMs: number } |

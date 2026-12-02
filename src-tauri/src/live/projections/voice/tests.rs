@@ -202,6 +202,65 @@ fn apply_observations(
 // ---------------------------------------------------------------------------
 
 #[test]
+fn local_buff_voice_fires_on_stack_increases_at_or_above_threshold() {
+    let mut entities = local_context();
+    let mut scheduler = DeadlineScheduler::default();
+    let mut projection = projection_with(vec![rule(
+        "stacks",
+        trigger(
+            local_buff(77),
+            VoiceEvent::BuffStacksReached { minimum_stacks: 3 },
+        ),
+        "stacks",
+        0,
+    )]);
+    apply_observations(
+        &mut projection,
+        &mut entities,
+        &mut scheduler,
+        2,
+        vec![ProtocolObservation::BuffChanged {
+            target_uuid: EntityUuid(1),
+            change: ObservedBuffChange::Applied {
+                buff: buff(10, Some(20_000)),
+            },
+        }],
+    );
+    assert!(fired_phrases(&mut projection).is_empty());
+
+    for (sequence, layer, should_fire) in [
+        (3, 3, true),
+        (4, 5, true),
+        (5, 5, false),
+        (6, 4, false),
+        (7, 2, false),
+        (8, 4, true),
+    ] {
+        apply_observations(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            sequence,
+            vec![ProtocolObservation::BuffChanged {
+                target_uuid: EntityUuid(1),
+                change: ObservedBuffChange::Delta {
+                    instance_id: 10,
+                    layer: Some(layer),
+                    duration_ms: None,
+                    create_time: None,
+                    effect_ids: None,
+                    energy_display_id: None,
+                },
+            }],
+        );
+        assert_eq!(
+            fired_phrases(&mut projection).len(),
+            if should_fire { 1 } else { 0 }
+        );
+    }
+}
+
+#[test]
 fn multiple_instances_emit_only_first_gained_and_last_lost() {
     let mut aggregates = BuffAggregates::default();
     let mut entities = local_context();
@@ -219,7 +278,7 @@ fn multiple_instances_emit_only_first_gained_and_last_lost() {
         true,
     );
     assert_eq!(gained.len(), 1);
-    assert!(gained[0].gained);
+    assert!(gained[0].previous_layer.is_none());
 
     entities.apply_batch(batch(
         3,
@@ -267,7 +326,7 @@ fn multiple_instances_emit_only_first_gained_and_last_lost() {
         true,
     );
     assert_eq!(lost.len(), 1);
-    assert!(!lost[0].gained);
+    assert!(lost[0].current_layer.is_none());
 }
 
 #[test]
@@ -304,7 +363,7 @@ fn composite_aggregate_follows_its_members() {
     let gained =
         composite_edges(aggregates.replace(collect_buff_aggregates(&entities, &catalog), true));
     assert_eq!(gained.len(), 1);
-    assert!(gained[0].gained);
+    assert!(gained[0].previous_layer.is_none());
     assert_eq!(gained[0].scope, VoiceBuffScope::LocalPlayer);
     assert_eq!(gained[0].fantasy_tier, None);
     assert_eq!(
@@ -324,7 +383,7 @@ fn composite_aggregate_follows_its_members() {
     let lost =
         composite_edges(aggregates.replace(collect_buff_aggregates(&entities, &catalog), true));
     assert_eq!(lost.len(), 1);
-    assert!(!lost[0].gained);
+    assert!(lost[0].current_layer.is_none());
 }
 
 #[test]
@@ -351,7 +410,7 @@ fn most_urgent_composite_aggregate_spans_any_member() {
             .replace(collect_buff_aggregates(entities, &catalog), true)
             .into_iter()
             .filter(|edge| edge.base_id == -2)
-            .map(|edge| edge.gained)
+            .map(|edge| edge.previous_layer.is_none())
             .collect();
         let expires = aggregates
             .get(VoiceBuffScope::LocalPlayer, -2)
@@ -408,7 +467,7 @@ fn entity_disappearance_emits_one_lost_edge_for_each_aggregate() {
     assert_eq!(lost.len(), 1);
     assert_eq!(lost[0].scope, VoiceBuffScope::LocalPlayer);
     assert_eq!(lost[0].base_id, 77);
-    assert!(!lost[0].gained);
+    assert!(lost[0].current_layer.is_none());
 }
 
 #[test]
@@ -497,6 +556,7 @@ fn aggregate_expiry_uses_latest_finite_instance() {
 
 fn aggregate(expires_mono_ms: Option<u64>) -> BuffAggregate {
     BuffAggregate {
+        layer: 1,
         expires_mono_ms: expires_mono_ms.map(MonoTimeMs),
         fantasy_tier: None,
     }
@@ -831,7 +891,8 @@ fn edge(scope: VoiceBuffScope, base_id: i32, gained: bool) -> BuffEdge {
     BuffEdge {
         scope,
         base_id,
-        gained,
+        previous_layer: (!gained).then_some(1),
+        current_layer: gained.then_some(1),
         fantasy_tier: None,
     }
 }
@@ -1030,7 +1091,8 @@ fn buff_gained_selects_phrase_variant_by_fantasy_tier() {
         &[BuffEdge {
             scope: VoiceBuffScope::LocalPlayer,
             base_id: 42,
-            gained: true,
+            previous_layer: None,
+            current_layer: Some(1),
             fantasy_tier: Some(3),
         }],
         1,
@@ -1053,7 +1115,8 @@ fn buff_gained_falls_back_to_base_phrase_for_unmapped_tier() {
         &[BuffEdge {
             scope: VoiceBuffScope::LocalPlayer,
             base_id: 42,
-            gained: true,
+            previous_layer: None,
+            current_layer: Some(1),
             fantasy_tier: Some(5),
         }],
         1,

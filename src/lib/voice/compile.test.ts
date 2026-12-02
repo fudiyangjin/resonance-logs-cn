@@ -193,6 +193,26 @@ describe("collectBindings + phraseRequests", () => {
     expect(phraseRequests(bindings)).toEqual([]);
   });
 
+  it("compiles a local buff gain with a minimum stack count", () => {
+    const bindings = collectBindings(
+      view({
+        skillProfile: {
+          selectedClass: "",
+          buffVoiceConfigs: {
+            "101": { gained: { ...auto(), minimumBuffStacks: 3 } },
+          },
+        },
+      }),
+    );
+
+    expect(bindings.map((binding) => binding.trigger)).toEqual([
+      {
+        subject: { kind: "buff", buffId: 101 },
+        event: { kind: "buffStacksReached", minimumStacks: 3 },
+      },
+    ]);
+  });
+
   it("includes switched-off events only on request", () => {
     const disabled = view({
       skillProfile: {
