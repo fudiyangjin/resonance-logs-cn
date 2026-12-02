@@ -870,8 +870,6 @@ describe("parseLoadoutExport", () => {
     const style = monster["teammateCdPanelStyle"] as Record<string, unknown>;
     delete style["displayMode"];
     delete style["slots"];
-    const positions = monster["overlayPositions"] as Record<string, unknown>;
-    delete positions["teammateCdSlotsTwenty"];
 
     const result = parseLoadoutExport(data);
     expect(result.success).toBe(true);
@@ -882,9 +880,58 @@ describe("parseLoadoutExport", () => {
     expect(imported.teammateCdPanelStyle.slots).toEqual(
       defaults.teammateCdPanelStyle.slots,
     );
-    expect(imported.overlayPositions.teammateCdSlotsTwenty).toEqual(
-      defaults.overlayPositions.teammateCdSlotsTwenty,
-    );
+  });
+
+  it("drops the hand-placed slot grid of an older export, keeping its sides", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as Record<string, unknown>;
+    const style = monster["teammateCdPanelStyle"] as Record<string, unknown>;
+    style["slots"] = {
+      iconSize: 30,
+      iconGap: 3,
+      previewKind: "twenty",
+      five: { rowPitch: 44, side: "right" },
+      twenty: {
+        rowPitch: 36,
+        columnOffset: 340,
+        blockOffset: 200,
+        leftSide: "left",
+        rightSide: "left",
+      },
+    };
+    const positions = monster["overlayPositions"] as Record<string, unknown>;
+    positions["teammateCdSlotsFive"] = { x: 240, y: 320 };
+
+    const result = parseLoadoutExport(data);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    const imported = result.output.monsterProfile;
+    expect(imported.teammateCdPanelStyle.slots).toEqual({
+      iconSize: 30,
+      iconGap: 3,
+      previewKind: "twenty",
+      showSpec: true,
+      five: { side: "right", nudge: { x: 0, y: 0 } },
+      twenty: { leftSide: "left", rightSide: "left", nudge: { x: 0, y: 0 } },
+    });
+    expect(imported.overlayPositions).not.toHaveProperty("teammateCdSlotsFive");
+  });
+
+  it("moves duty skills picked per class into the list for every class", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as Record<string, unknown>;
+    monster["teammateCdSkills"] = {
+      verdant_oracle: [3313, 5501],
+      wind_knight: [3021, 3313, 1420],
+    };
+    delete monster["teammateCdDutySkills"];
+
+    const result = parseLoadoutExport(data);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.output.monsterProfile.teammateCdDutySkills).toEqual([
+      3313, 3021,
+    ]);
   });
 
   it("includes the field path in validation issues", () => {

@@ -442,6 +442,42 @@ describe("monitoring settings reconciliation", () => {
     expect(migrated.monsterMonitor.stunPanelStyle.followBase).toBe(false);
     expect(reconcileMonitoringState(migrated)).toEqual(migrated);
   });
+
+  it("picks duty skills once for every class and drops the grid anchors at schema eleven", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 10;
+    const legacy = {
+      teammateCdSkills: {
+        verdant_oracle: [3313, 5501],
+        wind_knight: [3021, 1420, 3313],
+      },
+    };
+    const stored = Object.assign(
+      createDefaultMonsterMonitorProfile("Stored"),
+      legacy,
+    );
+    (stored.overlayPositions as Record<string, unknown>)[
+      "teammateCdSlotsFive"
+    ] = { x: 240, y: 320 };
+    state.monsterMonitor.profiles.push(stored);
+    Object.assign(state.monsterMonitor, legacy);
+
+    const migrated = reconcileMonitoringState(state);
+    const storedMigrated = migrated.monsterMonitor.profiles.find(
+      (profile) => profile.id === stored.id,
+    )!;
+    for (const monster of [migrated.monsterMonitor, storedMigrated]) {
+      expect(monster.teammateCdDutySkills).toEqual([3313, 3021]);
+      expect(monster.teammateCdSkills).toEqual({
+        verdant_oracle: [5501],
+        wind_knight: [1420],
+      });
+    }
+    expect(storedMigrated.overlayPositions).not.toHaveProperty(
+      "teammateCdSlotsFive",
+    );
+    expect(reconcileMonitoringState(migrated)).toEqual(migrated);
+  });
 });
 
 describe("legacy monitoring migration", () => {

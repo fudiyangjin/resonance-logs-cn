@@ -148,11 +148,16 @@ class HudEditor {
     return preview.id === id ? preview : null;
   }
 
-  /** Panels whose box is (almost) entirely off the monitor. */
+  /** Panels whose box is (almost) entirely off the monitor. Panels on the
+   * game's own UI go where the game window puts them. */
   get offscreenIds(): string[] {
     const area = hudViewport.canvas;
+    const panels = hudPanels();
     return Object.entries(this.rects)
-      .filter(([, rect]) => isMostlyOutside(rect, area))
+      .filter(
+        ([id, rect]) =>
+          !panels.get(id)?.target.attached && isMostlyOutside(rect, area),
+      )
       .map(([id]) => id);
   }
 
@@ -552,11 +557,13 @@ class HudEditor {
     this.flushNudge();
     await tick();
     const origin = hudViewport.origin;
-    const entries = [...hudPanels().values()].sort(
-      (a, b) =>
-        LAYER_ORDER.indexOf(a.target.layer) -
-        LAYER_ORDER.indexOf(b.target.layer),
-    );
+    const entries = [...hudPanels().values()]
+      .filter((entry) => !entry.target.attached)
+      .sort(
+        (a, b) =>
+          LAYER_ORDER.indexOf(a.target.layer) -
+          LAYER_ORDER.indexOf(b.target.layer),
+      );
     const measured = entries.map((entry) => ({
       entry,
       rect: measureHudPanel(entry.element, origin),

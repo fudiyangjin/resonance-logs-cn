@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { specShortLabel } from "$lib/class-labels";
+  import { gameUiScale, type LayoutRect } from "$lib/hud-layout/transform";
   import type { TeammateCdSlotKind } from "$lib/settings-store";
   import { getClassConfigs } from "$lib/skill-mappings";
   import {
@@ -18,11 +20,20 @@
     buildTeammateCdSlots,
     teammateCdGridSlots,
     teammateCdSkillInfo,
-    teammateCdSlotPlacement,
   } from "./monster-teammate-cd";
+  import { loadTeamPanelGame, teamPanelGame } from "./team-panel-frame.svelte";
+  import {
+    SPEC_LABEL_FONT,
+    relativeCardRect,
+    slotIconRow,
+    slotSide,
+    specLabelCentre,
+  } from "./team-panel-geometry";
 
   /** Empty icons per editor placeholder, enough to line a row up. */
   const PLACEHOLDER_CELLS = [0, 1, 2];
+  /** Stands in while the panel unmounts after the game window is lost. */
+  const NO_GAME: LayoutRect = { left: 0, top: 0, width: 1920, height: 1080 };
 
   const editing = $derived(isMonsterEditing());
   const slotLayout = $derived(teammateCdPanelStyle().slots);
@@ -35,12 +46,21 @@
       : (team?.layout?.kind ?? slotLayout.previewKind),
   );
   const layout = $derived(team?.layout?.kind === kind ? team.layout : null);
+  const game = $derived(teamPanelGame());
+  const scale = $derived(game ? gameUiScale(game) : 1);
   const classKeyById = $derived(
     new Map(
       getClassConfigs().map((config) => [config.classId, config.classKey]),
     ),
   );
   const dead = $derived(new Set(liveMonsterStore.data?.deadTeammates ?? []));
+
+  // The game window is read once when the grid is first needed and edit
+  // mode has never recorded one.
+  $effect(() => {
+    if (game || !(editing || layout)) return;
+    void loadTeamPanelGame();
+  });
 
   const slots = $derived.by(() =>
     buildTeammateCdSlots({
@@ -52,85 +72,130 @@
       dead,
       now: overlayNow(),
       display: computeDisplay,
+      specLabel: slotLayout.showSpec ? (id) => specShortLabel(id) : undefined,
     }),
   );
 
+  const iconSize = $derived(Math.round(slotLayout.iconSize * scale));
+  const iconGap = $derived(slotLayout.iconGap * scale);
+  const sides = $derived({
+    five: slotLayout.five.side,
+    left: slotLayout.twenty.leftSide,
+    right: slotLayout.twenty.rightSide,
+  });
+
+  /** A card relative to the panel's anchor (the first card). */
+  function cardOf(group: number, row: number): LayoutRect | null {
+    return game ? relativeCardRect(game, kind, group, row) : null;
+  }
+
   const occupied = $derived(
-    new Set(slots.map((slot) => `${slot.group}:${slot.row}`)),
+    new Set(
+      slots
+        .filter((slot) => slot.cells.length > 0)
+        .map((slot) => `${slot.group}:${slot.row}`),
+    ),
   );
-  const placeholders = $derived(
-    editing
-      ? teammateCdGridSlots(kind).filter(
-          (slot) => !occupied.has(`${slot.group}:${slot.row}`),
-        )
-      : [],
-  );
-  // Rows and their icon counts decide the grid's extent; the panel root has
-  // no box of its own, so the HUD is told when they change.
+  const gridSlots = $derived(editing ? teammateCdGridSlots(kind) : []);
+  // Cards and icon counts decide the grid's extent; the panel root has no
+  // box of its own, so the HUD is told when they change.
   const gridShape = $derived(
     [
+      game ? `${game.left},${game.top},${game.width},${game.height}` : "",
       JSON.stringify(slotLayout),
-      ...slots.map((slot) => `${slot.group}:${slot.row}:${slot.cells.length}`),
-      ...placeholders.map((slot) => `p${slot.number}`),
+      ...slots.map(
+        (slot) =>
+          `${slot.group}:${slot.row}:${slot.cells.length}:${slot.specLabel ?? ""}`,
+      ),
+      ...gridSlots.map((slot) => `p${slot.number}`),
     ].join("|"),
   );
 </script>
 
-{#if slots.length > 0 || editing}
+{#if game && (slots.length > 0 || editing)}
   <!-- One panel per grid kind, so the editor tracks the grid it shows. -->
   {#key kind}
     <HudPanel
-      target={teammateCdSlotsTarget(kind)}
+      target={teammateCdSlotsTarget(kind, () => game ?? NO_GAME)}
       frame={false}
       contentKey={gridShape}
     >
-      <!-- Rows are placed around the panel's anchor point, the grid's first row. -->
-      <div class="teammate-cd-slots" style:--icon-gap={`${slotLayout.iconGap}px`}>
-        {#each placeholders as slot (slot.number)}
-          {@const placement = teammateCdSlotPlacement(
-            slotLayout,
-            kind,
-            slot.group,
-            slot.row,
-          )}
-          <div
-            class="slot-row placeholder"
-            class:left={placement.side === "left"}
-            style:left={`${placement.left}px`}
-            style:top={`${placement.top}px`}
-          >
-            {#each PLACEHOLDER_CELLS as cell (cell)}
-              <SkillCdCell size={slotLayout.iconSize} />
-            {/each}
-            <span class="slot-number">{slot.number}</span>
-          </div>
+      <!-- Everything is placed around the panel's anchor: the first card. -->
+      <div class="teammate-cd-slots" style:--icon-gap={`${iconGap}px`}>
+        {#each gridSlots as slot (slot.number)}
+          {@const card = cardOf(slot.group, slot.row)}
+          {#if card}
+            {@const iconRow = slotIconRow(
+              card,
+              slotSide(kind, slot.group, sides),
+              iconSize,
+              iconGap,
+            )}
+            <div
+              class="card-outline"
+              style:left={`${card.left}px`}
+              style:top={`${card.top}px`}
+              style:width={`${card.width}px`}
+              style:height={`${card.height}px`}
+            >
+              <span class="slot-number">{slot.number}</span>
+            </div>
+            {#if !occupied.has(`${slot.group}:${slot.row}`)}
+              <div
+                class="slot-row placeholder"
+                class:left={iconRow.side === "left"}
+                style:left={`${iconRow.x}px`}
+                style:top={`${iconRow.top}px`}
+              >
+                {#each PLACEHOLDER_CELLS as cell (cell)}
+                  <SkillCdCell size={iconSize} />
+                {/each}
+              </div>
+            {/if}
+          {/if}
         {/each}
 
         {#each slots as slot (slot.teammateEntityUuid)}
-          {@const placement = teammateCdSlotPlacement(
-            slotLayout,
-            kind,
-            slot.group,
-            slot.row,
-          )}
-          <div
-            class="slot-row"
-            class:left={placement.side === "left"}
-            class:stale={slot.isStale}
-            class:dead={slot.isDead}
-            style:left={`${placement.left}px`}
-            style:top={`${placement.top}px`}
-          >
-            {#each slot.cells as cell (cell.skillId)}
-              <SkillCdCell
-                skillId={cell.skillId}
-                name={cell.name}
-                imagePath={cell.imagePath}
-                display={cell.display}
-                size={slotLayout.iconSize}
-              />
-            {/each}
-          </div>
+          {@const card = cardOf(slot.group, slot.row)}
+          {#if card}
+            {#if slot.cells.length > 0}
+              {@const iconRow = slotIconRow(
+                card,
+                slotSide(kind, slot.group, sides),
+                iconSize,
+                iconGap,
+              )}
+              <div
+                class="slot-row"
+                class:left={iconRow.side === "left"}
+                class:stale={slot.isStale}
+                class:dead={slot.isDead}
+                style:left={`${iconRow.x}px`}
+                style:top={`${iconRow.top}px`}
+              >
+                {#each slot.cells as cell (cell.skillId)}
+                  <SkillCdCell
+                    skillId={cell.skillId}
+                    name={cell.name}
+                    imagePath={cell.imagePath}
+                    display={cell.display}
+                    size={iconSize}
+                  />
+                {/each}
+              </div>
+            {/if}
+            {#if slot.specLabel}
+              {@const centre = specLabelCentre(card, scale)}
+              <span
+                class="spec-label"
+                style:left={`${centre.x}px`}
+                style:top={`${centre.y}px`}
+                style:font-size={`${SPEC_LABEL_FONT * scale}px`}
+              >
+                {slot.specLabel}
+              </span>
+            {/if}
+          {/if}
         {/each}
       </div>
     </HudPanel>
@@ -138,7 +203,6 @@
 {/if}
 
 <style>
-
   .slot-row {
     position: absolute;
     display: flex;
@@ -165,6 +229,14 @@
     outline-offset: 1px;
   }
 
+  /* Where the game draws the member card, to check against it. */
+  .card-outline {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed var(--overlay-edit-panel-border);
+    border-radius: 3px;
+  }
+
   .slot-number {
     position: absolute;
     top: 50%;
@@ -176,6 +248,21 @@
     text-shadow:
       0 0 3px rgba(0, 0, 0, 1),
       0 1px 2px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+  }
+
+  /* Over the game's level number below the class icon. */
+  .spec-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0 0.25em;
+    border-radius: 0.3em;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
     pointer-events: none;
   }
 </style>

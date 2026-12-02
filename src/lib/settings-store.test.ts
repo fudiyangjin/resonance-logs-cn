@@ -163,19 +163,24 @@ describe("ensureTeammateCdPanelStyle", () => {
       slots: {
         previewKind: "twenty",
         iconSize: 500,
-        five: { rowPitch: 12.4, side: "up" },
-        twenty: { rowPitch: 2, rightSide: "left" },
+        five: { rowPitch: 12.4, side: "up", nudge: { x: 3.456, y: "x" } },
+        twenty: { rightSide: "left", nudge: { x: -5000, y: 7 } },
       },
     } as unknown as Parameters<typeof ensureTeammateCdPanelStyle>[0]);
     const defaults = createDefaultTeammateCdSlotLayout();
     expect(style.displayMode).toBe("slots");
     expect(style.slots.previewKind).toBe("twenty");
     expect(style.slots.iconSize).toBe(72);
-    expect(style.slots.five).toEqual({ ...defaults.five, rowPitch: 12 });
+    expect(style.slots.showSpec).toBe(true);
+    // The hand-placed grid's row pitch is gone.
+    expect(style.slots.five).toEqual({
+      side: defaults.five.side,
+      nudge: { x: 3.46, y: 0 },
+    });
     expect(style.slots.twenty).toEqual({
       ...defaults.twenty,
-      rowPitch: 10,
       rightSide: "left",
+      nudge: { x: -1000, y: 7 },
     });
   });
 });

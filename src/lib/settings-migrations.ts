@@ -10,6 +10,7 @@ import {
 import { ensureBuffIconOverrides } from "./buff-icons";
 import {
   SETTINGS,
+  adoptTeammateDutySkills,
   createDefaultLoadoutsState,
   createDefaultLiveAppearance,
   createDefaultLiveMeterProfileData,
@@ -79,7 +80,7 @@ import {
 import { pruneMonsterVoice, pruneSkillProfileVoice } from "./voice/association";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 10;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 11;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -524,6 +525,22 @@ function adoptAllLegacyFantasyFields(state: MonsterMonitorState): void {
   }
 }
 
+/**
+ * Schema v11: duty skills are chosen once for every class instead of per
+ * class, and the teammate CD grid follows the game window, so its dragged
+ * anchors are gone.
+ */
+function adoptAllTeammateCdChanges(state: MonsterMonitorState): void {
+  for (const monster of [state, ...(state.profiles ?? [])]) {
+    adoptTeammateDutySkills(monster);
+    const positions = monster.overlayPositions as
+      | Record<string, unknown>
+      | undefined;
+    delete positions?.["teammateCdSlotsFive"];
+    delete positions?.["teammateCdSlotsTwenty"];
+  }
+}
+
 export function reconcileMonitoringState(
   input: MonitoringSettingsState,
 ): MonitoringSettingsState {
@@ -549,6 +566,9 @@ export function reconcileMonitoringState(
       state.monsterMonitor,
       adoptMonsterTextStyles(state.monsterMonitor),
     );
+  }
+  if (state.schemaVersion < 11) {
+    adoptAllTeammateCdChanges(state.monsterMonitor);
   }
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,

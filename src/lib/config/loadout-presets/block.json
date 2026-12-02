@@ -902,16 +902,21 @@
         "iconSize": 28,
         "iconGap": 2,
         "previewKind": "five",
+        "showSpec": true,
         "five": {
-          "rowPitch": 44,
-          "side": "left"
+          "side": "left",
+          "nudge": {
+            "x": 0,
+            "y": 0
+          }
         },
         "twenty": {
-          "rowPitch": 36,
-          "columnOffset": 340,
-          "blockOffset": 200,
           "leftSide": "left",
-          "rightSide": "right"
+          "rightSide": "right",
+          "nudge": {
+            "x": 0,
+            "y": 0
+          }
         }
       },
       "iconSize": 36,

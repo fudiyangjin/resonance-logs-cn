@@ -18,12 +18,12 @@
 
 ## 设置要显示的技能
 
-在 **{{ui:monsterMonitor.tabs.teammateCd}}** 标签页：
+在 **{{ui:monsterMonitor.tabs.teammateCd}}** 标签页，每位队友那一行依次是：幻想 → 职责技能 → 职业技能。
 
-1. 开启 **{{ui:monsterMonitor.teammateCd.showFantasies}}** 后，每位队友携带的 2 个幻想排在已选技能前面，不分职业，按技能 ID 排序（游戏不同步队友的幻想在左槽还是右槽）；
-2. 点职业按钮切换职业，按钮上的数字是已选技能数；
-3. 点技能图标加入或移出显示，下方可以用 ← → 调整显示顺序；职业技能下面的「{{ui:skillMonitor.skillCd.duty.title}}」一组只列出该职业那组职责技能和图鉴职责技能；
-4. 没有选择技能的职业，该职业的队友不会显示；开启显示幻想时仍会显示他携带的幻想。
+1. 开启 **{{ui:monsterMonitor.teammateCd.showFantasies}}** 后，每位队友携带的 2 个幻想排在最前面，不分职业，按技能 ID 排序（游戏不同步队友的幻想在左槽还是右槽）；
+2. **{{ui:monsterMonitor.teammateCd.duty.title}}**：按攻击、生存、辅助、图鉴分组列出全部职责技能，只需选一次。每位队友只显示他的职业能学会的那些，例如选了「生命屏障」只会出现在治疗职业的队友那一行；下方可以用 ← → 调整显示顺序；
+3. **{{ui:monsterMonitor.teammateCd.classSkills}}**：点职业按钮切换职业（按钮上的数字是已选的职业技能数），点技能图标加入或移出显示，同样可以用 ← → 调整顺序。职业技能只有开启共享的队友才会显示；
+4. 一个队友既没有选中的职责技能和职业技能、也没有开启显示幻想时，他那一行不显示。
 
 > [!NOTE]
 > 开启显示幻想后，原来选中的技能图标会往外移两格，格子位置不用重新对齐。
@@ -50,7 +50,7 @@
 
 ## 显示方式
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（默认）：把每位队友选中的技能图标画在游戏左侧队伍栏里该角色那一行旁边。有人进出队伍、队长调整分组时，图标跟着游戏队伍栏一起移动。自己和机器人那一行留空，没装插件的队友只画职责技能和幻想。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（默认）：把每位队友选中的技能图标画在游戏右上角队伍栏里该角色那一行旁边。有人进出队伍、队长调整分组时，图标跟着游戏队伍栏一起移动。自己和机器人那一行留空，没装插件的队友只画职责技能和幻想。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：独立面板，每行是队友的名字、职业图标和技能 CD，顺序与游戏队伍栏一致。
 
 > [!NOTE]
@@ -58,20 +58,27 @@
 
 ## 对齐游戏队伍栏
 
-使用 **{{ui:monsterMonitor.teammateCd.mode.slots}}** 时，5 人和 20 人的游戏队伍栏位置不同，需要分别对齐一次：
+使用 **{{ui:monsterMonitor.teammateCd.mode.slots}}** 时不需要手动对齐：游戏队伍栏挂在游戏窗口右上角，位置和大小只由游戏窗口决定（游戏界面按 1920×1080 设计，窗口变大变小时整体等比缩放），这里按同样的规则算出 5 人和 20 人队伍栏每张成员卡片的位置，图标大小也跟着游戏界面一起缩放。
 
-1. 打开浮窗编辑模式，在 **{{ui:monsterMonitor.teammateCd.slots.editKind}}** 里选择 **{{ui:monsterOverlay.teammateCd.slotKind.five}}** 或 **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**（编辑模式下浮窗显示这里选中的那套格子）。浮窗会显示全部 5 格或 20 格带编号的占位图标。
-2. 拖动占位图标，让第 1 格贴到游戏队伍栏第 1 行旁边。
-3. 调整 **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}**，让第 5 格对齐第 5 行。20 人队伍栏还要用 **{{ui:monsterMonitor.teammateCd.slots.columnOffset}}** 对齐第 6 格（右列第 1 行），用 **{{ui:monsterMonitor.teammateCd.slots.blockOffset}}** 对齐第 11 格（下半第 1 行）。
-4. 用 **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人分为 **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）决定图标往哪边排，第一个技能总是贴着队伍栏。
+- 计算用的是浮窗记下的游戏窗口，和其他面板对齐的是同一个。不会一直检测游戏窗口：改了游戏窗口大小、分辨率或系统缩放后，点 **{{ui:hudEdit.open}}**，按提示点 **{{ui:hudEdit.followGame}}**，格子就会重新贴好。从没进过编辑布局时，会在第一次需要显示格子时读一次游戏窗口。
+- 编辑布局时，每个槽位会画出游戏成员卡片所在位置的虚线框和编号，可以直接和游戏里的队伍栏对照；**{{ui:monsterMonitor.teammateCd.slots.editKind}}** 选择编辑时显示 **{{ui:monsterOverlay.teammateCd.slotKind.five}}** 还是 **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**。
+- 如果和游戏画面有几像素偏差，可以在编辑布局里拖动整组格子微调。偏移按游戏界面比例保存，换分辨率后仍然有效；**{{ui:hudEdit.resetPanel}}** 可以清除偏移。
+- **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人分为 **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）决定图标往哪边排，第一个技能总是贴着队伍栏。20 人队伍栏两列卡片之间几乎没有空隙，右列默认向右排，超出游戏窗口右边；窗口化时照样能看到，全屏时超出屏幕的部分看不到。
 
-20 人队伍栏的 4 个组位置固定：左上第 1 组、右上第 2 组、左下第 3 组、右下第 4 组。组内有人离开时，下面的人会上移，图标也跟着上移。更改游戏分辨率或界面缩放后需要重新对齐。
+20 人队伍栏的 4 个组位置固定：左上第 1 组、右上第 2 组、左下第 3 组、右下第 4 组。组内有人离开时，下面的人会上移，图标也跟着上移。
+
+## 队友专精
+
+开启 **{{ui:monsterMonitor.teammateCd.slots.showSpec}}**（默认开启）后，贴队伍栏模式会在游戏队伍栏每位队友职业图标的下方显示专精简称，例如「居合」「月刃」「协奏」。这里原本显示等级数字，会被盖住。
+
+- 专精来自游戏同步的队友属性，看到过这位队友后才知道；之后队友离开视野或切换场景仍保留最后一次看到的专精。
+- 自己那一格不显示。没有选择任何技能时也会显示专精。
 
 ## 样式
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}**：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（按 1920×1080 游戏窗口计，随游戏界面缩放）和 **{{ui:monsterMonitor.teammateCd.slots.showSpec}}**。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}** 和 **{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 技能格子的显示与 [技能 CD](../monitor/skill-cd.md) 相同：冷却中变暗并显示剩余秒数，充能技能在右上角显示可用层数。贴队伍栏模式下队友阵亡时图标变暗。与服务器的连接中断时，共享过来的图标（列表模式下为整行）变淡，表示显示的是最后一次收到的状态；推算的队友不受影响。

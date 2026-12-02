@@ -10,6 +10,7 @@
     ensureOverlayTextStyle,
     ensureTeammateCdPanelStyle,
     isTeammateDeadRowPlacement,
+    normalizeTeammateCdDutySkills,
     normalizeTeammateCdSkills,
     type TeammateCdFiveSlots,
     type TeammateCdPanelStyle,
@@ -20,9 +21,10 @@
   import SkillIcon from "$lib/components/skill-icon.svelte";
   import {
     getClassConfigs,
-    getDutySkillsForClass,
+    getDutySkills,
     getSkillsByClass,
     skillBgColour,
+    type DutySkillGroup,
     type SkillDefinition,
   } from "$lib/skill-mappings";
   import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
@@ -45,14 +47,50 @@
     selectedClassKey || classConfigs[0]?.classKey || "",
   );
   const classSkills = $derived(getSkillsByClass(activeClassKey));
-  // Duty skills of teammates that do not share are derived from their casts.
-  const dutySkills = $derived(getDutySkillsForClass(activeClassKey));
   const selectedIds = $derived(selection[activeClassKey] ?? []);
-  const skillById = $derived(
-    new Map(
-      [...classSkills, ...dutySkills].map((skill) => [skill.skillId, skill]),
+  const classSkillById = $derived(
+    new Map(classSkills.map((skill) => [skill.skillId, skill])),
+  );
+
+  // Duty skills are picked once for every class; each teammate shows the
+  // ones their class learns (teammates that do not share: the ones learned).
+  const DUTY_GROUPS: readonly DutySkillGroup[] = [
+    "attack",
+    "survival",
+    "support",
+    "encyclopedia",
+  ];
+  const dutySkills = $derived(getDutySkills());
+  const dutySkillById = $derived(
+    new Map(dutySkills.map((skill) => [skill.skillId, skill])),
+  );
+  const dutyIds = $derived(
+    normalizeTeammateCdDutySkills(
+      SETTINGS.monsterMonitor.state.teammateCdDutySkills,
     ),
   );
+
+  function writeDuty(ids: number[]) {
+    updateMonsterMonitor(() => ({ teammateCdDutySkills: ids }));
+  }
+
+  function toggled(ids: readonly number[], skillId: number): number[] {
+    return ids.includes(skillId)
+      ? ids.filter((id) => id !== skillId)
+      : [...ids, skillId];
+  }
+
+  function moved(
+    ids: readonly number[],
+    index: number,
+    direction: -1 | 1,
+  ): number[] | null {
+    const target = index + direction;
+    if (target < 0 || target >= ids.length) return null;
+    const next = [...ids];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    return next;
+  }
 
   function writeSelection(classKey: string, ids: number[]) {
     updateMonsterMonitor((state) => {
@@ -68,19 +106,22 @@
     });
   }
 
-  function toggleSkill(skillId: number) {
-    const ids = selectedIds.includes(skillId)
-      ? selectedIds.filter((id) => id !== skillId)
-      : [...selectedIds, skillId];
-    writeSelection(activeClassKey, ids);
+  function toggleClassSkill(skillId: number) {
+    writeSelection(activeClassKey, toggled(selectedIds, skillId));
   }
 
-  function moveSkill(index: number, direction: -1 | 1) {
-    const target = index + direction;
-    if (target < 0 || target >= selectedIds.length) return;
-    const ids = [...selectedIds];
-    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
-    writeSelection(activeClassKey, ids);
+  function moveClassSkill(index: number, direction: -1 | 1) {
+    const ids = moved(selectedIds, index, direction);
+    if (ids) writeSelection(activeClassKey, ids);
+  }
+
+  function toggleDuty(skillId: number) {
+    writeDuty(toggled(dutyIds, skillId));
+  }
+
+  function moveDuty(index: number, direction: -1 | 1) {
+    const ids = moved(dutyIds, index, direction);
+    if (ids) writeDuty(ids);
   }
 
   function updateStyle<K extends keyof TeammateCdPanelStyle>(
@@ -127,28 +168,19 @@
 
   // The two grids share field names; each lists only its own fields below.
   type GridFields = TeammateCdFiveSlots & TeammateCdTwentySlots;
-  type GridNumberKey = "rowPitch" | "columnOffset" | "blockOffset";
   type GridSideKey = "side" | "leftSide" | "rightSide";
 
   const grid = $derived<Partial<GridFields>>(slotLayout[editKind]);
 
-  function updateGrid<K extends GridNumberKey | GridSideKey>(
-    key: K,
-    value: GridFields[K],
-  ) {
-    if (typeof value === "number" && !Number.isFinite(value)) return;
+  function updateGrid<K extends GridSideKey>(key: K, value: GridFields[K]) {
     updateSlots((slots) => ({
       ...slots,
       [editKind]: { ...slots[editKind], [key]: value },
     }));
   }
 
-  // The grid's position is set by dragging it in the overlay's edit mode.
-  const gridNumberFields = $derived<GridNumberKey[]>(
-    editKind === "five"
-      ? ["rowPitch"]
-      : ["rowPitch", "columnOffset", "blockOffset"],
-  );
+  // Where the grid goes follows from the game window; dragging it in the
+  // overlay's edit mode fine-tunes that.
   const gridSideFields = $derived<GridSideKey[]>(
     editKind === "five" ? ["side"] : ["leftSide", "rightSide"],
   );
@@ -161,6 +193,141 @@
     </h2>
     <p class="text-muted-foreground text-xs">
       {t("monsterMonitor.teammateCd.description")}
+    </p>
+  </div>
+
+  <SettingsSwitch
+    label={t("monsterMonitor.teammateCd.showFantasies")}
+    description={t("monsterMonitor.teammateCd.showFantasiesDescription")}
+    checked={SETTINGS.monsterMonitor.state.teammateCdShowFantasies === true}
+    onCheckedChange={(checked) =>
+      updateMonsterMonitor(() => ({ teammateCdShowFantasies: checked }))}
+  />
+
+  {#snippet skillGrid(
+    skills: readonly SkillDefinition[],
+    selected: readonly number[],
+    onToggle: (skillId: number) => void,
+  )}
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
+      {#each skills as skill (skill.skillId)}
+        {@const isSelected = selected.includes(skill.skillId)}
+        <button
+          type="button"
+          class="flex flex-col items-center gap-1 rounded-lg border p-1.5 text-[11px] transition-colors {isSelected
+            ? 'border-primary bg-primary/15 text-foreground'
+            : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40'}"
+          title={skill.name}
+          onclick={() => onToggle(skill.skillId)}
+        >
+          <div
+            class="size-10 overflow-hidden rounded"
+            class:opacity-50={!isSelected}
+          >
+            <SkillIcon
+              imagePath={skill.imagePath}
+              alt={skill.name}
+              colour={skillBgColour(skill.skillId)}
+            />
+          </div>
+          <span class="w-full truncate text-center">{skill.name}</span>
+        </button>
+      {/each}
+    </div>
+  {/snippet}
+
+  {#snippet orderList(
+    ids: readonly number[],
+    skillOf: (skillId: number) => SkillDefinition | undefined,
+    onMove: (index: number, direction: -1 | 1) => void,
+    onRemove: (skillId: number) => void,
+  )}
+    <div class="flex flex-wrap gap-2">
+      {#each ids as skillId, index (skillId)}
+        {@const skill = skillOf(skillId)}
+        <div
+          class="border-border/60 bg-muted/20 flex items-center gap-1 rounded-lg border p-1"
+        >
+          {#if skill}
+            <div class="size-8 overflow-hidden rounded" title={skill.name}>
+              <SkillIcon
+                imagePath={skill.imagePath}
+                alt={skill.name}
+                colour={skillBgColour(skill.skillId)}
+              />
+            </div>
+          {:else}
+            <span class="text-muted-foreground px-1 text-xs">#{skillId}</span>
+          {/if}
+          <button
+            type="button"
+            class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
+            disabled={index === 0}
+            title={t("monsterMonitor.teammateCd.moveUp")}
+            onclick={() => onMove(index, -1)}>←</button
+          >
+          <button
+            type="button"
+            class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
+            disabled={index === ids.length - 1}
+            title={t("monsterMonitor.teammateCd.moveDown")}
+            onclick={() => onMove(index, 1)}>→</button
+          >
+          <button
+            type="button"
+            class="text-muted-foreground hover:text-destructive px-1 text-xs"
+            title={t("monsterMonitor.teammateCd.remove")}
+            onclick={() => onRemove(skillId)}>×</button
+          >
+        </div>
+      {/each}
+    </div>
+  {/snippet}
+
+  <div class="space-y-3">
+    <div class="space-y-1">
+      <div class="text-foreground text-sm font-medium">
+        {t("monsterMonitor.teammateCd.duty.title")}
+      </div>
+      <p class="text-muted-foreground text-xs">
+        {t("monsterMonitor.teammateCd.duty.hint")}
+      </p>
+    </div>
+    {#each DUTY_GROUPS as group (group)}
+      <div class="space-y-1.5">
+        <div class="text-muted-foreground text-xs font-medium">
+          {t(`skillMonitor.skillCd.duty.${group}`)}
+        </div>
+        {@render skillGrid(
+          dutySkills.filter((skill) => skill.group === group),
+          dutyIds,
+          toggleDuty,
+        )}
+      </div>
+    {/each}
+    <div class="text-foreground text-sm font-medium">
+      {t("monsterMonitor.teammateCd.selectedOrder", { count: dutyIds.length })}
+    </div>
+    {#if dutyIds.length === 0}
+      <p class="text-muted-foreground text-xs">
+        {t("monsterMonitor.teammateCd.duty.empty")}
+      </p>
+    {:else}
+      {@render orderList(
+        dutyIds,
+        (skillId) => dutySkillById.get(skillId),
+        moveDuty,
+        toggleDuty,
+      )}
+    {/if}
+  </div>
+
+  <div class="space-y-1">
+    <div class="text-foreground text-sm font-medium">
+      {t("monsterMonitor.teammateCd.classSkills")}
+    </div>
+    <p class="text-muted-foreground text-xs">
+      {t("monsterMonitor.teammateCd.classSkills.hint")}
     </p>
   </div>
 
@@ -180,53 +347,11 @@
     {/each}
   </div>
 
-  {#snippet skillGrid(skills: readonly SkillDefinition[])}
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
-      {#each skills as skill (skill.skillId)}
-        {@const selected = selectedIds.includes(skill.skillId)}
-        <button
-          type="button"
-          class="flex flex-col items-center gap-1 rounded-lg border p-1.5 text-[11px] transition-colors {selected
-            ? 'border-primary bg-primary/15 text-foreground'
-            : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40'}"
-          title={skill.name}
-          onclick={() => toggleSkill(skill.skillId)}
-        >
-          <div
-            class="size-10 overflow-hidden rounded"
-            class:opacity-50={!selected}
-          >
-            <SkillIcon
-              imagePath={skill.imagePath}
-              alt={skill.name}
-              colour={skillBgColour(skill.skillId)}
-            />
-          </div>
-          <span class="w-full truncate text-center">{skill.name}</span>
-        </button>
-      {/each}
-    </div>
-  {/snippet}
-
-  <SettingsSwitch
-    label={t("monsterMonitor.teammateCd.showFantasies")}
-    description={t("monsterMonitor.teammateCd.showFantasiesDescription")}
-    checked={SETTINGS.monsterMonitor.state.teammateCdShowFantasies === true}
-    onCheckedChange={(checked) =>
-      updateMonsterMonitor(() => ({ teammateCdShowFantasies: checked }))}
-  />
-
   <div class="space-y-2">
     <div class="text-foreground text-sm font-medium">
       {t("monsterMonitor.teammateCd.pickSkills")}
     </div>
-    {@render skillGrid(classSkills)}
-    {#if dutySkills.length > 0}
-      <div class="text-muted-foreground pt-1 text-xs font-medium">
-        {t("skillMonitor.skillCd.duty.title")}
-      </div>
-      {@render skillGrid(dutySkills)}
-    {/if}
+    {@render skillGrid(classSkills, selectedIds, toggleClassSkill)}
   </div>
 
   <div class="space-y-2">
@@ -240,46 +365,12 @@
         {t("monsterMonitor.teammateCd.emptyClass")}
       </p>
     {:else}
-      <div class="flex flex-wrap gap-2">
-        {#each selectedIds as skillId, index (skillId)}
-          {@const skill = skillById.get(skillId)}
-          <div
-            class="border-border/60 bg-muted/20 flex items-center gap-1 rounded-lg border p-1"
-          >
-            {#if skill}
-              <div class="size-8 overflow-hidden rounded">
-                <SkillIcon
-                  imagePath={skill.imagePath}
-                  alt={skill.name}
-                  colour={skillBgColour(skill.skillId)}
-                />
-              </div>
-            {:else}
-              <span class="text-muted-foreground px-1 text-xs">#{skillId}</span>
-            {/if}
-            <button
-              type="button"
-              class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
-              disabled={index === 0}
-              title={t("monsterMonitor.teammateCd.moveUp")}
-              onclick={() => moveSkill(index, -1)}>←</button
-            >
-            <button
-              type="button"
-              class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
-              disabled={index === selectedIds.length - 1}
-              title={t("monsterMonitor.teammateCd.moveDown")}
-              onclick={() => moveSkill(index, 1)}>→</button
-            >
-            <button
-              type="button"
-              class="text-muted-foreground hover:text-destructive px-1 text-xs"
-              title={t("monsterMonitor.teammateCd.remove")}
-              onclick={() => toggleSkill(skillId)}>×</button
-            >
-          </div>
-        {/each}
-      </div>
+      {@render orderList(
+        selectedIds,
+        (skillId) => classSkillById.get(skillId),
+        moveClassSkill,
+        toggleClassSkill,
+      )}
     {/if}
   </div>
 </section>
@@ -329,30 +420,19 @@
       {/each}
     </div>
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      {#each gridNumberFields as key (key)}
-        {@const [min, max] = TEAMMATE_CD_SLOT_LIMITS[key]}
-        <label class="style-field">
-          <span>{t(`monsterMonitor.teammateCd.slots.${key}`)}</span>
-          <input
-            type="range"
-            {min}
-            {max}
-            value={grid[key]}
-            oninput={(event) => updateGrid(key, intValue(event))}
-          />
-          <input
-            class="number-input"
-            type="number"
-            {min}
-            {max}
-            step="1"
-            value={grid[key]}
-            onchange={(event) => updateGrid(key, intValue(event))}
-          />
-        </label>
-      {/each}
+    <p class="text-muted-foreground text-xs">
+      {t("monsterMonitor.teammateCd.slots.autoHint")}
+    </p>
 
+    <SettingsSwitch
+      label={t("monsterMonitor.teammateCd.slots.showSpec")}
+      description={t("monsterMonitor.teammateCd.slots.showSpecDescription")}
+      checked={slotLayout.showSpec}
+      onCheckedChange={(checked) =>
+        updateSlots((slots) => ({ ...slots, showSpec: checked }))}
+    />
+
+    <div class="grid gap-4 lg:grid-cols-3">
       {#each gridSideFields as key (key)}
         <label class="style-field">
           <span>{t(`monsterMonitor.teammateCd.slots.${key}`)}</span>
@@ -500,15 +580,5 @@
   .style-field strong {
     font-size: 12px;
     color: var(--muted-foreground, rgba(255, 255, 255, 0.72));
-  }
-
-  .number-input {
-    width: 96px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: color-mix(in oklch, var(--muted) 60%, transparent);
-    color: inherit;
-    font-size: 12px;
   }
 </style>

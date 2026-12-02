@@ -151,6 +151,7 @@ pub(super) struct ObservedMember {
     /// Last identity seen in view; kept while the teammate is out of it.
     name: String,
     class_id: i32,
+    school_id: Option<i32>,
     /// Learned duty skills and their levels; `None` until the list is seen.
     learned: Option<Vec<(i32, u8)>>,
     /// Equipped fantasies and their remodel stages, by skill id; `None`
@@ -172,6 +173,10 @@ impl ObservedMember {
 
     pub(super) const fn class_id(&self) -> i32 {
         self.class_id
+    }
+
+    pub(super) const fn school_id(&self) -> Option<i32> {
+        self.school_id
     }
 
     /// Whether the teammate learned `skill_id`; `None` while unknown.
@@ -270,7 +275,7 @@ impl ObservedTeam {
         self.members.get(&char_id)
     }
 
-    /// Returns whether anything a teammate row shows changed.
+    /// Returns whether anything a teammate row or card shows changed.
     pub(super) fn observe(
         &mut self,
         envelope: &DomainEnvelope,
@@ -278,6 +283,15 @@ impl ObservedTeam {
         identity: &ShareIdentity,
     ) -> bool {
         match &envelope.event {
+            // A teammate's spec, shown on their card, comes and changes with
+            // the entity's identity.
+            DomainEvent::IdentityChanged {
+                entity,
+                previous,
+                current,
+            } if previous.school_id != current.school_id => {
+                self.member_mut(entity.uuid, entities, identity).is_some()
+            }
             DomainEvent::SkillLevelsChanged { entity, levels } => self
                 .member_mut(entity.uuid, entities, identity)
                 .is_some_and(|member| member.set_skill_levels(levels)),
@@ -466,6 +480,9 @@ impl ObservedTeam {
         }
         if let Some(class_id) = state.identity.profession_id.filter(|id| *id > 0) {
             member.class_id = class_id;
+        }
+        if let Some(school_id) = state.identity.school_id {
+            member.school_id = Some(school_id);
         }
         Some(member)
     }

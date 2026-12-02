@@ -2,6 +2,7 @@ import {
   commands,
   type CounterRule,
   type MonitorRuntimeSnapshot,
+  type TeammateCdClassSkills,
   type VoiceRuntimeSnapshot,
 } from "$lib/bindings";
 import { buildConfiguredBuffPlan } from "$lib/buff-monitor-plan";
@@ -19,12 +20,19 @@ import {
   ensureRosterSkillEntries,
   rosterWatchedSkill,
 } from "$lib/roster-skill-entries";
-import { SETTINGS, normalizeTeammateCdSkills } from "$lib/settings-store";
+import {
+  SETTINGS,
+  ensureTeammateCdPanelStyle,
+  normalizeTeammateCdDutySkills,
+  normalizeTeammateCdSkills,
+  type TeammateCdSkillMap,
+} from "$lib/settings-store";
 import { activeSkillDamageProfile } from "$lib/skill-damage-profile.svelte";
 import { skillDamageRuntimeSnapshot } from "$lib/skill-damage-settings";
 import { ensureHistoryRecording } from "$lib/history-recording";
 import {
   getClassConfigs,
+  getDutySkillsForClass,
   getCounterRules,
   getSeasonCultivateFactorTemplates,
   resolveUserCounterRulesToPresets,
@@ -236,10 +244,37 @@ function buildTeammateRuntimeSnapshot(): MonitorRuntimeSnapshot["teammate"] {
 }
 
 /**
+ * Each class's skills after a teammate's fantasies, in display order: the
+ * duty skills (chosen once for every class) that the class can learn, then
+ * its own class skills.
+ */
+export function teammateCdClassSkills(
+  dutySkillIds: readonly number[],
+  selection: TeammateCdSkillMap,
+): TeammateCdClassSkills[] {
+  return getClassConfigs()
+    .map((config) => {
+      const learnable = new Set(
+        getDutySkillsForClass(config.classKey).map((skill) => skill.skillId),
+      );
+      return {
+        classId: config.classId,
+        skillIds: [
+          ...dutySkillIds.filter((id) => learnable.has(id)),
+          ...(selection[config.classKey] ?? []),
+        ],
+      };
+    })
+    .filter((entry) => entry.skillIds.length > 0)
+    .sort((a, b) => a.classId - b.classId);
+}
+
+/**
  * Teammates share every cooldown, and duty-skill and fantasy cooldowns of
  * teammates that do not share are derived from their casts; this selection
- * (per class, in display order, duty skills included) plus each teammate's
- * equipped fantasies is what the backend publishes to the teammate CD panel.
+ * plus each teammate's equipped fantasies is what the backend publishes to
+ * the teammate CD panel. The team layout alone is enough for the specs on
+ * the team panel.
  */
 function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] {
   const state = SETTINGS.monsterMonitor.state;
@@ -248,16 +283,14 @@ function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] 
   if (!visible) return { enabled: false, classes: [], showFantasies: false };
 
   const showFantasies = state.teammateCdShowFantasies === true;
-  const selection = normalizeTeammateCdSkills(state.teammateCdSkills);
-  const classes = getClassConfigs()
-    .map((config) => ({
-      classId: config.classId,
-      skillIds: selection[config.classKey] ?? [],
-    }))
-    .filter((entry) => entry.skillIds.length > 0)
-    .sort((a, b) => a.classId - b.classId);
+  const classes = teammateCdClassSkills(
+    normalizeTeammateCdDutySkills(state.teammateCdDutySkills),
+    normalizeTeammateCdSkills(state.teammateCdSkills),
+  );
+  const style = ensureTeammateCdPanelStyle(state.teammateCdPanelStyle);
+  const showSpecs = style.displayMode === "slots" && style.slots.showSpec;
   return {
-    enabled: classes.length > 0 || showFantasies,
+    enabled: classes.length > 0 || showFantasies || showSpecs,
     classes,
     showFantasies,
   };

@@ -147,7 +147,7 @@ export type MonsterTeammateCdRow = {
   isPlaceholder?: boolean;
 };
 
-/** One teammate's icons beside their row of the in-game team panel. */
+/** What is drawn on one teammate's card of the in-game team panel. */
 export type MonsterTeammateCdSlot = {
   teammateEntityUuid: EntityId;
   /** 1..=4 (always 1 for a five-member team). */
@@ -157,7 +157,10 @@ export type MonsterTeammateCdSlot = {
   isDead: boolean;
   /** The relay link is down; the icons show the last known state. */
   isStale: boolean;
+  /** Icons beside the card; empty when only the spec is drawn. */
   cells: MonsterTeammateCdCell[];
+  /** Short spec name, over the level number below the class icon. */
+  specLabel?: string | undefined;
 };
 
 export type GhostArea = {

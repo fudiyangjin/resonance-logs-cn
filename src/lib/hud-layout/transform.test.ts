@@ -83,11 +83,29 @@ describe("frameTransform", () => {
     expect(t.point({ x: 1180, y: 1240 })).toEqual({ x: 885, y: 930 });
     // Right edge (roster): keeps its distance from the right edge, scaled.
     expect(t.point({ x: 2200, y: 40 })).toEqual({ x: 1650, y: 30 });
-    // Left edge (team panel slots).
+    // Left edge.
     expect(t.point({ x: 240, y: 600 })).toEqual({ x: 180, y: 450 });
     expect(t.scale(1)).toBe(0.75);
     expect(t.icon(48)).toBe(36);
-    expect(t.length(40)).toBe(30);
+  });
+
+  it("scales like the game UI, which keeps the 16:9 design on screen", () => {
+    // 16:10 is as wide as 16:9: the game UI keeps its size.
+    const taller = frameTransform(
+      fullscreen(1920, 1080),
+      fullscreen(1920, 1200),
+    )!;
+    expect(taller.scale(1)).toBe(1);
+    expect(taller.icon(48)).toBe(48);
+    // Top-right corner (team panel): same distance from both edges.
+    expect(taller.point({ x: 1692, y: 262 })).toEqual({ x: 1692, y: 262 });
+    // 5:4 at 1280 wide: the UI shrinks to 1280/1920.
+    const square = frameTransform(
+      fullscreen(1920, 1080),
+      fullscreen(1280, 1024),
+    )!;
+    expect(square.scale(1.5)).toBe(1);
+    expect(square.point({ x: 1692, y: 262 })).toEqual({ x: 1128, y: 175 });
   });
 
   it("follows the edges and the centre of a wider game window separately", () => {
@@ -131,7 +149,9 @@ describe("frameTransform", () => {
       game: { left: 0, top: 0, width: 1000, height: 1080 },
     };
     const t = frameTransform(from, fullscreen(1280, 1080))!;
-    expect(t.point({ x: 1100, y: 500 })).toEqual({ x: 1280, y: 500 });
+    // The narrow window's UI is 1000/1920 the design size, the new one
+    // 1280/1920: distances from the centre grow by 1.28.
+    expect(t.point({ x: 1100, y: 500 })).toEqual({ x: 1280, y: 489 });
   });
 
   it("keeps panels before a windowed game on screen", () => {
@@ -227,6 +247,5 @@ describe("offsetTransform", () => {
     expect(t.point({ x: 1, y: 1 })).toEqual({ x: 6, y: -2 });
     expect(t.scale(1.3)).toBe(1.3);
     expect(t.icon(50)).toBe(50);
-    expect(t.length(12)).toBe(12);
   });
 });

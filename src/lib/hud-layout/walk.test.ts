@@ -264,17 +264,11 @@ describe("resizing transforms", () => {
     expect(next.skillCdRegions?.[0]?.scale).toBe(0.75);
   });
 
-  it("scales monster panels and the team-panel slot grid", () => {
+  it("scales monster panels; the team-panel grid follows the game window", () => {
     const monster = createDefaultMonsterMonitorProfile("m");
     const next = transformMonsterProfile(monster, smaller);
     expect(next.overlaySizes.hpPanelScale).toBe(0.75);
-    const slots = monster.teammateCdPanelStyle.slots;
-    expect(next.teammateCdPanelStyle.slots.five.rowPitch).toBe(
-      Math.round(slots.five.rowPitch * 0.75),
-    );
-    expect(next.teammateCdPanelStyle.slots.iconSize).toBe(
-      Math.round(slots.iconSize * 0.75),
-    );
+    expect(next.teammateCdPanelStyle).toBe(monster.teammateCdPanelStyle);
   });
 
   it("leaves sizes alone on a plain move", () => {

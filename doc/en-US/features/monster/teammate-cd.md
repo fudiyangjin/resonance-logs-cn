@@ -18,12 +18,12 @@ The game only sends **your own** cooldowns to you, so each teammate's cooldowns 
 
 ## Choose the skills to show
 
-In the **{{ui:monsterMonitor.tabs.teammateCd}}** tab:
+In the **{{ui:monsterMonitor.tabs.teammateCd}}** tab. Each teammate's row shows fantasies, then role skills, then class skills.
 
-1. With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, each teammate's two equipped fantasies come before the selected skills, for every class, ordered by skill ID (the game does not sync which slot a teammate's fantasy is in);
-2. Click a class button to switch class; the number on it is how many skills are selected;
-3. Click a skill icon to show or hide it, and use ← → below to reorder. The "{{ui:skillMonitor.skillCd.duty.title}}" group under the class skills lists only the role skills of that class's role and the encyclopedia role skills;
-4. Teammates of a class with no selected skills are not shown; with fantasies shown, their equipped fantasies still are.
+1. With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, each teammate's two equipped fantasies come first, for every class, ordered by skill ID (the game does not sync which slot a teammate's fantasy is in);
+2. **{{ui:monsterMonitor.teammateCd.duty.title}}**: every role skill, grouped into attack, survival, support and encyclopedia; pick them once. Each teammate shows only the ones their class can learn: Life Barrier, for example, only appears for healers. Use ← → below to reorder;
+3. **{{ui:monsterMonitor.teammateCd.classSkills}}**: click a class button to switch class (the number on it is how many class skills are selected), click a skill icon to show or hide it, and reorder with ← →. Class skills only show for teammates who share;
+4. A teammate with no selected role or class skills, and with fantasies not shown, gets no row.
 
 > [!NOTE]
 > Turning fantasies on moves the selected skill icons two cells outward; the grid itself needs no realignment.
@@ -50,7 +50,7 @@ With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, fantasy cooldowns of
 
 ## Display modes
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel on the left of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills and fantasies.
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel at the top right of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills and fantasies.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: a standalone panel; each row shows a teammate's name, class icon and skill cooldowns, in the in-game team panel order.
 
 > [!NOTE]
@@ -58,20 +58,27 @@ With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, fantasy cooldowns of
 
 ## Line up with the team panel
 
-With **{{ui:monsterMonitor.teammateCd.mode.slots}}**, the game draws 5- and 20-member team panels in different places, so line each one up once:
+With **{{ui:monsterMonitor.teammateCd.mode.slots}}** nothing needs lining up by hand. The game's team panel hangs off the top-right corner of the game window, and its place and size depend only on the window: the game UI is designed for 1920×1080 and scales as a whole with the window. The app works out every member card of the 5- and 20-member panels the same way, and the icons scale with the game UI too.
 
-1. Turn on the overlay's edit mode and pick **{{ui:monsterOverlay.teammateCd.slotKind.five}}** or **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}** under **{{ui:monsterMonitor.teammateCd.slots.editKind}}** (the edit mode shows the grid picked here). The overlay shows numbered placeholder icons for all 5 or 20 slots.
-2. Drag the placeholders until slot 1 sits beside the first row of the game's team panel.
-3. Adjust **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}** until slot 5 matches row 5. For the 20-member panel, also use **{{ui:monsterMonitor.teammateCd.slots.columnOffset}}** to match slot 6 (first row of the right column) and **{{ui:monsterMonitor.teammateCd.slots.blockOffset}}** to match slot 11 (first row of the lower half).
-4. **{{ui:monsterMonitor.teammateCd.slots.side}}** (for 20 members, **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** and **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**) sets which way the icons extend; the first skill always sits next to the team panel.
+- It uses the game window the overlay recorded, the same one the other panels are lined up with. The game window is not watched all the time: after changing the game window size, resolution or system scaling, click **{{ui:hudEdit.open}}** and choose **{{ui:hudEdit.followGame}}** when prompted, and the grid sits right again. If you have never opened the layout editor, the game window is read once when the grid is first needed.
+- While editing the layout, each slot shows a dashed outline and number where the game draws that member card, so you can compare it with the game's team panel; **{{ui:monsterMonitor.teammateCd.slots.editKind}}** picks whether **{{ui:monsterOverlay.teammateCd.slotKind.five}}** or **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}** is shown.
+- If it is a few pixels off the game, drag the whole grid in the layout editor to fine-tune it. The offset is kept in proportion to the game UI, so it still holds after a resolution change; **{{ui:hudEdit.resetPanel}}** clears it.
+- **{{ui:monsterMonitor.teammateCd.slots.side}}** (for 20 members, **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** and **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**) sets which way the icons extend; the first skill always sits next to the team panel. The two columns of the 20-member panel almost touch, so the right column extends rightward by default, past the game window's right edge: visible in a windowed game, cut off at the screen edge in fullscreen.
 
-The four groups of the 20-member panel stay in place: group 1 top left, group 2 top right, group 3 bottom left, group 4 bottom right. When someone in a group leaves, the members below move up and so do their icons. Line the grid up again after changing the game's resolution or UI scale.
+The four groups of the 20-member panel stay in place: group 1 top left, group 2 top right, group 3 bottom left, group 4 bottom right. When someone in a group leaves, the members below move up and so do their icons.
+
+## Teammate specs
+
+With **{{ui:monsterMonitor.teammateCd.slots.showSpec}}** on (the default), the team-panel mode shows each teammate's spec, shortened, below their class icon on the game's team panel, for example "Iaido" or "Conc". It covers the level number shown there.
+
+- The spec comes from the teammate attributes the game syncs, so it is known once you have seen the teammate; after that it stays when they leave view or you change scenes.
+- Your own card shows none. Specs show even with no skills selected.
 
 ## Style
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}**:
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}** and **{{ui:monsterMonitor.teammateCd.style.iconGap}}**.
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}** and **{{ui:monsterMonitor.teammateCd.style.iconGap}}** (in pixels of a 1920×1080 game window, scaling with the game UI), and **{{ui:monsterMonitor.teammateCd.slots.showSpec}}**.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}**, **{{ui:monsterMonitor.teammateCd.style.iconGap}}**, **{{ui:monsterMonitor.teammateCd.style.rowGap}}**, **{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**, **{{ui:monsterMonitor.teammateCd.style.fontSize}}**, **{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**, **{{ui:monsterMonitor.style.nameColor}}**, **{{ui:monsterMonitor.style.deadNameColor}}** and **{{ui:monsterMonitor.style.deadRowPlacement}}**.
 
 Skill cells look the same as in [Skill CD](../monitor/skill-cd.md): a cooling skill darkens and shows the seconds left, and charge skills show the available charges in the top-right corner. Beside the team panel, a dead teammate's icons dim. While the connection to the server is down, shared icons (whole rows in the list) fade to show that they hold the last state received; derived teammates are not affected.

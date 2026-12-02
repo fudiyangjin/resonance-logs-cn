@@ -264,7 +264,11 @@ impl TeamCdProjection {
                 .collect(),
             _ => Vec::new(),
         };
-        let layout = self.config.enabled.then(|| team_layout(entities)).flatten();
+        let layout = self
+            .config
+            .enabled
+            .then(|| self.team_layout(entities))
+            .flatten();
         LiveTeamPayload {
             revision: self.revision,
             link_online: self.link_online,
@@ -396,31 +400,44 @@ fn local_states<'a>(
     states
 }
 
-fn team_layout(entities: &EntityContext) -> Option<TeamLayoutPayload> {
-    let layout = entities.team_roster().layout();
-    if layout.slots.is_empty() {
-        return None;
+impl TeamCdProjection {
+    /// Where the game's team panel draws each member, with the member's
+    /// spec: from the entity in view, else the last one seen.
+    fn team_layout(&self, entities: &EntityContext) -> Option<TeamLayoutPayload> {
+        let layout = entities.team_roster().layout();
+        if layout.slots.is_empty() {
+            return None;
+        }
+        let local = entities.local_player().map(|local| local.uuid.0);
+        Some(TeamLayoutPayload {
+            kind: match layout.kind {
+                TeamKind::Five => TeamLayoutKind::Five,
+                TeamKind::Twenty => TeamLayoutKind::Twenty,
+            },
+            slots: layout
+                .slots
+                .into_iter()
+                .map(|slot| {
+                    let uuid = canonical_player_uuid(slot.char_id);
+                    let school_id = entities
+                        .entity(EntityUuid(uuid))
+                        .and_then(|state| state.identity.school_id)
+                        .or_else(|| {
+                            self.observed
+                                .member(CharId(slot.char_id))
+                                .and_then(ObservedMember::school_id)
+                        });
+                    TeamSlotPayload {
+                        uuid: uuid.to_string(),
+                        group: slot.group,
+                        row: slot.row,
+                        is_self: local == Some(uuid),
+                        school_id,
+                    }
+                })
+                .collect(),
+        })
     }
-    let local = entities.local_player().map(|local| local.uuid.0);
-    Some(TeamLayoutPayload {
-        kind: match layout.kind {
-            TeamKind::Five => TeamLayoutKind::Five,
-            TeamKind::Twenty => TeamLayoutKind::Twenty,
-        },
-        slots: layout
-            .slots
-            .into_iter()
-            .map(|slot| {
-                let uuid = canonical_player_uuid(slot.char_id);
-                TeamSlotPayload {
-                    uuid: uuid.to_string(),
-                    group: slot.group,
-                    row: slot.row,
-                    is_self: local == Some(uuid),
-                }
-            })
-            .collect(),
-    })
 }
 
 fn is_teammate(identity: &ShareIdentity, char_id: CharId) -> bool {
@@ -734,12 +751,14 @@ mod tests {
                     group: 1,
                     row: 1,
                     is_self: true,
+                    school_id: None,
                 },
                 TeamSlotPayload {
                     uuid: canonical_player_uuid(22).to_string(),
                     group: 1,
                     row: 2,
                     is_self: false,
+                    school_id: None,
                 },
             ]
         );
@@ -1092,6 +1111,63 @@ mod tests {
             fixture.join();
             assert!(!fixture.cast(1901, 2, 1, 0), "not a duty skill");
             assert!(fixture.cast(3313, 3, 1, 0));
+        }
+
+        /// The teammate's spec on their card of the team layout.
+        fn mate_school(fixture: &mut Fixture) -> Option<i32> {
+            let mate = canonical_player_uuid(MATE).to_string();
+            fixture
+                .projection
+                .payload(&fixture.entities, 0, MonoTimeMs(0))
+                .layout
+                .expect("layout")
+                .slots
+                .into_iter()
+                .find(|slot| slot.uuid == mate)
+                .and_then(|slot| slot.school_id)
+        }
+
+        fn set_school(school_id: i32) -> ProtocolObservation {
+            ProtocolObservation::IdentityUpdated {
+                uuid: uuid(MATE),
+                patch: EntityIdentityPatch {
+                    school_id: FieldPatch::Set(school_id),
+                    ..EntityIdentityPatch::default()
+                },
+            }
+        }
+
+        #[test]
+        fn a_teammates_spec_rides_on_their_card_and_outlives_the_entity() {
+            let mut fixture = Fixture::new(&[3313]);
+            fixture.join();
+            assert_eq!(mate_school(&mut fixture), None, "not seen yet");
+
+            assert!(
+                fixture.apply(vec![set_school(111)]),
+                "a new spec republishes"
+            );
+            assert_eq!(mate_school(&mut fixture), Some(111));
+            assert!(
+                !fixture.apply(vec![set_school(111)]),
+                "an unchanged one does not"
+            );
+            assert!(fixture.apply(vec![set_school(110)]), "a respec republishes");
+
+            // A scene change drops every entity; the local player comes back
+            // in the same batch, the teammate only once in view again.
+            fixture.apply(vec![
+                ProtocolObservation::ContainerReset,
+                ProtocolObservation::EntityAppeared {
+                    uuid: uuid(LOCAL),
+                    kind: EntityKind::Character,
+                },
+                ProtocolObservation::LocalPlayerChanged {
+                    uuid: Some(uuid(LOCAL)),
+                },
+            ]);
+            assert!(fixture.entities.entity(uuid(MATE)).is_none());
+            assert_eq!(mate_school(&mut fixture), Some(110), "the last one seen");
         }
 
         #[test]

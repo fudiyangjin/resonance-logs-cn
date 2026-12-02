@@ -20,10 +20,12 @@
 
 **{{ui:monsterMonitor.tabs.teammateCd}}** タブで：
 
-1. **{{ui:monsterMonitor.teammateCd.showFantasies}}** を有効にすると、味方ごとに装備中の幻想 2 つが職業に関係なく選択したスキルの前に、スキル ID 順で並びます（味方の幻想が左右どちらの枠かはゲームが同期しません）。
-2. 職業ボタンで職業を切り替えます。ボタンの数字は選択済みのスキル数です。
-3. スキルアイコンをクリックして表示／非表示を切り替え、下の ← → で表示順を変えます。職業スキルの下の「{{ui:skillMonitor.skillCd.duty.title}}」には、その職業のロールのスキルと図鑑ロールスキルだけが並びます。
-4. スキルを選んでいない職業の味方は表示されません。幻想を表示している場合は、装備中の幻想だけは表示されます。
+各味方の行は、幻想 → ロールスキル → 職業スキルの順に並びます。
+
+1. **{{ui:monsterMonitor.teammateCd.showFantasies}}** を有効にすると、味方ごとに装備中の幻想 2 つが職業に関係なく先頭に、スキル ID 順で並びます（味方の幻想が左右どちらの枠かはゲームが同期しません）。
+2. **{{ui:monsterMonitor.teammateCd.duty.title}}**：すべてのロールスキルを攻撃・生存・支援・図鑑に分けて並べます。選ぶのは一度だけです。各味方には職業が習得できるものだけが表示され、例えば「ライフバリア」はヒーラーの味方の行にだけ出ます。下の ← → で表示順を変えます。
+3. **{{ui:monsterMonitor.teammateCd.classSkills}}**：職業ボタンで職業を切り替え（ボタンの数字は選択済みの職業スキル数）、スキルアイコンをクリックして表示／非表示を切り替え、← → で順番を変えます。職業スキルは共有している味方にだけ表示されます。
+4. ロールスキルも職業スキルも選ばれておらず、幻想も表示していない味方は、行が表示されません。
 
 > [!NOTE]
 > 幻想を表示すると、選択済みのスキルアイコンが 2 マス分外側へずれます。グリッドの位置を合わせ直す必要はありません。
@@ -50,7 +52,7 @@
 
 ## 表示方式
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（既定）：画面左のチームパネルで、各味方の行の横に選択したスキルアイコンを表示します。メンバーの加入・脱退やリーダーによる組分け変更があると、アイコンもゲームのチームパネルに合わせて移動します。自分とボットの行は空のままで、アプリを使っていない味方はロールスキルと幻想だけを表示します。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**（既定）：画面右上のチームパネルで、各味方の行の横に選択したスキルアイコンを表示します。メンバーの加入・脱退やリーダーによる組分け変更があると、アイコンもゲームのチームパネルに合わせて移動します。自分とボットの行は空のままで、アプリを使っていない味方はロールスキルと幻想だけを表示します。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：独立したパネルです。各行に味方の名前・職業アイコン・スキル CD を、ゲームのチームパネルと同じ順で表示します。
 
 > [!NOTE]
@@ -58,20 +60,27 @@
 
 ## チームパネルに合わせる
 
-**{{ui:monsterMonitor.teammateCd.mode.slots}}** では、5 人と 20 人のチームパネルは表示位置が異なるため、それぞれ一度合わせます。
+**{{ui:monsterMonitor.teammateCd.mode.slots}}** では手動で合わせる必要はありません。ゲームのチームパネルはゲームウィンドウの右上に固定されていて、位置と大きさはウィンドウだけで決まります（ゲームの UI は 1920×1080 基準で作られ、ウィンドウに合わせて全体が拡大縮小します）。本アプリも同じ規則で 5 人・20 人パネルの各メンバーカードの位置を計算し、アイコンもゲームの UI と一緒に拡大縮小します。
 
-1. オーバーレイの編集モードを開き、**{{ui:monsterMonitor.teammateCd.slots.editKind}}** で **{{ui:monsterOverlay.teammateCd.slotKind.five}}** または **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}** を選びます（編集モードではここで選んだパネルの枠が表示されます）。オーバーレイに 5 枠または 20 枠分の番号付きプレースホルダーが表示されます。
-2. プレースホルダーをドラッグし、1 番の枠をチームパネルの 1 行目の横に合わせます。
-3. **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}** で 5 番の枠を 5 行目に合わせます。20 人パネルではさらに **{{ui:monsterMonitor.teammateCd.slots.columnOffset}}** で 6 番（右列の 1 行目）、**{{ui:monsterMonitor.teammateCd.slots.blockOffset}}** で 11 番（下半分の 1 行目）を合わせます。
-4. **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人では **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** と **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）でアイコンを並べる方向を決めます。最初のスキルは常にチームパネル側に来ます。
+- 計算には、オーバーレイが記録したゲームウィンドウ（ほかのパネルの位置合わせと同じもの）を使います。ゲームウィンドウを常に監視することはありません。ゲームウィンドウのサイズ・解像度・システムの拡大率を変えたら、**{{ui:hudEdit.open}}** を開き、案内に従って **{{ui:hudEdit.followGame}}** を選ぶと合わせ直されます。レイアウト編集を一度も開いていない場合は、枠を初めて表示するときにゲームウィンドウを一度だけ読み取ります。
+- レイアウト編集中は、各枠にゲームのメンバーカードの位置を示す点線枠と番号が表示され、ゲームのチームパネルとそのまま見比べられます。**{{ui:monsterMonitor.teammateCd.slots.editKind}}** で **{{ui:monsterOverlay.teammateCd.slotKind.five}}** と **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}** のどちらを表示するか選びます。
+- ゲーム画面と数ピクセルずれる場合は、レイアウト編集で枠全体をドラッグして微調整します。ずらした量はゲームの UI に対する比率で保存されるので、解像度を変えても有効です。**{{ui:hudEdit.resetPanel}}** で元に戻せます。
+- **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人では **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** と **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）でアイコンを並べる方向を決めます。最初のスキルは常にチームパネル側に来ます。20 人パネルの 2 列はほとんど隙間がないため、右列は既定で右へ並び、ゲームウィンドウの右端より外に出ます。ウィンドウモードではそのまま見えますが、フルスクリーンでは画面外にはみ出た部分は見えません。
 
-20 人パネルの 4 つの組は位置が固定です：左上が 1 組、右上が 2 組、左下が 3 組、右下が 4 組。組内で誰かが抜けると下のメンバーが繰り上がり、アイコンも一緒に移動します。ゲームの解像度や UI スケールを変えた後は合わせ直してください。
+20 人パネルの 4 つの組は位置が固定です：左上が 1 組、右上が 2 組、左下が 3 組、右下が 4 組。組内で誰かが抜けると下のメンバーが繰り上がり、アイコンも一緒に移動します。
+
+## 味方の型
+
+**{{ui:monsterMonitor.teammateCd.slots.showSpec}}**（既定で有効）を有効にすると、チームパネル横の表示で、ゲームのチームパネルにある各味方の職業アイコンの下に型の略称（例：「雷刃」「響奏」）を表示します。そこに表示されているレベルの数字は隠れます。
+
+- 型はゲームが同期する味方の属性から取得するため、その味方を一度見かけると分かります。その後は視界から外れたりシーンを切り替えたりしても、最後に見た型を表示し続けます。
+- 自分の枠には表示しません。スキルを何も選んでいなくても型は表示されます。
 
 ## スタイル
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}**：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（1920×1080 のゲームウィンドウ基準で、ゲームの UI と一緒に拡大縮小）、**{{ui:monsterMonitor.teammateCd.slots.showSpec}}**。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}**、**{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 スキルマスの表示は [スキル CD](../monitor/skill-cd.md) と同じです。クールダウン中は暗くなって残り秒数が表示され、チャージスキルは右上に使用可能回数が表示されます。チームパネル横の表示では、戦闘不能の味方のアイコンが暗くなります。サーバーとの接続が切れている間は共有されたアイコン（リストでは行全体）が薄くなり、最後に受け取った状態であることを示します。推算している味方には影響しません。

@@ -41,6 +41,12 @@ export type HudLayoutTarget = {
    * panels leave it out.
    */
   readonly exists?: boolean;
+  /**
+   * The panel sits on something the game draws (its team panel): its
+   * position follows from the game window, and moving it only fine-tunes
+   * that. Arranging panels and bringing them back on screen leave it alone.
+   */
+  readonly attached?: boolean;
   move(position: Point): void;
   resize(value: number): void;
   /** Back to this panel's default position and size. */

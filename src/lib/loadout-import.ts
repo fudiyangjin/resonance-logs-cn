@@ -29,6 +29,7 @@ import {
   type LiveMeterProfile,
   type MonsterMonitorProfile,
   type SkillMonitorProfile,
+  adoptTeammateDutySkills,
 } from "./settings-store";
 import { normalizeDpsColumnLabels } from "./column-labels";
 import {
@@ -199,6 +200,9 @@ const teammateCdPanelStyleDefaults = createDefaultTeammateCdPanelStyle();
 const teammateCdSlotDefaults = teammateCdPanelStyleDefaults.slots;
 const slotSideSchema = v.picklist(TEAMMATE_CD_SLOT_SIDES);
 // Added with the team-panel slot mode; older exports have none of these.
+// The grid used to be placed by hand (row pitch, column and block offsets);
+// those fields are dropped, it now follows the game window.
+const slotNudgeSchema = v.optional(pointSchema, () => ({ x: 0, y: 0 }));
 const teammateCdSlotsSchema = v.optional(
   v.object({
     iconSize: finiteNumberSchema,
@@ -207,16 +211,15 @@ const teammateCdSlotsSchema = v.optional(
       v.picklist(TEAMMATE_CD_SLOT_KINDS),
       teammateCdSlotDefaults.previewKind,
     ),
+    showSpec: v.optional(v.boolean(), teammateCdSlotDefaults.showSpec),
     five: v.object({
-      rowPitch: finiteNumberSchema,
       side: slotSideSchema,
+      nudge: slotNudgeSchema,
     }),
     twenty: v.object({
-      rowPitch: finiteNumberSchema,
-      columnOffset: finiteNumberSchema,
-      blockOffset: finiteNumberSchema,
       leftSide: slotSideSchema,
       rightSide: slotSideSchema,
+      nudge: slotNudgeSchema,
     }),
   }),
   defaultClone(teammateCdSlotDefaults),
@@ -626,14 +629,6 @@ const monsterOverlayPositionsSchema = v.object({
     pointSchema,
     defaultClone(defaultMonster.overlayPositions.teammateCdPanel),
   ),
-  teammateCdSlotsFive: v.optional(
-    pointSchema,
-    defaultClone(defaultMonster.overlayPositions.teammateCdSlotsFive),
-  ),
-  teammateCdSlotsTwenty: v.optional(
-    pointSchema,
-    defaultClone(defaultMonster.overlayPositions.teammateCdSlotsTwenty),
-  ),
   hatePanel: pointSchema,
   fantasyPanel: pointSchema,
   bossDbmPanel: pointSchema,
@@ -952,6 +947,7 @@ const monsterProfileSchema = v.object({
   panelStyle: customPanelStyleSchema,
   teammatePanelStyle: teammatePanelStyleSchema,
   teammateCdSkills: teammateCdSkillsSchema,
+  teammateCdDutySkills: v.optional(v.array(positiveI32Schema), () => []),
   teammateCdShowFantasies: v.optional(v.boolean(), false),
   teammateCdPanelStyle: teammateCdPanelStyleSchema,
   hatePanelStyle: customPanelStyleSchema,
@@ -1420,6 +1416,7 @@ type LegacyAwareLoadoutExport = Omit<
  */
 function migrateLegacyLoadoutExport(output: LegacyAwareLoadoutExport): void {
   adoptLegacyFantasyFields(output.monsterProfile);
+  adoptTeammateDutySkills(output.monsterProfile);
   output.skillProfile = dropLegacyUserCounterRules(output.skillProfile);
   const legacyIds = output.skillProfile.monitoredSkillDurationIds;
   delete output.skillProfile.monitoredSkillDurationIds;

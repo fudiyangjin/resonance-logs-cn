@@ -19,6 +19,7 @@ import {
   ensureTeammatePanelStyle,
   extractMonsterProfileData,
   generateProfileId,
+  normalizeTeammateCdDutySkills,
   normalizeTeammateCdSkills,
   type MonsterMonitorProfile,
   type MonsterMonitorProfileData,
@@ -254,6 +255,9 @@ export function normalizeMonsterProfileStyles<
     panelStyle: normalizeCustomPanelStyle(profile.panelStyle),
     teammatePanelStyle: ensureTeammatePanelStyle(profile.teammatePanelStyle),
     teammateCdSkills: normalizeTeammateCdSkills(profile.teammateCdSkills),
+    teammateCdDutySkills: normalizeTeammateCdDutySkills(
+      profile.teammateCdDutySkills,
+    ),
     teammateCdShowFantasies: profile.teammateCdShowFantasies === true,
     teammateCdPanelStyle: ensureTeammateCdPanelStyle(
       profile.teammateCdPanelStyle,

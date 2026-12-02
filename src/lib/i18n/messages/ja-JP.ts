@@ -2068,15 +2068,22 @@ export const jaJPMessages = {
   "monsterMonitor.tabs.teammateCd": "味方 CD",
   "monsterMonitor.teammateCd.title": "味方スキル CD",
   "monsterMonitor.teammateCd.description":
-    "味方はすべてのスキルクールダウンを共有します。ここでは職業ごとに表示するスキルを選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルと幻想は表示され、見えた発動から推算します。",
+    "味方はすべてのスキルクールダウンを共有します。ここでは表示するスキルを選びます。ロールスキルは全職業共通で一度だけ、職業スキルは職業ごとに選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルと幻想は表示され、見えた発動から推算します。",
   "monsterMonitor.teammateCd.showFantasies": "味方が装備している幻想を表示",
   "monsterMonitor.teammateCd.showFantasiesDescription":
-    "味方ごとに装備中の幻想 2 つを、職業に関係なく選択したスキルの前に並べます。共有していない味方は発動・改造段階・ティナのクールダウン加速から推算するため、一部の幻想はずれることがあります。",
+    "味方ごとに装備中の幻想 2 つを、職業に関係なく先頭に並べます。共有していない味方は発動・改造段階・ティナのクールダウン加速から推算するため、一部の幻想はずれることがあります。",
   "monsterMonitor.teammateCd.pickSkills":
     "スキルをクリックすると表示／非表示を切り替えます",
   "monsterMonitor.teammateCd.selectedOrder": "表示順（{count} 個）",
+  "monsterMonitor.teammateCd.duty.title": "ロールスキル（全職業共通）",
+  "monsterMonitor.teammateCd.duty.hint":
+    "一度選ぶだけです。各味方には職業が習得できるものだけを、幻想の後・職業スキルの前に表示します。共有していない味方は習得済みのものだけを表示します。",
+  "monsterMonitor.teammateCd.duty.empty": "ロールスキルはまだ選ばれていません。",
+  "monsterMonitor.teammateCd.classSkills": "職業スキル",
+  "monsterMonitor.teammateCd.classSkills.hint":
+    "職業スキルは共有している味方だけに、ロールスキルの後に表示されます。",
   "monsterMonitor.teammateCd.emptyClass":
-    "この職業はまだスキルが選ばれていません。幻想を表示していない場合、この職業の味方は表示されません。",
+    "この職業はまだ職業スキルが選ばれていません。",
   "monsterMonitor.teammateCd.moveUp": "前へ",
   "monsterMonitor.teammateCd.moveDown": "後ろへ",
   "monsterMonitor.teammateCd.remove": "削除",
@@ -2090,13 +2097,15 @@ export const jaJPMessages = {
   "monsterMonitor.teammateCd.mode.slots": "チームパネル横",
   "monsterMonitor.teammateCd.mode.list": "リスト",
   "monsterMonitor.teammateCd.mode.slots.hint":
-    "ゲームのチームパネルで各味方の行の横にスキル CD アイコンを表示します。自分の行は空のままです。オーバーレイの編集モードでグループ全体をドラッグして 1 行目を合わせ、下の行の高さと間隔で残りの行を合わせます。5 人と 20 人のチームパネルは別々に調整します。並び順を得るには、プラグインを起動した状態でチームに入る必要があります。",
+    "画面右上にあるゲームのチームパネルで、各味方の行の横にスキル CD アイコンを表示します。自分の行は空のままです。位置と大きさはゲームウィンドウから自動で計算し、ゲームの UI と一緒に拡大縮小します。並び順を得るには、プラグインを起動した状態でチームに入る必要があります。",
   "monsterMonitor.teammateCd.mode.list.hint":
     "独立したパネル：各行に味方の名前・職業・スキル CD を、ゲームのチームパネルと同じ順で表示します。",
-  "monsterMonitor.teammateCd.slots.editKind": "調整するチームパネル",
-  "monsterMonitor.teammateCd.slots.rowPitch": "行の高さ",
-  "monsterMonitor.teammateCd.slots.columnOffset": "左右の列の間隔",
-  "monsterMonitor.teammateCd.slots.blockOffset": "上下の間隔",
+  "monsterMonitor.teammateCd.slots.editKind": "レイアウト編集中に表示",
+  "monsterMonitor.teammateCd.slots.autoHint":
+    "記録したゲームウィンドウからゲームのチームパネルの位置を計算して並べます。ゲームウィンドウのサイズや解像度を変えたら、レイアウト編集を開き、案内に従って「パネルを追従させる」を選ぶと合わせ直せます。微調整はレイアウト編集でグループ全体をドラッグします（ずらした分はサイズに合わせて保持されます）。",
+  "monsterMonitor.teammateCd.slots.showSpec": "味方の型を表示",
+  "monsterMonitor.teammateCd.slots.showSpecDescription":
+    "ゲームのチームパネルで職業アイコンの下に味方の型の略称（例：「雷刃」）を表示します。レベルの数字に重なります。型はその味方を一度見かけると分かります。",
   "monsterMonitor.teammateCd.slots.side": "表示方向",
   "monsterMonitor.teammateCd.slots.leftSide": "左列（1・3 組）の表示方向",
   "monsterMonitor.teammateCd.slots.rightSide": "右列（2・4 組）の表示方向",

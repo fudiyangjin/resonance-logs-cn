@@ -2237,7 +2237,12 @@ group: number;
 /**
  * 1..=5 within the group.
  */
-row: number; isSelf: boolean }
+row: number; isSelf: boolean;
+/**
+ * The member's spec (`AttrCurSchoolId`, a talent stage id); the last one
+ * seen while the member is out of view, `None` before it was ever seen.
+ */
+schoolId: number | null }
 export type TeammateCdClassSkills = {
 /**
  * Profession id (`EntityIdentity::profession_id`).

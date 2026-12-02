@@ -4,9 +4,10 @@
  * A layout frame is what a layout is lined up with: the HUD's monitor and
  * the game window on it, in canvas coordinates (logical px from the
  * monitor's top-left). The game anchors its own UI (skill bar, team panel,
- * boss bar) to its window's edges and centre and scales it with the window's
- * height, so panels do the same: each keeps its distance from the nearest of
- * those anchors times the height ratio, and its size scales by that ratio.
+ * boss bar) to its window's edges and centre and scales it by
+ * `gameUiScale`, so panels do the same: each keeps its distance from the
+ * nearest of those anchors times the ratio of the two UI scales, and its
+ * size scales by that ratio.
  *
  * Panels are packed tightly by letting their boxes touch or overlap, so the
  * frame also records the shown panels' boxes: panels close together move as
@@ -55,8 +56,6 @@ export type LayoutTransform = {
   scale(value: number): number;
   /** An icon size in px. */
   icon(value: number): number;
-  /** Any other length in px (the team-panel slot grid). */
-  length(value: number): number;
 };
 
 export const SCALE_MIN = 0.5;
@@ -84,11 +83,24 @@ export function offsetTransform(offset: LayoutPoint): LayoutTransform {
     point: (point) => ({ x: point.x + offset.x, y: point.y + offset.y }),
     scale: (value) => value,
     icon: (value) => value,
-    length: (value) => value,
   };
 }
 
-function gameOf(frame: LayoutFrame): LayoutRect {
+/** The game's design resolution: its UI is laid out for this size. */
+export const GAME_UI_WIDTH = 1920;
+export const GAME_UI_HEIGHT = 1080;
+
+/**
+ * How much the game scales its UI in a window of this size (the client
+ * area): its canvas matches width or height, whichever keeps the whole
+ * 1920×1080 design on screen. Any unit works, the result is a ratio.
+ */
+export function gameUiScale(game: { width: number; height: number }): number {
+  return Math.min(game.width / GAME_UI_WIDTH, game.height / GAME_UI_HEIGHT);
+}
+
+/** The frame's game window; the whole monitor when it has none. */
+export function gameOf(frame: LayoutFrame): LayoutRect {
   const game = frame.game;
   if (game && game.width > 0 && game.height > 0) return game;
   return { left: 0, top: 0, width: frame.width, height: frame.height };
@@ -204,7 +216,7 @@ export function frameTransform(
   if (framesMatch(from, to)) return null;
   const a = gameOf(from);
   const b = gameOf(to);
-  const k = b.height / a.height;
+  const k = gameUiScale(b) / gameUiScale(a);
   const fromX: Axis = { screen: from.width, start: a.left, size: a.width };
   const toX: Axis = { screen: to.width, start: b.left, size: b.width };
   const fromY: Axis = { screen: from.height, start: a.top, size: a.height };
@@ -239,7 +251,6 @@ export function frameTransform(
     },
     scale: (value) => clamp(roundScale(value * k), SCALE_MIN, SCALE_MAX),
     icon: (value) => clamp(Math.round(value * k), ICON_SIZE_MIN, ICON_SIZE_MAX),
-    length: (value) => Math.round(value * k),
   };
 }
 

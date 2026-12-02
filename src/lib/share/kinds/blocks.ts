@@ -16,7 +16,6 @@ import {
   transformOverlaySizes,
   transformResourceSections,
   transformSkillCdRegion,
-  transformTeammateSlots,
 } from "$lib/hud-layout/walk";
 import {
   finiteNumberSchema,
@@ -32,7 +31,6 @@ import type {
   OverlayPositions,
   OverlaySizes,
   ResourceSectionOverride,
-  TeammateCdPanelStyle,
 } from "$lib/settings-store";
 import type { SkillDamageLayout } from "$lib/skill-damage-settings";
 import {
@@ -212,23 +210,8 @@ export const skillResourcesKind = skillBlock(
   },
 );
 export const monsterOptionsKind = monsterBlock("monster.options", "appearance");
-export const monsterStyleKind = monsterBlock(
-  "monster.style",
-  "appearance",
-  (data, t) => {
-    const style = data["teammateCdPanelStyle"] as
-      | TeammateCdPanelStyle
-      | undefined;
-    if (!t.resizes || !style?.slots) return data;
-    return {
-      ...data,
-      teammateCdPanelStyle: {
-        ...style,
-        slots: transformTeammateSlots(style.slots, t),
-      },
-    };
-  },
-);
+// The teammate CD grid is placed from the game window, not the author's.
+export const monsterStyleKind = monsterBlock("monster.style", "appearance");
 export const monsterLayoutKind = monsterBlock(
   "layout.monster",
   "layout",

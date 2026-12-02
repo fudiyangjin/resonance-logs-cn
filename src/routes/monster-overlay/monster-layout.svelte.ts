@@ -5,6 +5,7 @@ import {
   ensureOverlayTextStyle,
   ensureTeammateCdPanelStyle,
   ensureTeammatePanelStyle,
+  ensureSlotNudge,
   type MonsterOverlayPositions,
   type MonsterOverlaySizes,
   type TeammateCdSlotKind,
@@ -21,6 +22,8 @@ import {
   MIN_MONSTER_PANEL_SCALE,
 } from "./monster-constants";
 import { scaleSize, type HudLayoutTarget } from "../hud-overlay/layout-target";
+import type { LayoutRect } from "$lib/hud-layout/transform";
+import { teamPanelAnchor, teamPanelNudge } from "./team-panel-geometry";
 
 type Point = { x: number; y: number };
 
@@ -76,11 +79,6 @@ export const MONSTER_PANELS = {
 >;
 
 export type MonsterPanelKey = keyof typeof MONSTER_PANELS;
-
-const TEAMMATE_CD_SLOT_POSITION_KEYS = {
-  five: "teammateCdSlotsFive",
-  twenty: "teammateCdSlotsTwenty",
-} as const satisfies Record<TeammateCdSlotKind, keyof MonsterOverlayPositions>;
 
 function clampPanelScale(value: number) {
   return Math.max(
@@ -147,18 +145,38 @@ export function monsterPanelTarget(key: MonsterPanelKey): HudLayoutTarget {
   };
 }
 
-/** First row of a teammate CD grid; only set by dragging it in edit mode. */
-export function getTeammateCdSlotsPosition(kind: TeammateCdSlotKind) {
-  return getMonsterOverlayPositions()[TEAMMATE_CD_SLOT_POSITION_KEYS[kind]];
+function teammateCdSlotLayout() {
+  return ensureTeammateCdPanelStyle(
+    SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
+  ).slots;
 }
 
-/** The teammate CD grid beside the in-game team panel: move only. */
+/** Sets one grid's fine-tune offset (game UI units). */
+function setTeammateCdSlotNudge(kind: TeammateCdSlotKind, nudge: Point) {
+  const style = ensureTeammateCdPanelStyle(
+    SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
+  );
+  SETTINGS.monsterMonitor.state.teammateCdPanelStyle =
+    ensureTeammateCdPanelStyle({
+      ...style,
+      slots: {
+        ...style.slots,
+        [kind]: { ...style.slots[kind], nudge: ensureSlotNudge(nudge) },
+      },
+    });
+}
+
+/**
+ * The teammate CD grid on the in-game team panel, against `game` (the game
+ * window the layout is lined up with). Its position is the first card's
+ * top-left plus the fine-tune offset; moving it changes only that offset.
+ */
 export function teammateCdSlotsTarget(
   kind: TeammateCdSlotKind,
+  game: () => LayoutRect,
 ): HudLayoutTarget {
-  const positionKey = TEAMMATE_CD_SLOT_POSITION_KEYS[kind];
   return {
-    id: `monster:${positionKey}`,
+    id: `monster:teammateCdSlots:${kind}`,
     layer: "monster",
     get label() {
       return `${t("monsterOverlay.teammateCdGroupTag")} · ${t(
@@ -166,15 +184,14 @@ export function teammateCdSlotsTarget(
       )}`;
     },
     get position() {
-      return getTeammateCdSlotsPosition(kind);
+      return teamPanelAnchor(game(), kind, teammateCdSlotLayout()[kind].nudge);
     },
     size: null,
-    move: (position) => setMonsterPosition(positionKey, position),
+    attached: true,
+    move: (position) =>
+      setTeammateCdSlotNudge(kind, teamPanelNudge(game(), kind, position)),
     resize: () => {},
-    reset: () =>
-      setMonsterPosition(positionKey, {
-        ...DEFAULT_MONSTER_OVERLAY_POSITIONS[positionKey],
-      }),
+    reset: () => setTeammateCdSlotNudge(kind, { x: 0, y: 0 }),
   };
 }
 
@@ -298,6 +315,8 @@ export function resetMonsterOverlayPositions() {
   SETTINGS.monsterMonitor.state.overlayPositions = {
     ...DEFAULT_MONSTER_OVERLAY_POSITIONS,
   };
+  setTeammateCdSlotNudge("five", { x: 0, y: 0 });
+  setTeammateCdSlotNudge("twenty", { x: 0, y: 0 });
 }
 
 export function resetMonsterOverlaySizes() {

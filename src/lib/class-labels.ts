@@ -1,4 +1,6 @@
 import { getLocale } from "$lib/i18n/index.svelte";
+import type { AppLocale } from "$lib/i18n/locales";
+import { TALENT_STAGE_SPECS } from "$lib/config/talent-stages";
 
 const CLASS_LABELS_EN: Record<string, string> = {
   "Flame Berserker": "Twin Striker",
@@ -105,6 +107,84 @@ export function toSpecLabel(specName: string): string {
   const labels = getSpecLabelMap();
   if (!labels) return specName;
   return labels[specName] ?? specName;
+}
+
+/**
+ * Spec names short enough for the level number's place below a class icon
+ * on the game's team panel: the game's school names without 流 (zh) and 型
+ * (ja); English ones abbreviated.
+ */
+const SPEC_SHORT_LABELS: Record<AppLocale, Record<string, string>> = {
+  "zh-CN": {
+    Iaido: "居合",
+    Moonstrike: "月刃",
+    Icicle: "冰矛",
+    Frostbeam: "射线",
+    Vanguard: "重装",
+    Skyward: "空战",
+    Smite: "惩击",
+    Lifebind: "愈合",
+    Earthfort: "岩盾",
+    Block: "格挡",
+    Wildpack: "驭兽",
+    Falconry: "驯鹰",
+    Dissonance: "狂音",
+    Concerto: "协奏",
+    Recovery: "防护",
+    Shield: "光盾",
+    Voidflame: "无相",
+    Blazecrimson: "赤红",
+  },
+  "ja-JP": {
+    Iaido: "雷刃",
+    Moonstrike: "月影",
+    Icicle: "氷牙",
+    Frostbeam: "霜天",
+    Vanguard: "烈風",
+    Skyward: "乱風",
+    Smite: "威咲",
+    Lifebind: "森癒",
+    Earthfort: "剛身",
+    Block: "剛守",
+    Wildpack: "狼弓",
+    Falconry: "鷹弓",
+    Dissonance: "狂音",
+    Concerto: "響奏",
+    Recovery: "光砕",
+    Shield: "光盾",
+    Voidflame: "双炎",
+    Blazecrimson: "炎舞",
+  },
+  "en-US": {
+    Iaido: "Iaido",
+    Moonstrike: "Moon",
+    Icicle: "Icicle",
+    Frostbeam: "Beam",
+    Vanguard: "Vang",
+    Skyward: "Sky",
+    Smite: "Smite",
+    Lifebind: "Bind",
+    Earthfort: "Fort",
+    Block: "Block",
+    Wildpack: "Wild",
+    Falconry: "Falcon",
+    Dissonance: "Disso",
+    Concerto: "Conc",
+    Recovery: "Recov",
+    Shield: "Shield",
+    Voidflame: "Form",
+    Blazecrimson: "Crim",
+  },
+};
+
+/** A spec's short name by its talent stage (school) id; `undefined` for an
+ * id with no spec. */
+export function specShortLabel(
+  schoolId: number,
+  locale: AppLocale = getLocale(),
+): string | undefined {
+  const spec = TALENT_STAGE_SPECS[schoolId];
+  return spec ? SPEC_SHORT_LABELS[locale][spec] : undefined;
 }
 
 export function formatClassSpecLabel(

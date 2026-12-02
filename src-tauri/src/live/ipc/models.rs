@@ -214,6 +214,9 @@ pub struct TeamSlotPayload {
     /// 1..=5 within the group.
     pub row: u8,
     pub is_self: bool,
+    /// The member's spec (`AttrCurSchoolId`, a talent stage id); the last one
+    /// seen while the member is out of view, `None` before it was ever seen.
+    pub school_id: Option<i32>,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone)]

@@ -2098,15 +2098,22 @@ export const enUSMessages = {
   "monsterMonitor.tabs.teammateCd": "Teammate CD",
   "monsterMonitor.teammateCd.title": "Teammate Skill Cooldowns",
   "monsterMonitor.teammateCd.description":
-    "Teammates share all of their skill cooldowns; pick which skills to show for each class here. Both sides need App Settings → Team Sharing turned on. Teammates who do not share still show their role skills and fantasies, derived from the casts you see.",
+    "Teammates share all of their skill cooldowns; pick which skills to show here: role skills once for every class, class skills per class. Both sides need App Settings → Team Sharing turned on. Teammates who do not share still show their role skills and fantasies, derived from the casts you see.",
   "monsterMonitor.teammateCd.showFantasies":
     "Show teammates' equipped fantasies",
   "monsterMonitor.teammateCd.showFantasiesDescription":
-    "Each teammate's two equipped fantasies come before the selected skills, for every class. For teammates who do not share they are derived from casts, remodel stages and Tina's cooldown acceleration, so some may be off.",
+    "Each teammate's two equipped fantasies come first, for every class. For teammates who do not share they are derived from casts, remodel stages and Tina's cooldown acceleration, so some may be off.",
+  "monsterMonitor.teammateCd.duty.title": "Role skills (all classes)",
+  "monsterMonitor.teammateCd.duty.hint":
+    "Pick them once. Each teammate shows the ones their class can learn, after the fantasies and before the class skills; teammates who do not share show only the ones they have learned.",
+  "monsterMonitor.teammateCd.duty.empty": "No role skills selected yet.",
+  "monsterMonitor.teammateCd.classSkills": "Class skills",
+  "monsterMonitor.teammateCd.classSkills.hint":
+    "Only teammates who share show class skills, after the role skills.",
   "monsterMonitor.teammateCd.pickSkills": "Click a skill to show or hide it",
   "monsterMonitor.teammateCd.selectedOrder": "Display order ({count})",
   "monsterMonitor.teammateCd.emptyClass":
-    "No skills selected for this class yet; unless fantasies are shown, teammates of this class are hidden.",
+    "No class skills selected for this class yet.",
   "monsterMonitor.teammateCd.moveUp": "Move earlier",
   "monsterMonitor.teammateCd.moveDown": "Move later",
   "monsterMonitor.teammateCd.remove": "Remove",
@@ -2121,14 +2128,15 @@ export const enUSMessages = {
   "monsterMonitor.teammateCd.mode.slots": "Beside team panel",
   "monsterMonitor.teammateCd.mode.list": "List",
   "monsterMonitor.teammateCd.mode.slots.hint":
-    "Draws each teammate's skill cooldown icons beside their row of the in-game team panel; your own row stays empty. In the overlay's edit mode, drag the whole grid to line up the first row, then line up the other rows with the row height and distances below. The 5- and 20-member team panels are adjusted separately. The plugin must be running when you join the team to know the order.",
+    "Draws each teammate's skill cooldown icons beside their row of the in-game team panel at the top right; your own row stays empty. Position and size follow the game window and scale with the game's UI. The plugin must be running when you join the team to know the order.",
   "monsterMonitor.teammateCd.mode.list.hint":
     "A standalone panel: each row shows a teammate's name, class and skill cooldowns, in the in-game team panel order.",
-  "monsterMonitor.teammateCd.slots.editKind": "Team panel to adjust",
-  "monsterMonitor.teammateCd.slots.rowPitch": "Row height",
-  "monsterMonitor.teammateCd.slots.columnOffset":
-    "Left-to-right column distance",
-  "monsterMonitor.teammateCd.slots.blockOffset": "Top-to-bottom half distance",
+  "monsterMonitor.teammateCd.slots.editKind": "Shown while editing the layout",
+  "monsterMonitor.teammateCd.slots.autoHint":
+    "The grid sits on the game's team panel, worked out from the recorded game window. After changing the game window size or resolution, open Edit layout and choose \"Move panels with it\" when prompted. To fine-tune, drag the whole grid in Edit layout; the offset scales with the game window.",
+  "monsterMonitor.teammateCd.slots.showSpec": "Show teammates' specs",
+  "monsterMonitor.teammateCd.slots.showSpecDescription":
+    "Shows a short spec name (e.g. \"Iaido\") below the class icon on the game's team panel, over the level number. A teammate's spec is known once you have seen them.",
   "monsterMonitor.teammateCd.slots.side": "Direction",
   "monsterMonitor.teammateCd.slots.leftSide":
     "Left column (groups 1, 3) direction",

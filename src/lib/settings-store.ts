@@ -3,6 +3,7 @@
  * It uses `@tauri-store/svelte` to create persistent stores for user settings.
  */
 import trackedCastPresets from "./config/tracked_casts.json";
+import dutySkillsRaw from "./config/duty_skills.json";
 import { RuneStore } from "@tauri-store/svelte";
 import {
   createDefaultSkillCdRegion,
@@ -1300,34 +1301,35 @@ export const TEAMMATE_CD_SLOT_KINDS = ["five", "twenty"] as const;
 export type TeammateCdSlotKind = (typeof TEAMMATE_CD_SLOT_KINDS)[number];
 
 /**
- * Slot grid of the five-member team panel, in HUD pixels. Its first row sits
- * at `overlayPositions.teammateCdSlotsFive`.
+ * Icons beside the five-member team panel. Where its rows are follows from
+ * the game window; `nudge` fine-tunes the whole grid in game UI units.
  */
 export type TeammateCdFiveSlots = {
-  rowPitch: number;
   side: TeammateCdSlotSide;
+  nudge: Point;
 };
 
 /**
- * Slot grid of the twenty-member team panel: groups 1/3 form the left
- * column, 2/4 the right one, and 3/4 sit below 1/2. Group 1's first row sits
- * at `overlayPositions.teammateCdSlotsTwenty`.
+ * Icons beside the twenty-member team panel: groups 1/3 form the left
+ * column, 2/4 the right one.
  */
 export type TeammateCdTwentySlots = {
-  rowPitch: number;
-  /** From the left column's anchor to the right column's. */
-  columnOffset: number;
-  /** From group 1's first row to group 3's. */
-  blockOffset: number;
   leftSide: TeammateCdSlotSide;
   rightSide: TeammateCdSlotSide;
+  nudge: Point;
 };
 
+/**
+ * Teammate icons beside the in-game team panel. Sizes are in game UI units
+ * (px of a 1920×1080 game window) and scale with the game's UI.
+ */
 export type TeammateCdSlotLayout = {
   iconSize: number;
   iconGap: number;
   /** The grid the editor previews while not in a team. */
   previewKind: TeammateCdSlotKind;
+  /** Each teammate's spec, short, below the class icon of their card. */
+  showSpec: boolean;
   five: TeammateCdFiveSlots;
   twenty: TeammateCdTwentySlots;
 };
@@ -1349,8 +1351,9 @@ export type TeammateCdPanelStyle = {
 } & PanelTextStyle;
 
 /**
- * Base skill ids shown per teammate class, keyed by `classKey` from
- * `class_skill_configs.json`, in display order.
+ * Class skill ids shown per teammate class, keyed by `classKey` from
+ * `class_skill_configs.json`, in display order. Duty skills are chosen once
+ * for every class (`teammateCdDutySkills`) and never appear here.
  */
 export type TeammateCdSkillMap = Partial<Record<string, number[]>>;
 
@@ -1378,12 +1381,6 @@ export type MonsterOverlayPositions = {
   monsterBuffPanel: Point;
   teammateBuffPanel: Point;
   teammateCdPanel: Point;
-  /**
-   * First row of the teammate CD grid beside the in-game team panel, at the
-   * icon edge facing it; one per panel the game draws.
-   */
-  teammateCdSlotsFive: Point;
-  teammateCdSlotsTwenty: Point;
   hatePanel: Point;
   fantasyPanel: Point;
   bossDbmPanel: Point;
@@ -1547,6 +1544,9 @@ export type MonsterMonitorConfig = {
   panelStyle: CustomPanelStyle;
   teammatePanelStyle: TeammatePanelStyle;
   teammateCdSkills: TeammateCdSkillMap;
+  /** Duty skills, chosen once for every class; drawn after the fantasies
+   * and before the class skills. */
+  teammateCdDutySkills: number[];
   /** Each teammate's two equipped fantasies, before the selected skills. */
   teammateCdShowFantasies: boolean;
   teammateCdPanelStyle: TeammateCdPanelStyle;
@@ -2023,8 +2023,6 @@ function createDefaultMonsterOverlayPositions(): MonsterOverlayPositions {
     monsterBuffPanel: { x: 40, y: 40 },
     teammateBuffPanel: { x: 420, y: 40 },
     teammateCdPanel: { x: 420, y: 180 },
-    teammateCdSlotsFive: { x: 240, y: 320 },
-    teammateCdSlotsTwenty: { x: 240, y: 160 },
     hatePanel: { x: 40, y: 300 },
     fantasyPanel: { x: 420, y: 300 },
     bossDbmPanel: { x: 800, y: 40 },
@@ -2073,14 +2071,9 @@ export function createDefaultTeammateCdSlotLayout(): TeammateCdSlotLayout {
     iconSize: 28,
     iconGap: 2,
     previewKind: "five",
-    five: { rowPitch: 44, side: "left" },
-    twenty: {
-      rowPitch: 36,
-      columnOffset: 340,
-      blockOffset: 200,
-      leftSide: "left",
-      rightSide: "right",
-    },
+    showSpec: true,
+    five: { side: "left", nudge: { x: 0, y: 0 } },
+    twenty: { leftSide: "left", rightSide: "right", nudge: { x: 0, y: 0 } },
   };
 }
 
@@ -2114,14 +2107,15 @@ function clampRounded(
   );
 }
 
-/** Inclusive `[min, max]` of each numeric slot-layout field, in pixels. */
+/** Inclusive `[min, max]` of each numeric slot-layout field, in game UI
+ * units. */
 export const TEAMMATE_CD_SLOT_LIMITS = {
   iconSize: [12, 72],
   iconGap: [0, 24],
-  rowPitch: [10, 200],
-  columnOffset: [0, 4000],
-  blockOffset: [0, 2000],
 } as const satisfies Record<string, readonly [number, number]>;
+
+/** How far the grid may be fine-tuned off the team panel, game UI units. */
+export const TEAMMATE_CD_SLOT_NUDGE_LIMIT = 1000;
 
 function clampSlotField(
   key: keyof typeof TEAMMATE_CD_SLOT_LIMITS,
@@ -2147,6 +2141,19 @@ export function isTeammateCdSlotKind(
   return (TEAMMATE_CD_SLOT_KINDS as readonly unknown[]).includes(value);
 }
 
+/** A grid offset in game UI units: two decimals, within the limit. */
+export function ensureSlotNudge(
+  value: Partial<Point> | null | undefined,
+): Point {
+  const axis = (raw: unknown) => {
+    const numeric = Number(raw);
+    if (!Number.isFinite(numeric)) return 0;
+    const limit = TEAMMATE_CD_SLOT_NUDGE_LIMIT;
+    return Math.round(Math.max(-limit, Math.min(limit, numeric)) * 100) / 100;
+  };
+  return { x: axis(value?.x), y: axis(value?.y) };
+}
+
 export function ensureTeammateCdSlotLayout(
   layout:
     | (Partial<Omit<TeammateCdSlotLayout, "five" | "twenty">> & {
@@ -2165,28 +2172,15 @@ export function ensureTeammateCdSlotLayout(
     previewKind: isTeammateCdSlotKind(layout?.previewKind)
       ? layout.previewKind
       : base.previewKind,
+    showSpec: layout?.showSpec ?? base.showSpec,
     five: {
-      rowPitch: clampSlotField("rowPitch", five?.rowPitch, base.five.rowPitch),
       side: ensureSlotSide(five?.side, base.five.side),
+      nudge: ensureSlotNudge(five?.nudge),
     },
     twenty: {
-      rowPitch: clampSlotField(
-        "rowPitch",
-        twenty?.rowPitch,
-        base.twenty.rowPitch,
-      ),
-      columnOffset: clampSlotField(
-        "columnOffset",
-        twenty?.columnOffset,
-        base.twenty.columnOffset,
-      ),
-      blockOffset: clampSlotField(
-        "blockOffset",
-        twenty?.blockOffset,
-        base.twenty.blockOffset,
-      ),
       leftSide: ensureSlotSide(twenty?.leftSide, base.twenty.leftSide),
       rightSide: ensureSlotSide(twenty?.rightSide, base.twenty.rightSide),
+      nudge: ensureSlotNudge(twenty?.nudge),
     },
   };
 }
@@ -2229,19 +2223,67 @@ export function ensureTeammateCdPanelStyle(
   };
 }
 
-/** Drops malformed entries and duplicate skill ids (first wins). */
+/** The 20 duty skills, shared by every class (each learns some of them). */
+export const DUTY_SKILL_IDS: ReadonlySet<number> = new Set(
+  (dutySkillsRaw as { skillId: number }[]).map((skill) => skill.skillId),
+);
+
+function uniqueSkillIds(ids: readonly unknown[]): number[] {
+  return [
+    ...new Set(
+      ids.filter(
+        (id): id is number =>
+          typeof id === "number" && Number.isInteger(id) && id > 0,
+      ),
+    ),
+  ];
+}
+
+/**
+ * Drops malformed entries, duplicate skill ids (first wins) and duty skills,
+ * which `teammateCdDutySkills` holds for every class.
+ */
 export function normalizeTeammateCdSkills(
   value: TeammateCdSkillMap | null | undefined,
 ): TeammateCdSkillMap {
   const result: TeammateCdSkillMap = {};
   for (const [classKey, ids] of Object.entries(value ?? {})) {
     if (!Array.isArray(ids)) continue;
-    const unique = [
-      ...new Set(ids.filter((id) => Number.isInteger(id) && id > 0)),
-    ];
+    const unique = uniqueSkillIds(ids).filter((id) => !DUTY_SKILL_IDS.has(id));
     if (unique.length > 0) result[classKey] = unique;
   }
   return result;
+}
+
+/** Duty skills shown for every class that can learn them, in order. */
+export function normalizeTeammateCdDutySkills(
+  value: readonly number[] | null | undefined,
+): number[] {
+  return Array.isArray(value)
+    ? uniqueSkillIds(value).filter((id) => DUTY_SKILL_IDS.has(id))
+    : [];
+}
+
+/**
+ * Schema v11: duty skills were picked per class and are now chosen once for
+ * every class. Moves the ones any class picked, in first-seen order, from
+ * the class lists to `teammateCdDutySkills`. Running it again changes
+ * nothing.
+ */
+export function adoptTeammateDutySkills(profile: {
+  teammateCdSkills?: TeammateCdSkillMap | undefined;
+  teammateCdDutySkills?: number[] | undefined;
+}): void {
+  const picked = Object.values(profile.teammateCdSkills ?? {}).flatMap((ids) =>
+    Array.isArray(ids) ? ids : [],
+  );
+  profile.teammateCdDutySkills = normalizeTeammateCdDutySkills([
+    ...(profile.teammateCdDutySkills ?? []),
+    ...picked,
+  ]);
+  profile.teammateCdSkills = normalizeTeammateCdSkills(
+    profile.teammateCdSkills,
+  );
 }
 
 export function createDefaultTeammatePanelStyle(): TeammatePanelStyle {
@@ -2448,6 +2490,7 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     panelStyle: createDefaultCustomPanelStyle(),
     teammatePanelStyle: createDefaultTeammatePanelStyle(),
     teammateCdSkills: {},
+    teammateCdDutySkills: [],
     teammateCdShowFantasies: false,
     teammateCdPanelStyle: createDefaultTeammateCdPanelStyle(),
     hatePanelStyle: createDefaultCustomPanelStyle(),
@@ -2544,6 +2587,7 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "panelStyle",
   "teammatePanelStyle",
   "teammateCdSkills",
+  "teammateCdDutySkills",
   "teammateCdShowFantasies",
   "teammateCdPanelStyle",
   "hatePanelStyle",

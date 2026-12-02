@@ -11,8 +11,6 @@ import {
 } from "$lib/fantasy-icons";
 import type {
   TeammateCdSlotKind,
-  TeammateCdSlotLayout,
-  TeammateCdSlotSide,
   TeammateDeadRowPlacement,
 } from "$lib/settings-store";
 import { findAnySkillByBaseId } from "$lib/skill-mappings";
@@ -56,6 +54,11 @@ export type TeammateCdSlotInput = TeammateCdCellInput & {
   linkOnline: boolean;
   layout: TeamLayoutPayload | null;
   dead: ReadonlySet<EntityId>;
+};
+
+type TeammateCdCardInput = TeammateCdSlotInput & {
+  /** A spec's short name; leave out to draw no spec. */
+  specLabel?: ((schoolId: number) => string | undefined) | undefined;
 };
 
 export type TeammateCdRowInput = TeammateCdSlotInput & {
@@ -147,11 +150,12 @@ export function buildTeammateCdRows(
 }
 
 /**
- * The icons beside each teammate's row of the in-game team panel. The local
- * character's row and rows of teammates with nothing to draw stay empty.
+ * What to draw on each teammate's card of the in-game team panel: the icons
+ * beside it and the spec below its class icon. The local character's card
+ * and cards with nothing to draw are left out.
  */
 export function buildTeammateCdSlots(
-  input: TeammateCdSlotInput,
+  input: TeammateCdCardInput,
 ): MonsterTeammateCdSlot[] {
   if (!input.layout) return [];
   const teammates = new Map(
@@ -161,50 +165,21 @@ export function buildTeammateCdSlots(
   for (const slot of input.layout.slots) {
     if (slot.isSelf) continue;
     const teammate = teammates.get(slot.uuid);
-    const cells = teammate ? teammateCells(input, teammate) : null;
-    if (!teammate || !cells) continue;
+    const cells = (teammate && teammateCells(input, teammate)) ?? [];
+    const specLabel =
+      slot.schoolId != null ? input.specLabel?.(slot.schoolId) : undefined;
+    if (cells.length === 0 && !specLabel) continue;
     slots.push({
       teammateEntityUuid: slot.uuid,
       group: slot.group,
       row: slot.row,
       isDead: input.dead.has(slot.uuid),
-      isStale: isStale(teammate, input.linkOnline),
+      isStale: teammate ? isStale(teammate, input.linkOnline) : false,
       cells,
+      specLabel,
     });
   }
   return slots;
-}
-
-export type TeammateCdSlotPlacement = {
-  left: number;
-  top: number;
-  side: TeammateCdSlotSide;
-};
-
-/**
- * Where a team panel row's icons start relative to the grid's first row, in
- * HUD pixels: the icon edge facing the team panel, at the top of the icons.
- * Twenty-member groups 1/3 are the left column and 2/4 the right one; 3/4 sit
- * one block below 1/2.
- */
-export function teammateCdSlotPlacement(
-  layout: TeammateCdSlotLayout,
-  kind: TeammateCdSlotKind,
-  group: number,
-  row: number,
-): TeammateCdSlotPlacement {
-  if (kind === "five") {
-    const grid = layout.five;
-    return { left: 0, top: (row - 1) * grid.rowPitch, side: grid.side };
-  }
-  const grid = layout.twenty;
-  const rightColumn = group % 2 === 0;
-  const lowerBlock = group > 2;
-  return {
-    left: rightColumn ? grid.columnOffset : 0,
-    top: (lowerBlock ? grid.blockOffset : 0) + (row - 1) * grid.rowPitch,
-    side: rightColumn ? grid.rightSide : grid.leftSide,
-  };
 }
 
 /** Every slot of a team panel, in game order, for the layout editor. */

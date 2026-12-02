@@ -15,19 +15,18 @@ Teammates' CDs are shared by their own plugin, so you and your teammates all nee
 
 Open **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammateCd}}**:
 
-1. Click a class button to switch to your teammate's class, then click skill icons to add their ultimate and mitigation;
-2. Do this for every class that may show up: teammates of a class with no skills selected are not shown.
+1. In **{{ui:monsterMonitor.teammateCd.duty.title}}**, click the mitigation role skills; you pick them once and every class that can learn them shows them;
+2. In **{{ui:monsterMonitor.teammateCd.classSkills}}**, click a class button to switch to your teammate's class, then click skill icons to add their ultimate. Do this for every class that may show up.
 
 ## Step 3: Line up with the party panel
 
 1. Turn on **{{ui:hudPanel.showOnOverlay}}** at the top of the **{{ui:monsterMonitor.tabs.teammateCd}}** tab and keep the display mode at **{{ui:monsterMonitor.teammateCd.mode.slots}}**.
-2. Click **{{ui:hudEdit.open}}** and pick **{{ui:monsterOverlay.teammateCd.slotKind.five}}** in **{{ui:monsterMonitor.teammateCd.slots.editKind}}**.
-3. Drag the numbered placeholder icons so slot 1 sits next to the first row of the party panel; then adjust **{{ui:monsterMonitor.teammateCd.slots.rowPitch}}** so slot 5 lines up with the fifth row.
-4. Use **{{ui:monsterMonitor.teammateCd.slots.side}}** to choose which way the icons extend.
+2. The grid places itself beside the party panel from the game window. Click **{{ui:hudEdit.open}}** to see a dashed outline where each member card is and compare it with the game; if it is a few pixels off, drag the whole grid to fine-tune it.
+3. Use **{{ui:monsterMonitor.teammateCd.slots.side}}** to choose which way the icons extend.
 
 ## Result
 
 When a teammate uses a mitigation skill, the icon next to their row dims and shows the seconds left, then lights up again when it is ready. When people join or leave, the icons move with the party panel.
 
 > [!NOTE]
-> Rows of teammates without the plugin and of bots stay empty; nothing is estimated. 20-player raids need a separate alignment for **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**; see [Line up with the team panel](../teammate-cd.md#line-up-with-the-team-panel).
+> Teammates without the plugin show only role skills and fantasies, and bot rows stay empty. 20-player raids place themselves the same way; after changing the game window size, see [Line up with the team panel](../teammate-cd.md#line-up-with-the-team-panel).

@@ -23,7 +23,6 @@ import {
   type OverlaySizes,
   type ResourceSectionOverride,
   type SkillMonitorProfile,
-  type TeammateCdSlotLayout,
 } from "$lib/settings-store";
 import type { SkillCdRegion } from "$lib/skill-cd-layout";
 import type {
@@ -259,28 +258,11 @@ export function transformMonsterSizes(
   ) as MonsterOverlaySizes;
 }
 
-/** The team-panel slot grid lines up with the game's own team panel. */
-export function transformTeammateSlots(
-  slots: TeammateCdSlotLayout,
-  t: LayoutTransform,
-): TeammateCdSlotLayout {
-  return {
-    ...slots,
-    iconSize: t.length(slots.iconSize),
-    iconGap: t.length(slots.iconGap),
-    five: { ...slots.five, rowPitch: t.length(slots.five.rowPitch) },
-    twenty: {
-      ...slots.twenty,
-      rowPitch: t.length(slots.twenty.rowPitch),
-      columnOffset: t.length(slots.twenty.columnOffset),
-      blockOffset: t.length(slots.twenty.blockOffset),
-    },
-  };
-}
-
+// The teammate CD grid on the game's team panel is placed from the game
+// window itself, so no layout change moves it.
 type MonsterLayoutFields = Pick<
   MonsterMonitorProfileData,
-  "overlayPositions" | "overlaySizes" | "teammateCdPanelStyle"
+  "overlayPositions" | "overlaySizes"
 >;
 
 /** A monster profile, or the store's mirror of the active one. */
@@ -294,13 +276,6 @@ export function transformMonsterProfile<P extends MonsterLayoutFields>(
   };
   if (t.resizes) {
     next.overlaySizes = transformMonsterSizes(profile.overlaySizes, t);
-    const style = profile.teammateCdPanelStyle;
-    if (style?.slots) {
-      next.teammateCdPanelStyle = {
-        ...style,
-        slots: transformTeammateSlots(style.slots, t),
-      };
-    }
   }
   return next;
 }
@@ -377,7 +352,6 @@ export function applyHudLayoutTransform(t: LayoutTransform): void {
       monsterMirror: {
         overlayPositions: monster.overlayPositions,
         overlaySizes: monster.overlaySizes,
-        teammateCdPanelStyle: monster.teammateCdPanelStyle,
       },
       monsterProfiles: monster.profiles,
       damageProfiles: damage.profiles,

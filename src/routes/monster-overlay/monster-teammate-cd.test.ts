@@ -8,7 +8,6 @@ import {
   resolveFantasyDisplayName,
   resolveFantasyIcon,
 } from "$lib/fantasy-icons";
-import { createDefaultTeammateCdSlotLayout } from "$lib/settings-store";
 import { findDutySkill } from "$lib/skill-mappings";
 import {
   buildTeammateCdRows,
@@ -16,7 +15,6 @@ import {
   latestCdBySkill,
   teammateCdGridSlots,
   teammateCdSkillInfo,
-  teammateCdSlotPlacement,
 } from "./monster-teammate-cd";
 
 function cd(skillLevelId: number, receivedAt: number): SkillCdState {
@@ -126,15 +124,22 @@ describe("buildTeammateCdRows", () => {
 
 function layout(
   kind: TeamLayoutPayload["kind"],
-  slots: [uuid: string, group: number, row: number, isSelf?: boolean][],
+  slots: [
+    uuid: string,
+    group: number,
+    row: number,
+    isSelf?: boolean,
+    schoolId?: number,
+  ][],
 ): TeamLayoutPayload {
   return {
     kind,
-    slots: slots.map(([uuid, group, row, isSelf = false]) => ({
+    slots: slots.map(([uuid, group, row, isSelf = false, schoolId]) => ({
       uuid,
       group,
       row,
       isSelf,
+      schoolId: schoolId ?? null,
     })),
   };
 }
@@ -187,48 +192,34 @@ describe("buildTeammateCdSlots", () => {
       buildTeammateCdSlots({ ...base, teammates: [mate("5", 4, [])] }),
     ).toEqual([]);
   });
-});
 
-describe("teammateCdSlotPlacement", () => {
-  const grid = createDefaultTeammateCdSlotLayout();
-  grid.five = { rowPitch: 40, side: "left" };
-  grid.twenty = {
-    rowPitch: 30,
-    columnOffset: 300,
-    blockOffset: 170,
-    leftSide: "left",
-    rightSide: "right",
-  };
-
-  it("steps five-member rows by the row pitch", () => {
-    expect(teammateCdSlotPlacement(grid, "five", 1, 3)).toEqual({
-      left: 0,
-      top: 80,
-      side: "left",
+  it("draws a known spec on a card even without icons, never on our own", () => {
+    const team = layout("five", [
+      ["1", 1, 1, true, 101],
+      ["5", 1, 2, false, 111],
+      ["6", 1, 3, false, 999],
+      ["7", 1, 4],
+    ]);
+    const specLabel = (id: number) =>
+      ({ 101: "居合", 111: "愈合" })[id as 101 | 111];
+    const slots = buildTeammateCdSlots({
+      ...base,
+      layout: team,
+      teammates: [mate("5", 2, [])],
+      specLabel,
     });
-  });
-
-  it("places twenty-member groups in two columns and two halves", () => {
-    expect(teammateCdSlotPlacement(grid, "twenty", 1, 1)).toEqual({
-      left: 0,
-      top: 0,
-      side: "left",
-    });
-    expect(teammateCdSlotPlacement(grid, "twenty", 2, 2)).toEqual({
-      left: 300,
-      top: 30,
-      side: "right",
-    });
-    expect(teammateCdSlotPlacement(grid, "twenty", 3, 1)).toEqual({
-      left: 0,
-      top: 170,
-      side: "left",
-    });
-    expect(teammateCdSlotPlacement(grid, "twenty", 4, 5)).toEqual({
-      left: 300,
-      top: 290,
-      side: "right",
-    });
+    expect(slots).toEqual([
+      expect.objectContaining({
+        teammateEntityUuid: "5",
+        row: 2,
+        cells: [],
+        specLabel: "愈合",
+      }),
+    ]);
+    // Specs off: nothing to draw.
+    expect(
+      buildTeammateCdSlots({ ...base, layout: team, teammates: [] }),
+    ).toEqual([]);
   });
 });
 

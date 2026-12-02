@@ -1935,14 +1935,20 @@ export const zhCNMessages = {
   "monsterMonitor.tabs.teammateCd": "队友 CD",
   "monsterMonitor.teammateCd.title": "队友技能 CD",
   "monsterMonitor.teammateCd.description":
-    "队友会共享全部技能冷却，这里按职业选择要显示哪些技能。需要双方都在“应用设置 → 队伍共享”中开启。没有共享的队友也会显示职责技能和幻想，按看到的施放推算。",
+    "队友会共享全部技能冷却，这里选择要显示哪些技能：职责技能所有职业共用一份，职业技能按职业选。需要双方都在“应用设置 → 队伍共享”中开启。没有共享的队友也会显示职责技能和幻想，按看到的施放推算。",
   "monsterMonitor.teammateCd.showFantasies": "显示队友携带的幻想",
   "monsterMonitor.teammateCd.showFantasiesDescription":
-    "每位队友携带的 2 个幻想排在已选技能前面，不分职业。没有共享的队友按施放、改造阶段和蒂娜的冷却加速推算，部分幻想可能不准。",
+    "每位队友携带的 2 个幻想排在最前面，不分职业。没有共享的队友按施放、改造阶段和蒂娜的冷却加速推算，部分幻想可能不准。",
+  "monsterMonitor.teammateCd.duty.title": "职责技能（所有职业通用）",
+  "monsterMonitor.teammateCd.duty.hint":
+    "只需选一次。每位队友只显示他的职业能学会的那些，排在幻想之后、职业技能之前；没有共享的队友只显示已学会的。",
+  "monsterMonitor.teammateCd.duty.empty": "还没有选择职责技能。",
+  "monsterMonitor.teammateCd.classSkills": "职业技能",
+  "monsterMonitor.teammateCd.classSkills.hint":
+    "只有开启共享的队友会显示职业技能，排在职责技能之后。",
   "monsterMonitor.teammateCd.pickSkills": "点击技能加入或移出显示",
   "monsterMonitor.teammateCd.selectedOrder": "显示顺序（{count} 个）",
-  "monsterMonitor.teammateCd.emptyClass":
-    "这个职业还没有选择技能；没有开启显示幻想时，该职业的队友不会显示。",
+  "monsterMonitor.teammateCd.emptyClass": "这个职业还没有选择职业技能。",
   "monsterMonitor.teammateCd.moveUp": "前移",
   "monsterMonitor.teammateCd.moveDown": "后移",
   "monsterMonitor.teammateCd.remove": "移除",
@@ -1956,13 +1962,15 @@ export const zhCNMessages = {
   "monsterMonitor.teammateCd.mode.slots": "贴队伍栏",
   "monsterMonitor.teammateCd.mode.list": "列表",
   "monsterMonitor.teammateCd.mode.slots.hint":
-    "把每位队友的技能 CD 图标画在游戏队伍栏里对应角色那一行旁边，自己那一行留空。打开浮窗编辑模式，拖动整组让第 1 行对齐，再用下面的行高、间距让其余各行对齐；5 人和 20 人队伍栏分别调整。需要开着插件进队，才能拿到队伍顺序。",
+    "把每位队友的技能 CD 图标画在游戏右上角队伍栏里对应角色那一行旁边，自己那一行留空。位置和大小按游戏窗口自动计算，跟游戏界面一起缩放。需要开着插件进队，才能拿到队伍顺序。",
   "monsterMonitor.teammateCd.mode.list.hint":
     "独立面板：每行显示队友的名字、职业和技能 CD，顺序与游戏队伍栏一致。",
-  "monsterMonitor.teammateCd.slots.editKind": "调整的队伍栏",
-  "monsterMonitor.teammateCd.slots.rowPitch": "行高",
-  "monsterMonitor.teammateCd.slots.columnOffset": "左右两列间距",
-  "monsterMonitor.teammateCd.slots.blockOffset": "上下两半间距",
+  "monsterMonitor.teammateCd.slots.editKind": "编辑布局时显示",
+  "monsterMonitor.teammateCd.slots.autoHint":
+    "格子贴着游戏队伍栏，按记下的游戏窗口计算。改了游戏窗口大小或分辨率后，进入编辑布局，按提示点「让面板跟过去」即可重新对齐；需要微调时，在编辑布局里拖动整组格子（大小改变后仍按比例保留）。",
+  "monsterMonitor.teammateCd.slots.showSpec": "显示队友专精",
+  "monsterMonitor.teammateCd.slots.showSpecDescription":
+    "在游戏队伍栏职业图标下方显示队友专精的简称（如「居合」），会盖住等级数字。看到过这位队友后才知道他的专精。",
   "monsterMonitor.teammateCd.slots.side": "展开方向",
   "monsterMonitor.teammateCd.slots.leftSide": "左列（1、3 组）展开方向",
   "monsterMonitor.teammateCd.slots.rightSide": "右列（2、4 组）展开方向",
