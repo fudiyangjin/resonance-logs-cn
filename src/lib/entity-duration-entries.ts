@@ -150,7 +150,7 @@ export function patchEntityDurationEntry(
 export function moveEntityDurationEntry(
   entries: readonly EntityDurationEntry[],
   id: string,
-  direction: "up" | "down",
+  to: number,
 ): EntityDurationEntry[] {
-  return moveWhere(entries, (entry) => entry.id === id, direction);
+  return moveWhere(entries, (entry) => entry.id === id, to);
 }

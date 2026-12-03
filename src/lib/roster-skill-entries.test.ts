@@ -115,9 +115,9 @@ describe("roster skill entries", () => {
       { skillId: 2, label: "" },
     ];
     expect(
-      moveRosterSkillEntry(entries, 2, "up").map((entry) => entry.skillId),
+      moveRosterSkillEntry(entries, 2, 0).map((entry) => entry.skillId),
     ).toEqual([2, 1]);
-    expect(moveRosterSkillEntry(entries, 1, "up")).toEqual(entries);
+    expect(moveRosterSkillEntry(entries, 1, -1)).toEqual(entries);
     expect(removeRosterSkillEntry(entries, 1)).toEqual([
       { skillId: 2, label: "" },
     ]);

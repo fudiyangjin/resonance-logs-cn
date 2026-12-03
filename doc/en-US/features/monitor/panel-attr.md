@@ -6,7 +6,7 @@
 
 - **Enabled attributes**: check the attributes to show; the top shows "x / total attributes enabled".
 - **{{ui:skillMonitor.panelAttr.displayColor}}**: each attribute can have its own color.
-- The list order is the overlay order: move rows up / down, × hides one. Hidden attributes are listed under **{{ui:panelAttr.addTitle}}**; click one to add it back.
+- The list order is the overlay order: drag a row by the handle on its left or move it up / down, × hides one. Hidden attributes are listed under **{{ui:panelAttr.addTitle}}**; click one to add it back.
 - **{{ui:panelStyle.title}}**: row spacing, font size, and spacing between name and value.
 
 If attributes are incomplete or clearly lagging, change scenes once to restore a full sync.

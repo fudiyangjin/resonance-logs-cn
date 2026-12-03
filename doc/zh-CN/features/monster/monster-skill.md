@@ -41,7 +41,7 @@
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 默认 5 秒，可设 0.5–60 秒 |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | 默认关闭；开启后把显示秒数当作倒计时，显示剩余秒数和进度条 |
 | **{{ui:monitorUi.showOnPanel}}** | 默认开启；关闭后面板不显示这一条（开启 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** 时也不显示），语音播报照常 |
-| 上移 / 下移 / 删除 | 调整面板上的顺序或移除条目 |
+| 拖动左侧抓手 / 上移 / 下移 / 删除 | 调整面板上的顺序或移除条目 |
 
 开启 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** 时，列表外的技能只显示名称，不显示倒计时。
 

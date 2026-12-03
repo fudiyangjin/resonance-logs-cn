@@ -75,13 +75,9 @@
     });
   }
 
-  function moveColumn(key: TeammateBuffColumnKey, direction: "up" | "down") {
+  function moveColumn(key: TeammateBuffColumnKey, to: number) {
     updateMonsterMonitor((state) => ({
-      teammateBuffColumnOrder: moveItem(
-        syncTeammateColumnOrder(state),
-        key,
-        direction,
-      ),
+      teammateBuffColumnOrder: moveItem(syncTeammateColumnOrder(state), key, to),
     }));
   }
 
@@ -144,12 +140,10 @@
     items={columns}
     key={(column) => column.key}
     empty={t("monsterMonitor.buffGroups.empty")}
+    onreorder={(column, to) => moveColumn(column.key, to)}
   >
-    {#snippet row(column, index)}
+    {#snippet row(column)}
       <EntryRow
-        {index}
-        count={columns.length}
-        onmove={(direction) => moveColumn(column.key, direction)}
         onremove={() =>
           column.kind === "buff"
             ? toggleBuff(column.buffId)

@@ -249,13 +249,11 @@
     items={entries}
     key={(entry) => entry.id}
     empty={t("monsterMonitor.entityDuration.empty")}
+    onreorder={(entry, to) =>
+      edit((list) => moveEntityDurationEntry(list, entry.id, to))}
   >
-    {#snippet row(entry, index)}
+    {#snippet row(entry)}
       <EntryRow
-        {index}
-        count={entries.length}
-        onmove={(direction) =>
-          edit((list) => moveEntityDurationEntry(list, entry.id, direction))}
         onremove={() => remove(entry.id)}
         shown={!entry.hidden}
         onshownchange={(shown) => patch(entry.id, { hidden: !shown })}

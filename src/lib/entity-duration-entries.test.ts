@@ -156,20 +156,22 @@ describe("moveEntityDurationEntry", () => {
     entry({ monsterId: 3 }),
   ];
 
-  it("swaps neighbours", () => {
-    expect(moveEntityDurationEntry(list, "e2", "up").map((e) => e.id)).toEqual([
+  it("moves to the given index", () => {
+    expect(moveEntityDurationEntry(list, "e2", 0).map((e) => e.id)).toEqual([
       "e2",
       "e1",
       "e3",
     ]);
-    expect(
-      moveEntityDurationEntry(list, "e2", "down").map((e) => e.id),
-    ).toEqual(["e1", "e3", "e2"]);
+    expect(moveEntityDurationEntry(list, "e1", 2).map((e) => e.id)).toEqual([
+      "e2",
+      "e3",
+      "e1",
+    ]);
   });
 
   it("leaves boundaries and unknown ids untouched", () => {
-    expect(moveEntityDurationEntry(list, "e1", "up")).toEqual(list);
-    expect(moveEntityDurationEntry(list, "e3", "down")).toEqual(list);
-    expect(moveEntityDurationEntry(list, "nope", "down")).toEqual(list);
+    expect(moveEntityDurationEntry(list, "e1", -1)).toEqual(list);
+    expect(moveEntityDurationEntry(list, "e3", 3)).toEqual(list);
+    expect(moveEntityDurationEntry(list, "nope", 0)).toEqual(list);
   });
 });

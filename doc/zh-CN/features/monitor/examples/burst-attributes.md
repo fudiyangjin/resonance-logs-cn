@@ -12,7 +12,7 @@
 ## 第 2 步：调整颜色和顺序
 
 1. 在 **{{ui:skillMonitor.panelAttr.displayColor}}** 中给最关心的{{ui:game.panelAttr.11930}}换一个醒目的颜色。
-2. 在属性列表中用上移按钮把{{ui:game.panelAttr.11930}}移到第一行。
+2. 在属性列表中把{{ui:game.panelAttr.11930}}拖到第一行（拖动行左侧的抓手，或用上移按钮）。
 3. 在 **{{ui:panelStyle.title}}** 中调大字号，缩小行间距。
 
 ## 第 3 步：打开角色属性区

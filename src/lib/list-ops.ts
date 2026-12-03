@@ -1,9 +1,8 @@
 /**
  * @file Ordered-list edits shared by every settings list: de-duplication
- * and moving one member a step up or down.
+ * and moving one member to another position (a step up or down is
+ * `index ± 1`, a drag is any index).
  */
-
-export type MoveDirection = "up" | "down";
 
 /** `items` without repeats, first occurrence kept. */
 export function unique<T>(items: Iterable<T>): T[] {
@@ -18,27 +17,24 @@ export function toggle<T>(list: readonly T[], item: T): T[] {
 }
 
 /**
- * Swaps the first member matching `match` with its neighbour in
- * `direction`; `list` itself at either end or when nothing matches.
+ * Moves the first member matching `match` to index `to`; `list` itself
+ * when nothing matches, `to` is out of range or already its place.
  */
 export function moveWhere<T>(
   list: readonly T[],
   match: (item: T) => boolean,
-  direction: MoveDirection,
+  to: number,
 ): T[] {
-  const index = list.findIndex(match);
-  const target = direction === "up" ? index - 1 : index + 1;
-  if (index === -1 || target < 0 || target >= list.length) return list as T[];
+  const from = list.findIndex(match);
+  if (from === -1 || to === from || to < 0 || to >= list.length) {
+    return list as T[];
+  }
   const next = [...list];
-  [next[index], next[target]] = [next[target]!, next[index]!];
+  next.splice(to, 0, ...next.splice(from, 1));
   return next;
 }
 
 /** `moveWhere` for a list of plain values such as ids. */
-export function moveItem<T>(
-  list: readonly T[],
-  item: T,
-  direction: MoveDirection,
-): T[] {
-  return moveWhere(list, (value) => value === item, direction);
+export function moveItem<T>(list: readonly T[], item: T, to: number): T[] {
+  return moveWhere(list, (value) => value === item, to);
 }

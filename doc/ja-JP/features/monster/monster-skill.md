@@ -41,7 +41,7 @@
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 既定は 5 秒、0.5〜60 秒で設定可能 |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | 既定はオフ。オンにすると表示秒数をカウントダウンとして、残り秒数と進行バーを表示 |
 | **{{ui:monitorUi.showOnPanel}}** | 既定はオン。オフにするとパネルに表示しません（**{{ui:monsterMonitor.monsterSkill.monitorAll}}** がオンでも表示しません）。読み上げはそのまま行います |
-| 上へ / 下へ / 削除 | パネル上の順番を変える、またはエントリを削除する |
+| 左のつまみをドラッグ / 上へ / 下へ / 削除 | パネル上の順番を変える、またはエントリを削除する |
 
 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** をオンにしたとき、リスト外のスキルは名前のみでカウントダウンは表示しません。
 

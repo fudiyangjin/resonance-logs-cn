@@ -3,7 +3,7 @@
  * profile: which attributes show, in which order and color, and the panel's
  * text style. Pure `profile -> profile` functions.
  */
-import { moveWhere, type MoveDirection } from "./list-ops";
+import { moveWhere } from "./list-ops";
 import type { PanelTextStyle, SkillMonitorProfile } from "./settings-store";
 import {
   ensureOverlaySizes,
@@ -80,14 +80,14 @@ export function setPanelAttrColor(
 export function movePanelAttr(
   profile: Profile,
   attrId: number,
-  direction: MoveDirection,
+  to: number,
 ): Profile {
   return {
     ...profile,
     panelAreaRowOrder: moveWhere(
       ensurePanelAreaRowOrder(profile),
       (row) => row.attrId === attrId,
-      direction,
+      to,
     ),
   };
 }

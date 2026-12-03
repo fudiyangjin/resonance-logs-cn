@@ -128,15 +128,13 @@ describe("patchMonsterSkillEntry", () => {
 });
 
 describe("moveMonsterSkillEntry / removeMonsterSkillEntry", () => {
-  it("swaps neighbours and stays put at the edges", () => {
+  it("moves to the given index and stays put out of range", () => {
     const list = [entry(1), entry(2), entry(3)];
-    expect(moveMonsterSkillEntry(list, 2, "up").map((e) => e.skillId)).toEqual([
+    expect(moveMonsterSkillEntry(list, 2, 0).map((e) => e.skillId)).toEqual([
       2, 1, 3,
     ]);
-    expect(
-      moveMonsterSkillEntry(list, 3, "down").map((e) => e.skillId),
-    ).toEqual([1, 2, 3]);
-    expect(moveMonsterSkillEntry(list, 9, "up")).toEqual(list);
+    expect(moveMonsterSkillEntry(list, 3, 3)).toEqual(list);
+    expect(moveMonsterSkillEntry(list, 9, 0)).toEqual(list);
   });
 
   it("removes by skill id", () => {

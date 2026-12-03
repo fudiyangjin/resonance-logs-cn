@@ -137,16 +137,12 @@
     items={entries}
     key={(entry) => entry.id}
     empty={t("skillMonitor.buffCoverage.list.empty")}
+    onreorder={(entry, to) =>
+      editEntries((list) => moveWhere(list, (item) => item.id === entry.id, to))}
   >
-    {#snippet row(entry, index)}
+    {#snippet row(entry)}
       {@const iconSrc = buffIconSrc(entry.buffId)}
       <EntryRow
-        {index}
-        count={entries.length}
-        onmove={(direction) =>
-          editEntries((list) =>
-            moveWhere(list, (item) => item.id === entry.id, direction),
-          )}
         onremove={() =>
           editEntries((list) => list.filter((item) => item.id !== entry.id))}
       >

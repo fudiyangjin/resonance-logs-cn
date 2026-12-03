@@ -120,13 +120,11 @@
     items={entries}
     key={(entry) => entry.skillId}
     empty={t("monsterMonitor.monsterSkill.empty")}
+    onreorder={(entry, to) =>
+      edit((list) => moveMonsterSkillEntry(list, entry.skillId, to))}
   >
-    {#snippet row(entry, index)}
+    {#snippet row(entry)}
       <EntryRow
-        {index}
-        count={entries.length}
-        onmove={(direction) =>
-          edit((list) => moveMonsterSkillEntry(list, entry.skillId, direction))}
         onremove={() => remove(entry.skillId)}
         shown={!entry.hidden}
         onshownchange={(shown) =>

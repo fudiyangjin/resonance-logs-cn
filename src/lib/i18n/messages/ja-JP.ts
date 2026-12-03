@@ -3456,6 +3456,8 @@ export const jaJPMessages = {
     "「{name}」のオーバーレイがオフです。オンにすると表示されます。",
   "monitorUi.moveUp": "上へ",
   "monitorUi.moveDown": "下へ",
+  "monitorUi.dragHandle": "ドラッグで並べ替え（Alt+↑/↓ で1つずつ移動）",
+  "monitorUi.movedTo": "{position} 番目に移動しました",
   "monitorUi.remove": "削除",
   "monitorUi.name": "表示名",
   "monitorUi.voice": "音声読み上げ",

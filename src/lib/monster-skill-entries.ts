@@ -130,9 +130,9 @@ export function patchMonsterSkillEntry(
 export function moveMonsterSkillEntry(
   entries: readonly MonsterSkillWatchEntry[],
   skillId: number,
-  direction: "up" | "down",
+  to: number,
 ): MonsterSkillWatchEntry[] {
-  return moveWhere(entries, (entry) => entry.skillId === skillId, direction);
+  return moveWhere(entries, (entry) => entry.skillId === skillId, to);
 }
 
 export function removeMonsterSkillEntry(

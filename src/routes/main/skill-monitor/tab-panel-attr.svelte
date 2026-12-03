@@ -48,15 +48,13 @@
     items={shown}
     key={(attr) => attr.attrId}
     empty={t("skillMonitor.panelAttr.noRows")}
+    onreorder={(attr, to) =>
+      editActiveSkillProfile((current) =>
+        movePanelAttr(current, attr.attrId, to),
+      )}
   >
-    {#snippet row(attr, index)}
+    {#snippet row(attr)}
       <EntryRow
-        {index}
-        count={shown.length}
-        onmove={(direction) =>
-          editActiveSkillProfile((current) =>
-            movePanelAttr(current, attr.attrId, direction),
-          )}
         onremove={() =>
           editActiveSkillProfile((current) =>
             setPanelAttrEnabled(current, attr.attrId, false),

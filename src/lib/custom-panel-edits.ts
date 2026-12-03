@@ -10,7 +10,7 @@ import {
   inferSkillSchemeId,
   schemePatch,
 } from "./hud-color-schemes";
-import { moveWhere, type MoveDirection } from "./list-ops";
+import { moveWhere } from "./list-ops";
 import {
   createDefaultCustomPanelGroup,
   type CustomPanelGroup,
@@ -185,10 +185,10 @@ export function moveCustomPanelEntry(
   profile: Profile,
   groupId: string,
   entryId: string,
-  direction: MoveDirection,
+  to: number,
 ): Profile {
   return mapEntries(profile, groupId, (entries) =>
-    moveWhere(entries, (entry) => entry.id === entryId, direction),
+    moveWhere(entries, (entry) => entry.id === entryId, to),
   );
 }
 

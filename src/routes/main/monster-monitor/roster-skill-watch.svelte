@@ -262,15 +262,11 @@
       items={entries}
       key={(entry) => entry.skillId}
       empty={t("monsterMonitor.roster.skills.empty")}
+      onreorder={(entry, to) =>
+        edit((list) => moveRosterSkillEntry(list, entry.skillId, to))}
     >
-      {#snippet row(entry, index)}
+      {#snippet row(entry)}
         <EntryRow
-          {index}
-          count={entries.length}
-          onmove={(direction) =>
-            edit((list) =>
-              moveRosterSkillEntry(list, entry.skillId, direction),
-            )}
           onremove={() => remove(entry.skillId)}
           detailsActive={subjectHasBindings({
             kind: "rosterSkill",

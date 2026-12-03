@@ -3493,6 +3493,8 @@ export const enUSMessages = {
     "The {name} overlay is off; this panel shows once it is on.",
   "monitorUi.moveUp": "Move up",
   "monitorUi.moveDown": "Move down",
+  "monitorUi.dragHandle": "Drag to reorder (Alt+↑/↓ moves one step)",
+  "monitorUi.movedTo": "Moved to position {position}",
   "monitorUi.remove": "Remove",
   "monitorUi.name": "Display name",
   "monitorUi.voice": "Voice",

@@ -33,7 +33,7 @@
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import RangeField from "$lib/components/monitor/RangeField.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
-  import { moveItem, type MoveDirection } from "$lib/list-ops";
+  import { moveItem } from "$lib/list-ops";
 
   const classConfigs = $derived(getClassConfigs());
   const selection = $derived(
@@ -101,16 +101,16 @@
     writeSelection(activeClassKey, toggled(selectedIds, skillId));
   }
 
-  function moveClassSkill(skillId: number, direction: MoveDirection) {
-    writeSelection(activeClassKey, moveItem(selectedIds, skillId, direction));
+  function moveClassSkill(skillId: number, to: number) {
+    writeSelection(activeClassKey, moveItem(selectedIds, skillId, to));
   }
 
   function toggleDuty(skillId: number) {
     writeDuty(toggled(dutyIds, skillId));
   }
 
-  function moveDuty(skillId: number, direction: MoveDirection) {
-    writeDuty(moveItem(dutyIds, skillId, direction));
+  function moveDuty(skillId: number, to: number) {
+    writeDuty(moveItem(dutyIds, skillId, to));
   }
 
   function updateStyle<K extends keyof TeammateCdPanelStyle>(
@@ -209,7 +209,7 @@
 {#snippet orderList(
   ids: readonly number[],
   skillOf: (skillId: number) => SkillDefinition | undefined,
-  onMove: (skillId: number, direction: MoveDirection) => void,
+  onMove: (skillId: number, to: number) => void,
   onRemove: (skillId: number) => void,
 )}
   <div class="flex flex-wrap gap-2">
@@ -234,14 +234,14 @@
           class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
           disabled={index === 0}
           title={t("monsterMonitor.teammateCd.moveUp")}
-          onclick={() => onMove(skillId, "up")}>←</button
+          onclick={() => onMove(skillId, index - 1)}>←</button
         >
         <button
           type="button"
           class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
           disabled={index === ids.length - 1}
           title={t("monsterMonitor.teammateCd.moveDown")}
-          onclick={() => onMove(skillId, "down")}>→</button
+          onclick={() => onMove(skillId, index + 1)}>→</button
         >
         <button
           type="button"

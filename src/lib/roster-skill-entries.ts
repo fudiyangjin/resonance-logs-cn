@@ -156,9 +156,9 @@ export function patchRosterSkillEntry(
 export function moveRosterSkillEntry(
   entries: readonly RosterSkillEntry[],
   skillId: number,
-  direction: "up" | "down",
+  to: number,
 ): RosterSkillEntry[] {
-  return moveWhere(entries, (entry) => entry.skillId === skillId, direction);
+  return moveWhere(entries, (entry) => entry.skillId === skillId, to);
 }
 
 export function removeRosterSkillEntry(

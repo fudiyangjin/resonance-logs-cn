@@ -57,13 +57,15 @@
       minColumnWidth={180}
     />
   {/if}
-  <EntryList items={ids} key={(buffId) => buffId} empty={t("priorityList.empty")}>
+  <EntryList
+    items={ids}
+    key={(buffId) => buffId}
+    empty={t("priorityList.empty")}
+    onreorder={(buffId, to) => onchange(moveItem(ids, buffId, to))}
+  >
     {#snippet row(buffId, index)}
       {@const iconSrc = buffIconSrc(buffId)}
       <EntryRow
-        {index}
-        count={ids.length}
-        onmove={(direction) => onchange(moveItem(ids, buffId, direction))}
         onremove={() => onchange(ids.filter((id) => id !== buffId))}
       >
         <span class="text-muted-foreground w-5 text-center text-xs">

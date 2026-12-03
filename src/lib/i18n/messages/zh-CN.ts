@@ -3258,6 +3258,8 @@ export const zhCNMessages = {
   "hudPanel.domainOff": "「{name}」浮窗未开启，开启后才会显示。",
   "monitorUi.moveUp": "上移",
   "monitorUi.moveDown": "下移",
+  "monitorUi.dragHandle": "拖动排序（Alt+↑/↓ 逐项移动）",
+  "monitorUi.movedTo": "已移到第 {position} 位",
   "monitorUi.remove": "移除",
   "monitorUi.name": "显示名称",
   "monitorUi.voice": "语音播报",

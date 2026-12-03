@@ -41,7 +41,7 @@ Each skill is listed once, up to 128 skills. In the **{{ui:monsterMonitor.monste
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 5 seconds by default, 0.5–60 seconds allowed |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | Off by default; when on, the display time becomes a countdown with remaining seconds and a progress bar |
 | **{{ui:monitorUi.showOnPanel}}** | On by default; when off, the entry is not drawn on the panel (not even with **{{ui:monsterMonitor.monsterSkill.monitorAll}}** on), but its voice still plays |
-| Move up / Move down / Remove | Reorder the panel or remove the entry |
+| Drag handle on the left / Move up / Move down / Remove | Reorder the panel or remove the entry |
 
 With **{{ui:monsterMonitor.monsterSkill.monitorAll}}** on, skills that are not on your list show their name only, never a countdown.
 

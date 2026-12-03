@@ -367,15 +367,13 @@
       items={panel.entries}
       key={(entry) => entry.id}
       empty={t("skillMonitor.customPanel.entries.empty")}
+      onreorder={(entry, to) =>
+        edit((current) =>
+          moveCustomPanelEntry(current, panel.id, entry.id, to),
+        )}
     >
-      {#snippet row(entry, index)}
+      {#snippet row(entry)}
         <EntryRow
-          {index}
-          count={panel.entries.length}
-          onmove={(direction) =>
-            edit((current) =>
-              moveCustomPanelEntry(current, panel.id, entry.id, direction),
-            )}
           onremove={() =>
             edit((current) =>
               removeCustomPanelEntry(current, panel.id, entry.id),
