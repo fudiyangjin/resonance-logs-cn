@@ -18,9 +18,13 @@
   } from "$lib/settings-store";
   import { COLOR_PRESETS } from "$lib/theme-color-presets";
   import {
+    HEADER_COMPONENT_VISIBILITY_KEYS,
     HEADER_SCALE_MAX,
     HEADER_SCALE_MIN,
     clampHeaderScale,
+    hasHeaderVisibilityKey,
+    type HeaderLayoutComponentId,
+    type HeaderVisibilityComponentId,
   } from "$lib/live-header-layout";
   import { CLASS_NAMES, getClassColorRaw } from "$lib/utils.svelte";
   import { activeLoadout } from "$lib/loadouts.svelte.js";
@@ -342,6 +346,32 @@
   // save once on release.
   function commitHeaderScale(value: number) {
     SETTINGS.live.headerCustomization.state.headerScale = clampHeaderScale(value);
+  }
+
+  // Header layout chips: hidden when their show setting is off; the button
+  // group when every button is off; the dummy status only shows mid-run.
+  function isHeaderComponentHidden(componentId: HeaderLayoutComponentId) {
+    const header = SETTINGS.live.headerCustomization.state;
+    if (hasHeaderVisibilityKey(componentId)) {
+      return !header[HEADER_COMPONENT_VISIBILITY_KEYS[componentId]];
+    }
+    if (componentId === "controlButtons") {
+      return !(
+        header.showHistoryButton ||
+        header.showHeaderControl ||
+        header.showResetButton ||
+        header.showPauseButton ||
+        header.showSettingsButton ||
+        header.showMinimizeButton
+      );
+    }
+    return false;
+  }
+
+  function toggleHeaderComponent(componentId: HeaderVisibilityComponentId) {
+    const header = SETTINGS.live.headerCustomization.state;
+    const key = HEADER_COMPONENT_VISIBILITY_KEYS[componentId];
+    header[key] = !header[key];
   }
 
   // Recommended (reference) style: overwrites the whole active DPS profile,
@@ -1154,31 +1184,13 @@
                 <h3 class="text-sm font-semibold text-foreground">
                   {t("themes.header.layout")}
                 </h3>
-                <SettingsSelect
-                  bind:selected={
-                    SETTINGS.live.headerCustomization.state.headerLayoutMode
+                <HeaderLayoutEditor
+                  bind:layout={
+                    SETTINGS.live.headerCustomization.state.headerCustomLayout
                   }
-                  label={t("themes.header.layoutMode")}
-                  description={t("themes.header.layoutModeDescription")}
-                  values={[
-                    {
-                      label: t("themes.header.layoutMode.classic"),
-                      value: "classic",
-                    },
-                    {
-                      label: t("themes.header.layoutMode.custom"),
-                      value: "custom",
-                    },
-                  ]}
+                  isHidden={isHeaderComponentHidden}
+                  ontogglevisible={toggleHeaderComponent}
                 />
-                {#if SETTINGS.live.headerCustomization.state.headerLayoutMode === "custom"}
-                  <HeaderLayoutEditor
-                    bind:layout={
-                      SETTINGS.live.headerCustomization.state
-                        .headerCustomLayout
-                    }
-                  />
-                {/if}
               </div>
 
               <!-- Timer Settings -->

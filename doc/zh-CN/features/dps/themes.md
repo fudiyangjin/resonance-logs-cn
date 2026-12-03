@@ -68,7 +68,7 @@
 
 - **{{ui:themes.header.overall}}**：**{{ui:themes.header.scale}}** 按比例放大或缩小标题栏的文字、按钮和标签，各项之间的比例不变，松开滑条后保存；**{{ui:themes.header.buttonSize}}** 和 **{{ui:themes.header.buttonPadding}}** 对所有按钮生效。
 
-- **布局模式**：**{{ui:themes.header.layoutMode.classic}}** 保持固定两行；**{{ui:themes.header.layoutMode.custom}}** 可以把计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、导航标签、控制按钮自由分配到多行，并调整顺序与间距。
+- **{{ui:themes.header.layout}}**：编辑区就是一条缩小的标题栏，每行分左右两侧。把计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、导航标签、控制按钮拖到任意一行的左侧或右侧；拖到两行之间会新建一行，行空了会自动消失；拖动行首的抓手调整行的顺序。不想拖动时，先点一下组件，再点要放的位置；也可以聚焦组件后按 Alt+方向键移动。组件上的眼睛按钮可以一键隐藏或显示该项。**{{ui:settings.headerLayout.reset}}** 只恢复行与组件的排列和间距。
 - **Boss 血量**：可选 **{{ui:themes.header.bossHealthLayout.vertical}}** 或 **{{ui:themes.header.bossHealthLayout.horizontal}}**，横向适合窄窗口让血量独占一行。
 - **按钮**：分别控制重置、暂停、**{{ui:themes.header.showHeaderControl}}**、设置、最小化按钮。
 - **计时**：**{{ui:themes.header.showActiveTimer}}** 会在计时器旁显示真秒伤使用的活跃时间。

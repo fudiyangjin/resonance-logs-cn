@@ -221,30 +221,14 @@
     }
   }
 
-  // Check if we have any row 1 left content
-  const hasRow1Left = $derived(
-    h.showTimer || h.showSceneName || isTrainingDummyActive,
-  );
-
-  // Check if we have any row 1 right content (buttons)
-  const hasRow1Right = $derived(
+  // Any header button shown (the live-only ones not while viewing history).
+  const hasControlButtons = $derived(
     (showLiveControls &&
       (h.showHeaderControl || h.showResetButton || h.showPauseButton)) ||
       h.showHistoryButton ||
       h.showSettingsButton ||
       h.showMinimizeButton,
   );
-
-  // Check if we have any row 2 left content
-  const hasRow2Left = $derived(
-    h.showTotalDamage || h.showTotalDps || h.showBossHealth,
-  );
-
-  // Check if we have any row 2 content at all
-  const hasRow2 = $derived(hasRow2Left || h.showNavigationTabs);
-
-  // Check if we have any row 1 content at all
-  const hasRow1 = $derived(hasRow1Left || hasRow1Right);
 
   const visibleLayoutComponents = $derived.by((): HeaderLayoutComponentId[] => {
     const components: HeaderLayoutComponentId[] = [];
@@ -256,7 +240,7 @@
     if (h.showTotalDps) components.push("totalDps");
     if (h.showBossHealth) components.push("bossHealth");
     if (h.showNavigationTabs) components.push("navigationTabs");
-    if (hasRow1Right) components.push("controlButtons");
+    if (hasControlButtons) components.push("controlButtons");
 
     return components;
   });
@@ -264,7 +248,6 @@
   const normalizedHeaderLayout = $derived.by(() =>
     normalizeHeaderLayout(h.headerCustomLayout, visibleLayoutComponents),
   );
-  const isCustomLayout = $derived(h.headerLayoutMode === "custom");
   const hasCustomHeader = $derived(normalizedHeaderLayout.rows.length > 0);
 </script>
 
@@ -601,7 +584,7 @@
   {/if}
 {/snippet}
 
-{#if isCustomLayout && hasCustomHeader}
+{#if hasCustomHeader}
   <header
     data-tauri-drag-region
     class="flex w-full flex-col text-sm"
@@ -632,151 +615,5 @@
         </div>
       </div>
     {/each}
-  </header>
-{:else if hasRow1 || hasRow2}
-  <header
-    data-tauri-drag-region
-    class="grid w-full grid-cols-[1fr_auto] text-sm"
-    class:grid-rows-1={!hasRow2}
-    class:grid-rows-2={hasRow2}
-    style="padding: {h.headerPadding}px; padding-bottom: {h.headerPadding +
-      4}px"
-  >
-    <!-- Row 1, Col 1: Timer + Scene + Segment -->
-    {#if hasRow1Left}
-      <div
-        class="col-start-1 row-start-1 flex min-w-0 items-center gap-4 overflow-hidden"
-        data-tauri-drag-region
-      >
-        {#if h.showTimer}
-          <div class="flex shrink-0 items-center gap-2">
-            {#if m.timerLabelFontSize > 0}
-              <span
-                class="text-muted-foreground leading-none font-medium tracking-wider uppercase"
-                style="font-size: {m.timerLabelFontSize}px"
-                >{t("live.header.timer")}</span
-              >
-            {/if}
-            <span
-              class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-              style="font-size: {m.timerFontSize}px"
-              {@attach tooltip(() => t("live.header.tooltip.timeElapsed"))}
-              >{formatElapsed(displayElapsedMs)}</span
-            >
-            {#if h.showActiveTimer}
-              <span
-                class="text-foreground leading-none font-bold tracking-tight tabular-nums"
-                style="font-size: {m.activeTimerFontSize}px"
-                {@attach tooltip(() =>
-                  t("live.header.tooltip.activeCombatTime"),
-                )}
-              >
-                / {formatElapsed(displayHeaderInfo.activeCombatTimeMs)}
-              </span>
-            {/if}
-          </div>
-        {/if}
-
-        {#if h.showSceneName && displaySceneName}
-          <span
-            class="text-muted-foreground shrink-0 leading-none font-medium"
-            style="font-size: {m.sceneNameFontSize}px"
-            {@attach tooltip(() => displaySceneName || "")}
-            >{displaySceneName}</span
-          >
-        {/if}
-
-        {#if isTrainingDummyActive}
-          <div
-            class="border-border/60 text-foreground inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1"
-            {@attach tooltip(() =>
-              formatTrainingDummyLabel(trainingDummyState),
-            )}
-          >
-            <CrosshairIcon
-              class="text-muted-foreground shrink-0"
-              style="width: {m.sceneNameFontSize}px; height: {m.sceneNameFontSize}px"
-            />
-            <span
-              class="leading-none font-medium"
-              style="font-size: {m.sceneNameFontSize}px"
-            >
-              {formatTrainingDummyLabel(trainingDummyState)}
-            </span>
-          </div>
-        {/if}
-      </div>
-    {/if}
-
-    <!-- Row 1, Col 2: Control Buttons -->
-    {#if hasRow1Right}
-      <div
-        class="col-start-2 row-start-1 flex shrink-0 items-center gap-2 justify-self-end"
-      >
-        {@render controlButtonList()}
-      </div>
-    {/if}
-
-    <!-- Row 2, Col 1: Stats summary + Boss Health -->
-    {#if hasRow2Left}
-      <div
-        class="col-start-1 row-start-2 flex min-w-0 items-center gap-5 overflow-hidden"
-      >
-        <div class="flex items-center gap-5 overflow-hidden">
-          {#if h.showTotalDamage}
-            <div class="flex shrink-0 items-center gap-2">
-              <span
-                class="text-muted-foreground font-bold tracking-wider uppercase"
-                style="font-size: {m.totalDamageLabelFontSize}px"
-                {@attach tooltip(() => t("live.header.tooltip.totalDamage"))}
-                >{t("live.header.totalDamage")}</span
-              >
-              <span
-                class="text-foreground font-bold"
-                style="font-size: {m.totalDamageValueFontSize}px"
-                {@attach tooltip(() =>
-                  formatNumber(displayHeaderInfo.totalDmg),
-                )}
-                ><AbbreviatedNumber
-                  num={Number(displayHeaderInfo.totalDmg)}
-                  {abbreviationStyle}
-                /></span
-              >
-            </div>
-          {/if}
-
-          {#if h.showTotalDps}
-            <div class="flex shrink-0 items-center gap-2">
-              <span
-                class="text-muted-foreground font-bold tracking-wider uppercase"
-                style="font-size: {m.totalDpsLabelFontSize}px"
-                {@attach tooltip(() => t("live.header.tooltip.totalDps"))}
-                >{t("live.header.totalDps")}</span
-              >
-              <span
-                class="text-foreground font-bold"
-                style="font-size: {m.totalDpsValueFontSize}px"
-                {@attach tooltip(() =>
-                  formatNumber(displayHeaderInfo.totalDps),
-                )}
-                ><AbbreviatedNumber
-                  num={displayHeaderInfo.totalDps}
-                  {abbreviationStyle}
-                /></span
-              >
-            </div>
-          {/if}
-        </div>
-
-        {#if h.showBossHealth}
-          {@render bossHealthItem()}
-        {/if}
-      </div>
-    {/if}
-
-    <!-- Row 2, Col 2: DPS/HEAL/TANKED Tabs -->
-    {#if h.showNavigationTabs}
-      {@render navTabs("col-start-2 row-start-2 justify-self-end")}
-    {/if}
   </header>
 {/if}

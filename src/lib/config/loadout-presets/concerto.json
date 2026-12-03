@@ -1353,7 +1353,6 @@
     "headerCustomization": {
       "windowPadding": 12,
       "headerPadding": 8,
-      "headerLayoutMode": "custom",
       "headerCustomLayout": {
         "rowGap": 0,
         "itemGap": 11,

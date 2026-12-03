@@ -4,11 +4,11 @@
 
 **场景**：你想自定义实时 DPS 窗口标题栏的布局排布，并在战斗中随时切换到 DEATH 标签查看队员的死亡统计与死亡回放。
 
-## 第 1 步：切换为自由布局
+## 第 1 步：调整标题栏布局
 
-在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** 中找到 **{{ui:themes.header.title}}**，在 **{{ui:themes.header.layout}}** 下将 **{{ui:themes.header.layoutMode}}** 切换为 **{{ui:themes.header.layoutMode.custom}}**。
+在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** 中找到 **{{ui:themes.header.title}}** 下的 **{{ui:themes.header.layout}}**。
 
-切换为自由布局后，可以将计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、控制按钮、导航标签等组件自由分配到多行，调整左右对齐、排列顺序以及间距。
+把计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、控制按钮、导航标签等组件拖到任意一行的左侧或右侧，拖到两行之间新建一行，再用下方的滑条调整间距。
 
 ![标题栏自由布局设置位置](../../../../shared/img/dps/header_1.zh-CN.png)
 

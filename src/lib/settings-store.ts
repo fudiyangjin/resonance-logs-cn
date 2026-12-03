@@ -42,7 +42,6 @@ import {
 import {
   cloneHeaderCustomLayout,
   type HeaderCustomLayout,
-  type HeaderLayoutMode,
 } from "./live-header-layout";
 import {
   createDefaultDpsColumnLabels,
@@ -2841,7 +2840,6 @@ export function createDefaultLiveMeterProfileData(): LiveMeterProfileData {
     headerCustomization: {
       windowPadding: 12,
       headerPadding: 8,
-      headerLayoutMode: "classic" as HeaderLayoutMode,
       headerCustomLayout: cloneHeaderCustomLayout() as HeaderCustomLayout,
       showTimer: true,
       showActiveTimer: false,
@@ -2998,29 +2996,6 @@ export function createReferenceLiveMeterProfileData(): LiveMeterProfileData {
     },
     headerCustomization: {
       ...base.headerCustomization,
-      headerLayoutMode: "custom",
-      headerCustomLayout: cloneHeaderCustomLayout({
-        rowGap: 0,
-        itemGap: 11,
-        rows: [
-          {
-            id: "primary",
-            zones: {
-              start: ["timer", "sceneName"],
-              end: [
-                "trainingDummyStatus",
-                "totalDps",
-                "totalDamage",
-                "controlButtons",
-              ],
-            },
-          },
-          {
-            id: "secondary",
-            zones: { start: ["bossHealth"], end: ["navigationTabs"] },
-          },
-        ],
-      }),
       showHistoryButton: true,
       showDeathTab: true,
       timerLabelFontSize: 11,
@@ -3075,19 +3050,28 @@ export const LEGACY_HEADER_BUTTON_KEYS = [
   "historyButtonPadding",
 ] as const;
 
-type LegacyHeaderButtons = Partial<
+/** Header keys no longer stored: the button sizes and the layout mode. */
+export const LEGACY_HEADER_KEYS = [
+  ...LEGACY_HEADER_BUTTON_KEYS,
+  "headerLayoutMode",
+] as const;
+
+type LegacyHeaderKeys = Partial<
   Record<(typeof LEGACY_HEADER_BUTTON_KEYS)[number], number>
->;
+> & {
+  /** "classic" was the fixed two-row header; "custom" the row layout. */
+  headerLayoutMode?: string;
+};
 
 /**
- * Fills defaults and folds the old per-button sizes into the shared button
- * size (every shipped look used one size for all visible buttons; the reset
- * button's, then the pause button's, wins).
+ * Fills defaults and folds the legacy keys: the old per-button sizes into
+ * the shared button size (every shipped look used one size for all visible
+ * buttons; the reset button's, then the pause button's, wins), and the
+ * removed classic header into the default row layout.
  */
 export function mergeLiveHeaderCustomization(
   header:
-    | (Partial<LiveMeterProfileData["headerCustomization"]> &
-        LegacyHeaderButtons)
+    | (Partial<LiveMeterProfileData["headerCustomization"]> & LegacyHeaderKeys)
     | null
     | undefined,
 ): LiveMeterProfileData["headerCustomization"] {
@@ -3106,7 +3090,10 @@ export function mergeLiveHeaderCustomization(
       header?.pauseButtonPadding ??
       defaults.controlButtonPadding,
   };
-  for (const key of LEGACY_HEADER_BUTTON_KEYS) delete merged[key];
+  if (header?.headerLayoutMode === "classic") {
+    merged["headerCustomLayout"] = cloneHeaderCustomLayout();
+  }
+  for (const key of LEGACY_HEADER_KEYS) delete merged[key];
   return merged as LiveMeterProfileData["headerCustomization"];
 }
 
@@ -3668,7 +3655,6 @@ const DEFAULT_SETTINGS = {
     headerCustomization: {
       windowPadding: 12,
       headerPadding: 8,
-      headerLayoutMode: "classic" as HeaderLayoutMode,
       headerCustomLayout: cloneHeaderCustomLayout() as HeaderCustomLayout,
       showTimer: true,
       showActiveTimer: false,

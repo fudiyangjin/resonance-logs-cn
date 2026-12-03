@@ -1068,16 +1068,25 @@ export const jaJPMessages = {
   "settings.headerLayout.itemGap": "項目間隔",
   "settings.headerLayout.itemGapDescription": "同一行内の項目間の距離",
   "settings.headerLayout.rowTitle": "行 {row}",
-  "settings.headerLayout.rowDescription":
-    "この行のゾーン、順序、折り返しを調整します。",
-  "settings.headerLayout.moveRowUp": "行を上へ",
-  "settings.headerLayout.moveRowDown": "行を下へ",
-  "settings.headerLayout.empty": "コンポーネントなし",
-  "settings.headerLayout.moveLeft": "左へ移動",
-  "settings.headerLayout.moveRight": "右へ移動",
-  "settings.headerLayout.previousRow": "前の行",
-  "settings.headerLayout.nextRow": "次の行",
-  "settings.headerLayout.splitToNewRow": "新しい行に分割",
+  "settings.headerLayout.hint":
+    "コンポーネントを任意の行の左側・右側へドラッグし、行と行の間へドラッグすると新しい行になります。行頭のハンドルをドラッグすると行の順序を変えられます。コンポーネントをクリックしてから置きたい位置をクリックするか、フォーカスして Alt+矢印キーでも移動できます。",
+  "settings.headerLayout.selectedHint":
+    "「{name}」を選択中：置きたい位置をクリック。もう一度クリックするか Esc で取り消し",
+  "settings.headerLayout.newRow": "新しい行",
+  "settings.headerLayout.rowHandle":
+    "行 {row}：ドラッグで順序を変更（Alt+↑/↓）",
+  "settings.headerLayout.hidden": "非表示",
+  "settings.headerLayout.show": "表示",
+  "settings.headerLayout.hide": "非表示にする",
+  "settings.headerLayout.onlyWhileTrainingDummy": "訓練用ダミー時のみ",
+  "settings.headerLayout.buttonsHiddenHint":
+    "操作ボタンがすべてオフです。下の「操作ボタン」でオンにできます",
+  "settings.headerLayout.position": "{name}：行 {row}・{zone}・{index} 番目",
+  "settings.headerLayout.reset": "既定のレイアウトに戻す",
+  "settings.headerLayout.resetConfirmTitle":
+    "ヘッダーレイアウトを既定に戻しますか？",
+  "settings.headerLayout.resetConfirmDescription":
+    "ヘッダーの行、コンポーネントの並びと間隔が既定のスタイルに戻ります。フォントサイズや表示スイッチなど他の設定は変わりません。",
   "themes.tabs.general": "一般",
   "themes.tabs.live": "ライブ",
   "themes.tabs.presets": "プリセット",
@@ -1299,11 +1308,6 @@ export const jaJPMessages = {
   "themes.header.headerPadding": "ヘッダーパディング",
   "themes.header.headerPaddingDescription": "ヘッダー領域の内部余白",
   "themes.header.layout": "ヘッダーレイアウト",
-  "themes.header.layoutMode": "レイアウトモード",
-  "themes.header.layoutModeDescription":
-    "クラシックは現在の2行構造を維持します。カスタムではヘッダーコンポーネントを複数行に分割できます。",
-  "themes.header.layoutMode.classic": "クラシックレイアウト",
-  "themes.header.layoutMode.custom": "カスタムレイアウト",
   "themes.header.timer": "タイマー",
   "themes.header.showTimer": "タイマーを表示",
   "themes.header.showTimerDescription": "戦闘タイマーを表示",

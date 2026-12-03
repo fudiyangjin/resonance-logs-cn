@@ -31,7 +31,7 @@
 
 ### 标题栏太挤，怎么精简？
 
-在 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中关掉不需要的项目和按钮，或改用自由布局把它们分到多行，见 [标题栏设置](../features/dps/themes.md#标题栏设置)。
+在 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中关掉不需要的项目和按钮，或在 **{{ui:themes.header.layout}}** 里把它们拖到多行，见 [标题栏设置](../features/dps/themes.md#标题栏设置)。
 
 ### 想修改表格里显示哪些列？
 

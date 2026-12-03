@@ -4,11 +4,11 @@
 
 **シナリオ**：ライブ DPS ウィンドウのヘッダーレイアウトを自由にカスタマイズし、戦闘中にいつでも DEATH タブに切り替えてメンバーの死亡統計や死亡リプレイを確認したい場合です。
 
-## ステップ 1：カスタムレイアウトに切り替える
+## ステップ 1：ヘッダーを配置する
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** の **{{ui:themes.header.title}}** で、**{{ui:themes.header.layout}}** の **{{ui:themes.header.layoutMode}}** を **{{ui:themes.header.layoutMode.custom}}** に切り替えます。
+**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** の **{{ui:themes.header.title}}** にある **{{ui:themes.header.layout}}** を開きます。
 
-カスタムレイアウトに切り替えると、タイマー、エンカウント名、訓練用ダミー状態、総ダメージ、総 DPS、Boss HP、操作ボタン、ナビゲーションタブなどのコンポーネントを複数行に自由に配置し、左右の揃え位置、順序、間隔を調整できます。
+タイマー、エンカウント名、訓練用ダミー状態、総ダメージ、総 DPS、Boss HP、操作ボタン、ナビゲーションタブなどのコンポーネントを任意の行の左側・右側へドラッグし、行と行の間にドロップすると新しい行になります。間隔は下のスライダーで調整します。
 
 ![ヘッダーのカスタムレイアウト設定位置](../../../../shared/img/dps/header_1.ja-JP.png)
 

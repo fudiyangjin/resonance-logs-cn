@@ -4,11 +4,11 @@ Related page: [Themes & Appearance](../themes.md)
 
 **Scenario**: You want to customize the header layout of the live DPS window and switch to the DEATH tab at any time during combat to view party members' death statistics and death replays.
 
-## Step 1: Switch to custom layout
+## Step 1: Arrange the header
 
-In **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}**, find **{{ui:themes.header.title}}**, and under **{{ui:themes.header.layout}}**, set **{{ui:themes.header.layoutMode}}** to **{{ui:themes.header.layoutMode.custom}}**.
+In **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}**, find **{{ui:themes.header.layout}}** under **{{ui:themes.header.title}}**.
 
-After switching to custom layout, you can freely distribute components such as the timer, encounter name, training dummy status, total damage, total DPS, Boss HP, control buttons, and navigation tabs across multiple rows, and adjust their left/right alignment, order, and spacing.
+Drag components such as the timer, encounter name, training dummy status, total damage, total DPS, Boss HP, control buttons and navigation tabs to the left or right side of any row, drop one between two rows to start a new row, and set the gaps with the sliders below.
 
 ![Custom header layout setting location](../../../../shared/img/dps/header_1.en-US.png)
 

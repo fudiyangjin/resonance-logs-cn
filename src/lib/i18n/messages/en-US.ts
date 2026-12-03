@@ -1095,16 +1095,24 @@ export const enUSMessages = {
   "settings.headerLayout.itemGapDescription":
     "Distance between items in the same row",
   "settings.headerLayout.rowTitle": "Row {row}",
-  "settings.headerLayout.rowDescription":
-    "Adjust this row's zones, order, and wrapping.",
-  "settings.headerLayout.moveRowUp": "Move Row Up",
-  "settings.headerLayout.moveRowDown": "Move Row Down",
-  "settings.headerLayout.empty": "No components",
-  "settings.headerLayout.moveLeft": "Move Left",
-  "settings.headerLayout.moveRight": "Move Right",
-  "settings.headerLayout.previousRow": "Previous Row",
-  "settings.headerLayout.nextRow": "Next Row",
-  "settings.headerLayout.splitToNewRow": "Split to New Row",
+  "settings.headerLayout.hint":
+    "Drag a component to the left or right side of any row, or between two rows to start a new row; drag a row's handle to reorder rows. You can also click a component, then click where it should go, or focus a component and press Alt+arrow keys.",
+  "settings.headerLayout.selectedHint":
+    "“{name}” selected: click where it should go; click it again or press Esc to cancel",
+  "settings.headerLayout.newRow": "New row",
+  "settings.headerLayout.rowHandle": "Row {row}: drag to reorder (Alt+↑/↓)",
+  "settings.headerLayout.hidden": "Hidden",
+  "settings.headerLayout.show": "Show",
+  "settings.headerLayout.hide": "Hide",
+  "settings.headerLayout.onlyWhileTrainingDummy": "Training dummy only",
+  "settings.headerLayout.buttonsHiddenHint":
+    "All control buttons are off; turn them on under Control Buttons below",
+  "settings.headerLayout.position":
+    "{name}: row {row}, {zone}, position {index}",
+  "settings.headerLayout.reset": "Reset Layout",
+  "settings.headerLayout.resetConfirmTitle": "Reset the header layout?",
+  "settings.headerLayout.resetConfirmDescription":
+    "The header's rows, component order and gaps return to the default look. Font sizes, show switches and other settings stay as they are.",
   "themes.tabs.general": "General",
   "themes.tabs.live": "Live",
   "themes.tabs.presets": "Presets",
@@ -1329,11 +1337,6 @@ export const enUSMessages = {
   "themes.header.headerPaddingDescription":
     "Internal spacing in the header area",
   "themes.header.layout": "Header Layout",
-  "themes.header.layoutMode": "Layout Mode",
-  "themes.header.layoutModeDescription":
-    "Classic keeps the current two-row structure; custom allows header components to be split across rows.",
-  "themes.header.layoutMode.classic": "Classic Layout",
-  "themes.header.layoutMode.custom": "Custom Layout",
   "themes.header.timer": "Timer",
   "themes.header.showTimer": "Show Timer",
   "themes.header.showTimerDescription": "Show combat timer",

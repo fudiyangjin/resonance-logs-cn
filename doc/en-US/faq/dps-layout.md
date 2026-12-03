@@ -31,7 +31,7 @@ For the full walkthrough, see [Example: A transparent, minimal DPS window](../fe
 
 ### The title bar is too crowded — how do I slim it down?
 
-In **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}**, turn off the items and buttons you don't need, or switch to the free layout to spread them over multiple rows. See [Title bar settings](../features/dps/themes.md#header-settings).
+In **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}**, turn off the items and buttons you don't need, or drag them onto more rows in **{{ui:themes.header.layout}}**. See [Title bar settings](../features/dps/themes.md#header-settings).
 
 ### How do I change which columns the tables show?
 

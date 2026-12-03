@@ -31,7 +31,7 @@
 
 ### タイトルバーがごちゃごちゃしている。すっきりさせるには？
 
-**{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で不要な項目やボタンをオフにするか、フリーレイアウトに切り替えて複数行に分けます。[タイトルバー設定](../features/dps/themes.md#ヘッダー設定) を参照してください。
+**{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で不要な項目やボタンをオフにするか、**{{ui:themes.header.layout}}** で複数行にドラッグして分けます。[タイトルバー設定](../features/dps/themes.md#ヘッダー設定) を参照してください。
 
 ### テーブルに表示する列を変えたい？
 
