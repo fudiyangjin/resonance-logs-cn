@@ -201,80 +201,92 @@ fn apply_observations(
 // Buff aggregates, edges and lead cues.
 // ---------------------------------------------------------------------------
 
-/// Whether a "3 layers or more" rule speaks at each step of one script:
-/// gained at 1, stacks 3 → 5 → 5 → 4 → 2 → 4, lost, regained at 4.
-fn stack_cues(repeat: BuffStackRepeat) -> Vec<bool> {
-    let mut entities = local_context();
-    let mut scheduler = DeadlineScheduler::default();
-    let mut projection = projection_with(vec![rule(
-        "stacks",
-        trigger(
-            local_buff(77),
-            VoiceEvent::BuffStacksReached {
-                min_stacks: 3,
-                repeat,
-            },
-        ),
-        "stacks",
-        0,
-    )]);
-    let change = |change: ObservedBuffChange| ProtocolObservation::BuffChanged {
-        target_uuid: EntityUuid(1),
+/// One step of a stack rule's script: what the buff does, and whether the
+/// rule speaks on it with `Once` and with `EveryLayer`.
+struct StackStep {
+    what: &'static str,
+    change: ObservedBuffChange,
+    once: bool,
+    every_layer: bool,
+}
+
+/// A stack script around the minimum `min`: every layer is written relative
+/// to it, so the script reads as "below / at / above the minimum".
+fn stack_script(min: i32) -> Vec<StackStep> {
+    let applied = |instance_id: i64, layer: i32| {
+        let mut buff = buff(instance_id, Some(20_000));
+        buff.layer = layer;
+        ObservedBuffChange::Applied { buff }
+    };
+    let layer = |layer: i32| ObservedBuffChange::Delta {
+        instance_id: 10,
+        layer: Some(layer),
+        duration_ms: None,
+        create_time: None,
+        effect_ids: None,
+        energy_display_id: None,
+    };
+    let step = |what, change, once, every_layer| StackStep {
+        what,
         change,
+        once,
+        every_layer,
     };
-    let layer = |layer: i32| {
-        change(ObservedBuffChange::Delta {
-            instance_id: 10,
-            layer: Some(layer),
-            duration_ms: None,
-            create_time: None,
-            effect_ids: None,
-            energy_display_id: None,
-        })
-    };
-    let mut regained = buff(11, Some(20_000));
-    regained.layer = 4;
-    let steps = [
-        change(ObservedBuffChange::Applied {
-            buff: buff(10, Some(20_000)),
-        }),
-        layer(3),
-        layer(5),
-        layer(5),
-        layer(4),
-        layer(2),
-        layer(4),
-        change(ObservedBuffChange::Remove { instance_id: 10 }),
-        change(ObservedBuffChange::Applied { buff: regained }),
-    ];
-    let mut cues = Vec::new();
-    for (sequence, step) in (2..).zip(steps) {
-        apply_observations(
-            &mut projection,
-            &mut entities,
-            &mut scheduler,
-            sequence,
-            vec![step],
-        );
-        cues.push(!fired_phrases(&mut projection).is_empty());
+    let removed = ObservedBuffChange::Remove { instance_id: 10 };
+    vec![
+        step("gained below min", applied(10, min - 2), false, false),
+        step("reaches min", layer(min), true, true),
+        step("rises above min", layer(min + 2), false, true),
+        step("same layer again", layer(min + 2), false, false),
+        step("drops, still at or above min", layer(min + 1), false, false),
+        step("drops below min", layer(min - 1), false, false),
+        step("climbs back past min", layer(min + 1), true, true),
+        step("lost", removed, false, false),
+        step("regained above min", applied(11, min + 1), true, true),
+    ]
+}
+
+#[test]
+fn buff_stack_rule_speaks_per_repeat_mode() {
+    const MIN_STACKS: u16 = 3;
+    for repeat in [BuffStackRepeat::Once, BuffStackRepeat::EveryLayer] {
+        let mut entities = local_context();
+        let mut scheduler = DeadlineScheduler::default();
+        let mut projection = projection_with(vec![rule(
+            "stacks",
+            trigger(
+                local_buff(77),
+                VoiceEvent::BuffStacksReached {
+                    min_stacks: MIN_STACKS,
+                    repeat,
+                },
+            ),
+            "stacks",
+            0,
+        )]);
+        for (sequence, step) in (2..).zip(stack_script(i32::from(MIN_STACKS))) {
+            apply_observations(
+                &mut projection,
+                &mut entities,
+                &mut scheduler,
+                sequence,
+                vec![ProtocolObservation::BuffChanged {
+                    target_uuid: EntityUuid(1),
+                    change: step.change,
+                }],
+            );
+            let expected = match repeat {
+                BuffStackRepeat::Once => step.once,
+                BuffStackRepeat::EveryLayer => step.every_layer,
+            };
+            assert_eq!(
+                !fired_phrases(&mut projection).is_empty(),
+                expected,
+                "{repeat:?}: {}",
+                step.what
+            );
+        }
     }
-    cues
-}
-
-#[test]
-fn buff_stacks_once_speaks_each_climb_past_the_minimum() {
-    assert_eq!(
-        stack_cues(BuffStackRepeat::Once),
-        [false, true, false, false, false, false, true, false, true]
-    );
-}
-
-#[test]
-fn buff_stacks_every_layer_speaks_each_rise_at_or_above_the_minimum() {
-    assert_eq!(
-        stack_cues(BuffStackRepeat::EveryLayer),
-        [false, true, true, false, false, false, true, false, true]
-    );
 }
 
 #[test]
