@@ -4,31 +4,40 @@
 
 ## Two monitoring modes
 
-Choose how to add a Buff before searching:
+The page has two cards, and you search and add Buffs in each:
 
 | Mode | Shown when | Best for |
 | --- | --- | --- |
-| **{{ui:monsterMonitor.buffSearch.self}}** | Only Buffs **you** applied to the target | Vulnerability and DoTs you are responsible for keeping up |
-| **{{ui:monsterMonitor.buffSearch.global}}** | The target has it, no matter who applied it | The Boss's own mechanic Buffs, Debuffs shared by the whole party |
+| **{{ui:monsterMonitor.buffGroups.self.title}}** | Only Buffs **you** applied to the target | Vulnerability and DoTs you are responsible for keeping up |
+| **{{ui:monsterMonitor.buffGroups.global.title}}** | The target has it, no matter who applied it | The Boss's own mechanic Buffs, Debuffs shared by the whole party |
 
-A Buff can belong to only one of the two; adding it with the other mode moves it automatically.
+A Buff can belong to only one of the two; adding it in the other card moves it there automatically.
 
-**{{ui:monsterMonitor.buffGroups.self.monitorAll}}**: when on, the overlay lists every Buff you apply. Handy for finding out the names first and then trimming the list.
+**{{ui:monsterMonitor.buffGroups.self.monitorAll}}**: when on, the overlay lists every Buff you apply. Handy for finding out the names first and then trimming the list. While it is on, the card's own picks are greyed out and paused; they come back when you turn it off.
 
-## Priority, alerts and display names
+Each added Buff shows as a tag: **★** shows it first, **⚙** changes its name, alert and voice, **×** removes it.
+
+**{{ui:panelStyle.title}}** at the bottom of the page (collapsed by default) sets row / column spacing, font size, and name / value / progress bar colors and opacity.
+
+## Shown first
+
+In **{{ui:priorityList.title}}**, pick just the few Buffs that should come first; the rest keep their default order. **★** on a Buff tag pins it too. You can search for any Buff, including ones shown only by "{{ui:monsterMonitor.buffGroups.self.monitorAll}}". Removing a Buff from monitoring keeps its place on the list.
+
+## Buff settings
+
+The **{{ui:buffSettings.tab}}** sub-tab lists the target Buffs (applied by you, global) and [teammate Buffs](./teammate.md); expand a row to edit it in place. The **⚙** on a Buff tag opens the same editor.
 
 | Setting | Effect |
 | --- | --- |
-| **{{ui:monsterMonitor.priority.title}}** | When space is limited, Buffs higher in the list are shown first |
-| **{{ui:monsterMonitor.alert.title}}** | Highlights when the remaining time is ≤ the set number of seconds, optionally blinking; type the seconds directly (0.1–60, in 0.1 s steps) |
-| **{{ui:monsterMonitor.alias.title}}** | Sets an alias for a monitored Buff in the overlay |
-| **{{ui:monsterMonitor.style.panelTitle}}** | Row / column spacing, font size, name / value / progress bar colors and opacity |
+| **{{ui:buffSettings.name}}** | The name shown in the overlay; shared with [Live Monitor](../monitor/buff.md) and by all profiles |
+| **{{ui:buffSettings.alert}}** | Highlights when the remaining time is ≤ the set number of seconds, optionally blinking; type the seconds directly (0.1–60, in 0.1 s steps) |
+| **{{ui:monitorUi.voice}}** | On gain / x seconds left / on expiry announcements, see below |
 
-When you remove a Buff from monitoring, its priority, alert and voice settings are cleaned up as well.
+Alerts and voice can only be set on Buffs in one of the two cards (with "{{ui:monsterMonitor.buffGroups.self.monitorAll}}" on, any Buff works); removing a Buff from monitoring cleans up its alert and voice. Teammate Buffs only take a name.
 
 ## Voice announcements
 
-In **{{ui:monsterMonitor.buffVoice.title}}** you can set **on gain / x seconds left / on expiry** announcements for monitored Buffs. Each entry shows its source scope:
+Under **{{ui:monitorUi.voice}}** in **{{ui:buffSettings.tab}}** you can set **on gain / x seconds left / on expiry** announcements for monitored Buffs. The card a Buff is in decides its source scope, which the [voice overview](../voice/README.md) also shows:
 
 - **{{ui:monsterMonitor.buffVoice.scope.localPlayerSource}}**: judged strictly by the instance you applied; a Buff of the same name applied by a teammate will not trigger or extend your announcement;
 - **{{ui:monsterMonitor.buffVoice.scope.anySource}}**: judged by whether the Buff exists at all; when several players apply it, the first instance to appear counts as gained and the last one to disappear counts as expired.

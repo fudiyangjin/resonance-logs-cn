@@ -21,7 +21,7 @@
 保存后的组合 Buff 会被当作一个独立的 Buff，可以像普通 Buff 一样在各功能中使用：
 
 1. 切换到 **{{ui:skillMonitor.tabs.customPanel}}** 标签页，选中一个自定义监控区；
-2. 滚动到底部 **{{ui:skillMonitor.customPanel.addBuff}}**，在搜索框中输入「交响组合」（结果中会标注「组合 Buff」），点击加入该监控区；
+2. 在监控区卡片上方的 **{{ui:skillMonitor.customPanel.addBuff}}** 搜索框中输入「交响组合」（结果中会标注「组合 Buff」），点击加入该监控区；
 3. 战斗中当 4 种交响 Buff 至少有 3 个同时存在时，监控区就会自动显示「交响组合」条目及其实时剩余时间和层数。
 
 ![在自定义监控区添加组合 Buff](../../../../shared/img/monitor/composite_2.zh-CN.png)

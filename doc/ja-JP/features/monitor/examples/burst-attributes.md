@@ -12,8 +12,8 @@
 ## ステップ 2：色と順序を調整する
 
 1. **{{ui:skillMonitor.panelAttr.displayColor}}** で、いちばん気にする{{ui:game.panelAttr.11930}}を目立つ色にします。
-2. **{{ui:skillMonitor.panelAttr.rowOrder}}** で{{ui:game.panelAttr.11930}}を一番上に移動します。
-3. **{{ui:skillMonitor.panelAttr.textStyle}}** で文字を大きくし、行間を詰めます。
+2. 属性一覧で上へボタンを使い、{{ui:game.panelAttr.11930}}を一番上に移動します。
+3. **{{ui:panelStyle.title}}** で文字を大きくし、行間を詰めます。
 
 ## ステップ 3：キャラクター属性エリアをオンにする
 

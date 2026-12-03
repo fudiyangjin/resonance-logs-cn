@@ -100,8 +100,8 @@ export type ProfileSet = {
   damage: SkillDamageProfileData;
   globals: {
     composites: BuffComposite[];
-    skillBuffAliases: BuffAliasMap;
-    monsterBuffAliases: BuffAliasMap;
+    /** Buff names, shared by both monitor pages. */
+    buffAliases: BuffAliasMap;
     /** Font id -> name of the install the set was read from. */
     fontNames: Record<string, string>;
   };

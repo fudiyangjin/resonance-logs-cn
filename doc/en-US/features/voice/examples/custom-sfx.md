@@ -16,7 +16,7 @@ Importing audio does not require installing the voice model.
 ## Step 2: Reference it in Boss DBM
 
 1. Open **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}**.
-2. In **{{ui:monsterMonitor.bossDbm.voice.title}}**, add this skill and choose the event **{{ui:voice.binding.event.onCast}}**.
+2. In **{{ui:monsterMonitor.bossDbm.alias.title}}**, search for and add this skill, expand **{{ui:monitorUi.voice}}** under it and choose the event **{{ui:voice.binding.event.onCast}}**.
 3. For the text source, choose **{{ui:voice.binding.source.phrase}}**, click **{{ui:voice.binding.pickPhrase}}** and pick "Big attack alarm".
 4. Set **{{ui:voice.binding.priority}}** to **{{ui:voice.binding.priority.urgent}}**.
 

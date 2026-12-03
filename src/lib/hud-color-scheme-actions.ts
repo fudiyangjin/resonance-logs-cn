@@ -5,10 +5,12 @@
  * complete one (with the scheme's colors) instead of a colors-only stub.
  */
 import {
+  resolveMonsterPanelStyle,
+  type MonsterTextPanel,
+} from "./monster-panel-styles";
+import {
   SETTINGS,
   ensureTeammateCdPanelStyle,
-  ensureTeammatePanelStyle,
-  type CustomPanelStyle,
   type MonsterMonitorState,
   type SkillMonitorProfile,
 } from "./settings-store";
@@ -16,7 +18,6 @@ import {
   ensureBuffCoverageStyle,
   ensureTextBuffPanelStyle,
   normalizeCustomPanelStyle,
-  normalizeRosterPanelStyle,
 } from "./skill-monitor-normalize";
 import {
   applySchemeToMonsterStyles,
@@ -56,28 +57,22 @@ export function skillSchemeStyles(
 export function monsterSchemeStyles(
   state: MonsterMonitorState,
 ): MonsterSchemeStyles {
-  const base = state.panelStyle;
-  // Same fallbacks as the settings page and the monster overlay.
-  const resolve = (style: CustomPanelStyle | undefined) =>
-    normalizeCustomPanelStyle(style ?? base);
+  const resolve = <P extends MonsterTextPanel>(panel: P) =>
+    resolveMonsterPanelStyle(state, panel);
   return {
-    panelStyle: normalizeCustomPanelStyle(base),
-    teammatePanelStyle: ensureTeammatePanelStyle(
-      state.teammatePanelStyle ?? base,
-    ),
+    panelStyle: resolve("monsterBuff"),
+    teammatePanelStyle: resolve("teammate"),
     teammateCdPanelStyle: ensureTeammateCdPanelStyle(
       state.teammateCdPanelStyle,
     ),
-    hatePanelStyle: resolve(state.hatePanelStyle),
-    fantasyPanelStyle: resolve(state.fantasyPanelStyle),
-    bossDbmPanelStyle: resolve(state.bossDbmPanelStyle),
-    stunPanelStyle: resolve(state.stunPanelStyle),
-    hpPanelStyle: resolve(state.hpPanelStyle),
-    entityDurationPanelStyle: resolve(state.entityDurationPanelStyle),
-    monsterSkillPanelStyle: resolve(state.monsterSkillPanelStyle),
-    rosterPanelStyle: normalizeRosterPanelStyle(
-      state.rosterPanelStyle ?? state.hpPanelStyle,
-    ),
+    hatePanelStyle: resolve("hate"),
+    fantasyPanelStyle: resolve("fantasy"),
+    bossDbmPanelStyle: resolve("bossDbm"),
+    stunPanelStyle: resolve("stun"),
+    hpPanelStyle: resolve("hp"),
+    entityDurationPanelStyle: resolve("entityDuration"),
+    monsterSkillPanelStyle: resolve("monsterSkill"),
+    rosterPanelStyle: resolve("roster"),
   };
 }
 

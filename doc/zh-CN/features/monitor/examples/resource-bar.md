@@ -35,7 +35,7 @@
 ![资源区中的愈合三花倒计时](../../../../shared/img/changelog/v0.2.4_1.gif)
 
 1. 配置职业选 **森语者**，在 **{{ui:skillMonitor.overlay.resourceSections}}** 中只保留三花这一块。
-2. 三花倒计时默认不会变色提醒。想在快长出花时高亮，打开 **{{ui:skillMonitor.tabs.buff}} → {{ui:skillMonitor.buff.alert.title}}**，搜索 `2202716`（花株生成倒计时）添加告警，例如剩余 10 秒内变成红色。配置职业是森语者时，这个 Buff 不需要先加入监控就能设置告警。
+2. 三花倒计时默认不会变色提醒。想在快长出花时高亮，打开 **{{ui:buffSettings.tab}}**，展开 `2202716`（花株生成倒计时）这一行（标着「{{ui:buffSettings.usage.resource}}」），在 **{{ui:buffSettings.alert}}** 中点 **{{ui:buffSettings.alertAdd}}**，例如剩余 10 秒内变成红色。配置职业是森语者时，这个 Buff 不需要先加入监控就能设置告警。
 
 > [!TIP]
 > 预置配装「愈合」已经按上面的方式设置好：只显示三花倒计时，剩余 10 秒内变红。可以在 [监控方案的预置方案](../../app/loadouts.md#预置方案) 中直接添加。

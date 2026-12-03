@@ -3,7 +3,6 @@
   import MonitorTabNav, {
     type MonitorTabGroup,
   } from "$lib/components/monitor-tab-nav.svelte";
-  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import PanelVisibilityRow from "$lib/components/hud/PanelVisibilityRow.svelte";
   import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
@@ -18,29 +17,33 @@
   import TabHp from "./tab-hp.svelte";
   import TabFantasy from "./tab-fantasy.svelte";
   import TabBossDbm from "./tab-boss-dbm.svelte";
+  import TabBuffSettings from "./tab-buff-settings.svelte";
+  import { untrack } from "svelte";
   import { page } from "$app/state";
   import { t } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
+    createDefaultMonsterOverlayVisibility,
     ensureOverlayTextStyle,
     type MonsterOverlayVisibility,
     type OverlayTextStyle,
   } from "$lib/settings-store";
   import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
-  import {
-    addRosterSkillEntry,
-    moveRosterSkillEntry,
-    patchRosterSkillEntry,
-    removeRosterSkillEntry,
-    type RosterSkillEntryPatch,
-  } from "$lib/roster-skill-entries";
-  import {
-    blockRosterMonster,
-    unblockRosterMonster,
-  } from "$lib/monster-roster-settings";
-  import { createMonsterMonitorEditor } from "./monster-monitor-editor.svelte";
 
-  const editor = createMonsterMonitorEditor();
+  const visibility = $derived<MonsterOverlayVisibility>({
+    ...createDefaultMonsterOverlayVisibility(),
+    ...SETTINGS.monsterMonitor.state.overlayVisibility,
+  });
+
+  function setVisibility(key: keyof MonsterOverlayVisibility, shown: boolean) {
+    updateMonsterMonitor((state) => ({
+      overlayVisibility: {
+        ...createDefaultMonsterOverlayVisibility(),
+        ...state.overlayVisibility,
+        [key]: shown,
+      },
+    }));
+  }
 
   /** Default text style of the monster panels that follow it. */
   const baseTextStyle = $derived(
@@ -64,7 +67,8 @@
     | "fantasy"
     | "bossDbm"
     | "monsterSkill"
-    | "entityDuration";
+    | "entityDuration"
+    | "buffSettings";
   let activeTab = $state<MonsterMonitorTab>("buff");
 
   const tabGroups = $derived.by(
@@ -76,27 +80,27 @@
           {
             id: "buff",
             labelKey: "monsterMonitor.tabs.buff",
-            shown: editor.overlayVisibility.showMonsterBuffPanel,
+            shown: visibility.showMonsterBuffPanel,
           },
           {
             id: "hate",
             labelKey: "monsterMonitor.tabs.hate",
-            shown: editor.overlayVisibility.showHatePanel,
+            shown: visibility.showHatePanel,
           },
           {
             id: "stun",
             labelKey: "monsterMonitor.tabs.stun",
-            shown: editor.overlayVisibility.showStunPanel,
+            shown: visibility.showStunPanel,
           },
           {
             id: "hp",
             labelKey: "monsterMonitor.tabs.hp",
-            shown: editor.overlayVisibility.showHpPanel,
+            shown: visibility.showHpPanel,
           },
           {
             id: "roster",
             labelKey: "monsterMonitor.tabs.roster",
-            shown: editor.overlayVisibility.showRosterPanel,
+            shown: visibility.showRosterPanel,
           },
         ],
       },
@@ -107,17 +111,17 @@
           {
             id: "teammate",
             labelKey: "monsterMonitor.tabs.teammate",
-            shown: editor.overlayVisibility.showTeammateBuffPanel,
+            shown: visibility.showTeammateBuffPanel,
           },
           {
             id: "teammateCd",
             labelKey: "monsterMonitor.tabs.teammateCd",
-            shown: editor.overlayVisibility.showTeammateCdPanel,
+            shown: visibility.showTeammateCdPanel,
           },
           {
             id: "fantasy",
             labelKey: "monsterMonitor.tabs.fantasy",
-            shown: editor.overlayVisibility.showFantasyPanel,
+            shown: visibility.showFantasyPanel,
           },
         ],
       },
@@ -128,27 +132,31 @@
           {
             id: "bossDbm",
             labelKey: "monsterMonitor.tabs.bossDbm",
-            shown: editor.overlayVisibility.showBossDbmPanel,
+            shown: visibility.showBossDbmPanel,
           },
           {
             id: "monsterSkill",
             labelKey: "monsterMonitor.tabs.monsterSkill",
-            shown: editor.overlayVisibility.showMonsterSkillPanel,
+            shown: visibility.showMonsterSkillPanel,
           },
           {
             id: "entityDuration",
             labelKey: "monsterMonitor.tabs.entityDuration",
-            shown: editor.overlayVisibility.showEntityDurationPanel,
+            shown: visibility.showEntityDurationPanel,
           },
         ],
+      },
+      {
+        id: "settings",
+        labelKey: "buffSettings.tabGroup",
+        tabs: [{ id: "buffSettings", labelKey: "buffSettings.tab" }],
       },
     ],
   );
 
-  /** The overlay panel each tab draws. */
-  const TAB_VISIBILITY_KEYS: Record<
-    MonsterMonitorTab,
-    keyof MonsterOverlayVisibility
+  /** The overlay panel each tab draws; the buff settings tab draws none. */
+  const TAB_VISIBILITY_KEYS: Partial<
+    Record<MonsterMonitorTab, keyof MonsterOverlayVisibility>
   > = {
     buff: "showMonsterBuffPanel",
     teammate: "showTeammateBuffPanel",
@@ -163,23 +171,28 @@
     entityDuration: "showEntityDurationPanel",
   };
   const activeVisibilityKey = $derived(TAB_VISIBILITY_KEYS[activeTab]);
+  /** Tabs whose voice does not depend on the panel being shown. */
+  const VOICED_TABS: ReadonlySet<MonsterMonitorTab> = new Set([
+    "roster",
+    "bossDbm",
+    "monsterSkill",
+    "entityDuration",
+  ]);
 
   // Deep links (e.g. from the voice bindings overview) open a given tab.
+  // Only the URL is tracked: toggling a panel's visibility must not switch
+  // tabs.
   $effect(() => {
     const requested = page.url.searchParams.get("tab");
-    if (
-      tabGroups.some((group) => group.tabs.some((tab) => tab.id === requested))
-    ) {
-      activeTab = requested as MonsterMonitorTab;
-    }
+    const known = untrack(() =>
+      tabGroups.some((group) => group.tabs.some((tab) => tab.id === requested)),
+    );
+    if (known) activeTab = requested as MonsterMonitorTab;
   });
 </script>
 
 <div class="space-y-6">
   <SettingsCard title={t("skillMonitor.main.general.title")}>
-    {#snippet actions()}
-      <SharePageButton domains={["monster"]} />
-    {/snippet}
     <SettingsSwitch
       label={t("monsterMonitor.autoHideInDailyScenes.label")}
       description={t("monsterMonitor.autoHideInDailyScenes.description")}
@@ -214,85 +227,42 @@
     <MonitorTabNav groups={tabGroups} bind:value={activeTab} />
   </section>
 
-  <PanelVisibilityRow
-    domain="monster"
-    shown={editor.overlayVisibility[activeVisibilityKey]}
-    onchange={(shown) => editor.setOverlayVisibility(activeVisibilityKey, shown)}
-  />
+  {#if activeVisibilityKey}
+    <PanelVisibilityRow
+      domain="monster"
+      shown={visibility[activeVisibilityKey]}
+      onchange={(shown) =>
+        setVisibility(activeVisibilityKey, shown)}
+      hint={VOICED_TABS.has(activeTab)
+        ? t("hudPanel.showOnOverlayVoiceHint")
+        : undefined}
+    />
+  {/if}
 
   {#if activeTab === "buff"}
-    <TabMonsterBuff {editor} />
+    <TabMonsterBuff />
   {:else if activeTab === "teammate"}
-    <TabTeammateBuff {editor} />
+    <TabTeammateBuff />
   {:else if activeTab === "hate"}
-    <TabHate {editor} />
+    <TabHate />
   {:else if activeTab === "stun"}
-    <TabStun {editor} />
+    <TabStun />
   {:else if activeTab === "hp"}
-    <TabHp {editor} />
+    <TabHp />
   {:else if activeTab === "fantasy"}
-    <TabFantasy {editor} />
+    <TabFantasy />
   {:else if activeTab === "bossDbm"}
-    <TabBossDbm {editor} />
+    <TabBossDbm />
   {:else if activeTab === "teammateCd"}
     <TabTeammateCd />
   {:else if activeTab === "roster"}
-    <TabMonsterRoster
-      options={editor.rosterOptions}
-      updateOptions={editor.updateRosterOptions}
-      panelStyle={editor.rosterPanelStyle}
-      updatePanelStyle={editor.updateRosterPanelStyle}
-      blockedIds={editor.rosterBlockedIds}
-      onBlock={(monsterId) =>
-        editor.updateRosterBlockedIds((ids) => blockRosterMonster(ids, monsterId))}
-      onUnblock={(monsterId) =>
-        editor.updateRosterBlockedIds((ids) => unblockRosterMonster(ids, monsterId))}
-      skillEntries={editor.rosterSkillEntries}
-      onAddSkill={(skillId) =>
-        editor.updateRosterSkillEntries((entries) =>
-          addRosterSkillEntry(entries, skillId),
-        )}
-      onUpdateSkill={(skillId, patch: RosterSkillEntryPatch) =>
-        editor.updateRosterSkillEntries((entries) =>
-          patchRosterSkillEntry(entries, skillId, patch),
-        )}
-      onMoveSkill={(skillId, direction) =>
-        editor.updateRosterSkillEntries((entries) =>
-          moveRosterSkillEntry(entries, skillId, direction),
-        )}
-      onRemoveSkill={(skillId) =>
-        editor.updateRosterSkillEntries((entries) =>
-          removeRosterSkillEntry(entries, skillId),
-        )}
-    />
+    <TabMonsterRoster />
   {:else if activeTab === "monsterSkill"}
-    <TabMonsterSkill
-      monitorAll={editor.monsterMonitor.monsterSkillMonitorAll === true}
-      onMonitorAllChange={(checked) =>
-        updateMonsterMonitor(() => ({ monsterSkillMonitorAll: checked }))}
-      entries={editor.monsterSkillEntries}
-      panelStyle={editor.monsterSkillPanelStyle}
-      addEntry={editor.addMonsterSkill}
-      updateEntry={editor.updateMonsterSkill}
-      moveEntry={editor.moveMonsterSkill}
-      removeEntry={editor.removeMonsterSkill}
-      updatePanelStyle={editor.updateMonsterSkillPanelStyle}
-    />
+    <TabMonsterSkill />
   {:else if activeTab === "entityDuration"}
-    <TabEntityDuration
-      monitorAll={editor.monsterMonitor.entityDurationMonitorAll === true}
-      onMonitorAllChange={(checked) =>
-        updateMonsterMonitor(() => ({ entityDurationMonitorAll: checked }))}
-      entries={editor.entityDurationEntries}
-      presets={editor.entityDurationPresets}
-      panelStyle={editor.entityDurationPanelStyle}
-      addPreset={editor.addEntityDurationPreset}
-      addEntry={editor.addEntityDurationEntry}
-      updateEntry={editor.updateEntityDurationEntry}
-      moveEntry={editor.moveEntityDurationEntryById}
-      removeEntry={editor.removeEntityDurationEntry}
-      updatePanelStyle={editor.updateEntityDurationPanelStyle}
-    />
+    <TabEntityDuration />
+  {:else if activeTab === "buffSettings"}
+    <TabBuffSettings />
   {/if}
 </div>
 

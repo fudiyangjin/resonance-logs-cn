@@ -42,9 +42,16 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
   };
 }
 
+/** A skill profile whose page shows every buff it voices. */
 function skillView(profile: Partial<SkillProfileVoiceSlice>) {
   return view({
-    skillProfile: { selectedClass: "", ...profile },
+    skillProfile: {
+      selectedClass: "",
+      monitoredBuffIds: Object.keys(profile.buffVoiceConfigs ?? {}).map(Number),
+      buffPriorityIds: [],
+      buffGroups: [],
+      ...profile,
+    },
   });
 }
 

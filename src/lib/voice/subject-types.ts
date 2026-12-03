@@ -111,14 +111,26 @@ export type OverviewGroupMeta = {
   route: string;
 };
 
-export type SkillProfileVoiceSlice = Pick<
+/** The skill profile fields that say which buffs its page shows. */
+export type SkillBuffDisplaySlice = Pick<
   SkillMonitorProfile,
   | "selectedClass"
-  | "buffVoiceConfigs"
-  | "skillVoiceConfigs"
-  | "userCounterRules"
-  | "presetCounterVoiceConfigs"
+  | "monitoredBuffIds"
+  | "monitoredBuffCategories"
+  | "buffPriorityIds"
+  | "buffGroups"
+  | "customPanelGroups"
+  | "inlineBuffEntries"
 >;
+
+export type SkillProfileVoiceSlice = SkillBuffDisplaySlice &
+  Pick<
+    SkillMonitorProfile,
+    | "buffVoiceConfigs"
+    | "skillVoiceConfigs"
+    | "userCounterRules"
+    | "presetCounterVoiceConfigs"
+  >;
 
 export type MonsterVoiceSlice = Pick<
   MonsterMonitorConfig,

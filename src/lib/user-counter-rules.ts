@@ -576,7 +576,9 @@ type CounterEntryHolder = Pick<
   "userCounterRules" | "customPanelGroups" | "inlineBuffEntries"
 >;
 
-function withoutCounterEntries<P extends CounterEntryHolder>(
+/** `profile` without the counter panel rows `drop` picks; the same object
+ * when none goes. */
+export function withoutCounterEntries<P extends CounterEntryHolder>(
   profile: P,
   drop: (entry: InlineBuffEntry) => boolean,
 ): P {

@@ -33,7 +33,6 @@
   import {
     MAX_SHARE_BUNDLE_CHARS,
     SHARE_FILE_EXTENSION,
-    type Domain,
     type ItemRef,
     type KindId,
     type ShareBundle,
@@ -42,14 +41,11 @@
   let {
     open = $bindable(false),
     loadoutId,
-    domains,
     revisionOf = null,
     onpublished,
   }: {
     open: boolean;
     loadoutId: string | null;
-    /** Preselect only these areas' content (a page's "share this page"). */
-    domains?: readonly Domain[];
     /** Publish a new version of this share code instead of a new share. */
     revisionOf?: MarketListing | null;
     onpublished?: (share: PublishedShare) => void;
@@ -118,9 +114,7 @@
       selected = new Set(items.filter((item) => kept.has(item.id)).map((item) => item.id));
       return;
     }
-    selected = new Set(
-      items.filter((item) => (domains ? domains.includes(item.domain) : true)).map((item) => item.id),
-    );
+    selected = new Set(items.map((item) => item.id));
   }
 
   function start() {

@@ -2,13 +2,14 @@
  * @file Which voice bindings still have a subject to speak for.
  *
  * A binding exists exactly as long as its subject is associated in the
- * profile that holds it — the entity entry exists, the target buff sits in
- * a monitor list, the DBM entry is listed, the counter slot resolves, the
- * minimap cue is registered — and only for events that apply (an entity
- * entry without a duration has no "expiring"; a monster or roster skill
- * binding needs its watch entry). Local buff and skill
- * bindings form their own lists (a skill needs no cooldown HUD slot to be
- * voiced), so they are always associated. These pure functions are the
+ * profile that holds it — the entity entry exists, a buff is shown on its
+ * page (a local buff in any display area, a target buff in a monitor list),
+ * the DBM entry is listed, the counter slot resolves, the minimap cue is
+ * registered — and only for events that apply (an entity entry without a
+ * duration has no "expiring"; a monster or roster skill binding needs its
+ * watch entry, shown on its panel or not). Skill bindings form their own
+ * list (a skill needs no cooldown HUD slot to be voiced), so they are
+ * always associated. These pure functions are the
  * single judge: the adapters' `enumerate` / `events` (what compiles), the
  * prune functions below (what a write deletes) and the phrase GC (what
  * audio is still needed) all ask them, so the three can never disagree.
@@ -19,6 +20,7 @@
  * no runes), so every window's startup normalization can run it.
  */
 import type { MonsterBuffSourceScope } from "$lib/bindings";
+import { resolveBuffCategoryKey } from "$lib/config/buff-name-table";
 import { ensureEntityDurationEntries } from "$lib/entity-duration-entries";
 import { ensureMonsterSkillEntries } from "$lib/monster-skill-entries";
 import { ensureRosterSkillEntries } from "$lib/roster-skill-entries";
@@ -35,6 +37,7 @@ import {
   type MechanicVoiceConfigMap,
   type UserCounterRule,
 } from "$lib/settings-store";
+import { getResourceCountdownBuffIds } from "$lib/skill-mappings";
 import {
   counterSlotSupportsExpiry,
   counterSlotSupportsThreshold,
@@ -42,6 +45,7 @@ import {
 } from "$lib/voice-binding-counter";
 import type {
   MonsterVoiceSlice,
+  SkillBuffDisplaySlice,
   SkillProfileVoiceSlice,
 } from "./subject-types";
 
@@ -81,6 +85,49 @@ export function resolveMonsterBuffSourceScope(
   if (monitor.selfAppliedBuffIds?.includes(buffId)) return "localPlayerSource";
   if (monitor.monitoredBuffIds?.includes(buffId)) return "anySource";
   return monitor.selfAppliedMonitorAll === true ? "localPlayerSource" : null;
+}
+
+function list<T>(value: readonly T[] | null | undefined): readonly T[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/**
+ * Whether the skill monitor page still shows `buffId` by name — the one
+ * test of whether a local buff may carry an alert rule or a voice binding:
+ * picked as an icon or through its category, in any buff group's list
+ * (whatever the display mode or the group's "monitor all" switch), in a
+ * custom panel, drawn by the class resource panel, or pinned in the
+ * priority list (a pin is how a catch-all buff gets settings). Coverage
+ * watches do not count.
+ */
+export function skillBuffKeeper(
+  profile: SkillBuffDisplaySlice,
+): (buffId: number) => boolean {
+  const ids = new Set<number>([
+    ...list(profile.monitoredBuffIds),
+    ...list(profile.buffPriorityIds),
+    ...getResourceCountdownBuffIds(profile.selectedClass),
+  ]);
+  for (const group of list(profile.buffGroups)) {
+    for (const id of list(group?.buffIds)) ids.add(id);
+  }
+  const entries = [
+    ...list(profile.customPanelGroups)
+      .filter((group) => group?.kind !== "seasonCultivateFactor")
+      .flatMap((group) => list(group?.entries)),
+    // Not yet moved into a panel group by an older profile.
+    ...list(profile.inlineBuffEntries),
+  ];
+  for (const entry of entries) {
+    if (entry?.sourceType === "buff") ids.add(entry.sourceId);
+  }
+  const categories = list(profile.monitoredBuffCategories);
+  return (buffId) => {
+    if (ids.has(buffId)) return true;
+    if (categories.length === 0) return false;
+    const category = resolveBuffCategoryKey(buffId);
+    return category !== undefined && categories.includes(category);
+  };
 }
 
 /** Base skill ids of the DBM entries (the DBM list is the alias list). */
@@ -221,13 +268,18 @@ function pruneCounterSlots(
 
 /**
  * `profile` without the voice bindings whose subject it no longer
- * associates; the same object when nothing changed. Local buff and skill
- * bindings form their own lists and are always associated, so only
- * counter bindings can lose their subject here.
+ * associates; the same object when nothing changed. Skill bindings are
+ * always associated; local buff bindings go with the buff's last display
+ * area, counter bindings with their slot.
  */
 export function pruneSkillProfileVoice<P extends SkillProfileVoiceSlice>(
   profile: P,
 ): P {
+  const shown = skillBuffKeeper(profile);
+  const buffVoiceConfigs = pruneRecord(
+    profile.buffVoiceConfigs,
+    (key, config) => (shown(Number(key)) ? config : null),
+  );
   const counters = counterAssociations(profile);
   const presetCounterVoiceConfigs = pruneRecord(
     profile.presetCounterVoiceConfigs,
@@ -251,6 +303,7 @@ export function pruneSkillProfileVoice<P extends SkillProfileVoiceSlice>(
     },
   );
   if (
+    buffVoiceConfigs === profile.buffVoiceConfigs &&
     presetCounterVoiceConfigs === profile.presetCounterVoiceConfigs &&
     !userRulesChanged
   ) {
@@ -258,6 +311,7 @@ export function pruneSkillProfileVoice<P extends SkillProfileVoiceSlice>(
   }
   return {
     ...profile,
+    buffVoiceConfigs,
     presetCounterVoiceConfigs,
     userCounterRules,
   };

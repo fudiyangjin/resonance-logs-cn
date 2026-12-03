@@ -24,7 +24,7 @@
 | **{{ui:monsterMonitor.roster.showHpValue}}** | 在百分比旁显示具体血量 |
 | **{{ui:monsterMonitor.roster.showDistance}}** | 显示与你的水平距离，方便区分同名的怪 |
 
-在 **{{ui:monsterMonitor.roster.styleTitle}}** 里可以调 **{{ui:monsterMonitor.roster.panelWidth}}**（120～400px，默认 240）。它控制血条列的宽度，右侧技能列另算。过长的名字显示省略号；宽度不足时，百分比、血量等数值换行显示，底部的小血条也会折行，避免被裁掉。
+在 **{{ui:panelStyle.title}}** 里可以调 **{{ui:monsterMonitor.roster.panelWidth}}**（120～400px，默认 240）。它控制血条列的宽度，右侧技能列另算。过长的名字显示省略号；宽度不足时，百分比、血量等数值换行显示，底部的小血条也会折行，避免被裁掉。
 
 ## 关注技能
 
@@ -53,7 +53,7 @@
 
 ### 语音播报
 
-每个关注技能下面可以展开 **{{ui:monsterMonitor.roster.skills.voiceTitle}}**，配置两个事件。
+每个关注技能下面可以展开 **{{ui:monitorUi.voice}}**，配置两个事件。
 
 **{{ui:voice.binding.event.onCast}}**：
 
@@ -71,7 +71,7 @@
 
 两个事件共同的规则：
 
-- 名单面板隐藏、或点 **{{ui:hudDomain.toggle.hide}}** 后照常播报；
+- 只想听播报、不想看名单时，关掉本标签顶部的 **{{ui:hudPanel.showOnOverlay}}**：整个名单不再显示，后台照常统计并播报；点 **{{ui:hudDomain.toggle.hide}}** 也一样；
 - 删除关注技能时，语音绑定一起删除。
 
 > [!NOTE]

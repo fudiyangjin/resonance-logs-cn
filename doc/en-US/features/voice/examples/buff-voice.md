@@ -6,8 +6,8 @@ Related page: [Voice Announcements](../README.md)
 
 ## Step 1: Bind a voice announcement on the buff page
 
-1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** and scroll down to the **{{ui:skillMonitor.buff.voice.title}}** section.
-2. In the search box, search for a monitored buff (e.g. "Inspire" or "Symphony: Basic Attack") and add it to the list.
+1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}**.
+2. Expand the buff to announce (e.g. "Inspire" or "Symphony: Basic Attack") and find **{{ui:monitorUi.voice}}**. The buff must be in a display area first ([Buff monitor](../../monitor/buff.md)); removing it from display removes its voice too.
 3. Check **{{ui:voice.binding.event.expiring}}**, and set how many seconds before expiry to announce (e.g. 2s or 1s).
 4. Set the text source to **{{ui:voice.binding.source.custom}}**, and type your prompt (e.g. "Ultimate ending" or "Basic attack").
 5. Keep priority at default or adjust as needed.

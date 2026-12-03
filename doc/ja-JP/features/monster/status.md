@@ -21,7 +21,7 @@
 - **{{ui:monsterMonitor.fantasy.showAll}}** をオンにすると、味方の幻想をすべて一覧表示します
 - または名前 / スキル ID で検索し、気になるものだけを表示します
 
-**{{ui:monsterMonitor.fantasy.styleTitle}}** で行間、フォントサイズ、色を調整できます。
+**{{ui:panelStyle.title}}** で行間、フォントサイズ、色を調整できます。
 
 ### 味方の発動を読み上げ
 

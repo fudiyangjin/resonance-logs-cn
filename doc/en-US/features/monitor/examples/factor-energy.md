@@ -25,14 +25,14 @@ The entries come from the full character data synced by the game. After creating
 
 The default names may be internal descriptions; you can change them to whatever you are used to:
 
-- **Energy entries**: search for the slot in **{{ui:skillMonitor.customPanel.factorSlots.title}}** and enter, for example, "A Energy" as the custom display name.
-- **Buff effect entries**: go to **{{ui:skillMonitor.tabs.buff}} → {{ui:skillMonitor.buff.alias.title}}**, search for the Buff and set an alias, for example "A Trigger".
+- **Energy entries**: search for the slot in **{{ui:skillMonitor.customPanel.kind.factor}}** and enter, for example, "A Energy" as the custom display name.
+- **Buff effect entries**: search for the Buff in the search box at the top of **{{ui:buffSettings.tab}}**, open it and fill in its **{{ui:buffSettings.name}}**, for example "A Trigger".
 
 Names in the season node zone come straight from the node Buffs, so there is nothing to set.
 
 ## Step 4: Adjust style and position
 
-1. In **{{ui:skillMonitor.customPanel.style.title}}**, increase the font size and set the progress bar color.
+1. In **{{ui:panelStyle.title}}**, increase the font size and set the progress bar color.
 2. Click **{{ui:hudEdit.open}}** at the top of the page and drag the factor zone next to your skill CDs.
 
 ## Advanced: view it alongside other Buffs

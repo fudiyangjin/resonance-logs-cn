@@ -8,13 +8,13 @@
   import { cn } from "$lib/utils";
 
   interface Props {
-    title?: string;
-    description?: string;
-    collapsible?: boolean;
-    open?: boolean;
+    title?: string | undefined;
+    description?: string | undefined;
+    collapsible?: boolean | undefined;
+    open?: boolean | undefined;
     /** Controls on the right of the title row (outside the toggle). */
-    actions?: Snippet;
-    class?: string;
+    actions?: Snippet | undefined;
+    class?: string | undefined;
     children: Snippet;
   }
 

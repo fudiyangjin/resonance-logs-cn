@@ -18,7 +18,7 @@ import { findResonanceSkill, getClassConfigs } from "$lib/skill-mappings";
 import type { CounterIdDomain } from "$lib/user-counter-rules";
 
 export type CounterEditorContext = {
-  readonly availableBuffMap: Map<number, BuffDefinition>;
+  readonly availableBuffMap: ReadonlyMap<number, BuffDefinition>;
   readonly classKey: string;
   getBuffDisplayName: (buffId: number) => string;
   getBuffIconPreviewSrc: (buffId: number) => string | null;

@@ -1193,7 +1193,9 @@ function buildEntityDurationDisplay(now: number): {
   });
   let rows = built.rows;
   if (rows.length === 0 && isMonsterLayoutScaffold()) {
-    rows = buildEntityDurationPlaceholderRows(entries);
+    rows = buildEntityDurationPlaceholderRows(
+      entries.filter((entry) => !entry.hidden),
+    );
   }
   return { rows, nextDeadlineMs: built.nextDeadlineMs };
 }
@@ -1239,8 +1241,9 @@ function buildMonsterSkillDisplay(now: number): {
   });
   let rows = built.rows;
   if (rows.length === 0 && isMonsterLayoutScaffold()) {
+    const shown = entries.filter((entry) => !entry.hidden);
     rows =
-      entries.length === 0
+      shown.length === 0
         ? [
             monsterSkillRow(
               "monster_skill_preview",
@@ -1248,7 +1251,7 @@ function buildMonsterSkillDisplay(now: number): {
               true,
             ),
           ]
-        : entries.slice(0, 3).map(monsterSkillPlaceholderRow);
+        : shown.slice(0, 3).map(monsterSkillPlaceholderRow);
   }
   return { rows, nextDeadlineMs: built.nextDeadlineMs };
 }

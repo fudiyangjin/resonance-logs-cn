@@ -24,7 +24,7 @@ After one pull, click mechanic markers, scene objects and other monsters whose H
 ## Step 4: Watch dangerous skills
 
 1. In **{{ui:monsterMonitor.roster.skills.title}}**, click **{{ui:monsterMonitor.roster.skills.fromRecent}}**, open the elite you just fought and tick its dangerous skill. The cooldown, opening cast window and cast time are listed next to it.
-2. Expand **{{ui:monsterMonitor.roster.skills.voiceTitle}}** under that skill, turn on **{{ui:voice.binding.event.readyIn}}** with 3 seconds and tick **{{ui:voice.binding.countdown}}**.
+2. Expand **{{ui:monitorUi.voice}}** under that skill, turn on **{{ui:voice.binding.event.readyIn}}** with 3 seconds and tick **{{ui:voice.binding.countdown}}**.
 3. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 
 ## Result

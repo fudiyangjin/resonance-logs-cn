@@ -36,4 +36,14 @@ describe("share round trip", () => {
     const bundle = JSON.parse(JSON.stringify(wholeBundle(set))) as ShareBundle;
     expect(comparable(unpackBundle(bundle).source)).toEqual(comparable(set));
   });
+
+  it("keeps the catch-all grid readable by apps from before schema twelve", () => {
+    const item = wholeBundle(richProfileSet()).items.find(
+      (entry) => entry.kind === "skill.options",
+    );
+    const group = (item?.data as Record<string, unknown>)[
+      "individualMonitorAllGroup"
+    ];
+    expect(group).toMatchObject({ priorityBuffIds: [] });
+  });
 });

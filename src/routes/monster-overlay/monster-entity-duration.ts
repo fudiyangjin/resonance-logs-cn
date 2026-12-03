@@ -12,6 +12,9 @@
  * detection: `name#id` (`#id` without a name), ` ×N` when several are
  * present, and the whole seconds since the earliest appeared, counting up.
  * Such a row re-projects at its next whole second.
+ *
+ * A `hidden` entry is only voiced: its tracks draw no row, and as a listed
+ * id it is not discovered either.
  */
 import type { DiscoveredEntityState, EntityDurationTrackState } from "$lib/api";
 import type { EntityDurationEntry } from "$lib/settings-store";
@@ -62,7 +65,7 @@ export function buildEntityDurationRows(
   for (const track of input.tracks) {
     // A scope mismatch is a track published before the entry was edited.
     const entry = entriesByMonsterId.get(track.monsterId);
-    if (!entry || entry.scope !== track.scope) continue;
+    if (!entry || entry.scope !== track.scope || entry.hidden) continue;
 
     let label = input.resolveEntryLabel(entry);
     if (track.scope === "any") {

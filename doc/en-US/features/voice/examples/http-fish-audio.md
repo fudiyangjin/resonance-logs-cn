@@ -82,7 +82,7 @@ Each phrase uses the row for its own language. With the app in English, auto-gen
 
 ## Step 5: Give only the Tina cue a Japanese voice
 
-1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}**, expand **{{ui:skillMonitor.buff.voice.title}}** and find "Time Stasis (Tina CD)" (set up as in [Voice reminder when Tina's CD is ready](../../monitor/examples/tina-cd.md)).
+1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}** and expand the **{{ui:monitorUi.voice}}** of "Time Stasis (Tina CD)" (set up as in [Voice reminder when Tina's CD is ready](../../monitor/examples/tina-cd.md)).
 2. In **{{ui:voice.binding.event.lost}}**, choose **{{ui:voice.binding.source.custom}}** and enter "ティナ、準備完了".
 3. Set **{{ui:voice.binding.generationSource}}** to "fish audio" and **{{ui:voice.binding.generationLanguage}}** to **{{ui:voice.language.jaJP}}**.
 4. Click **{{ui:voice.binding.generate}}**, then **{{ui:voice.binding.tryPlay}}** once it's done.

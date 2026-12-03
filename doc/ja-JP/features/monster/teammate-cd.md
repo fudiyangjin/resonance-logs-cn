@@ -52,6 +52,8 @@
 
 ## 表示方式
 
+**{{ui:monsterMonitor.teammateCd.displayTitle}}** カードで切り替えます：
+
 - **{{ui:monsterMonitor.teammateCd.mode.slots}}**（既定）：画面右上のチームパネルで、各味方の行の横に選択したスキルアイコンを表示します。メンバーの加入・脱退やリーダーによる組分け変更があると、アイコンもゲームのチームパネルに合わせて移動します。自分とボットの行は空のままで、アプリを使っていない味方はロールスキルと幻想だけを表示します。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：独立したパネルです。各行に味方の名前・職業アイコン・スキル CD を、ゲームのチームパネルと同じ順で表示します。
 
@@ -78,9 +80,9 @@
 
 ## スタイル
 
-**{{ui:monsterMonitor.teammateCd.styleTitle}}**：
+**{{ui:monsterMonitor.teammateCd.styleTitle}}**（既定では折りたたみ）：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（1920×1080 のゲームウィンドウ基準で、ゲームの UI と一緒に拡大縮小）、**{{ui:monsterMonitor.teammateCd.slots.showSpec}}**。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（1920×1080 のゲームウィンドウ基準で、ゲームの UI と一緒に拡大縮小）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** は **{{ui:monsterMonitor.teammateCd.displayTitle}}** カードにあります。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}**、**{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 スキルマスの表示は [スキル CD](../monitor/skill-cd.md) と同じです。クールダウン中は暗くなって残り秒数が表示され、チャージスキルは右上に使用可能回数が表示されます。チームパネル横の表示では、戦闘不能の味方のアイコンが暗くなります。サーバーとの接続が切れている間は共有されたアイコン（リストでは行全体）が薄くなり、最後に受け取った状態であることを示します。推算している味方には影響しません。

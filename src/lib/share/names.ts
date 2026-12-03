@@ -26,7 +26,7 @@ import type { ProfileSet } from "./types";
 export function buffName(
   set: ProfileSet,
   buffId: number,
-  aliases: BuffAliasMap = set.globals.skillBuffAliases,
+  aliases: BuffAliasMap = set.globals.buffAliases,
 ): string {
   if (buffId < 0) {
     const composite = set.globals.composites.find((item) => item.id === buffId);

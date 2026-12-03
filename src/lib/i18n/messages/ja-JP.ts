@@ -14,7 +14,8 @@ export const jaJPMessages = {
   "burst.length": "1回の長さ（秒）",
   "burst.self": "自分",
   "burst.recordSettings": "記録設定",
-  "burst.noSource": "この戦闘には振り返れる記録がありません。持続スキルと記録するバフは「アプリ設定 → 履歴」で設定します。以降に記録する戦闘にのみ適用されます。",
+  "burst.noSource":
+    "この戦闘には振り返れる記録がありません。持続スキルと記録するバフは「アプリ設定 → 履歴」で設定します。以降に記録する戦闘にのみ適用されます。",
   "burst.noEnd": "終了時刻が不明なため、この回の順位は集計できません。",
   "burst.partial": "記録不完全",
   "burst.target": "ダメージ対象",
@@ -26,8 +27,10 @@ export const jaJPMessages = {
   "burst.retry": "再試行",
   "burst.emptyRules": "スキル未選択",
   "burst.class": "職業",
-  "burst.windowCast": "持続スキルの 1 回は発動から完了までで、チーム比較はこの時間だけを集計します。",
-  "burst.noBuffs": "この戦闘ではバフが記録されていません。記録するバフは「アプリ設定 → 履歴」で設定し、以降に記録した戦闘で表示されます。",
+  "burst.windowCast":
+    "持続スキルの 1 回は発動から完了までで、チーム比較はこの時間だけを集計します。",
+  "burst.noBuffs":
+    "この戦闘ではバフが記録されていません。記録するバフは「アプリ設定 → 履歴」で設定し、以降に記録した戦闘で表示されます。",
   "routes.tools.skillDamage": "スキルダメージ表示",
   "skillDamage.pageDescription":
     "スキルグループ、数値のスタイル、アニメーション、各グループの表示領域を設定します。",
@@ -316,10 +319,12 @@ export const jaJPMessages = {
     "アプリ全体の設定：パケットキャプチャ・グローバルショートカット・言語・診断。これらは構成のエクスポートに含まれません。",
   "appSettings.tabs.general": "一般",
   "appSettings.tabs.history": "履歴",
-  "historyRecording.description": "戦闘データに加えて履歴に記録する内容を設定します（バースト分析用）。全体設定のため、装備構成やスキル監視プロファイルでは切り替わりません。以降に記録する戦闘にのみ適用されます。",
+  "historyRecording.description":
+    "戦闘データに加えて履歴に記録する内容を設定します（バースト分析用）。全体設定のため、装備構成やスキル監視プロファイルでは切り替わりません。以降に記録する戦闘にのみ適用されます。",
   "historyRecording.casts.title": "持続スキル",
   "historyRecording.buffs.title": "記録するバフ",
-  "historyRecording.buffs.description": "自分と表示中のすべてのプレイヤーに付いたこれらのバフを記録し、バースト分析の基準に使えるほか、各回のカバー率にも表示されます。味方のバフは専門ごとに対応付けます。同期範囲外にいる間は記録が途切れます。",
+  "historyRecording.buffs.description":
+    "自分と表示中のすべてのプレイヤーに付いたこれらのバフを記録し、バースト分析の基準に使えるほか、各回のカバー率にも表示されます。味方のバフは専門ごとに対応付けます。同期範囲外にいる間は記録が途切れます。",
   "historyRecording.buffs.count": "{count} / {max}",
   "historyRecording.builtin.title": "内蔵の記録",
   "historyRecording.builtin.description":
@@ -330,7 +335,8 @@ export const jaJPMessages = {
   "historyRecording.buffs.search": "バフ名または ID で検索",
   "historyRecording.buffs.added": "追加済み",
   "historyRecording.buffs.remove": "削除",
-  "historyRecording.coverage": "現在のスキル監視プロファイルの「バフカバー率」監視リストにある {count} 個のバフも記録されます。",
+  "historyRecording.coverage":
+    "現在のスキル監視プロファイルの「バフカバー率」監視リストにある {count} 個のバフも記録されます。",
   "appSettings.tabs.appearance": "外観",
   "appSettings.tabs.network": "ネットワーク",
   "appSettings.tabs.shortcuts": "ショートカット",
@@ -1463,7 +1469,6 @@ export const jaJPMessages = {
   "skillMonitor.buffCoverage.title": "バフ稼働率モニター",
   "skillMonitor.buffCoverage.description":
     "監視リストのバフはアクティブ戦闘時間を分母として稼働率を集計します。リアルタイム表示は自分のみ。リスト内のバフは全パーティメンバー分が履歴に記録されます。",
-  "skillMonitor.buffCoverage.list.title": "監視リスト",
   "skillMonitor.buffCoverage.list.description":
     "稼働率を計測するバフを検索して追加します。「リアルタイム表示」をオフにすると履歴のみ記録されます(味方にしか付かないバフ向け)。",
   "skillMonitor.buffCoverage.list.empty": "稼働率バフはまだ追加されていません",
@@ -1472,10 +1477,6 @@ export const jaJPMessages = {
   "skillMonitor.buffCoverage.status.added": "追加済み",
   "skillMonitor.buffCoverage.searchPlaceholder": "バフ名またはIDを検索…",
   "skillMonitor.buffCoverage.entry.showInLive": "リアルタイム表示",
-  "skillMonitor.buffCoverage.entry.remove": "削除",
-  "skillMonitor.buffCoverage.style.title": "表示スタイル",
-  "skillMonitor.buffCoverage.style.description":
-    "稼働率行:状態ドット + 名前 + 残り時間 + 稼働率% + 発動回数。下にカウントダウンバーを表示します。",
   "skillMonitor.buffCoverage.style.showName": "名前を表示",
   "skillMonitor.buffCoverage.style.showRemaining": "残り時間を表示",
   "skillMonitor.buffCoverage.style.showCount": "発動回数を表示",
@@ -1488,8 +1489,6 @@ export const jaJPMessages = {
   "components.monitorTabNav.panelShown": "オーバーレイに表示中",
   "skillMonitor.common.clear": "クリア",
   "skillMonitor.common.remove": "削除",
-  "skillMonitor.common.moveUp": "上へ",
-  "skillMonitor.common.moveDown": "下へ",
   "skillMonitor.common.delete": "削除",
   "skillMonitor.common.cancel": "キャンセル",
   "skillMonitor.common.selectedCount": "{count} 件選択中",
@@ -1594,18 +1593,8 @@ export const jaJPMessages = {
     "まだ音声読み上げが設定されていません。上のスキルをクリックして追加してください。",
   "skillMonitor.skillCd.voice.configuredCount": "{count} 件設定済み",
   "skillMonitor.skillCd.voice.classSkills": "クラススキル",
-  "skillMonitor.buff.status.selected": "選択済み",
-  "skillMonitor.buff.status.editing": "編集中",
-  "skillMonitor.buff.status.aliased": "別名設定済み",
-  "skillMonitor.buff.status.customIcon": "カスタムアイコン",
   "skillMonitor.buff.title": "Buff モニター",
-  "skillMonitor.buff.description":
-    "アイコン付き/テキストのみの Buff を含め、名前または ID ですべての Buff を検索",
-  "skillMonitor.buff.selectedSummary":
-    "選択 Buff {buffCount} / カテゴリ {categoryCount}",
   "skillMonitor.buff.placeholder": "Buff 名または ID を検索",
-  "skillMonitor.buff.searchPrompt": "名前または ID を入力して Buff を検索",
-  "skillMonitor.buff.selectedTitle": "選択した Buff",
   "skillMonitor.buff.composite.title": "複合 Buff",
   "skillMonitor.buff.composite.description":
     "複数の Buff がすべて（またはそのうち指定数以上）有効なときに有効になり、通常の Buff と同じように各監視エリア・稼働率・音声で使えます（グローバル設定）",
@@ -1637,104 +1626,23 @@ export const jaJPMessages = {
   "skillMonitor.buff.composite.deleteTitle": "複合「{name}」を削除しますか？",
   "skillMonitor.buff.composite.deleteDescription":
     "{count} 個のプロファイルにある参照（監視エリア・稼働率・アラート・音声）も削除されます。",
-  "skillMonitor.buff.alias.title": "Buff 別名設定",
-  "skillMonitor.buff.alias.configuredCount": "{count} 件の別名を設定",
-  "skillMonitor.buff.alias.placeholder": "任意の Buff を検索して別名を設定",
-  "skillMonitor.buff.alias.searchResults": "検索結果",
-  "skillMonitor.buff.alias.defaultWithId": "デフォルト: {name} | ID: {id}",
-  "skillMonitor.buff.alias.reset": "リセット",
-  "skillMonitor.buff.alias.configuredTitle": "設定済みの別名",
-  "skillMonitor.buff.alias.empty":
-    "別名はまだ設定されていません。上で検索して任意の Buff に別名を設定してください。",
-  "skillMonitor.buff.icon.title": "Buff アイコン設定",
-  "skillMonitor.buff.icon.configuredCount": "カスタムアイコン {count} 件",
-  "skillMonitor.buff.icon.placeholder":
-    "任意の Buff を検索してアイコンをカスタマイズ",
-  "skillMonitor.buff.icon.searchResults": "検索結果",
-  "skillMonitor.buff.icon.configuredTitle": "カスタマイズ済みのアイコン",
-  "skillMonitor.buff.icon.empty":
-    "カスタムアイコンはまだありません。上で検索して任意の Buff に画像を設定できます。アイコンのない Buff は設定後アイコン表示になります。",
   "skillMonitor.buff.icon.choose": "画像を選択",
   "skillMonitor.buff.icon.reset": "デフォルトに戻す",
   "skillMonitor.buff.icon.noIcon": "アイコンなし",
   "skillMonitor.buff.icon.importFailed":
     "画像のインポートに失敗しました：{error}",
-  "skillMonitor.buff.display.title": "Buff 表示モード",
-  "skillMonitor.buff.display.description":
-    "個別配置とグループレイアウトを切り替え。プロファイルごとに保存",
-  "skillMonitor.buff.display.individual": "個別モード",
-  "skillMonitor.buff.display.grouped": "グループモード",
-  "skillMonitor.buff.display.modernText": "テキスト Buff モダンスタイル",
-  "skillMonitor.buff.display.classicText": "テキスト Buff クラシックスタイル",
-  "skillMonitor.buff.display.maxTextBuffs":
-    "テキストのみ Buff の最大表示数: {count}",
-  "skillMonitor.buff.priority.globalTitle": "グローバル Buff 優先度",
-  "skillMonitor.buff.priority.globalPlaceholder":
-    "検索してグローバル優先度に追加",
-  "skillMonitor.buff.priority.globalEmpty":
-    "グローバル優先度に追加できる Buff がありません",
-  "skillMonitor.buff.priority.groupTitle": "グループ優先度",
-  "skillMonitor.buff.priority.groupPlaceholder": "検索して優先度リストに追加",
-  "skillMonitor.buff.priority.groupEmpty":
-    "優先度に追加できる Buff がありません",
-  "skillMonitor.buff.alert.title": "Buff カウントダウンアラート",
-  "skillMonitor.buff.alert.description":
-    "重要な Buff の残り時間しきい値を設定します。該当 Buff はオーバーレイでハイライトされます。",
-  "skillMonitor.buff.alert.addPlaceholder":
-    "モニター中の Buff を検索してアラートを追加",
-  "skillMonitor.buff.alert.emptySearch":
-    "追加できる Buff がありません。先にモニターに追加し、重複を避けてください。",
-  "skillMonitor.buff.alert.empty": "Buff アラートが設定されていません",
-  "skillMonitor.buff.alert.configuredCount": "{count} 件のアラートを設定",
   "skillMonitor.buff.alert.threshold": "残り <= {seconds}秒 でハイライト",
   "skillMonitor.buff.alert.highlightColor": "ハイライト色",
   "skillMonitor.buff.alert.flash": "点滅",
-  "skillMonitor.buff.alert.remove": "アラートを削除",
-  "skillMonitor.buff.voice.title": "音声読み上げ",
-  "skillMonitor.buff.voice.description":
-    "監視中のバフに対して、獲得時／残り x 秒／終了時の音声読み上げを設定します",
-  "skillMonitor.buff.voice.addPlaceholder":
-    "監視中のバフを検索して音声読み上げを追加",
-  "skillMonitor.buff.voice.emptySearch":
-    "追加できるバフがありません（監視中で未設定のものが必要です）",
-  "skillMonitor.buff.voice.empty": "まだ音声読み上げが設定されていません",
-  "skillMonitor.buff.voice.configuredCount": "{count} 件設定済み",
-  "skillMonitor.buff.voice.remove": "読み上げを削除",
-  "skillMonitor.buff.category.title": "カテゴリクイックモニター",
-  "skillMonitor.buff.category.selectedTitle": "選択したカテゴリ",
-  "skillMonitor.buff.category.empty": "カテゴリが選択されていません",
-  "skillMonitor.buff.all.title": "すべての Buff をモニター",
-  "skillMonitor.buff.all.description":
-    "すべての Buff を表示するグリッドエリアを追加。個別モードで選択した Buff は自動的に除外",
-  "skillMonitor.buff.all.add": "すべての Buff をモニター",
-  "skillMonitor.buff.all.remove": "すべての Buff グループを削除",
-  "skillMonitor.buff.all.fixed": "すべての Buff をモニターに固定",
-  "skillMonitor.buff.group.title": "Buff グループ管理",
-  "skillMonitor.buff.group.description":
-    "グループと自動グリッド整列で Buff 表示を管理",
   "skillMonitor.buff.group.new": "新規グループ",
   "skillMonitor.buff.group.delete": "グループを削除",
-  "skillMonitor.buff.group.monitorAll": "すべての Buff をモニター",
-  "skillMonitor.buff.group.addCategory": "{name} を追加（{count}）",
-  "skillMonitor.buff.group.removeCategory": "{name} を削除（{count}）",
   "skillMonitor.buff.group.placeholder": "検索してこのグループに追加",
   "skillMonitor.buff.group.emptySearch": "追加できる Buff がありません",
-  "skillMonitor.buff.group.joinedCount": "グループ内 {count} Buff",
-  "skillMonitor.buff.group.removeTitle": "クリックで削除: {name}",
   "skillMonitor.buff.group.empty": "このグループに Buff が追加されていません",
-  "skillMonitor.buff.group.layoutTitle": "グループレイアウト",
-  "skillMonitor.buff.group.previewTitle": "グループレイアウトプレビュー",
   "skillMonitor.buff.group.allSuffix": "（すべて）",
-  "skillMonitor.layoutControls.iconSize": "アイコンサイズ: {value}px",
-  "skillMonitor.layoutControls.columns": "列数: {value}",
-  "skillMonitor.layoutControls.rows": "行数: {value}",
-  "skillMonitor.layoutControls.gap": "間隔: {value}px",
   "skillMonitor.layoutControls.showName": "名前を表示",
   "skillMonitor.layoutControls.showTime": "時間を表示",
   "skillMonitor.layoutControls.showLayer": "スタック数を表示",
-  "skillMonitor.style.gap": "行間隔: {value}px",
-  "skillMonitor.style.fontSize": "フォントサイズ: {value}px",
-  "skillMonitor.style.columnGap": "名前-値の間隔: {value}px",
   "skillMonitor.style.nameColor": "名前の色",
   "skillMonitor.style.valueColor": "値の色",
   "skillMonitor.style.progressColor": "プログレス色",
@@ -1743,9 +1651,7 @@ export const jaJPMessages = {
   "overlay.style.background": "背景マスク",
   "overlay.style.backgroundOpacity": "マスク濃度: {value}%",
   "skillMonitor.panelAttr.title": "キャラクターパネル",
-  "skillMonitor.panelAttr.enabledSummary": "{enabled}/{total} 属性を有効化",
   "skillMonitor.panelAttr.displayColor": "表示色",
-  "skillMonitor.panelAttr.rowOrder": "行の順序",
   "skillMonitor.panelAttr.noRows": "並べ替え可能な行がありません",
   "skillMonitor.customPanel.status.currentGroupAdded":
     "現在のグループに追加済み",
@@ -1760,29 +1666,17 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.kind.seasonNode": "シーズンノードエリア",
   "skillMonitor.customPanel.factorSlots.seasonNodeNotice":
     "このシーズンはアクティブなノードのbuff効果を自動的に表示します。表示名の設定は不要です。",
-  "skillMonitor.customPanel.factorSlots.title": "ファクター表示名",
   "skillMonitor.customPanel.factorSlots.description":
     "ファクタースロットのカスタム表示名を設定。スロットテンプレートごとに保存され、そのスロットが表示される限りビルド切替後も維持されます。",
-  "skillMonitor.customPanel.factorSlots.currentList": "設定済み",
-  "skillMonitor.customPanel.factorSlots.searchTitle": "検索と設定",
   "skillMonitor.customPanel.factorSlots.searchPlaceholder":
     "ファクタースロットを検索（名前 / 説明）",
   "skillMonitor.customPanel.factorSlots.noMatch":
     "一致するファクタースロットがありません",
-  "skillMonitor.customPanel.factorSlots.defaultName": "デフォルト: {name}",
   "skillMonitor.customPanel.factorSlots.customNamePlaceholder":
     "カスタム表示名",
-  "skillMonitor.customPanel.factorSlots.clear": "クリア",
-  "skillMonitor.customPanel.currentEditing": "編集中: {name}",
-  "skillMonitor.customPanel.chooseOrCreate": "モニターエリアを選択または作成",
   "skillMonitor.customPanel.entryCount": "{count} エントリ",
-  "skillMonitor.customPanel.currentGroup": "現在のモニターエリア",
-  "skillMonitor.customPanel.currentGroupDescription":
-    "このエリアのエントリはオーバーレイで独立したテキストエリアとして表示され、個別にドラッグとスケールが可能です。",
   "skillMonitor.customPanel.groupName": "モニターエリア名",
   "skillMonitor.customPanel.addBuff": "Buff を追加",
-  "skillMonitor.customPanel.addBuffDescription":
-    "現在のモニターエリアのテキストエリアにのみ追加",
   "skillMonitor.customPanel.addBuffPlaceholder": "Buff を検索して追加",
   "skillMonitor.customPanel.noMatchingBuff": "一致する Buff がありません",
   "skillMonitor.customPanel.counter.title": "カウンター",
@@ -2003,39 +1897,24 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.counter.add": "クリックで追加",
   "skillMonitor.customPanel.counter.voiceConfigure": "音声読み上げを設定",
   "skillMonitor.customPanel.counter.voiceConfigured": "音声読み上げ設定済み",
-  "skillMonitor.customPanel.entries.title": "現在のグループエントリ",
   "skillMonitor.customPanel.entries.empty":
     "現在のモニターエリアにエントリがありません",
-  "skillMonitor.customPanel.entries.sourceCounter":
-    "ソース: カウンター - {name}",
-  "skillMonitor.customPanel.entries.sourceBuff": "ソース: Buff - {name}",
   "skillMonitor.customPanel.entries.labelPlaceholder": "表示名",
   "skillMonitor.customPanel.entries.stateOnly":
     "有効かどうかのみ表示（時間なし）",
   "skillMonitor.customPanel.hideWhenZero": "カウントが 0 のとき非表示",
   "skillMonitor.customPanel.empty":
     "カスタムモニターエリアはまだありません。上の「新規モニターエリア」をクリックし、Buff またはカウンターを追加してください。",
-  "skillMonitor.customPanel.style.title": "現在のモニターエリアスタイル",
-  "skillMonitor.customPanel.style.description":
-    "選択したモニターエリアのテキストとプログレスバースタイルを調整。各エリアで個別設定可能。",
   "skillMonitor.shieldDetail.title": "HP/シールドエリア",
   "skillMonitor.shieldDetail.description":
     "HP/シールドエリアの表示項目とバーのスタイルを設定します。プロファイルごとに保存されます。",
-  "skillMonitor.shieldDetail.display.title": "表示行",
-  "skillMonitor.shieldDetail.display.description":
-    "既存の行はデフォルトで表示されます。HP、合計シールド、シールド詳細を個別に制御できます。",
-  "skillMonitor.shieldDetail.style.title": "バースタイル",
-  "skillMonitor.shieldDetail.style.description":
-    "HP、シールド、回復シールドの色と、フォントサイズ、幅、間隔を調整します。",
   "skillMonitor.shieldDetail.showHpBar": "HP 行を表示",
   "skillMonitor.shieldDetail.showTotalShieldBar": "合計シールド行を表示",
   "skillMonitor.shieldDetail.showShieldEntries": "シールド詳細を表示",
-  "skillMonitor.shieldDetail.barWidth": "バー幅: {value}px",
   "skillMonitor.shieldDetail.hpColor": "HP 色",
   "skillMonitor.shieldDetail.shieldColor": "シールド色",
   "skillMonitor.shieldDetail.healShieldColor": "回復シールド色",
   "skillMonitor.overlay.panelAttrGroupTag": "キャラクター属性エリア",
-  "skillMonitor.panelAttr.textStyle": "テキストスタイル",
   "skillMonitor.overlay.resourceSections": "リソース区分",
   "skillMonitor.overlay.resourceSectionsHelp":
     "現在の職業の各リソース区分は個別に表示/非表示でき、オーバーレイ編集モードで独立してドラッグ・拡縮できます",
@@ -2085,7 +1964,8 @@ export const jaJPMessages = {
   "monsterMonitor.teammateCd.duty.title": "ロールスキル（全職業共通）",
   "monsterMonitor.teammateCd.duty.hint":
     "一度選ぶだけです。各味方には職業が習得できるものだけを、幻想の後・職業スキルの前に表示します。共有していない味方は習得済みのものだけを表示します。",
-  "monsterMonitor.teammateCd.duty.empty": "ロールスキルはまだ選ばれていません。",
+  "monsterMonitor.teammateCd.duty.empty":
+    "ロールスキルはまだ選ばれていません。",
   "monsterMonitor.teammateCd.classSkills": "職業スキル",
   "monsterMonitor.teammateCd.classSkills.hint":
     "職業スキルは共有している味方だけに、ロールスキルの後に表示されます。",
@@ -2094,6 +1974,7 @@ export const jaJPMessages = {
   "monsterMonitor.teammateCd.moveUp": "前へ",
   "monsterMonitor.teammateCd.moveDown": "後ろへ",
   "monsterMonitor.teammateCd.remove": "削除",
+  "monsterMonitor.teammateCd.displayTitle": "表示方式",
   "monsterMonitor.teammateCd.styleTitle": "味方 CD パネルのスタイル",
   "monsterMonitor.teammateCd.style.iconSize": "アイコンサイズ",
   "monsterMonitor.teammateCd.style.iconGap": "アイコン間隔",
@@ -2129,9 +2010,6 @@ export const jaJPMessages = {
   "monsterMonitor.tabGroups.target": "ターゲット",
   "monsterMonitor.tabGroups.team": "パーティ",
   "monsterMonitor.tabGroups.alert": "警告",
-  "monsterMonitor.buffSearch.title": "Buff 検索と選択",
-  "monsterMonitor.buffSearch.self": "検索して自己付与を追加",
-  "monsterMonitor.buffSearch.global": "検索してグローバルモニターを追加",
   "monsterMonitor.buffSearch.placeholderSelf":
     "自己付与として追加するモンスター Buff を名前または ID で検索",
   "monsterMonitor.buffSearch.placeholderGlobal":
@@ -2148,28 +2026,21 @@ export const jaJPMessages = {
   "monsterMonitor.buffGroups.self.monitorAll": "自己付与 Buff をすべてモニター",
   "monsterMonitor.buffGroups.self.monitorAllDesc":
     "有効にすると、このキャラクターがモンスターに付与したすべての Buff が表示され、個別追加は不要",
-  "monsterMonitor.buffGroups.self.monitorAllActive":
-    "自己付与 Buff をすべてモニター中。以下の個別エントリは無視できます",
   "monsterMonitor.buffGroups.global.title": "グローバルモニター",
   "monsterMonitor.buffGroups.global.description":
     "ソースに関係なく、現在のターゲットモンスターに Buff が付与されたら表示",
-  "monsterMonitor.buffGroups.removeTitle": "クリックで削除",
   "monsterMonitor.buffGroups.empty": "Buff が選択されていません",
   "monsterMonitor.teammate.title": "味方 Buff モニター",
   "monsterMonitor.teammate.placeholder": "味方 Buff を名前または ID で検索",
   "monsterMonitor.teammate.emptySearch": "一致する味方 Buff がありません",
   "monsterMonitor.teammate.groupTitle": "モニター中の味方 Buff",
-  "monsterMonitor.teammate.styleTitle": "味方 Buff マトリクススタイル",
   "monsterMonitor.teammate.columnColorReset": "リセット",
   "monsterMonitor.fantasy.title": "味方幻想",
-  "monsterMonitor.fantasy.description":
-    "味方が発動したばかりの幻想。",
+  "monsterMonitor.fantasy.description": "味方が発動したばかりの幻想。",
   "monsterMonitor.fantasy.showAll": "すべての味方幻想を表示",
   "monsterMonitor.fantasy.placeholder": "味方幻想名またはスキル ID を検索",
   "monsterMonitor.fantasy.emptySearch": "一致する味方幻想がありません",
-  "monsterMonitor.fantasy.groupTitle": "味方幻想",
   "monsterMonitor.fantasy.empty": "味方幻想は未追加です",
-  "monsterMonitor.fantasy.styleTitle": "味方幻想パネルスタイル",
   "monsterMonitor.fantasy.voice.group": "味方幻想の発動",
   "monsterMonitor.fantasy.voice.title": "味方の発動を読み上げ",
   "monsterMonitor.fantasy.voice.description":
@@ -2178,50 +2049,8 @@ export const jaJPMessages = {
     "読み上げるファンタジー名またはスキル ID を検索",
   "monsterMonitor.fantasy.voice.empty":
     "読み上げるファンタジーはまだありません",
-  "monsterMonitor.fantasy.voice.remove": "削除",
-  "monsterMonitor.priority.title": "Buff 優先度",
-  "monsterMonitor.priority.description":
-    "モンスター Buff の表示順序をカスタマイズ。リストの上位 Buff が先に表示されます。",
-  "monsterMonitor.priority.placeholder": "検索して優先度リストに追加",
-  "monsterMonitor.priority.emptySearch":
-    "優先度に追加できる Buff がありません。先に上でモニターに追加してください。",
-  "monsterMonitor.priority.remove": "削除",
-  "monsterMonitor.priority.moveUp": "上へ",
-  "monsterMonitor.priority.moveDown": "下へ",
-  "monsterMonitor.priority.empty":
-    "優先度はまだ設定されていません。上の検索ボックスでモニター中の Buff を追加してください。",
-  "monsterMonitor.alert.title": "Buff カウントダウンアラート",
-  "monsterMonitor.alert.description":
-    "モンスター Buff ごとに残り時間しきい値を設定。該当行はオーバーレイでハイライトされます。",
-  "monsterMonitor.alert.addPlaceholder":
-    "モニター中の Buff を検索してアラートを追加",
-  "monsterMonitor.alert.emptySearch":
-    "追加できる Buff がありません。先に上でモニターに追加し、重複を避けてください。",
-  "monsterMonitor.alert.empty": "モンスター Buff アラートが設定されていません",
-  "monsterMonitor.alert.threshold": "残り <= {seconds}秒 でハイライト",
-  "monsterMonitor.alert.highlightColor": "ハイライト色",
-  "monsterMonitor.alert.flash": "点滅",
-  "monsterMonitor.alert.remove": "アラートを削除",
-  "monsterMonitor.buffVoice.title": "バフ音声読み上げ",
-  "monsterMonitor.buffVoice.description":
-    "監視中のモンスターバフから選び、獲得・終了前・終了時の読み上げを設定します。",
-  "monsterMonitor.buffVoice.addPlaceholder":
-    "モンスターバフを検索して音声読み上げを追加",
-  "monsterMonitor.buffVoice.emptySearch":
-    "追加できるバフがありません。先に監視へ追加するか、自身付与の全監視を有効にしてください。",
-  "monsterMonitor.buffVoice.empty":
-    "モンスターバフの音声読み上げはまだ設定されていません",
-  "monsterMonitor.buffVoice.configuredCount": "{count} 件設定済み",
-  "monsterMonitor.buffVoice.remove": "読み上げを削除",
   "monsterMonitor.buffVoice.scope.anySource": "全体",
   "monsterMonitor.buffVoice.scope.localPlayerSource": "自身付与のみ",
-  "monsterMonitor.alias.title": "表示名",
-  "monsterMonitor.alias.empty":
-    "先にモニターするモンスター Buff を選択し、ここで別名を設定してください。",
-  "monsterMonitor.style.panelTitle": "テキストパネルスタイル",
-  "monsterMonitor.style.gap": "行間隔",
-  "monsterMonitor.style.columnGap": "列間隔",
-  "monsterMonitor.style.fontSize": "フォントサイズ",
   "monsterMonitor.style.nameColor": "名前の色",
   "monsterMonitor.style.valueColor": "値の色",
   "monsterMonitor.style.progressColor": "プログレスバー色",
@@ -2239,20 +2068,17 @@ export const jaJPMessages = {
     "カウントダウンを0.1秒単位で表示し、進捗を100msごとに更新します。オフの場合は秒単位で表示します",
   "monsterMonitor.hate.displayTitle": "ヘイトリスト表示",
   "monsterMonitor.hate.displayDescription":
-    "ヘイトパネルの表示人数とスタイルを設定します。表示は「ウィンドウを有効化」で切り替えます。",
+    "ヘイトパネルに表示するキャラクター数とスタイルを設定します。",
   "monsterMonitor.hate.maxDisplay": "最大表示キャラクター数",
-  "monsterMonitor.hate.styleTitle": "ヘイトパネルスタイル",
-  "monsterMonitor.stun.displayTitle": "スタンバーゲージ表示",
   "monsterMonitor.stun.displayDescription":
     "現在の攻撃対象のスタンバーゲージ（現在/最大）を表示します。0 になるとスタン（ダウン）状態を示し、バーをハイライトします。",
   "monsterMonitor.stun.styleTitle": "スタンバーゲージパネルスタイル",
-  "monsterMonitor.hp.displayTitle": "HP バー表示",
   "monsterMonitor.hp.displayDescription":
     "現在の攻撃対象の HP バー（現在/最大）を表示します。",
   "monsterMonitor.hp.styleTitle": "HP バーパネルスタイル",
   "monsterMonitor.roster.displayTitle": "戦闘リスト表示",
   "monsterMonitor.roster.displayDescription":
-    "あなたと味方が戦っているすべてのモンスターの HP を一覧表示します。攻撃対象は最上部に固定し、ボスはすべて1行ずつ表示します。通常モンスターとエリートは並び順の上位数体を1行ずつ表示し、残りは隠さずに1行の小さなバーにまとめます。エリアの表示は「有効ウィンドウ」で切り替えます。",
+    "あなたと味方が戦っているすべてのモンスターの HP を一覧表示します。攻撃対象は最上部に固定し、ボスはすべて1行ずつ表示します。通常モンスターとエリートは並び順の上位数体を1行ずつ表示し、残りは隠さずに1行の小さなバーにまとめます。",
   "monsterMonitor.roster.normalRows":
     "1行ずつ表示する通常モンスター・エリート数",
   "monsterMonitor.roster.normalRowsHint":
@@ -2272,7 +2098,6 @@ export const jaJPMessages = {
   "monsterMonitor.roster.showDistanceDesc":
     "あなたとの水平距離（メートル）。同名のモンスターを見分けるのに使えます。",
   "monsterMonitor.roster.skills.title": "注目スキル（リストの行末に表示）",
-  "monsterMonitor.roster.skills.voiceTitle": "音声読み上げ",
   "monsterMonitor.roster.skills.voiceHint":
     "「発生時」はリスト内のモンスターがこのスキルを使ったときに読み上げます（詠唱スキルは詠唱開始時）。同時に複数体が使った場合は1回だけです。「完了 x 秒前」は行末の灰色のカウントダウンに合わせて読み上げます。開戦直後の初回使用までの待ち時間と、使用後のクールダウンの両方が対象で、モンスターごとに数え、ほぼ同時に来るものは1回にまとめます。最短で使えるタイミングを知らせるもので、その時点で必ず使うとは限りません。戦闘リストのパネルを非表示にしていても読み上げます。ヘイトリストに入らないギミックはリストに載らないため、モンスタースキルパネルで設定してください。",
   "monsterMonitor.roster.skills.voiceNoTiming":
@@ -2286,7 +2111,6 @@ export const jaJPMessages = {
     "スクリプトで発動するスキル（複数体が同時に使うものなど）は予測できず、使用時に知らせるだけです。",
   "monsterMonitor.roster.skills.caveatInterrupt":
     "詠唱を中断されると実際のクールダウンが長くなることがあり、準備完了が早めに表示されます。",
-  "monsterMonitor.roster.skills.listTitle": "注目中",
   "monsterMonitor.roster.skills.empty": "注目スキルはありません",
   "monsterMonitor.roster.skills.label": "略称",
   "monsterMonitor.roster.skills.customCooldown": "クールダウン",
@@ -2306,7 +2130,6 @@ export const jaJPMessages = {
   "monsterMonitor.roster.skills.monsterNoSkills":
     "このモンスターのスキルデータはありません",
   "monsterMonitor.roster.skills.searchTitle": "スキル名または ID で追加",
-  "monsterMonitor.roster.styleTitle": "戦闘リストパネルスタイル",
   "monsterMonitor.roster.panelWidth": "パネル幅",
   "monsterMonitor.roster.panelWidthHint":
     "HP バーの列の幅です（右側のスキル列は含みません）。長い名前は省略記号で表示し、幅が足りない場合は数値を折り返します。",
@@ -2334,25 +2157,20 @@ export const jaJPMessages = {
   "monsterMonitor.monsterSkill.title": "モンスタースキル",
   "monsterMonitor.monsterSkill.description":
     "周囲のいずれかのモンスターがリスト内のスキルを使うと、モンスターオーバーレイにスキル名を設定した秒数だけ表示します。再使用するとタイマーはやり直しになります。Boss DBM と違いサーバー側の警告マーカーは不要で、どのモンスタースキルでも監視できます。",
-  "monsterMonitor.monsterSkill.searchTitle": "スキルを追加",
   "monsterMonitor.monsterSkill.searchPlaceholder": "スキル名・別名・ID で検索",
   "monsterMonitor.monsterSkill.searchHint":
     "ゲームデータに未収録のスキルは、完全な ID を入力すると追加できます。ボススキルの ID は履歴タイムラインのスキルマーカーで確認できます。",
   "monsterMonitor.monsterSkill.emptySearch": "一致するスキルが見つかりません。",
   "monsterMonitor.monsterSkill.added": "追加済み",
-  "monsterMonitor.monsterSkill.listTitle": "監視リスト",
   "monsterMonitor.monsterSkill.empty": "スキルはまだ追加されていません。",
-  "monsterMonitor.monsterSkill.label": "別名",
   "monsterMonitor.monsterSkill.displaySeconds": "表示秒数",
   "monsterMonitor.monsterSkill.countdown": "カウントダウン",
   "monsterMonitor.monsterSkill.countdownHint":
     "残り秒数とプログレスバーを表示し、カウントダウンが終わると消えます。このスキルの数秒後に次のスキルが来る場合に便利です。",
-  "monsterMonitor.monsterSkill.voice.title": "音声読み上げ",
   "monsterMonitor.monsterSkill.voice.delay": "{seconds} 秒後に読み上げを開始",
   "monsterMonitor.monsterSkill.voice.countdown": "カウントダウン音声を使う",
   "monsterMonitor.monsterSkill.voice.countdownHint":
     "設定した音声の後に、スキル表示の残り時間をカウントダウン数字で最大 10 から秒ごとに読み上げます",
-  "monsterMonitor.monsterSkill.styleTitle": "パネルスタイル",
   "monsterMonitor.entityDuration.title": "エンティティ持続時間",
   "monsterMonitor.entityDuration.description":
     "指定した ID のエンティティ（鎌車など）を監視します。出現でカウントダウン開始、消失で終了。プリセットまたは任意の ID を入力できます。",
@@ -2362,6 +2180,7 @@ export const jaJPMessages = {
     "デバッグ用：エンティティ持続エリアに、自分が出したリスト外のエンティティも 名前#ID ×数 で表示し、右側に出現からの秒数を表示します。その ID と秒数で登録できます。リスト内のエンティティは上に表示されます。モンスターモニターの有効化とエンティティ持続エリアの表示が必要です。",
   "monsterMonitor.entityDuration.presetsTitle": "プリセット",
   "monsterMonitor.entityDuration.presetAdded": "追加済み",
+  "monsterMonitor.entityDuration.addTitle": "実体を追加",
   "monsterMonitor.entityDuration.manualTitle": "手動追加",
   "monsterMonitor.entityDuration.monsterId": "エンティティ ID",
   "monsterMonitor.entityDuration.label": "表示名",
@@ -2377,28 +2196,22 @@ export const jaJPMessages = {
   "monsterMonitor.entityDuration.add": "追加",
   "monsterMonitor.entityDuration.invalidId":
     "有効な正の整数のエンティティ ID を入力してください",
-  "monsterMonitor.entityDuration.listTitle": "監視リスト",
   "monsterMonitor.entityDuration.empty": "エンティティ監視はまだありません。",
-  "monsterMonitor.entityDuration.styleTitle": "パネルスタイル",
   "monsterMonitor.entityDuration.noDuration": "カウントダウンなし",
-  "monsterMonitor.entityDuration.voice.title": "音声読み上げ",
   "monsterMonitor.entityDuration.voice.hint":
     "「残り x 秒で読み上げ」には持続時間の設定が必要です。持続時間を変更すると、既存のエンティティは新しい時間で再計時されます。",
   "monsterMonitor.bossDbm.title": "Boss ギミック (DBM)",
   "monsterMonitor.bossDbm.description":
-    "スキル名とカウントダウン付きの Boss ギミック警告バーを表示します。「ウィンドウを有効化」で表示を切り替えます。",
-  "monsterMonitor.bossDbm.alias.title": "スキル別名",
+    "スキル名とカウントダウン付きの Boss ギミック警告バーを表示します。",
+  "monsterMonitor.bossDbm.alias.title": "スキル名と読み上げ",
   "monsterMonitor.bossDbm.alias.description":
-    "Boss スキルを検索して既定のスキル名を上書きするカスタム表示名を設定します。",
+    "Boss スキルを追加して表示名を変えたり読み上げを設定したりできます。リストにないスキルも通常どおり表示されます。",
   "monsterMonitor.bossDbm.alias.searchPlaceholder": "スキル名または ID を検索",
   "monsterMonitor.bossDbm.alias.emptySearch":
     "一致する Boss スキルがありません。",
   "monsterMonitor.bossDbm.alias.empty":
-    "別名が未設定です。上部で検索してスキルを追加してください。",
-  "monsterMonitor.bossDbm.alias.remove": "削除",
-  "monsterMonitor.bossDbm.voice.title": "音声読み上げ",
+    "スキルがまだありません。上で検索して追加してください。",
   "monsterMonitor.buff.title": "対象バフ",
-  "monsterMonitor.buffFallback": "Buff {id}",
   "monsterOverlay.edit.title":
     "編集モード - ドラッグでモンスターモニター位置を調整",
   "monsterOverlay.edit.resetPosition": "位置をリセット",
@@ -2475,17 +2288,20 @@ export const jaJPMessages = {
   "hudEdit.layer.minimap": "ダンジョンギミック",
   "hudEdit.layer.damage": "スキルダメージ表示",
   "hudEdit.layerOff": "オフ",
-  "hudEdit.layerOffHint": "この機能はオフです。編集中だけ表示されるので、先に配置を決めておけます",
+  "hudEdit.layerOffHint":
+    "この機能はオフです。編集中だけ表示されるので、先に配置を決めておけます",
   "hudEdit.panels": "パネル（{count}）",
   "hudEdit.panelsEmpty": "表示中のパネルはありません",
   "hudEdit.offscreenTag": "画面外",
   "hudEdit.offscreen": "{count} 個のパネルが画面外にあります",
   "hudEdit.moveIntoView": "すべて画面内に戻す",
-  "hudEdit.gameChanged": "ゲームウィンドウの位置またはサイズが変わりました。パネルは前のウィンドウに合わせたままです",
+  "hudEdit.gameChanged":
+    "ゲームウィンドウの位置またはサイズが変わりました。パネルは前のウィンドウに合わせたままです",
   "hudEdit.followGame": "パネルを追従させる",
   "hudEdit.ignore": "無視",
   "hudEdit.snap": "スナップ",
-  "hudEdit.snapHint": "ドラッグ中に他のパネル・画面中央・ゲームウィンドウに揃えます。Alt を押している間は自由に、Shift で一方向だけに移動します",
+  "hudEdit.snapHint":
+    "ドラッグ中に他のパネル・画面中央・ゲームウィンドウに揃えます。Alt を押している間は自由に、Shift で一方向だけに移動します",
   "hudEdit.monitor": "モニターを切り替え",
   "hudEdit.dockBottom": "ツールバーを下に移動",
   "hudEdit.dockTop": "ツールバーを上に移動",
@@ -2496,7 +2312,8 @@ export const jaJPMessages = {
   "hudEdit.resetSizes": "サイズをリセット",
   "hudEdit.confirmReset": "もう一度クリックで確定",
   "hudEdit.done": "完了",
-  "hudEdit.keyboardHint": "空白部分をドラッグするとすべてのパネルをまとめて移動。パネルを選ぶと矢印キーで微調整（Shift で大きく）、Tab で切り替え、Esc で終了",
+  "hudEdit.keyboardHint":
+    "空白部分をドラッグするとすべてのパネルをまとめて移動。パネルを選ぶと矢印キーで微調整（Shift で大きく）、Tab で切り替え、Esc で終了",
   "hudEdit.resizeHandle": "「{name}」のサイズを変更",
   "hudEdit.gameWindow": "ゲームウィンドウ",
   "hudEdit.panelRole": "移動できるパネル",
@@ -2899,18 +2716,22 @@ export const jaJPMessages = {
   "voice.tabs.advanced": "詳細設定",
   "voice.generate.preparing": "生成の準備中…",
   "voice.generate.progress": "生成中：完了 {done} 件、失敗 {failed} 件",
-  "voice.generate.skipped": "現在生成できない音声の読み上げ {count} 件をスキップしました",
+  "voice.generate.skipped":
+    "現在生成できない音声の読み上げ {count} 件をスキップしました",
   "voice.overview.defaultVoice": "既定の音声：",
   "voice.overview.changeVoice": "音声を変更",
-  "voice.overview.counts": "読み上げ {total} 件：準備完了 {ready} 件、生成待ち {pending} 件、音声が異なる {mismatched} 件",
+  "voice.overview.counts":
+    "読み上げ {total} 件：準備完了 {ready} 件、生成待ち {pending} 件、音声が異なる {mismatched} 件",
   "voice.overview.regenerateMismatched": "現在の音声で再生成（{count}）",
-  "voice.overview.regenerateMismatched.hint": "現在使うべき音声と異なる音声で作られた音声を再生成します。再生成するまでは古い音声がそのまま再生されます",
+  "voice.overview.regenerateMismatched.hint":
+    "現在使うべき音声と異なる音声で作られた音声を再生成します。再生成するまでは古い音声がそのまま再生されます",
   "voice.overview.filter.all": "すべて",
   "voice.overview.filter.pending": "生成待ち",
   "voice.overview.filter.mismatched": "音声が異なる",
   "voice.bindings.column.voice": "音声",
   "voice.voices.title": "既定の音声",
-  "voice.voices.description": "音声を生成するときに使う音声です。いつでも切り替えられます。機能ページの各読み上げでは、プリセットの言語や HTTP サービスを個別に指定することもできます。",
+  "voice.voices.description":
+    "音声を生成するときに使う音声です。いつでも切り替えられます。機能ページの各読み上げでは、プリセットの言語や HTTP サービスを個別に指定することもできます。",
   "voice.voices.label.preset": "プリセット · {language}",
   "voice.voices.label.clone": "クローン · {name}",
   "voice.voices.label.fineTuned": "微調整 · {name}",
@@ -2919,19 +2740,24 @@ export const jaJPMessages = {
   "voice.voices.label.imported": "インポートした音声",
   "voice.voices.label.removed": "削除された音声",
   "voice.voices.label.mixed": "複数の音声",
-  "voice.voices.mismatchHint": "現在使うべき音声（{voice}）と異なります。再生成できます",
+  "voice.voices.mismatchHint":
+    "現在使うべき音声（{voice}）と異なります。再生成できます",
   "voice.voices.preset.title": "プリセット音声",
-  "voice.voices.preset.subtitle": "アプリに付属し、表示言語（{language}）に合わせます",
+  "voice.voices.preset.subtitle":
+    "アプリに付属し、表示言語（{language}）に合わせます",
   "voice.voices.clone.subtitle": "クローン音声",
-  "voice.voices.clone.draftSubtitle": "クローン音声 · 初めて生成するときに抽出します",
+  "voice.voices.clone.draftSubtitle":
+    "クローン音声 · 初めて生成するときに抽出します",
   "voice.voices.clone.delete": "音声を削除",
-  "voice.voices.clone.deleteConfirm": "音声「{name}」を削除しますか？この音声で作った音声は引き続き再生できますが、再生成が必要として表示されます。",
+  "voice.voices.clone.deleteConfirm":
+    "音声「{name}」を削除しますか？この音声で作った音声は引き続き再生できますが、再生成が必要として表示されます。",
   "voice.voices.clone.discard": "このクローン音声を破棄",
   "voice.voices.clone.name": "音声名",
   "voice.voices.clone.pickReference": "参照音声（WAV）を選択",
   "voice.voices.clone.pickReferenceTitle": "参照音声を選択",
   "voice.voices.clone.keepReference": "参照音声ファイルを保持する",
-  "voice.voices.clone.hint": "参照音声には 1 人だけが話す 5〜10 秒のクリアな録音を使ってください。追加すると既定の音声になり、初めて音声を生成するときに抽出されます。",
+  "voice.voices.clone.hint":
+    "参照音声には 1 人だけが話す 5〜10 秒のクリアな録音を使ってください。追加すると既定の音声になり、初めて音声を生成するときに抽出されます。",
   "voice.voices.clone.add": "追加",
   "voice.voices.fineTuned.subtitle": "微調整音声 · {speaker}",
   "voice.voices.http.subtitle": "HTTP サービス · {endpoint}",
@@ -2941,14 +2767,16 @@ export const jaJPMessages = {
   "voice.voices.addClone": "クローン音声",
   "voice.voices.addHttp": "HTTP サービス",
   "voice.voices.addFineTuned": "微調整音声をインポート",
-  "voice.voices.model.needed": "プリセット・クローン・微調整の音声にはローカル音声モデルが必要です。HTTP サービスには不要です。",
+  "voice.voices.model.needed":
+    "プリセット・クローン・微調整の音声にはローカル音声モデルが必要です。HTTP サービスには不要です。",
   "voice.voices.model.corrupt": "音声モデルが破損しています：{reason}",
   "voice.voices.model.openAdvanced": "「詳細設定」で対処",
   "voice.voices.problem.unavailable": "既定の音声は現在利用できません",
   "voice.phrases.language": "言語",
   "voice.phrases.more": "その他の操作",
   "voice.phrases.search": "フレーズを検索",
-  "voice.phrases.showManaged": "読み上げが自動作成したフレーズを表示（{count}）",
+  "voice.phrases.showManaged":
+    "読み上げが自動作成したフレーズを表示（{count}）",
   "voice.phrases.noMatch": "該当するフレーズはありません",
   "voice.phrases.generate.withVoice": "{voice} で生成",
   "voice.phrases.generate.blocked": "現在は生成できません：{reason}",
@@ -3163,7 +2991,8 @@ export const jaJPMessages = {
   "voice.binding.finishBefore.hint":
     "音声の長さだけ早く話し始め、残り {seconds} 秒で言い終えます。オフの場合は残り {seconds} 秒で話し始めます",
   "voice.binding.countdown": "カウントダウン",
-  "voice.binding.countdown.hint": "音声の後、残り秒数を 1 秒ごとに読み上げます（最大 10 から）。他の音声と重ねて再生され、対象が更新または消滅するとすぐ止まります。数字の音声は「音声読み上げ > 音声」の一番下にある「カウントダウンの数字」で選べます",
+  "voice.binding.countdown.hint":
+    "音声の後、残り秒数を 1 秒ごとに読み上げます（最大 10 から）。他の音声と重ねて再生され、対象が更新または消滅するとすぐ止まります。数字の音声は「音声読み上げ > 音声」の一番下にある「カウントダウンの数字」で選べます",
   "voice.binding.tryPlay": "試聴",
   "voice.binding.pendingGeneration": "生成待ち",
   "voice.binding.playFailed":
@@ -3183,8 +3012,10 @@ export const jaJPMessages = {
   "voice.alerts.title": "マッチ・準備確認通知",
   "voice.alerts.description":
     "マッチ成立、準備確認、またはダンジョン投票の開始時に、既存の音声機能で一度だけ通知します。",
-  "voice.alerts.voiceDisabled": "音声読み上げは現在無効です。先に「読み上げ」タブで有効にしてください。",
-  "voice.alerts.generationHint": "既定ではアプリの言語に合わせたプリセット録音を再生します。カスタムテキストに変更した場合は「音声を生成」で既定の音声から生成できます。",
+  "voice.alerts.voiceDisabled":
+    "音声読み上げは現在無効です。先に「読み上げ」タブで有効にしてください。",
+  "voice.alerts.generationHint":
+    "既定ではアプリの言語に合わせたプリセット録音を再生します。カスタムテキストに変更した場合は「音声を生成」で既定の音声から生成できます。",
   "voice.alerts.event": "通知を受信したとき",
   "voice.alerts.matchReady.title": "マッチ成立",
   "voice.alerts.matchReady.description":
@@ -3267,7 +3098,6 @@ export const jaJPMessages = {
   "hudScheme.scheme.muted.description": "目立たない落ち着いたグレー",
   "share.entry.share": "共有",
   "share.entry.import": "インポート",
-  "share.entry.sharePage": "このページを共有",
   "share.common.back": "戻る",
   "share.common.next": "次へ",
   "share.section.skill": "スキル監視",
@@ -3341,7 +3171,8 @@ export const jaJPMessages = {
   "share.publish.copyText": "テキストでコピー",
   "share.publish.exported": "書き出しました",
   "share.publish.copied": "コピーしました。貼り付けて共有できます",
-  "share.publish.tooLarge": "{limit} MB を超えるため、インポートし直せません（カスタム音声とダメージ数値のフォントが大半を占めます）。「カスタム音声を同梱」をオフにするか、項目を減らしてからもう一度お試しください。",
+  "share.publish.tooLarge":
+    "{limit} MB を超えるため、インポートし直せません（カスタム音声とダメージ数値のフォントが大半を占めます）。「カスタム音声を同梱」をオフにするか、項目を減らしてからもう一度お試しください。",
   "share.publish.failed": "共有に失敗しました",
   "share.import.title": "インポート",
   "share.import.titleOf": "「{name}」をインポート",
@@ -3354,8 +3185,10 @@ export const jaJPMessages = {
     "構成ファイル（旧形式）です。既定で新しい構成として取り込みます",
   "share.import.target": "取り込み先",
   "share.import.targetCurrent": "現在の構成「{name}」",
-  "share.import.sharedWith": "次のロードアウトも同じ設定を共有しているため、一緒に変わります：{names}",
-  "share.import.relayout": "パネルの位置はあなたのゲームウィンドウに合わせて自動で調整されます（作者 {from} → あなた {to}）",
+  "share.import.sharedWith":
+    "次のロードアウトも同じ設定を共有しているため、一緒に変わります：{names}",
+  "share.import.relayout":
+    "パネルの位置はあなたのゲームウィンドウに合わせて自動で調整されます（作者 {from} → あなた {to}）",
   "share.import.targetNew": "新しい構成",
   "share.import.targetOther": "別の構成",
   "share.import.audio": "カスタム音声 {count} 件付き",
@@ -3367,11 +3200,13 @@ export const jaJPMessages = {
   "share.import.unsupported":
     "{count} 件はアプリの更新が必要なためスキップしました",
   "share.import.unfit": "入りきりません：リストが満杯のため取り込みません",
-  "share.import.unfitCount": "{count} 件は入りきりません（リストが満杯。例：スキル監視は最大 10 件）。取り込みません",
+  "share.import.unfitCount":
+    "{count} 件は入りきりません（リストが満杯。例：スキル監視は最大 10 件）。取り込みません",
   "share.import.invalid": "{count} 件は無効なためスキップしました",
   "share.import.counts": "新規 {added}・置換 {replaced}・音声 {voice}",
   "share.import.skipVersion": "v{rev} をスキップ",
-  "share.import.skipped": "v{rev} をスキップしました。次の版が出たらお知らせします",
+  "share.import.skipped":
+    "v{rev} をスキップしました。次の版が出たらお知らせします",
   "share.import.confirm": "取り込む",
   "share.import.failed": "インポートに失敗しました",
   "share.import.error.tooLarge": "ファイルが大きすぎます",
@@ -3381,20 +3216,24 @@ export const jaJPMessages = {
   "share.import.error.invalid": "内容の形式が正しくありません",
   "share.done.summary": "取り込み完了：新規 {added}・置換 {replaced}",
   "share.done.voice": "音声 {count} 件。音声ページで不足分を一括生成できます",
-  "share.done.skipped": "{count} 件は入りきらず（リストが満杯）、取り込みませんでした",
+  "share.done.skipped":
+    "{count} 件は入りきらず（リストが満杯）、取り込みませんでした",
   "share.done.failedClips":
     "カスタム音声 {count} 件の取り込みに失敗したため、文字の読み上げにしました",
   "share.done.toVoice": "音声を生成",
-  "share.done.relayout": "パネルの位置をあなたのゲームウィンドウに合わせて調整しました",
+  "share.done.relayout":
+    "パネルの位置をあなたのゲームウィンドウに合わせて調整しました",
   "share.done.viewLayout": "レイアウトを確認",
   "share.done.close": "完了",
   "routes.tools.market": "共有コード",
   "share.market.page.title": "共有コード",
-  "share.market.page.description": "共有コードで他の人の設定をインポートしたり、自分の設定を共有コードにしたりできます",
+  "share.market.page.description":
+    "共有コードで他の人の設定をインポートしたり、自分の設定を共有コードにしたりできます",
   "share.market.page.importFile": "ファイルからインポート",
   "share.market.page.publish": "現在のロードアウトを共有",
   "share.market.page.openTitle": "共有コードを開く",
-  "share.market.page.openHint": "共有コードは RL-XXXX-XXXX の形式です。開くとスクリーンショット・内容・音声を確認でき、インポート画面で取り込み先のロードアウトと項目を選べます。",
+  "share.market.page.openHint":
+    "共有コードは RL-XXXX-XXXX の形式です。開くとスクリーンショット・内容・音声を確認でき、インポート画面で取り込み先のロードアウトと項目を選べます。",
   "share.market.lookup.placeholder": "RL-XXXX-XXXX",
   "share.market.lookup.button": "検索",
   "share.market.lookup.meta": "{author} · 第 {rev} 版 · {date}",
@@ -3409,59 +3248,86 @@ export const jaJPMessages = {
   "share.market.report.sent": "報告を送信しました",
   "share.market.publish.button": "共有コードを作成",
   "share.market.publish.uploading": "アップロード中…",
-  "share.market.publish.hint": "共有コードを作成すると、選んだ内容（チェック時はカスタム音声も）を bptimer.cn にアップロードし、コードを知っている人は誰でも閲覧・インポートできます。後で「共有コード」ページから更新・削除できます。",
+  "share.market.publish.hint":
+    "共有コードを作成すると、選んだ内容（チェック時はカスタム音声も）を bptimer.cn にアップロードし、コードを知っている人は誰でも閲覧・インポートできます。後で「共有コード」ページから更新・削除できます。",
   "share.market.publish.done": "共有コードを作成しました",
-  "share.market.publish.revised": "第 {rev} 版を公開しました（コードは変わりません）",
-  "share.market.publish.manageHint": "「共有コード」ページで新しい版の公開、名前の変更、削除ができます。再インストール前にアプリ設定で作成者認証情報をエクスポートしてください。",
+  "share.market.publish.revised":
+    "第 {rev} 版を公開しました（コードは変わりません）",
+  "share.market.publish.manageHint":
+    "「共有コード」ページで新しい版の公開、名前の変更、削除ができます。再インストール前にアプリ設定で作成者認証情報をエクスポートしてください。",
   "share.market.revision.title": "新しい版を公開：{name}",
   "share.market.revision.source": "内容を取るロードアウト",
   "share.market.revision.changelog": "変更点（任意）",
-  "share.market.revision.keepsCode": "共有コードとリンクは変わらず、次に検索した人には新しい版が届きます。",
+  "share.market.revision.keepsCode":
+    "共有コードとリンクは変わらず、次に検索した人には新しい版が届きます。",
   "share.market.revision.publish": "新しい版を公開",
   "share.market.copyCode": "コードをコピー",
   "share.market.codeCopied": "共有コードをコピーしました",
   "share.market.copyFailed": "コピーできませんでした",
   "share.market.mine.title": "自分の共有",
   "share.market.mine.refresh": "更新",
-  "share.market.mine.empty": "まだ共有はありません。「現在のロードアウトを共有」を押し、最後の手順で「共有コードを作成」を選んでください。",
-  "share.market.mine.meta": "第 {rev} 版 · {date} · {count} 件 · {imports} 回インポート",
+  "share.market.mine.empty":
+    "まだ共有はありません。「現在のロードアウトを共有」を押し、最後の手順で「共有コードを作成」を選んでください。",
+  "share.market.mine.meta":
+    "第 {rev} 版 · {date} · {count} 件 · {imports} 回インポート",
   "share.market.mine.newVersion": "新しい版",
   "share.market.mine.edit": "タイトルを編集",
   "share.market.mine.save": "保存",
   "share.market.mine.delete": "共有を削除",
-  "share.market.mine.deleteConfirm": "「{name}」を削除するとコードはすぐに無効になります。既にインポートした人には影響しません。",
+  "share.market.mine.deleteConfirm":
+    "「{name}」を削除するとコードはすぐに無効になります。既にインポートした人には影響しません。",
   "share.market.mine.deleted": "削除しました",
-  "share.market.mine.credentialHint": "共有はこの環境の匿名認証情報に紐づきます。再インストールや PC の移行前にエクスポートしてください：",
+  "share.market.mine.credentialHint":
+    "共有はこの環境の匿名認証情報に紐づきます。再インストールや PC の移行前にエクスポートしてください：",
   "share.market.mine.credentialLink": "アプリ設定 → 作成者認証情報",
-  "share.market.error.offline": "bptimer.cn に接続できません。ネットワークを確認して再試行してください",
-  "share.market.error.bad_response": "サーバーの応答を読み取れませんでした。しばらくして再試行してください",
-  "share.market.error.invalid_bundle": "共有内容が不正なためアップロードできません",
-  "share.market.error.audio_mismatch": "カスタム音声が破損しています。音声ページで再インポートしてから再試行してください",
-  "share.market.error.audio_quota_exceeded": "カスタム音声が 30 MB を超えています。カスタム音声のチェックを外すか、内容を減らしてください",
-  "share.market.error.corrupt_download": "ダウンロードが不完全でした。再試行してください",
+  "share.market.error.offline":
+    "bptimer.cn に接続できません。ネットワークを確認して再試行してください",
+  "share.market.error.bad_response":
+    "サーバーの応答を読み取れませんでした。しばらくして再試行してください",
+  "share.market.error.invalid_bundle":
+    "共有内容が不正なためアップロードできません",
+  "share.market.error.audio_mismatch":
+    "カスタム音声が破損しています。音声ページで再インポートしてから再試行してください",
+  "share.market.error.audio_quota_exceeded":
+    "カスタム音声が 30 MB を超えています。カスタム音声のチェックを外すか、内容を減らしてください",
+  "share.market.error.corrupt_download":
+    "ダウンロードが不完全でした。再試行してください",
   "share.market.error.invalid_code": "共有コードの形式が正しくありません",
-  "share.market.error.no_credential": "この環境にはまだ作成者認証情報がありません（共有コードを作成したことがありません）",
-  "share.market.error.invalid_credential": "有効な作成者認証情報ではないか、サーバーが認識できません",
+  "share.market.error.no_credential":
+    "この環境にはまだ作成者認証情報がありません（共有コードを作成したことがありません）",
+  "share.market.error.invalid_credential":
+    "有効な作成者認証情報ではないか、サーバーが認識できません",
   "share.market.error.io": "ファイルの読み書きに失敗しました",
-  "share.market.error.unauthorized": "認証情報が無効になりました。再試行すると新しく発行されます",
-  "share.market.error.client_banned": "この環境は共有機能の利用を禁止されています",
-  "share.market.error.rate_limited": "本日の上限に達しました。明日再試行してください",
-  "share.market.error.quota_exceeded": "共有数または容量の上限です。古い共有を削除してください",
-  "share.market.error.content_rejected": "タイトル・説明・内容に使用できない語句が含まれています",
-  "share.market.error.upgrade_required": "共有コードを使うにはアプリを更新してください",
+  "share.market.error.unauthorized":
+    "認証情報が無効になりました。再試行すると新しく発行されます",
+  "share.market.error.client_banned":
+    "この環境は共有機能の利用を禁止されています",
+  "share.market.error.rate_limited":
+    "本日の上限に達しました。明日再試行してください",
+  "share.market.error.quota_exceeded":
+    "共有数または容量の上限です。古い共有を削除してください",
+  "share.market.error.content_rejected":
+    "タイトル・説明・内容に使用できない語句が含まれています",
+  "share.market.error.upgrade_required":
+    "共有コードを使うにはアプリを更新してください",
   "share.market.error.not_found": "この共有コードは見つかりません",
   "share.market.error.gone": "この共有は削除または公開停止されています",
   "share.market.error.not_owner": "この共有を変更できるのは作成者のみです",
-  "share.market.error.payload_too_large": "大きすぎます。共有する項目を減らしてください",
-  "share.market.error.invalid_audio": "対応していないカスタム音声があります（0.2〜30 秒の WAV）",
+  "share.market.error.payload_too_large":
+    "大きすぎます。共有する項目を減らしてください",
+  "share.market.error.invalid_audio":
+    "対応していないカスタム音声があります（0.2〜30 秒の WAV）",
   "share.market.error.generic": "失敗しました（{code}）：{message}",
   "appSettings.authorCredential.title": "作成者認証情報",
-  "appSettings.authorCredential.description": "作成した共有コードはこの環境の匿名認証情報に紐づきます。再インストール後や別の PC でインポートすると、以前の共有を引き続き管理できます。",
-  "appSettings.authorCredential.warning": "このファイルはパスワードと同じです。持っている人はあなたの共有を変更・削除できるため、他人に渡さないでください。",
+  "appSettings.authorCredential.description":
+    "作成した共有コードはこの環境の匿名認証情報に紐づきます。再インストール後や別の PC でインポートすると、以前の共有を引き続き管理できます。",
+  "appSettings.authorCredential.warning":
+    "このファイルはパスワードと同じです。持っている人はあなたの共有を変更・削除できるため、他人に渡さないでください。",
   "appSettings.authorCredential.export": "認証情報をエクスポート",
   "appSettings.authorCredential.import": "認証情報をインポート",
   "appSettings.authorCredential.exported": "エクスポートしました",
-  "appSettings.authorCredential.imported": "インポートしました（共有 {count} 件）。チーム共有は次回の再接続時に切り替わります。",
+  "appSettings.authorCredential.imported":
+    "インポートしました（共有 {count} 件）。チーム共有は次回の再接続時に切り替わります。",
   "share.market.author": "プレイヤー#{id}",
   "share.market.tabs.discover": "見つける",
   "share.market.tabs.mine": "自分の共有",
@@ -3472,8 +3338,10 @@ export const jaJPMessages = {
   "share.market.spec.label": "対象スペック",
   "share.market.spec.general": "全スペック共通",
   "share.market.publish.public": "公開マーケットにも掲載する",
-  "share.market.publish.publicHint": "初回の公開は管理者の審査が必要です。審査中も共有コードは使えます。承認されると「見つける」に表示されます。",
-  "share.market.publish.pendingReview": "公開を申請しました。承認されるとマーケットに表示されます。",
+  "share.market.publish.publicHint":
+    "初回の公開は管理者の審査が必要です。審査中も共有コードは使えます。承認されると「見つける」に表示されます。",
+  "share.market.publish.pendingReview":
+    "公開を申請しました。承認されるとマーケットに表示されます。",
   "share.market.status.unlisted": "共有コードのみ",
   "share.market.status.pending": "公開 · 審査中",
   "share.market.status.approved": "公開 · 承認済み",
@@ -3484,7 +3352,8 @@ export const jaJPMessages = {
   "share.market.mine.makePublic": "マーケットに公開",
   "share.market.mine.makeUnlisted": "共有コードのみに戻す",
   "share.market.mine.madePublic": "マーケットに公開しました",
-  "share.market.mine.madeUnlisted": "マーケットから外しました。共有コードは引き続き使えます",
+  "share.market.mine.madeUnlisted":
+    "マーケットから外しました。共有コードは引き続き使えます",
   "share.market.discover.search": "タイトル・説明・タグ・項目名・作成者で検索",
   "share.market.discover.specCurrent": "現在のスペック：{name}",
   "share.market.discover.specUnknown": "現在のスペック（未検出）",
@@ -3497,38 +3366,48 @@ export const jaJPMessages = {
   "share.market.discover.sortBy.imports": "インポート数順",
   "share.market.discover.sortBy.likes": "いいね数順",
   "share.market.discover.retry": "再試行",
-  "share.market.discover.empty": "該当する共有がありません。「スペック指定なし」にするか、別の言葉で試してください。",
+  "share.market.discover.empty":
+    "該当する共有がありません。「スペック指定なし」にするか、別の言葉で試してください。",
   "share.market.discover.updated": "{date} 更新",
   "share.market.discover.imports": "{count} 回インポート",
   "share.market.discover.like": "いいね",
   "share.market.discover.needsUpdate": "アプリの更新が必要",
   "share.market.discover.more": "もっと見る",
-  "share.market.imported.empty": "共有コードやマーケットからインポートした共有がここに表示され、新しい版が出ると知らせます。",
+  "share.market.imported.empty":
+    "共有コードやマーケットからインポートした共有がここに表示され、新しい版が出ると知らせます。",
   "share.market.imported.newer": "新しい版 v{rev}",
   "share.market.imported.gone": "削除または公開停止",
   "share.market.imported.meta": "{author} · 第 {rev} 版をインポート · {date}",
   "share.market.imported.loadout": "「{name}」に取り込み",
-  "share.market.imported.loadoutMissing": "取り込み先のロードアウトは削除されました",
+  "share.market.imported.loadoutMissing":
+    "取り込み先のロードアウトは削除されました",
   "share.market.imported.viewUpdate": "更新を確認",
   "share.market.imported.remove": "記録を削除",
   "share.market.imported.localEdit": "自分で変更済み。更新すると上書きされます",
-  "share.market.imported.updateFrom": "インポートしたのは第 {from} 版、現在は第 {to} 版です。作成者が変更した項目だけを選択しています。",
-  "share.market.error.public_disabled": "公開マーケットはまだ開いていません。共有コードは使えます",
-  "share.market.error.images_need_public": "スクリーンショットを付けられるのは公開マーケットに掲載する共有のみです",
-  "share.market.error.invalid_image": "このスクリーンショットは使用できません。別の画像を選んでください",
+  "share.market.imported.updateFrom":
+    "インポートしたのは第 {from} 版、現在は第 {to} 版です。作成者が変更した項目だけを選択しています。",
+  "share.market.error.public_disabled":
+    "公開マーケットはまだ開いていません。共有コードは使えます",
+  "share.market.error.images_need_public":
+    "スクリーンショットを付けられるのは公開マーケットに掲載する共有のみです",
+  "share.market.error.invalid_image":
+    "このスクリーンショットは使用できません。別の画像を選んでください",
   "share.market.detail.back": "戻る",
   "share.market.detail.import": "インポート…",
   "share.market.detail.importUpdate": "新しい版をインポート…",
-  "share.market.detail.importHint": "インポート画面で取り込み先のロードアウトと項目を選びます。",
+  "share.market.detail.importHint":
+    "インポート画面で取り込み先のロードアウトと項目を選びます。",
   "share.market.detail.loading": "共有を読み込み中…",
   "share.market.detail.contents": "含まれる内容",
   "share.market.detail.voice": "音声読み上げ（{count}）",
-  "share.market.detail.voiceHint": "インポート後に音声ページで自分の音声で生成します。作成者が同梱した音声は ▶ で試聴できます。",
+  "share.market.detail.voiceHint":
+    "インポート後に音声ページで自分の音声で生成します。作成者が同梱した音声は ▶ で試聴できます。",
   "share.market.detail.clips": "作成者の音声（{count}）",
   "share.market.detail.play": "試聴",
   "share.market.detail.playFailed": "この音声を再生できません",
   "share.market.images.label": "スクリーンショット",
-  "share.market.images.hint": "最大 {max} 枚。ファイル選択、ドロップ、Ctrl+V で貼り付けできます。キャラクター名・UID・チャットは事前に隠してください。変更はすぐ反映されます。",
+  "share.market.images.hint":
+    "最大 {max} 枚。ファイル選択、ドロップ、Ctrl+V で貼り付けできます。キャラクター名・UID・チャットは事前に隠してください。変更はすぐ反映されます。",
   "share.market.images.add": "スクリーンショットを追加",
   "share.market.images.uploading": "アップロード中…",
   "share.market.images.remove": "スクリーンショットを削除",
@@ -3569,14 +3448,140 @@ export const jaJPMessages = {
   "dps.live.status.off": "DPSウィンドウ非表示",
   "hudEdit.open": "レイアウト編集",
   "hudPanel.showOnOverlay": "オーバーレイに表示",
-  "hudPanel.showOnOverlayHint": "オフにするとこのパネルはオーバーレイに表示されません。下の設定は保持されます。",
-  "hudPanel.domainOff": "「{name}」のオーバーレイがオフです。オンにすると表示されます。",
+  "hudPanel.showOnOverlayHint":
+    "オフにするとこのパネルはオーバーレイに表示されません。下の設定は保持されます。",
+  "hudPanel.showOnOverlayVoiceHint":
+    "オフにするとこのパネルはオーバーレイに表示されませんが、読み上げはそのまま行います。下の設定は保持されます。",
+  "hudPanel.domainOff":
+    "「{name}」のオーバーレイがオフです。オンにすると表示されます。",
+  "monitorUi.moveUp": "上へ",
+  "monitorUi.moveDown": "下へ",
+  "monitorUi.remove": "削除",
+  "monitorUi.name": "表示名",
+  "monitorUi.voice": "音声読み上げ",
+  "monitorUi.showOnPanel": "パネル表示",
+  "monitorUi.showOnPanelHint":
+    "オフ：パネルには表示せず、読み上げはそのまま行います",
+  "monitorUi.monitorAllActive":
+    "オン：オフにするまで以下の個別選択は使われません。",
+  "panelStyle.title": "スタイル",
+  "panelStyle.gap": "行間隔",
+  "panelStyle.columnGap": "名前と数値の間隔",
+  "panelStyle.fontSize": "文字サイズ",
+  "buffSettings.tabGroup": "設定",
+  "buffSettings.tab": "バフ設定",
+  "buffSettings.title": "バフ設定",
+  "buffSettings.description":
+    "このプロファイルがどこかで表示するバフの一覧です。開くと名前・アイコン・カウントダウン警告・読み上げを変更できます。",
+  "buffSettings.monsterDescription":
+    "対象バフ（自分が付与・誰でも）と味方バフの一覧です。開くと名前・カウントダウン警告・読み上げを変更できます。",
+  "buffSettings.monsterAllSelf":
+    "「自分が付与したバフをすべて表示」がオン：どのバフにも警告と読み上げを設定できます。",
+  "buffSettings.categories":
+    "カテゴリで監視中：{names}。個別には表示されないので、設定するときは上の検索ボックスで検索してください。",
+  "buffSettings.empty":
+    "このプロファイルはまだバフを表示していません。他のタブで追加したバフがここに表示されます。",
+  "buffSettings.search":
+    "名前または ID で検索。どのバフでも名前とアイコンを変更できます",
+  "buffSettings.searchNameOnly":
+    "名前または ID で検索。どのバフでも名前を変更できます",
+  "buffSettings.otherResults": "一覧にないバフ：クリックすると設定を開きます",
+  "buffSettings.watchFirst":
+    "このページのいずれかの表示エリアに追加すると、カウントダウン警告と読み上げを設定できます。すべてのエリアから外すと一緒に削除されます。",
+  "buffSettings.monsterWatchFirst":
+    "「自己付与」か「グローバルモニター」に追加すると、カウントダウン警告と読み上げを設定できます。外すと一緒に削除されます。",
+  "buffSettings.settings": "設定",
+  "buffSettings.dialogHint":
+    "名前とアイコンは全プロファイル共通、警告と読み上げはこのプロファイルのものです。",
+  "buffSettings.customized.title":
+    "名前やアイコンを変えたその他のバフ（{count}）",
+  "buffSettings.customized.description":
+    "このプロファイルでは使っていないものの、名前やアイコンを設定したバフです。ここで変更・リセットできます。",
+  "buffSettings.name": "名前",
+  "buffSettings.icon": "アイコン",
+  "buffSettings.shared": "全プロファイル共通",
+  "buffSettings.alert": "カウントダウン警告",
+  "buffSettings.alertAdd": "警告を追加",
+  "buffSettings.alertRemove": "警告を削除",
+  "buffSettings.badge.name": "名前変更",
+  "buffSettings.badge.icon": "独自アイコン",
+  "buffSettings.badge.alert": "警告",
+  "buffSettings.badge.voice": "読み上げ",
+  "buffSettings.usage.icon": "アイコン",
+  "buffSettings.usage.group": "グループ：{name}",
+  "buffSettings.usage.panel": "監視エリア：{name}",
+  "buffSettings.usage.coverage": "稼働率",
+  "buffSettings.usage.resource": "リソースバー",
+  "buffSettings.usage.pinned": "優先",
+  "buffSettings.usage.self": "自分が付与",
+  "buffSettings.usage.global": "誰でも",
+  "buffSettings.usage.teammate": "味方バフ",
+  "buffChip.pin": "優先表示",
+  "buffChip.unpin": "優先表示を解除",
+  "priorityList.title": "優先表示",
+  "priorityList.description":
+    "先頭に出したいバフを数個選ぶだけで、残りは既定の順になります。バフの ★ でも追加できます。「すべて表示」で出るバフも含め、全エリアに適用されます。",
+  "priorityList.placeholder": "優先表示するバフを検索",
+  "priorityList.empty": "優先表示のバフはまだありません。",
+  "skillBuff.mode.label": "表示方法",
+  "skillBuff.mode.individual": "個別アイコン",
+  "skillBuff.mode.individualHint":
+    "バフごとに 1 つのアイコンで、レイアウト編集で個別に移動・拡大縮小できます。",
+  "skillBuff.mode.grouped": "グループグリッド",
+  "skillBuff.mode.groupedHint":
+    "グループごとにグリッドに並び、レイアウト編集でグリッド単位で移動・拡大縮小します。",
+  "skillBuff.icons.title": "個別表示するバフ",
+  "skillBuff.icons.description":
+    "検索して追加します。★ で優先表示、⚙ で名前・アイコン・警告・読み上げを設定します。",
+  "skillBuff.icons.empty": "まだバフを選んでいません。",
+  "skillBuff.icons.clearTitle": "個別表示のバフをすべて外しますか？",
+  "skillBuff.icons.clearDescription":
+    "選んだバフとカテゴリをすべて外します。優先表示とほかのエリアはそのままです。",
+  "skillBuff.categories.title": "カテゴリで表示",
+  "skillBuff.categories.hint":
+    "カテゴリ全体で 1 つのアイコンを使い、有効なバフを表示します。",
+  "skillBuff.catchAll.label": "その他のバフをグリッドで表示",
+  "skillBuff.catchAll.description":
+    "個別に選ばれておらず、ほかのエリアにも出ないバフをこのグリッドに表示します。オフにするとレイアウト位置は消えます。",
+  "skillBuff.groups.title": "グループ",
+  "skillBuff.groups.description":
+    "グループごとに 1 つのグリッドです。★ で優先表示、⚙ で名前・アイコン・警告・読み上げを設定します。",
+  "skillBuff.groups.empty":
+    "グループはまだありません。「新規グループ」を押してください。",
+  "skillBuff.groups.monitorAll": "その他のバフをすべて表示",
+  "skillBuff.groups.monitorAllDesc":
+    "ほかのグループやエリアに出ないバフをこのグループに表示します。",
+  "skillBuff.groups.deleteTitle": "グループ「{name}」を削除しますか？",
+  "skillBuff.groups.deleteDescription":
+    "中のバフも一緒に外れます。元に戻せません。",
+  "skillBuff.layout.columns": "1 行の数",
+  "skillBuff.layout.rows": "最大行数",
+  "skillBuff.layout.gap": "間隔",
+  "skillBuff.text.title": "テキストバフパネル",
+  "skillBuff.text.description":
+    "ゲーム内アイコンのないバフはここに表示されます。バフ設定でアイコンを付けるとアイコン表示になります。",
+  "skillBuff.text.style": "パネルスタイル",
+  "skillBuff.text.modern": "新スタイル",
+  "skillBuff.text.classic": "旧スタイル",
+  "skillBuff.text.max": "最大表示件数",
+  "customPanel.factorExists":
+    "シーズンパネルはすでにあります。1 プロファイルに 1 つで十分です。",
+  "customPanel.seasonUnknown":
+    "ゲームに入ると現在のシーズンの因子またはノードを表示します。表示名はそのときに設定してください。",
+  "customPanel.deleteTitle": "監視エリア「{name}」を削除しますか？",
+  "customPanel.deleteDescription": "中の項目も一緒に消えます。元に戻せません。",
+  "panelAttr.description":
+    "表示する属性行（上から順）です。色と順番を変えられ、× で非表示にします。",
+  "panelAttr.hide": "非表示",
+  "panelAttr.addTitle": "追加できる属性",
+  "shieldDetail.barWidth": "バーの幅",
   "skillMonitor.main.general.title": "全般",
   "skillMonitor.tabs.resource": "リソースバー",
   "settings.group.namesPower": "名前と戦力",
   "settings.group.numberFormat": "数値の表示",
   "settings.group.relativeBars": "バーの基準",
-  "settings.group.relativeBarsDescription": "チェックすると、バーは合計に対する割合ではなく1位を満タンとして表示します。20人レイドやワールドボスで便利です。",
+  "settings.group.relativeBarsDescription":
+    "チェックすると、バーは合計に対する割合ではなく1位を満タンとして表示します。20人レイドやワールドボスで便利です。",
   "settings.group.refreshTraining": "更新とトレーニング",
   "settings.matrix.self": "自分",
   "settings.matrix.others": "他プレイヤー",
@@ -3589,15 +3594,20 @@ export const jaJPMessages = {
   "settings.matrix.tanked": "被ダメージ",
   "settings.group.timeline": "タイムライン",
   "overlay.style.followBase": "既定の文字スタイルを使う",
-  "overlay.style.followBaseHint": "影と背景はページ上部の既定の文字スタイルに従います。オフにするとこのパネル独自の設定に戻ります。",
+  "overlay.style.followBaseHint":
+    "影と背景はページ上部の既定の文字スタイルに従います。オフにするとこのパネル独自の設定に戻ります。",
   "hudTextStyle.base.title": "オーバーレイの既定の文字スタイル",
-  "hudTextStyle.base.skillDescription": "アイコン系パネル（スキルCD・アイコンバフ等）はこれを使います。文字パネルは「既定の文字スタイルを使う」をオンにすると従います。",
-  "hudTextStyle.base.monsterDescription": "「既定の文字スタイルを使う」がオンのモンスターパネルは、ここの影と背景に従います。",
+  "hudTextStyle.base.skillDescription":
+    "アイコン系パネル（スキルCD・アイコンバフ等）はこれを使います。文字パネルは「既定の文字スタイルを使う」をオンにすると従います。",
+  "hudTextStyle.base.monsterDescription":
+    "「既定の文字スタイルを使う」がオンのモンスターパネルは、ここの影と背景に従います。",
   "themes.header.overall": "全体のサイズ",
   "themes.header.scale": "ヘッダーのサイズ",
-  "themes.header.scaleDescription": "ヘッダーの文字・ボタン・タブを比率を保ったまま拡大縮小します。",
+  "themes.header.scaleDescription":
+    "ヘッダーの文字・ボタン・タブを比率を保ったまま拡大縮小します。",
   "themes.header.buttonSize": "ボタンアイコンのサイズ",
   "themes.header.buttonPadding": "ボタンの余白",
   "themes.header.showDetails": "各項目のサイズを調整（詳細）",
-  "themes.header.showDetailsDescription": "タイマー・合計・ボス体力・タブなど各項目の文字サイズと、ウィンドウ・ヘッダーの余白を表示します。",
+  "themes.header.showDetailsDescription":
+    "タイマー・合計・ボス体力・タブなど各項目の文字サイズと、ウィンドウ・ヘッダーの余白を表示します。",
 };

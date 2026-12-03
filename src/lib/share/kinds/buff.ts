@@ -49,7 +49,17 @@ function compositeDep(buffId: number): ItemRef[] {
 
 // --- Monitored buffs --------------------------------------------------------
 
-type GroupMembership = { id: string; index: number; priority: number | null };
+type GroupMembership = {
+  id: string;
+  index: number;
+  /** A group's own priority rank: only bundles from before the profile's
+   * single priority list carry it (it folds into that list on import). */
+  priority?: number | null;
+};
+
+/** Where a folded group priority ranks: after every profile pick of the
+ * same bundle, as the HUD sorted group priorities after the profile's. */
+const FOLDED_GROUP_PRIORITY_RANK = 1_000_000;
 
 type BuffMonitor = {
   /** Rank in `monitoredBuffIds`, `null` when not a member. */
@@ -125,11 +135,7 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
     for (const group of skill.buffGroups ?? []) {
       const index = group.buffIds.indexOf(id);
       if (index === -1) continue;
-      groups.push({
-        id: group.id,
-        index,
-        priority: indexOrNull(group.priorityBuffIds, id),
-      });
+      groups.push({ id: group.id, index });
     }
     return {
       monitored: indexOrNull(skill.monitoredBuffIds, id),
@@ -137,7 +143,7 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
       groups,
       alert: clone(skill.buffAlerts?.[key] ?? null),
       voice: clone(skill.buffVoiceConfigs?.[key] ?? null),
-      alias: id > 0 ? (set.globals.skillBuffAliases[key] ?? null) : null,
+      alias: id > 0 ? (set.globals.buffAliases[key] ?? null) : null,
       icon: {
         position: clone(skill.overlayPositions.iconBuffPositions?.[id] ?? null),
         size: skill.overlaySizes.iconBuffSizes?.[id] ?? null,
@@ -155,12 +161,20 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
       data.monitored !== null,
       data.monitored,
     );
+    const groupPriority =
+      data.groups.find((membership) => membership.priority != null)?.priority ??
+      null;
+    const priority =
+      data.priority ??
+      (groupPriority === null
+        ? null
+        : FOLDED_GROUP_PRIORITY_RANK + groupPriority);
     skill.buffPriorityIds = orders.set(
       "skill.buffPriorityIds",
       skill.buffPriorityIds,
       id,
-      data.priority !== null,
-      data.priority,
+      priority !== null,
+      priority,
     );
     const groups = skill.buffGroups ?? [];
     const knownGroup = data.groups.some((membership) =>
@@ -173,7 +187,7 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
       const membership =
         data.groups.find((item) => item.id === group.id) ??
         (group.id === fallback
-          ? { id: group.id, index: Number.MAX_SAFE_INTEGER, priority: null }
+          ? { id: group.id, index: Number.MAX_SAFE_INTEGER }
           : undefined);
       group.buffIds = orders.set(
         `skill.buffGroups.${group.id}.buffIds`,
@@ -182,19 +196,12 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
         membership !== undefined,
         membership?.index ?? null,
       );
-      group.priorityBuffIds = orders.set(
-        `skill.buffGroups.${group.id}.priorityBuffIds`,
-        group.priorityBuffIds,
-        id,
-        membership?.priority != null,
-        membership?.priority ?? null,
-      );
     }
     skill.buffAlerts = setRecord(skill.buffAlerts, key, data.alert);
     skill.buffVoiceConfigs = setRecord(skill.buffVoiceConfigs, key, data.voice);
     // The player's own alias wins; aliases are shared by every loadout.
-    if (id > 0 && data.alias && !set.globals.skillBuffAliases[key]) {
-      set.globals.skillBuffAliases[key] = data.alias;
+    if (id > 0 && data.alias && !set.globals.buffAliases[key]) {
+      set.globals.buffAliases[key] = data.alias;
     }
     const positions = (skill.overlayPositions.iconBuffPositions ??= {});
     if (data.icon.position && !positions[id]) {
@@ -216,7 +223,7 @@ export const buffMonitorKind = defineKind<BuffMonitor>({
 
 // --- Buff groups ------------------------------------------------------------
 
-type BuffGroupData = Omit<BuffGroup, "id" | "buffIds" | "priorityBuffIds"> & {
+type BuffGroupData = Omit<BuffGroup, "id" | "buffIds"> & {
   index: number | null;
 };
 
@@ -238,15 +245,9 @@ export const buffGroupKind = defineKind<BuffGroupData>({
   extract: (set, key) => {
     const groups = set.skill.buffGroups ?? [];
     const index = groups.findIndex((group) => group.id === key);
-    const {
-      id: _id,
-      buffIds: _buffIds,
-      priorityBuffIds: _priority,
-      ...group
-    } = clone(groups[index]!);
+    const { id: _id, buffIds: _buffIds, ...group } = clone(groups[index]!);
     void _id;
     void _buffIds;
-    void _priority;
     return { ...group, index };
   },
   apply: (set, key, data, ctx) => {
@@ -260,7 +261,7 @@ export const buffGroupKind = defineKind<BuffGroupData>({
     set.skill.buffGroups = ctx.orders.placeBy(
       "skill.buffGroups",
       groups,
-      { ...props, id: key, buffIds: [], priorityBuffIds: [] },
+      { ...props, id: key, buffIds: [] },
       (group) => group.id,
       index,
     );

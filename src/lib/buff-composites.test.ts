@@ -29,7 +29,6 @@ function group(buffIds: number[]): BuffGroup {
     id: "group",
     name: "",
     buffIds,
-    priorityBuffIds: buffIds,
     monitorAll: false,
     position: { x: 0, y: 0 },
     iconSize: 44,
@@ -59,7 +58,7 @@ function profileReferencing(id: number): SkillMonitorProfile {
     },
     buffVoiceConfigs: { [key]: {} },
     buffGroups: [group([id])],
-    individualMonitorAllGroup: { ...group([]), priorityBuffIds: [id] },
+    individualMonitorAllGroup: group([]),
     customPanelGroups: [
       {
         id: "panel",
@@ -207,7 +206,6 @@ describe("profile buff references", () => {
     expect(Object.keys(mapped.buffAlerts ?? {})).toEqual(["-20"]);
     expect(Object.keys(mapped.buffVoiceConfigs ?? {})).toEqual(["-20"]);
     expect(mapped.buffGroups[0]!.buffIds).toEqual([-20]);
-    expect(mapped.individualMonitorAllGroup?.priorityBuffIds).toEqual([-20]);
     expect(
       mapped.customPanelGroups?.[0]!.entries.map((entry) => entry.sourceId),
     ).toEqual([-20, -10]);

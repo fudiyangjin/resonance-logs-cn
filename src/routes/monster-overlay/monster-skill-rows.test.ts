@@ -163,6 +163,32 @@ describe("buildMonsterSkillRows", () => {
     });
   });
 
+  it("draws no row for a hidden entry, not even as a discovered skill", () => {
+    const watchList = entries.map((entry) =>
+      entry.skillId === 2 ? { ...entry, hidden: true } : entry,
+    );
+    expect(
+      build(
+        [
+          [2, 1_000],
+          [1, 1_000],
+        ],
+        2_000,
+        watchList,
+      ).rows.map((row) => row.label),
+    ).toEqual(["#1"]);
+    const discovery = buildMonsterSkillRows({
+      entries: watchList,
+      monitorAll: true,
+      casts: new Map([[2, 1_000]]),
+      now: 2_000,
+      resolveLabel: (entry) => entry.label,
+      resolveSkillName: (id) => `Skill ${id}`,
+      formatRemaining,
+    });
+    expect(discovery.rows).toEqual([]);
+  });
+
   it("never gives discovered skills a countdown", () => {
     const result = buildMonsterSkillRows({
       entries: [{ skillId: 2, label: "", displayMs: 8_000, countdown: true }],

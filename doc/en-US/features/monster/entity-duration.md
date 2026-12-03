@@ -35,7 +35,7 @@ These skills spawn a separate entity on the field, which carries an **entity ID*
 | **{{ui:monsterMonitor.entityDuration.scope}}** | **{{ui:monsterMonitor.entityDuration.scope.self}}**: only shows the ones you cast; **{{ui:monsterMonitor.entityDuration.scope.any}}**: shows everyone's, with the name becoming "name-caster" |
 | **{{ui:monsterMonitor.entityDuration.merge}}** | Check it when one cast spawns several entities with the same ID: each caster's entities share one row showing the one with the least time left. With **{{ui:monsterMonitor.entityDuration.scope.any}}**, every caster gets their own row |
 
-Only one entry is kept per entity ID, up to 32 entries. You can edit, reorder, delete them or toggle merging in **{{ui:monsterMonitor.entityDuration.listTitle}}**.
+Only one entry is kept per entity ID, up to 32 entries. You can edit, reorder, delete them or toggle merging in **{{ui:monsterMonitor.entityDuration.title}}**. Turning an entry's **{{ui:monitorUi.showOnPanel}}** off keeps the entity off the panel (also while the debug switch is on); its voice still plays.
 
 ## Debugging: show your own entities
 

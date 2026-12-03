@@ -1,303 +1,219 @@
+<!--
+  Buff coverage: the buffs whose uptime is tracked (recorded for history,
+  optionally shown live), and the live panel's look.
+-->
 <script lang="ts">
-  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
+  import SettingsIcon from "virtual:icons/lucide/settings-2";
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
+  import BuffSettingsDialog from "$lib/components/buff-settings/BuffSettingsDialog.svelte";
+  import PanelStyleSection from "$lib/components/hud/PanelStyleSection.svelte";
+  import EntryList from "$lib/components/monitor/EntryList.svelte";
+  import EntryRow from "$lib/components/monitor/EntryRow.svelte";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
+  import {
+    buffDefinitionMap,
+    buffDisplayName,
+    buffIconSrc,
+    searchBuffs,
+  } from "$lib/buff-lookup.svelte";
+  import { skillBuffSettings } from "$lib/buff-settings.svelte";
+  import { t, type MessageKey } from "$lib/i18n/index.svelte";
+  import { moveWhere } from "$lib/list-ops";
   import {
     MAX_BUFF_COVERAGE_ENTRIES,
+    ensureOverlayTextStyle,
+    type BuffCoverageEntry,
+    type BuffCoverageStyle,
   } from "$lib/settings-store";
-  import { t } from "$lib/i18n/index.svelte";
-  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
-  import PanelColorFields from "$lib/components/PanelColorFields.svelte";
+  import {
+    ensureBuffCoverageEntries,
+    ensureBuffCoverageStyle,
+  } from "$lib/skill-monitor-normalize";
+  import {
+    activeProfileOrDefault,
+    editActiveSkillProfile,
+  } from "$lib/skill-monitor-profile.svelte.js";
 
+  const profile = $derived(activeProfileOrDefault());
+  const entries = $derived(ensureBuffCoverageEntries(profile));
+  const style = $derived(ensureBuffCoverageStyle(profile));
+  const base = $derived(ensureOverlayTextStyle(profile.overlayTextStyle));
+  const configuredIds = $derived(new Set(entries.map((entry) => entry.buffId)));
+  const atLimit = $derived(entries.length >= MAX_BUFF_COVERAGE_ENTRIES);
 
-  interface Props {
-    editor: SkillMonitorEditor;
+  let keyword = $state("");
+  const results = $derived(searchBuffs(keyword, { composites: true }));
+  let settingsBuffId = $state<number | null>(null);
+
+  const FLAGS: readonly {
+    key: "showName" | "showRemaining" | "showCount" | "showStateDot" | "showProgress";
+    label: MessageKey;
+  }[] = [
+    { key: "showName", label: "skillMonitor.buffCoverage.style.showName" },
+    { key: "showRemaining", label: "skillMonitor.buffCoverage.style.showRemaining" },
+    { key: "showCount", label: "skillMonitor.buffCoverage.style.showCount" },
+    { key: "showStateDot", label: "skillMonitor.buffCoverage.style.showStateDot" },
+    { key: "showProgress", label: "skillMonitor.buffCoverage.style.showProgress" },
+  ];
+
+  function editEntries(
+    update: (entries: BuffCoverageEntry[]) => BuffCoverageEntry[],
+  ) {
+    editActiveSkillProfile((current) => ({
+      ...current,
+      buffCoverageEntries: update(ensureBuffCoverageEntries(current)),
+    }));
   }
 
-  let { editor }: Props = $props();
+  function add(buffId: number) {
+    editEntries((list) =>
+      list.some((entry) => entry.buffId === buffId) ||
+      list.length >= MAX_BUFF_COVERAGE_ENTRIES
+        ? list
+        : [
+            ...list,
+            {
+              id: `coverage_${crypto.randomUUID()}`,
+              buffId,
+              label: "",
+              showInLive: true,
+            },
+          ],
+    );
+  }
 
-  const buffCoverageEntries = $derived(editor.buffCoverageEntries);
-  const buffCoverageStyle = $derived(editor.buffCoverageStyle);
-  const coverageBuffSearch = $derived(editor.coverageBuffSearch);
-  const coverageBuffSearchResults = $derived(editor.coverageBuffSearchResults);
-  const availableBuffMap = $derived(editor.availableBuffMap);
-  const getBuffIconPreviewSrc = $derived(editor.getBuffIconPreviewSrc);
-  const setCoverageBuffSearch = $derived(editor.setCoverageBuffSearch);
-  const getBuffDisplayName = $derived(editor.getBuffDisplayName);
-  const addBuffCoverageEntry = $derived(editor.addBuffCoverageEntry);
-  const removeBuffCoverageEntry = $derived(editor.removeBuffCoverageEntry);
-  const setBuffCoverageEntryShowInLive = $derived(editor.setBuffCoverageEntryShowInLive);
-  const moveBuffCoverageEntry = $derived(editor.moveBuffCoverageEntry);
-  const setBuffCoverageStyleFlag = $derived(editor.setBuffCoverageStyleFlag);
-  const setBuffCoverageFontSize = $derived(editor.setBuffCoverageFontSize);
-  const setBuffCoverageGap = $derived(editor.setBuffCoverageGap);
-  const applyBuffCoverageColors = $derived(editor.applyBuffCoverageColors);
-  const setBuffCoverageTextShadowEnabled = $derived(editor.setBuffCoverageTextShadowEnabled);
-  const setBuffCoverageBackgroundEnabled = $derived(editor.setBuffCoverageBackgroundEnabled);
-  const setBuffCoverageBackgroundOpacity = $derived(editor.setBuffCoverageBackgroundOpacity);
-
-  const configuredIds = $derived(
-    new Set(buffCoverageEntries.map((entry) => entry.buffId)),
-  );
-  const atLimit = $derived(
-    buffCoverageEntries.length >= MAX_BUFF_COVERAGE_ENTRIES,
-  );
+  function setStyle(patch: Partial<BuffCoverageStyle>) {
+    editActiveSkillProfile((current) => ({
+      ...current,
+      buffCoverageStyle: { ...ensureBuffCoverageStyle(current), ...patch },
+    }));
+  }
 </script>
 
-<div class="space-y-4">
-  <div
-    class="rounded-lg border border-border/60 bg-card/40 p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-  >
-    <div class="space-y-1">
-      <h2 class="text-base font-semibold text-foreground">
-        {t("skillMonitor.buffCoverage.title")}
-      </h2>
-      <p class="text-xs text-muted-foreground">
-        {t("skillMonitor.buffCoverage.description")}
-      </p>
-    </div>
-  </div>
-
-  <div
-    class="rounded-lg border border-border/60 bg-card/40 p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)] space-y-3"
-  >
-    <div class="space-y-1">
-      <div class="flex items-center justify-between gap-3">
-        <div class="text-sm font-medium text-foreground">
-          {t("skillMonitor.buffCoverage.list.title")}
-        </div>
-        <span class="text-xs tabular-nums text-muted-foreground">
-          {t("skillMonitor.buffCoverage.list.count", {
-            count: buffCoverageEntries.length,
-            max: MAX_BUFF_COVERAGE_ENTRIES,
-          })}
-        </span>
-      </div>
-      <p class="text-xs text-muted-foreground">
-        {t("skillMonitor.buffCoverage.list.description")}
-      </p>
-    </div>
-    <input
-      class="border-border/60 bg-muted/30 text-foreground placeholder:text-muted-foreground focus:ring-primary/50 w-full rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none sm:w-80"
-      type="text"
-      placeholder={t("skillMonitor.buffCoverage.searchPlaceholder")}
-      value={coverageBuffSearch}
-      oninput={(event) =>
-        setCoverageBuffSearch((event.currentTarget as HTMLInputElement).value)}
+<SettingsCard
+  title={t("skillMonitor.buffCoverage.title")}
+  description={t("skillMonitor.buffCoverage.description")}
+>
+  {#snippet actions()}
+    <span class="text-muted-foreground text-xs tabular-nums">
+      {t("skillMonitor.buffCoverage.list.count", {
+        count: entries.length,
+        max: MAX_BUFF_COVERAGE_ENTRIES,
+      })}
+    </span>
+  {/snippet}
+  <p class="text-muted-foreground text-xs">
+    {t("skillMonitor.buffCoverage.list.description")}
+  </p>
+  <input
+    type="text"
+    bind:value={keyword}
+    placeholder={t("skillMonitor.buffCoverage.searchPlaceholder")}
+    class="border-border/60 bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none sm:w-80"
+  />
+  {#if keyword.trim().length > 0}
+    <BuffSearchResultGrid
+      items={results}
+      availableBuffMap={buffDefinitionMap()}
+      onSelect={add}
+      isSelected={(buffId) => configuredIds.has(buffId)}
+      isDisabled={(buffId) => atLimit && !configuredIds.has(buffId)}
+      getStatusLabel={(buffId) =>
+        configuredIds.has(buffId)
+          ? t("skillMonitor.buffCoverage.status.added")
+          : null}
+      getIconSrc={buffIconSrc}
+      emptyMessage={t("components.buffSearchResultGrid.empty")}
     />
-    {#if coverageBuffSearch.trim().length > 0}
-      <BuffSearchResultGrid
-        items={coverageBuffSearchResults}
-        {availableBuffMap}
-        onSelect={addBuffCoverageEntry}
-        isSelected={(buffId) => configuredIds.has(buffId)}
-        isDisabled={(buffId) => atLimit && !configuredIds.has(buffId)}
-        getStatusLabel={(buffId) =>
-          configuredIds.has(buffId)
-            ? t("skillMonitor.buffCoverage.status.added")
-            : null}
-        getIconSrc={getBuffIconPreviewSrc}
-        emptyMessage={t("components.buffSearchResultGrid.empty")}
-      />
-      {#if atLimit}
-        <p class="text-xs text-amber-400">
-          {t("skillMonitor.buffCoverage.list.limit", {
-            max: MAX_BUFF_COVERAGE_ENTRIES,
-          })}
-        </p>
-      {/if}
-    {/if}
-
-    {#if buffCoverageEntries.length === 0}
-      <p class="text-xs text-muted-foreground">
-        {t("skillMonitor.buffCoverage.list.empty")}
-      </p>
-    {:else}
-      <div class="space-y-2">
-        {#each buffCoverageEntries as entry, index (entry.id)}
-          <div
-            class="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-muted/20 px-3 py-2"
-          >
-            <span class="text-sm text-foreground min-w-32">
-              {getBuffDisplayName(entry.buffId)}
-              <span class="text-xs text-muted-foreground">#{entry.buffId}</span>
-            </span>
-            <label
-              class="flex items-center gap-1 text-xs text-muted-foreground"
-            >
-              <input
-                type="checkbox"
-                checked={entry.showInLive}
-                onchange={(event) =>
-                  setBuffCoverageEntryShowInLive(
-                    entry.id,
-                    (event.currentTarget as HTMLInputElement).checked,
-                  )}
-              />
-              {t("skillMonitor.buffCoverage.entry.showInLive")}
-            </label>
-            <div class="ml-auto flex items-center gap-1">
-              <button
-                type="button"
-                class="rounded border border-border/60 px-2 py-1 text-xs text-foreground hover:bg-muted/50 disabled:opacity-40"
-                disabled={index === 0}
-                onclick={() => moveBuffCoverageEntry(entry.id, -1)}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                class="rounded border border-border/60 px-2 py-1 text-xs text-foreground hover:bg-muted/50 disabled:opacity-40"
-                disabled={index === buffCoverageEntries.length - 1}
-                onclick={() => moveBuffCoverageEntry(entry.id, 1)}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                class="rounded border border-red-500/50 px-2 py-1 text-xs text-red-400 hover:bg-red-500/10"
-                onclick={() => removeBuffCoverageEntry(entry.id)}
-              >
-                {t("skillMonitor.buffCoverage.entry.remove")}
-              </button>
-            </div>
-          </div>
-        {/each}
-      </div>
-    {/if}
-  </div>
-
-  <div
-    class="rounded-lg border border-border/60 bg-card/40 p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)] space-y-4"
-  >
-    <div class="space-y-1">
-      <div class="text-sm font-medium text-foreground">
-        {t("skillMonitor.buffCoverage.style.title")}
-      </div>
-      <p class="text-xs text-muted-foreground">
-        {t("skillMonitor.buffCoverage.style.description")}
-      </p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <label
-        class="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm text-foreground"
-      >
-        <span>{t("skillMonitor.buffCoverage.style.showName")}</span>
-        <input
-          type="checkbox"
-          checked={buffCoverageStyle.showName}
-          onchange={(event) =>
-            setBuffCoverageStyleFlag(
-              "showName",
-              (event.currentTarget as HTMLInputElement).checked,
-            )}
-        />
-      </label>
-      <label
-        class="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm text-foreground"
-      >
-        <span>{t("skillMonitor.buffCoverage.style.showRemaining")}</span>
-        <input
-          type="checkbox"
-          checked={buffCoverageStyle.showRemaining}
-          onchange={(event) =>
-            setBuffCoverageStyleFlag(
-              "showRemaining",
-              (event.currentTarget as HTMLInputElement).checked,
-            )}
-        />
-      </label>
-      <label
-        class="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm text-foreground"
-      >
-        <span>{t("skillMonitor.buffCoverage.style.showCount")}</span>
-        <input
-          type="checkbox"
-          checked={buffCoverageStyle.showCount}
-          onchange={(event) =>
-            setBuffCoverageStyleFlag(
-              "showCount",
-              (event.currentTarget as HTMLInputElement).checked,
-            )}
-        />
-      </label>
-      <label
-        class="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm text-foreground"
-      >
-        <span>{t("skillMonitor.buffCoverage.style.showStateDot")}</span>
-        <input
-          type="checkbox"
-          checked={buffCoverageStyle.showStateDot}
-          onchange={(event) =>
-            setBuffCoverageStyleFlag(
-              "showStateDot",
-              (event.currentTarget as HTMLInputElement).checked,
-            )}
-        />
-      </label>
-      <label
-        class="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm text-foreground"
-      >
-        <span>{t("skillMonitor.buffCoverage.style.showProgress")}</span>
-        <input
-          type="checkbox"
-          checked={buffCoverageStyle.showProgress}
-          onchange={(event) =>
-            setBuffCoverageStyleFlag(
-              "showProgress",
-              (event.currentTarget as HTMLInputElement).checked,
-            )}
-        />
-      </label>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <label class="text-xs text-muted-foreground">
-        {t("skillMonitor.style.fontSize", {
-          value: buffCoverageStyle.fontSize,
+    {#if atLimit}
+      <p class="text-xs text-amber-600 dark:text-amber-400">
+        {t("skillMonitor.buffCoverage.list.limit", {
+          max: MAX_BUFF_COVERAGE_ENTRIES,
         })}
-        <input
-          class="mt-1 w-full"
-          type="range"
-          min="10"
-          max="28"
-          step="1"
-          value={buffCoverageStyle.fontSize}
-          oninput={(event) =>
-            setBuffCoverageFontSize(
-              Number((event.currentTarget as HTMLInputElement).value),
-            )}
-        />
-      </label>
-      <label class="text-xs text-muted-foreground">
-        {t("skillMonitor.style.gap", { value: buffCoverageStyle.gap })}
-        <input
-          class="mt-1 w-full"
-          type="range"
-          min="0"
-          max="24"
-          step="1"
-          value={buffCoverageStyle.gap}
-          oninput={(event) =>
-            setBuffCoverageGap(
-              Number((event.currentTarget as HTMLInputElement).value),
-            )}
-        />
-      </label>
+      </p>
+    {/if}
+  {/if}
+  <EntryList
+    items={entries}
+    key={(entry) => entry.id}
+    empty={t("skillMonitor.buffCoverage.list.empty")}
+  >
+    {#snippet row(entry, index)}
+      {@const iconSrc = buffIconSrc(entry.buffId)}
+      <EntryRow
+        {index}
+        count={entries.length}
+        onmove={(direction) =>
+          editEntries((list) =>
+            moveWhere(list, (item) => item.id === entry.id, direction),
+          )}
+        onremove={() =>
+          editEntries((list) => list.filter((item) => item.id !== entry.id))}
+      >
+        {#if iconSrc}
+          <img src={iconSrc} alt="" class="size-7 shrink-0 rounded object-contain" />
+        {/if}
+        <span class="text-foreground min-w-32 flex-1 truncate text-sm">
+          {buffDisplayName(entry.buffId)}
+          <span class="text-muted-foreground text-xs">#{entry.buffId}</span>
+        </span>
+        <label
+          class="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-2 text-xs"
+        >
+          <input
+            type="checkbox"
+            class="accent-primary"
+            checked={entry.showInLive}
+            onchange={(event) => {
+              const showInLive = event.currentTarget.checked;
+              editEntries((list) =>
+                list.map((item) =>
+                  item.id === entry.id ? { ...item, showInLive } : item,
+                ),
+              );
+            }}
+          />
+          {t("skillMonitor.buffCoverage.entry.showInLive")}
+        </label>
+        <button
+          type="button"
+          class="border-border/60 text-muted-foreground hover:bg-muted/50 hover:text-foreground flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition-colors"
+          aria-label={t("buffSettings.settings")}
+          title={t("buffSettings.settings")}
+          onclick={() => (settingsBuffId = entry.buffId)}
+        >
+          <SettingsIcon class="h-4 w-4" aria-hidden="true" />
+        </button>
+      </EntryRow>
+    {/snippet}
+  </EntryList>
+</SettingsCard>
+
+<PanelStyleSection
+  {style}
+  {base}
+  onchange={setStyle}
+  fields={["gap", "fontSize"]}
+  schemePanel="buffCoverage"
+>
+  {#snippet footer()}
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+      {#each FLAGS as flag (flag.key)}
+        <label
+          class="border-border/60 bg-muted/20 text-foreground flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm"
+        >
+          <span>{t(flag.label)}</span>
+          <input
+            type="checkbox"
+            class="accent-primary"
+            checked={style[flag.key]}
+            onchange={(event) =>
+              setStyle({ [flag.key]: event.currentTarget.checked })}
+          />
+        </label>
+      {/each}
     </div>
-    <PanelColorFields
-      style={buffCoverageStyle}
-      schemePanel="buffCoverage"
-      onchange={applyBuffCoverageColors}
-    />
-    <OverlayTextStyleFields
-      textShadowEnabled={buffCoverageStyle.textShadowEnabled}
-      backgroundEnabled={buffCoverageStyle.backgroundEnabled}
-      backgroundOpacity={buffCoverageStyle.backgroundOpacity}
-      onTextShadowEnabled={setBuffCoverageTextShadowEnabled}
-      onBackgroundEnabled={setBuffCoverageBackgroundEnabled}
-      onBackgroundOpacity={setBuffCoverageBackgroundOpacity}
-      followBase={buffCoverageStyle.followBase}
-      onFollowBase={editor.setBuffCoverageFollowBase}
-      base={editor.overlayTextStyle}
-    />
-  </div>
-</div>
+  {/snippet}
+</PanelStyleSection>
+
+<BuffSettingsDialog bind:buffId={settingsBuffId} page={skillBuffSettings} />

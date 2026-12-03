@@ -21,7 +21,7 @@ These three tabs correspond to three areas of the monster overlay, and all of th
 - Turn on **{{ui:monsterMonitor.fantasy.showAll}}** to list every teammate fantasy;
 - Or search by name / skill ID to show only the few you care about.
 
-**{{ui:monsterMonitor.fantasy.styleTitle}}** lets you adjust row spacing, font size and colors.
+**{{ui:panelStyle.title}}** lets you adjust row spacing, font size and colors.
 
 ### Teammate cast voice
 

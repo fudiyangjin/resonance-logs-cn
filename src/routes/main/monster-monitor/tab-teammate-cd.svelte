@@ -31,6 +31,9 @@
   import ColorField from "$lib/components/ColorField.svelte";
   import HudSchemeChips from "$lib/components/HudSchemeChips.svelte";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
+  import RangeField from "$lib/components/monitor/RangeField.svelte";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
+  import { moveItem, type MoveDirection } from "$lib/list-ops";
 
   const classConfigs = $derived(getClassConfigs());
   const selection = $derived(
@@ -80,18 +83,6 @@
       : [...ids, skillId];
   }
 
-  function moved(
-    ids: readonly number[],
-    index: number,
-    direction: -1 | 1,
-  ): number[] | null {
-    const target = index + direction;
-    if (target < 0 || target >= ids.length) return null;
-    const next = [...ids];
-    [next[index], next[target]] = [next[target]!, next[index]!];
-    return next;
-  }
-
   function writeSelection(classKey: string, ids: number[]) {
     updateMonsterMonitor((state) => {
       const next: TeammateCdSkillMap = normalizeTeammateCdSkills(
@@ -110,18 +101,16 @@
     writeSelection(activeClassKey, toggled(selectedIds, skillId));
   }
 
-  function moveClassSkill(index: number, direction: -1 | 1) {
-    const ids = moved(selectedIds, index, direction);
-    if (ids) writeSelection(activeClassKey, ids);
+  function moveClassSkill(skillId: number, direction: MoveDirection) {
+    writeSelection(activeClassKey, moveItem(selectedIds, skillId, direction));
   }
 
   function toggleDuty(skillId: number) {
     writeDuty(toggled(dutyIds, skillId));
   }
 
-  function moveDuty(index: number, direction: -1 | 1) {
-    const ids = moved(dutyIds, index, direction);
-    if (ids) writeDuty(ids);
+  function moveDuty(skillId: number, direction: MoveDirection) {
+    writeDuty(moveItem(dutyIds, skillId, direction));
   }
 
   function updateStyle<K extends keyof TeammateCdPanelStyle>(
@@ -136,9 +125,8 @@
     }));
   }
 
-  function intValue(event: Event): number {
-    return Number.parseInt((event.currentTarget as HTMLInputElement).value, 10);
-  }
+  const selectClass =
+    "border-border/60 bg-background/60 text-foreground focus:border-primary rounded-md border px-2 py-1.5 text-sm outline-none";
 
   const rangeFields = [
     { key: "iconSize", min: 20, max: 72 },
@@ -186,16 +174,90 @@
   );
 </script>
 
-<section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
-  <div class="space-y-1">
-    <h2 class="text-foreground text-base font-semibold">
-      {t("monsterMonitor.teammateCd.title")}
-    </h2>
-    <p class="text-muted-foreground text-xs">
-      {t("monsterMonitor.teammateCd.description")}
-    </p>
+{#snippet skillGrid(
+  skills: readonly SkillDefinition[],
+  selected: readonly number[],
+  onToggle: (skillId: number) => void,
+)}
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
+    {#each skills as skill (skill.skillId)}
+      {@const isSelected = selected.includes(skill.skillId)}
+      <button
+        type="button"
+        class="flex flex-col items-center gap-1 rounded-lg border p-1.5 text-[11px] transition-colors {isSelected
+          ? 'border-primary bg-primary/15 text-foreground'
+          : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40'}"
+        title={skill.name}
+        onclick={() => onToggle(skill.skillId)}
+      >
+        <div
+          class="size-10 overflow-hidden rounded"
+          class:opacity-50={!isSelected}
+        >
+          <SkillIcon
+            imagePath={skill.imagePath}
+            alt={skill.name}
+            colour={skillBgColour(skill.skillId)}
+          />
+        </div>
+        <span class="w-full truncate text-center">{skill.name}</span>
+      </button>
+    {/each}
   </div>
+{/snippet}
 
+{#snippet orderList(
+  ids: readonly number[],
+  skillOf: (skillId: number) => SkillDefinition | undefined,
+  onMove: (skillId: number, direction: MoveDirection) => void,
+  onRemove: (skillId: number) => void,
+)}
+  <div class="flex flex-wrap gap-2">
+    {#each ids as skillId, index (skillId)}
+      {@const skill = skillOf(skillId)}
+      <div
+        class="border-border/60 bg-muted/20 flex items-center gap-1 rounded-lg border p-1"
+      >
+        {#if skill}
+          <div class="size-8 overflow-hidden rounded" title={skill.name}>
+            <SkillIcon
+              imagePath={skill.imagePath}
+              alt={skill.name}
+              colour={skillBgColour(skill.skillId)}
+            />
+          </div>
+        {:else}
+          <span class="text-muted-foreground px-1 text-xs">#{skillId}</span>
+        {/if}
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
+          disabled={index === 0}
+          title={t("monsterMonitor.teammateCd.moveUp")}
+          onclick={() => onMove(skillId, "up")}>←</button
+        >
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
+          disabled={index === ids.length - 1}
+          title={t("monsterMonitor.teammateCd.moveDown")}
+          onclick={() => onMove(skillId, "down")}>→</button
+        >
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-destructive px-1 text-xs"
+          title={t("monsterMonitor.teammateCd.remove")}
+          onclick={() => onRemove(skillId)}>×</button
+        >
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
+<SettingsCard
+  title={t("monsterMonitor.teammateCd.title")}
+  description={t("monsterMonitor.teammateCd.description")}
+>
   <SettingsSwitch
     label={t("monsterMonitor.teammateCd.showFantasies")}
     description={t("monsterMonitor.teammateCd.showFantasiesDescription")}
@@ -203,86 +265,6 @@
     onCheckedChange={(checked) =>
       updateMonsterMonitor(() => ({ teammateCdShowFantasies: checked }))}
   />
-
-  {#snippet skillGrid(
-    skills: readonly SkillDefinition[],
-    selected: readonly number[],
-    onToggle: (skillId: number) => void,
-  )}
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
-      {#each skills as skill (skill.skillId)}
-        {@const isSelected = selected.includes(skill.skillId)}
-        <button
-          type="button"
-          class="flex flex-col items-center gap-1 rounded-lg border p-1.5 text-[11px] transition-colors {isSelected
-            ? 'border-primary bg-primary/15 text-foreground'
-            : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40'}"
-          title={skill.name}
-          onclick={() => onToggle(skill.skillId)}
-        >
-          <div
-            class="size-10 overflow-hidden rounded"
-            class:opacity-50={!isSelected}
-          >
-            <SkillIcon
-              imagePath={skill.imagePath}
-              alt={skill.name}
-              colour={skillBgColour(skill.skillId)}
-            />
-          </div>
-          <span class="w-full truncate text-center">{skill.name}</span>
-        </button>
-      {/each}
-    </div>
-  {/snippet}
-
-  {#snippet orderList(
-    ids: readonly number[],
-    skillOf: (skillId: number) => SkillDefinition | undefined,
-    onMove: (index: number, direction: -1 | 1) => void,
-    onRemove: (skillId: number) => void,
-  )}
-    <div class="flex flex-wrap gap-2">
-      {#each ids as skillId, index (skillId)}
-        {@const skill = skillOf(skillId)}
-        <div
-          class="border-border/60 bg-muted/20 flex items-center gap-1 rounded-lg border p-1"
-        >
-          {#if skill}
-            <div class="size-8 overflow-hidden rounded" title={skill.name}>
-              <SkillIcon
-                imagePath={skill.imagePath}
-                alt={skill.name}
-                colour={skillBgColour(skill.skillId)}
-              />
-            </div>
-          {:else}
-            <span class="text-muted-foreground px-1 text-xs">#{skillId}</span>
-          {/if}
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
-            disabled={index === 0}
-            title={t("monsterMonitor.teammateCd.moveUp")}
-            onclick={() => onMove(index, -1)}>←</button
-          >
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-foreground px-1 text-xs disabled:opacity-30"
-            disabled={index === ids.length - 1}
-            title={t("monsterMonitor.teammateCd.moveDown")}
-            onclick={() => onMove(index, 1)}>→</button
-          >
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-destructive px-1 text-xs"
-            title={t("monsterMonitor.teammateCd.remove")}
-            onclick={() => onRemove(skillId)}>×</button
-          >
-        </div>
-      {/each}
-    </div>
-  {/snippet}
 
   <div class="space-y-3">
     <div class="space-y-1">
@@ -373,15 +355,9 @@
       )}
     {/if}
   </div>
-</section>
+</SettingsCard>
 
-<section class="border-border/60 bg-card/60 space-y-5 rounded-xl border p-5">
-  <div class="space-y-1">
-    <h2 class="text-foreground text-base font-semibold">
-      {t("monsterMonitor.teammateCd.styleTitle")}
-    </h2>
-  </div>
-
+<SettingsCard title={t("monsterMonitor.teammateCd.displayTitle")}>
   <div class="flex flex-wrap gap-2">
     {#each TEAMMATE_CD_DISPLAY_MODES as mode (mode)}
       <button
@@ -400,6 +376,26 @@
     {t(`monsterMonitor.teammateCd.mode.${panelStyle.displayMode}.hint`)}
   </p>
 
+  {#if panelStyle.displayMode === "slots"}
+    <p class="text-muted-foreground text-xs">
+      {t("monsterMonitor.teammateCd.slots.autoHint")}
+    </p>
+
+    <SettingsSwitch
+      label={t("monsterMonitor.teammateCd.slots.showSpec")}
+      description={t("monsterMonitor.teammateCd.slots.showSpecDescription")}
+      checked={slotLayout.showSpec}
+      onCheckedChange={(checked) =>
+        updateSlots((slots) => ({ ...slots, showSpec: checked }))}
+    />
+  {/if}
+</SettingsCard>
+
+<SettingsCard
+  title={t("monsterMonitor.teammateCd.styleTitle")}
+  collapsible
+  open={false}
+>
   {#if panelStyle.displayMode === "slots"}
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-foreground text-sm font-medium">
@@ -420,24 +416,14 @@
       {/each}
     </div>
 
-    <p class="text-muted-foreground text-xs">
-      {t("monsterMonitor.teammateCd.slots.autoHint")}
-    </p>
-
-    <SettingsSwitch
-      label={t("monsterMonitor.teammateCd.slots.showSpec")}
-      description={t("monsterMonitor.teammateCd.slots.showSpecDescription")}
-      checked={slotLayout.showSpec}
-      onCheckedChange={(checked) =>
-        updateSlots((slots) => ({ ...slots, showSpec: checked }))}
-    />
-
     <div class="grid gap-4 lg:grid-cols-3">
       {#each gridSideFields as key (key)}
-        <label class="style-field">
-          <span>{t(`monsterMonitor.teammateCd.slots.${key}`)}</span>
+        <label class="flex flex-col gap-1.5 text-xs">
+          <span class="text-muted-foreground">
+            {t(`monsterMonitor.teammateCd.slots.${key}`)}
+          </span>
           <select
-            class="px-2 py-1 text-sm"
+            class={selectClass}
             value={grid[key]}
             onchange={(event) => {
               const side = (event.currentTarget as HTMLSelectElement).value;
@@ -458,42 +444,34 @@
 
       {#each slotIconFields as key (key)}
         {@const [min, max] = TEAMMATE_CD_SLOT_LIMITS[key]}
-        <label class="style-field">
-          <span>{t(`monsterMonitor.teammateCd.style.${key}`)}</span>
-          <input
-            type="range"
-            {min}
-            {max}
-            value={slotLayout[key]}
-            oninput={(event) => {
-              const value = intValue(event);
-              updateSlots((slots) => ({ ...slots, [key]: value }));
-            }}
-          />
-          <strong>{slotLayout[key]}px</strong>
-        </label>
+        <RangeField
+          label={t(`monsterMonitor.teammateCd.style.${key}`)}
+          value={slotLayout[key]}
+          {min}
+          {max}
+          onchange={(value) =>
+            updateSlots((slots) => ({ ...slots, [key]: value }))}
+        />
       {/each}
     </div>
   {:else}
     <div class="grid gap-4 lg:grid-cols-3">
       {#each rangeFields as field (field.key)}
-        <label class="style-field">
-          <span>{t(`monsterMonitor.teammateCd.style.${field.key}`)}</span>
-          <input
-            type="range"
-            min={field.min}
-            max={field.max}
-            value={panelStyle[field.key]}
-            oninput={(event) => updateStyle(field.key, intValue(event))}
-          />
-          <strong>{panelStyle[field.key]}px</strong>
-        </label>
+        <RangeField
+          label={t(`monsterMonitor.teammateCd.style.${field.key}`)}
+          value={panelStyle[field.key]}
+          min={field.min}
+          max={field.max}
+          onchange={(value) => updateStyle(field.key, value)}
+        />
       {/each}
 
-      <label class="style-field">
-        <span>{t("monsterMonitor.style.deadRowPlacement")}</span>
+      <label class="flex flex-col gap-1.5 text-xs">
+        <span class="text-muted-foreground">
+          {t("monsterMonitor.style.deadRowPlacement")}
+        </span>
         <select
-          class="px-2 py-1 text-sm"
+          class={selectClass}
           value={panelStyle.deadRowPlacement}
           onchange={(event) => {
             const placement = (event.currentTarget as HTMLSelectElement).value;
@@ -514,10 +492,12 @@
         </select>
       </label>
 
-      <label class="style-field">
-        <span>{t("monsterMonitor.teammateCd.style.showClassIcon")}</span>
+      <label
+        class="text-foreground flex cursor-pointer items-center gap-2 self-end text-xs"
+      >
         <input
           type="checkbox"
+          class="accent-primary"
           checked={panelStyle.showClassIcon}
           onchange={(event) =>
             updateStyle(
@@ -525,6 +505,7 @@
               (event.currentTarget as HTMLInputElement).checked,
             )}
         />
+        {t("monsterMonitor.teammateCd.style.showClassIcon")}
       </label>
     </div>
 
@@ -562,23 +543,4 @@
       base={ensureOverlayTextStyle(SETTINGS.monsterMonitor.state.hudTextStyle)}
     />
   {/if}
-</section>
-
-<style>
-  .style-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border-radius: 12px;
-    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-    background: color-mix(in oklch, var(--muted) 40%, transparent);
-    font-size: 13px;
-    color: var(--foreground, #fff);
-  }
-
-  .style-field strong {
-    font-size: 12px;
-    color: var(--muted-foreground, rgba(255, 255, 255, 0.72));
-  }
-</style>
+</SettingsCard>

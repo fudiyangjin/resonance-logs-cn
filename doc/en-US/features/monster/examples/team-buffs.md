@@ -15,7 +15,7 @@ Each monitored buff is a column in the table. Give the most important column its
 
 ## Step 3: Adjust the table
 
-In **{{ui:monsterMonitor.teammate.styleTitle}}**:
+In **{{ui:panelStyle.title}}**:
 
 - Adjust **{{ui:monsterMonitor.style.rowHeight}}**, **{{ui:monsterMonitor.style.nameColumnWidth}}** and **{{ui:monsterMonitor.style.buffColumnWidth}}** so a 5-player table doesn't take much room;
 - Set **{{ui:monsterMonitor.style.deadNameColor}}** and **{{ui:monsterMonitor.style.deadRowPlacement}}** so dead teammates are easy to spot;

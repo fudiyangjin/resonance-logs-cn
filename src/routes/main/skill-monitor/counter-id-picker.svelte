@@ -14,7 +14,7 @@
   import { searchBuffsByName } from "$lib/config/buff-name-table";
   import { searchDamageIds } from "$lib/config/damage-id-search";
   import { getLocale, t } from "$lib/i18n/index.svelte";
-  import { getSkillBuffDisplayAliases } from "$lib/settings-store";
+  import { getGlobalBuffAliases } from "$lib/settings-store";
   import { getSkillsByClass, searchResonanceSkills } from "$lib/skill-mappings";
   import { isCounterId, type CounterIdDomain } from "$lib/user-counter-rules";
   import {
@@ -54,7 +54,7 @@
 
   const buffResults = $derived(
     domain === "buff" && search.trim()
-      ? searchBuffsByName(search, getSkillBuffDisplayAliases()).filter(
+      ? searchBuffsByName(search, getGlobalBuffAliases()).filter(
           // Composite buffs (negative ids) never reach the counter engine.
           (item) => item.baseId > 0,
         )

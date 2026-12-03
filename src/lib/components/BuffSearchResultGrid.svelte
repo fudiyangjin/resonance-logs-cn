@@ -4,7 +4,7 @@
 
   interface Props {
     items: BuffNameInfo[];
-    availableBuffMap: Map<number, BuffDefinition>;
+    availableBuffMap: ReadonlyMap<number, BuffDefinition>;
     onSelect: (buffId: number) => void;
     isSelected?: (buffId: number) => boolean;
     isDisabled?: (buffId: number) => boolean;

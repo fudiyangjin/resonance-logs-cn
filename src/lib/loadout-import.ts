@@ -49,7 +49,10 @@ import { ensureRosterSkillEntries } from "./roster-skill-entries";
 import { DEFAULT_ROSTER_PANEL_WIDTH } from "./monster-roster-settings";
 import { ensureExcludedDamageMonsterIds } from "./damage-exclusion";
 import { entriesFromLegacySkillDurationIds } from "./entity-duration-migration";
-import { ensureShieldDetailStyle } from "./skill-monitor-normalize";
+import {
+  ensureShieldDetailStyle,
+  foldGroupBuffPriorities,
+} from "./skill-monitor-normalize";
 import { migrateLegacyMonsterPanels } from "./monster-panel-migration";
 import {
   adoptLegacyFantasyFields,
@@ -461,7 +464,9 @@ const buffGroupSchema = v.object({
   id: v.string(),
   name: v.string(),
   buffIds: numberArraySchema,
-  priorityBuffIds: numberArraySchema,
+  /** Retired (schema v12): files from before then carry it; it is folded
+   * into the profile's `buffPriorityIds` on import. */
+  priorityBuffIds: v.optional(numberArraySchema),
   monitorAll: v.boolean(),
   position: pointSchema,
   iconSize: finiteNumberSchema,
@@ -736,6 +741,7 @@ const entityDurationEntrySchema = v.object({
   scope: v.optional(v.picklist(["self", "any"]), "self"),
   merge: v.optional(v.boolean()),
   presetKey: v.optional(v.string()),
+  hidden: v.optional(v.boolean()),
 });
 
 const entityDurationEntriesSchema = v.optional(
@@ -774,6 +780,7 @@ const monsterSkillEntriesSchema = v.optional(
         label: v.optional(v.string(), ""),
         displayMs: v.optional(finiteNumberSchema),
         countdown: v.optional(v.boolean()),
+        hidden: v.optional(v.boolean()),
       }),
     ),
     v.transform((entries) =>
@@ -1434,7 +1441,9 @@ type LegacyAwareLoadoutExport = Omit<
 function migrateLegacyLoadoutExport(output: LegacyAwareLoadoutExport): void {
   adoptLegacyFantasyFields(output.monsterProfile);
   adoptTeammateDutySkills(output.monsterProfile);
-  output.skillProfile = dropLegacyUserCounterRules(output.skillProfile);
+  output.skillProfile = dropLegacyUserCounterRules(
+    foldGroupBuffPriorities(output.skillProfile),
+  );
   const legacyIds = output.skillProfile.monitoredSkillDurationIds;
   delete output.skillProfile.monitoredSkillDurationIds;
   if (!legacyIds?.length) return;

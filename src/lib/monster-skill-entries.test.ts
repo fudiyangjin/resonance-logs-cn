@@ -116,6 +116,15 @@ describe("patchMonsterSkillEntry", () => {
     });
     expect(off).toEqual({ skillId: 1, label: "a", displayMs: 5_000 });
   });
+
+  it("keeps hidden only when true, across unrelated patches", () => {
+    const [hidden] = patchMonsterSkillEntry([entry(1)], 1, { hidden: true });
+    expect(ensureMonsterSkillEntries([hidden!])[0]?.hidden).toBe(true);
+    const [relabeled] = patchMonsterSkillEntry([hidden!], 1, { label: "a" });
+    expect(relabeled?.hidden).toBe(true);
+    const [shown] = patchMonsterSkillEntry([relabeled!], 1, { hidden: false });
+    expect("hidden" in shown!).toBe(false);
+  });
 });
 
 describe("moveMonsterSkillEntry / removeMonsterSkillEntry", () => {

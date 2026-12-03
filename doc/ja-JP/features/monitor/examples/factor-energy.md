@@ -25,14 +25,14 @@
 
 既定の名前は内部的な説明文になっていることがあるので、使い慣れた呼び方に変えられます：
 
-- **エネルギー系の項目**：**{{ui:skillMonitor.customPanel.factorSlots.title}}** でその slot を検索し、「カスタム表示名」に「A エネルギー」などと入力します。
-- **Buff 効果の項目**：**{{ui:skillMonitor.tabs.buff}} → {{ui:skillMonitor.buff.alias.title}}** でその Buff を検索し、「A 発動」などの別名を設定します。
+- **エネルギー系の項目**：**{{ui:skillMonitor.customPanel.kind.factor}}** でその slot を検索し、「カスタム表示名」に「A エネルギー」などと入力します。
+- **Buff 効果の項目**：**{{ui:buffSettings.tab}}** 上部の検索ボックスでその Buff を検索して開き、**{{ui:buffSettings.name}}** に「A 発動」などを入力します。
 
 シーズンノードエリアの名前はノード Buff からそのまま取られるため、設定は不要です。
 
 ## ステップ 4：スタイルと位置を調整する
 
-1. **{{ui:skillMonitor.customPanel.style.title}}** でフォントサイズを大きくし、プログレスバーの色を設定します。
+1. **{{ui:panelStyle.title}}** でフォントサイズを大きくし、プログレスバーの色を設定します。
 2. ページ上部の **{{ui:hudEdit.open}}** をクリックし、因子エリアをスキル CD の横までドラッグします。
 
 ## 応用：ほかの Buff と並べて見る

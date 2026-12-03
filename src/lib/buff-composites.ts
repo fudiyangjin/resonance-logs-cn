@@ -217,7 +217,6 @@ function mapGroup(group: BuffGroup, map: BuffIdMapper): BuffGroup {
   return {
     ...group,
     buffIds: mapIds(group.buffIds ?? [], map),
-    priorityBuffIds: mapIds(group.priorityBuffIds ?? [], map),
   };
 }
 

@@ -21,7 +21,11 @@ describe("a share's voice lines", () => {
   it("reads the share's monitoring, not the current loadout's globals", () => {
     const view = voiceViewOfSet(richProfileSet(), base);
     expect(view.mechanicVoiceConfigs).toEqual({});
-    expect(view.buffAliases).toEqual({ "55": "破甲", "2110054": "别名" });
+    expect(view.buffAliases).toEqual({
+      "55": "破甲",
+      "500": "怪",
+      "2110054": "别名",
+    });
   });
 
   it("lists each enabled binding with what it says", () => {

@@ -105,7 +105,7 @@ export const skillAdapter: VoiceSubjectAdapter<SkillSubject> = {
     group: "skill",
     titleKey: "skillMonitor.tabs.skillCd",
     navigateKey: "voice.bindings.navigate.skill",
-    route: "/main/skill-monitor",
+    route: "/main/skill-monitor?tab=skill-cd",
   },
   ruleKey: (subject, eventKind) =>
     `voice:skill:${subject.skillId}:${eventKind}`,

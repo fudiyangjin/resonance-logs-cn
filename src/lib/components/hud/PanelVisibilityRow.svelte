@@ -16,9 +16,11 @@
     domain: HudDomain;
     shown: boolean;
     onchange: (shown: boolean) => void;
+    /** Replaces the default description, e.g. to say voice keeps playing. */
+    hint?: string | undefined;
   }
 
-  let { domain, shown, onchange }: Props = $props();
+  let { domain, shown, onchange, hint }: Props = $props();
 
   const domainEnabled = $derived(isHudDomainEnabled(domain));
 </script>
@@ -31,7 +33,7 @@
       checked={shown}
       onCheckedChange={onchange}
       label={t("hudPanel.showOnOverlay")}
-      description={t("hudPanel.showOnOverlayHint")}
+      description={hint ?? t("hudPanel.showOnOverlayHint")}
     />
   </div>
   {#if shown && !domainEnabled}

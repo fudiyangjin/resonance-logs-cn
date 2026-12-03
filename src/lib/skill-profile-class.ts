@@ -4,7 +4,7 @@ import {
   type SkillMonitorProfile,
 } from "$lib/settings-store";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
-import { pruneSkillProfileVoice } from "$lib/voice/association";
+import { pruneSkillProfileAssociations } from "$lib/profile-associations";
 
 export const MONITOR_CLASS_SELECT_ID = "monitor-profile-class";
 
@@ -43,7 +43,7 @@ export function changeSkillProfileClass(
   classKey: string,
 ): SkillMonitorProfile {
   if (profile.selectedClass === classKey) return profile;
-  return pruneSkillProfileVoice({
+  return pruneSkillProfileAssociations({
     ...profile,
     selectedClass: classKey,
     monitoredSkillIds: [],

@@ -12,7 +12,7 @@ You don't need to configure counters manually. In **{{ui:routes.tools.skillMonit
 
 ### I can't make sense of a Buff's name — can I change it?
 
-Yes. Set an alias in **{{ui:skillMonitor.buff.alias.title}}** in Buff Monitor. See [Names and icons](../features/monitor/buff.md#names-and-icons).
+Yes. Expand the Buff in **{{ui:buffSettings.tab}}** (or click the ⚙ on it) and change its **{{ui:buffSettings.name}}**. See [Names and icons](../features/monitor/buff.md#names-and-icons).
 
 ### I don't know what the Buff I want to monitor is called?
 

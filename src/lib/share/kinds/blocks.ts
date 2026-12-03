@@ -101,6 +101,7 @@ function blockKind(
   fields: readonly string[],
   schema: v.GenericSchema<unknown, Block>,
   relayout?: Relayout,
+  exported: (data: Block) => Block = (data) => data,
 ): ItemKind<Block> {
   return defineKind<Block>({
     id,
@@ -111,7 +112,7 @@ function blockKind(
     ...(relayout ? { relayout } : {}),
     schema,
     list: () => [""],
-    extract: (set) => pickFields(set[domain], fields),
+    extract: (set) => exported(pickFields(set[domain], fields)),
     apply: (set, _key, data) => assignFields(set[domain], data, fields),
     describe: () => ({ title: kindTitle(id) }),
   });
@@ -134,6 +135,7 @@ function skillBlock(
   id: KindId,
   category: Category,
   relayout?: Relayout,
+  exported?: (data: Block) => Block,
 ): ItemKind<Block> {
   const fields = fieldsOwnedBy(SKILL_FIELD_OWNER, id);
   return blockKind(
@@ -143,6 +145,7 @@ function skillBlock(
     fields,
     pickSchema(skillObject, fields),
     relayout,
+    exported,
   );
 }
 
@@ -189,6 +192,16 @@ export const skillOptionsKind = skillBlock(
             INDIVIDUAL_ALL_GROUP_POSITION,
             t,
           ),
+        }
+      : data;
+  },
+  // Apps from before schema v12 require a group's priority list.
+  (data) => {
+    const group = data["individualMonitorAllGroup"] as BuffGroup | null;
+    return group
+      ? {
+          ...data,
+          individualMonitorAllGroup: { ...group, priorityBuffIds: [] },
         }
       : data;
   },

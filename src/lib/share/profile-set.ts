@@ -40,9 +40,9 @@ import {
 } from "$lib/skill-damage-settings";
 import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
 import {
-  pruneMonsterVoice,
-  pruneSkillProfileVoice,
-} from "$lib/voice/association";
+  pruneMonsterAssociations,
+  pruneSkillProfileAssociations,
+} from "$lib/profile-associations";
 import type { ProfileSet } from "./types";
 
 function withoutId<T extends { id: string }>(value: T): Omit<T, "id"> {
@@ -68,12 +68,7 @@ function fontNames(fonts: readonly SkillDamageFont[]): Record<string, string> {
 export function readGlobals(): ProfileSet["globals"] {
   return deepCloneSettings({
     composites: SETTINGS.skillMonitor.state.buffComposites ?? [],
-    skillBuffAliases: ensureBuffAliases(
-      SETTINGS.skillMonitor.state.buffAliases,
-    ),
-    monsterBuffAliases: ensureBuffAliases(
-      SETTINGS.monsterMonitor.state.buffAliases,
-    ),
+    buffAliases: ensureBuffAliases(SETTINGS.skillMonitor.state.buffAliases),
     fontNames: fontNames(skillDamageFonts()),
   });
 }
@@ -113,8 +108,7 @@ export function readProfileSet(loadout: Loadout): ProfileSet | null {
 export function emptyProfileSet(
   globals: ProfileSet["globals"] = {
     composites: [],
-    skillBuffAliases: {},
-    monsterBuffAliases: {},
+    buffAliases: {},
     fontNames: {},
   },
 ): ProfileSet {
@@ -155,10 +149,10 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
     customPanelGroups: ensureCustomPanelGroups(skillProfile),
     inlineBuffEntries: [],
   };
-  const skill = pruneSkillProfileVoice(
+  const skill = pruneSkillProfileAssociations(
     pruneUnknownCompositeRefs(withGroups, knownComposites),
   );
-  const monster = pruneMonsterVoice(
+  const monster = pruneMonsterAssociations(
     normalizeMonsterProfileStyles({
       ...createMonsterDefaults(),
       ...adoptMonsterTextStyles(set.monster),

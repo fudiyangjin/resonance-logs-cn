@@ -5,6 +5,8 @@ import type {
   VoiceEventConfig,
   VoiceExpiringEventConfig,
 } from "$lib/settings-store";
+import { getBuffIdsByCategory } from "$lib/config/buff-name-table";
+import { createDefaultBuffGroup } from "$lib/settings-store";
 import { getCounterRules } from "$lib/skill-mappings";
 import {
   counterSlotSupportsExpiry,
@@ -43,7 +45,13 @@ const userRuleDefinition: Pick<UserCounterRule, "sources" | "effectSlots"> = {
 function skillProfile(
   overrides: Partial<SkillProfileVoiceSlice> = {},
 ): SkillProfileVoiceSlice {
-  return { selectedClass: "", ...overrides };
+  return {
+    selectedClass: "",
+    monitoredBuffIds: [],
+    buffPriorityIds: [],
+    buffGroups: [],
+    ...overrides,
+  };
 }
 
 function monster(
@@ -75,13 +83,40 @@ function entry(
 }
 
 describe("pruneSkillProfileVoice", () => {
-  it("keeps skill and local buff bindings: they form their own lists", () => {
+  it("keeps skill bindings: they form their own list", () => {
     // No cooldown HUD selection at all: voicing a skill does not need one.
     const profile = skillProfile({
       skillVoiceConfigs: { "1420": { cast: on }, "1421": { ready: off } },
-      buffVoiceConfigs: { "101": { gained: on } },
     });
     expect(pruneSkillProfileVoice(profile)).toBe(profile);
+  });
+
+  it("keeps local buff bindings while any display area shows the buff", () => {
+    const food = getBuffIdsByCategory("food")[0]!;
+    const profile = skillProfile({
+      monitoredBuffIds: [1],
+      monitoredBuffCategories: ["food"],
+      buffPriorityIds: [2],
+      buffGroups: [{ ...createDefaultBuffGroup("A", 1), buffIds: [3] }],
+      buffVoiceConfigs: {
+        "1": { gained: on },
+        "2": { lost: on },
+        "3": { gained: off },
+        [String(food)]: { gained: on },
+      },
+    });
+    expect(pruneSkillProfileVoice(profile)).toBe(profile);
+  });
+
+  it("drops local buff bindings once the buff leaves every display area", () => {
+    const pruned = pruneSkillProfileVoice(
+      skillProfile({
+        monitoredBuffIds: [1],
+        buffVoiceConfigs: { "1": { gained: on }, "9": { gained: on } },
+      }),
+    );
+    expect(Object.keys(pruned.buffVoiceConfigs ?? {})).toEqual(["1"]);
+    expect(pruneSkillProfileVoice(pruned)).toBe(pruned);
   });
 
   it("returns the profile itself when nothing is dissociated, and is idempotent", () => {

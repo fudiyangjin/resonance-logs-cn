@@ -16,7 +16,7 @@
 ## 第 2 步：在 Boss DBM 中引用
 
 1. 打开 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}**。
-2. 在 **{{ui:monsterMonitor.bossDbm.voice.title}}** 中添加这个技能，事件选 **{{ui:voice.binding.event.onCast}}**。
+2. 在 **{{ui:monsterMonitor.bossDbm.alias.title}}** 中搜索并加入这个技能，展开它下面的 **{{ui:monitorUi.voice}}**，事件选 **{{ui:voice.binding.event.onCast}}**。
 3. 文案来源选 **{{ui:voice.binding.source.phrase}}**，点 **{{ui:voice.binding.pickPhrase}}**，选「大招警报」。
 4. **{{ui:voice.binding.priority}}** 选 **{{ui:voice.binding.priority.urgent}}**。
 

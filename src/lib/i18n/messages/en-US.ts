@@ -16,7 +16,8 @@ export const enUSMessages = {
   "burst.length": "Round length (seconds)",
   "burst.self": "You",
   "burst.recordSettings": "Recording settings",
-  "burst.noSource": "Nothing in this encounter can be reviewed. Choose sustained casts and buffs to record under App settings → History; they apply only to fights recorded afterwards.",
+  "burst.noSource":
+    "Nothing in this encounter can be reviewed. Choose sustained casts and buffs to record under App settings → History; they apply only to fights recorded afterwards.",
   "burst.noEnd":
     "The end time is missing. A ranking is unavailable for this round.",
   "burst.partial": "Partial record",
@@ -31,7 +32,8 @@ export const enUSMessages = {
   "burst.class": "Class",
   "burst.windowCast":
     "A cast's round runs from activation to completion; the team comparison counts only that time.",
-  "burst.noBuffs": "No buffs were recorded in this encounter. Choose buffs to record under App settings → History; fights recorded afterwards will show them.",
+  "burst.noBuffs":
+    "No buffs were recorded in this encounter. Choose buffs to record under App settings → History; fights recorded afterwards will show them.",
   "routes.tools.skillDamage": "Skill Damage Display",
   "skillDamage.pageDescription":
     "Configure skill groups, damage styles, animations and independent display regions.",
@@ -320,10 +322,12 @@ export const enUSMessages = {
     "Application-level configuration: packet capture, global shortcuts, language and diagnostics. These do not travel with exported loadouts.",
   "appSettings.tabs.general": "General",
   "appSettings.tabs.history": "History",
-  "historyRecording.description": "Choose what history records in addition to combat data, for the burst review. These settings are global: they do not change with loadouts or skill monitor profiles, and apply only to fights recorded afterwards.",
+  "historyRecording.description":
+    "Choose what history records in addition to combat data, for the burst review. These settings are global: they do not change with loadouts or skill monitor profiles, and apply only to fights recorded afterwards.",
   "historyRecording.casts.title": "Sustained casts",
   "historyRecording.buffs.title": "Recorded buffs",
-  "historyRecording.buffs.description": "These buffs are recorded on you and every visible player, so the burst review can use them as sources and show their coverage in each round. Teammates' buffs are matched by spec. Gaps appear while a teammate is out of sync range.",
+  "historyRecording.buffs.description":
+    "These buffs are recorded on you and every visible player, so the burst review can use them as sources and show their coverage in each round. Teammates' buffs are matched by spec. Gaps appear while a teammate is out of sync range.",
   "historyRecording.buffs.count": "{count} / {max}",
   "historyRecording.builtin.title": "Built-in",
   "historyRecording.builtin.description":
@@ -334,7 +338,8 @@ export const enUSMessages = {
   "historyRecording.buffs.search": "Search buff name or ID",
   "historyRecording.buffs.added": "Added",
   "historyRecording.buffs.remove": "Remove",
-  "historyRecording.coverage": "The {count} buffs in the active skill monitor profile's Buff coverage watch list are recorded too.",
+  "historyRecording.coverage":
+    "The {count} buffs in the active skill monitor profile's Buff coverage watch list are recorded too.",
   "appSettings.tabs.appearance": "Appearance",
   "appSettings.tabs.network": "Network",
   "appSettings.tabs.shortcuts": "Shortcuts",
@@ -1493,7 +1498,6 @@ export const enUSMessages = {
   "skillMonitor.buffCoverage.title": "Buff Coverage Monitor",
   "skillMonitor.buffCoverage.description":
     "Watched buffs are measured against the active combat time. The live overlay only shows your own coverage; all watched buffs are recorded to history for every party member.",
-  "skillMonitor.buffCoverage.list.title": "Watch List",
   "skillMonitor.buffCoverage.list.description":
     'Search and add buffs to track. Entries with "Show live" off are history-only (useful for buffs that only appear on teammates).',
   "skillMonitor.buffCoverage.list.empty": "No coverage buffs added yet",
@@ -1502,10 +1506,6 @@ export const enUSMessages = {
   "skillMonitor.buffCoverage.status.added": "Added",
   "skillMonitor.buffCoverage.searchPlaceholder": "Search buff name or id…",
   "skillMonitor.buffCoverage.entry.showInLive": "Show live",
-  "skillMonitor.buffCoverage.entry.remove": "Remove",
-  "skillMonitor.buffCoverage.style.title": "Display Style",
-  "skillMonitor.buffCoverage.style.description":
-    "Coverage rows: state dot + name + remaining time + coverage % + trigger count, with a countdown bar below.",
   "skillMonitor.buffCoverage.style.showName": "Show name",
   "skillMonitor.buffCoverage.style.showRemaining": "Show remaining time",
   "skillMonitor.buffCoverage.style.showCount": "Show trigger count",
@@ -1518,8 +1518,6 @@ export const enUSMessages = {
   "components.monitorTabNav.panelShown": "Shown on the overlay",
   "skillMonitor.common.clear": "Clear",
   "skillMonitor.common.remove": "Remove",
-  "skillMonitor.common.moveUp": "Move Up",
-  "skillMonitor.common.moveDown": "Move Down",
   "skillMonitor.common.delete": "Delete",
   "skillMonitor.common.cancel": "Cancel",
   "skillMonitor.common.selectedCount": "Selected {count}",
@@ -1624,18 +1622,8 @@ export const enUSMessages = {
     "No voice broadcasts configured yet. Click a skill above to add one.",
   "skillMonitor.skillCd.voice.configuredCount": "{count} configured",
   "skillMonitor.skillCd.voice.classSkills": "Class Skills",
-  "skillMonitor.buff.status.selected": "Selected",
-  "skillMonitor.buff.status.editing": "Editing",
-  "skillMonitor.buff.status.aliased": "Alias set",
-  "skillMonitor.buff.status.customIcon": "Custom icon",
   "skillMonitor.buff.title": "Buff Monitor",
-  "skillMonitor.buff.description":
-    "Search all buffs by name or ID, including icon and text-only buffs",
-  "skillMonitor.buff.selectedSummary":
-    "Selected buffs {buffCount} / categories {categoryCount}",
   "skillMonitor.buff.placeholder": "Search buff name or ID",
-  "skillMonitor.buff.searchPrompt": "Enter a name or ID to search buffs",
-  "skillMonitor.buff.selectedTitle": "Selected Buffs",
   "skillMonitor.buff.composite.title": "Composite Buffs",
   "skillMonitor.buff.composite.description":
     "Active while all (or at least some) of its buffs are; usable like any buff in monitor areas, coverage and voice (global setting)",
@@ -1667,101 +1655,22 @@ export const enUSMessages = {
   "skillMonitor.buff.composite.deleteTitle": 'Delete composite "{name}"?',
   "skillMonitor.buff.composite.deleteDescription":
     "Its references in {count} profile(s) are removed too (monitor areas, coverage, alerts, voice).",
-  "skillMonitor.buff.alias.title": "Buff Alias Settings",
-  "skillMonitor.buff.alias.configuredCount": "{count} aliases set",
-  "skillMonitor.buff.alias.placeholder": "Search any buff to set an alias",
-  "skillMonitor.buff.alias.searchResults": "Search Results",
-  "skillMonitor.buff.alias.defaultWithId": "Default: {name} | ID: {id}",
-  "skillMonitor.buff.alias.reset": "Reset",
-  "skillMonitor.buff.alias.configuredTitle": "Configured Aliases",
-  "skillMonitor.buff.alias.empty":
-    "No aliases configured yet. Search above to set an alias for any buff.",
-  "skillMonitor.buff.icon.title": "Buff Icon Settings",
-  "skillMonitor.buff.icon.configuredCount": "{count} custom icons",
-  "skillMonitor.buff.icon.placeholder": "Search any buff to customize its icon",
-  "skillMonitor.buff.icon.searchResults": "Search Results",
-  "skillMonitor.buff.icon.configuredTitle": "Customized Icons",
-  "skillMonitor.buff.icon.empty":
-    "No custom icons yet. Search above to set an image for any buff; icon-less buffs will render as icon buffs once set.",
   "skillMonitor.buff.icon.choose": "Choose Image",
   "skillMonitor.buff.icon.reset": "Reset",
   "skillMonitor.buff.icon.noIcon": "No icon",
   "skillMonitor.buff.icon.importFailed": "Failed to import image: {error}",
-  "skillMonitor.buff.display.title": "Buff Display Mode",
-  "skillMonitor.buff.display.description":
-    "Switch between individual positioning and grouped layout. Saved per profile",
-  "skillMonitor.buff.display.individual": "Individual Mode",
-  "skillMonitor.buff.display.grouped": "Grouped Mode",
-  "skillMonitor.buff.display.modernText": "Text Buff Modern Style",
-  "skillMonitor.buff.display.classicText": "Text Buff Classic Style",
-  "skillMonitor.buff.display.maxTextBuffs": "Max text-only buffs: {count}",
-  "skillMonitor.buff.priority.globalTitle": "Global Buff Priority",
-  "skillMonitor.buff.priority.globalPlaceholder":
-    "Search and add to global priority",
-  "skillMonitor.buff.priority.globalEmpty":
-    "No buffs can be added to global priority",
-  "skillMonitor.buff.priority.groupTitle": "Group Priority",
-  "skillMonitor.buff.priority.groupPlaceholder":
-    "Search and add to priority list",
-  "skillMonitor.buff.priority.groupEmpty": "No buffs can be added to priority",
-  "skillMonitor.buff.alert.title": "Buff Countdown Alerts",
-  "skillMonitor.buff.alert.description":
-    "Set a remaining-time threshold for important buffs. Matching buffs are highlighted in the overlay.",
-  "skillMonitor.buff.alert.addPlaceholder":
-    "Search monitored buffs and add alert",
-  "skillMonitor.buff.alert.emptySearch":
-    "No buffs can be added. Add them to monitoring first and avoid duplicates.",
-  "skillMonitor.buff.alert.empty": "No buff alerts configured",
-  "skillMonitor.buff.alert.configuredCount": "{count} alerts set",
   "skillMonitor.buff.alert.threshold": "Highlight when remaining <= {seconds}s",
   "skillMonitor.buff.alert.highlightColor": "Highlight Color",
   "skillMonitor.buff.alert.flash": "Flash",
-  "skillMonitor.buff.alert.remove": "Remove Alert",
-  "skillMonitor.buff.voice.title": "Voice Broadcast",
-  "skillMonitor.buff.voice.description":
-    "Configure voice broadcasts for monitored buffs on gain / x seconds remaining / expiry",
-  "skillMonitor.buff.voice.addPlaceholder":
-    "Search monitored buffs to add voice broadcast",
-  "skillMonitor.buff.voice.emptySearch":
-    "No buffs available to add (must be monitored and not yet configured)",
-  "skillMonitor.buff.voice.empty": "No voice broadcasts configured yet",
-  "skillMonitor.buff.voice.configuredCount": "{count} configured",
-  "skillMonitor.buff.voice.remove": "Remove broadcast",
-  "skillMonitor.buff.category.title": "Category Quick Monitor",
-  "skillMonitor.buff.category.selectedTitle": "Selected Categories",
-  "skillMonitor.buff.category.empty": "No categories selected",
-  "skillMonitor.buff.all.title": "Monitor All Buffs",
-  "skillMonitor.buff.all.description":
-    "Add a grid area that shows all buffs, automatically excluding buffs selected in individual mode",
-  "skillMonitor.buff.all.add": "Monitor All Buffs",
-  "skillMonitor.buff.all.remove": "Remove All Buffs Group",
-  "skillMonitor.buff.all.fixed": "Fixed to monitor all buffs",
-  "skillMonitor.buff.group.title": "Buff Group Management",
-  "skillMonitor.buff.group.description":
-    "Manage buff display with groups and automatic grid alignment",
   "skillMonitor.buff.group.new": "New Group",
   "skillMonitor.buff.group.delete": "Delete Group",
-  "skillMonitor.buff.group.monitorAll": "Monitor All Buffs",
-  "skillMonitor.buff.group.addCategory": "Add {name} ({count})",
-  "skillMonitor.buff.group.removeCategory": "Remove {name} ({count})",
   "skillMonitor.buff.group.placeholder": "Search and add to this group",
   "skillMonitor.buff.group.emptySearch": "No buffs can be added",
-  "skillMonitor.buff.group.joinedCount": "{count} buffs in group",
-  "skillMonitor.buff.group.removeTitle": "Click to remove: {name}",
   "skillMonitor.buff.group.empty": "No buffs added to this group",
-  "skillMonitor.buff.group.layoutTitle": "Group Layout",
-  "skillMonitor.buff.group.previewTitle": "Group Layout Preview",
   "skillMonitor.buff.group.allSuffix": " (All)",
-  "skillMonitor.layoutControls.iconSize": "Icon size: {value}px",
-  "skillMonitor.layoutControls.columns": "Columns: {value}",
-  "skillMonitor.layoutControls.rows": "Rows: {value}",
-  "skillMonitor.layoutControls.gap": "Gap: {value}px",
   "skillMonitor.layoutControls.showName": "Show Name",
   "skillMonitor.layoutControls.showTime": "Show Time",
   "skillMonitor.layoutControls.showLayer": "Show Stacks",
-  "skillMonitor.style.gap": "Row gap: {value}px",
-  "skillMonitor.style.fontSize": "Font size: {value}px",
-  "skillMonitor.style.columnGap": "Name-value gap: {value}px",
   "skillMonitor.style.nameColor": "Name Color",
   "skillMonitor.style.valueColor": "Value Color",
   "skillMonitor.style.progressColor": "Progress Color",
@@ -1770,10 +1679,7 @@ export const enUSMessages = {
   "overlay.style.background": "Background mask",
   "overlay.style.backgroundOpacity": "Mask opacity: {value}%",
   "skillMonitor.panelAttr.title": "Character Panel",
-  "skillMonitor.panelAttr.enabledSummary":
-    "{enabled}/{total} attributes enabled",
   "skillMonitor.panelAttr.displayColor": "Display Color",
-  "skillMonitor.panelAttr.rowOrder": "Row Order",
   "skillMonitor.panelAttr.noRows": "No sortable rows",
   "skillMonitor.customPanel.status.currentGroupAdded": "Added to current group",
   "skillMonitor.customPanel.status.alreadyIn": "Already in {name}",
@@ -1787,28 +1693,16 @@ export const enUSMessages = {
   "skillMonitor.customPanel.kind.seasonNode": "Season Node Area",
   "skillMonitor.customPanel.factorSlots.seasonNodeNotice":
     "This season shows buffs from your currently active nodes automatically as they activate; no display names to configure.",
-  "skillMonitor.customPanel.factorSlots.title": "Factor Display Names",
   "skillMonitor.customPanel.factorSlots.description":
     "Set custom display names for factor slots. Names are saved per slot template, so they persist across build switches whenever that slot is shown.",
-  "skillMonitor.customPanel.factorSlots.currentList": "Configured",
-  "skillMonitor.customPanel.factorSlots.searchTitle": "Search & set",
   "skillMonitor.customPanel.factorSlots.searchPlaceholder":
     "Search factor slots (name / description)",
   "skillMonitor.customPanel.factorSlots.noMatch": "No matching factor slot",
-  "skillMonitor.customPanel.factorSlots.defaultName": "Default: {name}",
   "skillMonitor.customPanel.factorSlots.customNamePlaceholder":
     "Custom display name",
-  "skillMonitor.customPanel.factorSlots.clear": "Clear",
-  "skillMonitor.customPanel.currentEditing": "Editing: {name}",
-  "skillMonitor.customPanel.chooseOrCreate": "Choose or create a monitor area",
   "skillMonitor.customPanel.entryCount": "{count} entries",
-  "skillMonitor.customPanel.currentGroup": "Current Monitor Area",
-  "skillMonitor.customPanel.currentGroupDescription":
-    "Entries in this area appear in the overlay as an independent text area and can be dragged and scaled separately.",
   "skillMonitor.customPanel.groupName": "Monitor Area Name",
   "skillMonitor.customPanel.addBuff": "Add Buff",
-  "skillMonitor.customPanel.addBuffDescription":
-    "Only add to the current monitor area's text area",
   "skillMonitor.customPanel.addBuffPlaceholder": "Search and add buff",
   "skillMonitor.customPanel.noMatchingBuff": "No matching buffs",
   "skillMonitor.customPanel.counter.title": "Counters",
@@ -2034,38 +1928,24 @@ export const enUSMessages = {
     "Configure voice broadcast",
   "skillMonitor.customPanel.counter.voiceConfigured":
     "Voice broadcast configured",
-  "skillMonitor.customPanel.entries.title": "Current Group Entries",
   "skillMonitor.customPanel.entries.empty":
     "No entries in the current monitor area",
-  "skillMonitor.customPanel.entries.sourceCounter": "Source: Counter - {name}",
-  "skillMonitor.customPanel.entries.sourceBuff": "Source: Buff - {name}",
   "skillMonitor.customPanel.entries.labelPlaceholder": "Display Name",
   "skillMonitor.customPanel.entries.stateOnly":
     "Show active state only (no timer)",
   "skillMonitor.customPanel.hideWhenZero": "Hide when count is 0",
   "skillMonitor.customPanel.empty":
     'No custom monitor areas yet. Click "New Monitor Area" above, then add buffs or counters.',
-  "skillMonitor.customPanel.style.title": "Current Monitor Area Style",
-  "skillMonitor.customPanel.style.description":
-    "Adjust text and progress bar styles for the selected monitor area. Each area can use its own settings.",
   "skillMonitor.shieldDetail.title": "HP/Shield Area",
   "skillMonitor.shieldDetail.description":
     "Configure HP/shield area visibility and bar styles. Saved per profile.",
-  "skillMonitor.shieldDetail.display.title": "Visible Rows",
-  "skillMonitor.shieldDetail.display.description":
-    "Existing rows are shown by default. HP, total shield, and shield details can be controlled separately.",
-  "skillMonitor.shieldDetail.style.title": "Bar Style",
-  "skillMonitor.shieldDetail.style.description":
-    "Adjust HP, shield, and heal shield colors, plus font size, width, and spacing.",
   "skillMonitor.shieldDetail.showHpBar": "Show HP row",
   "skillMonitor.shieldDetail.showTotalShieldBar": "Show total shield row",
   "skillMonitor.shieldDetail.showShieldEntries": "Show shield details",
-  "skillMonitor.shieldDetail.barWidth": "Bar width: {value}px",
   "skillMonitor.shieldDetail.hpColor": "HP Color",
   "skillMonitor.shieldDetail.shieldColor": "Shield Color",
   "skillMonitor.shieldDetail.healShieldColor": "Heal Shield Color",
   "skillMonitor.overlay.panelAttrGroupTag": "Character Attribute Area",
-  "skillMonitor.panelAttr.textStyle": "Text style",
   "skillMonitor.overlay.resourceSections": "Resource sections",
   "skillMonitor.overlay.resourceSectionsHelp":
     "Each resource section of the current class can be shown/hidden separately and dragged/scaled independently in overlay edit mode",
@@ -2124,6 +2004,7 @@ export const enUSMessages = {
   "monsterMonitor.teammateCd.moveUp": "Move earlier",
   "monsterMonitor.teammateCd.moveDown": "Move later",
   "monsterMonitor.teammateCd.remove": "Remove",
+  "monsterMonitor.teammateCd.displayTitle": "Display",
   "monsterMonitor.teammateCd.styleTitle": "Teammate CD Panel Style",
   "monsterMonitor.teammateCd.style.iconSize": "Icon size",
   "monsterMonitor.teammateCd.style.iconGap": "Icon spacing",
@@ -2140,7 +2021,7 @@ export const enUSMessages = {
     "A standalone panel: each row shows a teammate's name, class and skill cooldowns, in the in-game team panel order.",
   "monsterMonitor.teammateCd.slots.editKind": "Shown while editing the layout",
   "monsterMonitor.teammateCd.slots.autoHint":
-    "The grid sits on the game's team panel, worked out from the recorded game window. After changing the game window size or resolution, open Edit layout and choose \"Move panels with it\" when prompted. To fine-tune, drag the whole grid in Edit layout; the offset scales with the game window.",
+    'The grid sits on the game\'s team panel, worked out from the recorded game window. After changing the game window size or resolution, open Edit layout and choose "Move panels with it" when prompted. To fine-tune, drag the whole grid in Edit layout; the offset scales with the game window.',
   "monsterMonitor.teammateCd.slots.showSpec": "Show teammates' specs",
   "monsterMonitor.teammateCd.slots.showSpecDescription":
     "Shows a short spec name (e.g. \"Iaido\") below the class icon on the game's team panel, over the level number. A teammate's spec is known once you have seen them.",
@@ -2162,9 +2043,6 @@ export const enUSMessages = {
   "monsterMonitor.tabGroups.target": "Target",
   "monsterMonitor.tabGroups.team": "Party",
   "monsterMonitor.tabGroups.alert": "Alerts",
-  "monsterMonitor.buffSearch.title": "Buff Search and Selection",
-  "monsterMonitor.buffSearch.self": "Search and Add Self-Applied",
-  "monsterMonitor.buffSearch.global": "Search and Add Global Monitor",
   "monsterMonitor.buffSearch.placeholderSelf":
     "Search monster buffs by name or ID to add as self-applied",
   "monsterMonitor.buffSearch.placeholderGlobal":
@@ -2181,29 +2059,22 @@ export const enUSMessages = {
   "monsterMonitor.buffGroups.self.monitorAll": "Monitor all self-applied buffs",
   "monsterMonitor.buffGroups.self.monitorAllDesc":
     "When enabled, every buff this character applies to the monster is shown, with no need to add them one by one",
-  "monsterMonitor.buffGroups.self.monitorAllActive":
-    "All self-applied buffs are monitored; the individual entries below can be ignored",
   "monsterMonitor.buffGroups.global.title": "Global Monitor",
   "monsterMonitor.buffGroups.global.description":
     "Show the buff whenever it appears on the current target monster, regardless of source",
-  "monsterMonitor.buffGroups.removeTitle": "Click to remove",
   "monsterMonitor.buffGroups.empty": "No buffs selected",
   "monsterMonitor.teammate.title": "Teammate Buff Monitor",
   "monsterMonitor.teammate.placeholder": "Search teammate buffs by name or ID",
   "monsterMonitor.teammate.emptySearch": "No matching teammate buffs",
   "monsterMonitor.teammate.groupTitle": "Monitored Teammate Buffs",
-  "monsterMonitor.teammate.styleTitle": "Teammate Buff Matrix Style",
   "monsterMonitor.teammate.columnColorReset": "Reset",
   "monsterMonitor.fantasy.title": "Teammate Fantasies",
-  "monsterMonitor.fantasy.description":
-    "Fantasies your teammates just cast.",
+  "monsterMonitor.fantasy.description": "Fantasies your teammates just cast.",
   "monsterMonitor.fantasy.showAll": "Show all teammate fantasies",
   "monsterMonitor.fantasy.placeholder":
     "Search teammate fantasy name or skill ID",
   "monsterMonitor.fantasy.emptySearch": "No matching teammate fantasies",
-  "monsterMonitor.fantasy.groupTitle": "Teammate Fantasies",
   "monsterMonitor.fantasy.empty": "No teammate fantasies added",
-  "monsterMonitor.fantasy.styleTitle": "Teammate Fantasy Panel Style",
   "monsterMonitor.fantasy.voice.group": "Teammate Fantasy Casts",
   "monsterMonitor.fantasy.voice.title": "Teammate Cast Voice",
   "monsterMonitor.fantasy.voice.description":
@@ -2211,49 +2082,8 @@ export const enUSMessages = {
   "monsterMonitor.fantasy.voice.search":
     "Search a fantasy name or skill ID to announce",
   "monsterMonitor.fantasy.voice.empty": "No fantasies announced yet",
-  "monsterMonitor.fantasy.voice.remove": "Remove",
-  "monsterMonitor.priority.title": "Buff Priority",
-  "monsterMonitor.priority.description":
-    "Customize monster buff display order. Buffs higher in the list are shown first.",
-  "monsterMonitor.priority.placeholder": "Search and add to priority list",
-  "monsterMonitor.priority.emptySearch":
-    "No buffs can be added to priority. Add them to monitoring above first.",
-  "monsterMonitor.priority.remove": "Remove",
-  "monsterMonitor.priority.moveUp": "Move Up",
-  "monsterMonitor.priority.moveDown": "Move Down",
-  "monsterMonitor.priority.empty":
-    "No priority set yet. Use the search box above to add monitored buffs.",
-  "monsterMonitor.alert.title": "Buff Countdown Alerts",
-  "monsterMonitor.alert.description":
-    "Set separate remaining-time thresholds for monster buffs. Matching rows are highlighted in the overlay.",
-  "monsterMonitor.alert.addPlaceholder": "Search monitored buffs and add alert",
-  "monsterMonitor.alert.emptySearch":
-    "No buffs can be added. Add them to monitoring above first and avoid duplicates.",
-  "monsterMonitor.alert.empty": "No monster buff alerts configured",
-  "monsterMonitor.alert.threshold": "Highlight when remaining <= {seconds}s",
-  "monsterMonitor.alert.highlightColor": "Highlight Color",
-  "monsterMonitor.alert.flash": "Flash",
-  "monsterMonitor.alert.remove": "Remove Alert",
-  "monsterMonitor.buffVoice.title": "Buff Voice Broadcast",
-  "monsterMonitor.buffVoice.description":
-    "Choose monitored monster buffs and configure broadcasts for gain, expiring, and loss events.",
-  "monsterMonitor.buffVoice.addPlaceholder":
-    "Search monster buffs to add voice broadcast",
-  "monsterMonitor.buffVoice.emptySearch":
-    "No buffs available; add one to monster monitoring or enable monitor-all for self-applied buffs.",
-  "monsterMonitor.buffVoice.empty":
-    "No monster buff voice broadcasts configured yet",
-  "monsterMonitor.buffVoice.configuredCount": "{count} configured",
-  "monsterMonitor.buffVoice.remove": "Remove broadcast",
   "monsterMonitor.buffVoice.scope.anySource": "Global",
   "monsterMonitor.buffVoice.scope.localPlayerSource": "Self-applied",
-  "monsterMonitor.alias.title": "Display Names",
-  "monsterMonitor.alias.empty":
-    "Select monster buffs to monitor first, then set aliases here.",
-  "monsterMonitor.style.panelTitle": "Text Panel Style",
-  "monsterMonitor.style.gap": "Row Gap",
-  "monsterMonitor.style.columnGap": "Column Gap",
-  "monsterMonitor.style.fontSize": "Font Size",
   "monsterMonitor.style.nameColor": "Name Color",
   "monsterMonitor.style.valueColor": "Value Color",
   "monsterMonitor.style.progressColor": "Progress Bar Color",
@@ -2271,20 +2101,17 @@ export const enUSMessages = {
     "Show countdowns to 0.1s and update progress every 100ms; off shows whole seconds",
   "monsterMonitor.hate.displayTitle": "Hate List Display",
   "monsterMonitor.hate.displayDescription":
-    "Configure the monster hate panel's player limit and style. Control its visibility in Enable Window.",
+    "Set how many characters the hate panel lists, and its style.",
   "monsterMonitor.hate.maxDisplay": "Max Visible Characters",
-  "monsterMonitor.hate.styleTitle": "Hate Panel Style",
-  "monsterMonitor.stun.displayTitle": "Stun Bar Display",
   "monsterMonitor.stun.displayDescription":
     "Show the stamina/stun bar (current/max) for the current attack target. Reaching zero means the monster is staggered and the bar is highlighted.",
   "monsterMonitor.stun.styleTitle": "Stun Bar Panel Style",
-  "monsterMonitor.hp.displayTitle": "HP Bar Display",
   "monsterMonitor.hp.displayDescription":
     "Show the health bar (current/max) for the current attack target.",
   "monsterMonitor.hp.styleTitle": "HP Bar Panel Style",
   "monsterMonitor.roster.displayTitle": "Battle Roster",
   "monsterMonitor.roster.displayDescription":
-    "Lists the HP of every monster you and your teammates are fighting. Your target is pinned to the top and every boss gets its own row; the first few normal and elite monsters in rank order get rows too, and the rest are folded into one strip of mini bars instead of being hidden. Control its visibility in Enable Window.",
+    "Lists the HP of every monster you and your teammates are fighting. Your target is pinned to the top and every boss gets its own row; the first few normal and elite monsters in rank order get rows too, and the rest are folded into one strip of mini bars instead of being hidden.",
   "monsterMonitor.roster.normalRows":
     "Normal and elite monsters listed by name",
   "monsterMonitor.roster.normalRowsHint":
@@ -2305,7 +2132,6 @@ export const enUSMessages = {
     "Ground distance to you in meters, to tell same-name monsters apart.",
   "monsterMonitor.roster.skills.title":
     "Watched skills (shown at the end of roster rows)",
-  "monsterMonitor.roster.skills.voiceTitle": "Voice Broadcast",
   "monsterMonitor.roster.skills.voiceHint":
     '"On trigger" is announced when a monster on the roster casts this skill (a cast-bar skill when its bar starts); several monsters casting at the same moment are announced once. "x seconds before ready" follows the gray countdown at the end of the row: both the battle-start window and the cooldown after a cast are announced, each monster on its own, and monsters due at about the same time share one line. It marks the earliest possible cast; the monster may wait longer. Also works while the roster panel is hidden. Mechanic objects outside the hate lists are not on the roster; set those up in the Monster Skills panel.',
   "monsterMonitor.roster.skills.voiceNoTiming":
@@ -2319,7 +2145,6 @@ export const enUSMessages = {
     "Skills triggered by scripts (several monsters casting at once, for example) cannot be predicted; they only flash when cast.",
   "monsterMonitor.roster.skills.caveatInterrupt":
     "An interrupted cast can have a longer cooldown, so “Ready” may show early.",
-  "monsterMonitor.roster.skills.listTitle": "Watched",
   "monsterMonitor.roster.skills.empty": "No watched skill",
   "monsterMonitor.roster.skills.label": "Short name",
   "monsterMonitor.roster.skills.customCooldown": "Cooldown",
@@ -2340,7 +2165,6 @@ export const enUSMessages = {
   "monsterMonitor.roster.skills.monsterNoSkills":
     "No skill data for this monster",
   "monsterMonitor.roster.skills.searchTitle": "Add by skill name or id",
-  "monsterMonitor.roster.styleTitle": "Battle Roster Panel Style",
   "monsterMonitor.roster.panelWidth": "Panel Width",
   "monsterMonitor.roster.panelWidthHint":
     "Width of the HP column, excluding skills on the right. Long names end in an ellipsis; values wrap when space is limited.",
@@ -2367,27 +2191,22 @@ export const enUSMessages = {
   "monsterMonitor.monsterSkill.title": "Monster Skills",
   "monsterMonitor.monsterSkill.description":
     "When any nearby monster casts a listed skill, its name appears on the monster overlay for the configured number of seconds; a recast restarts the timer. Unlike Boss DBM this needs no server-side warning marker, so any monster skill can be watched.",
-  "monsterMonitor.monsterSkill.searchTitle": "Add Skill",
   "monsterMonitor.monsterSkill.searchPlaceholder":
     "Search by skill name, alias or ID",
   "monsterMonitor.monsterSkill.searchHint":
     "Skills missing from the game data can be added by typing their full ID. Boss skill IDs are shown on the skill markers of the history timeline.",
   "monsterMonitor.monsterSkill.emptySearch": "No matching skills found.",
   "monsterMonitor.monsterSkill.added": "Added",
-  "monsterMonitor.monsterSkill.listTitle": "Watch List",
   "monsterMonitor.monsterSkill.empty": "No skills added yet.",
-  "monsterMonitor.monsterSkill.label": "Alias",
   "monsterMonitor.monsterSkill.displaySeconds": "Show for (s)",
   "monsterMonitor.monsterSkill.countdown": "Countdown",
   "monsterMonitor.monsterSkill.countdownHint":
     "Shows the remaining seconds and a progress bar; the row disappears when the countdown ends. Useful when this skill is followed by another one a fixed number of seconds later.",
-  "monsterMonitor.monsterSkill.voice.title": "Voice Broadcast",
   "monsterMonitor.monsterSkill.voice.delay":
     "Start playback after {seconds} seconds",
   "monsterMonitor.monsterSkill.voice.countdown": "Use countdown voice",
   "monsterMonitor.monsterSkill.voice.countdownHint":
     "After the selected phrase, use the Countdown Digits to count down the remaining skill display time, starting at up to 10",
-  "monsterMonitor.monsterSkill.styleTitle": "Panel Style",
   "monsterMonitor.entityDuration.title": "Entity Duration",
   "monsterMonitor.entityDuration.description":
     "Watches nearby entities by id (e.g. Scythe Cart). The countdown starts when the entity appears and the row disappears with it. Use a preset or enter any entity id.",
@@ -2396,6 +2215,7 @@ export const enUSMessages = {
     "For debugging: the Entity Duration area also shows entities you create that are not on the list, as name#id ×count, with the seconds since they appeared on the right. Use that id and duration to add an entry. Listed entities stay on top. Needs the monster monitor on and the Entity Duration area shown.",
   "monsterMonitor.entityDuration.presetsTitle": "Presets",
   "monsterMonitor.entityDuration.presetAdded": "Added",
+  "monsterMonitor.entityDuration.addTitle": "Add entities",
   "monsterMonitor.entityDuration.manualTitle": "Add Manually",
   "monsterMonitor.entityDuration.monsterId": "Entity ID",
   "monsterMonitor.entityDuration.label": "Label",
@@ -2411,27 +2231,21 @@ export const enUSMessages = {
   "monsterMonitor.entityDuration.add": "Add",
   "monsterMonitor.entityDuration.invalidId":
     "Enter a valid positive integer entity id",
-  "monsterMonitor.entityDuration.listTitle": "Watch List",
   "monsterMonitor.entityDuration.empty": "No entity watches yet.",
-  "monsterMonitor.entityDuration.styleTitle": "Panel Style",
   "monsterMonitor.entityDuration.noDuration": "No countdown",
-  "monsterMonitor.entityDuration.voice.title": "Voice Broadcast",
   "monsterMonitor.entityDuration.voice.hint":
     '"Broadcast x seconds before" requires a duration; changing the duration re-times entities that already exist.',
   "monsterMonitor.bossDbm.title": "Boss Mechanics (DBM)",
   "monsterMonitor.bossDbm.description":
-    "Show Boss mechanic warning bars with skill name and countdown. Toggle visibility under Enable Window.",
-  "monsterMonitor.bossDbm.alias.title": "Skill Aliases",
+    "Shows Boss mechanic warning bars with the skill name and a countdown.",
+  "monsterMonitor.bossDbm.alias.title": "Skill names & voice",
   "monsterMonitor.bossDbm.alias.description":
-    "Search Boss skills and set custom display names that override the default skill names.",
+    "Add Boss skills to rename them or set up voice lines. Skills not on the list still show.",
   "monsterMonitor.bossDbm.alias.searchPlaceholder": "Search skill name or ID",
   "monsterMonitor.bossDbm.alias.emptySearch": "No matching Boss skills found.",
   "monsterMonitor.bossDbm.alias.empty":
-    "No aliases set yet. Search above and add a skill first.",
-  "monsterMonitor.bossDbm.alias.remove": "Remove",
-  "monsterMonitor.bossDbm.voice.title": "Voice Broadcast",
+    "No skills yet. Search above and add one.",
   "monsterMonitor.buff.title": "Target Buffs",
-  "monsterMonitor.buffFallback": "Buff {id}",
   "monsterOverlay.edit.title":
     "Edit Mode - Drag to Adjust Monster Monitor Position",
   "monsterOverlay.edit.resetPosition": "Reset Position",
@@ -2508,28 +2322,33 @@ export const enUSMessages = {
   "hudEdit.layer.minimap": "Dungeon Mechanics",
   "hudEdit.layer.damage": "Skill Damage Display",
   "hudEdit.layerOff": "Off",
-  "hudEdit.layerOffHint": "This feature is off. It only shows while editing, so you can place it in advance.",
+  "hudEdit.layerOffHint":
+    "This feature is off. It only shows while editing, so you can place it in advance.",
   "hudEdit.panels": "Panels ({count})",
   "hudEdit.panelsEmpty": "No panels are shown",
   "hudEdit.offscreenTag": "Off screen",
   "hudEdit.offscreen": "{count} panel(s) are off screen",
   "hudEdit.moveIntoView": "Bring all back on screen",
-  "hudEdit.gameChanged": "The game window moved or changed size; the panels are still placed for the old one",
+  "hudEdit.gameChanged":
+    "The game window moved or changed size; the panels are still placed for the old one",
   "hudEdit.followGame": "Move panels with it",
   "hudEdit.ignore": "Ignore",
   "hudEdit.snap": "Snap",
-  "hudEdit.snapHint": "Aligns to other panels, the screen centre and the game window while dragging. Hold Alt to drag freely, Shift to move along one axis.",
+  "hudEdit.snapHint":
+    "Aligns to other panels, the screen centre and the game window while dragging. Hold Alt to drag freely, Shift to move along one axis.",
   "hudEdit.monitor": "Switch Monitor",
   "hudEdit.dockBottom": "Move toolbar to the bottom",
   "hudEdit.dockTop": "Move toolbar to the top",
   "hudEdit.resetPanel": "Reset This Panel",
   "hudEdit.revert": "Undo Changes",
   "hudEdit.resetPositions": "Reset Positions",
-  "hudEdit.resetPositionsHint": "Lays the shown panels out side by side without overlap",
+  "hudEdit.resetPositionsHint":
+    "Lays the shown panels out side by side without overlap",
   "hudEdit.resetSizes": "Reset Sizes",
   "hudEdit.confirmReset": "Click again to confirm",
   "hudEdit.done": "Done",
-  "hudEdit.keyboardHint": "Drag empty space to move all panels; select a panel to nudge it with the arrow keys (Shift for bigger steps), Tab to switch panels, Esc to exit",
+  "hudEdit.keyboardHint":
+    "Drag empty space to move all panels; select a panel to nudge it with the arrow keys (Shift for bigger steps), Tab to switch panels, Esc to exit",
   "hudEdit.resizeHandle": "Resize “{name}”",
   "hudEdit.gameWindow": "Game window",
   "hudEdit.panelRole": "movable panel",
@@ -2933,18 +2752,23 @@ export const enUSMessages = {
   "voice.tabs.advanced": "Advanced",
   "voice.generate.preparing": "Preparing to generate…",
   "voice.generate.progress": "Generating: {done} done, {failed} failed",
-  "voice.generate.skipped": "Skipped {count} broadcast(s) whose voice can't generate right now",
+  "voice.generate.skipped":
+    "Skipped {count} broadcast(s) whose voice can't generate right now",
   "voice.overview.defaultVoice": "Default voice: ",
   "voice.overview.changeVoice": "Change voice",
-  "voice.overview.counts": "{total} broadcasts: {ready} ready, {pending} to generate, {mismatched} in another voice",
-  "voice.overview.regenerateMismatched": "Regenerate in current voice ({count})",
-  "voice.overview.regenerateMismatched.hint": "Regenerates audio made with a voice other than the one now in use; the old audio keeps playing until then",
+  "voice.overview.counts":
+    "{total} broadcasts: {ready} ready, {pending} to generate, {mismatched} in another voice",
+  "voice.overview.regenerateMismatched":
+    "Regenerate in current voice ({count})",
+  "voice.overview.regenerateMismatched.hint":
+    "Regenerates audio made with a voice other than the one now in use; the old audio keeps playing until then",
   "voice.overview.filter.all": "All",
   "voice.overview.filter.pending": "To generate",
   "voice.overview.filter.mismatched": "Other voice",
   "voice.bindings.column.voice": "Voice",
   "voice.voices.title": "Default voice",
-  "voice.voices.description": "The voice audio is generated with; switch any time. A single broadcast on a feature page can still pick a preset language or an HTTP service of its own.",
+  "voice.voices.description":
+    "The voice audio is generated with; switch any time. A single broadcast on a feature page can still pick a preset language or an HTTP service of its own.",
   "voice.voices.label.preset": "Preset · {language}",
   "voice.voices.label.clone": "Clone · {name}",
   "voice.voices.label.fineTuned": "Fine-tuned · {name}",
@@ -2953,19 +2777,24 @@ export const enUSMessages = {
   "voice.voices.label.imported": "Imported audio",
   "voice.voices.label.removed": "Removed voice",
   "voice.voices.label.mixed": "Several voices",
-  "voice.voices.mismatchHint": "Differs from the voice now in use ({voice}); regenerate to update",
+  "voice.voices.mismatchHint":
+    "Differs from the voice now in use ({voice}); regenerate to update",
   "voice.voices.preset.title": "Preset voice",
-  "voice.voices.preset.subtitle": "Ships with the app and follows the UI language ({language})",
+  "voice.voices.preset.subtitle":
+    "Ships with the app and follows the UI language ({language})",
   "voice.voices.clone.subtitle": "Cloned voice",
-  "voice.voices.clone.draftSubtitle": "Cloned voice · extracted the first time it generates",
+  "voice.voices.clone.draftSubtitle":
+    "Cloned voice · extracted the first time it generates",
   "voice.voices.clone.delete": "Delete voice",
-  "voice.voices.clone.deleteConfirm": "Delete the voice \"{name}\"? Audio made with it still plays but is marked as needing regeneration.",
+  "voice.voices.clone.deleteConfirm":
+    'Delete the voice "{name}"? Audio made with it still plays but is marked as needing regeneration.',
   "voice.voices.clone.discard": "Discard this cloned voice",
   "voice.voices.clone.name": "Voice name",
   "voice.voices.clone.pickReference": "Select reference audio (WAV)",
   "voice.voices.clone.pickReferenceTitle": "Select reference audio",
   "voice.voices.clone.keepReference": "Keep the reference audio file",
-  "voice.voices.clone.hint": "Use 5–10 seconds of clean audio with a single speaker. It becomes the default voice and is extracted the first time it generates audio.",
+  "voice.voices.clone.hint":
+    "Use 5–10 seconds of clean audio with a single speaker. It becomes the default voice and is extracted the first time it generates audio.",
   "voice.voices.clone.add": "Add",
   "voice.voices.fineTuned.subtitle": "Fine-tuned voice · {speaker}",
   "voice.voices.http.subtitle": "HTTP service · {endpoint}",
@@ -2975,9 +2804,10 @@ export const enUSMessages = {
   "voice.voices.addClone": "Cloned voice",
   "voice.voices.addHttp": "HTTP service",
   "voice.voices.addFineTuned": "Import fine-tuned voice",
-  "voice.voices.model.needed": "Preset, cloned and fine-tuned voices need the local voice model; HTTP services don't.",
+  "voice.voices.model.needed":
+    "Preset, cloned and fine-tuned voices need the local voice model; HTTP services don't.",
   "voice.voices.model.corrupt": "The voice model is damaged: {reason}",
-  "voice.voices.model.openAdvanced": "Fix it under \"Advanced\"",
+  "voice.voices.model.openAdvanced": 'Fix it under "Advanced"',
   "voice.voices.problem.unavailable": "The default voice is unavailable",
   "voice.phrases.language": "Language",
   "voice.phrases.more": "More actions",
@@ -3199,7 +3029,8 @@ export const enUSMessages = {
   "voice.binding.finishBefore.hint":
     "Start earlier by the length of the audio so it has finished with {seconds}s left; unchecked, it only starts with {seconds}s left",
   "voice.binding.countdown": "Count down",
-  "voice.binding.countdown.hint": "After the phrase, count the remaining seconds (from 10 at most) over any other voice; stops at once when the subject is refreshed or gone. Pick the voice of the digits under \"Countdown Digits\" at the bottom of Voice Broadcasting > Voices",
+  "voice.binding.countdown.hint":
+    'After the phrase, count the remaining seconds (from 10 at most) over any other voice; stops at once when the subject is refreshed or gone. Pick the voice of the digits under "Countdown Digits" at the bottom of Voice Broadcasting > Voices',
   "voice.binding.tryPlay": "Preview",
   "voice.binding.pendingGeneration": "Pending generation",
   "voice.binding.playFailed":
@@ -3219,8 +3050,10 @@ export const enUSMessages = {
   "voice.alerts.title": "Match and Ready Check Alerts",
   "voice.alerts.description":
     "Play a one-time cue through the existing voice pipeline when a match is found, a ready check starts, or a dungeon vote begins.",
-  "voice.alerts.voiceDisabled": "Voice broadcasting is currently disabled. Enable it on the \"Broadcasts\" tab first.",
-  "voice.alerts.generationHint": "By default a preset recording in the app language is played. After switching to custom text, click \"Generate audio\" to generate it with the default voice.",
+  "voice.alerts.voiceDisabled":
+    'Voice broadcasting is currently disabled. Enable it on the "Broadcasts" tab first.',
+  "voice.alerts.generationHint":
+    'By default a preset recording in the app language is played. After switching to custom text, click "Generate audio" to generate it with the default voice.',
   "voice.alerts.event": "When the notification arrives",
   "voice.alerts.matchReady.title": "Match Found",
   "voice.alerts.matchReady.description":
@@ -3305,7 +3138,6 @@ export const enUSMessages = {
     "Understated grays that stay out of the way",
   "share.entry.share": "Share",
   "share.entry.import": "Import",
-  "share.entry.sharePage": "Share this page",
   "share.common.back": "Back",
   "share.common.next": "Next",
   "share.section.skill": "Skill monitor",
@@ -3379,7 +3211,8 @@ export const enUSMessages = {
   "share.publish.copyText": "Copy as text",
   "share.publish.exported": "Exported",
   "share.publish.copied": "Copied; paste it to share",
-  "share.publish.tooLarge": "This is over {limit} MB and could not be imported again (custom audio and damage-number fonts take the most room). Turn off “Include custom audio” or pick fewer items, then try again.",
+  "share.publish.tooLarge":
+    "This is over {limit} MB and could not be imported again (custom audio and damage-number fonts take the most room). Turn off “Include custom audio” or pick fewer items, then try again.",
   "share.publish.failed": "Share failed",
   "share.import.title": "Import",
   "share.import.titleOf": "Import “{name}”",
@@ -3392,8 +3225,10 @@ export const enUSMessages = {
     "A whole-loadout file (old format); it imports as a new loadout by default",
   "share.import.target": "Import into",
   "share.import.targetCurrent": "Current loadout “{name}”",
-  "share.import.sharedWith": "These loadouts share the same profiles and change too: {names}",
-  "share.import.relayout": "Panel positions will be adjusted to your game window (author {from} → you {to})",
+  "share.import.sharedWith":
+    "These loadouts share the same profiles and change too: {names}",
+  "share.import.relayout":
+    "Panel positions will be adjusted to your game window (author {from} → you {to})",
   "share.import.targetNew": "New loadout",
   "share.import.targetOther": "Another loadout",
   "share.import.audio": "{count} custom audio clips included",
@@ -3404,12 +3239,14 @@ export const enUSMessages = {
     "A {className} skill; the target loadout is another class",
   "share.import.unsupported": "{count} items need a newer app and were skipped",
   "share.import.unfit": "No room: the list is full, so this is not imported",
-  "share.import.unfitCount": "{count} items have no room (a full list, e.g. at most 10 monitored skills) and are not imported",
+  "share.import.unfitCount":
+    "{count} items have no room (a full list, e.g. at most 10 monitored skills) and are not imported",
   "share.import.invalid": "{count} items are invalid and were skipped",
   "share.import.counts":
     "{added} new, {replaced} replaced; {voice} voice bindings",
   "share.import.skipVersion": "Skip v{rev}",
-  "share.import.skipped": "Skipped v{rev}; you'll be told about the next version",
+  "share.import.skipped":
+    "Skipped v{rev}; you'll be told about the next version",
   "share.import.confirm": "Import",
   "share.import.failed": "Import failed",
   "share.import.error.tooLarge": "The file is too large",
@@ -3420,7 +3257,8 @@ export const enUSMessages = {
   "share.done.summary": "Imported: {added} new, {replaced} replaced",
   "share.done.voice":
     "{count} voice bindings; generate the missing voices on the Voice page",
-  "share.done.skipped": "{count} items had no room (a full list) and were not imported",
+  "share.done.skipped":
+    "{count} items had no room (a full list) and were not imported",
   "share.done.failedClips":
     "{count} custom clips failed to import and read their text instead",
   "share.done.toVoice": "Generate voices",
@@ -3429,11 +3267,13 @@ export const enUSMessages = {
   "share.done.close": "Done",
   "routes.tools.market": "Share Codes",
   "share.market.page.title": "Share Codes",
-  "share.market.page.description": "Import someone's setup from a share code, or turn yours into one",
+  "share.market.page.description":
+    "Import someone's setup from a share code, or turn yours into one",
   "share.market.page.importFile": "Import a file",
   "share.market.page.publish": "Share current loadout",
   "share.market.page.openTitle": "Open a share code",
-  "share.market.page.openHint": "Share codes look like RL-XXXX-XXXX. Open one to see its screenshots, contents and voice lines, then pick the loadout and the items in the import wizard.",
+  "share.market.page.openHint":
+    "Share codes look like RL-XXXX-XXXX. Open one to see its screenshots, contents and voice lines, then pick the loadout and the items in the import wizard.",
   "share.market.lookup.placeholder": "RL-XXXX-XXXX",
   "share.market.lookup.button": "Look up",
   "share.market.lookup.meta": "{author} · version {rev} · {date}",
@@ -3448,59 +3288,81 @@ export const enUSMessages = {
   "share.market.report.sent": "Report sent, thanks",
   "share.market.publish.button": "Create share code",
   "share.market.publish.uploading": "Uploading…",
-  "share.market.publish.hint": "Creating a share code uploads the selected items (and the custom audio, if ticked) to bptimer.cn. Anyone with the code can view and import them; you can update or delete the share later on the Share Codes page.",
+  "share.market.publish.hint":
+    "Creating a share code uploads the selected items (and the custom audio, if ticked) to bptimer.cn. Anyone with the code can view and import them; you can update or delete the share later on the Share Codes page.",
   "share.market.publish.done": "Share code created",
   "share.market.publish.revised": "Version {rev} published under the same code",
-  "share.market.publish.manageHint": "Publish new versions, rename or delete it on the Share Codes page. Export your author credential in App Settings before reinstalling.",
+  "share.market.publish.manageHint":
+    "Publish new versions, rename or delete it on the Share Codes page. Export your author credential in App Settings before reinstalling.",
   "share.market.revision.title": "New version: {name}",
   "share.market.revision.source": "Take items from",
   "share.market.revision.changelog": "What changed (optional)",
-  "share.market.revision.keepsCode": "The code and link stay the same; the next lookup gets the new version.",
+  "share.market.revision.keepsCode":
+    "The code and link stay the same; the next lookup gets the new version.",
   "share.market.revision.publish": "Publish version",
   "share.market.copyCode": "Copy code",
   "share.market.codeCopied": "Code copied",
   "share.market.copyFailed": "Couldn't copy",
   "share.market.mine.title": "My shares",
   "share.market.mine.refresh": "Refresh",
-  "share.market.mine.empty": "No shares yet. Click “Share current loadout” and pick “Create share code” in the last step.",
-  "share.market.mine.meta": "Version {rev} · {date} · {count} items · imported {imports} times",
+  "share.market.mine.empty":
+    "No shares yet. Click “Share current loadout” and pick “Create share code” in the last step.",
+  "share.market.mine.meta":
+    "Version {rev} · {date} · {count} items · imported {imports} times",
   "share.market.mine.newVersion": "New version",
   "share.market.mine.edit": "Edit title",
   "share.market.mine.save": "Save",
   "share.market.mine.delete": "Delete share",
-  "share.market.mine.deleteConfirm": "Deleting “{name}” disables its code right away. Players who already imported it keep their copy.",
+  "share.market.mine.deleteConfirm":
+    "Deleting “{name}” disables its code right away. Players who already imported it keep their copy.",
   "share.market.mine.deleted": "Deleted",
-  "share.market.mine.credentialHint": "Shares belong to this install's anonymous credential. Export it before reinstalling or moving to another PC:",
+  "share.market.mine.credentialHint":
+    "Shares belong to this install's anonymous credential. Export it before reinstalling or moving to another PC:",
   "share.market.mine.credentialLink": "App Settings → Author credential",
-  "share.market.error.offline": "Can't reach bptimer.cn; check your connection and retry",
-  "share.market.error.bad_response": "The server sent something unexpected; try again later",
-  "share.market.error.invalid_bundle": "This share is invalid and can't be uploaded",
-  "share.market.error.audio_mismatch": "A custom clip is damaged; re-import it on the Voice page and retry",
-  "share.market.error.audio_quota_exceeded": "Custom audio exceeds 30 MB; untick the custom audio or share fewer items",
-  "share.market.error.corrupt_download": "The download was incomplete; try again",
+  "share.market.error.offline":
+    "Can't reach bptimer.cn; check your connection and retry",
+  "share.market.error.bad_response":
+    "The server sent something unexpected; try again later",
+  "share.market.error.invalid_bundle":
+    "This share is invalid and can't be uploaded",
+  "share.market.error.audio_mismatch":
+    "A custom clip is damaged; re-import it on the Voice page and retry",
+  "share.market.error.audio_quota_exceeded":
+    "Custom audio exceeds 30 MB; untick the custom audio or share fewer items",
+  "share.market.error.corrupt_download":
+    "The download was incomplete; try again",
   "share.market.error.invalid_code": "That isn't a valid share code",
-  "share.market.error.no_credential": "This install has no author credential yet (it never created a share code)",
-  "share.market.error.invalid_credential": "Not a valid author credential, or the server no longer knows it",
+  "share.market.error.no_credential":
+    "This install has no author credential yet (it never created a share code)",
+  "share.market.error.invalid_credential":
+    "Not a valid author credential, or the server no longer knows it",
   "share.market.error.io": "Couldn't read or write the file",
-  "share.market.error.unauthorized": "Your credential expired; retry to get a new one",
+  "share.market.error.unauthorized":
+    "Your credential expired; retry to get a new one",
   "share.market.error.client_banned": "This install is banned from sharing",
   "share.market.error.rate_limited": "Daily limit reached; try again tomorrow",
-  "share.market.error.quota_exceeded": "Share or storage limit reached; delete old shares first",
-  "share.market.error.content_rejected": "The title, description or items contain disallowed text",
+  "share.market.error.quota_exceeded":
+    "Share or storage limit reached; delete old shares first",
+  "share.market.error.content_rejected":
+    "The title, description or items contain disallowed text",
   "share.market.error.upgrade_required": "Update the app to use share codes",
   "share.market.error.not_found": "No share with that code",
   "share.market.error.gone": "This share was deleted or taken down",
   "share.market.error.not_owner": "Only the author can change this share",
   "share.market.error.payload_too_large": "Too large; share fewer items",
-  "share.market.error.invalid_audio": "A custom clip isn't supported (WAV, 0.2–30 seconds)",
+  "share.market.error.invalid_audio":
+    "A custom clip isn't supported (WAV, 0.2–30 seconds)",
   "share.market.error.generic": "Failed ({code}): {message}",
   "appSettings.authorCredential.title": "Author credential",
-  "appSettings.authorCredential.description": "Your share codes belong to this install's anonymous credential. Import it after reinstalling or on a new PC to keep managing your shares.",
-  "appSettings.authorCredential.warning": "The file works like a password: whoever has it can change or delete your shares. Don't give it to anyone.",
+  "appSettings.authorCredential.description":
+    "Your share codes belong to this install's anonymous credential. Import it after reinstalling or on a new PC to keep managing your shares.",
+  "appSettings.authorCredential.warning":
+    "The file works like a password: whoever has it can change or delete your shares. Don't give it to anyone.",
   "appSettings.authorCredential.export": "Export credential",
   "appSettings.authorCredential.import": "Import credential",
   "appSettings.authorCredential.exported": "Exported",
-  "appSettings.authorCredential.imported": "Imported; found {count} shares. Team sharing switches to it on its next reconnect.",
+  "appSettings.authorCredential.imported":
+    "Imported; found {count} shares. Team sharing switches to it on its next reconnect.",
   "share.market.author": "Player#{id}",
   "share.market.tabs.discover": "Discover",
   "share.market.tabs.mine": "My shares",
@@ -3511,8 +3373,10 @@ export const enUSMessages = {
   "share.market.spec.label": "For spec",
   "share.market.spec.general": "Any spec",
   "share.market.publish.public": "Also list it in the public market",
-  "share.market.publish.publicHint": "The first time needs a moderator's approval; the share code works meanwhile. Once approved, other players find it under Discover.",
-  "share.market.publish.pendingReview": "Submitted for the public market; it appears there once approved.",
+  "share.market.publish.publicHint":
+    "The first time needs a moderator's approval; the share code works meanwhile. Once approved, other players find it under Discover.",
+  "share.market.publish.pendingReview":
+    "Submitted for the public market; it appears there once approved.",
   "share.market.status.unlisted": "Share code only",
   "share.market.status.pending": "Public · in review",
   "share.market.status.approved": "Public · approved",
@@ -3523,8 +3387,10 @@ export const enUSMessages = {
   "share.market.mine.makePublic": "List in market",
   "share.market.mine.makeUnlisted": "Share code only",
   "share.market.mine.madePublic": "Listed in the public market",
-  "share.market.mine.madeUnlisted": "Removed from the market; the share code still works",
-  "share.market.discover.search": "Search titles, descriptions, tags, items or authors",
+  "share.market.mine.madeUnlisted":
+    "Removed from the market; the share code still works",
+  "share.market.discover.search":
+    "Search titles, descriptions, tags, items or authors",
   "share.market.discover.specCurrent": "Current spec: {name}",
   "share.market.discover.specUnknown": "Current spec (not detected)",
   "share.market.discover.specAny": "Any spec",
@@ -3536,13 +3402,15 @@ export const enUSMessages = {
   "share.market.discover.sortBy.imports": "Most imported",
   "share.market.discover.sortBy.likes": "Most liked",
   "share.market.discover.retry": "Retry",
-  "share.market.discover.empty": "Nothing matches. Try “Any spec” or other words.",
+  "share.market.discover.empty":
+    "Nothing matches. Try “Any spec” or other words.",
   "share.market.discover.updated": "updated {date}",
   "share.market.discover.imports": "{count} imports",
   "share.market.discover.like": "Like",
   "share.market.discover.needsUpdate": "Needs a newer app",
   "share.market.discover.more": "Show more",
-  "share.market.imported.empty": "Shares imported from codes or the market appear here, with a notice when the author publishes a new version.",
+  "share.market.imported.empty":
+    "Shares imported from codes or the market appear here, with a notice when the author publishes a new version.",
   "share.market.imported.newer": "New version v{rev}",
   "share.market.imported.gone": "Deleted or taken down",
   "share.market.imported.meta": "{author} · imported version {rev} · {date}",
@@ -3550,24 +3418,32 @@ export const enUSMessages = {
   "share.market.imported.loadoutMissing": "its loadout was deleted",
   "share.market.imported.viewUpdate": "Review update",
   "share.market.imported.remove": "Forget",
-  "share.market.imported.localEdit": "You edited this; the update overwrites it",
-  "share.market.imported.updateFrom": "You imported version {from}; this is version {to}. Only what the author changed is preselected.",
-  "share.market.error.public_disabled": "The public market is not open yet; share codes still work",
-  "share.market.error.images_need_public": "Only shares in the public market can have screenshots",
-  "share.market.error.invalid_image": "A screenshot cannot be used; try another picture",
+  "share.market.imported.localEdit":
+    "You edited this; the update overwrites it",
+  "share.market.imported.updateFrom":
+    "You imported version {from}; this is version {to}. Only what the author changed is preselected.",
+  "share.market.error.public_disabled":
+    "The public market is not open yet; share codes still work",
+  "share.market.error.images_need_public":
+    "Only shares in the public market can have screenshots",
+  "share.market.error.invalid_image":
+    "A screenshot cannot be used; try another picture",
   "share.market.detail.back": "Back",
   "share.market.detail.import": "Import…",
   "share.market.detail.importUpdate": "Import the new version…",
-  "share.market.detail.importHint": "Choose the loadout and the items in the import wizard.",
+  "share.market.detail.importHint":
+    "Choose the loadout and the items in the import wizard.",
   "share.market.detail.loading": "Loading the share…",
   "share.market.detail.contents": "What it holds",
   "share.market.detail.voice": "Voice lines ({count})",
-  "share.market.detail.voiceHint": "After importing, generate these with your own voice on the Voice page; audio the author attached plays with ▶.",
+  "share.market.detail.voiceHint":
+    "After importing, generate these with your own voice on the Voice page; audio the author attached plays with ▶.",
   "share.market.detail.clips": "Author's audio ({count})",
   "share.market.detail.play": "Listen",
   "share.market.detail.playFailed": "Could not play this clip",
   "share.market.images.label": "Screenshots",
-  "share.market.images.hint": "Up to {max}: pick files, drop them, or paste with Ctrl+V. Hide character names, UIDs and chat first; changes show at once.",
+  "share.market.images.hint":
+    "Up to {max}: pick files, drop them, or paste with Ctrl+V. Hide character names, UIDs and chat first; changes show at once.",
   "share.market.images.add": "Add screenshot",
   "share.market.images.uploading": "Uploading…",
   "share.market.images.remove": "Remove screenshot",
@@ -3600,7 +3476,8 @@ export const enUSMessages = {
   "hudDomain.toggle.hide": "Hide overlay",
   "hudDomain.status.on": "Overlay on",
   "hudDomain.status.dailyHidden": "Overlay on · hidden in daily scenes",
-  "hudDomain.status.unsupportedScene": "Overlay on · not available in this scene",
+  "hudDomain.status.unsupportedScene":
+    "Overlay on · not available in this scene",
   "hudDomain.status.off": "Overlay off",
   "dps.live.show": "Open DPS window",
   "dps.live.hide": "Close DPS window",
@@ -3608,14 +3485,138 @@ export const enUSMessages = {
   "dps.live.status.off": "DPS window closed",
   "hudEdit.open": "Edit layout",
   "hudPanel.showOnOverlay": "Show on overlay",
-  "hudPanel.showOnOverlayHint": "When off, this panel is not drawn on the game overlay. The settings below are kept.",
-  "hudPanel.domainOff": "The {name} overlay is off; this panel shows once it is on.",
+  "hudPanel.showOnOverlayHint":
+    "When off, this panel is not drawn on the game overlay. The settings below are kept.",
+  "hudPanel.showOnOverlayVoiceHint":
+    "When off, this panel is not drawn on the game overlay, but its voice announcements still play. The settings below are kept.",
+  "hudPanel.domainOff":
+    "The {name} overlay is off; this panel shows once it is on.",
+  "monitorUi.moveUp": "Move up",
+  "monitorUi.moveDown": "Move down",
+  "monitorUi.remove": "Remove",
+  "monitorUi.name": "Display name",
+  "monitorUi.voice": "Voice",
+  "monitorUi.showOnPanel": "On panel",
+  "monitorUi.showOnPanelHint": "Off: not drawn on the panel; voice still plays",
+  "monitorUi.monitorAllActive":
+    "On: the picks below are ignored until you turn it off.",
+  "panelStyle.title": "Style",
+  "panelStyle.gap": "Row gap",
+  "panelStyle.columnGap": "Name–value gap",
+  "panelStyle.fontSize": "Font size",
+  "buffSettings.tabGroup": "Settings",
+  "buffSettings.tab": "Buff settings",
+  "buffSettings.title": "Buff settings",
+  "buffSettings.description":
+    "Every buff this profile shows anywhere is listed here. Open one to change its name, icon, countdown alert and voice.",
+  "buffSettings.monsterDescription":
+    "Target buffs (self-applied and watched for anyone) and teammate buffs are listed here. Open one to change its name, countdown alert and voice.",
+  "buffSettings.monsterAllSelf":
+    "“All buffs I apply” is on: any buff can have an alert and voice.",
+  "buffSettings.categories":
+    "Monitored by category: {names}. Their buffs are not listed one by one; search for one in the box above to set it up.",
+  "buffSettings.empty":
+    "This profile shows no buffs yet. Buffs you add on the other tabs appear here.",
+  "buffSettings.search":
+    "Search by name or ID; any buff can get a name and icon",
+  "buffSettings.searchNameOnly":
+    "Search by name or ID; any buff can get a name",
+  "buffSettings.otherResults": "Buffs not on the list: click one to set it up",
+  "buffSettings.watchFirst":
+    "Add this buff to a display area on this page to give it an alert and voice; removing it from every area deletes them.",
+  "buffSettings.monsterWatchFirst":
+    "Add this buff to “Self-Applied” or “Global Monitor” to give it an alert and voice; taking it out deletes them.",
+  "buffSettings.settings": "Settings",
+  "buffSettings.dialogHint":
+    "The name and icon are shared by every profile; the alert and voice belong to this profile.",
+  "buffSettings.customized.title": "Other renamed or re-iconed buffs ({count})",
+  "buffSettings.customized.description":
+    "Buffs this profile does not show that have a name or icon of yours; change or reset them here.",
+  "buffSettings.name": "Name",
+  "buffSettings.icon": "Icon",
+  "buffSettings.shared": "Shared by all profiles",
+  "buffSettings.alert": "Countdown alert",
+  "buffSettings.alertAdd": "Add alert",
+  "buffSettings.alertRemove": "Remove alert",
+  "buffSettings.badge.name": "Renamed",
+  "buffSettings.badge.icon": "Custom icon",
+  "buffSettings.badge.alert": "Alert",
+  "buffSettings.badge.voice": "Voice",
+  "buffSettings.usage.icon": "Icons",
+  "buffSettings.usage.group": "Group: {name}",
+  "buffSettings.usage.panel": "Panel: {name}",
+  "buffSettings.usage.coverage": "Coverage",
+  "buffSettings.usage.resource": "Resource bar",
+  "buffSettings.usage.pinned": "Pinned",
+  "buffSettings.usage.self": "Self-applied",
+  "buffSettings.usage.global": "Anyone",
+  "buffSettings.usage.teammate": "Teammate",
+  "buffChip.pin": "Show first",
+  "buffChip.unpin": "Stop showing first",
+  "priorityList.title": "Shown first",
+  "priorityList.description":
+    "Pick just the few buffs that should come first; the rest keep their default order. The ★ on a buff does the same. Applies to every area, including buffs shown by “show all”.",
+  "priorityList.placeholder": "Search a buff to show first",
+  "priorityList.empty": "No buff is shown first yet.",
+  "skillBuff.mode.label": "Layout",
+  "skillBuff.mode.individual": "One icon each",
+  "skillBuff.mode.individualHint":
+    "Each buff gets its own icon, moved and sized on its own in layout editing.",
+  "skillBuff.mode.grouped": "Grids",
+  "skillBuff.mode.groupedHint":
+    "Buffs line up in group grids; each grid is moved and sized as one in layout editing.",
+  "skillBuff.icons.title": "Buffs shown as icons",
+  "skillBuff.icons.description":
+    "Search to add. ★ shows a buff first; ⚙ sets its name, icon, alert and voice.",
+  "skillBuff.icons.empty": "No buff picked yet.",
+  "skillBuff.icons.clearTitle": "Clear the buffs shown as icons?",
+  "skillBuff.icons.clearDescription":
+    "Removes every picked buff and category. Pins and the other areas stay.",
+  "skillBuff.categories.title": "By category",
+  "skillBuff.categories.hint":
+    "A whole category takes one icon, showing whichever of its buffs is active.",
+  "skillBuff.catchAll.label": "Show the other buffs in a grid",
+  "skillBuff.catchAll.description":
+    "Buffs not picked here and shown in no other area go into this grid. Turning it off forgets the grid's layout position.",
+  "skillBuff.groups.title": "Groups",
+  "skillBuff.groups.description":
+    "Each group is a grid. ★ shows a buff first; ⚙ sets its name, icon, alert and voice.",
+  "skillBuff.groups.empty": "No groups yet. Click “New group”.",
+  "skillBuff.groups.monitorAll": "Show all other buffs",
+  "skillBuff.groups.monitorAllDesc":
+    "Buffs shown in no other group or area go into this group.",
+  "skillBuff.groups.deleteTitle": "Delete group “{name}”?",
+  "skillBuff.groups.deleteDescription":
+    "Its buffs go with it. This cannot be undone.",
+  "skillBuff.layout.columns": "Per row",
+  "skillBuff.layout.rows": "Max rows",
+  "skillBuff.layout.gap": "Gap",
+  "skillBuff.text.title": "Text buff panel",
+  "skillBuff.text.description":
+    "Buffs without a game icon show here. Give one an icon in the buff settings to show it as an icon instead.",
+  "skillBuff.text.style": "Panel style",
+  "skillBuff.text.modern": "Modern",
+  "skillBuff.text.classic": "Classic",
+  "skillBuff.text.max": "Max rows shown",
+  "customPanel.factorExists":
+    "There already is a season panel; one per profile is enough.",
+  "customPanel.seasonUnknown":
+    "Once in the game this panel shows the current season's factors or nodes; come back then to name them.",
+  "customPanel.deleteTitle": "Delete panel “{name}”?",
+  "customPanel.deleteDescription":
+    "Its rows go with it. This cannot be undone.",
+  "panelAttr.description":
+    "The attribute rows shown, in order. Change their color and order; × hides one.",
+  "panelAttr.hide": "Hide",
+  "panelAttr.addTitle": "More attributes",
+  "shieldDetail.barWidth": "Bar width",
   "skillMonitor.main.general.title": "General",
   "skillMonitor.tabs.resource": "Resource bar",
   "settings.group.namesPower": "Names & power",
   "settings.group.numberFormat": "Number format",
   "settings.group.relativeBars": "Bar scaling",
-  "settings.group.relativeBarsDescription": "When checked, a bar is scaled to the top entry instead of its share of the total. Useful for 20-player raids and world bosses.",
+  "settings.group.relativeBarsDescription":
+    "When checked, a bar is scaled to the top entry instead of its share of the total. Useful for 20-player raids and world bosses.",
   "settings.group.refreshTraining": "Refresh & training",
   "settings.matrix.self": "You",
   "settings.matrix.others": "Others",
@@ -3628,15 +3629,20 @@ export const enUSMessages = {
   "settings.matrix.tanked": "Damage taken",
   "settings.group.timeline": "Timeline",
   "overlay.style.followBase": "Use the default text style",
-  "overlay.style.followBaseHint": "Shadow and background follow the page's default text style at the top. Turn off to use this panel's own settings again.",
+  "overlay.style.followBaseHint":
+    "Shadow and background follow the page's default text style at the top. Turn off to use this panel's own settings again.",
   "hudTextStyle.base.title": "Default overlay text style",
-  "hudTextStyle.base.skillDescription": "Icon panels (skill cooldowns, icon buffs) use it directly; text panels follow it when \"Use the default text style\" is on.",
-  "hudTextStyle.base.monsterDescription": "Monster panels with \"Use the default text style\" on follow this shadow and background.",
+  "hudTextStyle.base.skillDescription":
+    'Icon panels (skill cooldowns, icon buffs) use it directly; text panels follow it when "Use the default text style" is on.',
+  "hudTextStyle.base.monsterDescription":
+    'Monster panels with "Use the default text style" on follow this shadow and background.',
   "themes.header.overall": "Overall size",
   "themes.header.scale": "Header size",
-  "themes.header.scaleDescription": "Scales the header's text, buttons and tabs together, keeping their proportions.",
+  "themes.header.scaleDescription":
+    "Scales the header's text, buttons and tabs together, keeping their proportions.",
   "themes.header.buttonSize": "Button icon size",
   "themes.header.buttonPadding": "Button padding",
   "themes.header.showDetails": "Adjust each size (advanced)",
-  "themes.header.showDetailsDescription": "Shows the font size of each item (timer, totals, boss health, tabs) and the window and header padding.",
+  "themes.header.showDetailsDescription":
+    "Shows the font size of each item (timer, totals, boss health, tabs) and the window and header padding.",
 } satisfies typeof zhCNMessages;

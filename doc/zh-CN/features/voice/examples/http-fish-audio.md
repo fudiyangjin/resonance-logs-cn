@@ -82,7 +82,7 @@
 
 ## 第 5 步：只给「蒂娜好了」换日文音色
 
-1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}**，展开 **{{ui:skillMonitor.buff.voice.title}}**，找到「蒂娜CD」（配置方法见 [蒂娜 CD 转好时语音提醒](../../monitor/examples/tina-cd.md)）。
+1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}**，展开「蒂娜CD」的 **{{ui:monitorUi.voice}}**（配置方法见 [蒂娜 CD 转好时语音提醒](../../monitor/examples/tina-cd.md)）。
 2. 在 **{{ui:voice.binding.event.lost}}** 中，文案选 **{{ui:voice.binding.source.custom}}**，输入「ティナ、準備完了」。
 3. **{{ui:voice.binding.generationSource}}** 选「fish audio」，**{{ui:voice.binding.generationLanguage}}** 选 **{{ui:voice.language.jaJP}}**。
 4. 点击 **{{ui:voice.binding.generate}}**，生成后点 **{{ui:voice.binding.tryPlay}}**。

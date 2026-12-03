@@ -5,7 +5,7 @@
 ## Settings
 
 - **{{ui:monsterMonitor.hate.maxDisplay}}**: 5–20 players;
-- **{{ui:monsterMonitor.hate.styleTitle}}**: spacing, font size, colors, progress bar.
+- **{{ui:panelStyle.title}}**: spacing, font size, colors, progress bar.
 
 > [!NOTE]
 > **Hate List Area** is off by default; turn on **{{ui:hudPanel.showOnOverlay}}** at the top of this tab.

@@ -35,7 +35,7 @@ The Lifebind "three healing flowers" are a resource section of their own: they s
 ![The three-flower countdown in the resource area](../../../../shared/img/changelog/v0.2.4_1.gif)
 
 1. Set the profile class to **Verdant Oracle** and keep only the flower section in **{{ui:skillMonitor.overlay.resourceSections}}**.
-2. The flower countdown doesn't change color on its own. To highlight it when a flower is about to grow, open **{{ui:skillMonitor.tabs.buff}} → {{ui:skillMonitor.buff.alert.title}}**, search for `2202716` (the flower countdown) and add an alert, for example red within the last 10 seconds. With Verdant Oracle as the profile class, this Buff can get an alert without being added to the monitor first.
+2. The flower countdown doesn't change color on its own. To highlight it when a flower is about to grow, open **{{ui:buffSettings.tab}}**, expand `2202716` (the flower countdown, tagged "{{ui:buffSettings.usage.resource}}") and click **{{ui:buffSettings.alertAdd}}** under **{{ui:buffSettings.alert}}**, for example red within the last 10 seconds. With Verdant Oracle as the profile class, this Buff can get an alert without being added to the monitor first.
 
 > [!TIP]
 > The built-in "Lifebind" loadout is already set up this way: only the flower countdown, turning red within the last 10 seconds. Add it from the [preset loadouts](../../app/loadouts.md#preset-loadouts).

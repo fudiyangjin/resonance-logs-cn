@@ -85,17 +85,11 @@ export function fontResolver(bundleFonts: readonly SkillDamageFont[]) {
 
 function writeGlobals(globals: ProfileSet["globals"]): void {
   const skill = SETTINGS.skillMonitor.state;
-  const monster = SETTINGS.monsterMonitor.state;
   if (canonical(skill.buffComposites ?? []) !== canonical(globals.composites)) {
     skill.buffComposites = deepCloneSettings(globals.composites);
   }
-  if (canonical(skill.buffAliases) !== canonical(globals.skillBuffAliases)) {
-    skill.buffAliases = deepCloneSettings(globals.skillBuffAliases);
-  }
-  if (
-    canonical(monster.buffAliases) !== canonical(globals.monsterBuffAliases)
-  ) {
-    monster.buffAliases = deepCloneSettings(globals.monsterBuffAliases);
+  if (canonical(skill.buffAliases) !== canonical(globals.buffAliases)) {
+    skill.buffAliases = deepCloneSettings(globals.buffAliases);
   }
 }
 

@@ -13,6 +13,9 @@
  * above; casts of unlisted skills follow in ascending id order, labeled
  * `name#id` (`#id` when the skill table has no name) for the default time,
  * always without a countdown.
+ *
+ * A `hidden` entry is only voiced: it draws no row, and as a listed skill
+ * none in discovery mode either.
  */
 import {
   hudTemporalProgressPercent,
@@ -106,6 +109,7 @@ export function buildMonsterSkillRows(
     );
   };
   for (const entry of input.entries) {
+    if (entry.hidden) continue;
     show(entry.skillId, entry.displayMs, entry.countdown === true, () =>
       input.resolveLabel(entry),
     );

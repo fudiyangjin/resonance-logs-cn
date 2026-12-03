@@ -14,7 +14,7 @@
 打开 **{{ui:monsterMonitor.tabs.hate}}**：
 
 1. **{{ui:monsterMonitor.hate.maxDisplay}}** 设为 5，5 人副本只看前几名就够了；
-2. 在 **{{ui:monsterMonitor.hate.styleTitle}}** 中调大字号，给进度条换一个醒目的颜色。
+2. 在 **{{ui:panelStyle.title}}** 中调大字号，给进度条换一个醒目的颜色。
 
 ## 效果
 

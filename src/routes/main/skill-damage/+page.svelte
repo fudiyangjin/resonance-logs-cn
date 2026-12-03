@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SharePageButton from "$lib/components/share/SharePageButton.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import {
     activeSkillDamageProfile,
@@ -38,9 +37,6 @@
 
 {#if profile}
   <SettingsCard title={t("skillMonitor.main.general.title")}>
-    {#snippet actions()}
-      <SharePageButton domains={["damage"]} />
-    {/snippet}
     <SettingsSwitch
       bind:checked={profile.autoHideInDailyScenes}
       label={t("skillDamage.autoHideInDailyScenes.label")}

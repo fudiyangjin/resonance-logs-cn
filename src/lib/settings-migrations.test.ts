@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   SETTINGS,
+  createDefaultBuffGroup,
   createDefaultLoadoutsState,
   createDefaultLiveMeterProfileData,
   createDefaultMonitoringSettingsState,
@@ -8,6 +9,7 @@ import {
   createDefaultSkillMonitorProfile,
   createReferenceLiveMeterProfileData,
   startAccessibilityStore,
+  type BuffGroup,
   type Loadout,
 } from "./settings-store";
 import {
@@ -476,6 +478,55 @@ describe("monitoring settings reconciliation", () => {
     expect(storedMigrated.overlayPositions).not.toHaveProperty(
       "teammateCdSlotsFive",
     );
+    expect(reconcileMonitoringState(migrated)).toEqual(migrated);
+  });
+
+  it("keeps one buff priority list and one buff name map at schema twelve", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 11;
+    const profile = state.skillMonitor.profiles[0]!;
+    profile.buffPriorityIds = [5, 1];
+    profile.buffGroups = [
+      {
+        ...createDefaultBuffGroup("A", 1),
+        id: "a",
+        buffIds: [1, 2, 3],
+        priorityBuffIds: [3, 1],
+      } as BuffGroup,
+      {
+        ...createDefaultBuffGroup("B", 2),
+        id: "b",
+        buffIds: [4],
+        priorityBuffIds: [4, 3],
+      } as BuffGroup,
+    ];
+    profile.individualMonitorAllGroup = {
+      ...createDefaultBuffGroup("", 1),
+      monitorAll: true,
+      priorityBuffIds: [9],
+    } as BuffGroup;
+    state.skillMonitor.buffAliases = { "1": "技能侧" };
+    Object.assign(state.monsterMonitor, {
+      buffAliases: { "1": "怪物侧", "7": "破甲" },
+    });
+
+    const migrated = reconcileMonitoringState(state);
+    const skill = migrated.skillMonitor.profiles[0]!;
+    // The order the HUD sorted by: the profile's picks, then each group's.
+    // The catch-all grid's list never reached the HUD.
+    expect(skill.buffPriorityIds).toEqual([5, 1, 3, 4]);
+    for (const group of skill.buffGroups) {
+      expect(group).not.toHaveProperty("priorityBuffIds");
+    }
+    expect(skill.individualMonitorAllGroup).not.toHaveProperty(
+      "priorityBuffIds",
+    );
+    // A name set on the skill page wins.
+    expect(migrated.skillMonitor.buffAliases).toEqual({
+      "1": "技能侧",
+      "7": "破甲",
+    });
+    expect(migrated.monsterMonitor).not.toHaveProperty("buffAliases");
     expect(reconcileMonitoringState(migrated)).toEqual(migrated);
   });
 });

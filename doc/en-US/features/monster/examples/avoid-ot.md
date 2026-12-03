@@ -14,7 +14,7 @@ Related page: [Threat List](../hate.md)
 Open **{{ui:monsterMonitor.tabs.hate}}**:
 
 1. Set **{{ui:monsterMonitor.hate.maxDisplay}}** to 5; in a 5-player dungeon the top few are enough;
-2. In **{{ui:monsterMonitor.hate.styleTitle}}**, raise the font size and give the progress bars a color that stands out.
+2. In **{{ui:panelStyle.title}}**, raise the font size and give the progress bars a color that stands out.
 
 ## Result
 

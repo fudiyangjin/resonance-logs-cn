@@ -82,7 +82,7 @@
 
 ## ステップ 5：ティナの一文だけ中国語の音色にする
 
-1. **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** を開き、**{{ui:skillMonitor.buff.voice.title}}** を展開して「時間凝固（ティナCD）」を探します（設定方法は [ティナの CD が戻ったら音声で知らせる](../../monitor/examples/tina-cd.md) を参照）。
+1. **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}** を開き、「時間凝固（ティナCD）」の **{{ui:monitorUi.voice}}** を開きます（設定方法は [ティナの CD が戻ったら音声で知らせる](../../monitor/examples/tina-cd.md) を参照）。
 2. **{{ui:voice.binding.event.lost}}** で文言のソースを **{{ui:voice.binding.source.custom}}** にし、「蒂娜好了」と入力します。
 3. **{{ui:voice.binding.generationSource}}** を「fish audio」、**{{ui:voice.binding.generationLanguage}}** を **{{ui:voice.language.zhCN}}** にします。
 4. **{{ui:voice.binding.generate}}** をクリックし、生成が終わったら **{{ui:voice.binding.tryPlay}}** で確認します。

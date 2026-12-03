@@ -39,7 +39,6 @@
 可以分享一整套方案，也可以只分享其中几项，比如一个副本的 Boss 时间轴和语音。
 
 - **{{ui:share.entry.share}}**：每套方案右侧的分享图标。勾选要分享的内容（默认全选）→ 填写标题和简介 → 确认后 **{{ui:share.market.publish.button}}**、**{{ui:share.publish.exportFile}}** 或 **{{ui:share.publish.copyText}}**。被勾选内容用到的组合 Buff、分组和计数器会自动一起打包。
-- **{{ui:share.entry.sharePage}}**：技能监控、怪物监控、伤害数字和 DPS 设置页右上角的按钮，预选这一页的全部设置（监控内容、外观和位置），不需要的取消勾选即可。
 - **{{ui:loadout.page.importButton}}**：选择文件或粘贴文本（分享码在 **{{ui:routes.tools.market}}** 页打开，见 [方案详情页](#方案详情页)），然后：
   1. 选择导入到当前配装、其他配装或 **{{ui:share.import.targetNew}}**；
   2. 勾选要导入的条目，每项标有「{{ui:share.state.new}} / {{ui:share.state.differs}} / {{ui:share.state.same}}」。合并到已有配装时默认只勾选监控内容，面板外观和位置默认不动：你已有的分组、区域和面板保留自己的位置和大小，只更新内容。目标配装和其他配装共用某个子方案时，向导会列出会一起改变的配装；列表已满（例如技能监控最多 10 个）时，放不下的条目会标出来，不会导入；

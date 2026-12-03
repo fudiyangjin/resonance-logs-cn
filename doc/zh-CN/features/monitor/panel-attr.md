@@ -6,8 +6,8 @@
 
 - **启用属性**：勾选要显示的属性，顶部显示「已启用 x / 总数」。
 - **{{ui:skillMonitor.panelAttr.displayColor}}**：每个属性可以单独设置颜色。
-- **{{ui:skillMonitor.panelAttr.rowOrder}}**：上移 / 下移调整浮窗中的排列顺序。
-- **{{ui:skillMonitor.panelAttr.textStyle}}**：行间距、字体大小、名称与数值的间距。
+- 列表顺序就是浮窗中的排列顺序，用上移 / 下移调整，点 × 隐藏；隐藏的属性列在 **{{ui:panelAttr.addTitle}}** 中，点一下即可加回。
+- **{{ui:panelStyle.title}}**：行间距、字体大小、名称与数值的间距。
 
 属性显示不全或数值明显滞后时，切换一次场景即可恢复完整同步。
 

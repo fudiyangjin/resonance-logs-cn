@@ -47,7 +47,6 @@ function buffGroup(overrides: Partial<BuffGroup>): BuffGroup {
     id: "group",
     name: "",
     buffIds: [],
-    priorityBuffIds: [],
     monitorAll: false,
     position: { x: 0, y: 0 },
     iconSize: 44,

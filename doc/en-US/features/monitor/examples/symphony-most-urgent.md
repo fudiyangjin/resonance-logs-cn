@@ -21,7 +21,7 @@ Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** and 
 ## Step 2: Add it to Custom Monitor
 
 1. Switch to **{{ui:skillMonitor.tabs.customPanel}}** and select a custom monitor area;
-2. In **{{ui:skillMonitor.customPanel.addBuff}}** at the bottom, type the composite's name into the search box (results mark it as "Composite buff") and click to add it.
+2. In **{{ui:skillMonitor.customPanel.addBuff}}** at the top of the area card, type the composite's name into the search box (results mark it as "Composite buff") and click to add it.
 
 You can also add it to the selected Buffs on **{{ui:skillMonitor.tabs.buff}}**; it works the same way.
 
@@ -39,17 +39,17 @@ Once every member is gone, the row is hidden.
 
 ## Optional: highlight or voice cue when one is about to drop
 
-- **Highlight**: in **{{ui:skillMonitor.buff.alert.title}}**, set a threshold on the composite itself, for example turn red at ≤ 2 seconds. Whichever member is currently shown, the row lights up as it is about to run out;
-- **Voice**: the composite's voice cues follow the composite as a whole (the first member appearing, the last member disappearing, the last member about to run out), so switching which member is shown does not trigger anything. To hear a cue for one member (for example "Basic attack" with 1 second left), give that member its own cue in **{{ui:skillMonitor.buff.voice.title}}**.
+- **Highlight**: expand the composite itself in **{{ui:buffSettings.tab}}** and set a threshold under **{{ui:buffSettings.alert}}**, for example turn red at ≤ 2 seconds. Whichever member is currently shown, the row lights up as it is about to run out;
+- **Voice**: the composite's voice cues follow the composite as a whole (the first member appearing, the last member disappearing, the last member about to run out), so switching which member is shown does not trigger anything. To hear a cue for one member (for example "Basic attack" with 1 second left), give that member its own **{{ui:monitorUi.voice}}** in **{{ui:buffSettings.tab}}**.
 
 > [!NOTE]
-> **{{ui:skillMonitor.buff.voice.title}}** only finds Buffs that this profile displays somewhere. A member that is not displayed on its own in any area cannot be found there.
+> A member needs to be in a display area on its own (for example Custom Monitor) to have its own voice; a member that only appears through the composite cannot.
 
 ## FAQ: why do I still see several rows?
 
 The composite takes one row, but it does not hide its member Buffs. If the members are also added on their own to another area (for example, the custom monitor of the Vanguard [preset loadout](../../app/loadouts.md#preset-loadouts) already lists the four Attribute Symphony buffs), each still shows its own row. To see a single row, remove those member entries from that area.
 
-Voice cues already set up on a member keep working after you remove its entry; they just no longer appear in the **{{ui:skillMonitor.buff.voice.title}}** list on the Buff page.
+A member's own alert and voice are removed with its entry (they stay while the member is still in another display area).
 
 ## Want the uptime of "3 at once"?
 

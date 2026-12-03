@@ -35,7 +35,7 @@
 | **{{ui:monsterMonitor.entityDuration.scope}}** | **{{ui:monsterMonitor.entityDuration.scope.self}}**：只显示你放的；**{{ui:monsterMonitor.entityDuration.scope.any}}**：显示所有人的，名称变为「名称-释放者」 |
 | **{{ui:monsterMonitor.entityDuration.merge}}** | 一次释放会生成多个同 ID 实体时勾选：同一释放者的实体合并为一行，显示剩余最短的一个。范围为「任何人」时每个释放者各一行 |
 
-每个实体 ID 只保留一条，最多 32 条。在 **{{ui:monsterMonitor.entityDuration.listTitle}}** 中可以修改、排序、删除或切换合并。
+每个实体 ID 只保留一条，最多 32 条。在 **{{ui:monsterMonitor.entityDuration.title}}** 中可以修改、排序、删除或切换合并。关闭某一条的 **{{ui:monitorUi.showOnPanel}}** 后，面板不再显示这个实体（调试开关打开时也不显示），语音播报照常。
 
 ## 调试：显示自己放出的实体
 

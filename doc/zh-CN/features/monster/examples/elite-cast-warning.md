@@ -6,14 +6,14 @@
 
 ## 第 1 步：找到技能
 
-1. 打开 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}**，在 **{{ui:monsterMonitor.monsterSkill.searchTitle}}** 中按技能名称搜索。
+1. 打开 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}**，在 **{{ui:monsterMonitor.monsterSkill.title}}** 中按技能名称搜索。
 2. 不知道名称时，先打一次这只怪，到 [历史记录](../../dps/history.md) 时间轴的技能标记里找到技能 ID，再按 ID 搜索；表里没有收录的技能，输入完整 ID 也能添加。
 
 ## 第 2 步：设置显示
 
-在 **{{ui:monsterMonitor.monsterSkill.listTitle}}** 中：
+在 **{{ui:monsterMonitor.monsterSkill.title}}** 中：
 
-1. **{{ui:monsterMonitor.monsterSkill.label}}** 填「快躲开」；
+1. **{{ui:monitorUi.name}}** 填「快躲开」；
 2. **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** 填这个技能读条的秒数；
 3. 勾选 **{{ui:monsterMonitor.monsterSkill.countdown}}**，这一行会显示剩余秒数和进度条。
 

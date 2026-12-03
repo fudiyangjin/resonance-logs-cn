@@ -214,6 +214,16 @@ describe("buildEntityDurationRows discovery", () => {
     formatElapsed: (seconds: number) => `+${seconds}s`,
   };
 
+  it("draws no row for a hidden entry, not even as a discovered entity", () => {
+    const result = build({
+      ...discovery,
+      entries: [entry({ monsterId: 179901, hidden: true })],
+      tracks: [track({ key: "179901:self:e500" })],
+      discovered: [discovered({ monsterId: 179901 })],
+    });
+    expect(result.rows).toEqual([]);
+  });
+
   it("lists discovered entities after the list rows with elapsed seconds", () => {
     const result = build({
       ...discovery,

@@ -12,8 +12,8 @@ Related page: [Character Panel](../panel-attr.md)
 ## Step 2: Colors and order
 
 1. In **{{ui:skillMonitor.panelAttr.displayColor}}**, give {{ui:game.panelAttr.11930}}, the one you care about most, a color that stands out.
-2. In **{{ui:skillMonitor.panelAttr.rowOrder}}**, move {{ui:game.panelAttr.11930}} to the top.
-3. In **{{ui:skillMonitor.panelAttr.textStyle}}**, raise the font size and tighten the line spacing.
+2. In the attribute list, move {{ui:game.panelAttr.11930}} to the top with the up button.
+3. In **{{ui:panelStyle.title}}**, raise the font size and tighten the line spacing.
 
 ## Step 3: Turn on the Character Attribute Area
 

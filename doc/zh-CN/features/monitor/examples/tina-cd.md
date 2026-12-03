@@ -14,16 +14,16 @@
 
 ## 第 2 步：给它起个好认的名字（可选）
 
-在 **{{ui:skillMonitor.buff.alias.title}}** 中搜索「蒂娜CD」，设置别名为「蒂娜」。
+点「蒂娜CD」上的 ⚙（或在 **{{ui:buffSettings.tab}}** 中展开它），把 **{{ui:buffSettings.name}}** 改为「蒂娜」。
 
 ## 第 3 步：快结束时高亮
 
-在 **{{ui:skillMonitor.buff.alert.title}}** 中为它添加告警：剩余 ≤ 5 秒时高亮为绿色并闪烁，提醒你准备交。
+在同一处的 **{{ui:buffSettings.alert}}** 中点 **{{ui:buffSettings.alertAdd}}**：剩余 ≤ 5 秒时高亮为绿色并闪烁，提醒你准备交。
 
 ## 第 4 步：失效时语音提醒
 
 1. 先确认 [语音播报](../../voice/README.md) 已安装模型并 **{{ui:voice.overview.enabled}}**。
-2. 回到 **{{ui:skillMonitor.tabs.buff}}**，展开 **{{ui:skillMonitor.buff.voice.title}}**，搜索并添加「蒂娜CD」。
+2. 在同一处找到 **{{ui:monitorUi.voice}}**。
 3. 勾选 **失效时播报**，文案选 **自定义文本**，输入「蒂娜 CD 好了」。
 4. 点 **试听**；提示待生成时，到 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**。
 

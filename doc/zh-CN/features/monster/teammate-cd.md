@@ -50,6 +50,8 @@
 
 ## 显示方式
 
+在 **{{ui:monsterMonitor.teammateCd.displayTitle}}** 卡片中切换：
+
 - **{{ui:monsterMonitor.teammateCd.mode.slots}}**（默认）：把每位队友选中的技能图标画在游戏右上角队伍栏里该角色那一行旁边。有人进出队伍、队长调整分组时，图标跟着游戏队伍栏一起移动。自己和机器人那一行留空，没装插件的队友只画职责技能和幻想。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：独立面板，每行是队友的名字、职业图标和技能 CD，顺序与游戏队伍栏一致。
 
@@ -76,9 +78,9 @@
 
 ## 样式
 
-**{{ui:monsterMonitor.teammateCd.styleTitle}}**：
+**{{ui:monsterMonitor.teammateCd.styleTitle}}** 默认收起：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（按 1920×1080 游戏窗口计，随游戏界面缩放）和 **{{ui:monsterMonitor.teammateCd.slots.showSpec}}**。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}** 和 **{{ui:monsterMonitor.teammateCd.style.iconGap}}**（按 1920×1080 游戏窗口计，随游戏界面缩放）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** 在 **{{ui:monsterMonitor.teammateCd.displayTitle}}** 卡片中。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}** 和 **{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 技能格子的显示与 [技能 CD](../monitor/skill-cd.md) 相同：冷却中变暗并显示剩余秒数，充能技能在右上角显示可用层数。贴队伍栏模式下队友阵亡时图标变暗。与服务器的连接中断时，共享过来的图标（列表模式下为整行）变淡，表示显示的是最后一次收到的状态；推算的队友不受影响。

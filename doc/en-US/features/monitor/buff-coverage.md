@@ -6,18 +6,18 @@
 
 ## Adding watched Buffs
 
-Search for Buffs in **{{ui:skillMonitor.buffCoverage.list.title}}** and add them. There is a limit on how many you can add, and the page shows "added / limit".
+Search for Buffs in **{{ui:skillMonitor.buffCoverage.title}}** and add them. There is a limit on how many you can add, and the page shows "added / limit".
 
 You can also add a [composite buff](./buff.md#composite-buffs): its coverage counts the time its condition holds (all, or at least k, members active at once), both live and in history (teammates included).
 
 Each entry has a **{{ui:skillMonitor.buffCoverage.entry.showInLive}}** switch:
 
-- **On**: your own coverage is shown in the Buff coverage area of the live monitor overlay. While that area is shown, **{{ui:skillMonitor.buff.all.title}}** no longer repeats this Buff; if you selected it explicitly in Buff Monitor, it still shows there;
+- **On**: your own coverage is shown in the Buff coverage area of the live monitor overlay. While that area is shown, **{{ui:skillBuff.catchAll.label}}** no longer repeats this Buff; if you selected it explicitly in Buff Monitor, it still shows there;
 - **Off**: not shown in the overlay, but still tracked for teammates and history.
 
 ## Overlay style
 
-**{{ui:skillMonitor.buffCoverage.style.title}}** controls whether each row shows the **state dot**, **name**, **remaining time**, **coverage %**, **trigger count** and **countdown bar**, and sets the colors of the name, values and progress bar.
+**{{ui:panelStyle.title}}** controls whether each row shows the **state dot**, **name**, **remaining time**, **coverage %**, **trigger count** and **countdown bar**, and sets the colors of the name, values and progress bar.
 
 ## Viewing in history
 

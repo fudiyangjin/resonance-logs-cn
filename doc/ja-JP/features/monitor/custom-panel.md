@@ -33,7 +33,7 @@
 
 | 項目 | 変更場所 |
 | --- | --- |
-| エネルギーなどのカウント系項目 | 因子エリアを選択した状態で、**{{ui:skillMonitor.customPanel.factorSlots.title}}** で slot（名前 / 説明）を検索し、カスタム表示名を入力します。slot テンプレートごとに保存され、プロファイルを切り替えても引き継がれます |
+| エネルギーなどのカウント系項目 | 因子エリアを選択した状態で、**{{ui:skillMonitor.customPanel.kind.factor}}** で slot（名前 / 説明）を検索し、カスタム表示名を入力します。slot テンプレートごとに保存され、プロファイルを切り替えても引き継がれます |
 | Buff 効果の項目 | [Buff モニター · Buff 別名設定](./buff.md#名前とアイコン)（グローバルに適用） |
 
 ## シーズンノードエリア
@@ -52,7 +52,7 @@ S4 以降、**{{ui:skillMonitor.customPanel.newFactor}}** で作成されるの�
 - **{{ui:skillMonitor.customPanel.hideWhenZero}}**：カウンターが 0 のときは場所を取りません；
 - **{{ui:skillMonitor.customPanel.counter.voiceConfigure}}**：カウントが目標に達したときに読み上げます。
 
-**{{ui:skillMonitor.customPanel.entries.title}}** では、表示名の変更、並び替え、削除ができます。
+監視エリアの項目一覧では、カウンターの表示名の変更、並び替え、削除ができます。Buff の項目は ⚙ で名前・アイコン・警告・読み上げを設定します。
 
 > [!NOTE]
 > 同じ Buff やカウンタースロットは、**すべての**カスタムモニターエリアを通して 1 回しか使えません。ほかのエリアで使用中の項目には「すでに xxx に存在」と表示されます。Buff モニターとバフ稼働率はこの制限を受けず、ここに置いた Buff もそれらのエリアで通常どおり表示されます。
@@ -126,7 +126,7 @@ S4 以降、**{{ui:skillMonitor.customPanel.newFactor}}** で作成されるの�
 
 ## モニターエリアのスタイル
 
-モニターエリアごとに **{{ui:skillMonitor.customPanel.style.title}}** を設定できます：行間、フォントサイズ、名前と数値の間隔、名前 / 数値 / プログレスバーの色と不透明度。
+モニターエリアごとに **{{ui:panelStyle.title}}** を設定できます：行間、フォントサイズ、名前と数値の間隔、名前 / 数値 / プログレスバーの色と不透明度。
 
 ## 例
 

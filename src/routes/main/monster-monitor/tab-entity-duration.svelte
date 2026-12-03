@@ -1,51 +1,40 @@
 <script lang="ts">
-  import ChevronDownIcon from "virtual:icons/lucide/chevron-down";
+  import { SvelteSet } from "svelte/reactivity";
+  import EntryList from "$lib/components/monitor/EntryList.svelte";
+  import EntryRow from "$lib/components/monitor/EntryRow.svelte";
+  import NameField from "$lib/components/monitor/NameField.svelte";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
-  import type { EntityDurationPreset } from "$lib/config/entity-duration-presets";
   import {
+    createEntryFromEntityDurationPreset,
+    getEntityDurationPresets,
+  } from "$lib/config/entity-duration-presets";
+  import {
+    createEntityDurationEntry,
+    ensureEntityDurationEntries,
     isValidEntityId,
-    type EntityDurationEntryInput,
+    moveEntityDurationEntry,
+    patchEntityDurationEntry,
     type EntityDurationEntryPatch,
   } from "$lib/entity-duration-entries";
-  import { t } from "$lib/i18n/index.svelte";
-  import type {
-    CustomPanelStyle,
-    EntityDurationEntry,
-    EntityDurationScope,
+  import { getLocale, t } from "$lib/i18n/index.svelte";
+  import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
+  import {
+    SETTINGS,
+    type EntityDurationEntry,
+    type EntityDurationScope,
   } from "$lib/settings-store";
-  import PanelStyleSection from "./panel-style-section.svelte";
+  import { blurOnEnter } from "$lib/utils.svelte";
+  import { subjectHasBindings } from "$lib/voice-binding-subject.svelte.js";
+  import MonsterPanelStyle from "./monster-panel-style.svelte";
 
-  interface Props {
-    monitorAll: boolean;
-    onMonitorAllChange: (checked: boolean) => void;
-    entries: EntityDurationEntry[];
-    presets: EntityDurationPreset[];
-    panelStyle: CustomPanelStyle;
-    addPreset: (preset: EntityDurationPreset) => void;
-    addEntry: (input: EntityDurationEntryInput) => void;
-    updateEntry: (id: string, patch: EntityDurationEntryPatch) => void;
-    moveEntry: (id: string, direction: "up" | "down") => void;
-    removeEntry: (id: string) => void;
-    updatePanelStyle: <K extends keyof CustomPanelStyle>(
-      key: K,
-      value: CustomPanelStyle[K],
-    ) => void;
-  }
-
-  let {
-    monitorAll,
-    onMonitorAllChange,
-    entries,
-    presets,
-    panelStyle,
-    addPreset,
-    addEntry,
-    updateEntry,
-    moveEntry,
-    removeEntry,
-    updatePanelStyle,
-  }: Props = $props();
+  const monster = $derived(SETTINGS.monsterMonitor.state);
+  const entries = $derived(
+    ensureEntityDurationEntries(monster.entityDurationEntries),
+  );
+  const presets = $derived(getEntityDurationPresets(getLocale()));
+  const monitoredIds = $derived(new Set(entries.map((e) => e.monsterId)));
 
   let manualIdText = $state("");
   let manualLabel = $state("");
@@ -53,15 +42,34 @@
   let manualScope = $state<EntityDurationScope>("self");
   let manualMerge = $state(false);
   let manualIdInvalid = $state(false);
-  let voiceExpandedIds = $state<string[]>([]);
+  const expandedIds = new SvelteSet<string>();
 
-  function toggleVoiceExpanded(id: string) {
-    voiceExpandedIds = voiceExpandedIds.includes(id)
-      ? voiceExpandedIds.filter((existing) => existing !== id)
-      : [...voiceExpandedIds, id];
+  const inputClass =
+    "border-border/60 bg-background/60 text-foreground focus:border-primary rounded-md border px-2 py-1.5 text-sm outline-none";
+
+  /** Edits the list; a second entry for the same entity is dropped. */
+  function edit(
+    update: (entries: EntityDurationEntry[]) => readonly EntityDurationEntry[],
+  ) {
+    updateMonsterMonitor((state) => ({
+      entityDurationEntries: ensureEntityDurationEntries(
+        update(ensureEntityDurationEntries(state.entityDurationEntries)),
+      ),
+    }));
   }
 
-  const monitoredIds = $derived(new Set(entries.map((e) => e.monsterId)));
+  function patch(id: string, change: EntityDurationEntryPatch) {
+    edit((list) =>
+      list.map((entry) =>
+        entry.id === id ? patchEntityDurationEntry(entry, change) : entry,
+      ),
+    );
+  }
+
+  function remove(id: string) {
+    edit((list) => list.filter((entry) => entry.id !== id));
+    expandedIds.delete(id);
+  }
 
   function parseSeconds(text: string): number | undefined {
     const trimmed = text.trim();
@@ -79,13 +87,14 @@
     }
     manualIdInvalid = false;
     const durationMs = parseSeconds(manualSecondsText);
-    addEntry({
+    const entry = createEntityDurationEntry({
       monsterId: id,
       label: manualLabel,
       scope: manualScope,
       merge: manualMerge,
       ...(durationMs !== undefined ? { durationMs } : {}),
     });
+    edit((list) => [...list, entry]);
     manualIdText = "";
     manualLabel = "";
     manualSecondsText = "";
@@ -96,37 +105,10 @@
       ? ""
       : String(Math.round(entry.durationMs / 100) / 10);
   }
-
-  function commitSeconds(entry: EntityDurationEntry, text: string) {
-    const durationMs = parseSeconds(text);
-    updateEntry(entry.id, {
-      durationMs: durationMs === undefined ? null : durationMs,
-    });
-  }
-
-  const inputClass =
-    "border-border bg-background focus:border-primary rounded-lg border px-3 py-2 text-sm outline-none";
 </script>
 
-<section class="border-border/60 bg-card/60 space-y-5 rounded-xl border p-5">
-  <div class="space-y-1">
-    <h2 class="text-foreground text-base font-semibold">
-      {t("monsterMonitor.entityDuration.title")}
-    </h2>
-    <p class="text-muted-foreground text-sm">
-      {t("monsterMonitor.entityDuration.description")}
-    </p>
-  </div>
-  <SettingsSwitch
-    label={t("monsterMonitor.entityDuration.monitorAll")}
-    description={t("monsterMonitor.entityDuration.monitorAllDesc")}
-    checked={monitorAll}
-    onCheckedChange={onMonitorAllChange}
-  />
-</section>
-
-<section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
-  <h3 class="text-foreground text-sm font-semibold">
+<SettingsCard title={t("monsterMonitor.entityDuration.addTitle")}>
+  <h3 class="text-foreground text-sm font-medium">
     {t("monsterMonitor.entityDuration.presetsTitle")}
   </h3>
   <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -134,9 +116,13 @@
       {@const added = monitoredIds.has(preset.monsterId)}
       <button
         type="button"
-        class="border-border/60 bg-muted/20 hover:bg-muted/40 flex items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        class="border-border/60 bg-muted/20 hover:bg-muted/40 flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
         disabled={added}
-        onclick={() => addPreset(preset)}
+        onclick={() =>
+          edit((list) => [
+            ...list,
+            createEntryFromEntityDurationPreset(preset),
+          ])}
       >
         {#if preset.imagePath}
           <img
@@ -146,7 +132,9 @@
           />
         {/if}
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="text-foreground truncate font-medium">{preset.label}</span>
+          <span class="text-foreground truncate font-medium"
+            >{preset.label}</span
+          >
           <span class="text-muted-foreground text-xs">
             #{preset.monsterId}
             {#if preset.durationMs !== undefined}
@@ -168,35 +156,37 @@
       </button>
     {/each}
   </div>
-</section>
 
-<section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
-  <h3 class="text-foreground text-sm font-semibold">
+  <h3
+    class="text-foreground border-border/40 border-t pt-3 text-sm font-medium"
+  >
     {t("monsterMonitor.entityDuration.manualTitle")}
   </h3>
   <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
     <label class="flex flex-col gap-1 text-xs">
-      <span class="text-muted-foreground"
-        >{t("monsterMonitor.entityDuration.monsterId")}</span
-      >
+      <span class="text-muted-foreground">
+        {t("monsterMonitor.entityDuration.monsterId")}
+      </span>
       <input
         type="text"
         inputmode="numeric"
         class={inputClass}
         bind:value={manualIdText}
         placeholder="179903"
+        aria-invalid={manualIdInvalid}
+        aria-describedby={manualIdInvalid ? "entity-id-error" : undefined}
       />
     </label>
     <label class="flex flex-col gap-1 text-xs">
-      <span class="text-muted-foreground"
-        >{t("monsterMonitor.entityDuration.label")}</span
-      >
+      <span class="text-muted-foreground">
+        {t("monsterMonitor.entityDuration.label")}
+      </span>
       <input type="text" class={inputClass} bind:value={manualLabel} />
     </label>
     <label class="flex flex-col gap-1 text-xs">
-      <span class="text-muted-foreground"
-        >{t("monsterMonitor.entityDuration.durationSeconds")}</span
-      >
+      <span class="text-muted-foreground">
+        {t("monsterMonitor.entityDuration.durationSeconds")}
+      </span>
       <input
         type="text"
         inputmode="decimal"
@@ -206,216 +196,147 @@
       />
     </label>
     <label class="flex flex-col gap-1 text-xs">
-      <span class="text-muted-foreground"
-        >{t("monsterMonitor.entityDuration.scope")}</span
-      >
+      <span class="text-muted-foreground">
+        {t("monsterMonitor.entityDuration.scope")}
+      </span>
       <select class={inputClass} bind:value={manualScope}>
-        <option value="self"
-          >{t("monsterMonitor.entityDuration.scope.self")}</option
-        >
-        <option value="any">{t("monsterMonitor.entityDuration.scope.any")}</option
-        >
+        <option value="self">
+          {t("monsterMonitor.entityDuration.scope.self")}
+        </option>
+        <option value="any">
+          {t("monsterMonitor.entityDuration.scope.any")}
+        </option>
       </select>
     </label>
   </div>
   <label class="text-foreground flex items-center gap-2 text-xs">
-    <input type="checkbox" bind:checked={manualMerge} />
+    <input type="checkbox" class="accent-primary" bind:checked={manualMerge} />
     {t("monsterMonitor.entityDuration.merge")}
-    <span class="text-muted-foreground"
-      >{t("monsterMonitor.entityDuration.mergeHint")}</span
-    >
+    <span class="text-muted-foreground">
+      {t("monsterMonitor.entityDuration.mergeHint")}
+    </span>
   </label>
   <p class="text-muted-foreground text-xs">
     {t("monsterMonitor.entityDuration.durationHint")}
   </p>
   {#if manualIdInvalid}
-    <p class="text-destructive text-xs">
+    <p id="entity-id-error" class="text-destructive text-xs" role="alert">
       {t("monsterMonitor.entityDuration.invalidId")}
     </p>
   {/if}
   <button
     type="button"
-    class="bg-primary text-primary-foreground border-primary rounded-lg border px-3 py-2 text-sm font-medium"
+    class="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium transition-colors"
     onclick={submitManual}
   >
     {t("monsterMonitor.entityDuration.add")}
   </button>
-</section>
+</SettingsCard>
 
-<section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
-  <h3 class="text-foreground text-sm font-semibold">
-    {t("monsterMonitor.entityDuration.listTitle")}
-  </h3>
-  {#if entries.length === 0}
-    <p class="text-muted-foreground text-sm">
-      {t("monsterMonitor.entityDuration.empty")}
-    </p>
-  {:else}
-    <div class="space-y-2">
-      {#each entries as entry, index (entry.id)}
-        <div class="teammate-order-row flex-wrap">
-          <span class="text-muted-foreground w-20 shrink-0 text-xs"
-            >#{entry.monsterId}</span
-          >
+<SettingsCard
+  title={t("monsterMonitor.entityDuration.title")}
+  description={t("monsterMonitor.entityDuration.description")}
+>
+  <SettingsSwitch
+    label={t("monsterMonitor.entityDuration.monitorAll")}
+    description={t("monsterMonitor.entityDuration.monitorAllDesc")}
+    checked={monster.entityDurationMonitorAll === true}
+    onCheckedChange={(checked) =>
+      updateMonsterMonitor(() => ({ entityDurationMonitorAll: checked }))}
+  />
+
+  <EntryList
+    items={entries}
+    key={(entry) => entry.id}
+    empty={t("monsterMonitor.entityDuration.empty")}
+  >
+    {#snippet row(entry, index)}
+      <EntryRow
+        {index}
+        count={entries.length}
+        onmove={(direction) =>
+          edit((list) => moveEntityDurationEntry(list, entry.id, direction))}
+        onremove={() => remove(entry.id)}
+        shown={!entry.hidden}
+        onshownchange={(shown) => patch(entry.id, { hidden: !shown })}
+        detailsActive={subjectHasBindings({
+          kind: "entity",
+          monsterId: entry.monsterId,
+          scope: entry.scope,
+        })}
+        bind:expanded={
+          () => expandedIds.has(entry.id),
+          (open) =>
+            open ? expandedIds.add(entry.id) : expandedIds.delete(entry.id)
+        }
+      >
+        <span class="text-muted-foreground w-20 shrink-0 text-xs">
+          #{entry.monsterId}
+        </span>
+        <NameField
+          class="min-w-32 flex-1"
+          value={entry.label}
+          placeholder={t("monsterMonitor.entityDuration.label")}
+          ariaLabel={t("monsterMonitor.entityDuration.label")}
+          onchange={(label) => patch(entry.id, { label })}
+        />
+        <input
+          type="text"
+          inputmode="decimal"
+          class="{inputClass} w-24"
+          aria-label={t("monsterMonitor.entityDuration.durationSeconds")}
+          value={secondsText(entry)}
+          placeholder={t("monsterMonitor.entityDuration.noDuration")}
+          {@attach blurOnEnter}
+          onchange={(event) => {
+            const durationMs = parseSeconds(event.currentTarget.value);
+            patch(entry.id, { durationMs: durationMs ?? null });
+          }}
+        />
+        <select
+          class="{inputClass} w-28"
+          aria-label={t("monsterMonitor.entityDuration.scope")}
+          value={entry.scope}
+          onchange={(event) =>
+            patch(entry.id, {
+              scope: event.currentTarget.value === "any" ? "any" : "self",
+            })}
+        >
+          <option value="self">
+            {t("monsterMonitor.entityDuration.scope.self")}
+          </option>
+          <option value="any">
+            {t("monsterMonitor.entityDuration.scope.any")}
+          </option>
+        </select>
+        <label
+          class="text-foreground flex shrink-0 items-center gap-2 text-xs"
+          title={t("monsterMonitor.entityDuration.mergeHint")}
+        >
           <input
-            type="text"
-            class="{inputClass} min-w-0 flex-1"
-            value={entry.label}
-            placeholder={t("monsterMonitor.entityDuration.label")}
+            type="checkbox"
+            class="accent-primary"
+            checked={entry.merge === true}
             onchange={(event) =>
-              updateEntry(entry.id, {
-                label: (event.currentTarget as HTMLInputElement).value,
-              })}
+              patch(entry.id, { merge: event.currentTarget.checked })}
           />
-          <input
-            type="text"
-            inputmode="decimal"
-            class="{inputClass} w-24"
-            value={secondsText(entry)}
-            placeholder={t("monsterMonitor.entityDuration.noDuration")}
-            onchange={(event) =>
-              commitSeconds(
-                entry,
-                (event.currentTarget as HTMLInputElement).value,
-              )}
+          {t("monsterMonitor.entityDuration.merge")}
+        </label>
+        {#snippet details()}
+          <p class="text-muted-foreground text-xs">
+            {t("monsterMonitor.entityDuration.voice.hint")}
+          </p>
+          <VoiceBindingControl
+            subject={{
+              kind: "entity",
+              monsterId: entry.monsterId,
+              scope: entry.scope,
+            }}
           />
-          <select
-            class="{inputClass} w-28"
-            value={entry.scope}
-            onchange={(event) =>
-              updateEntry(entry.id, {
-                scope:
-                  (event.currentTarget as HTMLSelectElement).value === "any"
-                    ? "any"
-                    : "self",
-              })}
-          >
-            <option value="self"
-              >{t("monsterMonitor.entityDuration.scope.self")}</option
-            >
-            <option value="any"
-              >{t("monsterMonitor.entityDuration.scope.any")}</option
-            >
-          </select>
-          <label
-            class="text-foreground flex shrink-0 items-center gap-2 text-xs"
-            title={t("monsterMonitor.entityDuration.mergeHint")}
-          >
-            <input
-              type="checkbox"
-              checked={entry.merge === true}
-              onchange={(event) =>
-                updateEntry(entry.id, {
-                  merge: (event.currentTarget as HTMLInputElement).checked,
-                })}
-            />
-            {t("monsterMonitor.entityDuration.merge")}
-          </label>
-          <button
-            type="button"
-            class="order-button"
-            disabled={index === 0}
-            onclick={() => moveEntry(entry.id, "up")}
-          >
-            {t("monsterMonitor.priority.moveUp")}
-          </button>
-          <button
-            type="button"
-            class="order-button"
-            disabled={index === entries.length - 1}
-            onclick={() => moveEntry(entry.id, "down")}
-          >
-            {t("monsterMonitor.priority.moveDown")}
-          </button>
-          <button
-            type="button"
-            class="order-button danger"
-            onclick={() => removeEntry(entry.id)}
-          >
-            {t("monsterMonitor.priority.remove")}
-          </button>
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-foreground flex basis-full items-center justify-between gap-2 px-1 text-xs"
-            onclick={() => toggleVoiceExpanded(entry.id)}
-          >
-            <span>{t("monsterMonitor.entityDuration.voice.title")}</span>
-            <ChevronDownIcon
-              class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 {voiceExpandedIds.includes(
-                entry.id,
-              )
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if voiceExpandedIds.includes(entry.id)}
-            <div class="basis-full space-y-2">
-              <p class="text-muted-foreground px-1 text-xs">
-                {t("monsterMonitor.entityDuration.voice.hint")}
-              </p>
-              <VoiceBindingControl
-                subject={{
-                  kind: "entity",
-                  monsterId: entry.monsterId,
-                  scope: entry.scope,
-                }}
-              />
-            </div>
-          {/if}
-        </div>
-      {/each}
-    </div>
-  {/if}
-</section>
+        {/snippet}
+      </EntryRow>
+    {/snippet}
+  </EntryList>
+</SettingsCard>
 
-<PanelStyleSection
-  titleKey="monsterMonitor.entityDuration.styleTitle"
-  {panelStyle}
-  {updatePanelStyle}
-  schemePanel="entityDuration"
-  columnGapMax={240}
-/>
-
-<style>
-  .teammate-order-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px;
-    border-radius: 10px;
-    border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-    background: color-mix(in oklch, var(--muted) 40%, transparent);
-  }
-
-  .order-button {
-    flex: 0 0 auto;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    padding: 4px 8px;
-    color: var(--foreground, #fff);
-    font-size: 12px;
-    transition:
-      border-color 120ms ease,
-      background 120ms ease,
-      color 120ms ease;
-  }
-
-  .order-button:hover:not(:disabled) {
-    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
-    background: var(--muted);
-  }
-
-  .order-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-
-  .order-button.danger {
-    color: var(--destructive, #f87171);
-  }
-
-  .order-button.danger:hover:not(:disabled) {
-    border-color: color-mix(in oklch, var(--destructive) 55%, transparent);
-    background: color-mix(in oklch, var(--destructive) 15%, transparent);
-  }
-</style>
+<MonsterPanelStyle panel="entityDuration" columnGapMax={240} />

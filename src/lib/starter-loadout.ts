@@ -152,12 +152,14 @@ export function isPristineLegacyMonitoring(
       {
         enabled: monsterMonitor.enabled,
         autoHideInDailyScenes: monsterMonitor.autoHideInDailyScenes,
-        buffAliases: monsterMonitor.buffAliases,
+        // Stores from before schema v12 still carry the page's own names.
+        buffAliases:
+          (monsterMonitor as { buffAliases?: unknown }).buffAliases ?? {},
       },
       {
         enabled: monsterDefaults.enabled,
         autoHideInDailyScenes: monsterDefaults.autoHideInDailyScenes,
-        buffAliases: monsterDefaults.buffAliases,
+        buffAliases: {},
       },
     )
   ) {

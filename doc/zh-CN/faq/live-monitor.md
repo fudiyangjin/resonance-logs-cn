@@ -12,7 +12,7 @@
 
 ### Buff 名字看不懂，能改吗？
 
-可以。在 Buff 监控的 **{{ui:skillMonitor.buff.alias.title}}** 中设置别名，见 [名称与图标](../features/monitor/buff.md#名称与图标)。
+可以。在 **{{ui:buffSettings.tab}}** 中展开这个 Buff（或点 Buff 上的 ⚙），修改 **{{ui:buffSettings.name}}**，见 [名称与图标](../features/monitor/buff.md#名称与图标)。
 
 ### 不知道要监控的 Buff 叫什么？
 

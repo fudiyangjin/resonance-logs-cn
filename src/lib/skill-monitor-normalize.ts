@@ -21,6 +21,7 @@ import {
   ensureOverlayTextStyle,
   ensurePanelTextStyle,
 } from "$lib/settings-store";
+import { unique } from "$lib/list-ops";
 import { dropLegacyUserCounterRules } from "$lib/user-counter-rules";
 import { normalizeRosterPanelWidth } from "$lib/monster-roster-settings";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
@@ -59,7 +60,6 @@ export function ensureBuffGroup(group: BuffGroup, index: number): BuffGroup {
     id: group.id ?? `group_${index + 1}`,
     name: group.name ?? "",
     buffIds: group.buffIds ?? [],
-    priorityBuffIds: group.priorityBuffIds ?? [],
     monitorAll: group.monitorAll ?? false,
     position: group.position ?? defaultBuffGroupPosition(index),
     iconSize: clampRounded(group.iconSize ?? 44, 24, 120),
@@ -77,6 +77,71 @@ export function ensureBuffGroups(profile: SkillMonitorProfile): BuffGroup[] {
   return groups.map((group, index) => ensureBuffGroup(group, index));
 }
 
+type WithoutGroupPriorities = {
+  buffPriorityIds?: number[];
+  buffGroups?: readonly object[];
+  individualMonitorAllGroup?: object | null;
+};
+
+/** `group` without its retired priority list; the list itself, if any. */
+function splitGroupPriorities(group: object): {
+  group: object;
+  priorities: number[] | null;
+} {
+  if (!("priorityBuffIds" in group)) return { group, priorities: null };
+  const { priorityBuffIds, ...rest } = group as { priorityBuffIds?: unknown };
+  const priorities = Array.isArray(priorityBuffIds)
+    ? priorityBuffIds.filter((id): id is number => Number.isSafeInteger(id))
+    : [];
+  return { group: rest, priorities };
+}
+
+/**
+ * Schema v12: a buff group's own priority list joins the profile's single
+ * list, after the profile's picks and in group order: the order the HUD
+ * already sorted by. The individual catch-all grid's list never reached the
+ * HUD and goes. Group normalization no longer knows the field, so this runs
+ * first wherever an older profile comes in. `profile` itself when there is
+ * nothing to fold.
+ */
+export function foldGroupBuffPriorities<P extends WithoutGroupPriorities>(
+  profile: P,
+): P {
+  const folded: number[] = [];
+  let changed = false;
+  const buffGroups = Array.isArray(profile.buffGroups)
+    ? profile.buffGroups.map((group) => {
+        if (!group || typeof group !== "object") return group;
+        const split = splitGroupPriorities(group);
+        if (split.priorities === null) return group;
+        changed = true;
+        folded.push(...split.priorities);
+        return split.group;
+      })
+    : profile.buffGroups;
+  let individualMonitorAllGroup = profile.individualMonitorAllGroup;
+  if (
+    individualMonitorAllGroup &&
+    typeof individualMonitorAllGroup === "object"
+  ) {
+    const split = splitGroupPriorities(individualMonitorAllGroup);
+    if (split.priorities !== null) {
+      changed = true;
+      individualMonitorAllGroup = split.group;
+    }
+  }
+  if (!changed) return profile;
+  // Only the retired field left the groups: their shape is still `P`'s.
+  return {
+    ...profile,
+    buffPriorityIds: unique([...(profile.buffPriorityIds ?? []), ...folded]),
+    buffGroups,
+    ...(individualMonitorAllGroup !== undefined
+      ? { individualMonitorAllGroup }
+      : {}),
+  } as P;
+}
+
 export function ensureIndividualMonitorAllGroup(
   profile: SkillMonitorProfile,
 ): BuffGroup | null {
@@ -86,7 +151,6 @@ export function ensureIndividualMonitorAllGroup(
     id: group.id ?? "individual_all_group",
     name: group.name ?? "",
     buffIds: [],
-    priorityBuffIds: group.priorityBuffIds ?? [],
     monitorAll: true,
     position: group.position ?? { x: 40, y: 310 },
     iconSize: clampRounded(group.iconSize ?? 44, 24, 120),

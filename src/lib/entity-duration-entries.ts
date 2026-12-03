@@ -5,6 +5,7 @@
  * runs them through `ensureEntityDurationEntries` so malformed or legacy data
  * never reaches the runtime snapshot or the HUD.
  */
+import { moveWhere } from "./list-ops";
 import {
   generateProfileId,
   type EntityDurationEntry,
@@ -50,6 +51,7 @@ export type EntityDurationEntryInput = {
   scope: EntityDurationScope;
   merge?: boolean;
   presetKey?: string;
+  hidden?: boolean;
 };
 
 function buildEntry(
@@ -66,6 +68,7 @@ function buildEntry(
     ...(durationMs !== undefined ? { durationMs } : {}),
     ...(input.merge === true ? { merge: true } : {}),
     ...(presetKey ? { presetKey } : {}),
+    ...(input.hidden === true ? { hidden: true } : {}),
   };
 }
 
@@ -78,7 +81,8 @@ export function createEntityDurationEntry(
 /**
  * Normalizes a persisted list: drops entries with invalid monster ids, keeps
  * the first entry per monster id, regenerates missing/duplicate ids, trims
- * labels, clamps durations and truncates to `MAX_ENTITY_DURATION_ENTRIES`.
+ * labels, clamps durations, keeps the hidden flag only when `true` and
+ * truncates to `MAX_ENTITY_DURATION_ENTRIES`.
  */
 export function ensureEntityDurationEntries(
   entries: readonly Partial<EntityDurationEntry>[] | null | undefined,
@@ -103,6 +107,7 @@ export function ensureEntityDurationEntries(
       label: typeof raw.label === "string" ? raw.label : "",
       scope: ensureEntityDurationScope(raw.scope),
       merge: raw.merge === true,
+      hidden: raw.hidden === true,
       ...(raw.durationMs !== undefined ? { durationMs: raw.durationMs } : {}),
       ...(typeof raw.presetKey === "string"
         ? { presetKey: raw.presetKey }
@@ -119,6 +124,7 @@ export type EntityDurationEntryPatch = {
   scope?: EntityDurationScope;
   durationMs?: number | null;
   merge?: boolean;
+  hidden?: boolean;
 };
 
 export function patchEntityDurationEntry(
@@ -130,6 +136,7 @@ export function patchEntityDurationEntry(
     label: patch.label ?? entry.label,
     scope: patch.scope ?? entry.scope,
     merge: patch.merge ?? entry.merge === true,
+    hidden: patch.hidden ?? entry.hidden === true,
     ...(entry.presetKey ? { presetKey: entry.presetKey } : {}),
   };
   if (patch.durationMs === undefined) {
@@ -145,12 +152,5 @@ export function moveEntityDurationEntry(
   id: string,
   direction: "up" | "down",
 ): EntityDurationEntry[] {
-  const index = entries.findIndex((entry) => entry.id === id);
-  if (index === -1) return [...entries];
-  const target = direction === "up" ? index - 1 : index + 1;
-  if (target < 0 || target >= entries.length) return [...entries];
-  const next = [...entries];
-  const [moved] = next.splice(index, 1);
-  next.splice(target, 0, moved!);
-  return next;
+  return moveWhere(entries, (entry) => entry.id === id, direction);
 }

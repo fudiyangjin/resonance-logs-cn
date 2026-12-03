@@ -21,7 +21,7 @@
 - 开启 **{{ui:monsterMonitor.fantasy.showAll}}**，列出所有队友幻想；
 - 或按名称 / 技能 ID 搜索，只显示你关心的几个。
 
-**{{ui:monsterMonitor.fantasy.styleTitle}}** 可以调整行距、字号和颜色。
+**{{ui:panelStyle.title}}** 可以调整行距、字号和颜色。
 
 ### 队友施放播报
 

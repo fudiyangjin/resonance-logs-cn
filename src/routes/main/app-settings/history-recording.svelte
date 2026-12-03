@@ -22,13 +22,13 @@
     MAX_HISTORY_BUFFS,
     ensureRecordedBuffIds,
   } from "$lib/history-recording";
-  import { SETTINGS, getSkillBuffDisplayAliases } from "$lib/settings-store";
+  import { SETTINGS, getGlobalBuffAliases } from "$lib/settings-store";
   import { t } from "$lib/i18n/index.svelte";
   import TrackedCastRules from "./tracked-cast-rules.svelte";
 
   let search = $state("");
 
-  const aliases = $derived(getSkillBuffDisplayAliases());
+  const aliases = $derived(getGlobalBuffAliases());
   const composites = $derived(
     ensureBuffComposites(SETTINGS.skillMonitor.state.buffComposites),
   );

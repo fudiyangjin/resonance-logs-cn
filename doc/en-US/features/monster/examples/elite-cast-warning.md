@@ -6,14 +6,14 @@ Related page: [Monster Skills](../monster-skill.md)
 
 ## Step 1: Find the skill
 
-1. Open **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}** and search by skill name in **{{ui:monsterMonitor.monsterSkill.searchTitle}}**.
+1. Open **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}** and search by skill name in **{{ui:monsterMonitor.monsterSkill.title}}**.
 2. If you don't know the name, fight the monster once, find the skill ID in the skill markers of the [History](../../dps/history.md) timeline, then search by ID; a skill missing from the tables can be added by its full ID.
 
 ## Step 2: Set up the display
 
-In **{{ui:monsterMonitor.monsterSkill.listTitle}}**:
+In **{{ui:monsterMonitor.monsterSkill.title}}**:
 
-1. Enter "Dodge!" as the **{{ui:monsterMonitor.monsterSkill.label}}**;
+1. Enter "Dodge!" as the **{{ui:monitorUi.name}}**;
 2. Set **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** to the skill's cast time;
 3. Tick **{{ui:monsterMonitor.monsterSkill.countdown}}**; the line then shows the seconds left and a progress bar.
 

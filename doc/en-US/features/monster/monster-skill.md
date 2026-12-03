@@ -26,20 +26,21 @@ Both can be on at the same time. For mechanics that already have a DBM warning, 
 
 ## Adding skills
 
-Search by skill name, alias or ID under **{{ui:monsterMonitor.monsterSkill.searchTitle}}** and click a result to add it:
+Search by skill name, alias or ID under **{{ui:monsterMonitor.monsterSkill.title}}** and click a result to add it:
 
 - Results are ranked by match quality: an exact ID first, then aliases, ID prefixes and names;
 - When there are many results (for example after typing a single digit), the first 50 are shown; click **Show more** at the bottom to load more;
 - A skill missing from the game data can be added by typing its full ID;
 - Boss skill IDs are shown on the skill markers of the [history](../dps/history.md) timeline.
 
-Each skill is listed once, up to 128 skills. In the **{{ui:monsterMonitor.monsterSkill.listTitle}}** you can:
+Each skill is listed once, up to 128 skills. In the **{{ui:monsterMonitor.monsterSkill.title}}** you can:
 
 | Action | Description |
 | --- | --- |
-| **{{ui:monsterMonitor.monsterSkill.label}}** | Name shown on the panel; empty uses the in-game name |
+| **{{ui:monitorUi.name}}** | Name shown on the panel; empty uses the in-game name |
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 5 seconds by default, 0.5–60 seconds allowed |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | Off by default; when on, the display time becomes a countdown with remaining seconds and a progress bar |
+| **{{ui:monitorUi.showOnPanel}}** | On by default; when off, the entry is not drawn on the panel (not even with **{{ui:monsterMonitor.monsterSkill.monitorAll}}** on), but its voice still plays |
 | Move up / Move down / Remove | Reorder the panel or remove the entry |
 
 With **{{ui:monsterMonitor.monsterSkill.monitorAll}}** on, skills that are not on your list show their name only, never a countdown.

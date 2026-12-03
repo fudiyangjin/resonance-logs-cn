@@ -7,7 +7,7 @@
 ## 第 1 步：添加要统计的 Buff
 
 1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}**。
-2. 在 **{{ui:skillMonitor.buffCoverage.list.title}}** 中搜索你负责的增益，例如「山贼增伤」「巴西增伤」，逐个添加。
+2. 在 **{{ui:skillMonitor.buffCoverage.title}}** 中搜索你负责的增益，例如「山贼增伤」「巴西增伤」，逐个添加。
 
 ## 第 2 步：决定是否在浮窗中显示
 

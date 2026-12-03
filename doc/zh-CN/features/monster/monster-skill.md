@@ -26,20 +26,21 @@
 
 ## 添加技能
 
-在 **{{ui:monsterMonitor.monsterSkill.searchTitle}}** 中按技能名称、别名或 ID 搜索，点击结果即可添加：
+在 **{{ui:monsterMonitor.monsterSkill.title}}** 中按技能名称、别名或 ID 搜索，点击结果即可添加：
 
 - 结果按匹配程度排序：ID 完全一致的排在最前，其次是别名、ID 前缀、名称；
 - 结果较多时（例如只输入一个数字）先显示 50 条，点击底部 **显示更多** 继续展开；
 - 游戏数据里没有收录的技能，输入完整 ID 即可添加；
 - Boss 技能的 ID 可以在 [历史记录](../dps/history.md) 时间轴的技能标记里查看。
 
-每个技能只保留一条，最多 128 条。在 **{{ui:monsterMonitor.monsterSkill.listTitle}}** 中可以：
+每个技能只保留一条，最多 128 条。在 **{{ui:monsterMonitor.monsterSkill.title}}** 中可以：
 
 | 操作 | 说明 |
 | --- | --- |
-| **{{ui:monsterMonitor.monsterSkill.label}}** | 面板上显示的名字，留空则用游戏内名称 |
+| **{{ui:monitorUi.name}}** | 面板上显示的名字，留空则用游戏内名称 |
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 默认 5 秒，可设 0.5–60 秒 |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | 默认关闭；开启后把显示秒数当作倒计时，显示剩余秒数和进度条 |
+| **{{ui:monitorUi.showOnPanel}}** | 默认开启；关闭后面板不显示这一条（开启 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** 时也不显示），语音播报照常 |
 | 上移 / 下移 / 删除 | 调整面板上的顺序或移除条目 |
 
 开启 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** 时，列表外的技能只显示名称，不显示倒计时。

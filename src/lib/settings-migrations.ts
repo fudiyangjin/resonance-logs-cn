@@ -26,6 +26,7 @@ import {
   createDefaultSkillMonitorProfile,
   createReferenceSkillMonitorProfile,
   deepCloneSettings,
+  ensureBuffAliases,
   ensureDbmAliases,
   extractMonsterProfileData,
   generateProfileId,
@@ -40,6 +41,7 @@ import {
   type LiveMeterProfileData,
   type LiveMeterState,
   type Loadout,
+  type BuffAliasMap,
   type LoadoutsState,
   type MonitoringSettingsState,
   type MonsterMonitorProfile,
@@ -67,7 +69,10 @@ import { ensureEntityDurationEntries } from "./entity-duration-entries";
 import { entriesFromLegacySkillDurationIds } from "./entity-duration-migration";
 import { t } from "$lib/i18n/index.svelte";
 import { normalizeMonsterProfileStyles } from "./monster-monitor-profile.svelte.js";
-import { normalizeSkillProfile } from "./skill-monitor-normalize";
+import {
+  foldGroupBuffPriorities,
+  normalizeSkillProfile,
+} from "./skill-monitor-normalize";
 import {
   isDefaultLiveMeterProfileData,
   isPristineLegacyMonitoring,
@@ -77,10 +82,13 @@ import {
   adoptLegacyFantasyFields,
   type LegacyFantasyFields,
 } from "./legacy-fantasy-monster-ids";
-import { pruneMonsterVoice, pruneSkillProfileVoice } from "./voice/association";
+import {
+  pruneMonsterAssociations,
+  pruneSkillProfileAssociations,
+} from "./profile-associations";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 11;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 12;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -541,6 +549,26 @@ function adoptAllTeammateCdChanges(state: MonsterMonitorState): void {
   }
 }
 
+/**
+ * Schema v12: a profile keeps one buff priority list (each group's own list
+ * joins it), and buff names are one global map: the monster page's own
+ * names join the shared ones, where the player has not named the buff
+ * there already.
+ */
+function adoptSingleBuffPriorityAndNames(state: MonitoringSettingsState): void {
+  state.skillMonitor.profiles = state.skillMonitor.profiles.map(
+    foldGroupBuffPriorities,
+  );
+  const monster = state.monsterMonitor as MonsterMonitorState & {
+    buffAliases?: BuffAliasMap;
+  };
+  state.skillMonitor.buffAliases = {
+    ...ensureBuffAliases(monster.buffAliases),
+    ...ensureBuffAliases(state.skillMonitor.buffAliases),
+  };
+  delete monster.buffAliases;
+}
+
 export function reconcileMonitoringState(
   input: MonitoringSettingsState,
 ): MonitoringSettingsState {
@@ -570,6 +598,10 @@ export function reconcileMonitoringState(
   if (state.schemaVersion < 11) {
     adoptAllTeammateCdChanges(state.monsterMonitor);
   }
+  if (state.schemaVersion < 12) {
+    // Before normalization, which no longer knows a group's priorities.
+    adoptSingleBuffPriorityAndNames(state);
+  }
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,
   );
@@ -579,16 +611,16 @@ export function reconcileMonitoringState(
   const compositeIds = new Set(
     state.skillMonitor.buffComposites.map((composite) => composite.id),
   );
-  // Voice bindings live exactly as long as their subject in the profile
-  // that holds them: prune each profile (and the monster mirror) on its
-  // own. This also re-keys entity bindings written before they were keyed
-  // by monster id. References to composites that no longer exist go the
+  // Voice bindings and buff alert rules live exactly as long as their
+  // subject in the profile that holds them: prune each profile (and the
+  // monster mirror) on its own. This also re-keys entity bindings written
+  // before they were keyed by monster id. References to composites that no longer exist go the
   // same way. Idempotent, so every window can run it.
   const dropSilentSkills = state.schemaVersion < 7;
   state.skillMonitor.profiles = normalizeSkillProfiles(
     state.skillMonitor.profiles,
   ).map((profile) =>
-    pruneSkillProfileVoice(
+    pruneSkillProfileAssociations(
       pruneUnknownCompositeRefs(
         dropSilentSkills ? dropSilentSkillVoice(profile) : profile,
         compositeIds,
@@ -597,8 +629,11 @@ export function reconcileMonitoringState(
   );
   state.monsterMonitor.profiles = normalizeMonsterProfiles(
     state.monsterMonitor,
-  ).map((profile) => pruneMonsterVoice(profile));
-  Object.assign(state.monsterMonitor, pruneMonsterVoice(state.monsterMonitor));
+  ).map((profile) => pruneMonsterAssociations(profile));
+  Object.assign(
+    state.monsterMonitor,
+    pruneMonsterAssociations(state.monsterMonitor),
+  );
   state.liveMeter = normalizeLiveProfiles(state.liveMeter);
   state.skillDamage = normalizeSkillDamageState(state.skillDamage);
   state.loadouts = normalizeLoadouts(

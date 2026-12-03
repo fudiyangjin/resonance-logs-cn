@@ -24,7 +24,7 @@
 | **{{ui:monsterMonitor.roster.showHpValue}}** | % の横に HP の数値を表示します |
 | **{{ui:monsterMonitor.roster.showDistance}}** | あなたとの水平距離を表示し、同名のモンスターを見分けやすくします |
 
-**{{ui:monsterMonitor.roster.styleTitle}}** の **{{ui:monsterMonitor.roster.panelWidth}}** で HP バーの列の幅を調整できます（120～400px、既定 240）。右側のスキル列はその外側に加わります。長い名前は省略記号で表示します。幅が足りない場合は HP% や HP の数値、下部の小さなバーを折り返し、切れないように表示します。
+**{{ui:panelStyle.title}}** の **{{ui:monsterMonitor.roster.panelWidth}}** で HP バーの列の幅を調整できます（120～400px、既定 240）。右側のスキル列はその外側に加わります。長い名前は省略記号で表示します。幅が足りない場合は HP% や HP の数値、下部の小さなバーを折り返し、切れないように表示します。
 
 ## 注目スキル
 
@@ -53,7 +53,7 @@
 
 ### 音声読み上げ
 
-注目スキルごとに **{{ui:monsterMonitor.roster.skills.voiceTitle}}** を開いて、2つのイベントを設定できます。
+注目スキルごとに **{{ui:monitorUi.voice}}** を開いて、2つのイベントを設定できます。
 
 **{{ui:voice.binding.event.onCast}}**：
 
@@ -71,7 +71,7 @@
 
 2つのイベントに共通のルール：
 
-- 戦闘リストのパネルを非表示にしても、**{{ui:hudDomain.toggle.hide}}** をクリックしても読み上げは続きます
+- 読み上げだけを聞いて名簿を表示したくない場合は、このタブ上部の **{{ui:hudPanel.showOnOverlay}}** をオフにします。名簿全体が表示されなくなり、裏では集計と読み上げが続きます。**{{ui:hudDomain.toggle.hide}}** をクリックした場合も同じです
 - 注目スキルを削除すると、音声の設定も一緒に削除されます
 
 > [!NOTE]

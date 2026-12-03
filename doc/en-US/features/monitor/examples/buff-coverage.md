@@ -7,7 +7,7 @@ Related page: [Buff Coverage](../buff-coverage.md)
 ## Step 1: Add the Buffs to track
 
 1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}**.
-2. In **{{ui:skillMonitor.buffCoverage.list.title}}**, search for the boosts you are responsible for, such as "Fiery Battle Will (Bandit Chief)" and "Highland Blood (Basilisk)", and add them one by one.
+2. In **{{ui:skillMonitor.buffCoverage.title}}**, search for the boosts you are responsible for, such as "Fiery Battle Will (Bandit Chief)" and "Highland Blood (Basilisk)", and add them one by one.
 
 ## Step 2: Decide whether to show it in the overlay
 

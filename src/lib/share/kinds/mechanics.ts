@@ -178,6 +178,7 @@ export const monsterSkillKind = defineKind<MonsterSkillData>({
       label: v.optional(v.string(), ""),
       displayMs: v.number(),
       countdown: v.optional(v.boolean()),
+      hidden: v.optional(v.boolean()),
     }),
     index: rankSchema,
     voice: nullable(monsterSkillVoiceConfigMapSchema.value),

@@ -14,16 +14,16 @@
 
 ## ステップ 2：わかりやすい名前を付ける（任意）
 
-**{{ui:skillMonitor.buff.alias.title}}** で「時間凝固（ティナCD）」を検索し、別名を「ティナ」に設定します。
+「時間凝固（ティナCD）」の ⚙ を押し（または **{{ui:buffSettings.tab}}** で開き）、**{{ui:buffSettings.name}}** を「ティナ」にします。
 
 ## ステップ 3：終了間際にハイライトする
 
-**{{ui:skillMonitor.buff.alert.title}}** でアラートを追加します。残り 5 秒以下で緑色にハイライトして点滅させ、使う準備を促します。
+同じ場所の **{{ui:buffSettings.alert}}** で **{{ui:buffSettings.alertAdd}}** を押します。残り 5 秒以下で緑色にハイライトして点滅させ、使う準備を促します。
 
 ## ステップ 4：終了時に音声で知らせる
 
 1. まず [音声読み上げ](../../voice/README.md) でモデルがインストール済みで、**{{ui:voice.overview.enabled}}** がオンになっていることを確認します。
-2. **{{ui:skillMonitor.tabs.buff}}** に戻って **{{ui:skillMonitor.buff.voice.title}}** を展開し、「時間凝固（ティナCD）」を検索して追加します。
+2. 同じ場所の **{{ui:monitorUi.voice}}** を開きます。
 3. **終了時に読み上げ** にチェックを入れ、読み上げ文は **カスタムテキスト** を選んで「ティナ CD 準備完了」と入力します。
 4. **試聴** をクリックします。生成待ちと表示された場合は、**{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックします。
 

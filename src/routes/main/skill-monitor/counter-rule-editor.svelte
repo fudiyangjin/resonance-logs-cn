@@ -7,7 +7,11 @@
    */
   import { tick } from "svelte";
   import PlusIcon from "virtual:icons/lucide/plus";
-  import type { BuffDefinition } from "$lib/config/buff-name-table";
+  import {
+    buffDefinitionMap,
+    buffDisplayName,
+    buffIconSrc,
+  } from "$lib/buff-lookup.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import type { UserCounterRule } from "$lib/settings-store";
   import type { CounterRulePreset } from "$lib/skill-mappings";
@@ -33,9 +37,6 @@
     rule: UserCounterRule | null;
     presets: CounterRulePreset[];
     classKey: string;
-    availableBuffMap: Map<number, BuffDefinition>;
-    getBuffDisplayName: (buffId: number) => string;
-    getBuffIconPreviewSrc: (buffId: number) => string | null;
     onsave: (
       body: { name: string } & CounterRuleDefinition,
       ruleId: number | null,
@@ -47,22 +48,19 @@
     rule,
     presets,
     classKey,
-    availableBuffMap,
-    getBuffDisplayName,
-    getBuffIconPreviewSrc,
     onsave,
     oncancel,
   }: Props = $props();
 
   setCounterEditorContext({
     get availableBuffMap() {
-      return availableBuffMap;
+      return buffDefinitionMap();
     },
     get classKey() {
       return classKey;
     },
-    getBuffDisplayName: (buffId) => getBuffDisplayName(buffId),
-    getBuffIconPreviewSrc: (buffId) => getBuffIconPreviewSrc(buffId),
+    getBuffDisplayName: buffDisplayName,
+    getBuffIconPreviewSrc: buffIconSrc,
   });
 
   function initialDraft(): RuleDraft {

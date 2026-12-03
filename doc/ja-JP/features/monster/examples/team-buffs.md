@@ -15,7 +15,7 @@
 
 ## ステップ 3：表を調整する
 
-**{{ui:monsterMonitor.teammate.styleTitle}}** で次を設定します。
+**{{ui:panelStyle.title}}** で次を設定します。
 
 - **{{ui:monsterMonitor.style.rowHeight}}**、**{{ui:monsterMonitor.style.nameColumnWidth}}**、**{{ui:monsterMonitor.style.buffColumnWidth}}** を調整し、5 人パーティの表が場所を取りすぎないようにします。
 - **{{ui:monsterMonitor.style.deadNameColor}}** と **{{ui:monsterMonitor.style.deadRowPlacement}}** を設定し、倒れた味方がすぐわかるようにします。

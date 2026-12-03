@@ -6,6 +6,7 @@
  * row. Every read path runs them through `ensureRosterSkillEntries` so
  * malformed or legacy data never reaches the runtime snapshot or the HUD.
  */
+import { moveWhere } from "./list-ops";
 import type { RosterWatchedSkill } from "./bindings";
 import type { MonsterSkillTiming } from "./config/monster-skill-timing";
 import { isValidMonsterSkillId } from "./monster-skill-entries";
@@ -157,14 +158,7 @@ export function moveRosterSkillEntry(
   skillId: number,
   direction: "up" | "down",
 ): RosterSkillEntry[] {
-  const index = entries.findIndex((entry) => entry.skillId === skillId);
-  const target = direction === "up" ? index - 1 : index + 1;
-  if (index === -1 || target < 0 || target >= entries.length) {
-    return [...entries];
-  }
-  const next = [...entries];
-  [next[index], next[target]] = [next[target]!, next[index]!];
-  return next;
+  return moveWhere(entries, (entry) => entry.skillId === skillId, direction);
 }
 
 export function removeRosterSkillEntry(

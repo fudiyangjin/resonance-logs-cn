@@ -137,6 +137,16 @@ describe("patchEntityDurationEntry", () => {
     const unmerged = patchEntityDurationEntry(merged, { merge: false });
     expect("merge" in unmerged).toBe(false);
   });
+
+  it("keeps hidden only when true, across unrelated patches", () => {
+    const hidden = patchEntityDurationEntry(entry({ monsterId: 1 }), {
+      hidden: true,
+    });
+    expect(ensureEntityDurationEntries([hidden])[0]?.hidden).toBe(true);
+    expect(patchEntityDurationEntry(hidden, { label: "b" }).hidden).toBe(true);
+    const shown = patchEntityDurationEntry(hidden, { hidden: false });
+    expect("hidden" in shown).toBe(false);
+  });
 });
 
 describe("moveEntityDurationEntry", () => {

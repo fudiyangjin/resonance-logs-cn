@@ -33,7 +33,7 @@
 
 | 条目 | 在哪里改 |
 | --- | --- |
-| 能量等计数类条目 | 选中因子区后，在 **{{ui:skillMonitor.customPanel.factorSlots.title}}** 中搜索 slot（名称 / 描述），填写自定义显示名。按 slot 模板保存，换方案后仍然沿用 |
+| 能量等计数类条目 | 选中因子区后，在 **{{ui:skillMonitor.customPanel.kind.factor}}** 中搜索 slot（名称 / 描述），填写自定义显示名。按 slot 模板保存，换方案后仍然沿用 |
 | Buff 效果条目 | [Buff 监控 · Buff 别名设置](./buff.md#名称与图标)（全局生效） |
 
 ## 赛季节点区
@@ -52,7 +52,7 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 - **{{ui:skillMonitor.customPanel.hideWhenZero}}**：计数器为 0 时不占位置；
 - **{{ui:skillMonitor.customPanel.counter.voiceConfigure}}**：计数达到目标时播报。
 
-在 **{{ui:skillMonitor.customPanel.entries.title}}** 中可以修改显示名、调整顺序或移除。
+监控区的条目列表中可以修改计数器的显示名、调整顺序或移除；Buff 条目点 ⚙ 修改名称、图标、告警和语音。
 
 > [!NOTE]
 > 同一个 Buff 或计数器槽位在**所有**自定义监控区中只能出现一次，已被其他区占用的项会显示「已在 xxx」。Buff 监控和 Buff 覆盖率不受此限制：放在这里的 Buff 仍会在那些区域照常显示。
@@ -126,7 +126,7 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 
 ## 监控区样式
 
-每个监控区都可以单独设置 **{{ui:skillMonitor.customPanel.style.title}}**：行间距、字体大小、名称与数值间距、名称 / 数值 / 进度条颜色和透明度。
+每个监控区都可以单独设置 **{{ui:panelStyle.title}}**：行间距、字体大小、名称与数值间距、名称 / 数值 / 进度条颜色和透明度。
 
 ## 例
 

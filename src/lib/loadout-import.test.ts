@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createDefaultBuffGroup,
   createDefaultLiveMeterProfileData,
   createDefaultMonsterMonitorProfile,
   createDefaultOverlayTextStyle,
@@ -651,6 +652,27 @@ describe("parseLoadoutExport", () => {
     ).toMatchObject(textStyleDefaults);
   });
 
+  it("folds the group priorities of an export from before schema twelve", () => {
+    const data = validExport();
+    const skill = data["skillProfile"] as Record<string, unknown>;
+    skill["buffPriorityIds"] = [5];
+    skill["buffGroups"] = [
+      {
+        ...createDefaultBuffGroup("A", 1),
+        id: "a",
+        buffIds: [1, 2],
+        priorityBuffIds: [2, 5],
+      },
+    ];
+    const result = parseLoadoutExport(data);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.output.skillProfile.buffPriorityIds).toEqual([5, 2]);
+    expect(result.output.skillProfile.buffGroups[0]).not.toHaveProperty(
+      "priorityBuffIds",
+    );
+  });
+
   it("maps legacy duration skills onto entity-duration entries", () => {
     const data = validExport();
     const skill = data["skillProfile"] as Record<string, unknown>;
@@ -676,7 +698,14 @@ describe("parseLoadoutExport", () => {
     const data = validExport();
     const monster = data["monsterProfile"] as Record<string, unknown>;
     monster["entityDurationEntries"] = [
-      { monsterId: 5, label: " a ", scope: "any", durationMs: 1, merge: true },
+      {
+        monsterId: 5,
+        label: " a ",
+        scope: "any",
+        durationMs: 1,
+        merge: true,
+        hidden: true,
+      },
       { monsterId: 5, label: "dup" },
       { id: "x", monsterId: 6, label: "b" },
     ];
@@ -690,9 +719,11 @@ describe("parseLoadoutExport", () => {
       scope: "any",
       durationMs: 100,
       merge: true,
+      hidden: true,
     });
     expect("durationMs" in entries[1]!).toBe(false);
     expect("merge" in entries[1]!).toBe(false);
+    expect("hidden" in entries[1]!).toBe(false);
   });
 
   it("reads monster cast voice settings with and without countdown options", () => {
@@ -713,11 +744,17 @@ describe("parseLoadoutExport", () => {
     expect(bindings?.["8"]?.onCast).toMatchObject(counted);
   });
 
-  it("keeps the countdown flag of imported monster-skill entries", () => {
+  it("keeps the countdown and hidden flags of imported monster-skill entries", () => {
     const data = validExport();
     const monster = data["monsterProfile"] as Record<string, unknown>;
     monster["monsterSkillEntries"] = [
-      { skillId: 7, label: "a", displayMs: 8000, countdown: true },
+      {
+        skillId: 7,
+        label: "a",
+        displayMs: 8000,
+        countdown: true,
+        hidden: true,
+      },
       { skillId: 8, label: "b", displayMs: 3000 },
     ];
     const result = parseLoadoutExport(data);
@@ -729,6 +766,7 @@ describe("parseLoadoutExport", () => {
       label: "a",
       displayMs: 8000,
       countdown: true,
+      hidden: true,
     });
     expect("countdown" in entries[1]!).toBe(false);
   });

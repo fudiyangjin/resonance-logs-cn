@@ -14,7 +14,7 @@
 **{{ui:monsterMonitor.tabs.hate}}** を開きます。
 
 1. **{{ui:monsterMonitor.hate.maxDisplay}}** を 5 にします。5 人ダンジョンなら上位数人で十分です。
-2. **{{ui:monsterMonitor.hate.styleTitle}}** で文字を大きくし、進捗バーを目立つ色にします。
+2. **{{ui:panelStyle.title}}** で文字を大きくし、進捗バーを目立つ色にします。
 
 ## 結果
 

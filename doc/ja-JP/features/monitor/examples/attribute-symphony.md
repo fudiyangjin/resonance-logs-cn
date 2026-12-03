@@ -6,7 +6,7 @@
 
 ## ステップ 1：複合 Buff を新規作成する
 
-**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** を開き、下部の **{{ui:skillMonitor.buff.composite.title}}** セクションまでスクロールします：
+**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** を開き、選択エリアの下にある **{{ui:skillMonitor.buff.composite.title}}** セクションまでスクロールします：
 
 1. **{{ui:skillMonitor.buff.composite.new}}** をクリックします；
 2. 複合名を入力します（例：「交響コンボ」）；
@@ -21,7 +21,7 @@
 保存した複合 Buff は通常の Buff と同様に各機能で扱えます：
 
 1. **{{ui:skillMonitor.tabs.customPanel}}** タブに切り替え、対象のカスタムモニターエリアを選択します；
-2. 下部の **{{ui:skillMonitor.customPanel.addBuff}}** 検索ボックスに「交響コンボ」と入力し（検索結果に「複合 Buff」と表示されます）、クリックしてエリアに追加します；
+2. エリアカード上部の **{{ui:skillMonitor.customPanel.addBuff}}** 検索ボックスに「交響コンボ」と入力し（検索結果に「複合 Buff」と表示されます）、クリックしてエリアに追加します；
 3. 戦闘中、4 種類の交響 Buff のうち 3 個以上が同時に有効になると、モニターエリアに「交響コンボ」とその残り時間・スタック数が自動表示されます。
 
 ![カスタムモニターエリアに複合 Buff を追加](../../../../shared/img/monitor/composite_2.ja-JP.png)

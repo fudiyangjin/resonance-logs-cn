@@ -5,6 +5,7 @@
  * skill id; every read path runs them through `ensureMonsterSkillEntries` so
  * malformed or legacy data never reaches the runtime snapshot or the HUD.
  */
+import { moveWhere } from "./list-ops";
 import type { MonsterSkillWatchEntry } from "./settings-store";
 
 export const MAX_MONSTER_SKILL_ENTRIES = 128;
@@ -34,26 +35,28 @@ export function normalizeMonsterSkillDisplayMs(value: unknown): number {
   );
 }
 
-/** `countdown` is kept only when literally `true`, so entries that never
- * turned it on stay as they were persisted. */
+/** `countdown` and `hidden` are kept only when literally `true`, so
+ * entries that never turned them on stay as they were persisted. */
 function buildEntry(
   skillId: number,
   label: unknown,
   displayMs: unknown,
   countdown: unknown,
+  hidden: unknown = false,
 ): MonsterSkillWatchEntry {
   return {
     skillId,
     label: typeof label === "string" ? label.trim() : "",
     displayMs: normalizeMonsterSkillDisplayMs(displayMs),
     ...(countdown === true ? { countdown: true } : {}),
+    ...(hidden === true ? { hidden: true } : {}),
   };
 }
 
 /**
  * Normalizes a persisted list: drops entries with invalid skill ids, keeps
  * the first entry per skill id, trims labels, clamps display times, keeps
- * the countdown flag only when it is `true` and truncates to
+ * the countdown and hidden flags only when `true` and truncates to
  * `MAX_MONSTER_SKILL_ENTRIES`.
  */
 export function ensureMonsterSkillEntries(
@@ -68,7 +71,13 @@ export function ensureMonsterSkillEntries(
     if (!isValidMonsterSkillId(raw.skillId) || seen.has(raw.skillId)) continue;
     seen.add(raw.skillId);
     result.push(
-      buildEntry(raw.skillId, raw.label, raw.displayMs, raw.countdown),
+      buildEntry(
+        raw.skillId,
+        raw.label,
+        raw.displayMs,
+        raw.countdown,
+        raw.hidden,
+      ),
     );
   }
   return result;
@@ -97,6 +106,7 @@ export type MonsterSkillEntryPatch = {
   label?: string;
   displayMs?: number;
   countdown?: boolean;
+  hidden?: boolean;
 };
 
 export function patchMonsterSkillEntry(
@@ -111,6 +121,7 @@ export function patchMonsterSkillEntry(
           patch.label ?? entry.label,
           patch.displayMs ?? entry.displayMs,
           patch.countdown ?? entry.countdown,
+          patch.hidden ?? entry.hidden,
         )
       : entry,
   );
@@ -121,14 +132,7 @@ export function moveMonsterSkillEntry(
   skillId: number,
   direction: "up" | "down",
 ): MonsterSkillWatchEntry[] {
-  const index = entries.findIndex((entry) => entry.skillId === skillId);
-  const target = direction === "up" ? index - 1 : index + 1;
-  if (index === -1 || target < 0 || target >= entries.length) {
-    return [...entries];
-  }
-  const next = [...entries];
-  [next[index], next[target]] = [next[target]!, next[index]!];
-  return next;
+  return moveWhere(entries, (entry) => entry.skillId === skillId, direction);
 }
 
 export function removeMonsterSkillEntry(

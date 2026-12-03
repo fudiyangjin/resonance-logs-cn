@@ -8,6 +8,7 @@
   import ColorField from "$lib/components/ColorField.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
+  import RangeField from "$lib/components/monitor/RangeField.svelte";
   import {
     ensureResourceSections,
     updateResourceSectionLayout,
@@ -22,11 +23,6 @@
   const profile = $derived(activeProfileOrDefault());
   const sections = $derived(ensureResourceSections(profile));
   const textStyle = $derived(ensureResourceTextStyle(profile));
-
-  // Every settings write saves the whole file; the slider previews its value
-  // while dragging and saves once on release.
-  let draftFontSize = $state<number | null>(null);
-  const shownFontSize = $derived(draftFontSize ?? textStyle.fontSize);
 
   function update(updater: Parameters<typeof updateActiveProfile>[0]) {
     updateActiveProfile(updater, { createDefaultIfEmpty: true });
@@ -71,23 +67,13 @@
     description={t("skillMonitor.overlay.resourceTextStyleHelp")}
   >
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <label class="text-muted-foreground text-xs">
-        {t("skillMonitor.style.fontSize", { value: shownFontSize })}
-        <input
-          class="mt-1 w-full"
-          type="range"
-          min="10"
-          max="36"
-          step="1"
-          value={shownFontSize}
-          oninput={(event) =>
-            (draftFontSize = Number(event.currentTarget.value))}
-          onchange={(event) => {
-            setTextStyle({ fontSize: Number(event.currentTarget.value) });
-            draftFontSize = null;
-          }}
-        />
-      </label>
+      <RangeField
+        label={t("panelStyle.fontSize")}
+        value={textStyle.fontSize}
+        min={10}
+        max={36}
+        onchange={(fontSize) => setTextStyle({ fontSize })}
+      />
       <ColorField
         label={t("skillMonitor.style.valueColor")}
         value={textStyle.color}

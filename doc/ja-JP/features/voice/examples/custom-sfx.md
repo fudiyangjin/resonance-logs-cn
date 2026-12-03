@@ -16,7 +16,7 @@
 ## ステップ 2：Boss DBM で参照する
 
 1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.bossDbm}}** を開きます。
-2. **{{ui:monsterMonitor.bossDbm.voice.title}}** でこのスキルを追加し、イベントに **{{ui:voice.binding.event.onCast}}** を選びます。
+2. **{{ui:monsterMonitor.bossDbm.alias.title}}** でこのスキルを検索して追加し、その下の **{{ui:monitorUi.voice}}** を開いて、イベントに **{{ui:voice.binding.event.onCast}}** を選びます。
 3. 文言のソースに **{{ui:voice.binding.source.phrase}}** を選び、**{{ui:voice.binding.pickPhrase}}** をクリックして「大技警報」を選びます。
 4. **{{ui:voice.binding.priority}}** を **{{ui:voice.binding.priority.urgent}}** にします。
 

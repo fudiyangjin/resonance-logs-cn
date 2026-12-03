@@ -7,7 +7,7 @@
 ## 第 1 步：搜索并添加罗罗拉 Buff 到「仅自身施加」
 
 1. 打开 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.buff}}**。
-2. 保持选中 **{{ui:monsterMonitor.buffSearch.self}}**（仅追踪自己施加的 Buff，避免受队友同名幻想干扰）。
+2. 保持选中 **{{ui:monsterMonitor.buffGroups.self.title}}**（仅追踪自己施加的 Buff，避免受队友同名幻想干扰）。
 3. 在搜索框中输入 ID `2110111` 或名称搜索 **罗罗拉增伤** 并点击添加。
 4. 再次在搜索框中输入 ID `2110135` 或名称搜索 **罗罗拉叠层增伤** 并点击添加。
 
@@ -17,5 +17,5 @@
 
 ## 第 2 步：调整优先级与告警（可选）
 
-- **优先级**：在 **{{ui:monsterMonitor.priority.title}}** 中将「罗罗拉叠层增伤」移到靠前位置，确保目标身上 Debuff 较多时优先显示层数；
-- **告警与语音**：在 **{{ui:monsterMonitor.alert.title}}** 中为「罗罗拉增伤」设置倒计时高亮告警，或在 **{{ui:monsterMonitor.buffVoice.title}}** 中配置失效提醒。
+- **优先级**：在 **{{ui:priorityList.title}}** 中将「罗罗拉叠层增伤」移到靠前位置，确保目标身上 Debuff 较多时优先显示层数；
+- **告警与语音**：点「罗罗拉增伤」上的 ⚙（或在 **{{ui:buffSettings.tab}}** 中展开它），设置 **{{ui:buffSettings.alert}}** 或配置失效时的 **{{ui:monitorUi.voice}}**。

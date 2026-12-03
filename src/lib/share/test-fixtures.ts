@@ -61,10 +61,11 @@ export function richProfileSet(): ProfileSet {
       mode: "mostUrgent",
     },
   ];
-  set.globals.skillBuffAliases = { "2110054": "别名" };
+  set.globals.buffAliases = { "2110054": "别名" };
   skill.buffDisplayMode = "grouped";
   skill.monitoredBuffIds = [2110054, -101];
-  skill.buffPriorityIds = [-101, 2110054];
+  // 3000 was a group priority before the profile kept a single list.
+  skill.buffPriorityIds = [-101, 2110054, 3000];
   skill.buffAlerts = {
     "2110054": { ...createDefaultBuffAlertRule(), thresholdSeconds: 3 },
   };
@@ -89,13 +90,11 @@ export function richProfileSet(): ProfileSet {
       ...createDefaultBuffGroup("A", 1),
       id: "grp_a",
       buffIds: [2110054, 3000],
-      priorityBuffIds: [3000],
     },
     {
       ...createDefaultBuffGroup("B", 2),
       id: "grp_b",
       buffIds: [-101],
-      priorityBuffIds: [],
     },
   ];
   const [firstAttr, ...restAttrs] = skill.monitoredPanelAttrs;
@@ -174,7 +173,7 @@ export function richProfileSet(): ProfileSet {
   monster.buffPriorityIds = [501];
   monster.buffAlerts = { "500": createDefaultBuffAlertRule() };
   monster.monsterBuffVoiceConfigs = { "502": { lost: auto } };
-  set.globals.monsterBuffAliases = { "500": "怪" };
+  set.globals.buffAliases["500"] = "怪";
   monster.teammateBuffIds = [600];
   monster.teammateBuffCategories = ["food"];
   monster.teammateBuffColumnOrder = ["category:food", "buff:600"];
@@ -209,11 +208,17 @@ export function richProfileSet(): ProfileSet {
       durationMs: 12_000,
       scope: "self",
     },
-    { id: "ent2", monsterId: 103502, label: "球", scope: "any" },
+    { id: "ent2", monsterId: 103502, label: "球", scope: "any", hidden: true },
   ];
   monster.entityVoiceConfigs = { "103501": { appeared: auto } };
   monster.monsterSkillEntries = [
-    { skillId: 7001, label: "", displayMs: 3000, countdown: true },
+    {
+      skillId: 7001,
+      label: "",
+      displayMs: 3000,
+      countdown: true,
+      hidden: true,
+    },
   ];
   monster.monsterSkillVoiceConfigs = {
     "7001": { onCast: { ...said("躲"), castDelaySeconds: 1 } },
@@ -258,8 +263,7 @@ export function comparable(set: ProfileSet): unknown {
     live: set.live,
     damage,
     composites: [...set.globals.composites].sort((a, b) => a.id - b.id),
-    skillBuffAliases: set.globals.skillBuffAliases,
-    monsterBuffAliases: set.globals.monsterBuffAliases,
+    buffAliases: set.globals.buffAliases,
   };
 }
 

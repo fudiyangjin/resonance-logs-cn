@@ -6,7 +6,7 @@ import {
   type SkillMonitorProfile,
 } from "$lib/settings-store";
 import { activeLoadout, setLoadoutSkillProfile } from "$lib/loadouts.svelte.js";
-import { pruneSkillProfileVoice } from "$lib/voice/association";
+import { pruneSkillProfileAssociations } from "$lib/profile-associations";
 import { getClassConfigs } from "$lib/skill-mappings";
 import {
   prepareSkillProfileEdit,
@@ -117,6 +117,16 @@ export function updateActiveProfile(
   const index = resolveActiveIndex(profiles);
   const resolvedIndex = index === -1 ? 0 : index;
   state.profiles = profiles.map((profile, i) =>
-    i === resolvedIndex ? pruneSkillProfileVoice(updater(profile)) : profile,
+    i === resolvedIndex
+      ? pruneSkillProfileAssociations(updater(profile))
+      : profile,
   );
+}
+
+/** `updateActiveProfile` for settings pages: an install without any
+ * profile gets one to hold the edit. */
+export function editActiveSkillProfile(
+  updater: (profile: SkillMonitorProfile) => SkillMonitorProfile,
+): void {
+  updateActiveProfile(updater, { createDefaultIfEmpty: true });
 }

@@ -24,7 +24,7 @@
 ## 第 4 步：关注危险技能
 
 1. 在 **{{ui:monsterMonitor.roster.skills.title}}** 中点击 **{{ui:monsterMonitor.roster.skills.fromRecent}}**，点开刚打过的精英怪，勾选它的危险技能。旁边会列出冷却、开战首放窗口和读条时长。
-2. 展开这个技能下面的 **{{ui:monsterMonitor.roster.skills.voiceTitle}}**，打开 **{{ui:voice.binding.event.readyIn}}**，秒数填 3，再勾选 **{{ui:voice.binding.countdown}}**。
+2. 展开这个技能下面的 **{{ui:monitorUi.voice}}**，打开 **{{ui:voice.binding.event.readyIn}}**，秒数填 3，再勾选 **{{ui:voice.binding.countdown}}**。
 3. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
 
 ## 效果

@@ -37,7 +37,7 @@ import {
   ensureTeammateBuffColumnStyles,
   syncTeammateColumnOrder,
 } from "./teammate-buff-columns";
-import { pruneMonsterVoice } from "./voice/association";
+import { pruneMonsterAssociations } from "./profile-associations";
 
 export function listMonsterProfiles(): MonsterMonitorProfile[] {
   return SETTINGS.monsterMonitor.state.profiles;
@@ -54,7 +54,10 @@ export function updateMonsterMonitor(
   update: (state: MonsterMonitorState) => Partial<MonsterMonitorState>,
 ): void {
   const state = SETTINGS.monsterMonitor.state;
-  Object.assign(state, pruneMonsterVoice({ ...state, ...update(state) }));
+  Object.assign(
+    state,
+    pruneMonsterAssociations({ ...state, ...update(state) }),
+  );
 }
 
 export function activeMonsterProfileId(): string {
@@ -160,7 +163,7 @@ export function createMonsterProfile(
         return rest;
       })();
   // Imported / preset data may carry bindings without a subject.
-  const profile: MonsterMonitorProfile = pruneMonsterVoice({
+  const profile: MonsterMonitorProfile = pruneMonsterAssociations({
     ...base,
     id: generateProfileId("monster"),
     name,

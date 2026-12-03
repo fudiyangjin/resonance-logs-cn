@@ -4,31 +4,40 @@
 
 ## 两种监控方式
 
-搜索前先选择加入方式：
+页面上有两张卡片，各自搜索添加：
 
 | 方式 | 显示条件 | 适合 |
 | --- | --- | --- |
-| **{{ui:monsterMonitor.buffSearch.self}}** | 只显示**你**施加到目标身上的 | 自己负责维持的易伤、DoT |
-| **{{ui:monsterMonitor.buffSearch.global}}** | 不论谁施加，目标身上有就显示 | Boss 自身的机制 Buff、团队共享的 Debuff |
+| **{{ui:monsterMonitor.buffGroups.self.title}}** | 只显示**你**施加到目标身上的 | 自己负责维持的易伤、DoT |
+| **{{ui:monsterMonitor.buffGroups.global.title}}** | 不论谁施加，目标身上有就显示 | Boss 自身的机制 Buff、团队共享的 Debuff |
 
-同一个 Buff 只能属于其中一种；换另一种方式添加会自动转移。
+同一个 Buff 只能属于其中一种；在另一张卡片中添加会自动转移过去。
 
-**{{ui:monsterMonitor.buffGroups.self.monitorAll}}**：开启后浮窗列出你施加的所有 Buff，适合先摸清名称再精简。
+**{{ui:monsterMonitor.buffGroups.self.monitorAll}}**：开启后浮窗列出你施加的所有 Buff，适合先摸清名称再精简。开启期间卡片里的单独选择变灰、暂不生效，关闭后恢复。
 
-## 优先级、告警与显示名
+加入的 Buff 显示为标签：**★** 置前显示，**⚙** 修改名称、告警和语音，**×** 移除。
+
+页面底部的 **{{ui:panelStyle.title}}**（默认折叠）可调行 / 列间距、字号、名称 / 数值 / 进度条颜色与透明度。
+
+## 优先显示
+
+**{{ui:priorityList.title}}** 只需挑几个要排在前面的 Buff，其余按默认顺序显示；在 Buff 标签上点 **★** 也能置前。可以搜索添加任意 Buff，包括只靠「{{ui:monsterMonitor.buffGroups.self.monitorAll}}」显示的 Buff。把 Buff 从监控中移除时，它在表中的位置会保留。
+
+## Buff 设置
+
+**{{ui:buffSettings.tab}}** 子标签列出目标 Buff（仅自身施加、全局监控）和 [队友 Buff](./teammate.md)，展开一行就地修改；Buff 标签上的 **⚙** 打开同一个编辑器。
 
 | 设置 | 作用 |
 | --- | --- |
-| **{{ui:monsterMonitor.priority.title}}** | 空间有限时，靠前的 Buff 优先显示 |
-| **{{ui:monsterMonitor.alert.title}}** | 剩余 ≤ 设定秒数时高亮，可选闪烁；秒数直接输入，0.1–60，精度 0.1 秒 |
-| **{{ui:monsterMonitor.alias.title}}** | 为已监控的 Buff 设置浮窗中的别名 |
-| **{{ui:monsterMonitor.style.panelTitle}}** | 行 / 列间距、字号、名称 / 数值 / 进度条颜色与透明度 |
+| **{{ui:buffSettings.name}}** | 浮窗中显示的名称，与 [实时监控](../monitor/buff.md) 共用同一份，所有方案共用 |
+| **{{ui:buffSettings.alert}}** | 剩余 ≤ 设定秒数时高亮，可选闪烁；秒数直接输入，0.1–60，精度 0.1 秒 |
+| **{{ui:monitorUi.voice}}** | 生效时 / 剩 x 秒 / 失效时播报，见下文 |
 
-从监控中移除一个 Buff 时，它的优先级、告警和语音配置会一并清理。
+告警和语音只能给已加入两张卡片之一的 Buff 设置（开启「{{ui:monsterMonitor.buffGroups.self.monitorAll}}」时任何 Buff 都可以）；Buff 从监控中移除后，它的告警和语音会一并清理。队友 Buff 只能改名称。
 
 ## 语音播报
 
-**{{ui:monsterMonitor.buffVoice.title}}** 中可以为已监控的 Buff 配置 **生效时 / 剩 x 秒 / 失效时** 播报。每条会标明来源范围：
+在 **{{ui:buffSettings.tab}}** 的 **{{ui:monitorUi.voice}}** 中可以为已监控的 Buff 配置 **生效时 / 剩 x 秒 / 失效时** 播报。来源范围由 Buff 所在的卡片决定，[语音总览](../voice/README.md) 中也会标出：
 
 - **{{ui:monsterMonitor.buffVoice.scope.localPlayerSource}}**：严格按你施加的那一份判断，队友挂的同名 Buff 不会触发或延长你的播报；
 - **{{ui:monsterMonitor.buffVoice.scope.anySource}}**：按 Buff 整体是否存在判断，多人施加时第一份出现算生效、最后一份消失算失效。

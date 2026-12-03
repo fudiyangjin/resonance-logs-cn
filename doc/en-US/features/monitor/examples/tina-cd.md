@@ -14,16 +14,16 @@ After you use Tina, a Buff representing the cooldown stays on you.
 
 ## Step 2: Give it a recognizable name (optional)
 
-In **{{ui:skillMonitor.buff.alias.title}}**, search for "Time Stasis (Tina CD)" and set its alias to "Tina".
+Click the ⚙ on "Time Stasis (Tina CD)" (or expand it in **{{ui:buffSettings.tab}}**) and change its **{{ui:buffSettings.name}}** to "Tina".
 
 ## Step 3: Highlight it when it is about to end
 
-In **{{ui:skillMonitor.buff.alert.title}}**, add an alert for it: highlight in green and flash when ≤ 5 seconds remain, reminding you to get ready to use it.
+In the same place, click **{{ui:buffSettings.alertAdd}}** under **{{ui:buffSettings.alert}}**: highlight in green and flash when ≤ 5 seconds remain, reminding you to get ready to use it.
 
 ## Step 4: Voice reminder on expiry
 
 1. First make sure a model is installed in [Voice](../../voice/README.md) and **{{ui:voice.overview.enabled}}** is on.
-2. Go back to **{{ui:skillMonitor.tabs.buff}}**, expand **{{ui:skillMonitor.buff.voice.title}}**, then search for and add "Time Stasis (Tina CD)".
+2. In the same place, find **{{ui:monitorUi.voice}}**.
 3. Check **Broadcast on expiry**, choose **Custom text** for the text, and enter "Tina CD is ready".
 4. Click **Preview**; if it says the audio is waiting to be generated, go to **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 

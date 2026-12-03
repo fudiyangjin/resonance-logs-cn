@@ -1486,6 +1486,8 @@ export type EntityDurationEntry = {
   scope: EntityDurationScope;
   merge?: boolean;
   presetKey?: string;
+  /** Kept off the panel; still voiced (absent: shown). */
+  hidden?: boolean;
 };
 
 /**
@@ -1500,6 +1502,8 @@ export type MonsterSkillWatchEntry = {
   label: string;
   displayMs: number;
   countdown?: boolean;
+  /** Kept off the panel; still voiced (absent: shown). */
+  hidden?: boolean;
 };
 
 /**
@@ -1556,7 +1560,6 @@ export type MonsterMonitorConfig = {
   teammateFantasyVoiceConfigs?: TeammateFantasyVoiceConfigMap;
   fantasyShowAll: boolean;
   buffPriorityIds: number[];
-  buffAliases: BuffAliasMap;
   buffAlerts: BuffAlertMap;
   overlayPositions: MonsterOverlayPositions;
   overlaySizes: MonsterOverlaySizes;
@@ -1688,7 +1691,6 @@ export type BuffGroup = {
   id: string;
   name: string;
   buffIds: number[];
-  priorityBuffIds: number[];
   monitorAll: boolean;
   position: Point;
   iconSize: number;
@@ -1714,6 +1716,8 @@ export type SkillMonitorProfile = {
   monitoredBuffIds: number[];
   monitoredBuffCategories?: BuffCategoryKey[];
   monitoredPanelAttrs: PanelAttrConfig[];
+  /** Buffs shown ahead of the others, in this order, in every buff area of
+   * the profile; the rest follow by id. A few picks, not a full ranking. */
   buffPriorityIds: number[];
   buffAlerts?: BuffAlertMap;
   /** Keyed by buff base id (as a string). */
@@ -1774,16 +1778,9 @@ export function ensureDbmAliases(
   return next;
 }
 
+/** Display names of buffs everywhere: the player's names over composite
+ * names. One map for every page; names are shared by all profiles. */
 export function getGlobalBuffAliases(): BuffAliasMap {
-  return {
-    ...buffCompositeAliases(SETTINGS.skillMonitor.state.buffComposites ?? []),
-    ...ensureBuffAliases(SETTINGS.monsterMonitor.state.buffAliases),
-    ...ensureBuffAliases(SETTINGS.skillMonitor.state.buffAliases),
-  };
-}
-
-/** Skill-monitor display names: user aliases over composite names. */
-export function getSkillBuffDisplayAliases(): BuffAliasMap {
   return {
     ...buffCompositeAliases(SETTINGS.skillMonitor.state.buffComposites ?? []),
     ...ensureBuffAliases(SETTINGS.skillMonitor.state.buffAliases),
@@ -2407,7 +2404,6 @@ export function createDefaultBuffGroup(name = "", index = 1): BuffGroup {
     id: `group_${Date.now()}_${index}`,
     name,
     buffIds: [],
-    priorityBuffIds: [],
     monitorAll: false,
     position: { x: 40 + (index - 1) * 40, y: 310 + (index - 1) * 40 },
     iconSize: 44,
@@ -2502,7 +2498,6 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     teammateFantasyVoiceConfigs: {},
     fantasyShowAll: false,
     buffPriorityIds: [],
-    buffAliases: {},
     buffAlerts: {},
     overlayPositions: createDefaultMonsterOverlayPositions(),
     overlaySizes: createDefaultMonsterOverlaySizes(),
@@ -2532,15 +2527,12 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
 }
 
 /**
- * The subset of `MonsterMonitorConfig` that varies per monster-monitor
- * profile. Excludes only the fields that stay global regardless of which
- * profile is active (buff aliases). The on/off switch and daily-scene
- * auto-hide are per-profile so they travel with exported loadouts.
+ * What a monster-monitor profile stores: all of `MonsterMonitorConfig`.
+ * Buff names are global (`SkillMonitorState.buffAliases`). The on/off switch
+ * and daily-scene auto-hide are per-profile so they travel with exported
+ * loadouts.
  */
-export type MonsterMonitorProfileData = Omit<
-  MonsterMonitorConfig,
-  "buffAliases"
->;
+export type MonsterMonitorProfileData = MonsterMonitorConfig;
 
 export type MonsterMonitorProfile = MonsterMonitorProfileData & {
   id: string;
@@ -2567,6 +2559,8 @@ export type MonsterMonitorState = MonsterMonitorConfig & {
 };
 
 export type SkillMonitorState = {
+  /** Player-chosen buff names, shared by both monitor pages and every
+   * profile; never exported with loadouts. */
   buffAliases: BuffAliasMap;
   /** Player-customized buff icons (base id -> file name). Global; never
    * exported with loadouts, same as `buffAliases`. */
@@ -2702,10 +2696,8 @@ export function createReferenceMonsterMonitorProfile(
 export function createDefaultMonsterMonitorProfile(
   name = "",
 ): MonsterMonitorProfile {
-  const { buffAliases, ...profileData } = createDefaultMonsterMonitorConfig();
-  void buffAliases;
   return {
-    ...profileData,
+    ...createDefaultMonsterMonitorConfig(),
     id: generateProfileId("monster"),
     name,
   };
@@ -2730,7 +2722,6 @@ export function createDefaultMonsterMonitorState(): MonsterMonitorState {
   void id;
   void name;
   return {
-    buffAliases: {},
     ...profileData,
     mirroredProfileId: profile.id,
     profiles: [profile],
@@ -3725,10 +3716,19 @@ const LIVE_RUNE_STORE_OPTIONS = {
   saveOnChange: false,
   saveOnExit: false,
 } as const;
+// Settings pages write this store while sliders move and names are typed.
+// Every write still reaches the other windows at once (the HUD previews
+// it); only the disk write waits for a pause. Exit and the updater's
+// restart flush a pending write (tauri-store `on_exit`).
 const monitoringStore = new RuneStore(
   "monitoring",
   DEFAULT_SETTINGS.monitoring,
-  { ...RUNE_STORE_OPTIONS, autoStart: false },
+  {
+    ...RUNE_STORE_OPTIONS,
+    autoStart: false,
+    saveStrategy: "debounce",
+    saveInterval: 500,
+  },
 );
 const accessibilityStore = new RuneStore(
   "accessibility",

@@ -21,7 +21,7 @@ Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** and 
 Once saved, a composite buff acts like any normal buff across the app:
 
 1. Switch to **{{ui:skillMonitor.tabs.customPanel}}** and select a custom monitor area;
-2. Scroll to the bottom of the section to **{{ui:skillMonitor.customPanel.addBuff}}**, type "Symphony Combo" into the search box (labeled as "Composite buff" in results), and click to add it;
+2. In **{{ui:skillMonitor.customPanel.addBuff}}** at the top of the area card, type "Symphony Combo" into the search box (labeled as "Composite buff" in results), and click to add it;
 3. During combat, whenever at least 3 of the 4 symphony buffs are active, the monitor area displays "Symphony Combo" with its remaining duration and stack count.
 
 ![Add composite buff to custom monitor area](../../../../shared/img/monitor/composite_2.en-US.png)

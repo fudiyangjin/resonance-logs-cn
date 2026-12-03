@@ -33,7 +33,7 @@ Entries are maintained entirely by the system:
 
 | Entry | Where to change it |
 | --- | --- |
-| Count-type entries such as energy | With the factor zone selected, search for the slot (name / description) in **{{ui:skillMonitor.customPanel.factorSlots.title}}** and enter a custom display name. It is saved per slot template and still applies after switching profiles |
+| Count-type entries such as energy | With the factor zone selected, search for the slot (name / description) in **{{ui:skillMonitor.customPanel.kind.factor}}** and enter a custom display name. It is saved per slot template and still applies after switching profiles |
 | Buff effect entries | [Buff Monitor · Buff Alias Settings](./buff.md#names-and-icons) (global) |
 
 ## Season node zone
@@ -52,7 +52,7 @@ Click **{{ui:skillMonitor.customPanel.new}}** to create one, then put things in 
 - **{{ui:skillMonitor.customPanel.hideWhenZero}}**: the counter takes no space while it is 0;
 - **{{ui:skillMonitor.customPanel.counter.voiceConfigure}}**: announce when the count reaches its target.
 
-In **{{ui:skillMonitor.customPanel.entries.title}}** you can change display names, reorder entries or remove them.
+In the panel's entry list you can rename counters, reorder entries or remove them; a Buff entry's ⚙ sets its name, icon, alert and voice.
 
 > [!NOTE]
 > The same Buff or counter slot can appear only once across **all** custom monitor areas; items already used by another area are shown as "Already in xxx". Buff Monitor and Buff Coverage are not affected: a Buff placed here still shows there as usual.
@@ -126,7 +126,7 @@ This is a feature for advanced users; most users can simply use the presets or a
 
 ## Monitor area style
 
-Each monitor area can set its own **{{ui:skillMonitor.customPanel.style.title}}**: row spacing, font size, spacing between name and value, and the colors and opacity of the name / value / progress bar.
+Each monitor area can set its own **{{ui:panelStyle.title}}**: row spacing, font size, spacing between name and value, and the colors and opacity of the name / value / progress bar.
 
 ## Examples
 

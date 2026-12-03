@@ -1,7 +1,7 @@
 import {
   SETTINGS,
   ensureOverlayTextStyle,
-  getSkillBuffDisplayAliases,
+  getGlobalBuffAliases,
   type OverlayTextStyle,
   type ResourceTextStyle,
   type ShieldDetailStyle,
@@ -13,6 +13,7 @@ import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
 import { ensureBuffComposites } from "$lib/buff-composites";
 import { ensureResourceSections } from "$lib/resource-sections";
 import { ensureBuffIconOverrides } from "$lib/buff-icons";
+import { unique } from "$lib/list-ops";
 import {
   activeProfile as sharedActiveProfile,
   clampedProfileIndex,
@@ -54,7 +55,7 @@ const _configuredBuffPlan = $derived.by(() =>
 const _selectedClassKey = $derived.by(
   () => _activeProfile?.selectedClass ?? "wind_knight",
 );
-const _buffAliases = $derived.by(() => getSkillBuffDisplayAliases());
+const _buffAliases = $derived.by(() => getGlobalBuffAliases());
 const _buffComposites = $derived.by(() =>
   ensureBuffComposites(SETTINGS.skillMonitor.state.buffComposites),
 );
@@ -80,17 +81,11 @@ const _monitoredBuffCategories = $derived.by<BuffCategoryKey[]>(() =>
 const _expandedMonitoredBuffIds = $derived.by(() =>
   expandBuffSelection(_monitoredBuffIds, _monitoredBuffCategories),
 );
-const _buffPriorityIds = $derived.by(() => {
-  if (!_activeProfile) return [];
-  return Array.from(
-    new Set([
-      ...(_activeProfile.buffPriorityIds ?? []),
-      ..._configuredBuffPlan.buffGroups.flatMap(
-        (group) => group.priorityBuffIds ?? [],
-      ),
-    ]),
-  );
-});
+/** One list for every buff area of the profile (groups, text panel, the
+ * catch-all grid). */
+const _buffPriorityIds = $derived.by(() =>
+  unique(_activeProfile?.buffPriorityIds ?? []),
+);
 const _buffDisplayMode = $derived.by(
   () => _activeProfile?.buffDisplayMode ?? "individual",
 );

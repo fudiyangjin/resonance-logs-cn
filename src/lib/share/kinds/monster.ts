@@ -82,7 +82,7 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
       priority: indexOrNull(monster.buffPriorityIds, id),
       alert: clone(monster.buffAlerts?.[key] ?? null),
       voice: clone(monster.monsterBuffVoiceConfigs?.[key] ?? null),
-      alias: set.globals.monsterBuffAliases[key] ?? null,
+      alias: set.globals.buffAliases[key] ?? null,
     };
   },
   apply: (set, key, data, ctx) => {
@@ -116,12 +116,12 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
       key,
       data.voice,
     );
-    if (data.alias && !set.globals.monsterBuffAliases[key]) {
-      set.globals.monsterBuffAliases[key] = data.alias;
+    if (data.alias && !set.globals.buffAliases[key]) {
+      set.globals.buffAliases[key] = data.alias;
     }
   },
   describe: (set, key) => ({
-    title: buffName(set, Number(key), set.globals.monsterBuffAliases),
+    title: buffName(set, Number(key), set.globals.buffAliases),
   }),
 });
 
@@ -233,7 +233,7 @@ export const teammateBuffKind = defineKind<TeammateBuff>({
     }
     return {
       title: parsed
-        ? buffName(set, parsed.buffId, set.globals.monsterBuffAliases)
+        ? buffName(set, parsed.buffId, set.globals.buffAliases)
         : key,
     };
   },

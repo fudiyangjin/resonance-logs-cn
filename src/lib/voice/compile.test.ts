@@ -20,7 +20,7 @@ import {
   parseManagedPhraseName,
   type ManagedPhraseName,
 } from "./phrase-key";
-import type { VoiceBindingView } from "./subject-types";
+import type { SkillProfileVoiceSlice, VoiceBindingView } from "./subject-types";
 
 function auto(priority?: number): VoiceEventConfig {
   return { enabled: true, phrase: { source: "auto" }, priority };
@@ -102,11 +102,24 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
   };
 }
 
+/** A skill profile whose page shows every buff it voices, as the write
+ * path keeps it. */
+function voicedProfile(
+  profile: Partial<SkillProfileVoiceSlice> & { selectedClass: string },
+): SkillProfileVoiceSlice {
+  return {
+    monitoredBuffIds: Object.keys(profile.buffVoiceConfigs ?? {}).map(Number),
+    buffPriorityIds: [],
+    buffGroups: [],
+    ...profile,
+  };
+}
+
 describe("collectBindings + phraseRequests", () => {
   it("lists only enabled events, with auto text and triggers", () => {
     const bindings = collectBindings(
       view({
-        skillProfile: {
+        skillProfile: voicedProfile({
           selectedClass: "wind_knight",
           buffVoiceConfigs: {
             "101": {
@@ -119,7 +132,7 @@ describe("collectBindings + phraseRequests", () => {
               lost: custom("${阶数}狂暴没了"),
             },
           },
-        },
+        }),
       }),
     );
     expect(bindings.map((b) => b.ruleKey)).toEqual([
@@ -196,7 +209,7 @@ describe("collectBindings + phraseRequests", () => {
   it("compiles a local buff's stack event next to its gain", () => {
     const bindings = collectBindings(
       view({
-        skillProfile: {
+        skillProfile: voicedProfile({
           selectedClass: "",
           buffVoiceConfigs: {
             "55": {
@@ -207,7 +220,7 @@ describe("collectBindings + phraseRequests", () => {
               stacks: { ...auto(), minStacks: 3, repeat: "once" },
             },
           },
-        },
+        }),
       }),
     );
 
@@ -236,12 +249,12 @@ describe("collectBindings + phraseRequests", () => {
     const stacksEvent = (minStacks: number) =>
       collectBindings(
         view({
-          skillProfile: {
+          skillProfile: voicedProfile({
             selectedClass: "",
             buffVoiceConfigs: {
               "101": { stacks: { ...auto(), minStacks, repeat: "once" } },
             },
-          },
+          }),
         }),
       )[0]?.trigger?.event;
 
@@ -252,12 +265,12 @@ describe("collectBindings + phraseRequests", () => {
 
   it("includes switched-off events only on request", () => {
     const disabled = view({
-      skillProfile: {
+      skillProfile: voicedProfile({
         selectedClass: "",
         buffVoiceConfigs: {
           "101": { gained: { enabled: false, phrase: { source: "auto" } } },
         },
-      },
+      }),
     });
     expect(collectBindings(disabled)).toEqual([]);
     expect(
@@ -271,7 +284,7 @@ describe("collectBindings + phraseRequests", () => {
 describe("compileVoiceRules", () => {
   const fullView = view({
     locale: "en-US",
-    skillProfile: {
+    skillProfile: voicedProfile({
       selectedClass: "wind_knight",
       buffVoiceConfigs: {
         "101": {
@@ -287,7 +300,7 @@ describe("compileVoiceRules", () => {
           readyIn: expiring(2),
         },
       },
-    },
+    }),
     monster: {
       monitoredBuffIds: [55],
       selfAppliedBuffIds: [],
@@ -582,14 +595,14 @@ describe("compileVoiceRules", () => {
     const key = `voice:counter:${preset.ruleId}:${slot.slotId}:threshold`;
     const bindings = collectBindings(
       view({
-        skillProfile: {
+        skillProfile: voicedProfile({
           selectedClass: "wind_knight",
           presetCounterVoiceConfigs: {
             [String(preset.ruleId)]: {
               [String(slot.slotId)]: { threshold: auto() },
             },
           },
-        },
+        }),
       }),
     );
     const rules = compileVoiceRules(
@@ -930,7 +943,7 @@ describe("per-tier rows", () => {
   it("compiles tiers 0-4 to the base phrase's audio and tier 5 to its row", () => {
     const bindings = collectBindings(
       view({
-        skillProfile: {
+        skillProfile: voicedProfile({
           selectedClass: "",
           buffVoiceConfigs: {
             "101": {
@@ -951,7 +964,7 @@ describe("per-tier rows", () => {
               },
             },
           },
-        },
+        }),
       }),
     );
     const index = indexOf(bindings, {
@@ -979,7 +992,7 @@ describe("per-tier rows", () => {
   it("leaves a tier out until its row's phrase exists", () => {
     const bindings = collectBindings(
       view({
-        skillProfile: {
+        skillProfile: voicedProfile({
           selectedClass: "",
           buffVoiceConfigs: {
             "101": {
@@ -995,7 +1008,7 @@ describe("per-tier rows", () => {
               },
             },
           },
-        },
+        }),
       }),
     );
     const [rule] = compileVoiceRules(

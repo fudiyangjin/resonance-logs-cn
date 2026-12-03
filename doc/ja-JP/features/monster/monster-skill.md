@@ -26,20 +26,21 @@
 
 ## スキルの追加
 
-**{{ui:monsterMonitor.monsterSkill.searchTitle}}** でスキル名・別名・ID を検索し、結果をクリックすると追加されます。
+**{{ui:monsterMonitor.monsterSkill.title}}** でスキル名・別名・ID を検索し、結果をクリックすると追加されます。
 
 - 結果は一致度順です。ID の完全一致が先頭で、次に別名、ID の前方一致、名前の順になります；
 - 結果が多いとき（数字を 1 文字だけ入力したときなど）は最初の 50 件を表示し、下部の **さらに表示** で続きを読み込めます；
 - ゲームデータに未収録のスキルは、完全な ID を入力すると追加できます；
 - ボススキルの ID は [履歴](../dps/history.md) タイムラインのスキルマーカーで確認できます。
 
-各スキルは 1 件のみ、最大 128 件です。**{{ui:monsterMonitor.monsterSkill.listTitle}}** では次の操作ができます。
+各スキルは 1 件のみ、最大 128 件です。**{{ui:monsterMonitor.monsterSkill.title}}** では次の操作ができます。
 
 | 操作 | 説明 |
 | --- | --- |
-| **{{ui:monsterMonitor.monsterSkill.label}}** | パネルに表示する名前。空欄ならゲーム内の名前 |
+| **{{ui:monitorUi.name}}** | パネルに表示する名前。空欄ならゲーム内の名前 |
 | **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** | 既定は 5 秒、0.5〜60 秒で設定可能 |
 | **{{ui:monsterMonitor.monsterSkill.countdown}}** | 既定はオフ。オンにすると表示秒数をカウントダウンとして、残り秒数と進行バーを表示 |
+| **{{ui:monitorUi.showOnPanel}}** | 既定はオン。オフにするとパネルに表示しません（**{{ui:monsterMonitor.monsterSkill.monitorAll}}** がオンでも表示しません）。読み上げはそのまま行います |
 | 上へ / 下へ / 削除 | パネル上の順番を変える、またはエントリを削除する |
 
 **{{ui:monsterMonitor.monsterSkill.monitorAll}}** をオンにしたとき、リスト外のスキルは名前のみでカウントダウンは表示しません。

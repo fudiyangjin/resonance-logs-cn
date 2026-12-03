@@ -32,7 +32,6 @@ function buffGroup(id: string, x: number, iconSize = 44): BuffGroup {
     id,
     name: id,
     buffIds: [],
-    priorityBuffIds: [],
     monitorAll: false,
     position: { x, y: 0 },
     iconSize,

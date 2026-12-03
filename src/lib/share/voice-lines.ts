@@ -35,7 +35,7 @@ export function voiceViewOfSet(
     mechanicVoiceConfigs: {},
     alertConfigs: {},
     minimapCues: [],
-    buffAliases: { ...base.buffAliases, ...set.globals.skillBuffAliases },
+    buffAliases: { ...base.buffAliases, ...set.globals.buffAliases },
   };
 }
 

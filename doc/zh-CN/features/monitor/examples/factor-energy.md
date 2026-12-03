@@ -25,14 +25,14 @@
 
 默认名称可能是一串内部描述，可以改成你习惯的叫法：
 
-- **能量类条目**：在 **{{ui:skillMonitor.customPanel.factorSlots.title}}** 中搜索该 slot，在「自定义显示名」中输入例如「A 能量」。
-- **Buff 效果条目**：到 **{{ui:skillMonitor.tabs.buff}} → {{ui:skillMonitor.buff.alias.title}}** 中搜索这个 Buff 并设置别名，例如「A 触发」。
+- **能量类条目**：在 **{{ui:skillMonitor.customPanel.kind.factor}}** 中搜索该 slot，在「自定义显示名」中输入例如「A 能量」。
+- **Buff 效果条目**：在 **{{ui:buffSettings.tab}}** 顶部的搜索框中搜索这个 Buff，展开后填写 **{{ui:buffSettings.name}}**，例如「A 触发」。
 
 赛季节点区的名称直接取自节点 Buff，无需设置。
 
 ## 第 4 步：调整样式与位置
 
-1. 在 **{{ui:skillMonitor.customPanel.style.title}}** 中调大字号、设置进度条颜色。
+1. 在 **{{ui:panelStyle.title}}** 中调大字号、设置进度条颜色。
 2. 点击页面顶部 **{{ui:hudEdit.open}}**，把因子区拖到技能 CD 旁边。
 
 ## 进阶：和其他 Buff 放在一起看

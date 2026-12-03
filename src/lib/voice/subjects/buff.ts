@@ -16,6 +16,7 @@ import {
   type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
+import { skillBuffKeeper } from "../association";
 
 export type BuffEventKind = "gained" | "expiring" | "lost";
 
@@ -163,7 +164,7 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
     group: "buff",
     titleKey: "skillMonitor.buff.title",
     navigateKey: "voice.bindings.navigate.buff",
-    route: "/main/skill-monitor",
+    route: "/main/skill-monitor?tab=buff-settings",
   },
   ruleKey: (subject, eventKind) => `voice:buff:${subject.buffId}:${eventKind}`,
   label: (view, subject) => buffLabel(view, subject.buffId),
@@ -181,11 +182,15 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
     ];
   },
   readyWithoutPhrase: () => false,
-  enumerate: (view) =>
-    buffConfigIds(view.skillProfile?.buffVoiceConfigs).map((buffId) => ({
-      kind: "buff",
-      buffId,
-    })),
+  // Only buffs the page shows: the test that prunes the others.
+  enumerate: (view) => {
+    const profile = view.skillProfile;
+    if (!profile) return [];
+    const shown = skillBuffKeeper(profile);
+    return buffConfigIds(profile.buffVoiceConfigs)
+      .filter(shown)
+      .map((buffId) => ({ kind: "buff" as const, buffId }));
+  },
   read: (view, subject, eventKind) => {
     if (!isLocalBuffEventKind(eventKind)) return undefined;
     const configs = ensureBuffVoiceConfigs(view.skillProfile?.buffVoiceConfigs);

@@ -7,7 +7,7 @@
 ## ステップ 1：集計する Buff を追加する
 
 1. **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}** を開きます。
-2. **{{ui:skillMonitor.buffCoverage.list.title}}** で担当する強化 Buff（「灼熱の戦意（山賊頭目）」「高原血統（バジリスク）」など）を検索し、1 つずつ追加します。
+2. **{{ui:skillMonitor.buffCoverage.title}}** で担当する強化 Buff（「灼熱の戦意（山賊頭目）」「高原血統（バジリスク）」など）を検索し、1 つずつ追加します。
 
 ## ステップ 2：オーバーレイに表示するか決める
 

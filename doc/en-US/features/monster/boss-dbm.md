@@ -16,9 +16,9 @@ Default skill names come from game data; entries that are not in the table show 
 
 ## Voice announcements
 
-In **{{ui:monsterMonitor.bossDbm.voice.title}}**, set an **on trigger** announcement for a skill so you hear an alert as soon as the Boss starts casting.
+In **{{ui:monsterMonitor.bossDbm.alias.title}}**, expand **{{ui:monitorUi.voice}}** under a skill and set an **on trigger** announcement so you hear an alert as soon as the Boss starts casting.
 
-Deleting an entry from the alias list also deletes its voice announcement. If you clear an alias and leave the field, the default name comes back; the entry and its announcement are kept.
+Deleting a skill from the list also deletes its voice announcement. If you clear an alias and leave the field, the default name comes back; the entry and its announcement are kept.
 
 ## Style
 

@@ -35,7 +35,7 @@
 | **{{ui:monsterMonitor.entityDuration.scope}}** | **{{ui:monsterMonitor.entityDuration.scope.self}}**：自分が出したものだけを表示。**{{ui:monsterMonitor.entityDuration.scope.any}}**：全員分を表示し、名前は「名前-発動者」になる |
 | **{{ui:monsterMonitor.entityDuration.merge}}** | 1 回の発動で同じ ID のエンティティが複数生成される場合にチェック。発動者ごとに 1 行にまとめ、残り時間が最も短いものを表示する。**{{ui:monsterMonitor.entityDuration.scope.any}}** の場合は発動者ごとに 1 行 |
 
-エンティティ ID ごとに 1 件のみ保持され、最大 32 件です。**{{ui:monsterMonitor.entityDuration.listTitle}}** で編集、並べ替え、削除、まとめ表示の切り替えができます。
+エンティティ ID ごとに 1 件のみ保持され、最大 32 件です。**{{ui:monsterMonitor.entityDuration.title}}** で編集、並べ替え、削除、まとめ表示の切り替えができます。 項目の **{{ui:monitorUi.showOnPanel}}** をオフにすると、そのエンティティはパネルに表示されません（デバッグ用スイッチがオンでも表示しません）。読み上げはそのまま行います。
 
 ## デバッグ：自分が出したエンティティを表示
 

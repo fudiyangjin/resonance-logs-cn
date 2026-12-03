@@ -14,20 +14,15 @@
     type BuffComposite,
   } from "$lib/buff-composites";
   import {
-    searchBuffsByName,
-    type BuffDefinition,
-  } from "$lib/config/buff-name-table";
+    buffDefinitionMap,
+    buffDisplayName,
+    buffIconSrc,
+    searchBuffs,
+  } from "$lib/buff-lookup.svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import { getSkillBuffDisplayAliases, SETTINGS } from "$lib/settings-store";
+  import { SETTINGS } from "$lib/settings-store";
 
-  interface Props {
-    availableBuffMap: Map<number, BuffDefinition>;
-    getBuffDisplayName: (buffId: number) => string;
-    getBuffIconPreviewSrc: (buffId: number) => string | null;
-  }
-
-  let { availableBuffMap, getBuffDisplayName, getBuffIconPreviewSrc }: Props =
-    $props();
+  const availableBuffMap = $derived(buffDefinitionMap());
 
   type Draft = {
     /** `null` while creating. */
@@ -49,9 +44,7 @@
   const composites = $derived(
     ensureBuffComposites(SETTINGS.skillMonitor.state.buffComposites),
   );
-  const memberSearchResults = $derived(
-    searchBuffsByName(memberSearch, getSkillBuffDisplayAliases()),
-  );
+  const memberSearchResults = $derived(searchBuffs(memberSearch));
   /** The composite ids each profile references. */
   const profileCompositeRefs = $derived(
     SETTINGS.skillMonitor.state.profiles.map((profile) =>
@@ -221,8 +214,17 @@
     onclick={() => (expanded = !expanded)}
   >
     <div class="text-left">
-      <h2 class="text-foreground text-base font-semibold">
+      <h2
+        class="text-foreground flex items-center gap-2 text-base font-semibold"
+      >
         {t("skillMonitor.buff.composite.title")}
+        {#if composites.length > 0}
+          <span
+            class="border-border/60 text-muted-foreground rounded-full border px-2 text-xs font-normal"
+          >
+            {composites.length}
+          </span>
+        {/if}
       </h2>
       <p class="text-muted-foreground mt-1 text-xs">
         {t("skillMonitor.buff.composite.description")}
@@ -254,7 +256,7 @@
               {composite.name}
             </div>
             <div class="text-muted-foreground text-xs break-words">
-              {composite.memberIds.map(getBuffDisplayName).join(" + ")}
+              {composite.memberIds.map(buffDisplayName).join(" + ")}
             </div>
             <div class="text-muted-foreground text-xs">
               {compositeConditionLabel(composite)}
@@ -315,7 +317,7 @@
                     title={t("skillMonitor.buff.composite.removeMember")}
                     onclick={() => toggleMember(memberId)}
                   >
-                    {getBuffDisplayName(memberId)} ×
+                    {buffDisplayName(memberId)} ×
                   </button>
                 {/each}
               </div>
@@ -335,7 +337,7 @@
                 onSelect={toggleMember}
                 isSelected={(buffId) =>
                   draft?.memberIds.includes(buffId) ?? false}
-                getIconSrc={getBuffIconPreviewSrc}
+                getIconSrc={buffIconSrc}
               />
             {/if}
           </div>
@@ -351,7 +353,9 @@
                 draft.mode = value === "mostUrgent" ? "mostUrgent" : undefined;
               }}
             >
-              <option value="">{t("skillMonitor.buff.composite.modeJoint")}</option>
+              <option value=""
+                >{t("skillMonitor.buff.composite.modeJoint")}</option
+              >
               <option value="mostUrgent">
                 {t("skillMonitor.buff.composite.modeMostUrgent")}
               </option>
@@ -409,7 +413,7 @@
                 >
                 {#each iconCandidateIds as memberId (memberId)}
                   <option value={String(memberId)}>
-                    {getBuffDisplayName(memberId)}
+                    {buffDisplayName(memberId)}
                   </option>
                 {/each}
               </select>

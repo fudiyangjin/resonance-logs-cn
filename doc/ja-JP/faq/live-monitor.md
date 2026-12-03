@@ -12,7 +12,7 @@
 
 ### Buff の名前がわかりにくい。変更できる？
 
-できます。Buff モニターの **{{ui:skillMonitor.buff.alias.title}}** で別名を設定してください。[名前とアイコン](../features/monitor/buff.md#名前とアイコン) を参照してください。
+できます。**{{ui:buffSettings.tab}}** でその Buff を開き（または Buff の ⚙ を押し）、**{{ui:buffSettings.name}}** を変更してください。[名前とアイコン](../features/monitor/buff.md#名前とアイコン) を参照してください。
 
 ### 監視したい Buff の名前がわからない？
 

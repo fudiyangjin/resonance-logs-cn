@@ -51,6 +51,7 @@ export type BuffCategoryDefinition = {
 type BuffCatalog = {
   metaMap: Map<number, BuffMeta>;
   availableDefinitions: BuffDefinition[];
+  definitionMap: Map<number, BuffDefinition>;
 };
 
 type BuffCategoryCatalog = {
@@ -188,7 +189,10 @@ function buildBuffCatalog(locale: AppLocale): BuffCatalog {
 
   availableDefinitions.sort((a, b) => a.baseId - b.baseId);
 
-  return { metaMap, availableDefinitions };
+  const definitionMap = new Map(
+    availableDefinitions.map((buff) => [buff.baseId, buff]),
+  );
+  return { metaMap, availableDefinitions, definitionMap };
 }
 
 function getBuffCatalog(locale = getLocale()): BuffCatalog {
@@ -291,6 +295,13 @@ export function getAvailableBuffDefinitions(
   locale = getLocale(),
 ): BuffDefinition[] {
   return getBuffCatalog(locale).availableDefinitions;
+}
+
+/** `getAvailableBuffDefinitions` by base id. */
+export function getAvailableBuffMap(
+  locale = getLocale(),
+): ReadonlyMap<number, BuffDefinition> {
+  return getBuffCatalog(locale).definitionMap;
 }
 
 export function getBuffCategoryDefinitions(

@@ -1,1017 +1,748 @@
+<!--
+  Custom panels: text panels that mix buffs and counters, and the season
+  panel (factor slots or season nodes, whichever the season uses). A buff
+  or counter slot sits in one panel at most. A buff row's ⚙ opens its name,
+  icon, alert and voice.
+-->
 <script lang="ts">
-  import type { SkillMonitorEditor } from "./skill-monitor-editor.svelte";
   import { onMount } from "svelte";
   import PencilIcon from "virtual:icons/lucide/pencil";
   import PlusIcon from "virtual:icons/lucide/plus";
+  import SettingsIcon from "virtual:icons/lucide/settings-2";
   import Trash2Icon from "virtual:icons/lucide/trash-2";
   import Volume2Icon from "virtual:icons/lucide/volume-2";
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
+  import BuffSettingsDialog from "$lib/components/buff-settings/BuffSettingsDialog.svelte";
+  import PanelStyleSection from "$lib/components/hud/PanelStyleSection.svelte";
+  import EntryList from "$lib/components/monitor/EntryList.svelte";
+  import EntryRow from "$lib/components/monitor/EntryRow.svelte";
+  import NameField from "$lib/components/monitor/NameField.svelte";
+  import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
-  import type {
-    CustomPanelGroup,
-    CustomPanelStyle,
-    InlineBuffEntry,
-    UserCounterRule,
-  } from "$lib/settings-store";
-  import CounterRuleEditor from "./counter-rule-editor.svelte";
-  import OverlayTextStyleFields from "$lib/components/hud/overlay-text-style-fields.svelte";
-  import PanelColorFields from "$lib/components/PanelColorFields.svelte";
+  import { commands } from "$lib/bindings";
   import {
-    getCounterDisplayLabel,
-    isUserCounterRuleActive,
-    resolveSeasonPanelMode,
-    type CounterDisplayLabelInput,
-    type CounterRulePreset,
-    type SlotTemplate,
-  } from "$lib/skill-mappings";
-  import type { CounterRuleDefinition } from "$lib/user-counter-rules";
+    buffDefinitionMap,
+    buffDisplayName,
+    buffIconSrc,
+    searchBuffs,
+  } from "$lib/buff-lookup.svelte";
+  import { skillBuffSettings } from "$lib/buff-settings.svelte";
+  import {
+    addCustomPanelEntry,
+    addCustomPanelGroup,
+    findPanelOf,
+    hasFactorPanel,
+    moveCustomPanelEntry,
+    patchCustomPanelEntry,
+    patchCustomPanelGroup,
+    removeCustomPanelEntry,
+    removeCustomPanelGroup,
+    removeUserCounterRule,
+    saveUserCounterRule,
+    type PanelEntrySource,
+  } from "$lib/custom-panel-edits";
+  import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
   import { t } from "$lib/i18n/index.svelte";
   import {
-    subjectHasBindings,
-    type VoiceBindingSubject,
-  } from "$lib/voice-binding-subject.svelte.js";
-  import { commands } from "$lib/bindings";
+    ensureOverlayTextStyle,
+    type CustomPanelGroup,
+    type CustomPanelStyle,
+    type InlineBuffEntry,
+    type SkillMonitorProfile,
+    type UserCounterRule,
+  } from "$lib/settings-store";
+  import {
+    ensureUserCounterRules,
+    getCounterDisplayLabel,
+    getCounterRules,
+    getSlotTemplates,
+    isUserCounterRuleActive,
+    resolveSeasonPanelMode,
+    resolveUserCounterRulesToPresets,
+    type CounterRulePreset,
+  } from "$lib/skill-mappings";
+  import { ensureFactorSlotLabels } from "$lib/skill-monitor-normalize";
+  import {
+    activeProfileOrDefault,
+    editActiveSkillProfile,
+  } from "$lib/skill-monitor-profile.svelte.js";
+  import { subjectHasBindings } from "$lib/voice-binding-subject.svelte.js";
+  import CounterRuleEditor from "./counter-rule-editor.svelte";
 
+  const profile = $derived(activeProfileOrDefault());
+  const groups = $derived(ensureCustomPanelGroups(profile));
+  const presetRules = $derived(getCounterRules());
+  const userRules = $derived(ensureUserCounterRules(profile.userCounterRules));
+  const allRules = $derived([
+    ...presetRules,
+    ...resolveUserCounterRulesToPresets(profile.userCounterRules),
+  ]);
+  const base = $derived(ensureOverlayTextStyle(profile.overlayTextStyle));
+  const factorPanelExists = $derived(hasFactorPanel(groups));
 
-  interface Props {
-    editor: SkillMonitorEditor;
-  }
+  let selectedId = $state<string | null>(null);
+  const selected = $derived(
+    groups.find((group) => group.id === selectedId) ?? groups[0] ?? null,
+  );
+  const selectedIndex = $derived(
+    selected ? groups.findIndex((group) => group.id === selected.id) : -1,
+  );
 
-  let { editor }: Props = $props();
-
-  const counterRules = $derived(editor.allCounterRules);
-  const presetCounterRules = $derived(editor.counterRules);
-  const slotTemplates = $derived(editor.slotTemplates);
-  const userCounterRules = $derived(editor.userCounterRules);
-  const selectedClassKey = $derived(editor.selectedClassKey);
-  const availableBuffMap = $derived(editor.availableBuffMap);
-  const getBuffDisplayName = $derived(editor.getBuffDisplayName);
-  const getBuffIconPreviewSrc = $derived(editor.getBuffIconPreviewSrc);
-  const inlineBuffSearch = $derived(editor.inlineBuffSearch);
-  const filteredInlineBuffSearchResults = $derived(editor.filteredInlineBuffSearchResults);
-  const customPanelGroups = $derived(editor.customPanelGroups);
-  const factorSlotLabels = $derived(editor.factorSlotLabels);
-  const setFactorSlotLabel = $derived(editor.setFactorSlotLabel);
-  const setInlineBuffSearch = $derived(editor.setInlineBuffSearch);
-  const addCustomPanelGroup = $derived(editor.addCustomPanelGroup);
-  const removeCustomPanelGroup = $derived(editor.removeCustomPanelGroup);
-  const renameCustomPanelGroup = $derived(editor.renameCustomPanelGroup);
-  const updateCustomPanelGroupStyle = $derived(editor.updateCustomPanelGroupStyle);
-  const setCustomPanelGroupHideZeroCounters = $derived(editor.setCustomPanelGroupHideZeroCounters);
-  const addCustomPanelEntry = $derived(editor.addCustomPanelEntry);
-  const saveUserCounterRule = $derived(editor.saveUserCounterRule);
-  const removeUserCounterRule = $derived(editor.removeUserCounterRule);
-  const removeCustomPanelEntry = $derived(editor.removeCustomPanelEntry);
-  const setCustomPanelEntryLabel = $derived(editor.setCustomPanelEntryLabel);
-  const setCustomPanelEntryHideWhenZero = $derived(editor.setCustomPanelEntryHideWhenZero);
-  const setCustomPanelEntryFormat = $derived(editor.setCustomPanelEntryFormat);
-  const moveCustomPanelEntry = $derived(editor.moveCustomPanelEntry);
-
-  let selectedGroupId = $state<string | null>(customPanelGroups[0]?.id ?? null);
-  /** The rule open in the counter editor; `"new"` while creating one. */
+  let keyword = $state("");
+  const results = $derived(searchBuffs(keyword, { composites: true }));
+  let settingsBuffId = $state<number | null>(null);
+  /** The counter rule open in its editor; `"new"` while creating one. */
   let editingRuleId = $state<number | "new" | null>(null);
-  let pendingDelete = $state<UserCounterRule | null>(null);
-  let confirmDeleteOpen = $state(false);
+  let pendingRuleDelete = $state<UserCounterRule | null>(null);
+  let confirmRuleDelete = $state(false);
+  let pendingGroupDelete = $state<CustomPanelGroup | null>(null);
+  let confirmGroupDelete = $state(false);
+  let voiceOpen = $state<string[]>([]);
   let factorSlotSearch = $state("");
 
-  $effect(() => {
-    if (customPanelGroups.length === 0) {
-      selectedGroupId = null;
-      return;
-    }
-    if (
-      !selectedGroupId ||
-      !customPanelGroups.some((group) => group.id === selectedGroupId)
-    ) {
-      selectedGroupId = customPanelGroups[0]?.id ?? null;
-    }
+  // `main` never subscribes to `live-status`; the season id is read once.
+  let seasonId = $state(0);
+  const seasonMode = $derived(resolveSeasonPanelMode(seasonId));
+  onMount(() => {
+    void commands.getLiveStatus().then((result) => {
+      if (result.status === "ok") seasonId = result.data.seasonId;
+    });
   });
 
-  const selectedGroup = $derived.by(
-    () =>
-      customPanelGroups.find((group) => group.id === selectedGroupId) ?? null,
-  );
-  const selectedGroupIndex = $derived.by(() =>
-    customPanelGroups.findIndex((group) => group.id === selectedGroupId),
-  );
-  const slotTemplateMap = $derived.by(
-    () =>
-      new Map(
-        slotTemplates.map((template) => [template.slotTemplateId, template]),
+  function edit(update: (profile: SkillMonitorProfile) => SkillMonitorProfile) {
+    editActiveSkillProfile(update);
+  }
+
+  function panelName(group: CustomPanelGroup, index: number): string {
+    return (
+      group.name.trim() ||
+      t("skillMonitor.defaults.customPanelGroupName", { index: index + 1 })
+    );
+  }
+
+  function kindLabel(group: CustomPanelGroup): string {
+    if (group.kind !== "seasonCultivateFactor") {
+      return t("skillMonitor.customPanel.kind.manual");
+    }
+    return seasonMode === "node"
+      ? t("skillMonitor.customPanel.kind.seasonNode")
+      : t("skillMonitor.customPanel.kind.factor");
+  }
+
+  function addGroup(kind: CustomPanelGroup["kind"]) {
+    const before = new Set(groups.map((group) => group.id));
+    edit((current) => addCustomPanelGroup(current, kind));
+    const added = ensureCustomPanelGroups(activeProfileOrDefault()).find(
+      (group) => !before.has(group.id),
+    );
+    if (added) selectedId = added.id;
+  }
+
+  /** Where `source` already shows, as a status label; `null` if nowhere. */
+  function placedLabel(source: PanelEntrySource): string | null {
+    const panel = findPanelOf(groups, source);
+    if (!panel) return null;
+    return panel.id === selected?.id
+      ? t("skillMonitor.customPanel.status.currentGroupAdded")
+      : t("skillMonitor.customPanel.status.alreadyIn", {
+          name: panelName(panel, groups.indexOf(panel)),
+        });
+  }
+
+  function counterLabel(entry: InlineBuffEntry): string {
+    return getCounterDisplayLabel({
+      sourceId: entry.sourceId,
+      counterSlotId: entry.counterSlotId,
+      ruleName: allRules.find((rule) => rule.ruleId === entry.sourceId)?.name,
+    });
+  }
+
+  function addCounter(rule: CounterRulePreset, slotId: number) {
+    if (!selected) return;
+    const label = getCounterDisplayLabel({
+      sourceId: rule.ruleId,
+      counterSlotId: slotId,
+      ruleName: rule.name,
+    });
+    edit((current) =>
+      addCustomPanelEntry(
+        current,
+        selected.id,
+        { sourceType: "counter", sourceId: rule.ruleId, counterSlotId: slotId },
+        label,
       ),
-  );
-  const editingRule = $derived(
-    typeof editingRuleId === "number"
-      ? (userCounterRules.find((rule) => rule.ruleId === editingRuleId) ?? null)
-      : null,
-  );
+    );
+  }
+
+  function setStyle(patch: Partial<CustomPanelStyle>) {
+    if (!selected) return;
+    const { id, style } = selected;
+    edit((current) =>
+      patchCustomPanelGroup(current, id, { style: { ...style, ...patch } }),
+    );
+  }
+
+  function setFactorSlotLabel(slotTemplateId: string, name: string) {
+    edit((current) => {
+      const next = ensureFactorSlotLabels(current.factorSlotLabels);
+      if (name) next[slotTemplateId] = name;
+      else delete next[slotTemplateId];
+      return { ...current, factorSlotLabels: next };
+    });
+  }
+
+  function toggleVoice(key: string) {
+    voiceOpen = voiceOpen.includes(key)
+      ? voiceOpen.filter((item) => item !== key)
+      : [...voiceOpen, key];
+  }
+
   /** Counter cards: presets, then every user rule (invalid ones flagged). */
   const counterCards = $derived([
-    ...presetCounterRules.map((rule) => ({
-      rule,
-      userRule: null,
-      active: true,
-    })),
-    ...userCounterRules.map((rule) => ({
+    ...presetRules.map((rule) => ({ rule, userRule: null, active: true })),
+    ...userRules.map((rule) => ({
       rule: rule as CounterRulePreset,
       userRule: rule,
       active: isUserCounterRuleActive(rule),
     })),
   ]);
-  const isSelectedManualGroup = $derived(
-    selectedGroup?.kind !== "seasonCultivateFactor",
+  const factorSlotLabels = $derived(
+    ensureFactorSlotLabels(profile.factorSlotLabels),
   );
-  const customizedFactorSlots = $derived.by(() =>
+  const slotTemplates = $derived(getSlotTemplates());
+  const filteredSlotTemplates = $derived.by(() => {
+    const needle = factorSlotSearch.trim().toLowerCase();
+    if (!needle) return [];
+    return slotTemplates.filter(
+      (template) =>
+        template.name.toLowerCase().includes(needle) ||
+        template.description.toLowerCase().includes(needle) ||
+        template.slotTemplateId.toLowerCase().includes(needle),
+    );
+  });
+  const namedSlots = $derived(
     Object.entries(factorSlotLabels)
       .map(([slotTemplateId, label]) => ({
         slotTemplateId,
         label,
-        template: slotTemplateMap.get(slotTemplateId) ?? null,
+        name:
+          slotTemplates.find((item) => item.slotTemplateId === slotTemplateId)
+            ?.name ?? slotTemplateId,
       }))
-      .sort((left, right) =>
-        (left.template?.name ?? left.slotTemplateId).localeCompare(
-          right.template?.name ?? right.slotTemplateId,
-        ),
-      ),
+      .sort((left, right) => left.name.localeCompare(right.name)),
   );
-  const filteredSlotTemplates = $derived.by(() => {
-    const keyword = factorSlotSearch.trim().toLowerCase();
-    if (!keyword) return [] as SlotTemplate[];
-    return slotTemplates.filter(
-      (template) =>
-        template.name.toLowerCase().includes(keyword) ||
-        template.description.toLowerCase().includes(keyword) ||
-        template.slotTemplateId.toLowerCase().includes(keyword),
-    );
-  });
 
-  function getEntryLocation(
-    sourceType: InlineBuffEntry["sourceType"],
-    sourceId: number,
-    counterSlotId?: number,
-  ): { groupId: string; groupName: string } | null {
-    for (let index = 0; index < customPanelGroups.length; index += 1) {
-      const group = customPanelGroups[index];
-      if (!group) continue;
-      if (group.kind === "seasonCultivateFactor") continue;
-      if (
-        group.entries.some(
-          (entry) =>
-            entry.sourceType === sourceType &&
-            entry.sourceId === sourceId &&
-            (sourceType !== "counter" || entry.counterSlotId === counterSlotId),
-        )
-      ) {
-        return {
-          groupId: group.id,
-          groupName: getCustomPanelGroupDisplayName(group, index),
-        };
-      }
-    }
-    return null;
-  }
-
-  function buffStatusLabel(buffId: number): string | null {
-    const location = getEntryLocation("buff", buffId);
-    if (!location) return null;
-    return location.groupId === selectedGroup?.id
-      ? t("skillMonitor.customPanel.status.currentGroupAdded")
-      : t("skillMonitor.customPanel.status.alreadyIn", {
-          name: location.groupName,
-        });
-  }
-
-  function getCustomPanelGroupDisplayName(
-    group: CustomPanelGroup,
-    index: number,
-  ): string {
-    return (
-      group.name.trim() ||
-      t("skillMonitor.defaults.customPanelGroupName", {
-        index: index + 1,
-      })
-    );
-  }
-
-  // `main` never subscribes to `live-status` (it isn't routed here, and this
-  // panel only needs the season id once), so this is a single request/reply
-  // bootstrap rather than a live topic connection.
-  let seasonId = $state(0);
-  const seasonPanelMode = $derived(resolveSeasonPanelMode(seasonId));
-  const isSeasonNodeBuffMode = $derived(seasonPanelMode === "node");
-  const isLegacyFactorMode = $derived(seasonPanelMode === "factor");
-
-  onMount(() => {
-    void commands.getLiveStatus().then((result) => {
-      if (result.status === "ok") {
-        seasonId = result.data.seasonId;
-      }
-    });
-  });
-
-  function getCustomPanelGroupKindLabel(group: CustomPanelGroup): string {
-    if (group.kind !== "seasonCultivateFactor") {
-      return t("skillMonitor.customPanel.kind.manual");
-    }
-    return isSeasonNodeBuffMode
-      ? t("skillMonitor.customPanel.kind.seasonNode")
-      : t("skillMonitor.customPanel.kind.factor");
-  }
-
-  function getSelectedGroupDisplayName(): string {
-    if (!selectedGroup) return "";
-    return getCustomPanelGroupDisplayName(
-      selectedGroup,
-      selectedGroupIndex >= 0 ? selectedGroupIndex : 0,
-    );
-  }
-
-  function updateSelectedGroupStyle(
-    updater: (style: CustomPanelStyle) => CustomPanelStyle,
-  ) {
-    if (!selectedGroup) return;
-    updateCustomPanelGroupStyle(selectedGroup.id, updater);
-  }
-
-  function setSelectedGroupGap(value: number) {
-    const nextValue = Math.max(0, Math.min(24, Math.round(value)));
-    updateSelectedGroupStyle((style) => ({ ...style, gap: nextValue }));
-  }
-
-  function setSelectedGroupFontSize(value: number) {
-    const nextValue = Math.max(10, Math.min(28, Math.round(value)));
-    updateSelectedGroupStyle((style) => ({ ...style, fontSize: nextValue }));
-  }
-
-  function setSelectedGroupColumnGap(value: number) {
-    const nextValue = Math.max(0, Math.min(240, Math.round(value)));
-    updateSelectedGroupStyle((style) => ({ ...style, columnGap: nextValue }));
-  }
-
-  function setSelectedGroupTextShadowEnabled(value: boolean) {
-    updateSelectedGroupStyle((style) => ({
-      ...style,
-      textShadowEnabled: value,
-    }));
-  }
-
-  function setSelectedGroupBackgroundEnabled(value: boolean) {
-    updateSelectedGroupStyle((style) => ({
-      ...style,
-      backgroundEnabled: value,
-    }));
-  }
-
-  function setSelectedGroupBackgroundOpacity(value: number) {
-    updateSelectedGroupStyle((style) => ({
-      ...style,
-      backgroundOpacity: Math.max(0, Math.min(1, value)),
-    }));
-  }
-
-  function getCounterEntryLabel(entry: CounterDisplayLabelInput): string {
-    return getCounterDisplayLabel(entry);
-  }
-
-  let voiceExpandedKeys = $state<string[]>([]);
-
-  function counterVoiceKey(ruleId: number, slotId: number): string {
-    return `${ruleId}:${slotId}`;
-  }
-
-  function toggleCounterVoice(ruleId: number, slotId: number) {
-    const key = counterVoiceKey(ruleId, slotId);
-    voiceExpandedKeys = voiceExpandedKeys.includes(key)
-      ? voiceExpandedKeys.filter((item) => item !== key)
-      : [...voiceExpandedKeys, key];
-  }
-
-  function toggleNewCounter() {
-    editingRuleId = editingRuleId === "new" ? null : "new";
-  }
-
-  function saveCounter(
-    body: { name: string } & CounterRuleDefinition,
-    ruleId: number | null,
-  ) {
-    saveUserCounterRule(body, ruleId);
-    editingRuleId = null;
-  }
-
-  function requestDeleteCounter(rule: UserCounterRule) {
-    pendingDelete = rule;
-    confirmDeleteOpen = true;
-  }
-
-  function confirmDeleteCounter() {
-    // Kept until the next request so the closing dialog keeps its text.
-    const target = pendingDelete;
-    if (!target) return;
-    removeUserCounterRule(target.ruleId);
-    if (editingRuleId === target.ruleId) editingRuleId = null;
-  }
-
-  function counterVoiceSubject(
-    ruleId: number,
-    slotId: number,
-  ): VoiceBindingSubject {
-    return { kind: "counterSlot", ruleId, slotId };
-  }
+  const smallButton =
+    "border-border/60 text-foreground hover:bg-muted/50 flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+  const iconButton =
+    "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition-colors";
+  const inputClass =
+    "border-border/60 bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none";
 </script>
 
-<ConfirmDialog
-  bind:open={confirmDeleteOpen}
-  title={t("skillMonitor.customPanel.counterEditor.deleteTitle", {
-    name: pendingDelete?.name ?? "",
-  })}
-  description={t("skillMonitor.customPanel.counterEditor.deleteDescription", {
-    count: pendingDelete?.effectSlots.length ?? 0,
-  })}
-  confirmText={t("common.delete")}
-  cancelText={t("common.cancel")}
-  onconfirm={confirmDeleteCounter}
-  oncancel={() => (pendingDelete = null)}
-  variant="destructive"
-/>
-
-<div class="space-y-6">
-  <div
-    class="border-border/60 bg-card/40 space-y-4 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-  >
-    <div>
-      <h2 class="text-foreground text-base font-semibold">
-        {t("skillMonitor.customPanel.title")}
-      </h2>
-      <p class="text-muted-foreground text-xs">
-        {t("skillMonitor.customPanel.description")}
-      </p>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        class="border-border/60 bg-muted/20 text-foreground hover:bg-muted/40 min-h-11 cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
-        onclick={() => addCustomPanelGroup("manual")}
-      >
-        {t("skillMonitor.customPanel.new")}
-      </button>
-      <button
-        type="button"
-        class="border-border/60 bg-muted/20 text-foreground hover:bg-muted/40 min-h-11 cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
-        onclick={() => addCustomPanelGroup("seasonCultivateFactor")}
-      >
-        {t("skillMonitor.customPanel.newFactor")}
-      </button>
-      <div
-        class="text-muted-foreground text-xs"
-        role="status"
-        aria-live="polite"
-      >
-        {#if selectedGroup}
-          {t("skillMonitor.customPanel.currentEditing", {
-            name: getSelectedGroupDisplayName(),
-          })}
-        {:else}
-          {t("skillMonitor.customPanel.chooseOrCreate")}
-        {/if}
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-      {#each customPanelGroups as group, groupIndex (group.id)}
-        {@const isSelected = group.id === selectedGroup?.id}
+<SettingsCard
+  title={t("skillMonitor.customPanel.title")}
+  description={t("skillMonitor.customPanel.description")}
+>
+  {#snippet actions()}
+    <button
+      type="button"
+      class={smallButton}
+      onclick={() => addGroup("manual")}
+    >
+      <PlusIcon class="h-3.5 w-3.5" aria-hidden="true" />
+      {t("skillMonitor.customPanel.new")}
+    </button>
+    <button
+      type="button"
+      class={smallButton}
+      disabled={factorPanelExists}
+      title={factorPanelExists ? t("customPanel.factorExists") : undefined}
+      onclick={() => addGroup("seasonCultivateFactor")}
+    >
+      <PlusIcon class="h-3.5 w-3.5" aria-hidden="true" />
+      {t("skillMonitor.customPanel.newFactor")}
+    </button>
+  {/snippet}
+  {#if groups.length === 0}
+    <p
+      class="border-border/60 text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-center text-sm"
+    >
+      {t("skillMonitor.customPanel.empty")}
+    </p>
+  {:else}
+    <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
+      {#each groups as group, index (group.id)}
+        {@const isSelected = group.id === selected?.id}
         <div
-          class="rounded-lg border px-3 py-3 transition-colors {isSelected
+          class="flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors {isSelected
             ? 'border-primary bg-primary/10'
             : 'border-border/60 bg-muted/20'}"
         >
-          <div class="flex items-start justify-between gap-3">
-            <button
-              type="button"
-              class="flex-1 cursor-pointer text-left"
-              onclick={() => (selectedGroupId = group.id)}
-            >
-              <div class="text-foreground text-sm font-medium">
-                {getCustomPanelGroupDisplayName(group, groupIndex)}
-              </div>
-              <div class="text-muted-foreground mt-1 text-xs">
-                {getCustomPanelGroupKindLabel(group)}
-                {#if group.kind !== "seasonCultivateFactor"}
-                  · {t("skillMonitor.customPanel.entryCount", {
-                    count: group.entries.length,
-                  })}
-                {/if}
-              </div>
-            </button>
-            <button
-              type="button"
-              class="border-border/60 text-destructive hover:bg-destructive/10 min-h-11 cursor-pointer rounded-md border px-3 py-1.5 text-xs transition-colors"
-              onclick={() => removeCustomPanelGroup(group.id)}
-            >
-              {t("skillMonitor.common.delete")}
-            </button>
-          </div>
+          <button
+            type="button"
+            class="min-w-0 flex-1 cursor-pointer text-left"
+            aria-pressed={isSelected}
+            onclick={() => (selectedId = group.id)}
+          >
+            <div class="text-foreground truncate text-sm font-medium">
+              {panelName(group, index)}
+            </div>
+            <div class="text-muted-foreground text-xs">
+              {kindLabel(group)}
+              {#if group.kind === "manual"}
+                · {t("skillMonitor.customPanel.entryCount", {
+                  count: group.entries.length,
+                })}
+              {/if}
+            </div>
+          </button>
+          <button
+            type="button"
+            class="{iconButton} border-border/60 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            aria-label={t("skillMonitor.common.delete")}
+            title={t("skillMonitor.common.delete")}
+            onclick={() => {
+              pendingGroupDelete = group;
+              confirmGroupDelete = true;
+            }}
+          >
+            <Trash2Icon class="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       {/each}
     </div>
-  </div>
+  {/if}
+</SettingsCard>
 
-  {#if selectedGroup}
-    <div
-      class="border-border/60 bg-card/40 space-y-4 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-    >
-      <div class="space-y-1">
-        <div class="text-foreground text-sm font-medium">
-          {t("skillMonitor.customPanel.currentGroup")}
-        </div>
-        <p class="text-muted-foreground text-xs">
-          {t("skillMonitor.customPanel.currentGroupDescription")}
-        </p>
-      </div>
-      <label class="text-muted-foreground block text-xs">
-        {t("skillMonitor.customPanel.groupName")}
+{#if selected && selected.kind === "manual"}
+  {@const panel = selected}
+  <SettingsCard title={panelName(panel, selectedIndex)}>
+    <label class="text-muted-foreground flex max-w-sm flex-col gap-1 text-xs">
+      {t("skillMonitor.customPanel.groupName")}
+      <NameField
+        value={panel.name}
+        placeholder={t("skillMonitor.defaults.customPanelGroupName", {
+          index: selectedIndex + 1,
+        })}
+        ariaLabel={t("skillMonitor.customPanel.groupName")}
+        onchange={(name) =>
+          edit((current) => patchCustomPanelGroup(current, panel.id, { name }))}
+      />
+    </label>
+    <div class="space-y-2">
+      <label class="text-muted-foreground flex flex-col gap-1 text-xs">
+        {t("skillMonitor.customPanel.addBuff")}
         <input
-          class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 mt-1 w-full max-w-sm rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-          value={selectedGroup.name}
-          placeholder={getSelectedGroupDisplayName()}
-          oninput={(event) =>
-            renameCustomPanelGroup(
-              selectedGroup.id,
-              (event.currentTarget as HTMLInputElement).value,
-            )}
+          type="text"
+          bind:value={keyword}
+          placeholder={t("skillMonitor.customPanel.addBuffPlaceholder")}
+          class="{inputClass} sm:w-80"
         />
       </label>
-
-      <div class="border-border/60 space-y-4 border-t pt-4">
-        <div>
-          <h2 class="text-foreground text-base font-semibold">
-            {t("skillMonitor.customPanel.style.title")}
-          </h2>
-          <p class="text-muted-foreground text-xs">
-            {t("skillMonitor.customPanel.style.description")}
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <label class="text-muted-foreground text-xs">
-            {t("skillMonitor.style.gap", { value: selectedGroup.style.gap })}
-            <input
-              class="mt-1 w-full"
-              type="range"
-              min="0"
-              max="24"
-              step="1"
-              value={selectedGroup.style.gap}
-              oninput={(event) =>
-                setSelectedGroupGap(
-                  Number((event.currentTarget as HTMLInputElement).value),
-                )}
-            />
-          </label>
-          <label class="text-muted-foreground text-xs">
-            {t("skillMonitor.style.fontSize", {
-              value: selectedGroup.style.fontSize,
-            })}
-            <input
-              class="mt-1 w-full"
-              type="range"
-              min="10"
-              max="28"
-              step="1"
-              value={selectedGroup.style.fontSize}
-              oninput={(event) =>
-                setSelectedGroupFontSize(
-                  Number((event.currentTarget as HTMLInputElement).value),
-                )}
-            />
-          </label>
-          <label class="text-muted-foreground text-xs">
-            {t("skillMonitor.style.columnGap", {
-              value: selectedGroup.style.columnGap,
-            })}
-            <input
-              class="mt-1 w-full"
-              type="range"
-              min="0"
-              max="240"
-              step="1"
-              value={selectedGroup.style.columnGap}
-              oninput={(event) =>
-                setSelectedGroupColumnGap(
-                  Number((event.currentTarget as HTMLInputElement).value),
-                )}
-            />
-          </label>
-        </div>
-
-        <PanelColorFields
-          style={selectedGroup.style}
-          schemePanel="customGroup"
-          groupIndex={selectedGroupIndex >= 0 ? selectedGroupIndex : 0}
-          onchange={(patch) =>
-            updateSelectedGroupStyle((style) => ({ ...style, ...patch }))}
+      {#if keyword.trim().length > 0}
+        <BuffSearchResultGrid
+          items={results}
+          availableBuffMap={buffDefinitionMap()}
+          onSelect={(buffId) =>
+            edit((current) =>
+              addCustomPanelEntry(
+                current,
+                panel.id,
+                { sourceType: "buff", sourceId: buffId },
+                "",
+              ),
+            )}
+          isDisabled={(buffId) =>
+            placedLabel({ sourceType: "buff", sourceId: buffId }) !== null}
+          getStatusLabel={(buffId) =>
+            placedLabel({ sourceType: "buff", sourceId: buffId })}
+          getIconSrc={buffIconSrc}
+          emptyMessage={t("skillMonitor.customPanel.noMatchingBuff")}
         />
-        <OverlayTextStyleFields
-          textShadowEnabled={selectedGroup.style.textShadowEnabled}
-          backgroundEnabled={selectedGroup.style.backgroundEnabled}
-          backgroundOpacity={selectedGroup.style.backgroundOpacity}
-          onTextShadowEnabled={setSelectedGroupTextShadowEnabled}
-          onBackgroundEnabled={setSelectedGroupBackgroundEnabled}
-          onBackgroundOpacity={setSelectedGroupBackgroundOpacity}
-          followBase={selectedGroup.style.followBase}
-          onFollowBase={(value) =>
-            updateSelectedGroupStyle((style) => ({ ...style, followBase: value }))}
-          base={editor.overlayTextStyle}
-        />
-      </div>
+      {/if}
     </div>
+    <EntryList
+      items={panel.entries}
+      key={(entry) => entry.id}
+      empty={t("skillMonitor.customPanel.entries.empty")}
+    >
+      {#snippet row(entry, index)}
+        <EntryRow
+          {index}
+          count={panel.entries.length}
+          onmove={(direction) =>
+            edit((current) =>
+              moveCustomPanelEntry(current, panel.id, entry.id, direction),
+            )}
+          onremove={() =>
+            edit((current) =>
+              removeCustomPanelEntry(current, panel.id, entry.id),
+            )}
+        >
+          {#if entry.sourceType === "buff"}
+            {@const iconSrc = buffIconSrc(entry.sourceId)}
+            {#if iconSrc}
+              <img
+                src={iconSrc}
+                alt=""
+                class="size-7 shrink-0 rounded object-contain"
+              />
+            {/if}
+            <span class="text-foreground min-w-32 flex-1 truncate text-sm">
+              {buffDisplayName(entry.sourceId)}
+            </span>
+            <label
+              class="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-2 text-xs"
+            >
+              <input
+                type="checkbox"
+                class="accent-primary"
+                checked={entry.format === "active"}
+                onchange={(event) =>
+                  edit((current) =>
+                    patchCustomPanelEntry(current, panel.id, entry.id, {
+                      format: event.currentTarget.checked ? "active" : "timer",
+                    }),
+                  )}
+              />
+              {t("skillMonitor.customPanel.entries.stateOnly")}
+            </label>
+            <button
+              type="button"
+              class="{iconButton} border-border/60 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+              aria-label={t("buffSettings.settings")}
+              title={t("buffSettings.settings")}
+              onclick={() => (settingsBuffId = entry.sourceId)}
+            >
+              <SettingsIcon class="h-4 w-4" aria-hidden="true" />
+            </button>
+          {:else}
+            <NameField
+              class="min-w-32 flex-1"
+              value={entry.label}
+              placeholder={counterLabel({ ...entry, label: "" })}
+              ariaLabel={t("skillMonitor.customPanel.entries.labelPlaceholder")}
+              onchange={(label) =>
+                edit((current) =>
+                  patchCustomPanelEntry(current, panel.id, entry.id, { label }),
+                )}
+            />
+            <label
+              class="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-2 text-xs"
+            >
+              <input
+                type="checkbox"
+                class="accent-primary"
+                checked={entry.hideWhenZero === true}
+                onchange={(event) =>
+                  edit((current) =>
+                    patchCustomPanelEntry(current, panel.id, entry.id, {
+                      hideWhenZero: event.currentTarget.checked,
+                    }),
+                  )}
+              />
+              {t("skillMonitor.customPanel.hideWhenZero")}
+            </label>
+          {/if}
+        </EntryRow>
+      {/snippet}
+    </EntryList>
+  </SettingsCard>
 
-    {#if isSelectedManualGroup}
-      <div
-        class="border-border/60 bg-card/40 space-y-3 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+  <SettingsCard
+    title={t("skillMonitor.customPanel.counter.title")}
+    description={t("skillMonitor.customPanel.counter.description")}
+  >
+    {#snippet actions()}
+      <button
+        type="button"
+        class={smallButton}
+        aria-expanded={editingRuleId === "new"}
+        onclick={() => (editingRuleId = editingRuleId === "new" ? null : "new")}
       >
-        <div class="space-y-1">
-          <div class="text-foreground text-sm font-medium">
-            {t("skillMonitor.customPanel.addBuff")}
+        <PlusIcon class="h-3.5 w-3.5" aria-hidden="true" />
+        {t("skillMonitor.customPanel.counterEditor.new")}
+      </button>
+    {/snippet}
+    {#if editingRuleId !== null}
+      {#key editingRuleId}
+        <CounterRuleEditor
+          rule={typeof editingRuleId === "number"
+            ? (userRules.find((rule) => rule.ruleId === editingRuleId) ?? null)
+            : null}
+          presets={presetRules}
+          classKey={profile.selectedClass}
+          onsave={(body, ruleId) => {
+            edit((current) =>
+              saveUserCounterRule(current, body, ruleId, presetRules),
+            );
+            editingRuleId = null;
+          }}
+          oncancel={() => (editingRuleId = null)}
+        />
+      {/key}
+    {/if}
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+      {#each counterCards as card, cardIndex (`${cardIndex}:${card.rule.ruleId}`)}
+        {@const rule = card.rule}
+        <!-- Index in the keys: a hand-edited rule may repeat ids. -->
+        {#each rule.effectSlots as slot, slotIndex (`${slotIndex}:${slot.slotId}`)}
+          {@const source = {
+            sourceType: "counter" as const,
+            sourceId: rule.ruleId,
+            counterSlotId: slot.slotId,
+          }}
+          {@const placed = placedLabel(source)}
+          {@const voiceKey = `${rule.ruleId}:${slot.slotId}`}
+          {@const voiceSubject = {
+            kind: "counterSlot" as const,
+            ruleId: rule.ruleId,
+            slotId: slot.slotId,
+          }}
+          {@const voiceConfigured = subjectHasBindings(voiceSubject)}
+          <div
+            class="rounded-lg border px-3 py-2 transition-colors {placed
+              ? 'border-primary bg-primary/10'
+              : 'border-border/60 bg-muted/20'}"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-foreground truncate text-sm font-medium">
+                  {rule.name}{rule.effectSlots.length > 1
+                    ? ` #${slot.slotId}`
+                    : ""}
+                </div>
+                <div class="text-muted-foreground mt-1 flex gap-1 text-xs">
+                  <span
+                    class="border-border/60 bg-muted/30 rounded border px-1.5 py-0.5"
+                  >
+                    {card.userRule
+                      ? t("skillMonitor.common.custom")
+                      : t("skillMonitor.common.preset")}
+                  </span>
+                  {#if !card.active}
+                    <span
+                      class="border-destructive/50 text-destructive rounded border px-1.5 py-0.5"
+                      title={t(
+                        "skillMonitor.customPanel.counterEditor.inactiveTitle",
+                      )}
+                    >
+                      {t("skillMonitor.customPanel.counterEditor.inactive")}
+                    </span>
+                  {/if}
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                {#if card.userRule}
+                  {@const userRule = card.userRule}
+                  <button
+                    type="button"
+                    class="{iconButton} {editingRuleId === rule.ruleId
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border/60 text-muted-foreground hover:bg-muted/50 hover:text-foreground'}"
+                    aria-label={t(
+                      "skillMonitor.customPanel.counterEditor.edit",
+                    )}
+                    title={t("skillMonitor.customPanel.counterEditor.edit")}
+                    onclick={() => (editingRuleId = rule.ruleId)}
+                  >
+                    <PencilIcon class="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="{iconButton} border-border/60 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={t("skillMonitor.common.delete")}
+                    title={t("skillMonitor.common.delete")}
+                    onclick={() => {
+                      pendingRuleDelete = userRule;
+                      confirmRuleDelete = true;
+                    }}
+                  >
+                    <Trash2Icon class="h-4 w-4" aria-hidden="true" />
+                  </button>
+                {/if}
+                {#if card.active}
+                  <button
+                    type="button"
+                    class="{iconButton} {voiceConfigured
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border/60 text-muted-foreground hover:bg-muted/50 hover:text-foreground'}"
+                    aria-expanded={voiceOpen.includes(voiceKey)}
+                    aria-label={t(
+                      voiceConfigured
+                        ? "skillMonitor.customPanel.counter.voiceConfigured"
+                        : "skillMonitor.customPanel.counter.voiceConfigure",
+                    )}
+                    title={t(
+                      voiceConfigured
+                        ? "skillMonitor.customPanel.counter.voiceConfigured"
+                        : "skillMonitor.customPanel.counter.voiceConfigure",
+                    )}
+                    onclick={() => toggleVoice(voiceKey)}
+                  >
+                    <Volume2Icon class="h-4 w-4" aria-hidden="true" />
+                  </button>
+                {/if}
+                <button
+                  type="button"
+                  class="border-border/60 min-h-8 max-w-44 cursor-pointer rounded-md border px-2.5 py-1 text-xs transition-colors disabled:cursor-not-allowed {placed
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'}"
+                  disabled={placed !== null || !card.active}
+                  onclick={() => addCounter(rule, slot.slotId)}
+                >
+                  {placed ?? t("skillMonitor.customPanel.counter.add")}
+                </button>
+              </div>
+            </div>
+            {#if card.active && voiceOpen.includes(voiceKey)}
+              <div class="border-border/40 mt-2 border-t pt-2">
+                <VoiceBindingControl subject={voiceSubject} />
+              </div>
+            {/if}
           </div>
-          <p class="text-muted-foreground text-xs">
-            {t("skillMonitor.customPanel.addBuffDescription")}
-          </p>
-        </div>
+        {/each}
+      {/each}
+    </div>
+  </SettingsCard>
+{:else if selected}
+  {@const panel = selected}
+  <SettingsCard title={kindLabel(panel)}>
+    {#if seasonMode === "node"}
+      <p class="text-muted-foreground text-xs">
+        {t("skillMonitor.customPanel.factorSlots.seasonNodeNotice")}
+      </p>
+    {:else if seasonMode === "factor"}
+      <p class="text-muted-foreground text-xs">
+        {t("skillMonitor.customPanel.factorSlots.description")}
+      </p>
+      <label
+        class="text-foreground flex cursor-pointer items-center gap-2 text-sm"
+      >
         <input
-          class="border-border/60 bg-muted/30 text-foreground placeholder:text-muted-foreground focus:ring-primary/50 w-full rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none sm:w-80"
-          placeholder={t("skillMonitor.customPanel.addBuffPlaceholder")}
-          value={inlineBuffSearch}
-          oninput={(event) =>
-            setInlineBuffSearch(
-              (event.currentTarget as HTMLInputElement).value,
+          type="checkbox"
+          class="accent-primary"
+          checked={panel.hideZeroCounters === true}
+          onchange={(event) =>
+            edit((current) =>
+              patchCustomPanelGroup(current, panel.id, {
+                hideZeroCounters: event.currentTarget.checked,
+              }),
             )}
         />
-        {#if inlineBuffSearch.trim().length > 0}
-          <BuffSearchResultGrid
-            items={filteredInlineBuffSearchResults}
-            {availableBuffMap}
-            onSelect={(buffId) =>
-              addCustomPanelEntry(selectedGroup.id, "buff", buffId)}
-            isDisabled={(buffId) => Boolean(getEntryLocation("buff", buffId))}
-            getStatusLabel={buffStatusLabel}
-            getIconSrc={getBuffIconPreviewSrc}
-            emptyMessage={t("skillMonitor.customPanel.noMatchingBuff")}
+        {t("skillMonitor.customPanel.hideWhenZero")}
+      </label>
+      {#each namedSlots as slot (slot.slotTemplateId)}
+        <div class="flex items-center gap-2">
+          <span class="text-muted-foreground w-40 shrink-0 truncate text-xs">
+            {slot.name}
+          </span>
+          <NameField
+            class="flex-1"
+            value={slot.label}
+            placeholder={t(
+              "skillMonitor.customPanel.factorSlots.customNamePlaceholder",
+            )}
+            ariaLabel={slot.name}
+            onchange={(name) => setFactorSlotLabel(slot.slotTemplateId, name)}
           />
-        {/if}
-      </div>
-
-      <div
-        class="border-border/60 bg-card/40 space-y-3 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1">
-            <div class="text-foreground text-sm font-medium">
-              {t("skillMonitor.customPanel.counter.title")}
-            </div>
-            <p class="text-muted-foreground text-xs">
-              {t("skillMonitor.customPanel.counter.description")}
-            </p>
-          </div>
-          <button
-            type="button"
-            class="border-border/60 bg-muted/20 text-foreground hover:bg-muted/40 flex min-h-9 shrink-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
-            aria-expanded={editingRuleId === "new"}
-            onclick={toggleNewCounter}
-          >
-            <PlusIcon class="h-4 w-4" />
-            {t("skillMonitor.customPanel.counterEditor.new")}
-          </button>
         </div>
-
-        {#if editingRuleId !== null}
-          {#key editingRuleId}
-            <CounterRuleEditor
-              rule={editingRule}
-              presets={presetCounterRules}
-              classKey={selectedClassKey}
-              {availableBuffMap}
-              {getBuffDisplayName}
-              {getBuffIconPreviewSrc}
-              onsave={saveCounter}
-              oncancel={() => (editingRuleId = null)}
-            />
-          {/key}
-        {/if}
-
-        <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-          {#each counterCards as card, cardIndex (`${cardIndex}:${card.rule.ruleId}`)}
-            {@const rule = card.rule}
-            {@const userRule = card.userRule}
-            <!-- Index in the keys: a hand-edited rule may repeat ids. -->
-            {#each rule.effectSlots as slot, slotIndex (`${slotIndex}:${slot.slotId}`)}
-              {@const location = getEntryLocation(
-                "counter",
-                rule.ruleId,
-                slot.slotId,
-              )}
-              {@const exists = Boolean(location)}
-              {@const voiceSubject = counterVoiceSubject(
-                rule.ruleId,
-                slot.slotId,
-              )}
-              {@const voiceConfigured = subjectHasBindings(voiceSubject)}
-              {@const voiceExpanded = voiceExpandedKeys.includes(
-                counterVoiceKey(rule.ruleId, slot.slotId),
-              )}
-              <div
-                class="rounded border px-3 py-2 transition-colors {exists
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border/60 bg-muted/20'}"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-foreground truncate text-sm font-medium">
-                      {rule.name}{rule.effectSlots.length > 1
-                        ? ` #${slot.slotId}`
-                        : ""}
-                    </div>
-                    <div class="text-muted-foreground mt-1 flex gap-1 text-xs">
-                      <span
-                        class="border-border/60 bg-muted/30 inline-block rounded border px-1.5 py-0.5"
-                      >
-                        {userRule
-                          ? t("skillMonitor.common.custom")
-                          : t("skillMonitor.common.preset")}
-                      </span>
-                      {#if !card.active}
-                        <span
-                          class="border-destructive/50 text-destructive inline-block rounded border px-1.5 py-0.5"
-                          title={t(
-                            "skillMonitor.customPanel.counterEditor.inactiveTitle",
-                          )}
-                        >
-                          {t("skillMonitor.customPanel.counterEditor.inactive")}
-                        </span>
-                      {/if}
-                    </div>
-                  </div>
-                  <div class="flex shrink-0 items-center gap-1.5">
-                    {#if userRule}
-                      <button
-                        type="button"
-                        class="flex h-9 w-9 items-center justify-center rounded border transition-colors {editingRuleId ===
-                        rule.ruleId
-                          ? 'border-primary bg-primary/15 text-primary'
-                          : 'border-border/60 text-muted-foreground hover:bg-muted/40 hover:text-foreground'}"
-                        aria-label={t(
-                          "skillMonitor.customPanel.counterEditor.edit",
-                        )}
-                        title={t("skillMonitor.customPanel.counterEditor.edit")}
-                        onclick={() => (editingRuleId = rule.ruleId)}
-                      >
-                        <PencilIcon class="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        class="border-border/60 text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex h-9 w-9 items-center justify-center rounded border transition-colors"
-                        aria-label={t("skillMonitor.common.delete")}
-                        title={t("skillMonitor.common.delete")}
-                        onclick={() => requestDeleteCounter(userRule)}
-                      >
-                        <Trash2Icon class="h-4 w-4" />
-                      </button>
-                    {/if}
-                    {#if card.active}
-                      <button
-                        type="button"
-                        class="flex h-9 w-9 items-center justify-center rounded border transition-colors {voiceConfigured
-                          ? 'border-primary bg-primary/15 text-primary'
-                          : 'border-border/60 text-muted-foreground hover:bg-muted/40 hover:text-foreground'}"
-                        aria-expanded={voiceExpanded}
-                        aria-label={t(
-                          voiceConfigured
-                            ? "skillMonitor.customPanel.counter.voiceConfigured"
-                            : "skillMonitor.customPanel.counter.voiceConfigure",
-                        )}
-                        title={t(
-                          voiceConfigured
-                            ? "skillMonitor.customPanel.counter.voiceConfigured"
-                            : "skillMonitor.customPanel.counter.voiceConfigure",
-                        )}
-                        onclick={() =>
-                          toggleCounterVoice(rule.ruleId, slot.slotId)}
-                      >
-                        <Volume2Icon class="h-4 w-4" />
-                      </button>
-                    {/if}
-                    <button
-                      type="button"
-                      class="border-border/60 min-h-9 max-w-44 rounded border px-2.5 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-100 {exists
-                        ? 'text-primary'
-                        : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'}"
-                      onclick={() =>
-                        addCustomPanelEntry(
-                          selectedGroup.id,
-                          "counter",
-                          rule.ruleId,
-                          slot.slotId,
-                        )}
-                      disabled={exists || !card.active}
-                    >
-                      {#if !exists}
-                        {t("skillMonitor.customPanel.counter.add")}
-                      {:else if location?.groupId === selectedGroup.id}
-                        {t("skillMonitor.customPanel.status.currentGroupAdded")}
-                      {:else}
-                        {t("skillMonitor.customPanel.status.alreadyIn", {
-                          name: location?.groupName ?? "",
-                        })}
-                      {/if}
-                    </button>
-                  </div>
-                </div>
-                {#if card.active && voiceExpanded}
-                  <div class="border-border/40 mt-2 border-t pt-2">
-                    <VoiceBindingControl subject={voiceSubject} />
-                  </div>
-                {/if}
-              </div>
-            {/each}
-          {/each}
-        </div>
-      </div>
-
-      <div
-        class="border-border/60 bg-card/40 space-y-3 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-      >
-        <div class="text-foreground text-sm font-medium">
-          {t("skillMonitor.customPanel.entries.title")}
-        </div>
-        {#if selectedGroup.entries.length === 0}
-          <div
-            class="border-border/60 bg-muted/10 text-muted-foreground rounded-lg border border-dashed px-3 py-6 text-center text-sm"
-          >
-            {t("skillMonitor.customPanel.entries.empty")}
-          </div>
-        {/if}
-        {#each selectedGroup.entries as entry, idx (entry.id)}
-          {@const counterRule =
-            entry.sourceType === "counter"
-              ? counterRules.find((item) => item.ruleId === entry.sourceId)
-              : null}
-          {@const counterSlot =
-            entry.sourceType === "counter"
-              ? counterRule?.effectSlots.find(
-                  (slot) => slot.slotId === entry.counterSlotId,
-                )
-              : null}
-          {@const buffName =
-            entry.sourceType === "buff"
-              ? getBuffDisplayName(entry.sourceId)
-              : null}
-          {@const counterEntryLabel =
-            entry.sourceType === "counter"
-              ? getCounterEntryLabel({
-                  sourceId: entry.sourceId,
-                  counterSlotId: entry.counterSlotId,
-                  label: entry.label,
-                  ruleName: counterRule?.name,
-                })
-              : null}
+      {/each}
+      <input
+        type="text"
+        bind:value={factorSlotSearch}
+        placeholder={t(
+          "skillMonitor.customPanel.factorSlots.searchPlaceholder",
+        )}
+        class="{inputClass} sm:w-80"
+      />
+      {#if factorSlotSearch.trim().length > 0}
+        {#each filteredSlotTemplates as template (template.slotTemplateId)}
           <div
             class="border-border/60 bg-muted/20 space-y-2 rounded-lg border p-3"
           >
-            <div class="text-muted-foreground text-xs">
-              {entry.sourceType === "counter"
-                ? t("skillMonitor.customPanel.entries.sourceCounter", {
-                    name: `${counterRule?.name ?? `#${entry.sourceId}`}${counterSlot ? ` #${counterSlot.slotId}` : ""}`,
-                  })
-                : t("skillMonitor.customPanel.entries.sourceBuff", {
-                    name: buffName ?? "",
-                  })}
-            </div>
-            {#if entry.sourceType === "counter"}
-              <input
-                class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-2 py-1.5 text-sm focus:ring-2 focus:outline-none"
-                value={counterEntryLabel ?? ""}
-                placeholder={t(
-                  "skillMonitor.customPanel.entries.labelPlaceholder",
-                )}
-                oninput={(event) =>
-                  setCustomPanelEntryLabel(
-                    selectedGroup.id,
-                    entry.id,
-                    (event.currentTarget as HTMLInputElement).value,
-                  )}
-              />
-              <label
-                class="text-muted-foreground flex items-center gap-2 text-xs"
-              >
-                <input
-                  type="checkbox"
-                  class="border-border bg-muted/30 text-primary focus:ring-primary/50 h-4 w-4 rounded"
-                  checked={entry.hideWhenZero === true}
-                  onchange={(event) =>
-                    setCustomPanelEntryHideWhenZero(
-                      selectedGroup.id,
-                      entry.id,
-                      (event.currentTarget as HTMLInputElement).checked,
-                    )}
-                />
-                <span>{t("skillMonitor.customPanel.hideWhenZero")}</span>
-              </label>
-            {:else}
-              <div
-                class="border-border/60 bg-muted/30 text-foreground rounded border px-2 py-1.5 text-sm"
-              >
-                {buffName}
-              </div>
-              <label
-                class="text-muted-foreground flex items-center gap-2 text-xs"
-              >
-                <input
-                  type="checkbox"
-                  class="border-border bg-muted/30 text-primary focus:ring-primary/50 h-4 w-4 rounded"
-                  checked={entry.format === "active"}
-                  onchange={(event) =>
-                    setCustomPanelEntryFormat(
-                      selectedGroup.id,
-                      entry.id,
-                      (event.currentTarget as HTMLInputElement).checked
-                        ? "active"
-                        : "timer",
-                    )}
-                />
-                <span>{t("skillMonitor.customPanel.entries.stateOnly")}</span>
-              </label>
-            {/if}
-            <div class="flex justify-end gap-2">
-              <button
-                type="button"
-                class="border-border/60 hover:bg-muted/40 min-h-11 cursor-pointer rounded border px-3 py-1 text-xs disabled:opacity-50"
-                onclick={() =>
-                  moveCustomPanelEntry(selectedGroup.id, entry.id, "up")}
-                disabled={idx === 0}
-              >
-                {t("skillMonitor.common.moveUp")}
-              </button>
-              <button
-                type="button"
-                class="border-border/60 hover:bg-muted/40 min-h-11 cursor-pointer rounded border px-3 py-1 text-xs disabled:opacity-50"
-                onclick={() =>
-                  moveCustomPanelEntry(selectedGroup.id, entry.id, "down")}
-                disabled={idx === selectedGroup.entries.length - 1}
-              >
-                {t("skillMonitor.common.moveDown")}
-              </button>
-              <button
-                type="button"
-                class="border-border/60 text-destructive hover:bg-destructive/10 min-h-11 cursor-pointer rounded border px-3 py-1 text-xs transition-colors"
-                onclick={() =>
-                  removeCustomPanelEntry(selectedGroup.id, entry.id)}
-              >
-                {t("skillMonitor.common.delete")}
-              </button>
-            </div>
-          </div>
-        {/each}
-      </div>
-    {:else}
-      <div
-        class="border-border/60 bg-card/40 space-y-4 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-      >
-        {#if isSeasonNodeBuffMode}
-          <p class="text-muted-foreground text-xs">
-            {t("skillMonitor.customPanel.factorSlots.seasonNodeNotice")}
-          </p>
-        {:else if isLegacyFactorMode}
-          <div class="space-y-1">
             <div class="text-foreground text-sm font-medium">
-              {t("skillMonitor.customPanel.factorSlots.title")}
+              {template.name}
             </div>
-            <p class="text-muted-foreground text-xs">
-              {t("skillMonitor.customPanel.factorSlots.description")}
-            </p>
-          </div>
-        {/if}
-
-        {#if isLegacyFactorMode}
-          <label
-            class="border-border/60 bg-muted/20 text-foreground flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
-          >
-            <input
-              type="checkbox"
-              class="border-border bg-muted/30 text-primary focus:ring-primary/50 h-4 w-4 rounded"
-              checked={selectedGroup.hideZeroCounters === true}
-              onchange={(event) =>
-                setCustomPanelGroupHideZeroCounters(
-                  selectedGroup.id,
-                  (event.currentTarget as HTMLInputElement).checked,
-                )}
-            />
-            <span>{t("skillMonitor.customPanel.hideWhenZero")}</span>
-          </label>
-        {/if}
-
-        {#if isLegacyFactorMode && customizedFactorSlots.length > 0}
-          <div class="space-y-2">
-            <div class="text-muted-foreground text-xs font-medium">
-              {t("skillMonitor.customPanel.factorSlots.currentList")}
-            </div>
-            {#each customizedFactorSlots as item (item.slotTemplateId)}
-              <div
-                class="border-border/60 bg-muted/20 space-y-2 rounded-lg border p-3"
-              >
-                <div class="text-muted-foreground text-xs">
-                  {t("skillMonitor.customPanel.factorSlots.defaultName", {
-                    name: item.template?.name ?? item.slotTemplateId,
-                  })}
-                </div>
-                <div class="flex items-center gap-2">
-                  <input
-                    class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 flex-1 rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-                    value={item.label}
-                    placeholder={t(
-                      "skillMonitor.customPanel.factorSlots.customNamePlaceholder",
-                    )}
-                    oninput={(event) =>
-                      setFactorSlotLabel(
-                        item.slotTemplateId,
-                        (event.currentTarget as HTMLInputElement).value,
-                      )}
-                  />
-                  <button
-                    type="button"
-                    class="border-border/60 text-destructive hover:bg-destructive/10 min-h-11 cursor-pointer rounded-md border px-3 py-1.5 text-xs transition-colors"
-                    onclick={() => setFactorSlotLabel(item.slotTemplateId, "")}
-                  >
-                    {t("skillMonitor.customPanel.factorSlots.clear")}
-                  </button>
-                </div>
+            {#if template.description}
+              <div class="text-muted-foreground text-xs">
+                {template.description}
               </div>
-            {/each}
-          </div>
-        {/if}
-
-        {#if isLegacyFactorMode}
-          <div class="border-border/60 space-y-2 border-t pt-4">
-            <div class="text-muted-foreground text-xs font-medium">
-              {t("skillMonitor.customPanel.factorSlots.searchTitle")}
-            </div>
-            <input
-              class="border-border/60 bg-muted/30 text-foreground placeholder:text-muted-foreground focus:ring-primary/50 w-full rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none sm:w-80"
-              placeholder={t(
-                "skillMonitor.customPanel.factorSlots.searchPlaceholder",
-              )}
-              value={factorSlotSearch}
-              oninput={(event) =>
-                (factorSlotSearch = (event.currentTarget as HTMLInputElement)
-                  .value)}
-            />
-            {#if factorSlotSearch.trim().length > 0}
-              {#if filteredSlotTemplates.length === 0}
-                <div
-                  class="border-border/60 bg-muted/10 text-muted-foreground rounded-lg border border-dashed px-3 py-6 text-center text-sm"
-                >
-                  {t("skillMonitor.customPanel.factorSlots.noMatch")}
-                </div>
-              {:else}
-                <div class="grid grid-cols-1 gap-2">
-                  {#each filteredSlotTemplates as template (template.slotTemplateId)}
-                    <div
-                      class="border-border/60 bg-muted/20 space-y-2 rounded-lg border p-3"
-                    >
-                      <div class="text-foreground text-sm font-medium">
-                        {template.name}
-                      </div>
-                      {#if template.description}
-                        <div class="text-muted-foreground text-xs">
-                          {template.description}
-                        </div>
-                      {/if}
-                      <input
-                        class="border-border/60 bg-muted/30 text-foreground focus:ring-primary/50 w-full rounded border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-                        value={factorSlotLabels[template.slotTemplateId] ?? ""}
-                        placeholder={t(
-                          "skillMonitor.customPanel.factorSlots.customNamePlaceholder",
-                        )}
-                        oninput={(event) =>
-                          setFactorSlotLabel(
-                            template.slotTemplateId,
-                            (event.currentTarget as HTMLInputElement).value,
-                          )}
-                      />
-                    </div>
-                  {/each}
-                </div>
-              {/if}
             {/if}
+            <NameField
+              class="w-full"
+              value={factorSlotLabels[template.slotTemplateId] ?? ""}
+              placeholder={t(
+                "skillMonitor.customPanel.factorSlots.customNamePlaceholder",
+              )}
+              ariaLabel={template.name}
+              onchange={(name) =>
+                setFactorSlotLabel(template.slotTemplateId, name)}
+            />
           </div>
-        {/if}
-      </div>
+        {:else}
+          <p class="text-muted-foreground text-sm">
+            {t("skillMonitor.customPanel.factorSlots.noMatch")}
+          </p>
+        {/each}
+      {/if}
+    {:else}
+      <p class="text-muted-foreground text-xs">
+        {t("customPanel.seasonUnknown")}
+      </p>
     {/if}
-  {:else}
-    <div
-      class="border-border/60 bg-card/40 text-muted-foreground rounded-lg border p-6 text-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-    >
-      {t("skillMonitor.customPanel.empty")}
-    </div>
-  {/if}
-</div>
+  </SettingsCard>
+{/if}
+
+{#if selected}
+  {#key selected.id}
+    <PanelStyleSection
+      style={selected.style}
+      {base}
+      onchange={setStyle}
+      columnGapMax={240}
+      schemePanel="customGroup"
+      groupIndex={Math.max(0, selectedIndex)}
+    />
+  {/key}
+{/if}
+
+<BuffSettingsDialog bind:buffId={settingsBuffId} page={skillBuffSettings} />
+
+<ConfirmDialog
+  bind:open={confirmGroupDelete}
+  title={t("customPanel.deleteTitle", {
+    name: pendingGroupDelete
+      ? panelName(pendingGroupDelete, groups.indexOf(pendingGroupDelete))
+      : "",
+  })}
+  description={t("customPanel.deleteDescription")}
+  confirmText={t("common.delete")}
+  cancelText={t("common.cancel")}
+  onconfirm={() => {
+    const target = pendingGroupDelete;
+    if (target) edit((current) => removeCustomPanelGroup(current, target.id));
+  }}
+  oncancel={() => (pendingGroupDelete = null)}
+/>
+
+<ConfirmDialog
+  bind:open={confirmRuleDelete}
+  title={t("skillMonitor.customPanel.counterEditor.deleteTitle", {
+    name: pendingRuleDelete?.name ?? "",
+  })}
+  description={t("skillMonitor.customPanel.counterEditor.deleteDescription", {
+    count: pendingRuleDelete?.effectSlots.length ?? 0,
+  })}
+  confirmText={t("common.delete")}
+  cancelText={t("common.cancel")}
+  onconfirm={() => {
+    const target = pendingRuleDelete;
+    if (!target) return;
+    edit((current) => removeUserCounterRule(current, target.ruleId));
+    if (editingRuleId === target.ruleId) editingRuleId = null;
+  }}
+  oncancel={() => (pendingRuleDelete = null)}
+/>

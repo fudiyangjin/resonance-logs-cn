@@ -6,14 +6,14 @@
 
 ## ステップ 1：スキルを探す
 
-1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}** を開き、**{{ui:monsterMonitor.monsterSkill.searchTitle}}** でスキル名から検索します。
+1. **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.monsterSkill}}** を開き、**{{ui:monsterMonitor.monsterSkill.title}}** でスキル名から検索します。
 2. 名前がわからない場合は、一度そのモンスターと戦ってから、[履歴](../../dps/history.md) のタイムラインのスキルマーカーでスキル ID を確認し、ID で検索します。表に載っていないスキルも、完全な ID を入力すれば追加できます。
 
 ## ステップ 2：表示を設定する
 
-**{{ui:monsterMonitor.monsterSkill.listTitle}}** で次を設定します。
+**{{ui:monsterMonitor.monsterSkill.title}}** で次を設定します。
 
-1. **{{ui:monsterMonitor.monsterSkill.label}}** に「避けて」と入力します。
+1. **{{ui:monitorUi.name}}** に「避けて」と入力します。
 2. **{{ui:monsterMonitor.monsterSkill.displaySeconds}}** にそのスキルの詠唱秒数を入力します。
 3. **{{ui:monsterMonitor.monsterSkill.countdown}}** にチェックを入れると、残り秒数と進捗バーが表示されます。
 

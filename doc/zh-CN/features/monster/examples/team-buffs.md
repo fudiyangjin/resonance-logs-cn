@@ -15,7 +15,7 @@
 
 ## 第 3 步：调整表格
 
-在 **{{ui:monsterMonitor.teammate.styleTitle}}** 中：
+在 **{{ui:panelStyle.title}}** 中：
 
 - 调整 **{{ui:monsterMonitor.style.rowHeight}}**、**{{ui:monsterMonitor.style.nameColumnWidth}}** 和 **{{ui:monsterMonitor.style.buffColumnWidth}}**，让 5 人小队的表格不占太大地方；
 - 设置 **{{ui:monsterMonitor.style.deadNameColor}}** 和 **{{ui:monsterMonitor.style.deadRowPlacement}}**，阵亡的队友一眼就能认出来；

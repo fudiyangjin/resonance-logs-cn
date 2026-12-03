@@ -341,11 +341,11 @@ describe("import plan", () => {
 
   it("keeps the player's own buff alias", () => {
     const target = vanguard();
-    target.globals.skillBuffAliases = { "2110054": "我的" };
+    target.globals.buffAliases = { "2110054": "我的" };
     const result = importOrigins(plan(wholeBundle(richProfileSet()), target), [
       "buff.monitor|2110054",
     ]);
-    expect(result.globals.skillBuffAliases["2110054"]).toBe("我的");
+    expect(result.globals.buffAliases["2110054"]).toBe("我的");
   });
 
   it("marks rows new, same, differs, unsupported and invalid", () => {

@@ -6,8 +6,8 @@
 
 ## 第 1 步：在功能页为 Buff 绑定语音播报
 
-1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}**，向下滚动至 **{{ui:skillMonitor.buff.voice.title}}** 区块。
-2. 在搜索框中搜索已监控的 Buff（例如「激励」或「属性交响·普攻」），将其添加到语音播报列表中。
+1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}**。
+2. 展开要播报的 Buff（例如「激励」或「属性交响·普攻」），找到 **{{ui:monitorUi.voice}}**。Buff 要先加入某个显示区（[Buff 监控](../../monitor/buff.md)）才能配置语音，从显示区移除后语音一起删除。
 3. 勾选 **{{ui:voice.binding.event.expiring}}**，设置提前提醒的时间（如 2 秒或 1 秒）。
 4. 文案来源选择 **{{ui:voice.binding.source.custom}}**，输入你想听到的提示词（如「大招结束」或「普攻」）。
 5. 优先级保持默认（最低）或按需调整。

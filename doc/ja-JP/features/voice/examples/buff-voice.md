@@ -6,8 +6,8 @@
 
 ## ステップ 1：Buff ページで音声読み上げを設定する
 
-1. **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buff}}** を開き、**{{ui:skillMonitor.buff.voice.title}}** セクションまでスクロールします。
-2. 検索ボックスで監視中の Buff（「激励」や「属性交響・通常攻撃」など）を検索し、一覧に追加します。
+1. **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}** を開きます。
+2. 読み上げたい Buff（「激励」や「属性交響・通常攻撃」など）を開き、**{{ui:monitorUi.voice}}** を開きます。読み上げを設定するには、先に Buff を表示エリアに入れておく必要があります（[Buff モニター](../../monitor/buff.md)）。表示から外すと読み上げも削除されます。
 3. **{{ui:voice.binding.event.expiring}}** にチェックを入れ、何秒前に読み上げるかを設定します（2 秒または 1 秒など）。
 4. ソースを **{{ui:voice.binding.source.custom}}** に切り替え、読み上げたいテキスト（「大技終了」や「通常攻撃」など）を入力します。
 5. 優先度は既定（最低）のままとするか、必要に応じて調整します。

@@ -50,6 +50,8 @@ With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, fantasy cooldowns of
 
 ## Display modes
 
+Switch in the **{{ui:monsterMonitor.teammateCd.displayTitle}}** card:
+
 - **{{ui:monsterMonitor.teammateCd.mode.slots}}** (default): draws each teammate's selected skill icons beside their row of the team panel at the top right of the game screen. When members join or leave, or the leader regroups the team, the icons move with the game's team panel. Your own row and bot rows stay empty; teammates without the app show only role skills and fantasies.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: a standalone panel; each row shows a teammate's name, class icon and skill cooldowns, in the in-game team panel order.
 
@@ -76,9 +78,9 @@ With **{{ui:monsterMonitor.teammateCd.slots.showSpec}}** on (the default), the t
 
 ## Style
 
-**{{ui:monsterMonitor.teammateCd.styleTitle}}**:
+**{{ui:monsterMonitor.teammateCd.styleTitle}}** (collapsed by default):
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}** and **{{ui:monsterMonitor.teammateCd.style.iconGap}}** (in pixels of a 1920×1080 game window, scaling with the game UI), and **{{ui:monsterMonitor.teammateCd.slots.showSpec}}**.
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**: **{{ui:monsterMonitor.teammateCd.slots.editKind}}**, **{{ui:monsterMonitor.teammateCd.slots.side}}**, **{{ui:monsterMonitor.teammateCd.style.iconSize}}** and **{{ui:monsterMonitor.teammateCd.style.iconGap}}** (in pixels of a 1920×1080 game window, scaling with the game UI). **{{ui:monsterMonitor.teammateCd.slots.showSpec}}** is in the **{{ui:monsterMonitor.teammateCd.displayTitle}}** card.
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**: **{{ui:monsterMonitor.teammateCd.style.iconSize}}**, **{{ui:monsterMonitor.teammateCd.style.iconGap}}**, **{{ui:monsterMonitor.teammateCd.style.rowGap}}**, **{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**, **{{ui:monsterMonitor.teammateCd.style.fontSize}}**, **{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**, **{{ui:monsterMonitor.style.nameColor}}**, **{{ui:monsterMonitor.style.deadNameColor}}** and **{{ui:monsterMonitor.style.deadRowPlacement}}**.
 
 Skill cells look the same as in [Skill CD](../monitor/skill-cd.md): a cooling skill darkens and shows the seconds left, and charge skills show the available charges in the top-right corner. Beside the team panel, a dead teammate's icons dim. While the connection to the server is down, shared icons (whole rows in the list) fade to show that they hold the last state received; derived teammates are not affected.

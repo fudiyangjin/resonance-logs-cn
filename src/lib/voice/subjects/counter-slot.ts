@@ -60,7 +60,7 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
     group: "counter",
     titleKey: "skillMonitor.customPanel.counter.title",
     navigateKey: "voice.bindings.navigate.counter",
-    route: "/main/skill-monitor",
+    route: "/main/skill-monitor?tab=custom-panel",
   },
   ruleKey: (subject, eventKind) =>
     `voice:counter:${subject.ruleId}:${subject.slotId}:${eventKind}`,
