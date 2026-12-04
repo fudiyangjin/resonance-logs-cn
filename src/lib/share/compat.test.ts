@@ -207,6 +207,24 @@ describe("exporting", () => {
 });
 
 describe("reading", () => {
+  it("reads a frame without a game window as no frame", () => {
+    const frameOf = (frame: unknown) => {
+      const bundle = JSON.parse(JSON.stringify(bundleOf([])));
+      bundle.meta.frame = frame;
+      const read = readBundle(bundle);
+      if (!read.success) throw new Error(read.issues.join("\n"));
+      return read.bundle.meta.frame;
+    };
+    const game = { left: 901, top: 108, width: 1600, height: 1200 };
+    expect(frameOf({ width: 2560, height: 1440, game: null })).toBeNull();
+    expect(frameOf({ width: 2560, height: 1440, game })).toEqual({
+      width: 2560,
+      height: 1440,
+      game,
+      panels: [],
+    });
+  });
+
   it("takes an over-long key as its item's problem, not the bundle's", () => {
     const bundle = deepCloneSettings(wholeBundle(richProfileSet()));
     const region = bundle.items.find((item) => item.kind === "skill.cdRegion")!;

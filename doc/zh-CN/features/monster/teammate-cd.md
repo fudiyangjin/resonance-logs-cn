@@ -62,7 +62,7 @@
 
 使用 **{{ui:monsterMonitor.teammateCd.mode.slots}}** 时不需要手动对齐：游戏队伍栏挂在游戏窗口右上角，位置和大小只由游戏窗口决定（游戏界面按 1920×1080 设计，窗口变大变小时整体等比缩放），这里按同样的规则算出 5 人和 20 人队伍栏每张成员卡片的位置，图标大小也跟着游戏界面一起缩放。
 
-- 计算用的是浮窗记下的游戏窗口，和其他面板对齐的是同一个。不会一直检测游戏窗口：改了游戏窗口大小、分辨率或系统缩放后，点 **{{ui:hudEdit.open}}**，按提示点 **{{ui:hudEdit.followGame}}**，格子就会重新贴好。从没进过编辑布局时，会在第一次需要显示格子时读一次游戏窗口。
+- 计算用的是浮窗记下的游戏窗口，和其他面板对齐的是同一个。不会一直检测游戏窗口：改了游戏窗口大小、分辨率或系统缩放后，点 **{{ui:hudEdit.open}}**，按提示点 **{{ui:hudEdit.followGame}}**，格子就会重新贴好。还没记下过游戏窗口时，会在需要显示格子时读取游戏窗口；游戏没开、也没记下过窗口时不显示格子。
 - 编辑布局时，每个槽位会画出游戏成员卡片所在位置的虚线框和编号，可以直接和游戏里的队伍栏对照；**{{ui:monsterMonitor.teammateCd.slots.editKind}}** 选择编辑时显示 **{{ui:monsterOverlay.teammateCd.slotKind.five}}** 还是 **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**。
 - 如果和游戏画面有几像素偏差，可以在编辑布局里拖动整组格子微调。偏移按游戏界面比例保存，换分辨率后仍然有效；**{{ui:hudEdit.resetPanel}}** 可以清除偏移。
 - **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人分为 **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）决定图标往哪边排，第一个技能总是贴着队伍栏。20 人队伍栏两列卡片之间几乎没有空隙，右列默认向右排，超出游戏窗口右边；窗口化时照样能看到，全屏时超出屏幕的部分看不到。

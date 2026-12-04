@@ -234,8 +234,16 @@ describe("import plan", () => {
     // Near the right edge of the author's 2560x1440 screen.
     panel.position = { x: 2200, y: 40 };
     const transform = frameTransform(
-      { width: 2560, height: 1440, game: null },
-      { width: 1920, height: 1080, game: null },
+      {
+        width: 2560,
+        height: 1440,
+        game: { left: 0, top: 0, width: 2560, height: 1440 },
+      },
+      {
+        width: 1920,
+        height: 1080,
+        game: { left: 0, top: 0, width: 1920, height: 1080 },
+      },
     )!;
     const unpacked = unpackBundle(wholeBundle(rich), transform);
     const picked = new Set(["panel.custom|panel_a"]);

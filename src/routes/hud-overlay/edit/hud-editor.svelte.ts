@@ -54,7 +54,11 @@ import { hudRuntime, setHudEditLayer } from "../hud-runtime.svelte";
 import { hudViewport } from "../hud-viewport.svelte";
 import { roundLayoutSize, type HudLayoutTarget } from "../layout-target";
 import { arrangeInRows } from "./hud-arrange";
-import { frameChange, type FrameChange } from "./hud-game-follow";
+import {
+  frameChange,
+  nextLayoutFrame,
+  type FrameChange,
+} from "./hud-game-follow";
 import {
   centreSnapLines,
   guidesFor,
@@ -455,10 +459,11 @@ class HudEditor {
   }
 
   /**
-   * Records the layout frame with the shown panels' boxes as they are now.
-   * `takeWindow`: the game window as it is now becomes the one the layout is
-   * lined up with; otherwise, or without one on this monitor, the reference
-   * stays, unless there is none yet: then the whole monitor is the game.
+   * Records the layout frame with the shown panels' boxes as they are now
+   * (`nextLayoutFrame`). `takeWindow`: the game window as it is now becomes
+   * the one the layout is lined up with; otherwise, or without one on this
+   * monitor, the reference keeps its window. With no game window known at
+   * all, nothing is recorded.
    */
   #rememberLayout(takeWindow: boolean): void {
     const monitor = hudViewport.monitor;
@@ -469,11 +474,13 @@ class HudEditor {
       const target = hudPanels().get(id)?.target;
       if (target) panels.push({ at: { ...target.position }, box });
     }
-    const current = frameOn(monitor, this.gameRect, panels);
-    const stored = storedLayoutFrame();
-    rememberLayoutFrame(
-      stored && !(takeWindow && current.game) ? { ...stored, panels } : current,
+    const next = nextLayoutFrame(
+      storedLayoutFrame(),
+      frameOn(monitor, this.gameRect, panels),
+      panels,
+      takeWindow,
     );
+    if (next) rememberLayoutFrame(next);
   }
 
   pointerUp(event: PointerEvent): void {

@@ -19,7 +19,11 @@ const transform = frameTransform(
     height: 1440,
     game: { left: 300, top: 200, width: 1600, height: 900 },
   },
-  { width: 1920, height: 1080, game: null },
+  {
+    width: 1920,
+    height: 1080,
+    game: { left: 0, top: 0, width: 1920, height: 1080 },
+  },
 )!;
 
 function walk(set: ProfileSet): ProfileSet {

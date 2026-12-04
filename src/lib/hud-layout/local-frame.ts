@@ -7,6 +7,10 @@
  * been resized since the panels were placed. It also keeps the shown panels'
  * boxes from then, which say what is packed together. Shares carry it so an
  * import can adapt the author's positions to the importer's frame.
+ *
+ * Without the game window there is no frame: editing with the game closed
+ * keeps the window recorded before (or records none), and a share or import
+ * with no known window takes positions as they are written.
  */
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { monitorFromPoint } from "@tauri-apps/api/window";
@@ -43,24 +47,21 @@ export type FrameMonitor = {
   scale: number;
 };
 
-/** The frame of `monitor`, with the game window when its centre is on it. */
+/** The frame of `monitor` and the game window on it; `null` without a game
+ * window whose centre is on this monitor. */
 export function frameOn(
   monitor: FrameMonitor,
   game: LayoutRect | null,
   panels: readonly FramePanel[] = [],
-): StoredLayoutFrame {
+): StoredLayoutFrame | null {
   const width = monitor.width / monitor.scale;
   const height = monitor.height / monitor.scale;
-  return {
-    monitorKey: monitor.key,
-    width,
-    height,
-    game: game && centreOnCanvas(game, width, height) ? game : null,
-    panels,
-  };
+  if (!game || !centreOnCanvas(game, width, height)) return null;
+  return { monitorKey: monitor.key, width, height, game, panels };
 }
 
-/** The HUD's monitor and the game window on it, as they are now. */
+/** The HUD's monitor and the game window on it, as they are now; `null`
+ * while the game window is not found there. */
 export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
   try {
     const hud = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
@@ -84,7 +85,8 @@ export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
   }
 }
 
-/** The frame this machine's layout is lined up with, else the current one. */
+/** The frame this machine's layout is lined up with, else the current one;
+ * `null` when no game window is known. */
 export async function localLayoutFrame(): Promise<StoredLayoutFrame | null> {
   return storedLayoutFrame() ?? (await currentLayoutFrame());
 }
@@ -115,8 +117,8 @@ export function shareFrame(
   return { width, height, game, panels };
 }
 
-/** "1920×1080": the frame's game window, or its screen without one. */
+/** "1920×1080": the frame's game window. */
 export function frameLabel(frame: LayoutFrame): string {
-  const { width, height } = frame.game ?? frame;
+  const { width, height } = frame.game;
   return `${Math.round(width)}×${Math.round(height)}`;
 }

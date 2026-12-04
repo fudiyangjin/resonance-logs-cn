@@ -11,10 +11,11 @@ import {
   type LayoutFrame,
 } from "./transform";
 
+/** A game filling a monitor of this size. */
 const fullscreen = (width: number, height: number): LayoutFrame => ({
   width,
   height,
-  game: null,
+  game: { left: 0, top: 0, width, height },
 });
 
 /** A panel whose stored position is its box's top-left. */
@@ -29,14 +30,14 @@ const panel = (
 });
 
 describe("framesMatch", () => {
-  it("treats a missing game window as the whole screen", () => {
-    const screen = fullscreen(1920, 1080);
-    expect(
-      framesMatch(screen, {
-        ...screen,
-        game: { left: 0, top: 0, width: 1920, height: 1080 },
-      }),
-    ).toBe(true);
+  it("compares the game windows, not only the monitors", () => {
+    const screen = fullscreen(2560, 1440);
+    const windowed: LayoutFrame = {
+      ...screen,
+      game: { left: 901, top: 108, width: 1600, height: 1200 },
+    };
+    expect(framesMatch(screen, windowed)).toBe(false);
+    expect(framesMatch(windowed, { ...windowed })).toBe(true);
   });
 
   it("ignores rounding noise", () => {

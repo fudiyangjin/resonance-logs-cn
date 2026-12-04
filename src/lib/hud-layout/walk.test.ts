@@ -238,8 +238,16 @@ describe("transformHudLayouts", () => {
 
 describe("resizing transforms", () => {
   const smaller = frameTransform(
-    { width: 2560, height: 1440, game: null },
-    { width: 1920, height: 1080, game: null },
+    {
+      width: 2560,
+      height: 1440,
+      game: { left: 0, top: 0, width: 2560, height: 1440 },
+    },
+    {
+      width: 1920,
+      height: 1080,
+      game: { left: 0, top: 0, width: 1920, height: 1080 },
+    },
   )!;
 
   it("scales panel sizes, group icons and placed icons with their positions", () => {

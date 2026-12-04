@@ -9,6 +9,11 @@
  * nearest of those anchors times the ratio of the two UI scales, and its
  * size scales by that ratio.
  *
+ * A frame exists only while the game window is known: a layout edited with
+ * the game closed is lined up with no window, and guessing one (say, the
+ * whole monitor) would rescale every panel the first time the real window
+ * shows up.
+ *
  * Panels are packed tightly by letting their boxes touch or overlap, so the
  * frame also records the shown panels' boxes: panels close together move as
  * one group and keep their shape, and a group that would leave the screen is
@@ -36,8 +41,8 @@ export type LayoutFrame = {
   /** The HUD's monitor, logical px. */
   width: number;
   height: number;
-  /** The game's client area on it; `null`: the game fills the monitor. */
-  game: LayoutRect | null;
+  /** The game's client area on it, as it was found. */
+  game: LayoutRect;
   /** The shown panels when the frame was taken; none for a frame read
    * outside edit mode. */
   panels?: readonly FramePanel[];
@@ -99,20 +104,13 @@ export function gameUiScale(game: { width: number; height: number }): number {
   return Math.min(game.width / GAME_UI_WIDTH, game.height / GAME_UI_HEIGHT);
 }
 
-/** The frame's game window; the whole monitor when it has none. */
-export function gameOf(frame: LayoutFrame): LayoutRect {
-  const game = frame.game;
-  if (game && game.width > 0 && game.height > 0) return game;
-  return { left: 0, top: 0, width: frame.width, height: frame.height };
-}
-
 function near(a: number, b: number): boolean {
   return Math.abs(a - b) <= MATCH_TOLERANCE;
 }
 
 export function framesMatch(a: LayoutFrame, b: LayoutFrame): boolean {
-  const ga = gameOf(a);
-  const gb = gameOf(b);
+  const ga = a.game;
+  const gb = b.game;
   return (
     near(a.width, b.width) &&
     near(a.height, b.height) &&
@@ -214,8 +212,8 @@ export function frameTransform(
   to: LayoutFrame,
 ): LayoutTransform | null {
   if (framesMatch(from, to)) return null;
-  const a = gameOf(from);
-  const b = gameOf(to);
+  const a = from.game;
+  const b = to.game;
   const k = gameUiScale(b) / gameUiScale(a);
   const fromX: Axis = { screen: from.width, start: a.left, size: a.width };
   const toX: Axis = { screen: to.width, start: b.left, size: b.width };

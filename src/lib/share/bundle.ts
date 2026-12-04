@@ -249,7 +249,8 @@ const fontSchema = v.object({
 
 const positive = v.pipe(v.number(), v.finite(), v.minValue(1));
 
-/** A frame that does not read is no frame: positions import as written. */
+/** A frame that does not read is no frame: positions import as written. So
+ * is one without the game window, which says nothing to adapt them from. */
 const finite = v.pipe(v.number(), v.finite());
 const frameRectSchema = v.object({
   left: finite,
@@ -262,7 +263,7 @@ const frameSchema = v.fallback(
     v.object({
       width: positive,
       height: positive,
-      game: v.nullable(frameRectSchema),
+      game: frameRectSchema,
       // Unreadable boxes only lose the grouping, not the frame.
       panels: v.optional(
         v.fallback(
