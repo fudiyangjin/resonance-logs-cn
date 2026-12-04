@@ -1,7 +1,9 @@
 /**
  * @file What the buff settings editor changes. A buff's name and icon are
  * global (one for every page and profile); its alert rule and voice binding
- * belong to the page's active profile, so each page brings an adapter.
+ * belong to the page's active profile, so each page brings an adapter. A
+ * member of a composite the page shows may carry a voice binding but no
+ * alert rule: the composite's row lights up by the composite's rule.
  */
 import { open } from "@tauri-apps/plugin-dialog";
 import { toast } from "svelte-sonner";
@@ -26,6 +28,7 @@ import {
 import {
   resolveMonsterBuffSourceScope,
   skillBuffKeeper,
+  skillBuffVoiceKeeper,
 } from "$lib/voice/association";
 import type { VoiceBindingSubject } from "$lib/voice/subject-types";
 
@@ -35,8 +38,10 @@ export type BuffSettingsPage = {
   alert(buffId: number): BuffAlertRule | null;
   /** Changes the rule (creating it from the defaults), or removes it. */
   setAlert(buffId: number, patch: Partial<BuffAlertRule> | null): void;
-  /** Its voice subject; `null` while the page does not show the buff,
-   * which can then have neither an alert rule nor a voice binding. */
+  /** Whether the page shows the buff by name, so it may have an alert rule. */
+  alertable(buffId: number): boolean;
+  /** Its voice subject; `null` while the page does not show the buff (nor
+   * a composite holding it), which can then have no voice binding. */
   voiceSubject(buffId: number): VoiceBindingSubject | null;
   /** Says how to show a buff so it can have them. */
   watchFirstKey: MessageKey;
@@ -59,6 +64,12 @@ function withAlert(
 
 const skillProfile = $derived(activeProfileOrDefault());
 const skillShows = $derived(skillBuffKeeper(skillProfile));
+const skillVoiced = $derived(
+  skillBuffVoiceKeeper(
+    skillProfile,
+    ensureBuffComposites(SETTINGS.skillMonitor.state.buffComposites),
+  ),
+);
 
 export const skillBuffSettings: BuffSettingsPage = {
   alert: (buffId) =>
@@ -75,8 +86,9 @@ export const skillBuffSettings: BuffSettingsPage = {
       }),
       { createDefaultIfEmpty: true },
     ),
+  alertable: (buffId) => skillShows(buffId),
   voiceSubject: (buffId) =>
-    skillShows(buffId) ? { kind: "buff", buffId } : null,
+    skillVoiced(buffId) ? { kind: "buff", buffId } : null,
   watchFirstKey: "buffSettings.watchFirst",
   icons: true,
 };
@@ -90,6 +102,9 @@ export const monsterBuffSettings: BuffSettingsPage = {
     updateMonsterMonitor((state) => ({
       buffAlerts: withAlert(ensureBuffAlerts(state.buffAlerts), buffId, patch),
     })),
+  alertable: (buffId) =>
+    resolveMonsterBuffSourceScope(SETTINGS.monsterMonitor.state, buffId) !==
+    null,
   voiceSubject: (buffId) => {
     const sourceScope = resolveMonsterBuffSourceScope(
       SETTINGS.monsterMonitor.state,

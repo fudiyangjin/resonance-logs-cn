@@ -1,8 +1,10 @@
 <!--
   Everything about one buff: its name and icon (shared by every page and
   profile, for any buff), and the page's alert rule and voice binding for
-  it, which only a buff the page shows can have. The same editor opens in
-  the buff settings tab and from any buff row elsewhere.
+  it, which only a buff the page shows can have (a member of a composite it
+  shows: the binding alone). The same editor opens in the buff settings tab
+  and from any buff row elsewhere; a composite's lists its members' rows,
+  each opening this editor for the member.
 -->
 <script lang="ts">
   import BuffAlertThresholdInput from "$lib/components/buff-alert-threshold-input.svelte";
@@ -10,7 +12,11 @@
   import NameField from "$lib/components/monitor/NameField.svelte";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import { isBuffCompositeId } from "$lib/buff-composites";
-  import { buffDefaultName, buffIconSrc } from "$lib/buff-lookup.svelte";
+  import {
+    buffDefaultName,
+    buffIconSrc,
+    compositeMemberIds,
+  } from "$lib/buff-lookup.svelte";
   import {
     buffCustomName,
     chooseBuffIcon,
@@ -20,6 +26,7 @@
     type BuffSettingsPage,
   } from "$lib/buff-settings.svelte";
   import { t } from "$lib/i18n/index.svelte";
+  import BuffSettingsEntry from "./BuffSettingsEntry.svelte";
 
   interface Props {
     buffId: number;
@@ -30,7 +37,9 @@
 
   const composite = $derived(isBuffCompositeId(buffId));
   const name = $derived(buffCustomName(buffId));
+  const members = $derived(compositeMemberIds(buffId));
   const rule = $derived(page.alert(buffId));
+  const alertable = $derived(page.alertable(buffId));
   const voiceSubject = $derived(page.voiceSubject(buffId));
   const iconSrc = $derived(buffIconSrc(buffId));
 
@@ -99,7 +108,23 @@
     {/if}
   </div>
 
-  {#if voiceSubject}
+  {#if members.length > 0}
+    <div class={sectionClass}>
+      <div class="flex items-baseline gap-2">
+        <span class={headingClass}>{t("buffSettings.members")}</span>
+        <span class="text-muted-foreground text-[11px]">
+          {t("buffSettings.membersHint")}
+        </span>
+      </div>
+      <div class="space-y-1.5">
+        {#each members as memberId (memberId)}
+          <BuffSettingsEntry buffId={memberId} {page} />
+        {/each}
+      </div>
+    </div>
+  {/if}
+
+  {#if alertable}
     <div class={sectionClass}>
       <span class={headingClass}>{t("buffSettings.alert")}</span>
       {#if rule}
@@ -151,7 +176,13 @@
         </div>
       {/if}
     </div>
+  {:else if voiceSubject}
+    <p class="text-muted-foreground text-xs">
+      {t("buffSettings.memberAlertNote")}
+    </p>
+  {/if}
 
+  {#if voiceSubject}
     <div class={sectionClass}>
       <span class={headingClass}>{t("monitorUi.voice")}</span>
       <VoiceBindingControl subject={voiceSubject} />

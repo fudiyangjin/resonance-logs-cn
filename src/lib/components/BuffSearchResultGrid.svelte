@@ -65,8 +65,10 @@
       {@const statusLabel = getStatusLabel(item.baseId)}
       {@const defaultName = iconBuff?.name ?? null}
       {@const subtitle = item.composite
-        ? item.composite.mostUrgent
+        ? item.composite.mode === "mostUrgent"
           ? t("components.buffSearchResultGrid.subtitle.compositeMostUrgent")
+          : item.composite.mode === "sequence"
+          ? t("components.buffSearchResultGrid.subtitle.compositeSequence")
           : item.composite.minActive < item.composite.memberCount
           ? t("components.buffSearchResultGrid.subtitle.compositeThreshold", {
               count: item.composite.minActive,

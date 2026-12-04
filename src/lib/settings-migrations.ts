@@ -625,6 +625,7 @@ export function reconcileMonitoringState(
         dropSilentSkills ? dropSilentSkillVoice(profile) : profile,
         compositeIds,
       ),
+      state.skillMonitor.buffComposites,
     ),
   );
   state.monsterMonitor.profiles = normalizeMonsterProfiles(

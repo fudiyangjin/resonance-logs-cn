@@ -1483,6 +1483,8 @@ export const enUSMessages = {
     "Composite buff · {count} of {total}",
   "components.buffSearchResultGrid.subtitle.compositeMostUrgent":
     "Composite buff · most urgent member",
+  "components.buffSearchResultGrid.subtitle.compositeSequence":
+    "Composite buff · in sequence",
   "components.buffSearchResultGrid.showMore":
     "Show more ({remaining} remaining)",
   "components.buffSearchResultGrid.fallbackIcon": "Buff",
@@ -1653,7 +1655,17 @@ export const enUSMessages = {
   "skillMonitor.buff.composite.conditionMostUrgent":
     "Most urgent member: shown while any member is active, missing members first, then the one ending soonest",
   "skillMonitor.buff.composite.hintMostUrgent":
-    'Shows one slot while any member is active: a missing member is dimmed and marked "Missing" (the earliest listed one if several are), otherwise the member ending soonest is shown with its own icon, time and stacks. Coverage counts any member being active; voice follows the composite as a whole (appearing, ending, about to end), so give a member its own voice cue to hear about it separately. Member buffs still display on their own.',
+    'Shows one slot while any member is active: a missing member is dimmed and marked "Missing" (the earliest listed one if several are), otherwise the member ending soonest is shown with its own icon, time and stacks. Coverage counts any member being active; voice follows the composite as a whole (appearing, ending, about to end), so to hear about a member separately, expand the composite in Buff settings and give that member its own voice cue. Member buffs still display on their own.',
+  "skillMonitor.buff.composite.modeSequence": "In sequence",
+  "skillMonitor.buff.composite.conditionSequence":
+    "In sequence: shows the first active member in order, hidden once all have ended",
+  "skillMonitor.buff.composite.conditionSequenceReady":
+    'In sequence: shows the first active member in order, "Ready" once all have ended',
+  "skillMonitor.buff.composite.hintSequence":
+    'Shows the first active member in member order. Add the effect buff first and its cooldown buff second: the effect shows while it lasts, then its cooldown takes over the same row. Name, time and stacks follow that member; to change the name, expand the composite in Buff settings and rename the member under Members. Text only. Once every member has ended the row hides, or shows "Ready" with the option below. Coverage counts any member being active; voice follows the composite as a whole: start = the first member appears, end = every member has ended (ready again), about to end = before the member ending last expires. The composite alert applies to the countdown of every stage. Member buffs still display on their own.',
+  "skillMonitor.buff.composite.showReady":
+    'Show "Ready" once every member has ended',
+  "skillMonitor.buff.composite.moveEarlier": "Move earlier",
   "skillMonitor.buff.composite.save": "Save Composite",
   "skillMonitor.buff.composite.deleteTitle": 'Delete composite "{name}"?',
   "skillMonitor.buff.composite.deleteDescription":
@@ -2378,6 +2390,7 @@ export const enUSMessages = {
   "gameOverlay.buff.stateInactive": "Inactive",
   "gameOverlay.buff.memberMissing": "Missing",
   "gameOverlay.buff.focusMember": "{composite} · {member}",
+  "gameOverlay.buff.ready": "Ready",
   "gameOverlay.timer.seconds": "{value}s",
   "gameOverlay.timer.minutes": "{value}m",
   "gameOverlay.timer.hours": "{value}h",
@@ -3540,6 +3553,11 @@ export const enUSMessages = {
   "buffSettings.name": "Name",
   "buffSettings.icon": "Icon",
   "buffSettings.shared": "Shared by all profiles",
+  "buffSettings.members": "Members",
+  "buffSettings.membersHint":
+    "Add, remove or reorder members and change the display under Buff Monitor → Composite Buffs",
+  "buffSettings.memberAlertNote":
+    "Shown only through its composite, this buff uses the composite's countdown alert: set it on the composite.",
   "buffSettings.alert": "Countdown alert",
   "buffSettings.alertAdd": "Add alert",
   "buffSettings.alertRemove": "Remove alert",

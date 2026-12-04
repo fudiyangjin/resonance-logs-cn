@@ -36,6 +36,7 @@ export function voiceViewOfSet(
     alertConfigs: {},
     minimapCues: [],
     buffAliases: { ...base.buffAliases, ...set.globals.buffAliases },
+    buffComposites: set.globals.composites,
   };
 }
 

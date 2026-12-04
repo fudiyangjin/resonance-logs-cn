@@ -151,6 +151,7 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
   };
   const skill = pruneSkillProfileAssociations(
     pruneUnknownCompositeRefs(withGroups, knownComposites),
+    set.globals.composites,
   );
   const monster = pruneMonsterAssociations(
     normalizeMonsterProfileStyles({

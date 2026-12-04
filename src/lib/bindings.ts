@@ -986,7 +986,12 @@ export type BuffCompositeMode =
  * The member most in need of attention, present while any member is:
  * a missing member first, otherwise the one ending first.
  */
-"mostUrgent"
+"mostUrgent" |
+/**
+ * The first member present in configured order, present while any
+ * member is: e.g. an effect buff, then its cooldown buff.
+ */
+"sequence"
 /**
  * A composite buff: present on an entity while at least `min_active` of its
  * member buffs are (every member when unset), then published and tracked
@@ -1005,8 +1010,9 @@ memberIds: number[]; minActive?: number | null; mode?: BuffCompositeMode }
  */
 export type BuffCoverageEntry = { baseId: number; coveredMs: number; activeMs: number; activeNow: boolean; layer: number; count: number }
 /**
- * The member a most-urgent composite shows. While present, the composite's
- * timing and layer are that member's; a missing member carries none.
+ * The member a most-urgent or sequence composite shows. While present, the
+ * composite's timing and layer are that member's; a missing member carries
+ * none (a sequence composite never shows one missing).
  */
 export type BuffFocusState = { memberId: number; missing: boolean }
 export type BuffKey = { owner: BuffOwner; id: number }
@@ -1038,8 +1044,8 @@ export type BuffStackRepeat =
  */
 export type BuffUpdateState = { baseId: number; layer: number; durationMs: number; createTimeMs: number; sourceRemodelLevel: number | null;
 /**
- * Set only on a most-urgent composite; left out of every other buff
- * so a long local buff list does not grow.
+ * Set only on a most-urgent or sequence composite; left out of every
+ * other buff so a long local buff list does not grow.
  */
 focus?: BuffFocusState | null }
 /**

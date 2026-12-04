@@ -23,9 +23,11 @@ export {
   ensureTextBuffPanelStyle,
 } from "$lib/skill-monitor-normalize";
 import { ensurePanelAreaRowOrder } from "$lib/skill-monitor-normalize";
+import type { BuffComposite } from "$lib/buff-composites";
 import type {
   BuffAlertRule,
   InlineBuffEntry,
+  InlineBuffFormat,
   OverlayPositions,
   OverlayVisibility,
   PanelAttrConfig,
@@ -304,16 +306,26 @@ function buildBuffStateRow(
   now: number,
 ): CustomPanelDisplayRow {
   if (isFocusMissing(buff, now)) return missingMemberRow(key, label);
-  if (!buff || !isBuffActive(buff, now)) {
-    return {
-      key,
-      label,
-      valueText: t("gameOverlay.buff.stateInactive"),
-      progressPercent: 0,
-      showProgress: false,
-      inactive: true,
-    };
-  }
+  if (!buff || !isBuffActive(buff, now)) return inactiveStateRow(key, label);
+  return activeStateRow(key, label, buff);
+}
+
+function inactiveStateRow(key: string, label: string): CustomPanelDisplayRow {
+  return {
+    key,
+    label,
+    valueText: t("gameOverlay.buff.stateInactive"),
+    progressPercent: 0,
+    showProgress: false,
+    inactive: true,
+  };
+}
+
+function activeStateRow(
+  key: string,
+  label: string,
+  buff: BuffUpdateState,
+): CustomPanelDisplayRow {
   return {
     key,
     label: withFantasyTierSuffix(label, buff),
@@ -322,6 +334,52 @@ function buildBuffStateRow(
     progressPercent: 0,
     showProgress: false,
   };
+}
+
+/** A row with a fixed value and no timing. */
+function untimedRow(
+  key: string,
+  label: string,
+  valueText: string,
+): CustomPanelDisplayRow {
+  return { key, label, valueText, progressPercent: 0, showProgress: false };
+}
+
+/**
+ * A sequence composite's text row. While a member is present it shows that
+ * member under the member's own name (an effect, then its cooldown); once
+ * none is, "ready" under the composite's name if the composite shows ready,
+ * otherwise nothing (or "inactive" for a state-only `format`). The slot —
+ * `key` and the composite's alert rule — stays the same throughout.
+ */
+export function buildSequenceCompositeRow(
+  key: string,
+  composite: BuffComposite,
+  buff: BuffUpdateState | undefined,
+  format: InlineBuffFormat,
+  now: number,
+  resolveName: (baseId: number) => string,
+  alertResolver?: BuffAlertResolver,
+): CustomPanelDisplayRow | null {
+  const memberId =
+    buff?.focus && !buff.focus.missing ? buff.focus.memberId : undefined;
+  if (buff && memberId !== undefined) {
+    if (format === "active") {
+      return activeStateRow(key, resolveName(memberId), buff);
+    }
+    const label = withFantasyTierSuffix(resolveName(memberId), buff);
+    // The member ran out before the next publish names the following one
+    // (or none): hold the slot instead of blinking it away.
+    if (!isBuffActive(buff, now)) {
+      return untimedRow(key, label, t("gameOverlay.timer.empty"));
+    }
+    return buildBuffTextRow(key, label, buff, now, false, true, alertResolver);
+  }
+  const name = resolveName(composite.id);
+  if (composite.showReady) {
+    return untimedRow(key, name, t("gameOverlay.buff.ready"));
+  }
+  return format === "active" ? inactiveStateRow(key, name) : null;
 }
 
 function formatCounterCountText(
@@ -362,9 +420,22 @@ export function getCustomPanelDisplayRow(
   counterRuleMap: Map<number, CounterRulePreset>,
   resolveBuffName: (baseId: number) => string,
   alertResolver?: BuffAlertResolver,
+  sequenceComposites?: ReadonlyMap<number, BuffComposite>,
 ): CustomPanelDisplayRow | null {
   if (entry.sourceType === "buff") {
     const buff = buffMap.get(entry.sourceId);
+    const sequence = sequenceComposites?.get(entry.sourceId);
+    if (sequence) {
+      return buildSequenceCompositeRow(
+        `inline_buff_${entry.id}`,
+        sequence,
+        buff,
+        entry.format,
+        now,
+        resolveBuffName,
+        alertResolver,
+      );
+    }
     const label = withFocusMember(
       resolveBuffName(entry.sourceId),
       buff,

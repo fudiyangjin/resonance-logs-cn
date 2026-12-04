@@ -1167,6 +1167,13 @@ impl EntityMonitorProjection {
                         BuffCompositeMode::MostUrgent => composite
                             .focus(buffs)
                             .map(|focus| focus_dto(composite.id, focus, entities)),
+                        // Nothing while no member is: "ready" is the HUD's
+                        // to show.
+                        BuffCompositeMode::Sequence => {
+                            composite.first_present(buffs).map(|presence| {
+                                focus_dto(composite.id, BuffFocus::Present(presence), entities)
+                            })
+                        }
                     };
                     local_buffs.extend(dto);
                 }
@@ -1233,8 +1240,9 @@ fn composite_dto(id: i32, presence: BuffPresence<'_>) -> BuffUpdateState {
     timed_buff_dto(presence.timing, id, presence.layer, None)
 }
 
-/// A most-urgent composite shows its focused member: that member's timing,
-/// layer and fantasy tier while present, no timing while missing.
+/// A most-urgent or sequence composite shows its focused member: that
+/// member's timing, layer and fantasy tier while present, no timing while
+/// missing.
 fn focus_dto(id: i32, focus: BuffFocus<'_>, entities: &EntityContext) -> BuffUpdateState {
     match focus {
         BuffFocus::Present(presence) => BuffUpdateState {
@@ -1932,7 +1940,70 @@ mod tests {
                 min_active: None,
                 mode: BuffCompositeMode::MostUrgent,
             },
+            crate::live::bootstrap_snapshot::BuffCompositeSpec {
+                id: -3,
+                member_ids: vec![78, 77],
+                min_active: None,
+                mode: BuffCompositeMode::Sequence,
+            },
         ]))
+    }
+
+    #[test]
+    fn sequence_composite_publishes_its_first_present_member() {
+        let mut projection = EntityMonitorProjection::default();
+        let mut entities = EntityContext::new();
+        let mut scheduler = DeadlineScheduler::new();
+        seed_local_player(&mut projection, &mut entities, &mut scheduler);
+        let mut config = MonitorRuntimeSnapshot::default();
+        config.skill.monitored_buff_ids.push(-3);
+        projection.apply_config(&config, composite_catalog(), &entities, MonoTimeMs(0));
+
+        // Only the later member (the cooldown): it shows with its timing.
+        apply_local_buffs(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            2,
+            vec![observed_buff(1, EntityUuid(10))],
+        );
+        let local_buffs = projection.snapshot(&entities).local_buffs;
+        assert_eq!(local_buffs.len(), 1);
+        assert_eq!(local_buffs[0].base_id, -3);
+        assert_eq!(
+            local_buffs[0].focus,
+            Some(BuffFocusState {
+                member_id: 77,
+                missing: false,
+            })
+        );
+        assert_eq!(local_buffs[0].duration_ms, 5_000);
+
+        // The first member (the effect) outranks it, though it ends first.
+        let mut effect = observed_buff(2, EntityUuid(10));
+        effect.base_id = 78;
+        effect.layer = 2;
+        effect.duration_ms = Some(2_000);
+        effect.started_wall_ms = Some(3_000);
+        apply_local_buffs(
+            &mut projection,
+            &mut entities,
+            &mut scheduler,
+            3,
+            vec![effect],
+        );
+        let local_buffs = projection.snapshot(&entities).local_buffs;
+        assert_eq!(local_buffs.len(), 1);
+        assert_eq!(
+            local_buffs[0].focus,
+            Some(BuffFocusState {
+                member_id: 78,
+                missing: false,
+            })
+        );
+        assert_eq!(local_buffs[0].duration_ms, 2_000);
+        assert_eq!(local_buffs[0].create_time_ms, 3_000);
+        assert_eq!(local_buffs[0].layer, 2);
     }
 
     #[test]

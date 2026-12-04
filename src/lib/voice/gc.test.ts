@@ -36,6 +36,7 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
     alertConfigs: {},
     minimapCues: [],
     buffAliases: { "101": "狂暴" },
+    buffComposites: [],
     locale: "zh-CN",
     t: (key) => key,
     ...overrides,

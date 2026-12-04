@@ -80,6 +80,7 @@ export function editSkillProfileClass(
     activeLoadout()?.id ?? "",
     context,
     classKey,
+    SETTINGS.skillMonitor.state.buffComposites,
     copyName === undefined
       ? undefined
       : {
@@ -118,7 +119,7 @@ export function updateActiveProfile(
   const resolvedIndex = index === -1 ? 0 : index;
   state.profiles = profiles.map((profile, i) =>
     i === resolvedIndex
-      ? pruneSkillProfileAssociations(updater(profile))
+      ? pruneSkillProfileAssociations(updater(profile), state.buffComposites)
       : profile,
   );
 }

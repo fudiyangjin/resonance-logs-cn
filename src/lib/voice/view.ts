@@ -4,6 +4,7 @@
  * called inside `$derived` / `$effect`), and `SETTINGS_WRITER` is the one
  * place binding edits are committed back.
  */
+import { ensureBuffComposites } from "$lib/buff-composites";
 import { getLocale, t } from "$lib/i18n/index.svelte";
 import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
 import {
@@ -32,6 +33,9 @@ export function buildVoiceBindingView(): VoiceBindingView {
     alertConfigs: SETTINGS.voice.state.alertConfigs,
     minimapCues: allMinimapVoiceCues(),
     buffAliases: getGlobalBuffAliases(),
+    buffComposites: ensureBuffComposites(
+      SETTINGS.skillMonitor.state.buffComposites,
+    ),
     locale: getLocale(),
     t,
   };

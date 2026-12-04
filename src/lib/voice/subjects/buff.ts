@@ -16,7 +16,7 @@ import {
   type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
-import { skillBuffKeeper } from "../association";
+import { skillBuffVoiceKeeper } from "../association";
 
 export type BuffEventKind = "gained" | "expiring" | "lost";
 
@@ -182,11 +182,12 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
     ];
   },
   readyWithoutPhrase: () => false,
-  // Only buffs the page shows: the test that prunes the others.
+  // Only buffs the page shows (members of its composites included): the
+  // test that prunes the others.
   enumerate: (view) => {
     const profile = view.skillProfile;
     if (!profile) return [];
-    const shown = skillBuffKeeper(profile);
+    const shown = skillBuffVoiceKeeper(profile, view.buffComposites);
     return buffConfigIds(profile.buffVoiceConfigs)
       .filter(shown)
       .map((buffId) => ({ kind: "buff" as const, buffId }));

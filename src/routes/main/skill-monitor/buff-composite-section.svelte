@@ -8,18 +8,22 @@
     ensureBuffComposites,
     isBuffCompositeId,
     isMostUrgentComposite,
+    isSequenceComposite,
     MAX_BUFF_COMPOSITE_MEMBERS,
     MAX_BUFF_COMPOSITES,
     pruneUnknownCompositeRefs,
     type BuffComposite,
   } from "$lib/buff-composites";
+  import { moveItem } from "$lib/list-ops";
   import {
     buffDefinitionMap,
     buffDisplayName,
     buffIconSrc,
+    compositeMemberSummary,
     searchBuffs,
   } from "$lib/buff-lookup.svelte";
   import { t } from "$lib/i18n/index.svelte";
+  import { pruneSkillProfileAssociations } from "$lib/profile-associations";
   import { SETTINGS } from "$lib/settings-store";
 
   const availableBuffMap = $derived(buffDefinitionMap());
@@ -33,6 +37,8 @@
     minActive: number | undefined;
     iconBuffId: number | undefined;
     mode: BuffComposite["mode"];
+    /** Kept while another mode is picked; saved for a sequence only. */
+    showReady: boolean;
   };
 
   let expanded = $state(false);
@@ -60,8 +66,11 @@
   const iconCandidateIds = $derived(
     draft?.memberIds.filter((memberId) => availableBuffMap.has(memberId)) ?? [],
   );
-  /** A most-urgent draft has neither a threshold nor an icon to pick. */
-  const draftIsMostUrgent = $derived(draft?.mode === "mostUrgent");
+  /** A draft that shows a member (most urgent, sequence) has neither a
+   * threshold nor an icon to pick. */
+  const draftShowsMember = $derived(draft?.mode !== undefined);
+  /** A sequence draft shows its members in order, so the order is editable. */
+  const draftIsSequence = $derived(draft?.mode === "sequence");
 
   /** Thresholds below "every member" the draft can pick. */
   const thresholdOptions = $derived(
@@ -81,9 +90,25 @@
   }
 
   function compositeConditionLabel(composite: BuffComposite): string {
-    return isMostUrgentComposite(composite)
-      ? t("skillMonitor.buff.composite.conditionMostUrgent")
-      : conditionLabel(composite.memberIds.length, composite.minActive);
+    if (isMostUrgentComposite(composite)) {
+      return t("skillMonitor.buff.composite.conditionMostUrgent");
+    }
+    if (isSequenceComposite(composite)) {
+      return composite.showReady
+        ? t("skillMonitor.buff.composite.conditionSequenceReady")
+        : t("skillMonitor.buff.composite.conditionSequence");
+    }
+    return conditionLabel(composite.memberIds.length, composite.minActive);
+  }
+
+  function parseMode(value: string): BuffComposite["mode"] {
+    return value === "mostUrgent" || value === "sequence" ? value : undefined;
+  }
+
+  /** Moves a sequence member one place earlier. */
+  function moveMemberEarlier(memberId: number, index: number) {
+    if (!draft) return;
+    draft.memberIds = moveItem(draft.memberIds, memberId, index - 1);
   }
 
   function referenceCount(compositeId: number): number {
@@ -99,6 +124,7 @@
       minActive: undefined,
       iconBuffId: undefined,
       mode: undefined,
+      showReady: false,
     };
     memberSearch = "";
   }
@@ -111,8 +137,27 @@
       minActive: composite.minActive,
       iconBuffId: composite.iconBuffId,
       mode: composite.mode,
+      showReady: composite.showReady === true,
     };
     memberSearch = "";
+  }
+
+  /** Stores `next` and drops from every profile what it no longer
+   * supports: references to removed composites, the voice bindings of
+   * members that left. Profiles are written only when one changed. */
+  function commitComposites(next: BuffComposite[]) {
+    const state = SETTINGS.skillMonitor.state;
+    const ids = new Set(next.map((composite) => composite.id));
+    state.buffComposites = next;
+    const profiles = state.profiles.map((profile) =>
+      pruneSkillProfileAssociations(
+        pruneUnknownCompositeRefs(profile, ids),
+        next,
+      ),
+    );
+    if (profiles.some((profile, index) => profile !== state.profiles[index])) {
+      state.profiles = profiles;
+    }
   }
 
   function closeDraft() {
@@ -148,6 +193,12 @@
     const saved: BuffComposite =
       draft.mode === "mostUrgent"
         ? { ...base, mode: "mostUrgent" }
+        : draft.mode === "sequence"
+        ? {
+            ...base,
+            mode: "sequence",
+            ...(draft.showReady ? { showReady: true } : {}),
+          }
         : {
             ...base,
             ...(draft.minActive !== undefined &&
@@ -158,12 +209,13 @@
               ? { iconBuffId: draft.iconBuffId }
               : {}),
           };
-    SETTINGS.skillMonitor.state.buffComposites =
+    commitComposites(
       editingId === null
         ? [...composites, saved]
         : composites.map((composite) =>
             composite.id === editingId ? saved : composite,
-          );
+          ),
+    );
     closeDraft();
   }
 
@@ -177,15 +229,9 @@
     // Kept until the next request so the closing dialog keeps its text.
     const target = pendingDelete;
     if (!target) return;
-    const remaining = composites.filter(
-      (composite) => composite.id !== target.id,
+    commitComposites(
+      composites.filter((composite) => composite.id !== target.id),
     );
-    const remainingIds = new Set(remaining.map((composite) => composite.id));
-    SETTINGS.skillMonitor.state.buffComposites = remaining;
-    SETTINGS.skillMonitor.state.profiles =
-      SETTINGS.skillMonitor.state.profiles.map((profile) =>
-        pruneUnknownCompositeRefs(profile, remainingIds),
-      );
     if (draft?.id === target.id) closeDraft();
   }
 </script>
@@ -256,7 +302,7 @@
               {composite.name}
             </div>
             <div class="text-muted-foreground text-xs break-words">
-              {composite.memberIds.map(buffDisplayName).join(" + ")}
+              {compositeMemberSummary(composite.id)}
             </div>
             <div class="text-muted-foreground text-xs">
               {compositeConditionLabel(composite)}
@@ -309,14 +355,26 @@
               })}
             </div>
             {#if draft.memberIds.length > 0}
-              <div class="flex flex-wrap gap-2">
-                {#each draft.memberIds as memberId (memberId)}
+              <div class="flex flex-wrap items-center gap-2">
+                {#each draft.memberIds as memberId, index (memberId)}
+                  {#if draftIsSequence && index > 0}
+                    <button
+                      type="button"
+                      class="border-border/60 text-muted-foreground hover:bg-muted/40 hover:text-foreground rounded border px-1.5 py-1 text-xs transition-colors"
+                      aria-label={`${t("skillMonitor.buff.composite.moveEarlier")} ${buffDisplayName(memberId)}`}
+                      title={t("skillMonitor.buff.composite.moveEarlier")}
+                      onclick={() => moveMemberEarlier(memberId, index)}
+                    >
+                      ←
+                    </button>
+                  {/if}
                   <button
                     type="button"
                     class="border-primary/40 bg-primary/10 text-foreground hover:bg-destructive/10 rounded border px-2 py-1 text-xs transition-colors"
                     title={t("skillMonitor.buff.composite.removeMember")}
                     onclick={() => toggleMember(memberId)}
                   >
+                    {#if draftIsSequence}{index + 1}.{/if}
                     {buffDisplayName(memberId)} ×
                   </button>
                 {/each}
@@ -349,8 +407,9 @@
               value={draft.mode ?? ""}
               onchange={(event) => {
                 if (!draft) return;
-                const value = (event.currentTarget as HTMLSelectElement).value;
-                draft.mode = value === "mostUrgent" ? "mostUrgent" : undefined;
+                draft.mode = parseMode(
+                  (event.currentTarget as HTMLSelectElement).value,
+                );
               }}
             >
               <option value=""
@@ -359,10 +418,29 @@
               <option value="mostUrgent">
                 {t("skillMonitor.buff.composite.modeMostUrgent")}
               </option>
+              <option value="sequence">
+                {t("skillMonitor.buff.composite.modeSequence")}
+              </option>
             </select>
           </label>
 
-          {#if draft.memberIds.length >= 2 && !draftIsMostUrgent}
+          {#if draftIsSequence}
+            <label
+              class="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs"
+            >
+              <input
+                type="checkbox"
+                class="accent-primary"
+                checked={draft.showReady}
+                onchange={(event) => {
+                  if (draft) draft.showReady = event.currentTarget.checked;
+                }}
+              />
+              {t("skillMonitor.buff.composite.showReady")}
+            </label>
+          {/if}
+
+          {#if draft.memberIds.length >= 2 && !draftShowsMember}
             <label
               class="text-muted-foreground flex items-center gap-2 text-xs"
             >
@@ -391,7 +469,7 @@
             </label>
           {/if}
 
-          {#if !draftIsMostUrgent}
+          {#if !draftShowsMember}
             <label
               class="text-muted-foreground flex items-center gap-2 text-xs"
             >
@@ -421,8 +499,10 @@
           {/if}
 
           <p class="text-muted-foreground text-xs">
-            {draftIsMostUrgent
+            {draft.mode === "mostUrgent"
               ? t("skillMonitor.buff.composite.hintMostUrgent")
+              : draft.mode === "sequence"
+              ? t("skillMonitor.buff.composite.hintSequence")
               : t("skillMonitor.buff.composite.hint")}
           </p>
 

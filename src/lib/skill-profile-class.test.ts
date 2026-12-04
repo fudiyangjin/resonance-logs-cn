@@ -90,7 +90,7 @@ describe("profile class changes", () => {
 
   it("keeps the original object when choosing the same class", () => {
     const { profile, profiles, loadouts, context } = fixture();
-    expect(changeSkillProfileClass(profile, profile.selectedClass)).toBe(
+    expect(changeSkillProfileClass(profile, profile.selectedClass, [])).toBe(
       profile,
     );
     expect(
@@ -100,13 +100,14 @@ describe("profile class changes", () => {
         "heavy",
         context,
         context.classKey,
+        [],
       ),
     ).toBeNull();
   });
 
   it("clears skills and voices while preserving grid geometry and unrelated settings", () => {
     const { profile } = fixture();
-    const next = changeSkillProfileClass(profile, "flame_berserker");
+    const next = changeSkillProfileClass(profile, "flame_berserker", []);
     expect(next.monitoredSkillIds).toEqual([]);
     expect(next.skillVoiceConfigs).toEqual({});
     expect(next.skillCdRegions).toEqual([
@@ -129,6 +130,7 @@ describe("profile class changes", () => {
       "heavy",
       context,
       "flame_berserker",
+      [],
     );
     expect(JSON.stringify({ profiles, loadouts })).toBe(before);
   });
@@ -142,6 +144,7 @@ describe("profile class changes", () => {
         "healer",
         context,
         "flame_berserker",
+        [],
       ),
     ).toBeNull();
     const other = { ...profile, id: "other" };
@@ -152,6 +155,7 @@ describe("profile class changes", () => {
         "heavy",
         context,
         "flame_berserker",
+        [],
       ),
     ).toBeNull();
     expect(
@@ -167,6 +171,7 @@ describe("profile class changes", () => {
         "heavy",
         context,
         "flame_berserker",
+        [],
       ),
     ).toBeNull();
   });
@@ -179,6 +184,7 @@ describe("profile class changes", () => {
       "heavy",
       context,
       "flame_berserker",
+      [],
       {
         id: "copy",
         name: "healer (copy)",
@@ -209,6 +215,7 @@ describe("profile class changes", () => {
       "heavy",
       context,
       context.classKey,
+      [],
       {
         id: "copy",
         name: "healer (copy)",
@@ -236,6 +243,7 @@ describe("profile class changes", () => {
       "heavy",
       context,
       "flame_berserker",
+      [],
     )!;
     expect(next.loadouts).toEqual(loadouts);
     expect(next.profiles).toHaveLength(1);
@@ -244,7 +252,7 @@ describe("profile class changes", () => {
 
   it("publishes flame unlock buffs and resolves the supplied post-entry capture", () => {
     const { profile } = fixture();
-    const next = changeSkillProfileClass(profile, "flame_berserker");
+    const next = changeSkillProfileClass(profile, "flame_berserker", []);
     const plan = buildConfiguredBuffPlan(next);
     expect(plan.publishedIds).toEqual(
       expect.arrayContaining([2208030, 2208430]),

@@ -13,6 +13,7 @@ const base: VoiceBindingView = {
   alertConfigs: {},
   minimapCues: [],
   buffAliases: { "55": "破甲" },
+  buffComposites: [],
   locale: "zh-CN",
   t: (key) => key,
 };

@@ -10,6 +10,7 @@ import type {
   VoiceLanguage,
   VoiceTrigger,
 } from "$lib/bindings";
+import type { BuffComposite } from "$lib/buff-composites";
 import type { MessageKey, MessageParams } from "$lib/i18n/index.svelte";
 import type { AppLocale } from "$lib/i18n/locales";
 import type {
@@ -163,6 +164,8 @@ export type VoiceBindingView = {
   alertConfigs: GameAlertVoiceConfigMap | null | undefined;
   minimapCues: readonly MinimapVoiceCueDef[];
   buffAliases: BuffAliasMap;
+  /** Global: a shown composite lets its members carry voice bindings. */
+  buffComposites: readonly BuffComposite[];
   locale: AppLocale;
   t: (key: MessageKey, params?: MessageParams) => string;
 };

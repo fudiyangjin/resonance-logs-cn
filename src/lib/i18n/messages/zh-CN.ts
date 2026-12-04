@@ -1359,6 +1359,8 @@ export const zhCNMessages = {
     "组合 Buff · {total} 选 {count}",
   "components.buffSearchResultGrid.subtitle.compositeMostUrgent":
     "组合 Buff · 最急成员",
+  "components.buffSearchResultGrid.subtitle.compositeSequence":
+    "组合 Buff · 依次接替",
   "components.buffSearchResultGrid.showMore": "显示更多(还有 {remaining} 条)",
   "components.buffSearchResultGrid.fallbackIcon": "Buff",
   "skillMonitor.layout.title": "实时监控",
@@ -1518,7 +1520,16 @@ export const zhCNMessages = {
   "skillMonitor.buff.composite.conditionMostUrgent":
     "最急成员：任一成员存在时显示，缺失优先，其次剩余最短",
   "skillMonitor.buff.composite.hintMostUrgent":
-    "任一成员存在时显示一格：有成员缺失时灰显该成员并标「缺失」（多个缺失时取排在前面的），否则显示剩余时间最短的成员，图标、时间、层数都跟随该成员。覆盖率按任一成员存在统计；语音按组合整体的出现、消失和即将结束触发，想单独提醒某个成员请给该成员配置语音。成员 Buff 自身的显示不受影响。",
+    "任一成员存在时显示一格：有成员缺失时灰显该成员并标「缺失」（多个缺失时取排在前面的），否则显示剩余时间最短的成员，图标、时间、层数都跟随该成员。覆盖率按任一成员存在统计；语音按组合整体的出现、消失和即将结束触发，想单独提醒某个成员，在 Buff 设置中展开该组合，给成员配置语音。成员 Buff 自身的显示不受影响。",
+  "skillMonitor.buff.composite.modeSequence": "依次接替",
+  "skillMonitor.buff.composite.conditionSequence":
+    "依次接替：按顺序显示存在的成员，都结束后隐藏",
+  "skillMonitor.buff.composite.conditionSequenceReady":
+    "依次接替：按顺序显示存在的成员，都结束后显示「就绪」",
+  "skillMonitor.buff.composite.hintSequence":
+    "按成员顺序显示第一个存在的成员，例如先加持续 Buff、再加冷却 Buff：持续时显示持续，持续结束后在同一行显示冷却。名称、时间、层数都跟随该成员，想换个名字，在 Buff 设置中展开该组合，在「成员」里改名；只以文字显示。全部成员结束后隐藏，或勾选下面的选项显示「就绪」。覆盖率按任一成员存在统计；语音按组合整体：开始 = 第一个成员出现，结束 = 全部成员结束（即就绪），即将结束 = 最晚结束的成员到期前。组合的告警对每个阶段的倒计时都生效。成员 Buff 自身的显示不受影响。",
+  "skillMonitor.buff.composite.showReady": "全部成员结束后显示「就绪」",
+  "skillMonitor.buff.composite.moveEarlier": "前移",
   "skillMonitor.buff.composite.save": "保存组合",
   "skillMonitor.buff.composite.deleteTitle": "删除组合「{name}」？",
   "skillMonitor.buff.composite.deleteDescription":
@@ -2197,6 +2208,7 @@ export const zhCNMessages = {
   "gameOverlay.buff.stateInactive": "未激活",
   "gameOverlay.buff.memberMissing": "缺失",
   "gameOverlay.buff.focusMember": "{composite}·{member}",
+  "gameOverlay.buff.ready": "就绪",
   "gameOverlay.timer.seconds": "{value}s",
   "gameOverlay.timer.minutes": "{value}m",
   "gameOverlay.timer.hours": "{value}h",
@@ -3300,6 +3312,11 @@ export const zhCNMessages = {
   "buffSettings.name": "名称",
   "buffSettings.icon": "图标",
   "buffSettings.shared": "所有方案共用",
+  "buffSettings.members": "成员",
+  "buffSettings.membersHint":
+    "增删成员、调整顺序和显示方式在「Buff监控 → 组合 Buff」中修改",
+  "buffSettings.memberAlertNote":
+    "只作为组合成员显示时，倒计时告警跟随组合，请在组合上设置。",
   "buffSettings.alert": "倒计时告警",
   "buffSettings.alertAdd": "添加告警",
   "buffSettings.alertRemove": "关闭告警",

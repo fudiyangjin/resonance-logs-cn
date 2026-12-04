@@ -2,7 +2,9 @@
  * Composite buffs: a named set of member buffs that counts as present only
  * while every member (or a threshold of them) is. A most-urgent composite
  * instead shows the member most in need of attention while any member is
- * present. Each composite owns a negative id (never a game buff id) and is
+ * present, and a sequence composite the first member present in configured
+ * order (an effect, then its cooldown), optionally "ready" once none is.
+ * Each composite owns a negative id (never a game buff id) and is
  * used anywhere a buff id is — display areas, coverage, alerts, voice. The
  * backend derives its presence (`projections::buff_presence`).
  *
@@ -29,28 +31,40 @@ export type BuffComposite = {
   /** Negative i32. */
   id: number;
   name: string;
-  /** In configured order, which breaks most-urgent ties. */
+  /** In configured order: it breaks most-urgent ties and is the order a
+   * sequence composite shows its members in. */
   memberIds: number[];
   /** Members that must be active at once, below the member count; omitted
-   * means every member. Never set on a most-urgent composite. */
+   * means every member. Set only on a composite without a `mode`. */
   minActive?: number;
   /** Member whose sprite the composite shows; without one it renders as
-   * text. Never set on a most-urgent composite, which shows its focused
-   * member. */
+   * text. Set only on a composite without a `mode`: a most-urgent one shows
+   * its focused member, a sequence one is text only. */
   iconBuffId?: number;
-  /** Shows the member most in need of attention — a missing one first,
-   * otherwise the one ending first — while any member is present. Omitted
-   * means the composite shows as one buff. */
-  mode?: "mostUrgent";
+  /** Which member shows, while any member is present:
+   * - `mostUrgent`: the one most in need of attention, a missing one first,
+   *   otherwise the one ending first;
+   * - `sequence`: the first one present in configured order, under its own
+   *   name.
+   * Omitted means the composite shows as one buff. */
+  mode?: "mostUrgent" | "sequence";
+  /** Shows "ready" while no member of a sequence composite is present;
+   * display only, like `iconBuffId`. Set only on a sequence composite. */
+  showReady?: true;
 };
 
 export function isMostUrgentComposite(composite: BuffComposite): boolean {
   return composite.mode === "mostUrgent";
 }
 
-/** Members that must be active at once for `composite` to count. */
+export function isSequenceComposite(composite: BuffComposite): boolean {
+  return composite.mode === "sequence";
+}
+
+/** Members that must be active at once for `composite` to count: one for a
+ * composite that shows a member. */
 export function buffCompositeMinActive(composite: BuffComposite): number {
-  if (isMostUrgentComposite(composite)) return 1;
+  if (composite.mode !== undefined) return 1;
   return composite.minActive ?? composite.memberIds.length;
 }
 
@@ -71,8 +85,8 @@ function isGameBuffId(id: unknown): id is number {
 
 /** Drops malformed definitions: a composite needs a unique negative id and
  * 2..MAX distinct member buffs. A threshold outside 1..members-1 means every
- * member and is dropped. A most-urgent composite keeps neither a threshold
- * nor an icon member. */
+ * member and is dropped. A most-urgent or sequence composite keeps neither a
+ * threshold nor an icon member; only a sequence one keeps `showReady`. */
 export function ensureBuffComposites(raw: unknown): BuffComposite[] {
   if (!Array.isArray(raw)) return [];
   const result: BuffComposite[] = [];
@@ -88,6 +102,16 @@ export function ensureBuffComposites(raw: unknown): BuffComposite[] {
     const name = typeof item.name === "string" ? item.name.trim() : "";
     if (item.mode === "mostUrgent") {
       result.push({ id: item.id, name, memberIds, mode: "mostUrgent" });
+      continue;
+    }
+    if (item.mode === "sequence") {
+      result.push({
+        id: item.id,
+        name,
+        memberIds,
+        mode: "sequence",
+        ...(item.showReady === true ? { showReady: true } : {}),
+      });
       continue;
     }
     const minActive = item.minActive;
@@ -149,10 +173,11 @@ export function buffCompositeAliases(
 
 /** The member whose sprite stands for `composite` without live data (layout
  * placeholders, pickers): its icon member, or a most-urgent composite's
- * first member. */
+ * first member; none for a sequence composite, which is text only. */
 export function compositeIconMemberId(
   composite: BuffComposite,
 ): number | undefined {
+  if (isSequenceComposite(composite)) return undefined;
   return isMostUrgentComposite(composite)
     ? composite.memberIds[0]
     : composite.iconBuffId;

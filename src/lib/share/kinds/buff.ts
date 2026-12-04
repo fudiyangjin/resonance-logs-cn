@@ -271,10 +271,27 @@ export const buffGroupKind = defineKind<BuffGroupData>({
 
 // --- Composite buffs --------------------------------------------------------
 
-type CompositeData = Omit<BuffComposite, "id">;
+type CompositeData = Omit<BuffComposite, "id"> & {
+  /** The player's names for the members: the rows of a member-showing
+   * composite read them. Optional, so older versions import the rest. */
+  memberAliases?: Record<string, string>;
+};
 
-/** A composite buff (global, shared by every loadout). Ids are remapped on
- * import when they collide (`share/apply.ts`). */
+/** The names `aliases` gives `memberIds`; `undefined` when none has one. */
+function memberAliasesOf(
+  memberIds: readonly number[],
+  aliases: Readonly<Record<string, string>>,
+): Record<string, string> | undefined {
+  const picked: Record<string, string> = {};
+  for (const memberId of memberIds) {
+    const alias = aliases[String(memberId)];
+    if (alias) picked[String(memberId)] = alias;
+  }
+  return Object.keys(picked).length > 0 ? picked : undefined;
+}
+
+/** A composite buff (global, shared by every loadout), with its members'
+ * names. Ids are remapped on import when they collide (`share/apply.ts`). */
 export const buffCompositeKind = defineKind<CompositeData>({
   id: "buff.composite",
   version: 1,
@@ -282,7 +299,11 @@ export const buffCompositeKind = defineKind<CompositeData>({
   category: "content",
   singleton: false,
   schema: v.pipe(
-    v.looseObject({ name: v.string(), memberIds: v.array(v.number()) }),
+    v.looseObject({
+      name: v.string(),
+      memberIds: v.array(v.number()),
+      memberAliases: v.optional(v.record(v.string(), v.string())),
+    }),
     v.check(
       (value) => ensureBuffComposites([{ ...value, id: -1 }]).length === 1,
       "invalid composite buff",
@@ -292,7 +313,11 @@ export const buffCompositeKind = defineKind<CompositeData>({
         { ...value, id: -1 },
       ])[0]!;
       void _id;
-      return composite;
+      const memberAliases = memberAliasesOf(
+        composite.memberIds,
+        value.memberAliases ?? {},
+      );
+      return memberAliases ? { ...composite, memberAliases } : composite;
     }),
   ),
   list: (set) =>
@@ -302,16 +327,28 @@ export const buffCompositeKind = defineKind<CompositeData>({
       set.globals.composites.find((item) => String(item.id) === key)!,
     );
     void _id;
-    return composite;
+    const memberAliases = memberAliasesOf(
+      composite.memberIds,
+      set.globals.buffAliases,
+    );
+    return memberAliases ? { ...composite, memberAliases } : composite;
   },
   apply: (set, key, data) => {
     const id = Number(key);
     if (!isBuffCompositeId(id)) return;
+    const { memberAliases, ...definition } = data;
     const composites = set.globals.composites;
-    const next: BuffComposite = { ...clone(data), id };
+    const next: BuffComposite = { ...clone(definition), id };
     const index = composites.findIndex((item) => item.id === id);
     if (index !== -1) composites[index] = next;
     else if (composites.length < MAX_BUFF_COMPOSITES) composites.push(next);
+    else return;
+    // The player's own names win, as for a single buff's.
+    for (const [memberId, alias] of Object.entries(memberAliases ?? {})) {
+      if (!set.globals.buffAliases[memberId]) {
+        set.globals.buffAliases[memberId] = alias;
+      }
+    }
   },
   describe: (_set, key, data) => ({ title: data.name.trim() || `#${key}` }),
 });

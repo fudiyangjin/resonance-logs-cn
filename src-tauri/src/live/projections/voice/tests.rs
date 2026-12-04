@@ -416,54 +416,60 @@ fn composite_aggregate_follows_its_members() {
 }
 
 #[test]
-fn most_urgent_composite_aggregate_spans_any_member() {
-    let catalog =
-        BuffCompositeCatalog::from_specs(&[crate::live::bootstrap_snapshot::BuffCompositeSpec {
-            id: -2,
-            member_ids: vec![77, 78],
-            min_active: None,
-            mode: crate::live::bootstrap_snapshot::BuffCompositeMode::MostUrgent,
-        }]);
-    let applied = |buff: ObservedBuff| ProtocolObservation::BuffChanged {
-        target_uuid: EntityUuid(1),
-        change: ObservedBuffChange::Applied { buff },
-    };
-    let removed = |instance_id: i64| ProtocolObservation::BuffChanged {
-        target_uuid: EntityUuid(1),
-        change: ObservedBuffChange::Remove { instance_id },
-    };
-    let mut aggregates = BuffAggregates::default();
-    let mut entities = local_context();
-    let mut refresh = |entities: &EntityContext| {
-        let edges: Vec<bool> = aggregates
-            .replace(collect_buff_aggregates(entities, &catalog), true)
-            .into_iter()
-            // Presence edges only: the layer of a composite that needs one
-            // member is the member count, which moves in between.
-            .filter(|edge| edge.base_id == -2 && (edge.gained() || edge.lost()))
-            .map(BuffEdge::gained)
-            .collect();
-        let expires = aggregates
-            .get(VoiceBuffScope::LocalPlayer, -2)
-            .and_then(|aggregate| aggregate.expires_mono_ms);
-        (edges, expires)
-    };
+fn member_focused_composite_aggregate_spans_any_member() {
+    use crate::live::bootstrap_snapshot::BuffCompositeMode;
+    // Voice follows the composite as a whole: for a sequence composite (an
+    // effect, then its cooldown) "ended" is the moment it is ready again.
+    for mode in [BuffCompositeMode::MostUrgent, BuffCompositeMode::Sequence] {
+        let catalog = BuffCompositeCatalog::from_specs(&[
+            crate::live::bootstrap_snapshot::BuffCompositeSpec {
+                id: -2,
+                member_ids: vec![77, 78],
+                min_active: None,
+                mode,
+            },
+        ]);
+        let applied = |buff: ObservedBuff| ProtocolObservation::BuffChanged {
+            target_uuid: EntityUuid(1),
+            change: ObservedBuffChange::Applied { buff },
+        };
+        let removed = |instance_id: i64| ProtocolObservation::BuffChanged {
+            target_uuid: EntityUuid(1),
+            change: ObservedBuffChange::Remove { instance_id },
+        };
+        let mut aggregates = BuffAggregates::default();
+        let mut entities = local_context();
+        let mut refresh = |entities: &EntityContext| {
+            let edges: Vec<bool> = aggregates
+                .replace(collect_buff_aggregates(entities, &catalog), true)
+                .into_iter()
+                // Presence edges only: the layer of a composite that needs one
+                // member is the member count, which moves in between.
+                .filter(|edge| edge.base_id == -2 && (edge.gained() || edge.lost()))
+                .map(BuffEdge::gained)
+                .collect();
+            let expires = aggregates
+                .get(VoiceBuffScope::LocalPlayer, -2)
+                .and_then(|aggregate| aggregate.expires_mono_ms);
+            (edges, expires)
+        };
 
-    // One member is enough to start the composite.
-    entities.apply_batch(batch(2, vec![applied(buff(10, Some(2_000)))]));
-    assert_eq!(refresh(&entities), (vec![true], Some(MonoTimeMs(2_000))));
+        // One member is enough to start the composite.
+        entities.apply_batch(batch(2, vec![applied(buff(10, Some(2_000)))]));
+        assert_eq!(refresh(&entities), (vec![true], Some(MonoTimeMs(2_000))));
 
-    // It lasts until the last member ends, with no edge in between.
-    let mut other = buff(11, Some(1_500));
-    other.base_id = 78;
-    other.duration_ms = Some(500);
-    entities.apply_batch(batch(3, vec![applied(other)]));
-    assert_eq!(refresh(&entities), (vec![], Some(MonoTimeMs(2_000))));
-    entities.apply_batch(batch(4, vec![removed(10)]));
-    assert_eq!(refresh(&entities), (vec![], Some(MonoTimeMs(1_500))));
+        // It lasts until the last member ends, with no edge in between.
+        let mut other = buff(11, Some(1_500));
+        other.base_id = 78;
+        other.duration_ms = Some(500);
+        entities.apply_batch(batch(3, vec![applied(other)]));
+        assert_eq!(refresh(&entities), (vec![], Some(MonoTimeMs(2_000))));
+        entities.apply_batch(batch(4, vec![removed(10)]));
+        assert_eq!(refresh(&entities), (vec![], Some(MonoTimeMs(1_500))));
 
-    entities.apply_batch(batch(5, vec![removed(11)]));
-    assert_eq!(refresh(&entities), (vec![false], None));
+        entities.apply_batch(batch(5, vec![removed(11)]));
+        assert_eq!(refresh(&entities), (vec![false], None));
+    }
 }
 
 #[test]

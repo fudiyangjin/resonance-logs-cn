@@ -20,6 +20,7 @@ function emptyView(): VoiceBindingView {
     alertConfigs: {},
     minimapCues: [],
     buffAliases: {},
+    buffComposites: [],
     locale: "zh-CN",
     t: (key) => key,
   };

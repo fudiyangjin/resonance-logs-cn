@@ -22,6 +22,7 @@ import type {
 import {
   buildBuffTextRow,
   buildPanelAreaRows,
+  buildSequenceCompositeRow,
   computeDisplay,
   formatTimerText,
   getBuffRemainingMs,
@@ -75,7 +76,7 @@ import type { InlineBuffEntry } from "$lib/settings-store";
 import { overlayNow } from "./overlay-clock.svelte.js";
 import { hudProjectionRevision } from "$lib/hud-temporal.svelte.js";
 import { isOrdinaryBuff } from "$lib/buff-monitor-plan";
-import { buffIconSourceId } from "$lib/buff-composites";
+import { buffIconSourceId, isSequenceComposite } from "$lib/buff-composites";
 import {
   buildRuntimeFactorPlan,
   type RuntimeFactorPlan,
@@ -157,6 +158,12 @@ const _buffSnapshot = $derived.by(() => {
   const priorityIds = buffPriorityIds();
   const buffDefinitionsMap = buffDefinitions();
   const composites = buffComposites();
+  // Text only: a sequence composite shows its member's name, never an icon.
+  const sequenceComposites = new Map(
+    composites
+      .filter(isSequenceComposite)
+      .map((composite) => [composite.id, composite] as const),
+  );
   const iconOverrides = buffIconOverrides();
   const iconDirUrl = buffIconDirUrlPrefix();
   const panelGroups = customPanelGroups();
@@ -192,6 +199,21 @@ const _buffSnapshot = $derived.by(() => {
     }
     if (!isOrdinaryBuff(configuredPlan, baseId)) continue;
 
+    const sequence = sequenceComposites.get(baseId);
+    if (sequence) {
+      const row = buildSequenceCompositeRow(
+        `buff_${baseId}`,
+        sequence,
+        buff,
+        "timer",
+        now,
+        resolveName,
+        resolveAlert,
+      );
+      if (row) nextTextBuffs.push(row);
+      continue;
+    }
+
     if (
       buff.durationMs <= 0 &&
       buff.layer <= 1 &&
@@ -201,11 +223,10 @@ const _buffSnapshot = $derived.by(() => {
       continue;
 
     // A most-urgent composite wears its focused member's icon, override and
-    // name; its slot (position, alert rule) stays the composite's.
-    const faceId = buff.focus?.memberId ?? baseId;
-    const definition = buffDefinitionsMap.get(
-      buff.focus ? faceId : buffIconSourceId(baseId, composites),
-    );
+    // name, any other composite its icon member's icon and override; the
+    // slot (position, alert rule) stays the composite's.
+    const faceId = buff.focus?.memberId ?? buffIconSourceId(baseId, composites);
+    const definition = buffDefinitionsMap.get(faceId);
     const label = withFantasyTierSuffix(
       withFocusMember(resolveName(baseId), buff, resolveName),
       buff,
@@ -260,24 +281,39 @@ const _buffSnapshot = $derived.by(() => {
     }
   }
 
+  // With no member present a sequence composite is not published at all, so
+  // its "ready" row comes from the definition.
+  for (const composite of sequenceComposites.values()) {
+    if (!composite.showReady || currentBuffMap.has(composite.id)) continue;
+    if (!isOrdinaryBuff(configuredPlan, composite.id)) continue;
+    const row = buildSequenceCompositeRow(
+      `buff_${composite.id}`,
+      composite,
+      undefined,
+      "timer",
+      now,
+      resolveName,
+    );
+    if (row) nextTextBuffs.push(row);
+  }
+
   if (isLayoutScaffold()) {
     const iconIds = new Set(nextIconBuffs.map((buff) => buff.baseId));
     const textIds = new Set(nextTextBuffs.map((buff) => buff.key));
     for (const baseId of explicitSelectedBuffIds) {
       if (!isOrdinaryBuff(configuredPlan, baseId)) continue;
       if (iconIds.has(baseId) || textIds.has(`buff_${baseId}`)) continue;
-      const definition = buffDefinitionsMap.get(
-        buffIconSourceId(baseId, composites),
-      );
+      const faceId = buffIconSourceId(baseId, composites);
+      const definition = buffDefinitionsMap.get(faceId);
       const name = resolveBuffDisplayName(baseId, currentBuffAliases);
       const iconSrc = resolveBuffIconSrc(
-        baseId,
+        faceId,
         definition?.spriteFile,
         iconOverrides,
         iconDirUrl,
       );
       const isIconOverrideActive =
-        iconOverrides[String(baseId)] !== undefined && iconDirUrl !== null;
+        iconOverrides[String(faceId)] !== undefined && iconDirUrl !== null;
       if (iconSrc) {
         nextIconBuffs.push({
           baseId,
@@ -435,6 +471,7 @@ const _buffSnapshot = $derived.by(() => {
           _counterRuleMap,
           (baseId) => resolveBuffDisplayName(baseId, currentBuffAliases),
           resolveAlert,
+          sequenceComposites,
         );
         if (row) nextRows.push(row);
       }

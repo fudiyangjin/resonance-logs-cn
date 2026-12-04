@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { barScaleAt } from "$lib/bar-motion";
 import type { BuffUpdateState, SkillCdState } from "$lib/bindings";
+import type { BuffComposite } from "$lib/buff-composites";
 import { t } from "$lib/i18n/index.svelte";
-import type { InlineBuffEntry } from "$lib/settings-store";
+import type { BuffAlertRule, InlineBuffEntry } from "$lib/settings-store";
 import {
   buildBuffTextRow,
   computeDisplay,
@@ -338,6 +339,118 @@ describe("most-urgent composite rows", () => {
   it("leaves other buffs' labels alone", () => {
     expect(withFocusMember("Buff", buff(), resolveName)).toBe("Buff");
     expect(withFocusMember("Buff", undefined, resolveName)).toBe("Buff");
+  });
+});
+
+describe("sequence composite rows", () => {
+  // Composite -100: an effect (7), then its cooldown (8).
+  const names: Record<number, string> = {
+    [-100]: "Pulse",
+    7: "Pulse effect",
+    8: "Pulse cooldown",
+  };
+  const resolveName = (baseId: number) => names[baseId] ?? `#${baseId}`;
+  const composite = (showReady = false): BuffComposite => ({
+    id: -100,
+    name: "Pulse",
+    memberIds: [7, 8],
+    mode: "sequence",
+    ...(showReady ? { showReady: true as const } : {}),
+  });
+  const stage = (memberId: number, overrides: Partial<BuffUpdateState> = {}) =>
+    buff({ baseId: -100, focus: { memberId, missing: false }, ...overrides });
+
+  function row(
+    format: InlineBuffEntry["format"],
+    value: BuffUpdateState | undefined,
+    showReady = false,
+    alertResolver?: (baseId: number) => BuffAlertRule | undefined,
+  ) {
+    return getCustomPanelDisplayRow(
+      {
+        id: "entry",
+        sourceType: "buff",
+        sourceId: -100,
+        label: "",
+        format,
+      },
+      1_500,
+      new Map(value ? [[value.baseId, value]] : []),
+      new Map(),
+      new Map(),
+      resolveName,
+      alertResolver,
+      new Map([[-100, composite(showReady)]]),
+    );
+  }
+
+  it("shows each stage under its member's own name, in the same slot", () => {
+    expect(row("timer", stage(7))).toMatchObject({
+      key: "inline_buff_entry",
+      label: "Pulse effect",
+      showProgress: true,
+    });
+    expect(row("timer", stage(8))).toMatchObject({
+      key: "inline_buff_entry",
+      label: "Pulse cooldown",
+      showProgress: true,
+    });
+    expect(row("timer", stage(8))).not.toHaveProperty("inactive");
+  });
+
+  it("shows ready once no member is present, only when enabled", () => {
+    expect(row("timer", undefined)).toBeNull();
+    expect(row("timer", undefined, true)).toEqual({
+      key: "inline_buff_entry",
+      label: "Pulse",
+      valueText: t("gameOverlay.buff.ready"),
+      progressPercent: 0,
+      showProgress: false,
+    });
+  });
+
+  it("tells only the state in the state-only format", () => {
+    expect(row("active", stage(8))).toMatchObject({
+      label: "Pulse cooldown",
+      valueText: t("gameOverlay.buff.stateActive"),
+    });
+    expect(row("active", undefined)).toMatchObject({
+      label: "Pulse",
+      valueText: t("gameOverlay.buff.stateInactive"),
+      inactive: true,
+    });
+    expect(row("active", undefined, true)).toMatchObject({
+      label: "Pulse",
+      valueText: t("gameOverlay.buff.ready"),
+    });
+  });
+
+  it("holds a stage that ran out before the next publish", () => {
+    const ranOut = stage(7, { durationMs: 100 });
+    for (const showReady of [false, true]) {
+      expect(row("timer", ranOut, showReady)).toEqual({
+        key: "inline_buff_entry",
+        label: "Pulse effect",
+        valueText: t("gameOverlay.timer.empty"),
+        progressPercent: 0,
+        showProgress: false,
+      });
+    }
+  });
+
+  it("applies the composite's alert rule to every stage", () => {
+    const rule: BuffAlertRule = {
+      thresholdSeconds: 1,
+      highlightColor: "#ff0000",
+      flash: false,
+    };
+    const alertResolver = (baseId: number) =>
+      baseId === -100 ? rule : undefined;
+    for (const memberId of [7, 8]) {
+      expect(row("timer", stage(memberId), false, alertResolver)).toMatchObject(
+        { alert: { highlightColor: "#ff0000" } },
+      );
+    }
   });
 });
 

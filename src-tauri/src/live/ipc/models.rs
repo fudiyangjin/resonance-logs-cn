@@ -774,14 +774,15 @@ pub struct BuffUpdateState {
     pub duration_ms: i32,
     pub create_time_ms: i64,
     pub source_remodel_level: Option<i64>,
-    /// Set only on a most-urgent composite; left out of every other buff
-    /// so a long local buff list does not grow.
+    /// Set only on a most-urgent or sequence composite; left out of every
+    /// other buff so a long local buff list does not grow.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub focus: Option<BuffFocusState>,
 }
 
-/// The member a most-urgent composite shows. While present, the composite's
-/// timing and layer are that member's; a missing member carries none.
+/// The member a most-urgent or sequence composite shows. While present, the
+/// composite's timing and layer are that member's; a missing member carries
+/// none (a sequence composite never shows one missing).
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct BuffFocusState {

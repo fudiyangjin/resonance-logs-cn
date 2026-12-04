@@ -5,6 +5,7 @@ import {
 } from "$lib/settings-store";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
 import { pruneSkillProfileAssociations } from "$lib/profile-associations";
+import type { CompositeMembers } from "$lib/voice/association";
 
 export const MONITOR_CLASS_SELECT_ID = "monitor-profile-class";
 
@@ -41,18 +42,22 @@ export function matchesSkillProfileEdit(
 export function changeSkillProfileClass(
   profile: SkillMonitorProfile,
   classKey: string,
+  composites: CompositeMembers,
 ): SkillMonitorProfile {
   if (profile.selectedClass === classKey) return profile;
-  return pruneSkillProfileAssociations({
-    ...profile,
-    selectedClass: classKey,
-    monitoredSkillIds: [],
-    skillCdRegions: normalizeSkillCdRegions({
+  return pruneSkillProfileAssociations(
+    {
       ...profile,
+      selectedClass: classKey,
       monitoredSkillIds: [],
-    }),
-    skillVoiceConfigs: {},
-  });
+      skillCdRegions: normalizeSkillCdRegions({
+        ...profile,
+        monitoredSkillIds: [],
+      }),
+      skillVoiceConfigs: {},
+    },
+    composites,
+  );
 }
 
 export function uniqueSkillProfileCopyName(
@@ -73,6 +78,7 @@ export function prepareSkillProfileEdit(
   activeLoadoutId: string,
   context: SkillProfileEditContext,
   classKey: string,
+  composites: CompositeMembers,
   copy?: { id: string; name: string },
 ): { profiles: SkillMonitorProfile[]; loadouts: Loadout[] } | null {
   const loadout = loadouts.find((item) => item.id === activeLoadoutId);
@@ -86,6 +92,7 @@ export function prepareSkillProfileEdit(
     const next = changeSkillProfileClass(
       { ...deepCloneSettings(profile), id: copy.id, name: copy.name },
       classKey,
+      composites,
     );
     return {
       profiles: [...profiles, next],
@@ -98,7 +105,9 @@ export function prepareSkillProfileEdit(
   }
   return {
     profiles: profiles.map((item) =>
-      item.id === profile.id ? changeSkillProfileClass(item, classKey) : item,
+      item.id === profile.id
+        ? changeSkillProfileClass(item, classKey, composites)
+        : item,
     ),
     loadouts: [...loadouts],
   };

@@ -306,6 +306,9 @@ pub enum BuffCompositeMode {
     /// The member most in need of attention, present while any member is:
     /// a missing member first, otherwise the one ending first.
     MostUrgent,
+    /// The first member present in configured order, present while any
+    /// member is: e.g. an effect buff, then its cooldown buff.
+    Sequence,
 }
 
 /// A composite buff: present on an entity while at least `min_active` of its
@@ -326,8 +329,8 @@ pub struct BuffCompositeSpec {
 
 /// Validates composite definitions and sorts them by id, so lookups can
 /// binary-search. A threshold that requires every member is dropped, so
-/// "all members" has a single spelling; a most-urgent composite needs any
-/// one member and carries no threshold either.
+/// "all members" has a single spelling; a most-urgent or sequence composite
+/// needs any one member and carries no threshold either.
 fn normalize_buff_composites(composites: &mut [BuffCompositeSpec]) -> Result<(), String> {
     if composites.len() > MAX_BUFF_COMPOSITES {
         return Err(format!("组合buff最多{MAX_BUFF_COMPOSITES}个"));
@@ -352,7 +355,7 @@ fn normalize_buff_composites(composites: &mut [BuffCompositeSpec]) -> Result<(),
                 composite.min_active = None;
             }
         }
-        if composite.mode == BuffCompositeMode::MostUrgent {
+        if composite.mode != BuffCompositeMode::Joint {
             composite.min_active = None;
         }
     }
@@ -1035,25 +1038,30 @@ mod tests {
     }
 
     #[test]
-    fn most_urgent_composites_carry_no_threshold() {
-        let most_urgent = BuffCompositeSpec {
-            mode: BuffCompositeMode::MostUrgent,
-            ..threshold(-1, vec![1, 2, 3], 2)
-        };
-        let normalized = with_composites(vec![most_urgent])
-            .normalize()
-            .expect("most-urgent composites are valid");
-        assert_eq!(
-            normalized.buff_composites,
-            vec![BuffCompositeSpec {
-                mode: BuffCompositeMode::MostUrgent,
-                ..composite(-1, vec![1, 2, 3])
-            }]
-        );
-        let spec: BuffCompositeSpec =
-            serde_json::from_str(r#"{"id":-1,"memberIds":[1,2],"mode":"mostUrgent"}"#)
-                .expect("the mode deserializes");
-        assert_eq!(spec.mode, BuffCompositeMode::MostUrgent);
+    fn member_focused_composites_carry_no_threshold() {
+        for (mode, json) in [
+            (BuffCompositeMode::MostUrgent, "mostUrgent"),
+            (BuffCompositeMode::Sequence, "sequence"),
+        ] {
+            let with_threshold = BuffCompositeSpec {
+                mode,
+                ..threshold(-1, vec![1, 2, 3], 2)
+            };
+            let normalized = with_composites(vec![with_threshold])
+                .normalize()
+                .expect("member-focused composites are valid");
+            assert_eq!(
+                normalized.buff_composites,
+                vec![BuffCompositeSpec {
+                    mode,
+                    ..composite(-1, vec![1, 2, 3])
+                }]
+            );
+            let spec: BuffCompositeSpec =
+                serde_json::from_str(&format!(r#"{{"id":-1,"memberIds":[1,2],"mode":"{json}"}}"#))
+                    .expect("the mode deserializes");
+            assert_eq!(spec.mode, mode);
+        }
     }
 
     fn with_composites(buff_composites: Vec<BuffCompositeSpec>) -> MonitorRuntimeSnapshot {

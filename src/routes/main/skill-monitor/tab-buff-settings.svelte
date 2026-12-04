@@ -1,7 +1,7 @@
 <script lang="ts">
+  import type { BuffUsageLabel } from "$lib/components/buff-settings/BuffSettingsEntry.svelte";
   import BuffSettingsHub, {
     type BuffSettingsRow,
-    type BuffUsageLabel,
   } from "$lib/components/buff-settings/BuffSettingsHub.svelte";
   import { skillBuffSettings } from "$lib/buff-settings.svelte";
   import {

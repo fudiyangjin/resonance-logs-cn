@@ -12,12 +12,14 @@ import {
   counterSlotSupportsExpiry,
   counterSlotSupportsThreshold,
 } from "$lib/voice-binding-counter";
+import { pruneSkillBuffAlerts } from "$lib/buff-alert-association";
 import {
   entityVoiceConfigFor,
   pruneAlertVoiceConfigs,
   pruneMechanicVoiceConfigs,
   pruneMonsterVoice,
   pruneSkillProfileVoice,
+  skillBuffVoiceKeeper,
 } from "./association";
 import type {
   MonsterVoiceSlice,
@@ -88,7 +90,7 @@ describe("pruneSkillProfileVoice", () => {
     const profile = skillProfile({
       skillVoiceConfigs: { "1420": { cast: on }, "1421": { ready: off } },
     });
-    expect(pruneSkillProfileVoice(profile)).toBe(profile);
+    expect(pruneSkillProfileVoice(profile, [])).toBe(profile);
   });
 
   it("keeps local buff bindings while any display area shows the buff", () => {
@@ -105,7 +107,7 @@ describe("pruneSkillProfileVoice", () => {
         [String(food)]: { gained: on },
       },
     });
-    expect(pruneSkillProfileVoice(profile)).toBe(profile);
+    expect(pruneSkillProfileVoice(profile, [])).toBe(profile);
   });
 
   it("drops local buff bindings once the buff leaves every display area", () => {
@@ -114,24 +116,70 @@ describe("pruneSkillProfileVoice", () => {
         monitoredBuffIds: [1],
         buffVoiceConfigs: { "1": { gained: on }, "9": { gained: on } },
       }),
+      [],
     );
     expect(Object.keys(pruned.buffVoiceConfigs ?? {})).toEqual(["1"]);
-    expect(pruneSkillProfileVoice(pruned)).toBe(pruned);
+    expect(pruneSkillProfileVoice(pruned, [])).toBe(pruned);
+  });
+
+  describe("composite members", () => {
+    const composites = [{ id: -5, memberIds: [11, 12] }];
+    const memberVoice = {
+      "11": { expiring: soon },
+      "12": { gained: on },
+    };
+
+    it("keeps a member's binding while the profile shows its composite", () => {
+      const profile = skillProfile({
+        monitoredBuffIds: [-5],
+        buffVoiceConfigs: memberVoice,
+      });
+      expect(pruneSkillProfileVoice(profile, composites)).toBe(profile);
+      const shows = skillBuffVoiceKeeper(profile, composites);
+      expect([11, 12, 13].map(shows)).toEqual([true, true, false]);
+    });
+
+    it("drops a member's binding once its composite is not shown or it leaves the composite", () => {
+      const notShown = skillProfile({ buffVoiceConfigs: memberVoice });
+      expect(
+        pruneSkillProfileVoice(notShown, composites).buffVoiceConfigs,
+      ).toEqual({});
+      const shown = skillProfile({
+        monitoredBuffIds: [-5],
+        buffVoiceConfigs: memberVoice,
+      });
+      expect(
+        Object.keys(
+          pruneSkillProfileVoice(shown, [{ id: -5, memberIds: [12] }])
+            .buffVoiceConfigs ?? {},
+        ),
+      ).toEqual(["12"]);
+    });
+
+    it("keeps no alert rule for a member shown only through its composite", () => {
+      const rule = { thresholdSeconds: 3, highlightColor: "#f00", flash: true };
+      const pruned = pruneSkillBuffAlerts({
+        ...skillProfile({ monitoredBuffIds: [-5, 12] }),
+        buffAlerts: { "-5": rule, "11": rule, "12": rule },
+      });
+      expect(Object.keys(pruned.buffAlerts ?? {}).sort()).toEqual(["-5", "12"]);
+    });
   });
 
   it("returns the profile itself when nothing is dissociated, and is idempotent", () => {
     const skillVoiceConfigs = { "1420": { cast: on } };
     const profile = skillProfile({ skillVoiceConfigs });
-    expect(pruneSkillProfileVoice(profile)).toBe(profile);
+    expect(pruneSkillProfileVoice(profile, [])).toBe(profile);
     const pruned = pruneSkillProfileVoice(
       skillProfile({
         skillVoiceConfigs,
         presetCounterVoiceConfigs: { "999999": { "1": { threshold: on } } },
       }),
+      [],
     );
     expect(pruned.presetCounterVoiceConfigs).toEqual({});
     expect(pruned.skillVoiceConfigs).toBe(skillVoiceConfigs);
-    expect(pruneSkillProfileVoice(pruned)).toBe(pruned);
+    expect(pruneSkillProfileVoice(pruned, [])).toBe(pruned);
   });
 
   it("keeps preset counter bindings only for resolvable slots and applicable events", () => {
@@ -155,7 +203,9 @@ describe("pruneSkillProfileVoice", () => {
       "999999": { "1": { threshold: on } },
     };
     const profile = skillProfile({ presetCounterVoiceConfigs });
-    expect(pruneSkillProfileVoice(profile).presetCounterVoiceConfigs).toEqual({
+    expect(
+      pruneSkillProfileVoice(profile, []).presetCounterVoiceConfigs,
+    ).toEqual({
       [String(preset.ruleId)]: { [String(slot.slotId)]: { threshold: on } },
     });
 
@@ -171,7 +221,7 @@ describe("pruneSkillProfileVoice", () => {
       ],
     });
     expect(
-      pruneSkillProfileVoice(overridden).presetCounterVoiceConfigs,
+      pruneSkillProfileVoice(overridden, []).presetCounterVoiceConfigs,
     ).toEqual({});
   });
 
@@ -187,6 +237,7 @@ describe("pruneSkillProfileVoice", () => {
     };
     const pruned = pruneSkillProfileVoice(
       skillProfile({ userCounterRules: [rule] }),
+      [],
     );
     expect(pruned.userCounterRules).toEqual([
       { ...rule, voice: { "1": { threshold: on } } },

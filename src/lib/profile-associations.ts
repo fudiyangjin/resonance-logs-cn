@@ -11,16 +11,22 @@ import {
   type MonsterAlertSlice,
   type SkillAlertSlice,
 } from "./buff-alert-association";
-import { pruneMonsterVoice, pruneSkillProfileVoice } from "./voice/association";
+import {
+  pruneMonsterVoice,
+  pruneSkillProfileVoice,
+  type CompositeMembers,
+} from "./voice/association";
 import type {
   MonsterVoiceSlice,
   SkillProfileVoiceSlice,
 } from "./voice/subject-types";
 
+/** `composites` are the definitions the profile's composite references
+ * resolve to: a shown composite keeps its members' voice bindings. */
 export function pruneSkillProfileAssociations<
   P extends SkillProfileVoiceSlice & SkillAlertSlice,
->(profile: P): P {
-  return pruneSkillBuffAlerts(pruneSkillProfileVoice(profile));
+>(profile: P, composites: CompositeMembers): P {
+  return pruneSkillBuffAlerts(pruneSkillProfileVoice(profile, composites));
 }
 
 export function pruneMonsterAssociations<

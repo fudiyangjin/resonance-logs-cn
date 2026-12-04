@@ -1,7 +1,6 @@
 import {
   buffCompositeMinActive,
   compositeIconMemberId,
-  isMostUrgentComposite,
   type BuffComposite,
 } from "$lib/buff-composites";
 import { getLocale, t, type AppLocale } from "$lib/i18n/index.svelte";
@@ -28,8 +27,12 @@ export type BuffNameInfo = {
   hasSpriteFile: boolean;
   inCatalog: boolean;
   /** Set for composite buffs: how many of the members must be active, and
-   * whether it shows its most urgent member. */
-  composite?: { minActive: number; memberCount: number; mostUrgent: boolean };
+   * which member it shows, if one (see `BuffComposite.mode`). */
+  composite?: {
+    minActive: number;
+    memberCount: number;
+    mode: BuffComposite["mode"];
+  };
 };
 
 export type BuffMeta = {
@@ -463,7 +466,7 @@ export function searchBuffCandidates(
       composite: {
         minActive: buffCompositeMinActive(composite),
         memberCount: composite.memberIds.length,
-        mostUrgent: isMostUrgentComposite(composite),
+        mode: composite.mode,
       },
     });
   }

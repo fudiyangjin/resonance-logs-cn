@@ -20,6 +20,7 @@
  * no runes), so every window's startup normalization can run it.
  */
 import type { MonsterBuffSourceScope } from "$lib/bindings";
+import type { BuffComposite } from "$lib/buff-composites";
 import { resolveBuffCategoryKey } from "$lib/config/buff-name-table";
 import { ensureEntityDurationEntries } from "$lib/entity-duration-entries";
 import { ensureMonsterSkillEntries } from "$lib/monster-skill-entries";
@@ -128,6 +129,33 @@ export function skillBuffKeeper(
     const category = resolveBuffCategoryKey(buffId);
     return category !== undefined && categories.includes(category);
   };
+}
+
+/** The composite definitions a profile's members are resolved against
+ * (global, read defensively like the profile lists). */
+export type CompositeMembers = readonly Pick<
+  BuffComposite,
+  "id" | "memberIds"
+>[];
+
+/**
+ * Whether a local buff may carry a voice binding: one the page shows by
+ * name (`skillBuffKeeper`), or a member of a composite it shows, whose row
+ * names the member. Members get no alert rule of their own there: the
+ * composite's row lights up by the composite's rule.
+ */
+export function skillBuffVoiceKeeper(
+  profile: SkillBuffDisplaySlice,
+  composites: CompositeMembers,
+): (buffId: number) => boolean {
+  const shown = skillBuffKeeper(profile);
+  const members = new Set<number>();
+  for (const composite of list(composites)) {
+    if (composite && shown(composite.id)) {
+      for (const id of list(composite.memberIds)) members.add(id);
+    }
+  }
+  return (buffId) => shown(buffId) || members.has(buffId);
 }
 
 /** Base skill ids of the DBM entries (the DBM list is the alias list). */
@@ -270,12 +298,14 @@ function pruneCounterSlots(
  * `profile` without the voice bindings whose subject it no longer
  * associates; the same object when nothing changed. Skill bindings are
  * always associated; local buff bindings go with the buff's last display
- * area, counter bindings with their slot.
+ * area (or the last shown composite it is a member of), counter bindings
+ * with their slot.
  */
 export function pruneSkillProfileVoice<P extends SkillProfileVoiceSlice>(
   profile: P,
+  composites: CompositeMembers,
 ): P {
-  const shown = skillBuffKeeper(profile);
+  const shown = skillBuffVoiceKeeper(profile, composites);
   const buffVoiceConfigs = pruneRecord(
     profile.buffVoiceConfigs,
     (key, config) => (shown(Number(key)) ? config : null),

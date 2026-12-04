@@ -67,6 +67,18 @@ impl BuffComposite {
         Some(missing.map_or(BuffFocus::Present(soonest), BuffFocus::Missing))
     }
 
+    /// What a sequence composite shows among one entity's `buffs`: the first
+    /// member present in configured order (e.g. an effect buff ahead of its
+    /// cooldown buff), or `None` while no member is.
+    pub fn first_present<'a, I>(&self, buffs: I) -> Option<BuffPresence<'a>>
+    where
+        I: IntoIterator<Item = &'a BuffState> + Clone,
+    {
+        self.members
+            .iter()
+            .find_map(|member| buff_presence(*member, buffs.clone()))
+    }
+
     /// Presence of the composite among one entity's `buffs`.
     ///
     /// It holds while at least `min_active` members are present, so its
@@ -140,15 +152,16 @@ impl BuffCompositeCatalog {
                     by_member.entry(*member).or_default().push(index);
                 }
                 let member_count = members.len();
-                // A most-urgent composite stays up while any member is, so
-                // coverage, history and voice follow that one rule.
+                // A most-urgent or sequence composite stays up while any
+                // member is, so coverage, history and voice follow that one
+                // rule.
                 let min_active = match spec.mode {
                     BuffCompositeMode::Joint => {
                         spec.min_active.map_or(member_count, |min_active| {
                             usize::try_from(min_active).unwrap_or(usize::MAX)
                         })
                     }
-                    BuffCompositeMode::MostUrgent => 1,
+                    BuffCompositeMode::MostUrgent | BuffCompositeMode::Sequence => 1,
                 }
                 .clamp(1, member_count.max(1));
                 BuffComposite {
@@ -369,6 +382,32 @@ mod tests {
         assert!(most_urgent(&[1, 2]).focus(&unrelated).is_none());
     }
 
+    fn sequence(members: &[i32]) -> BuffComposite {
+        BuffComposite {
+            mode: BuffCompositeMode::Sequence,
+            ..at_least(members, 1)
+        }
+    }
+
+    #[test]
+    fn sequence_shows_the_first_present_member_in_configured_order() {
+        let shown = |buffs: &[BuffState]| {
+            sequence(&[1, 2])
+                .first_present(buffs)
+                .map(|presence| presence.timing.base_id)
+        };
+        // The effect outranks its cooldown even when the cooldown ends first.
+        let both = [buff(1, 1, 1, Some(9_000)), buff(2, 2, 1, Some(4_000))];
+        assert_eq!(shown(&both), Some(1));
+        let cooldown_only = [buff(1, 2, 2, Some(4_000))];
+        let presence = sequence(&[1, 2])
+            .first_present(&cooldown_only)
+            .expect("the cooldown is present");
+        assert_eq!(presence.timing.base_id, 2);
+        assert_eq!(presence.layer, 2);
+        assert_eq!(shown(&[buff(1, 9, 1, Some(4_000))]), None);
+    }
+
     fn all_of(members: &[i32]) -> BuffComposite {
         at_least(members, members.len())
     }
@@ -473,6 +512,12 @@ mod tests {
                 min_active: None,
                 mode: BuffCompositeMode::MostUrgent,
             },
+            BuffCompositeSpec {
+                id: -4,
+                member_ids: vec![9, 10],
+                min_active: None,
+                mode: BuffCompositeMode::Sequence,
+            },
         ]);
         assert_eq!(
             catalog.get(-1).map(|composite| composite.min_active),
@@ -492,6 +537,12 @@ mod tests {
                 .presence(&one)
                 .map(|presence| presence.expires_mono_ms()),
             Some(Some(MonoTimeMs(8_000)))
+        );
+        // So is a sequence composite: it is ready again once the last
+        // member (the cooldown) ends.
+        assert_eq!(
+            catalog.get(-4).map(|composite| composite.min_active),
+            Some(1)
         );
         let ids = |base_id| {
             catalog

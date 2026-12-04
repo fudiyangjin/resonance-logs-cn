@@ -74,7 +74,7 @@ Some effects only count when several Buffs are active at once. Create a composit
 - Otherwise it shows the member ending soonest, with that member's icon, remaining time and stacks; on a tie, the member listed first;
 - In the text area and in Custom Monitor, the name reads "composite · member";
 - Buff Coverage counts the time any member is active;
-- Voice announcements follow the composite as a whole: start = the first member appears, end = the last member is gone, about to end = before the last member runs out. To be told about one member, give that member its own voice cue;
+- Voice announcements follow the composite as a whole: start = the first member appears, end = the last member is gone, about to end = before the last member runs out. To be told about one member, expand the composite in [Buff settings](#buff-settings) and give that member its own voice cue;
 - The composite takes a single slot but does not hide its members: a member also added on its own to another area still shows its own row there. To see a single slot, remove those members from that area.
 
 ![Every member active: the member running out first is shown](../../../shared/img/monitor/composite_4.en-US.png)
@@ -82,6 +82,21 @@ Some effects only count when several Buffs are active at once. Create a composit
 ![A member missing: the missing member is shown](../../../shared/img/monitor/composite_5.en-US.png)
 
 For the full setup, see [Show only the Attribute Symphony that needs refreshing with "most urgent member"](./examples/symphony-most-urgent.md).
+
+### Display: in sequence
+
+Some effects keep their duration and their cooldown in two Buffs (for example "Tricolor Revelation" and "Tricolor Revelation - Cooldown"). To watch the duration and then, in the same row, the cooldown, set **{{ui:skillMonitor.buff.composite.mode}}** to **{{ui:skillMonitor.buff.composite.modeSequence}}**:
+
+- The first member active in member order is shown: add the effect Buff first and the cooldown Buff second. Members are numbered, and **←** ({{ui:skillMonitor.buff.composite.moveEarlier}}) changes the order;
+- Name, remaining time, progress bar and stacks follow the member shown, so the row reads the effect's name while it lasts and the cooldown's name after. To change a name, expand the composite in [Buff settings](#buff-settings) and rename the member under **{{ui:buffSettings.members}}**;
+- Whether the cooldown Buff appears together with the effect or only after it ends, the member listed first is the one shown;
+- Once every member has ended the row disappears; with **{{ui:skillMonitor.buff.composite.showReady}}** checked it reads "composite name Ready" instead;
+- Text only: no icon and no condition to pick. It fits best in [Custom Monitor](./custom-panel.md); with **{{ui:skillMonitor.customPanel.entries.stateOnly}}** checked, the row reads "Active" while a member is active and "Inactive" (or "Ready") once none is;
+- The composite's countdown alert applies to every stage;
+- Buff Coverage counts the time any member is active;
+- Voice announcements follow the composite as a whole: start = the first member appears, end = every member has ended (ready again), about to end = before the member ending last runs out. When the cooldown Buff appears together with the effect, "about to end" means "ready in a few seconds";
+- Like other composites, it does not hide its members' own display;
+- Older versions that receive such a composite in a share treat it as a plain composite requiring every member.
 
 ## Shown first
 
@@ -103,7 +118,7 @@ The **{{ui:buffSettings.tab}}** sub-tab gathers each Buff's name, icon, countdow
 - The search box at the top filters the list by name or ID and also lists matching Buffs that are not on it; click one to open it in place. Buffs watched through a category are not listed one by one; search here to set one up on its own;
 - Any Buff can get a name and icon, monitored or not;
 - Buffs with a custom name or icon that this profile does not use are listed separately at the end, where you can edit or reset them;
-- [Composite buffs](#composite-buffs) in use are listed too, for their name, alert and voice; their members and condition are edited on **{{ui:skillMonitor.tabs.buff}}**.
+- [Composite buffs](#composite-buffs) in use are listed too, with their members under the name; searching for a member's name finds its composite. Expand one to set the composite's name, alert and voice; under **{{ui:buffSettings.members}}**, expand a member to set its name, icon and voice (its alert is the composite's). A member's voice is removed once the composite is no longer shown or the member leaves it, and a renamed member is not listed with the unused Buffs at the end. Members, their order and the condition are edited on **{{ui:skillMonitor.tabs.buff}}**.
 
 ### Names and icons
 

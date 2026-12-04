@@ -63,7 +63,7 @@ describe("searchBuffCandidates", () => {
       name: "箭雨组合",
       hasSpriteFile: false,
       inCatalog: true,
-      composite: { minActive: 2, memberCount: 2, mostUrgent: false },
+      composite: { minActive: 2, memberCount: 2, mode: undefined },
     });
 
     const byMember = searchBuffCandidates("箭雨甲", aliases, composites);
@@ -73,7 +73,7 @@ describe("searchBuffCandidates", () => {
       {
         baseId: -7,
         name: "最急箭雨",
-        composite: { minActive: 1, memberCount: 2, mostUrgent: true },
+        composite: { minActive: 1, memberCount: 2, mode: "mostUrgent" },
       },
     ]);
   });

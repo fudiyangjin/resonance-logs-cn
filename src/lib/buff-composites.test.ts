@@ -193,6 +193,41 @@ describe("composite buff definitions", () => {
     // Without live data it stands for itself with its first member's icon.
     expect(buffIconSourceId(-30, composites)).toBe(3);
   });
+
+  it("keeps a sequence composite text only, with ready as a display flag", () => {
+    const composites = ensureBuffComposites([
+      composite({
+        id: -40,
+        memberIds: [5, 6],
+        minActive: 1,
+        iconBuffId: 5,
+        mode: "sequence",
+        showReady: true,
+      }),
+      composite({ id: -41, mode: "sequence" }),
+      // Ready belongs to a sequence composite only.
+      { ...composite({ id: -42 }), showReady: true },
+    ]);
+    expect(composites).toEqual([
+      {
+        id: -40,
+        name: "Set",
+        memberIds: [5, 6],
+        mode: "sequence",
+        showReady: true,
+      },
+      { id: -41, name: "Set", memberIds: [1, 2], mode: "sequence" },
+      { id: -42, name: "Set", memberIds: [1, 2] },
+    ]);
+    expect(composites.map(buffCompositeMinActive)).toEqual([1, 1, 2]);
+    // The backend needs no ready flag: no member present publishes nothing.
+    expect(buffCompositeSpecs(composites)).toEqual([
+      { id: -40, memberIds: [5, 6], mode: "sequence" },
+      { id: -41, memberIds: [1, 2], mode: "sequence" },
+      { id: -42, memberIds: [1, 2] },
+    ]);
+    expect(buffIconSourceId(-40, composites)).toBe(-40);
+  });
 });
 
 describe("profile buff references", () => {

@@ -5,7 +5,11 @@
  * settings, so templates and `$derived` follow name and icon edits.
  */
 import { buffIconDirUrlPrefix } from "$lib/buff-icon-dir.svelte";
-import { buffIconSourceId, ensureBuffComposites } from "$lib/buff-composites";
+import {
+  buffIconSourceId,
+  ensureBuffComposites,
+  isSequenceComposite,
+} from "$lib/buff-composites";
 import { ensureBuffIconOverrides, resolveBuffIconSrc } from "$lib/buff-icons";
 import {
   getAvailableBuffMap,
@@ -38,14 +42,33 @@ export function buffDefaultName(buffId: number): string {
 }
 
 /** Icon for pickers and lists: the player's > the game's > `null`.
- * A composite shows its icon member's. */
+ * A composite shows its icon member's, the player's icon for it included. */
 export function buffIconSrc(buffId: number): string | null {
+  const sourceId = buffIconSourceId(buffId, composites);
   return resolveBuffIconSrc(
-    buffId,
-    lookupBuffMeta(buffIconSourceId(buffId, composites))?.spriteFile,
+    sourceId,
+    lookupBuffMeta(sourceId)?.spriteFile,
     iconOverrides,
     buffIconDirUrlPrefix(),
   );
+}
+
+/** The members of composite `buffId` in their order; none for any other
+ * buff. */
+export function compositeMemberIds(buffId: number): readonly number[] {
+  return (
+    composites.find((composite) => composite.id === buffId)?.memberIds ?? []
+  );
+}
+
+/** Composite `buffId`'s members by name ("A → B" when shown in turn,
+ * "A + B" otherwise); `null` for any other buff. */
+export function compositeMemberSummary(buffId: number): string | null {
+  const composite = composites.find((candidate) => candidate.id === buffId);
+  if (!composite) return null;
+  return composite.memberIds
+    .map(buffDisplayName)
+    .join(isSequenceComposite(composite) ? " → " : " + ");
 }
 
 /** Buffs matching `keyword` by name or id; with `composites`, also the

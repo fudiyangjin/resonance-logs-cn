@@ -8,13 +8,11 @@
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import {
     getAvailableBuffDefinitions,
-    lookupBuffMeta,
     resolveBuffDisplayName,
     searchBuffCandidates,
   } from "$lib/config/buff-name-table";
-  import { buffIconSourceId, ensureBuffComposites } from "$lib/buff-composites";
-  import { ensureBuffIconOverrides, resolveBuffIconSrc } from "$lib/buff-icons";
-  import { buffIconDirUrlPrefix } from "$lib/buff-icon-dir.svelte";
+  import { ensureBuffComposites } from "$lib/buff-composites";
+  import { buffIconSrc as iconSrc } from "$lib/buff-lookup.svelte";
   import { buildConfiguredBuffPlan } from "$lib/buff-monitor-plan";
   import { activeProfile } from "$lib/skill-monitor-profile.svelte.js";
   import {
@@ -32,9 +30,6 @@
   const composites = $derived(
     ensureBuffComposites(SETTINGS.skillMonitor.state.buffComposites),
   );
-  const iconOverrides = $derived(
-    ensureBuffIconOverrides(SETTINGS.skillMonitor.state.buffIconOverrides),
-  );
   const availableBuffMap = $derived(
     new Map(getAvailableBuffDefinitions().map((buff) => [buff.baseId, buff])),
   );
@@ -46,15 +41,6 @@
   const results = $derived(searchBuffCandidates(search, aliases, composites));
   /** The coverage list is recorded too, while its profile is enabled. */
   const coverage = $derived(buildConfiguredBuffPlan(activeProfile()));
-
-  function iconSrc(buffId: number): string | null {
-    return resolveBuffIconSrc(
-      buffId,
-      lookupBuffMeta(buffIconSourceId(buffId, composites))?.spriteFile,
-      iconOverrides,
-      buffIconDirUrlPrefix(),
-    );
-  }
 
   function save(next: number[]) {
     SETTINGS.historyRecording.state.buffIds = ensureRecordedBuffIds(next);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as v from "valibot";
 import { buildLoadoutPresets } from "$lib/config/loadout-presets";
 import { MAX_MONITORED_SKILLS } from "$lib/skill-cd-layout";
 import { frameTransform, roundScale } from "$lib/hud-layout/transform";
@@ -11,6 +12,7 @@ import {
   resolveSelection,
   type ImportPlan,
 } from "./plan";
+import { buffCompositeKind } from "./kinds/buff";
 import { emptyProfileSet, profileSetFromLegacy } from "./profile-set";
 import { comparable, richProfileSet, wholeBundle } from "./test-fixtures";
 import type { ProfileSet, ShareBundle } from "./types";
@@ -383,6 +385,39 @@ describe("import plan", () => {
     expect(same.every((row) => all.has(row.origin))).toBe(true);
     const result = importOrigins(fresh, [...all]);
     expect(comparable(result)).toEqual(comparable(fresh.source));
+  });
+});
+
+describe("composite member names", () => {
+  it("come along with the composite, the player's own names winning", () => {
+    const target = vanguard();
+    delete target.globals.buffAliases["2110054"];
+    const named = importOrigins(plan(wholeBundle(richProfileSet()), target), [
+      "buff.composite|-101",
+    ]);
+    expect(named.globals.buffAliases["2110054"]).toBe("别名");
+    expect(
+      named.globals.composites.some((item) => "memberAliases" in item),
+    ).toBe(false);
+
+    target.globals.buffAliases["2110054"] = "我的";
+    const kept = importOrigins(plan(wholeBundle(richProfileSet()), target), [
+      "buff.composite|-101",
+    ]);
+    expect(kept.globals.buffAliases["2110054"]).toBe("我的");
+  });
+
+  it("are optional and limited to the members", () => {
+    const definition = { name: "组合", memberIds: [1, 2] };
+    expect(v.parse(buffCompositeKind.schema, definition)).not.toHaveProperty(
+      "memberAliases",
+    );
+    expect(
+      v.parse(buffCompositeKind.schema, {
+        ...definition,
+        memberAliases: { "1": "甲", "3": "外人" },
+      }).memberAliases,
+    ).toEqual({ "1": "甲" });
   });
 });
 

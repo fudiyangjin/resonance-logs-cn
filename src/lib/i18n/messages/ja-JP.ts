@@ -1456,6 +1456,8 @@ export const jaJPMessages = {
     "複合 Buff · {total} 個中 {count} 個",
   "components.buffSearchResultGrid.subtitle.compositeMostUrgent":
     "複合 Buff · 最も急ぐメンバー",
+  "components.buffSearchResultGrid.subtitle.compositeSequence":
+    "複合 Buff · 順番に引き継ぎ",
   "components.buffSearchResultGrid.showMore": "さらに表示(残り {remaining} 件)",
   "components.buffSearchResultGrid.fallbackIcon": "Buff",
   "skillMonitor.layout.title": "ライブモニター",
@@ -1625,7 +1627,17 @@ export const jaJPMessages = {
   "skillMonitor.buff.composite.conditionMostUrgent":
     "最も急ぐメンバー：いずれかのメンバーが有効な間表示、欠けているメンバー優先、次に残り時間が最短のメンバー",
   "skillMonitor.buff.composite.hintMostUrgent":
-    "いずれかのメンバーが有効な間 1 枠で表示します。欠けているメンバーがいればそのメンバーを暗く表示して「欠落」と示し（複数ある場合は先に並んでいるもの）、いなければ残り時間が最短のメンバーをそのアイコン・時間・スタック数で表示します。バフ稼働率はいずれかのメンバーが有効な時間で集計し、音声は複合全体の出現・終了・まもなく終了で再生されます。メンバーごとに通知したい場合はそのメンバーに音声を設定してください。メンバー Buff 自体の表示には影響しません。",
+    "いずれかのメンバーが有効な間 1 枠で表示します。欠けているメンバーがいればそのメンバーを暗く表示して「欠落」と示し（複数ある場合は先に並んでいるもの）、いなければ残り時間が最短のメンバーをそのアイコン・時間・スタック数で表示します。バフ稼働率はいずれかのメンバーが有効な時間で集計し、音声は複合全体の出現・終了・まもなく終了で再生されます。メンバーごとに通知したい場合は、バフ設定で複合を展開し、そのメンバーに音声を設定してください。メンバー Buff 自体の表示には影響しません。",
+  "skillMonitor.buff.composite.modeSequence": "順番に引き継ぎ",
+  "skillMonitor.buff.composite.conditionSequence":
+    "順番に引き継ぎ：有効なメンバーを順番に表示、すべて終了したら非表示",
+  "skillMonitor.buff.composite.conditionSequenceReady":
+    "順番に引き継ぎ：有効なメンバーを順番に表示、すべて終了したら「準備完了」",
+  "skillMonitor.buff.composite.hintSequence":
+    "メンバーの並び順で最初に有効なメンバーを表示します。効果 Buff を先に、そのクールダウン Buff を後に追加すると、効果中は効果を、効果が終わると同じ行でクールダウンを表示します。名前・時間・スタック数はそのメンバーに従います。名前を変えたい場合は、バフ設定で複合を展開し「メンバー」で名前を変更してください。文字のみで表示します。すべてのメンバーが終了すると非表示、または下のオプションで「準備完了」を表示します。バフ稼働率はいずれかのメンバーが有効な時間で集計し、音声は複合全体で再生されます：開始 = 最初のメンバーの出現、終了 = すべてのメンバーの終了（準備完了）、まもなく終了 = 最後に終わるメンバーの期限前。複合のアラートはすべての段階のカウントダウンに適用されます。メンバー Buff 自体の表示には影響しません。",
+  "skillMonitor.buff.composite.showReady":
+    "すべてのメンバーが終了したら「準備完了」を表示",
+  "skillMonitor.buff.composite.moveEarlier": "前へ移動",
   "skillMonitor.buff.composite.save": "複合を保存",
   "skillMonitor.buff.composite.deleteTitle": "複合「{name}」を削除しますか？",
   "skillMonitor.buff.composite.deleteDescription":
@@ -2344,6 +2356,7 @@ export const jaJPMessages = {
   "gameOverlay.buff.stateInactive": "無効",
   "gameOverlay.buff.memberMissing": "欠落",
   "gameOverlay.buff.focusMember": "{composite}・{member}",
+  "gameOverlay.buff.ready": "準備完了",
   "gameOverlay.timer.seconds": "{value}秒",
   "gameOverlay.timer.minutes": "{value}分",
   "gameOverlay.timer.hours": "{value}時間",
@@ -3506,6 +3519,11 @@ export const jaJPMessages = {
   "buffSettings.name": "名前",
   "buffSettings.icon": "アイコン",
   "buffSettings.shared": "全プロファイル共通",
+  "buffSettings.members": "メンバー",
+  "buffSettings.membersHint":
+    "メンバーの追加・削除、並び順、表示方法は「Buff モニター → 複合 Buff」で変更します",
+  "buffSettings.memberAlertNote":
+    "複合のメンバーとしてのみ表示される場合、カウントダウン警告は複合に従います。複合で設定してください。",
   "buffSettings.alert": "カウントダウン警告",
   "buffSettings.alertAdd": "警告を追加",
   "buffSettings.alertRemove": "警告を削除",
