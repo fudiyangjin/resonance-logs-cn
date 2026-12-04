@@ -34,6 +34,7 @@ Buff icons (each Buff in individual mode, each group in grouped mode) appear in 
 ![Class counter examples](../../../shared/img/monitor/resource_2.en-US.png)
 
 - The "three healing flowers" countdown of the Verdant Oracle's Lifebind specialization is also a separate section.
+- Stormblade Moonstrike's "Divine Sickle" is a separate section shown as one circle: the outer ring and the number in the middle are the stacks, and the ring closes at 21 stacks; while you hold a Divine Sickle the centre turns purple. A purple centre with a closed ring means you can fire two in a row. It is hidden while neither buff is present.
 
 ![Healing flowers countdown in the resource area](../../../shared/img/changelog/v0.2.4_1.gif)
 

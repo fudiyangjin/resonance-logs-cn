@@ -1,7 +1,7 @@
 import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
 import { expandBuffSelection } from "$lib/config/buff-name-table";
 import { getResourceBarBuffIds } from "$lib/resource-bar";
-import { isFlowerSectionVisible } from "$lib/resource-sections";
+import { shownResourceOwnedBuffIds } from "$lib/resource-sections";
 import {
   ensureBuffCoverageEntries,
   ensureBuffGroups,
@@ -9,7 +9,6 @@ import {
 } from "$lib/skill-monitor-normalize";
 import {
   getDefaultMonitoredBuffIds,
-  getResourceOwnedBuffIds,
   getSeasonCultivateFactorConfiguredEffectBuffIds,
   getSeasonNodeBuffIds,
 } from "$lib/skill-mappings";
@@ -112,11 +111,9 @@ export function buildConfiguredBuffPlan(
       .filter((entry) => entry.showInLive)
       .map((entry) => entry.buffId),
   );
-  // The flower rotation section draws these itself; only while it is shown,
-  // so hiding it restores the ordinary behaviour.
-  const flowerIds = isFlowerSectionVisible(profile)
-    ? validIdSet(getResourceOwnedBuffIds(profile.selectedClass))
-    : EMPTY_IDS;
+  // The flower rotation and stack ring sections draw these themselves; only
+  // while shown, so hiding one restores the ordinary behaviour.
+  const resourceSectionIds = validIdSet(shownResourceOwnedBuffIds(profile));
   // The weapon bar reads its unlock and timer buffs; they are published but
   // stay ordinary buffs everywhere else.
   const resourceBarIds =
@@ -135,7 +132,7 @@ export function buildConfiguredBuffPlan(
     addIds(catchAllExcludedIds, factorIds);
   }
   if (showCoverage) addIds(catchAllExcludedIds, liveCoverageIds);
-  addIds(catchAllExcludedIds, flowerIds);
+  addIds(catchAllExcludedIds, resourceSectionIds);
 
   const monitorAll =
     (profile.buffDisplayMode === "grouped" &&
@@ -155,7 +152,7 @@ export function buildConfiguredBuffPlan(
             ...customBuffIds,
             ...factorIds,
             ...liveCoverageIds,
-            ...flowerIds,
+            ...resourceSectionIds,
             ...resourceBarIds,
             ...validIdSet(getDefaultMonitoredBuffIds(profile.selectedClass)),
           ]),

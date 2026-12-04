@@ -8,7 +8,10 @@ import type {
   MonsterMonitorConfig,
   SkillMonitorProfile,
 } from "$lib/settings-store";
-import { getResourceCountdownBuffIds } from "$lib/skill-mappings";
+import {
+  getResourceCountdownBuffIds,
+  getResourceStackRingBuffIds,
+} from "$lib/skill-mappings";
 
 export type BuffUsage =
   /** An icon of its own (individual mode). */
@@ -54,7 +57,10 @@ export function skillBuffUsages(
   for (const entry of profile.buffCoverageEntries ?? []) {
     add(entry.buffId, { kind: "coverage" });
   }
-  for (const buffId of getResourceCountdownBuffIds(profile.selectedClass)) {
+  for (const buffId of [
+    ...getResourceCountdownBuffIds(profile.selectedClass),
+    ...getResourceStackRingBuffIds(profile.selectedClass),
+  ]) {
     add(buffId, { kind: "resource" });
   }
   for (const buffId of profile.buffPriorityIds ?? []) {

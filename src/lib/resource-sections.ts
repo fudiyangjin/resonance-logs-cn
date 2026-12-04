@@ -8,9 +8,11 @@ import { t } from "$lib/i18n/index.svelte";
 import { getFightResTemplate, RES_MAX_ID_OFFSET } from "$lib/resource-bar";
 import { getResourceBarLayout } from "$lib/resource-bar-layouts";
 import {
-  findFlowerRotationResources,
+  findResourcesByClass,
+  getResourceOwnedBuffIds,
   getResourceSectionKey,
   type FlowerRotationResourceDefinition,
+  type StackRingResourceDefinition,
 } from "$lib/skill-mappings";
 
 export const DEFAULT_RESOURCE_SECTION_POSITION: Point = { x: 40, y: 170 };
@@ -24,8 +26,8 @@ export const PROFESSION_COUNT_SECTION_KEY = "professionCount";
 /**
  * What a section draws. The weapon bar's two halves, the flame berserker's
  * crimson mark orb and the shield knight's side bar come from the class's
- * fight resource template; the flower rotation is hand configured in
- * `class_resources.json`.
+ * fight resource template; the flower rotation and the stack rings are hand
+ * configured in `class_resources.json`.
  */
 export type ResourceSectionContent =
   | { type: "bar" }
@@ -33,6 +35,7 @@ export type ResourceSectionContent =
   | { type: "dots" }
   | { type: "siderLine" }
   | { type: "flowerRotation"; definition: FlowerRotationResourceDefinition }
+  | { type: "stackRing"; definition: StackRingResourceDefinition }
   | { type: "professionCount" };
 
 export type ResourceSection = {
@@ -98,7 +101,9 @@ function sectionEntries(classKey: string): SectionEntry[] {
       content: { type: "siderLine" },
     });
   }
-  for (const definition of findFlowerRotationResources(classKey)) {
+  const resources = findResourcesByClass(classKey);
+  for (const definition of resources) {
+    if (definition.type !== "flowerRotation") continue;
     result.push({
       key: getResourceSectionKey(definition),
       label: definition.label,
@@ -110,6 +115,16 @@ function sectionEntries(classKey: string): SectionEntry[] {
     label: t("gameOverlay.resource.section.professionCount"),
     content: { type: "professionCount" },
   });
+  // After the counter, so sections without a stored position keep the
+  // stacked default they had before stack rings existed.
+  for (const definition of resources) {
+    if (definition.type !== "stackRing") continue;
+    result.push({
+      key: getResourceSectionKey(definition),
+      label: definition.label,
+      content: { type: "stackRing", definition },
+    });
+  }
   return result;
 }
 
@@ -213,20 +228,21 @@ export function resetResourceSectionLayouts(
 }
 
 /**
- * True when the flower rotation section is actually rendered: master resource
- * toggle on and the section itself not hidden. Drives buff mutual exclusion.
+ * Buffs drawn by the hand-configured sections that are actually rendered:
+ * master resource toggle on and the section itself not hidden. They are
+ * published and kept out of the monitor-all catch-all; hiding a section
+ * returns its buffs to the ordinary behaviour.
  */
-export function isFlowerSectionVisible(
+export function shownResourceOwnedBuffIds(
   profile: ProfileLayoutSource & {
     overlayVisibility?: { showResourceGroup?: boolean };
   },
-): boolean {
-  if (profile.overlayVisibility?.showResourceGroup !== true) return false;
-  const flowerSections = ensureResourceSections(profile).filter(
-    (section) => section.content.type === "flowerRotation",
-  );
-  return (
-    flowerSections.length > 0 &&
-    flowerSections.every((section) => section.layout.visible)
+): number[] {
+  if (profile.overlayVisibility?.showResourceGroup !== true) return [];
+  return ensureResourceSections(profile).flatMap(({ content, layout }) =>
+    layout.visible &&
+    (content.type === "flowerRotation" || content.type === "stackRing")
+      ? getResourceOwnedBuffIds(content.definition)
+      : [],
   );
 }

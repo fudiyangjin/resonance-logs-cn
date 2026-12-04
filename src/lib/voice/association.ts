@@ -38,7 +38,10 @@ import {
   type MechanicVoiceConfigMap,
   type UserCounterRule,
 } from "$lib/settings-store";
-import { getResourceCountdownBuffIds } from "$lib/skill-mappings";
+import {
+  getResourceCountdownBuffIds,
+  getResourceStackRingBuffIds,
+} from "$lib/skill-mappings";
 import {
   counterSlotSupportsExpiry,
   counterSlotSupportsThreshold,
@@ -140,22 +143,25 @@ export type CompositeMembers = readonly Pick<
 
 /**
  * Whether a local buff may carry a voice binding: one the page shows by
- * name (`skillBuffKeeper`), or a member of a composite it shows, whose row
- * names the member. Members get no alert rule of their own there: the
- * composite's row lights up by the composite's rule.
+ * name (`skillBuffKeeper`), a member of a composite it shows, whose row
+ * names the member, or a buff a class resource stack ring draws. Neither
+ * gets an alert rule of its own there: the composite's row lights up by the
+ * composite's rule, and the ring draws no alert.
  */
 export function skillBuffVoiceKeeper(
   profile: SkillBuffDisplaySlice,
   composites: CompositeMembers,
 ): (buffId: number) => boolean {
   const shown = skillBuffKeeper(profile);
-  const members = new Set<number>();
+  const voiceOnly = new Set<number>(
+    getResourceStackRingBuffIds(profile.selectedClass),
+  );
   for (const composite of list(composites)) {
     if (composite && shown(composite.id)) {
-      for (const id of list(composite.memberIds)) members.add(id);
+      for (const id of list(composite.memberIds)) voiceOnly.add(id);
     }
   }
-  return (buffId) => shown(buffId) || members.has(buffId);
+  return (buffId) => shown(buffId) || voiceOnly.has(buffId);
 }
 
 /** Base skill ids of the DBM entries (the DBM list is the alias list). */

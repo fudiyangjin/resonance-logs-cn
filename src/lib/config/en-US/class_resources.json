@@ -5,5 +5,12 @@
       "countdownBuffId": 2202716,
       "label": "Bloom"
     }
+  ],
+  "stormblade": [
+    {
+      "type": "stackRing",
+      "stackBuffId": 2200602,
+      "label": "Divine Sickle"
+    }
   ]
 }

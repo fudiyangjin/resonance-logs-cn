@@ -13,6 +13,7 @@
   import HudPanel from "../hud-overlay/HudPanel.svelte";
   import { resourceSectionTarget } from "./game-layout-targets";
   import ResourceSiderLine from "./ResourceSiderLine.svelte";
+  import StackRingCell from "./StackRingCell.svelte";
   import {
     buffMap,
     fightResMap,
@@ -46,6 +47,8 @@
         <div class="resource-section-body">
           {#if content.type === "flowerRotation"}
             <FlowerRotationCell resource={content.definition} />
+          {:else if content.type === "stackRing"}
+            <StackRingCell resource={content.definition} />
           {:else if content.type === "professionCount"}
             <ProfessionCountCell />
           {:else if layout && bar}

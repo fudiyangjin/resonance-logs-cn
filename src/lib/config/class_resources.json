@@ -24,5 +24,14 @@
         }
       ]
     }
+  ],
+  "stormblade": [
+    {
+      "type": "stackRing",
+      "label": "神罚之镰",
+      "stackBuffId": 2200602,
+      "threshold": 21,
+      "chargeBuffId": 2200601
+    }
   ]
 }

@@ -44,6 +44,15 @@ describe("skillBuffUsages", () => {
     expect(usages.get(3)).toEqual([{ kind: "panel", name: "P", index: 0 }]);
     expect(usages.get(9)).toEqual([{ kind: "pinned" }]);
   });
+
+  it("lists the class resource buffs, the stack ring's included", () => {
+    const usages = skillBuffUsages({
+      ...createDefaultSkillMonitorProfile("test"),
+      selectedClass: "stormblade",
+    });
+    expect(usages.get(2200602)).toEqual([{ kind: "resource" }]);
+    expect(usages.get(2200601)).toEqual([{ kind: "resource" }]);
+  });
 });
 
 describe("monsterBuffUsages", () => {

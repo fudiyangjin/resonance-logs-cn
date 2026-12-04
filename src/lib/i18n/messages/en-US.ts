@@ -3556,8 +3556,8 @@ export const enUSMessages = {
   "buffSettings.members": "Members",
   "buffSettings.membersHint":
     "Add, remove or reorder members and change the display under Buff Monitor → Composite Buffs",
-  "buffSettings.memberAlertNote":
-    "Shown only through its composite, this buff uses the composite's countdown alert: set it on the composite.",
+  "buffSettings.voiceOnlyAlertNote":
+    "Shown only as a composite member or in a resource stack ring, this buff has no countdown alert of its own; for a composite member, set it on the composite.",
   "buffSettings.alert": "Countdown alert",
   "buffSettings.alertAdd": "Add alert",
   "buffSettings.alertRemove": "Remove alert",

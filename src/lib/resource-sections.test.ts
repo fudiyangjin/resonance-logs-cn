@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   RESOURCE_SECTION_STACK_OFFSET,
   ensureResourceSections,
-  isFlowerSectionVisible,
   resetResourceSectionLayouts,
+  shownResourceOwnedBuffIds,
   updateResourceSectionLayout,
 } from "./resource-sections";
 import type { SkillMonitorProfile } from "./settings-store";
@@ -42,7 +42,12 @@ describe("ensureResourceSections", () => {
       ensureResourceSections(profile({ selectedClass: "stormblade" })).map(
         (section) => section.key,
       ),
-    ).toEqual(["bar:12051:12057", "charges:12041:12047", "professionCount"]);
+    ).toEqual([
+      "bar:12051:12057",
+      "charges:12041:12047",
+      "professionCount",
+      "stackRing:2200602",
+    ]);
     expect(
       ensureResourceSections(profile({ selectedClass: "shield_knight" })).map(
         (section) => section.content.type,
@@ -173,29 +178,39 @@ describe("resetResourceSectionLayouts", () => {
   });
 });
 
-describe("isFlowerSectionVisible", () => {
+describe("shownResourceOwnedBuffIds", () => {
+  const hidden = (key: string) => ({
+    resourceSectionLayouts: {
+      [key]: { position: { x: 0, y: 0 }, scale: 1, visible: false },
+    },
+  });
+
   it("requires the master toggle and the section toggle", () => {
-    expect(isFlowerSectionVisible(profile())).toBe(true);
+    expect(shownResourceOwnedBuffIds(profile())).toEqual([
+      2202716, 2202713, 2202714, 2202715,
+    ]);
     expect(
-      isFlowerSectionVisible(
+      shownResourceOwnedBuffIds(
         profile({ overlayVisibility: { showResourceGroup: false } } as never),
       ),
-    ).toBe(false);
+    ).toEqual([]);
     expect(
-      isFlowerSectionVisible(
-        profile({
-          resourceSectionLayouts: {
-            "flowerRotation:2202716": {
-              position: { x: 0, y: 0 },
-              scale: 1,
-              visible: false,
-            },
-          },
-        }),
+      shownResourceOwnedBuffIds(profile(hidden("flowerRotation:2202716"))),
+    ).toEqual([]);
+    expect(
+      shownResourceOwnedBuffIds(profile({ selectedClass: "wind_knight" })),
+    ).toEqual([]);
+  });
+
+  it("covers the stack ring's stack and charge buffs", () => {
+    const stormblade = { selectedClass: "stormblade" };
+    expect(shownResourceOwnedBuffIds(profile(stormblade))).toEqual([
+      2200602, 2200601,
+    ]);
+    expect(
+      shownResourceOwnedBuffIds(
+        profile({ ...stormblade, ...hidden("stackRing:2200602") }),
       ),
-    ).toBe(false);
-    expect(
-      isFlowerSectionVisible(profile({ selectedClass: "wind_knight" })),
-    ).toBe(false);
+    ).toEqual([]);
   });
 });

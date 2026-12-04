@@ -166,6 +166,26 @@ describe("pruneSkillProfileVoice", () => {
     });
   });
 
+  it("keeps a stack ring buff's binding but no alert rule", () => {
+    const rule = { thresholdSeconds: 3, highlightColor: "#f00", flash: true };
+    const profile = skillProfile({
+      selectedClass: "stormblade",
+      buffVoiceConfigs: {
+        "2200601": { gained: on },
+        "2200602": { gained: on },
+      },
+    });
+    expect(pruneSkillProfileVoice(profile, [])).toBe(profile);
+    expect(
+      [2200601, 2200602, 1].map(skillBuffVoiceKeeper(profile, [])),
+    ).toEqual([true, true, false]);
+    const pruned = pruneSkillBuffAlerts({
+      ...profile,
+      buffAlerts: { "2200601": rule, "2200602": rule },
+    });
+    expect(pruned.buffAlerts).toEqual({});
+  });
+
   it("returns the profile itself when nothing is dissociated, and is idempotent", () => {
     const skillVoiceConfigs = { "1420": { cast: on } };
     const profile = skillProfile({ skillVoiceConfigs });

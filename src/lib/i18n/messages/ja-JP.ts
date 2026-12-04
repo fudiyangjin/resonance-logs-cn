@@ -3522,8 +3522,8 @@ export const jaJPMessages = {
   "buffSettings.members": "メンバー",
   "buffSettings.membersHint":
     "メンバーの追加・削除、並び順、表示方法は「Buff モニター → 複合 Buff」で変更します",
-  "buffSettings.memberAlertNote":
-    "複合のメンバーとしてのみ表示される場合、カウントダウン警告は複合に従います。複合で設定してください。",
+  "buffSettings.voiceOnlyAlertNote":
+    "複合のメンバー、またはリソースのスタックリングとしてのみ表示される場合、独自のカウントダウン警告はありません。複合のメンバーは複合で設定してください。",
   "buffSettings.alert": "カウントダウン警告",
   "buffSettings.alertAdd": "警告を追加",
   "buffSettings.alertRemove": "警告を削除",

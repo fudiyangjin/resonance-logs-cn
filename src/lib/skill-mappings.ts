@@ -78,10 +78,27 @@ export type FlowerRotationResourceDefinition = {
 };
 
 /**
+ * One circle for a buff whose layers build toward a charge the server grants
+ * as a separate buff: the ring is `stackBuffId`'s layers over `threshold`,
+ * the filled disc is whether `chargeBuffId` is held. Each part mirrors one
+ * buff; the server decides when the charge is granted and the stack restarts.
+ */
+export type StackRingResourceDefinition = {
+  type: "stackRing";
+  label: string;
+  stackBuffId: number;
+  /** Layers that fill the ring. */
+  threshold: number;
+  chargeBuffId?: number;
+};
+
+/**
  * Hand-configured class resource entries (`class_resources.json`). The weapon
  * bar itself is table driven, see `resource-bar.ts`.
  */
-export type ResourceDefinition = FlowerRotationResourceDefinition;
+export type ResourceDefinition =
+  | FlowerRotationResourceDefinition
+  | StackRingResourceDefinition;
 
 export type ResourceRequirement = {
   resourceId: number;
@@ -358,10 +375,15 @@ function derivationKey(
 function resourceKey(item: {
   type?: string;
   countdownBuffId?: number;
+  stackBuffId?: number;
 }): string | null {
-  if (item.type !== "flowerRotation") return null;
-  const countdownBuffId = numberKey(item.countdownBuffId);
-  return countdownBuffId === null ? null : `flowerRotation:${countdownBuffId}`;
+  const id =
+    item.type === "flowerRotation"
+      ? numberKey(item.countdownBuffId)
+      : item.type === "stackRing"
+        ? numberKey(item.stackBuffId)
+        : null;
+  return id === null ? null : `${item.type}:${id}`;
 }
 
 /** Stable identity of a class resource entry, used for per-section overlay layout. */
@@ -944,30 +966,36 @@ export function findResourcesByClass(
   return getClassResourceMap(locale)[classKey] || [];
 }
 
-export function findFlowerRotationResources(
-  classKey: string,
-  locale = getLocale(),
-): FlowerRotationResourceDefinition[] {
-  return findResourcesByClass(classKey, locale);
-}
-
 /**
- * Buff ids rendered live by the class resource panel (locale independent).
- * The ordinary buff area yields to these so a flower is never drawn twice.
+ * Buff ids one hand-configured resource section draws. While the section is
+ * shown they are published and the monitor-all catch-all yields to them, so
+ * nothing is drawn twice.
  */
-export function getResourceOwnedBuffIds(classKey: string): number[] {
-  const result: number[] = [];
-  for (const resource of CLASS_RESOURCES[classKey] ?? []) {
-    if (resource.type !== "flowerRotation") continue;
-    result.push(resource.countdownBuffId);
-    for (const petal of resource.petals) result.push(petal.buffBaseId);
+export function getResourceOwnedBuffIds(
+  resource: ResourceDefinition,
+): number[] {
+  if (resource.type === "stackRing") {
+    return resource.chargeBuffId === undefined
+      ? [resource.stackBuffId]
+      : [resource.stackBuffId, resource.chargeBuffId];
   }
-  return result;
+  return [
+    resource.countdownBuffId,
+    ...resource.petals.map((petal) => petal.buffBaseId),
+  ];
 }
 
 export function getResourceCountdownBuffIds(classKey: string): number[] {
   return (CLASS_RESOURCES[classKey] ?? []).flatMap((resource) =>
     resource.type === "flowerRotation" ? [resource.countdownBuffId] : [],
+  );
+}
+
+/** The stack and charge buffs of the class's stack rings. The ring draws no
+ * alert, so they may carry a voice binding but no alert rule. */
+export function getResourceStackRingBuffIds(classKey: string): number[] {
+  return (CLASS_RESOURCES[classKey] ?? []).flatMap((resource) =>
+    resource.type === "stackRing" ? getResourceOwnedBuffIds(resource) : [],
   );
 }
 

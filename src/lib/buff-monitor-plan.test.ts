@@ -283,4 +283,28 @@ describe("configured buff monitor plan", () => {
       );
     }
   });
+
+  it("publishes the stack ring's buffs only while its section is shown", () => {
+    const ringProfile = (sectionVisible: boolean) => {
+      const value = withVisibility(withMonitorAll(profile()), {
+        showResourceGroup: true,
+      });
+      value.selectedClass = "stormblade";
+      value.resourceSectionLayouts = {
+        "stackRing:2200602": { visible: sectionVisible },
+      };
+      return value;
+    };
+
+    const shownPlan = buildConfiguredBuffPlan(ringProfile(true));
+    expect(shownPlan.publishedIds).toEqual(
+      expect.arrayContaining([2200601, 2200602]),
+    );
+    expect(isOrdinaryBuff(shownPlan, 2200602)).toBe(false);
+    expect(isOrdinaryBuff(shownPlan, 2200601)).toBe(false);
+
+    const hiddenPlan = buildConfiguredBuffPlan(ringProfile(false));
+    expect(hiddenPlan.publishedIds).not.toContain(2200602);
+    expect(isOrdinaryBuff(hiddenPlan, 2200602)).toBe(true);
+  });
 });

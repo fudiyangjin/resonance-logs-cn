@@ -113,7 +113,7 @@ Each profile has one **{{ui:priorityList.title}}** list, and individual icons, e
 
 The **{{ui:buffSettings.tab}}** sub-tab gathers each Buff's name, icon, countdown alert and voice in one place:
 
-- It lists every Buff this profile uses (individual icons, groups, [Custom Monitor](./custom-panel.md), [Buff Coverage](./buff-coverage.md), resource bar countdowns, the shown-first list), one row each, with where it is used and what is set; expand a row to edit it in place;
+- It lists every Buff this profile uses (individual icons, groups, [Custom Monitor](./custom-panel.md), [Buff Coverage](./buff-coverage.md), resource bar countdowns and stack rings, the shown-first list), one row each, with where it is used and what is set; expand a row to edit it in place;
 - The **⚙** on a Buff in other tabs opens the same editor;
 - The search box at the top filters the list by name or ID and also lists matching Buffs that are not on it; click one to open it in place. Buffs watched through a category are not listed one by one; search here to set one up on its own;
 - Any Buff can get a name and icon, monitored or not;
@@ -135,7 +135,7 @@ Buffs that come from a Fantasy are shown as "Name | Tier n" when the Fantasy's t
 
 Under **{{ui:buffSettings.alert}}**, click **{{ui:buffSettings.alertAdd}}** to set a threshold: when the remaining time is ≤ the set number of seconds, it is highlighted in the chosen color, optionally **flashing**. Type the seconds directly (0.1–60, in 0.1 s steps); the value applies when you press Enter or click elsewhere. Good for watching boosts that are about to drop.
 
-Alerts belong to the current profile. A Buff needs to be in a display area (individual icons, a category, a group, Custom Monitor, the resource bar) or on the shown-first list before it can have an alert or voice; once it is removed from all of them, its alert and voice are removed too. Being listed only in [Buff Coverage](./buff-coverage.md) does not count.
+Alerts belong to the current profile. A Buff needs to be in a display area (individual icons, a category, a group, Custom Monitor, the resource bar) or on the shown-first list before it can have an alert or voice; once it is removed from all of them, its alert and voice are removed too. Being listed only in [Buff Coverage](./buff-coverage.md) does not count. Buffs drawn by a resource stack ring (such as the two buffs of Moonstrike's "Divine Sickle") can only have voice: the ring shows no alert.
 
 ### Voice announcements
 

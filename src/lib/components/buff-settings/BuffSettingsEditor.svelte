@@ -2,7 +2,7 @@
   Everything about one buff: its name and icon (shared by every page and
   profile, for any buff), and the page's alert rule and voice binding for
   it, which only a buff the page shows can have (a member of a composite it
-  shows: the binding alone). The same editor opens in the buff settings tab
+  shows, or a buff a resource stack ring draws: the binding alone). The same editor opens in the buff settings tab
   and from any buff row elsewhere; a composite's lists its members' rows,
   each opening this editor for the member.
 -->
@@ -178,7 +178,7 @@
     </div>
   {:else if voiceSubject}
     <p class="text-muted-foreground text-xs">
-      {t("buffSettings.memberAlertNote")}
+      {t("buffSettings.voiceOnlyAlertNote")}
     </p>
   {/if}
 

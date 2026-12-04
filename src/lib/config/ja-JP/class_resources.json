@@ -5,5 +5,12 @@
       "countdownBuffId": 2202716,
       "label": "花株"
     }
+  ],
+  "stormblade": [
+    {
+      "type": "stackRing",
+      "stackBuffId": 2200602,
+      "label": "審罰鎌"
+    }
   ]
 }

@@ -3315,8 +3315,8 @@ export const zhCNMessages = {
   "buffSettings.members": "成员",
   "buffSettings.membersHint":
     "增删成员、调整顺序和显示方式在「Buff监控 → 组合 Buff」中修改",
-  "buffSettings.memberAlertNote":
-    "只作为组合成员显示时，倒计时告警跟随组合，请在组合上设置。",
+  "buffSettings.voiceOnlyAlertNote":
+    "只作为组合成员、或只在资源区的计数圆环中显示时，没有自己的倒计时告警；组合成员的告警请在组合上设置。",
   "buffSettings.alert": "倒计时告警",
   "buffSettings.alertAdd": "添加告警",
   "buffSettings.alertRemove": "关闭告警",
