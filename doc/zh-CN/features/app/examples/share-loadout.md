@@ -8,7 +8,7 @@
 
 1. 打开 **{{ui:routes.tools.loadouts}}**，在要分享的方案右侧点分享图标（**{{ui:share.entry.share}}**）。
 2. 勾选要分享的内容（默认全选；只想分享 Boss 播报时，只留 Boss DBM 相关的条目）。用到的组合 Buff、分组和计数器会自动带上，不用自己找。
-3. 填写标题和简介，下一步。
+3. 填写标题和简介，选择**{{ui:share.market.language.label}}**（标题、简介和自定义语音文字用的语言，默认当前界面语言），下一步。
 4. 确认页列出会自动处理的内容。如果播报用了你自己 [导入的音效](../../voice/voices.md#方式四导入现成音频)，保持 「附带自定义音频」 勾选，音效会一起带上。
 5. 点 **{{ui:share.market.publish.button}}**，把得到的 `RL-XXXX-XXXX` 分享码发给队友。不想上传时，也可以点 **{{ui:share.publish.exportFile}}** 得到 `.rlshare.json` 文件，或点 **{{ui:share.publish.copyText}}**。想同时公开到方案市场，勾选 **{{ui:share.market.publish.public}}** 后还能加截图，见 [方案市场](../loadouts.md#方案市场)。
 

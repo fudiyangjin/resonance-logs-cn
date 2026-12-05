@@ -38,7 +38,7 @@
 
 可以分享一整套方案，也可以只分享其中几项，比如一个副本的 Boss 时间轴和语音。
 
-- **{{ui:share.entry.share}}**：每套方案右侧的分享图标。勾选要分享的内容（默认全选）→ 填写标题和简介 → 确认后 **{{ui:share.market.publish.button}}**、**{{ui:share.publish.exportFile}}** 或 **{{ui:share.publish.copyText}}**。被勾选内容用到的组合 Buff、分组和计数器会自动一起打包。
+- **{{ui:share.entry.share}}**：每套方案右侧的分享图标。勾选要分享的内容（默认全选）→ 填写标题、简介和语言 → 确认后 **{{ui:share.market.publish.button}}**、**{{ui:share.publish.exportFile}}** 或 **{{ui:share.publish.copyText}}**。被勾选内容用到的组合 Buff、分组和计数器会自动一起打包。
 - **{{ui:loadout.page.importButton}}**：选择文件或粘贴文本（分享码在 **{{ui:routes.tools.market}}** 页打开，见 [方案详情页](#方案详情页)），然后：
   1. 选择导入到当前配装、其他配装或 **{{ui:share.import.targetNew}}**；
   2. 勾选要导入的条目，每项标有「{{ui:share.state.new}} / {{ui:share.state.differs}} / {{ui:share.state.same}}」。合并到已有配装时默认只勾选监控内容，面板外观和位置默认不动：你已有的分组、区域和面板保留自己的位置和大小，只更新内容。目标配装和其他配装共用某个子方案时，向导会列出会一起改变的配装；列表已满（例如技能监控最多 10 个）时，放不下的条目会标出来，不会导入；
@@ -56,7 +56,7 @@
 ### 分享码
 
 - 确认页点 **{{ui:share.market.publish.button}}**：内容上传到 bptimer.cn，得到形如 `RL-XXXX-XXXX` 的分享码。拿到分享码的人都能在客户端查看和导入。
-- 左侧栏 **{{ui:routes.tools.market}}** 页：输入别人的分享码，打开 [方案详情页](#方案详情页)；**{{ui:share.market.mine.title}}** 列出你发布过的分享，可以复制分享码、**{{ui:share.market.mine.newVersion}}**（分享码不变，别人再查找时拿到新版本）、修改标题简介或删除。删除只让分享码失效，已经导入的人不受影响。
+- 左侧栏 **{{ui:routes.tools.market}}** 页：输入别人的分享码，打开 [方案详情页](#方案详情页)；**{{ui:share.market.mine.title}}** 列出你发布过的分享，可以复制分享码、**{{ui:share.market.mine.newVersion}}**（分享码不变，别人再查找时拿到新版本）、修改标题、简介、语言或删除。删除只让分享码失效，已经导入的人不受影响。
 - 附带的自定义音频每个版本合计不超过 30 MB。导出文件和复制文本整体不超过 48 MB（自定义音频和伤害数字字体占大头）。伤害数字字体只传字体名：对方有同名字体时使用，没有时用默认字体（导出文件仍然带字体）。
 - 分享归属于本机的匿名凭证。重装或换电脑前，在 [应用设置](./README.md#通用) 的 **{{ui:appSettings.authorCredential.title}}** 中导出，之后导入即可继续管理。
 
@@ -73,7 +73,7 @@
 
 方案市场开放后，**{{ui:routes.tools.market}}** 页会多出 **{{ui:share.market.tabs.discover}}** 标签：
 
-- **找方案**：按专精（默认 **{{ui:share.market.discover.specAny}}**，可改成当前专精或任一专精）、内容、排序和关键词筛选，点卡片上的标签按标签搜索；卡片显示作者的第一张截图。点开卡片进入 [方案详情页](#方案详情页)。
+- **找方案**：按专精（默认 **{{ui:share.market.discover.specAny}}**，可改成当前专精或任一专精）、语言（默认 **{{ui:share.market.discover.languageAny}}**）、内容、排序和关键词筛选，点卡片上的标签按标签搜索；卡片显示作者的第一张截图。点开卡片进入 [方案详情页](#方案详情页)。
 - **公开自己的方案**：生成分享码时勾选 **{{ui:share.market.publish.public}}** 并加上标签，或在 **{{ui:share.market.tabs.mine}}** 中点 **{{ui:share.market.mine.makePublic}}**。第一次公开要经过审核，期间显示「{{ui:share.market.status.pending}}」，分享码照常可用；通过后改标题、标签或发新版本都直接生效。没通过时会显示原因，修改后可以再次申请；不想公开了点 **{{ui:share.market.mine.makeUnlisted}}**。
 - **截图**：公开的方案可以在「{{ui:share.market.images.label}}」里加最多 4 张截图（选文件、拖入或 Ctrl+V 粘贴），上传前请遮挡角色名、UID 和聊天内容；之后在 **{{ui:share.market.tabs.mine}}** 编辑时可以换图，立即生效。只用分享码的方案不能带截图。
 - **作者昵称**：在 **{{ui:share.market.tabs.mine}}** 顶部设置，公开的方案上显示昵称而不是「玩家#xxxxxx」。

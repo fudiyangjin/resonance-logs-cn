@@ -1,17 +1,25 @@
 /**
  * @file What bptimer.cn offers: whether it runs the public market
  * (`MARKET_PUBLIC`) and where its blobs are served (screenshots, clips).
- * Until it answers, the app offers share codes only: no "Discover" tab and
- * no "make public" switch.
+ * Until it answers, the app offers share codes only ("make public" stays
+ * hidden); the market page still shows "Discover" unless the server said the
+ * market is closed, so its first page loads alongside this question.
  */
 import { commands } from "$lib/bindings";
 
-let open = $state(false);
+/** `null` until the server answered. */
+let open = $state<boolean | null>(null);
 let blobBase = $state("");
 let loading: Promise<void> | null = null;
 
+/** The server said the public market is open. */
 export function marketPublic(): boolean {
-  return open;
+  return open === true;
+}
+
+/** The server said the public market is closed. */
+export function marketClosed(): boolean {
+  return open === false;
 }
 
 /** Prefix of a blob's address; empty until the server answered. */

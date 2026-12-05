@@ -97,6 +97,7 @@ Idempotency-Key: <uuid made once per publish attempt>
   "visibility": "unlisted",
   "tags": ["S4", "老二"],
   "spec_cfg_id": null,
+  "language": "zh-CN",
   "class_key": null,
   "domains": ["monster"]
 }
@@ -113,6 +114,12 @@ Idempotency-Key: <uuid made once per publish attempt>
 - `spec_cfg_id`: the talent stage the share is for; `null` fits every spec.
   The app sends the loadout's spec only when the share has skill-monitor
   content. `class_key` is informational.
+- `language` (required): what the author's own text is written in (title,
+  summary, custom voice text): `zh-CN`, `en-US` or `ja-JP`, the app's
+  interface languages (`400 invalid_body` otherwise). The app asks for it on
+  every new share, public or not, defaulting to its interface language.
+  Listings published before the field existed took the `locale` of their
+  latest manifest.
 - `domains`: areas with monitored content (`skill`, `monster`, `live`,
   `damage`), for the market filter; unknown values are dropped.
 
@@ -130,7 +137,7 @@ Idempotency-Key: <uuid made once per publish attempt>
   blocklist (`422 content_rejected`).
 - `POST /v1/market/listings/{id}/revisions` takes `bundle_sha`, `manifest`,
   `changelog`, `app_version` and `domains`, and publishes version `rev + 1`
-  under the same code (owner only). Visibility, tags and spec stay; a public,
+  under the same code (owner only). Visibility, tags, spec and language stay; a public,
   approved listing shows the new version right away.
 
 ### Manifest
@@ -169,7 +176,7 @@ then trailing items, and records how many were left out in `truncated`.
   }
   ```
 
-  It also carries `nickname`, `visibility`, `tags`, `spec_cfg_id`, `domains`,
+  It also carries `nickname`, `visibility`, `tags`, `spec_cfg_id`, `language`, `domains`,
   `likes`, the card figures (`item_count`, `voice_bindings`, `clip_count`,
   `whole`) and `images` (see [Screenshots](#screenshots)); `review`,
   `review_note` and `state_note` only reach the author. `404 not_found` for an
@@ -235,7 +242,7 @@ thumbnail (both uploaded as `image/webp` blobs first):
 - Listings carry `images: [{full, thumb, width, height}]` (the picture's
   size); browse cards carry `cover` (the first one) or `null`.
 
-**`GET /v1/market/browse?q=&spec=&domain=&sort=&offset=&limit=`** (anonymous;
+**`GET /v1/market/browse?q=&spec=&domain=&lang=&sort=&offset=&limit=`** (anonymous;
 with a Bearer token every card also carries `liked`):
 
 - `q`: up to 64 characters, split on whitespace into at most 5 terms that
@@ -246,6 +253,9 @@ with a Bearer token every card also carries `liked`):
 - `spec`: listings for that spec plus listings for every spec
   (`spec_cfg_id IS NULL`).
 - `domain`: one of the four areas (`400 invalid_query` otherwise).
+- `lang`: `zh-CN`, `en-US` or `ja-JP`, listings in exactly that language
+  (`400 invalid_query` otherwise); empty or absent means any. The app
+  shows every language by default.
 - `sort`: `hot` (default), `new` (last update), `imports`, `likes`.
 - `limit` ≤ 30 (default 20), `offset` ≤ 10000.
 
@@ -254,7 +264,8 @@ with a Bearer token every card also carries `liked`):
   "items": [{
     "id": "k3j9…", "code": "AB12CD34", "display_code": "RL-AB12-CD34",
     "title": "S4 老二 机制", "summary": "", "author": "7QK2M0", "nickname": "青柠",
-    "tags": ["S4"], "spec_cfg_id": null, "domains": ["monster"], "kinds": { "dbm.skill": 2 },
+    "tags": ["S4"], "spec_cfg_id": null, "language": "zh-CN", "domains": ["monster"],
+    "kinds": { "dbm.skill": 2 },
     "rev": 2, "item_count": 3, "voice_bindings": 2, "clip_count": 1, "whole": false,
     "min_app": "0.0.0", "imports": 5, "likes": 1, "liked": false,
     "created_at": 1795500000, "updated_at": 1795540000
@@ -287,7 +298,7 @@ empty clears it). Shown instead of `玩家#XXXXXX` and searchable.
 | Request                                  | Body                    | Answer                      |
 | ---------------------------------------- | ----------------------- | --------------------------- |
 | `GET /v1/market/me/listings`             |                         | The author's listings, with `review`, `review_note` and `state_note` |
-| `POST /v1/market/listings/{id}/edit`     | `{title?, summary?, tags?, spec_cfg_id?, visibility?, images?}` | The listing; `spec_cfg_id: null` makes it fit every spec. One transaction; the client sends `images` only when they changed |
+| `POST /v1/market/listings/{id}/edit`     | `{title?, summary?, tags?, spec_cfg_id?, language?, visibility?, images?}` | The listing; `spec_cfg_id: null` makes it fit every spec. One transaction; the client sends `images` only when they changed |
 | `DELETE /v1/market/listings/{id}`        |                         | `204`; the code answers `410` |
 | `POST /v1/market/listings/{id}/imports`  | `{rev}`                 | `204`; counted once per token, listing and day |
 | `POST /v1/market/listings/{id}/reports`  | `{reason, detail}`      | `204`; `reason` ∈ `abuse`, `copyright`, `broken`, `other` |

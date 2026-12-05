@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * @file The public market: approved shares filtered by spec (any by
-   * default), area and keywords, sorted, paged with "show more". A card shows
+   * default), language (any by default), area and keywords, sorted, paged with "show more". A card shows
    * the share's first screenshot; opening it goes to the details page.
    */
   import { untrack } from "svelte";
@@ -15,7 +15,8 @@
   import { Input } from "$lib/components/ui/input";
   import { Skeleton } from "$lib/components/ui/skeleton";
   import { talentStageOptions } from "$lib/config/talent-stages";
-  import { formatDateTime, t, type MessageKey } from "$lib/i18n/index.svelte";
+  import { formatDateTime, t, type AppLocale, type MessageKey } from "$lib/i18n/index.svelte";
+  import { APP_LOCALES, LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout } from "$lib/loadouts.svelte.js";
   import { SETTINGS } from "$lib/settings-store";
   import { specLabel } from "$lib/share/names";
@@ -46,6 +47,8 @@
 
   /** `any` (the default) shows every spec; `current` follows the detected one. */
   let specMode = $state<"current" | "any" | number>("any");
+  /** Empty: every language. */
+  let language = $state<AppLocale | "">("");
   let domain = $state("");
   let sort = $state<(typeof SORTS)[number]>("hot");
   let cards = $state.raw<MarketCard[]>([]);
@@ -60,7 +63,9 @@
   );
   const appVersion = $derived(SETTINGS.appVersion.state.value);
   /** Anything narrows the list, so "nothing found" can offer to clear it. */
-  const filtered = $derived(query.trim() !== "" || specMode !== "any" || domain !== "");
+  const filtered = $derived(
+    query.trim() !== "" || specMode !== "any" || language !== "" || domain !== "",
+  );
   const blobBase = $derived(marketBlobBase());
 
   async function load(offset: number) {
@@ -71,6 +76,7 @@
         q: query,
         specCfgId,
         domain: domain || null,
+        language: language || null,
         sort,
         offset,
       });
@@ -91,6 +97,7 @@
   // Filters reload at once; typing waits a moment.
   $effect(() => {
     void specCfgId;
+    void language;
     void domain;
     void sort;
     untrack(() => void load(0));
@@ -109,6 +116,7 @@
   function clearFilters() {
     query = "";
     specMode = "any";
+    language = "";
     domain = "";
   }
 
@@ -165,6 +173,16 @@
       </option>
       {#each talentStageOptions() as option (option.cfgId)}
         <option value={String(option.cfgId)}>{specLabel(option.cfgId)}</option>
+      {/each}
+    </select>
+    <select
+      class="h-9 px-2 text-sm"
+      bind:value={language}
+      aria-label={t("share.market.language.label")}
+    >
+      <option value="">{t("share.market.discover.languageAny")}</option>
+      {#each APP_LOCALES as id (id)}
+        <option value={id}>{LOCALE_NATIVE_NAMES[id]}</option>
       {/each}
     </select>
     <select
@@ -248,6 +266,7 @@
                 date: formatDateTime(card.updatedAt * 1000, { dateStyle: "medium" }),
               })}
               {#if card.specCfgId != null}· {specLabel(card.specCfgId)}{/if}
+              · {LOCALE_NATIVE_NAMES[card.language]}
             </span>
             {#if card.summary}
               <p class="text-muted-foreground line-clamp-2 text-xs">{card.summary}</p>

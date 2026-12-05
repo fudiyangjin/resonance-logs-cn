@@ -18,7 +18,7 @@ use base64::Engine as _;
 use serde_json::{Value, json};
 
 use super::client::{MarketEditPatch, MarketService, PublishRequest};
-use super::public::{BrowseQuery, MarketImageRef};
+use super::public::{BrowseQuery, MarketImageRef, MarketLanguage};
 use super::tokens::{MemoryTokens, Tokens};
 
 struct Env {
@@ -113,6 +113,7 @@ fn publish_request(
         visibility: Some("public".into()),
         tags: vec!["E2E".into(), "S4".into()],
         spec_cfg_id: None,
+        language: MarketLanguage::JaJp,
         class_key: None,
         domains,
         images,
@@ -140,6 +141,7 @@ fn search(q: &str) -> BrowseQuery {
         q: q.into(),
         spec_cfg_id: None,
         domain: Some("monster".into()),
+        language: None,
         sort: "hot".into(),
         offset: 0,
     }
@@ -202,6 +204,15 @@ async fn market_round_trip_through_the_server() {
         (first.id.as_str(), Some(false))
     );
     assert_eq!((card.item_count > 0, card.clip_count), (true, 1));
+    assert_eq!(card.language, MarketLanguage::JaJp);
+    for (language, found) in [(MarketLanguage::JaJp, 1), (MarketLanguage::ZhCn, 0)] {
+        let query = BrowseQuery {
+            language: Some(language),
+            ..search("s4 e2e")
+        };
+        let page = market.browse(&reader, &query).await.unwrap();
+        assert_eq!(page.items.len(), found, "{language:?}");
+    }
     assert_eq!(
         card.cover.as_ref().map(|c| c.thumb.as_str()),
         Some(image.thumb.as_str())
@@ -251,8 +262,8 @@ async fn market_round_trip_through_the_server() {
     assert_eq!(latest[0].rev, 2);
     let listing = market.lookup(&first.code).await.unwrap();
     assert_eq!(
-        (listing.rev, listing.nickname.as_deref()),
-        (2, Some("E2E作者"))
+        (listing.rev, listing.nickname.as_deref(), listing.language),
+        (2, Some("E2E作者"), MarketLanguage::JaJp)
     );
     write(
         &env.dir,
@@ -274,13 +285,18 @@ async fn market_round_trip_through_the_server() {
         summary: own.summary.clone(),
         tags: own.tags.clone(),
         spec_cfg_id: None,
+        language: MarketLanguage::EnUs,
         visibility: None,
         images: None,
     };
     let edited = market.edit(&author, &own.id, patch).await.unwrap();
     assert_eq!(
-        (edited.title.as_str(), edited.review.as_deref()),
-        ("E2E 方案（改名）", Some("approved"))
+        (
+            edited.title.as_str(),
+            edited.review.as_deref(),
+            edited.language
+        ),
+        ("E2E 方案（改名）", Some("approved"), MarketLanguage::EnUs)
     );
     let page = market.browse(&reader, &search("改名")).await.unwrap();
     assert_eq!(page.items.len(), 1);

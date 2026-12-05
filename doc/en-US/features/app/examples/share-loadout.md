@@ -8,7 +8,7 @@ Related page: [Loadouts](../loadouts.md)
 
 1. Open **{{ui:routes.tools.loadouts}}** and click the share icon (**{{ui:share.entry.share}}**) on the right of the loadout.
 2. Tick what to share (everything by default; to share only the Boss announcements, keep just the Boss DBM items). Composite buffs, groups and counters the items use come along automatically.
-3. Add a title and description, then continue.
+3. Add a title and description, pick the **{{ui:share.market.language.label}}** they and any custom voice text are written in (your interface language by default), then continue.
 4. The confirm step lists what is handled for you. If your announcements use [sound effects you imported](../../voice/voices.md#method-4-import-existing-audio), keep **Include custom audio** ticked so they go along.
 5. Click **{{ui:share.market.publish.button}}** and send the `RL-XXXX-XXXX` code to your teammates. If you'd rather not upload, **{{ui:share.publish.exportFile}}** gives you a `.rlshare.json` file, or use **{{ui:share.publish.copyText}}**. To list it in the public market too, tick **{{ui:share.market.publish.public}}**; you can then add screenshots (see [Public market](../loadouts.md#public-market)).
 

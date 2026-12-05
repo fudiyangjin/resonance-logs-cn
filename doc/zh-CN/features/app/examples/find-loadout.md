@@ -6,7 +6,7 @@
 
 ## 找到并试用
 
-1. 打开 **{{ui:routes.tools.market}}** → **{{ui:share.market.tabs.discover}}**。专精默认 **{{ui:share.market.discover.specAny}}**；只想看月刃的方案时改成当前专精，列表里是月刃的方案和通用的方案（Boss 播报通常是通用的）。
+1. 打开 **{{ui:routes.tools.market}}** → **{{ui:share.market.tabs.discover}}**。专精默认 **{{ui:share.market.discover.specAny}}**；只想看月刃的方案时改成当前专精，列表里是月刃的方案和通用的方案（Boss 播报通常是通用的）。**{{ui:share.market.language.label}}**默认 **{{ui:share.market.discover.languageAny}}**，只想看中文方案时选「简体中文」。
 2. 找机制播报时，在搜索框输入「老二」，或点卡片上的「S4」标签。
 3. 点开一张卡片：看作者的截图、包含的内容，以及每条语音播报会说什么。
 4. 点 **{{ui:share.market.detail.import}}**，在向导里选择导入到当前配装，勾选想要的条目后导入。想先试试又不想动现有配置时，选择 **{{ui:share.import.targetNew}}**，不合适直接删除这个配装。

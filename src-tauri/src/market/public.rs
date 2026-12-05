@@ -48,6 +48,30 @@ pub struct MarketImageRef {
     pub thumb: String,
 }
 
+/// The language a share's own text (title, description, custom voice text)
+/// is written in; spelled like the app's interface languages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub enum MarketLanguage {
+    #[serde(rename = "zh-CN")]
+    ZhCn,
+    #[serde(rename = "en-US")]
+    EnUs,
+    #[serde(rename = "ja-JP")]
+    JaJp,
+}
+
+impl MarketLanguage {
+    /// The wire spelling.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ZhCn => "zh-CN",
+            Self::EnUs => "en-US",
+            Self::JaJp => "ja-JP",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct BrowseQuery {
@@ -57,6 +81,8 @@ pub struct BrowseQuery {
     pub spec_cfg_id: Option<i64>,
     /// `skill`, `monster`, `live` or `damage`; `None`: any.
     pub domain: Option<String>,
+    /// `None`: any language.
+    pub language: Option<MarketLanguage>,
     /// `hot`, `new`, `imports` or `likes`.
     pub sort: String,
     pub offset: i64,
@@ -77,6 +103,9 @@ impl BrowseQuery {
         if let Some(domain) = self.domain.as_deref().filter(|d| !d.is_empty()) {
             pairs.push(("domain", domain.to_string()));
         }
+        if let Some(language) = self.language {
+            pairs.push(("lang", language.as_str().to_string()));
+        }
         pairs
     }
 }
@@ -93,6 +122,7 @@ pub struct MarketCard {
     pub nickname: Option<String>,
     pub tags: Vec<String>,
     pub spec_cfg_id: Option<i64>,
+    pub language: MarketLanguage,
     pub domains: Vec<String>,
     /// Items per kind id.
     pub kinds: BTreeMap<String, i64>,
@@ -126,6 +156,7 @@ struct ServerCard {
     tags: Vec<String>,
     #[serde(default)]
     spec_cfg_id: Option<i64>,
+    language: MarketLanguage,
     #[serde(default)]
     domains: Vec<String>,
     #[serde(default)]
@@ -162,6 +193,7 @@ impl From<ServerCard> for MarketCard {
             nickname: c.nickname,
             tags: c.tags,
             spec_cfg_id: c.spec_cfg_id,
+            language: c.language,
             domains: c.domains,
             kinds: c.kinds,
             rev: c.rev,
@@ -323,6 +355,7 @@ mod tests {
             q: "  老二 ".into(),
             spec_cfg_id: None,
             domain: Some(String::new()),
+            language: None,
             sort: "hot".into(),
             offset: 20,
         };
@@ -338,10 +371,12 @@ mod tests {
             q: String::new(),
             spec_cfg_id: Some(5),
             domain: Some("skill".into()),
+            language: Some(MarketLanguage::JaJp),
             sort: "new".into(),
             offset: 0,
         };
-        assert_eq!(query.pairs().len(), 4);
+        assert_eq!(query.pairs().len(), 5);
+        assert!(query.pairs().contains(&("lang", "ja-JP".into())));
     }
 
     #[test]
@@ -350,7 +385,7 @@ mod tests {
             "items": [{
                 "id": "abc", "code": "AB12CD34", "display_code": "RL-AB12-CD34", "title": "t",
                 "summary": "", "author": "7QK2M0", "nickname": null, "tags": ["S4"],
-                "spec_cfg_id": 5, "domains": ["skill"], "kinds": { "skill.cd": 3 }, "rev": 2,
+                "spec_cfg_id": 5, "language": "en-US", "domains": ["skill"], "kinds": { "skill.cd": 3 }, "rev": 2,
                 "item_count": 3, "voice_bindings": 1, "clip_count": 0, "whole": false,
                 "min_app": "0.0.0", "imports": 4, "likes": 1, "liked": true,
                 "cover": { "full": "f", "thumb": "t", "width": 1920, "height": 1080 },
@@ -361,6 +396,7 @@ mod tests {
         .unwrap();
         let card = MarketCard::from(page.items.into_iter().next().unwrap());
         assert_eq!((card.kinds["skill.cd"], card.liked), (3, Some(true)));
+        assert_eq!(card.language, MarketLanguage::EnUs);
         assert_eq!(card.cover.map(|c| c.thumb).as_deref(), Some("t"));
         assert!(page.next_offset.is_none());
     }

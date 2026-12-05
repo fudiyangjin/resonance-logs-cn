@@ -23,7 +23,8 @@
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import ImageEditor, { type EditorImage } from "$lib/components/share/ImageEditor.svelte";
   import TagInput from "$lib/components/share/TagInput.svelte";
-  import { formatDateTime, t } from "$lib/i18n/index.svelte";
+  import { formatDateTime, t, type AppLocale } from "$lib/i18n/index.svelte";
+  import { APP_LOCALES, LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout } from "$lib/loadouts.svelte.js";
   import { specLabel } from "$lib/share/names";
   import { blobUrl, MAX_NICKNAME, marketErrorText } from "$lib/share/market";
@@ -53,6 +54,7 @@
   let editSummary = $state("");
   let editTags = $state<string[]>([]);
   let editSpec = $state<number | null>(null);
+  let editLanguage = $state<AppLocale>("zh-CN");
   let editImages = $state<EditorImage[]>([]);
   let editUploading = $state(false);
   let deleteTarget = $state.raw<MarketListing | null>(null);
@@ -129,6 +131,7 @@
     editSummary = listing.summary;
     editTags = [...listing.tags];
     editSpec = listing.specCfgId;
+    editLanguage = listing.language;
     editImages = listing.images.map((image) => ({
       ref: { full: image.full, thumb: image.thumb },
       url: blobUrl(marketBlobBase(), image.thumb),
@@ -150,6 +153,7 @@
         summary: editing ? editSummary.trim() : listing.summary,
         tags: editing ? editTags : listing.tags,
         specCfgId: editing ? editSpec : listing.specCfgId,
+        language: editing ? editLanguage : listing.language,
         visibility,
         // Screenshots belong to public shares; sent only when the form changed them.
         images: editing && listing.visibility === "public" && picturesChanged ? pictures : null,
@@ -280,6 +284,14 @@
                 maxlength={500}
                 bind:value={editSummary}
               ></textarea>
+            </label>
+            <label class="text-muted-foreground flex items-center gap-2 text-xs">
+              {t("share.market.language.label")}
+              <select class="px-2 py-1 text-sm" bind:value={editLanguage}>
+                {#each APP_LOCALES as id (id)}
+                  <option value={id}>{LOCALE_NATIVE_NAMES[id]}</option>
+                {/each}
+              </select>
             </label>
             {#if listing.visibility === "public" || marketPublic()}
               <div class="text-muted-foreground flex flex-col gap-1 text-xs">

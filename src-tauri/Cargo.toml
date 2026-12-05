@@ -71,7 +71,7 @@ libc = "0.2.177"
 cxx = "1.0"
 async-trait = "0.1"
 rodio = "0.23.0"
-reqwest = { version = "0.13.4", default-features = false, features = ["json", "stream", "rustls"] }
+reqwest = { version = "0.13.4", default-features = false, features = ["json", "stream", "rustls", "http2"] }
 base64 = "0.22"
 ed25519-dalek = "2.1"
 semver = "1.0"

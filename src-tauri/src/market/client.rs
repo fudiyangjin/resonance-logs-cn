@@ -13,7 +13,7 @@ use specta::Type;
 
 use super::bundle::{self, MEDIA_AUDIO, MEDIA_BUNDLE, MEDIA_IMAGE, sha256_hex};
 use super::error::{MarketError, code};
-use super::public::{MarketImage, MarketImageRef};
+use super::public::{MarketImage, MarketImageRef, MarketLanguage};
 use super::tokens::Tokens;
 use crate::bptimer::{Credentials, Endpoints, user_agent};
 
@@ -47,6 +47,7 @@ pub(super) struct ServerListing {
     tags: Vec<String>,
     #[serde(default)]
     spec_cfg_id: Option<i64>,
+    language: MarketLanguage,
     #[serde(default)]
     domains: Vec<String>,
     #[serde(default)]
@@ -98,6 +99,7 @@ pub struct MarketListing {
     pub tags: Vec<String>,
     /// `None`: fits every spec.
     pub spec_cfg_id: Option<i64>,
+    pub language: MarketLanguage,
     /// Areas with monitored content: `skill`, `monster`, `live`, `damage`.
     pub domains: Vec<String>,
     pub likes: i64,
@@ -140,6 +142,8 @@ pub struct PublishRequest {
     pub tags: Vec<String>,
     /// The spec the share is for; `None` fits every spec (new shares only).
     pub spec_cfg_id: Option<i64>,
+    /// What the share's own text is written in (new shares only).
+    pub language: MarketLanguage,
     pub class_key: Option<String>,
     /// Areas with monitored content, for the market filter.
     pub domains: Vec<String>,
@@ -155,6 +159,7 @@ pub struct MarketEditPatch {
     pub summary: String,
     pub tags: Vec<String>,
     pub spec_cfg_id: Option<i64>,
+    pub language: MarketLanguage,
     /// `public` or `unlisted`; `None` keeps it.
     pub visibility: Option<String>,
     /// Replaces the screenshots (public shares only); `None` keeps them.
@@ -350,6 +355,7 @@ impl MarketService {
                     "visibility": request.visibility.as_deref().unwrap_or("unlisted"),
                     "tags": request.tags,
                     "spec_cfg_id": request.spec_cfg_id,
+                    "language": request.language,
                     "class_key": request.class_key,
                     "domains": request.domains,
                     "images": request.images,
@@ -495,6 +501,7 @@ impl MarketService {
             "summary": patch.summary,
             "tags": patch.tags,
             "spec_cfg_id": patch.spec_cfg_id,
+            "language": patch.language,
         });
         if let Some(visibility) = patch.visibility {
             body["visibility"] = Value::String(visibility);
@@ -565,6 +572,7 @@ impl MarketService {
             state_note: l.state_note,
             tags: l.tags,
             spec_cfg_id: l.spec_cfg_id,
+            language: l.language,
             domains: l.domains,
             likes: l.likes,
             item_count: l.item_count,

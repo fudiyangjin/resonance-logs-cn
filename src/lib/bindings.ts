@@ -970,6 +970,10 @@ specCfgId: number | null;
  */
 domain: string | null;
 /**
+ * `None`: any language.
+ */
+language: MarketLanguage | null;
+/**
  * `hot`, `new`, `imports` or `likes`.
  */
 sort: string; offset: number }
@@ -1559,7 +1563,7 @@ linkOnline: boolean; teammates: TeammateCdPayload[];
 layout: TeamLayoutPayload | null }
 export type LiveWindowFrame = { active: boolean; epoch: number; combat: LiveCombatPayload | null; fantasy: LiveFantasyPayload | null; deaths: LiveDeathsPayload | null }
 export type LiveWindowFrameRequest = { epoch: number | null; combatRevision: number | null; fantasyRevision: number | null; deathsRevision: number | null; includeDeaths: boolean }
-export type MarketCard = { id: string; code: string; displayCode: string; title: string; summary: string; author: string; nickname: string | null; tags: string[]; specCfgId: number | null; domains: string[];
+export type MarketCard = { id: string; code: string; displayCode: string; title: string; summary: string; author: string; nickname: string | null; tags: string[]; specCfgId: number | null; language: MarketLanguage; domains: string[];
 /**
  * Items per kind id.
  */
@@ -1575,7 +1579,7 @@ cover: MarketImage | null; createdAt: number; updatedAt: number }
 /**
  * What an author sets on a share; every field is the wanted value.
  */
-export type MarketEditPatch = { title: string; summary: string; tags: string[]; specCfgId: number | null;
+export type MarketEditPatch = { title: string; summary: string; tags: string[]; specCfgId: number | null; language: MarketLanguage;
 /**
  * `public` or `unlisted`; `None` keeps it.
  */
@@ -1615,6 +1619,11 @@ public: boolean;
  */
 blobBase: string }
 /**
+ * The language a share's own text (title, description, custom voice text)
+ * is written in; spelled like the app's interface languages.
+ */
+export type MarketLanguage = "zh-CN" | "en-US" | "ja-JP"
+/**
  * A share for the window.
  */
 export type MarketListing = { id: string;
@@ -1649,7 +1658,7 @@ stateNote: string | null; tags: string[];
 /**
  * `None`: fits every spec.
  */
-specCfgId: number | null;
+specCfgId: number | null; language: MarketLanguage;
 /**
  * Areas with monitored content: `skill`, `monster`, `live`, `damage`.
  */
@@ -1982,7 +1991,11 @@ tags: string[];
 /**
  * The spec the share is for; `None` fits every spec (new shares only).
  */
-specCfgId: number | null; classKey: string | null;
+specCfgId: number | null;
+/**
+ * What the share's own text is written in (new shares only).
+ */
+language: MarketLanguage; classKey: string | null;
 /**
  * Areas with monitored content, for the market filter.
  */

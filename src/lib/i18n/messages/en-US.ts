@@ -3207,6 +3207,7 @@ export const enUSMessages = {
   "share.publish.selected": "{count} of {total} selected",
   "share.publish.name": "Title",
   "share.publish.description": "Description",
+  "share.publish.languageHint": "The language of the title, description and custom voice text. Discover can filter by it",
   "share.publish.spec": "Spec",
   "share.publish.summaryItems": "{count} items packed",
   "share.publish.summaryDeps":
@@ -3388,6 +3389,7 @@ export const enUSMessages = {
   "share.market.tags.remove": "Remove tag {tag}",
   "share.market.spec.label": "For spec",
   "share.market.spec.general": "Any spec",
+  "share.market.language.label": "Language",
   "share.market.publish.public": "Also list it in the public market",
   "share.market.publish.publicHint":
     "The first time needs a moderator's approval; the share code works meanwhile. Once approved, other players find it under Discover.",
@@ -3412,6 +3414,7 @@ export const enUSMessages = {
   "share.market.discover.specAny": "Any spec",
   "share.market.discover.domain": "Content",
   "share.market.discover.domainAll": "All content",
+  "share.market.discover.languageAny": "All languages",
   "share.market.discover.sort": "Sort",
   "share.market.discover.sortBy.hot": "Popular",
   "share.market.discover.sortBy.new": "Newest",

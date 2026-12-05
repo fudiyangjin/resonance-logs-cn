@@ -3168,6 +3168,7 @@ export const jaJPMessages = {
   "share.publish.selected": "{count}/{total} 件を選択",
   "share.publish.name": "タイトル",
   "share.publish.description": "説明",
+  "share.publish.languageHint": "タイトル・説明・カスタム音声テキストの言語。「見つける」で言語ごとに絞り込めます",
   "share.publish.spec": "特化",
   "share.publish.summaryItems": "{count} 件を含めます",
   "share.publish.summaryDeps":
@@ -3354,6 +3355,7 @@ export const jaJPMessages = {
   "share.market.tags.remove": "タグ {tag} を削除",
   "share.market.spec.label": "対象スペック",
   "share.market.spec.general": "全スペック共通",
+  "share.market.language.label": "言語",
   "share.market.publish.public": "公開マーケットにも掲載する",
   "share.market.publish.publicHint":
     "初回の公開は管理者の審査が必要です。審査中も共有コードは使えます。承認されると「見つける」に表示されます。",
@@ -3377,6 +3379,7 @@ export const jaJPMessages = {
   "share.market.discover.specAny": "スペック指定なし",
   "share.market.discover.domain": "内容",
   "share.market.discover.domainAll": "すべての内容",
+  "share.market.discover.languageAny": "すべての言語",
   "share.market.discover.sort": "並び順",
   "share.market.discover.sortBy.hot": "人気順",
   "share.market.discover.sortBy.new": "新着順",

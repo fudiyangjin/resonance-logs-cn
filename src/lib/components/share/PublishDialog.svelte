@@ -15,7 +15,8 @@
   import ImageEditor, { type EditorImage } from "$lib/components/share/ImageEditor.svelte";
   import TagInput from "$lib/components/share/TagInput.svelte";
   import { commands, type MarketListing, type PublishedShare } from "$lib/bindings";
-  import { getLocale, t } from "$lib/i18n/index.svelte";
+  import { getLocale, t, type AppLocale } from "$lib/i18n/index.svelte";
+  import { APP_LOCALES, LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout, findLoadout, listLoadouts } from "$lib/loadouts.svelte.js";
   import { readProfileSet } from "$lib/share/profile-set";
   import { specLabel } from "$lib/share/names";
@@ -67,6 +68,8 @@
   let images = $state<EditorImage[]>([]);
   /** Spec the share is listed for; `null` fits every spec. */
   let specChoice = $state<number | null>(null);
+  /** What the title, description and custom voice text are written in. */
+  let language = $state<AppLocale>(getLocale());
   /** One per publish attempt: a retry after a lost answer reuses it. */
   let idempotencyKey = "";
   let busy = $state(false);
@@ -122,6 +125,7 @@
     loadItems();
     title = revisionOf?.title ?? loadout?.name ?? "";
     description = revisionOf?.summary ?? "";
+    language = getLocale();
     changelog = "";
     includeAudio = true;
     summary = null;
@@ -245,6 +249,8 @@
         visibility: listed ? "public" : null,
         tags: listed ? tags : [],
         specCfgId: listed ? specChoice : facets.specCfgId,
+        // A new version keeps the share's language; the server ignores this one.
+        language: revisionOf?.language ?? language,
         classKey: facets.classKey,
         domains: listingFacets({
           entries: bundleEntries(bundle),
@@ -334,6 +340,15 @@
                 maxlength={500}
                 bind:value={description}
               ></textarea>
+            </label>
+            <label class="text-muted-foreground flex flex-col gap-1 text-xs">
+              {t("share.market.language.label")}
+              <select class="w-fit px-2 py-1 text-sm" bind:value={language}>
+                {#each APP_LOCALES as id (id)}
+                  <option value={id}>{LOCALE_NATIVE_NAMES[id]}</option>
+                {/each}
+              </select>
+              <span>{t("share.publish.languageHint")}</span>
             </label>
             {#if marketPublic()}
               <div class="border-border/60 space-y-2 rounded border p-2.5">

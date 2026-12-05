@@ -27,6 +27,7 @@
   import { Skeleton } from "$lib/components/ui/skeleton";
   import { localLayoutFrame } from "$lib/hud-layout/local-frame";
   import { formatDateTime, t } from "$lib/i18n/index.svelte";
+  import { LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout, findLoadout } from "$lib/loadouts.svelte.js";
   import { SETTINGS } from "$lib/settings-store";
   import type { ImportTarget } from "$lib/share/commit";
@@ -284,6 +285,8 @@
           <dd class="text-foreground">
             {listing.specCfgId != null ? specLabel(listing.specCfgId) : t("share.market.spec.general")}
           </dd>
+          <dt class="text-muted-foreground">{t("share.market.language.label")}</dt>
+          <dd class="text-foreground">{LOCALE_NATIVE_NAMES[listing.language]}</dd>
           <dt class="text-muted-foreground">{t("share.market.detail.importCount")}</dt>
           <dd class="text-foreground tabular-nums">{listing.imports}</dd>
         </dl>

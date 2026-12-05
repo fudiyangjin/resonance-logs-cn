@@ -2998,6 +2998,7 @@ export const zhCNMessages = {
   "share.publish.selected": "已选 {count} / {total} 项",
   "share.publish.name": "标题",
   "share.publish.description": "简介",
+  "share.publish.languageHint": "标题、简介和自定义语音文字使用的语言，发现页可按语言筛选",
   "share.publish.spec": "专精",
   "share.publish.summaryItems": "打包 {count} 项内容",
   "share.publish.summaryDeps":
@@ -3159,6 +3160,7 @@ export const zhCNMessages = {
   "share.market.tags.remove": "移除标签 {tag}",
   "share.market.spec.label": "适用专精",
   "share.market.spec.general": "通用（所有专精）",
+  "share.market.language.label": "语言",
   "share.market.publish.public": "同时公开到方案市场",
   "share.market.publish.publicHint":
     "第一次公开需要管理员审核，审核期间分享码照常可用；通过后其他玩家能在「发现」里找到它。",
@@ -3181,6 +3183,7 @@ export const zhCNMessages = {
   "share.market.discover.specAny": "不限专精",
   "share.market.discover.domain": "内容",
   "share.market.discover.domainAll": "全部内容",
+  "share.market.discover.languageAny": "全部语言",
   "share.market.discover.sort": "排序",
   "share.market.discover.sortBy.hot": "最热",
   "share.market.discover.sortBy.new": "最新",

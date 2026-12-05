@@ -22,7 +22,7 @@
   import type { ShareImportRecord } from "$lib/share/imports";
   import { shareImports } from "$lib/share/imports.svelte";
   import { normalizeShareCode } from "$lib/share/market";
-  import { loadMarketInfo, marketPublic } from "$lib/share/market-info.svelte";
+  import { loadMarketInfo, marketClosed } from "$lib/share/market-info.svelte";
   import type { OpenedShare } from "$lib/share/session";
   import Discover from "./discover.svelte";
   import Imported from "./imported.svelte";
@@ -37,8 +37,9 @@
   let importOpen = $state(false);
   let publishOpen = $state(false);
   let revisionOf = $state.raw<MarketListing | null>(null);
-  let tab = $state("mine");
-  let tabChosen = false;
+  /** "Discover" first: it loads alongside the market info, and gives way
+   * only when the server says the market is closed. */
+  let tab = $state("discover");
   let mine: Mine | undefined = $state();
   let latest = $state.raw<ReadonlyMap<string, LatestRev>>(new Map());
   /** Listing ids the server answered about: one it has no row for is gone. */
@@ -53,7 +54,7 @@
 
   onMount(() => {
     void loadMarketInfo(true).then(() => {
-      if (marketPublic() && !tabChosen) tab = "discover";
+      if (marketClosed() && tab === "discover") tab = "mine";
     });
   });
 
@@ -69,11 +70,6 @@
     if (result.status !== "ok") return;
     latest = new Map([...latest, ...result.data.map((row) => [row.id, row] as const)]);
     asked = new Set([...asked, ...ids]);
-  }
-
-  function chooseTab(value: string) {
-    tab = value;
-    tabChosen = true;
   }
 
   function openShare(code: string) {
@@ -109,7 +105,7 @@
   function searchTag(tag: string) {
     detail = null;
     query = tag;
-    chooseTab("discover");
+    tab = "discover";
   }
 
   function publishNew() {
@@ -173,9 +169,9 @@
     <p class="text-muted-foreground text-xs">{t("share.market.page.openHint")}</p>
   </section>
 
-  <Tabs.Root value={tab} onValueChange={chooseTab}>
+  <Tabs.Root bind:value={tab}>
     <Tabs.List>
-      {#if marketPublic()}
+      {#if !marketClosed()}
         <Tabs.Trigger value="discover">{t("share.market.tabs.discover")}</Tabs.Trigger>
       {/if}
       <Tabs.Trigger value="mine">{t("share.market.tabs.mine")}</Tabs.Trigger>
@@ -186,7 +182,7 @@
         {/if}
       </Tabs.Trigger>
     </Tabs.List>
-    {#if marketPublic()}
+    {#if !marketClosed()}
       <Tabs.Content value="discover">
         <Discover bind:query onopen={openShare} />
       </Tabs.Content>
@@ -200,7 +196,7 @@
         {asked}
         onupdate={openUpdate}
         onopen={openShare}
-        ondiscover={marketPublic() ? () => chooseTab("discover") : null}
+        ondiscover={marketClosed() ? null : () => (tab = "discover")}
       />
     </Tabs.Content>
   </Tabs.Root>
