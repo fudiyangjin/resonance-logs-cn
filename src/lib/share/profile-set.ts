@@ -40,6 +40,11 @@ import {
 } from "$lib/skill-damage-settings";
 import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
 import {
+  adoptRowWidthsFromGaps,
+  mapMonsterRowStyles,
+  mapSkillRowStyles,
+} from "$lib/row-style-refs";
+import {
   pruneMonsterAssociations,
   pruneSkillProfileAssociations,
 } from "$lib/profile-associations";
@@ -70,6 +75,7 @@ export function readGlobals(): ProfileSet["globals"] {
     composites: SETTINGS.skillMonitor.state.buffComposites ?? [],
     buffAliases: ensureBuffAliases(SETTINGS.skillMonitor.state.buffAliases),
     fontNames: fontNames(skillDamageFonts()),
+    rowStyles: SETTINGS.skillMonitor.state.rowStyles ?? [],
   });
 }
 
@@ -140,9 +146,13 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
     set.globals.composites.map((composite: BuffComposite) => composite.id),
   );
   // Imported text panels get their `followBase` before normalization would
-  // read a missing flag as "own style".
+  // read a missing flag as "own style", and the width a large name–value
+  // gap gave them before panels had a width.
   const skillProfile = normalizeSkillProfile(
-    adoptSkillTextStyles(skillProfileOf(set)),
+    mapSkillRowStyles(
+      adoptSkillTextStyles(skillProfileOf(set)),
+      adoptRowWidthsFromGaps,
+    ),
   );
   const withGroups: SkillMonitorProfile = {
     ...skillProfile,
@@ -156,7 +166,10 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
   const monster = pruneMonsterAssociations(
     normalizeMonsterProfileStyles({
       ...createMonsterDefaults(),
-      ...adoptMonsterTextStyles(set.monster),
+      ...mapMonsterRowStyles(
+        adoptMonsterTextStyles(set.monster),
+        adoptRowWidthsFromGaps,
+      ),
     }),
   );
   const damage = normalizeSkillDamageProfile({

@@ -22,6 +22,11 @@ import {
   type SkillMonitorProfile,
 } from "./settings-store";
 import {
+  detachRowStyles,
+  mapMonsterRowStyles,
+  mapSkillRowStyles,
+} from "./row-style-refs";
+import {
   createMonsterProfile,
   getMonsterProfileSnapshot,
   normalizeMonsterProfileStyles,
@@ -442,6 +447,9 @@ export function exportLoadout(id: string): LoadoutExport | null {
   const damageProfile = getSkillDamageProfileSnapshot(loadout.damageProfileId);
   if (!skillProfile || !monsterProfile || !liveProfile) return null;
 
+  // Shared row styles stay on this install: panels following one carry
+  // the values they draw with.
+  const detach = detachRowStyles(SETTINGS.skillMonitor.state.rowStyles ?? []);
   // Profiles created before certain fields existed (e.g. the overlay
   // text-style toggles) never got them backfilled on disk — normalize here
   // so exports are always importable, including by the same schema this
@@ -452,10 +460,16 @@ export function exportLoadout(id: string): LoadoutExport | null {
     name: loadout.name,
     linkedTalentStageCfgId: loadout.linkedTalentStageCfgId,
     skillProfile: omitProfileId(
-      normalizeSkillProfile(deepCloneSettings(skillProfile)),
+      mapSkillRowStyles(
+        normalizeSkillProfile(deepCloneSettings(skillProfile)),
+        detach,
+      ),
     ),
     monsterProfile: omitProfileId(
-      normalizeMonsterProfileStyles(monsterProfile),
+      mapMonsterRowStyles(
+        normalizeMonsterProfileStyles(monsterProfile),
+        detach,
+      ),
     ),
     liveProfile: omitProfileId(liveProfile),
     damageProfile: damageProfile,

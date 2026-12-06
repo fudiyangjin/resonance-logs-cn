@@ -108,5 +108,4 @@
 <MonsterPanelStyle
   panel="bossDbm"
   description={t("monsterMonitor.bossDbm.description")}
-  columnGapMax={240}
 />

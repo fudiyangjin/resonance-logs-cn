@@ -3,6 +3,7 @@
  * them: the player's names over composite names over the game's, the
  * player's icons over the game's. Reactive: each call reads the current
  * settings, so templates and `$derived` follow name and icon edits.
+ * The HUD draws its row icons with `buffIcon` too.
  */
 import { buffIconDirUrlPrefix } from "$lib/buff-icon-dir.svelte";
 import {
@@ -10,7 +11,8 @@ import {
   ensureBuffComposites,
   isSequenceComposite,
 } from "$lib/buff-composites";
-import { ensureBuffIconOverrides, resolveBuffIconSrc } from "$lib/buff-icons";
+import { ensureBuffIconOverrides, resolveBuffIcon } from "$lib/buff-icons";
+import type { HudIcon } from "$lib/hud-text-row";
 import {
   getAvailableBuffMap,
   lookupBuffMeta,
@@ -41,16 +43,22 @@ export function buffDefaultName(buffId: number): string {
   return lookupDefaultBuffName(buffId) ?? `#${buffId}`;
 }
 
-/** Icon for pickers and lists: the player's > the game's > `null`.
- * A composite shows its icon member's, the player's icon for it included. */
-export function buffIconSrc(buffId: number): string | null {
+/** Icon: the player's > the game's (also the fallback of the player's) >
+ * `null`. A composite shows its icon member's, the player's icon for it
+ * included. */
+export function buffIcon(buffId: number): HudIcon | null {
   const sourceId = buffIconSourceId(buffId, composites);
-  return resolveBuffIconSrc(
+  return resolveBuffIcon(
     sourceId,
     lookupBuffMeta(sourceId)?.spriteFile,
     iconOverrides,
     buffIconDirUrlPrefix(),
   );
+}
+
+/** `buffIcon`'s image, for pickers and lists. */
+export function buffIconSrc(buffId: number): string | null {
+  return buffIcon(buffId)?.src ?? null;
 }
 
 /** The members of composite `buffId` in their order; none for any other

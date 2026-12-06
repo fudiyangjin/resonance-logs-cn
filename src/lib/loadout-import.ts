@@ -46,7 +46,7 @@ import {
 import { ensureEntityDurationEntries } from "./entity-duration-entries";
 import { ensureMonsterSkillEntries } from "./monster-skill-entries";
 import { ensureRosterSkillEntries } from "./roster-skill-entries";
-import { DEFAULT_ROSTER_PANEL_WIDTH } from "./monster-roster-settings";
+import { DEFAULT_TEXT_ROW_TRACK } from "./hud-text-row";
 import { ensureExcludedDamageMonsterIds } from "./damage-exclusion";
 import { entriesFromLegacySkillDurationIds } from "./entity-duration-migration";
 import {
@@ -152,6 +152,21 @@ const panelTextStyleEntries = {
 };
 const panelTextStyleSchema = v.object(panelTextStyleEntries);
 
+// The bar track and the row layout postdate the text panels; a missing field
+// keeps the look rows always had (`hud-text-row`).
+const textRowTrackEntries = {
+  trackColor: v.optional(v.string(), DEFAULT_TEXT_ROW_TRACK.trackColor),
+  trackOpacity: v.optional(
+    finiteNumberSchema,
+    DEFAULT_TEXT_ROW_TRACK.trackOpacity,
+  ),
+};
+const textRowLayoutEntries = {
+  rowWidth: v.optional(finiteNumberSchema),
+  rowHeight: v.optional(finiteNumberSchema),
+  showIcon: v.optional(v.boolean()),
+};
+
 const customPanelStyleSchema = v.object({
   gap: finiteNumberSchema,
   columnGap: finiteNumberSchema,
@@ -161,12 +176,15 @@ const customPanelStyleSchema = v.object({
   progressColor: v.string(),
   progressOpacity: finiteNumberSchema,
   ...panelTextStyleEntries,
+  ...textRowTrackEntries,
+  ...textRowLayoutEntries,
 });
 
-// `width` postdates the roster; older exports and presets have none.
+// The HP column width was `width` before it became the row width; older
+// exports and presets have neither (`normalizeRosterPanelStyle`).
 const rosterPanelStyleSchema = v.object({
   ...customPanelStyleSchema.entries,
-  width: v.optional(finiteNumberSchema, DEFAULT_ROSTER_PANEL_WIDTH),
+  width: v.optional(finiteNumberSchema),
 });
 
 // The dead-teammate fields and `preciseTimer` postdate the teammate style;
@@ -181,6 +199,7 @@ const teammatePanelStyleSchema = v.object({
   progressColor: v.string(),
   progressOpacity: finiteNumberSchema,
   ...panelTextStyleEntries,
+  ...textRowTrackEntries,
   rowHeight: finiteNumberSchema,
   nameColumnWidth: finiteNumberSchema,
   buffColumnWidth: finiteNumberSchema,
@@ -254,14 +273,7 @@ const teammateCdSkillsSchema = v.optional(
 
 const textBuffPanelStyleSchema = v.object({
   displayMode: v.picklist(["modern", "classic"]),
-  gap: finiteNumberSchema,
-  columnGap: finiteNumberSchema,
-  fontSize: finiteNumberSchema,
-  nameColor: v.string(),
-  valueColor: v.string(),
-  progressColor: v.string(),
-  progressOpacity: finiteNumberSchema,
-  ...panelTextStyleEntries,
+  ...customPanelStyleSchema.entries,
 });
 
 const shieldDetailStyleSchema = v.object({

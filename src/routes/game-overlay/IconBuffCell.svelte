@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HudIconImage from "$lib/components/HudIconImage.svelte";
   import {
     hudTemporalAlert,
     hudTemporalRemainingMs,
@@ -33,17 +34,7 @@
       : buff.text,
   );
 
-  // A player-override icon file can vanish from disk (asset protocol 403):
-  // fall back to the game sprite, then hide rather than render a broken
-  // image. Keyed by the failed src string itself, so a changed iconSrc
-  // (e.g. a newly imported override) resets the fallback automatically.
-  let failedSrc = $state<string | null>(null);
-  const displayedSrc = $derived.by(() => {
-    if (failedSrc === null) return buff.iconSrc;
-    if (failedSrc === buff.iconSrc) return buff.fallbackSrc ?? null;
-    if (failedSrc === buff.fallbackSrc) return null;
-    return buff.iconSrc;
-  });
+  const icon = $derived({ src: buff.iconSrc, fallbackSrc: buff.fallbackSrc });
 </script>
 
 <div
@@ -72,14 +63,7 @@
     style:width={`${iconSize}px`}
     style:height={`${iconSize}px`}
   >
-    {#if displayedSrc}
-      <img
-        src={displayedSrc}
-        alt={buff.name}
-        class="buff-icon"
-        onerror={() => (failedSrc = displayedSrc)}
-      />
-    {/if}
+    <HudIconImage {icon} alt={buff.name} />
 
     {#if showLayer && buff.layer > 1}
       <div class="layer-badge">{buff.layer}</div>
@@ -142,12 +126,6 @@
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.15);
     background: transparent;
-  }
-
-  .buff-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
   }
 
   .buff-time {

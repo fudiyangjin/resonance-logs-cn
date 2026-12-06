@@ -25,7 +25,7 @@
 
 ## ステップ 3（任意）：ゲームオーバーレイの配色をまとめて変える
 
-**{{ui:routes.tools.skillMonitor}}** と **{{ui:routes.tools.monsterMonitor}}** のページ上部にある **{{ui:hudScheme.open}}** で、現在のロードアウトのゲームオーバーレイのパネルに 1 つの配色（{{ui:hudScheme.scheme.vivid.name}}・{{ui:hudScheme.scheme.ice.name}}・{{ui:hudScheme.scheme.amber.name}}・{{ui:hudScheme.scheme.jade.name}}・{{ui:hudScheme.scheme.violet.name}}・{{ui:hudScheme.scheme.muted.name}}）を適用できます。変わるのは名前・数値・進捗バーの色だけで、文字サイズ、間隔、背景はそのままです。HP、スタン、Boss の予告などの意味のある色は、どの配色でも保持されます。
+**{{ui:routes.tools.skillMonitor}}** と **{{ui:routes.tools.monsterMonitor}}** のページ上部にある **{{ui:hudScheme.open}}** で、現在のロードアウトのゲームオーバーレイのパネルに 1 つの配色（{{ui:hudScheme.scheme.vivid.name}}・{{ui:hudScheme.scheme.contrast.name}}・{{ui:hudScheme.scheme.ice.name}}・{{ui:hudScheme.scheme.amber.name}}・{{ui:hudScheme.scheme.jade.name}}・{{ui:hudScheme.scheme.violet.name}}・{{ui:hudScheme.scheme.muted.name}}）を適用できます。変わるのは名前・数値・進捗バー・バー背景の色だけで、文字サイズ、間隔、背景はそのままです。HP、スタン、Boss の予告などの意味のある色は、どの配色でも色相が保持されます。「{{ui:hudScheme.scheme.contrast.name}}」は暗いバー背景に濃い塗りと白い文字で、明るい場面でも読みやすくなります。ほかの配色に戻すと明るいバー背景に戻ります。
 
 > [!TIP]
 > 新規インストール時は、DPS ウィンドウは最初からおすすめスタイルで、ゲームオーバーレイは「{{ui:hudScheme.scheme.vivid.name}}」の配色です。

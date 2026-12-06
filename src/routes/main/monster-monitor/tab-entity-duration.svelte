@@ -337,4 +337,4 @@
   </EntryList>
 </SettingsCard>
 
-<MonsterPanelStyle panel="entityDuration" columnGapMax={240} />
+<MonsterPanelStyle panel="entityDuration" />

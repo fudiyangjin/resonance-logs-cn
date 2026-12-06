@@ -50,8 +50,37 @@ import {
   remainingProgressPercent,
   type HudTemporalValue,
 } from "$lib/hud-temporal.svelte.js";
+import type { HudIcon } from "$lib/hud-text-row";
 
 type BuffAlertResolver = (baseId: number) => BuffAlertRule | undefined;
+
+/** The icon a row shows for a buff; a composite resolves to its face. */
+export type RowIconResolver = (buffId: number) => HudIcon | null;
+
+/** What building a buff's row needs besides the buff itself. */
+export type BuffRowContext = {
+  now: number;
+  resolveName: (baseId: number) => string;
+  resolveAlert?: BuffAlertResolver | undefined;
+  /** Set only when the panel draws icons. */
+  iconOf?: RowIconResolver | undefined;
+};
+
+export type CustomPanelRowContext = BuffRowContext & {
+  buffMap: ReadonlyMap<number, BuffUpdateState>;
+  counterMap: ReadonlyMap<number, CounterUpdateState>;
+  counterRuleMap: ReadonlyMap<number, CounterRulePreset>;
+  sequenceComposites?: ReadonlyMap<number, BuffComposite> | undefined;
+};
+
+/** Puts `icon` on a freshly built row. */
+export function withRowIcon<T extends CustomPanelDisplayRow | null>(
+  row: T,
+  icon: HudIcon | null | undefined,
+): T {
+  if (row && icon) row.icon = icon;
+  return row;
+}
 
 export function ensureOverlayPositions(
   profile: SkillMonitorProfile,
@@ -350,19 +379,33 @@ function untimedRow(
  * member under the member's own name (an effect, then its cooldown); once
  * none is, "ready" under the composite's name if the composite shows ready,
  * otherwise nothing (or "inactive" for a state-only `format`). The slot —
- * `key` and the composite's alert rule — stays the same throughout.
+ * `key` and the composite's alert rule — stays the same throughout. Its icon
+ * is the member's in effect; with none, the one the sequence starts with.
  */
 export function buildSequenceCompositeRow(
   key: string,
   composite: BuffComposite,
   buff: BuffUpdateState | undefined,
   format: InlineBuffFormat,
-  now: number,
-  resolveName: (baseId: number) => string,
-  alertResolver?: BuffAlertResolver,
+  context: BuffRowContext,
 ): CustomPanelDisplayRow | null {
   const memberId =
     buff?.focus && !buff.focus.missing ? buff.focus.memberId : undefined;
+  const faceId = memberId ?? composite.memberIds[0];
+  return withRowIcon(
+    sequenceCompositeRow(key, composite, buff, memberId, format, context),
+    faceId === undefined ? undefined : context.iconOf?.(faceId),
+  );
+}
+
+function sequenceCompositeRow(
+  key: string,
+  composite: BuffComposite,
+  buff: BuffUpdateState | undefined,
+  memberId: number | undefined,
+  format: InlineBuffFormat,
+  { now, resolveName, resolveAlert }: BuffRowContext,
+): CustomPanelDisplayRow | null {
   if (buff && memberId !== undefined) {
     if (format === "active") {
       return activeStateRow(key, resolveName(memberId), buff);
@@ -373,7 +416,7 @@ export function buildSequenceCompositeRow(
     if (!isBuffActive(buff, now)) {
       return untimedRow(key, label, t("gameOverlay.timer.empty"));
     }
-    return buildBuffTextRow(key, label, buff, now, false, true, alertResolver);
+    return buildBuffTextRow(key, label, buff, now, false, true, resolveAlert);
   }
   const name = resolveName(composite.id);
   if (composite.showReady) {
@@ -414,45 +457,46 @@ function formatCounterCountText(
 
 export function getCustomPanelDisplayRow(
   entry: InlineBuffEntry,
-  now: number,
-  buffMap: Map<number, BuffUpdateState>,
-  counterMap: Map<number, CounterUpdateState>,
-  counterRuleMap: Map<number, CounterRulePreset>,
-  resolveBuffName: (baseId: number) => string,
-  alertResolver?: BuffAlertResolver,
-  sequenceComposites?: ReadonlyMap<number, BuffComposite>,
+  context: CustomPanelRowContext,
 ): CustomPanelDisplayRow | null {
+  const { now, buffMap, counterMap, counterRuleMap } = context;
   if (entry.sourceType === "buff") {
     const buff = buffMap.get(entry.sourceId);
-    const sequence = sequenceComposites?.get(entry.sourceId);
+    const sequence = context.sequenceComposites?.get(entry.sourceId);
     if (sequence) {
       return buildSequenceCompositeRow(
         `inline_buff_${entry.id}`,
         sequence,
         buff,
         entry.format,
-        now,
-        resolveBuffName,
-        alertResolver,
+        context,
       );
     }
+    // A most-urgent composite wears its focused member's icon.
+    const icon = context.iconOf?.(buff?.focus?.memberId ?? entry.sourceId);
     const label = withFocusMember(
-      resolveBuffName(entry.sourceId),
+      context.resolveName(entry.sourceId),
       buff,
-      resolveBuffName,
+      context.resolveName,
     );
     if (entry.format === "active") {
-      return buildBuffStateRow(`inline_buff_${entry.id}`, label, buff, now);
+      return withRowIcon(
+        buildBuffStateRow(`inline_buff_${entry.id}`, label, buff, now),
+        icon,
+      );
     }
     if (!buff) return null;
-    return buildBuffTextRow(
-      `inline_buff_${entry.id}`,
-      withFantasyTierSuffix(label, buff),
-      buff,
-      now,
-      false,
-      true,
-      alertResolver,
+    return withRowIcon(
+      buildBuffTextRow(
+        `inline_buff_${entry.id}`,
+        withFantasyTierSuffix(label, buff),
+        buff,
+        now,
+        false,
+        true,
+        context.resolveAlert,
+      ),
+      icon,
     );
   }
 

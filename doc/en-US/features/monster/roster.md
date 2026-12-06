@@ -24,7 +24,7 @@ Bars update live. HP changes can reorder rows at most once per second. Changing 
 | **{{ui:monsterMonitor.roster.showHpValue}}** | Shows the HP value next to the percentage |
 | **{{ui:monsterMonitor.roster.showDistance}}** | Shows the ground distance to you, to tell same-name monsters apart |
 
-**{{ui:monsterMonitor.roster.panelWidth}}** in **{{ui:panelStyle.title}}** sets the width of the HP column (120–400 px, 240 by default); the skill column adds to that width on the right. Long names end in an ellipsis. When space is limited, percentages, HP values and the mini bars below wrap onto additional lines to avoid clipping.
+**{{ui:panelStyle.rowWidth}}** (240px by default; the narrowest depends on the font size) and **{{ui:panelStyle.rowHeight}}** in **{{ui:panelStyle.title}}** work as in [Custom monitor](../monitor/custom-panel.md#monitor-area-style), and the roster can follow a [shared style](../monitor/custom-panel.md#shared-styles) too. The width is that of the HP column; the skill column adds to it on the right. Long names end in an ellipsis. When space is limited, percentages, HP values and the mini bars below wrap onto additional lines to avoid clipping.
 
 ## Watched skills
 

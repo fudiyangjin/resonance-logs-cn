@@ -17,7 +17,7 @@ A Buff can belong to only one of the two; adding it in the other card moves it t
 
 Each added Buff shows as a tag: **★** shows it first, **⚙** changes its name, alert and voice, **×** removes it.
 
-**{{ui:panelStyle.title}}** at the bottom of the page (collapsed by default) sets row / column spacing, font size, and name / value / progress bar colors and opacity.
+**{{ui:panelStyle.title}}** at the bottom of the page (collapsed by default) sets row spacing, font size, **{{ui:panelStyle.rowWidth}}**, **{{ui:panelStyle.rowHeight}}**, name / value / progress bar colors and opacity, and **{{ui:panelStyle.trackColor}}**, and can turn on **{{ui:panelStyle.showIcon}}**. See [Custom monitor](../monitor/custom-panel.md#monitor-area-style) for how width and bar height work, and [shared styles](../monitor/custom-panel.md#shared-styles) to give several panels the same look.
 
 ## Shown first
 

@@ -11,6 +11,7 @@ import type { LayoutFrame } from "$lib/hud-layout/transform";
 import type { LoadoutPart } from "$lib/loadout-lifecycle";
 import type { OrderBook } from "./order-book";
 import type { BuffComposite } from "$lib/buff-composites";
+import type { RowStyle } from "$lib/hud-text-row";
 import type {
   BuffAliasMap,
   LiveMeterProfileData,
@@ -104,6 +105,9 @@ export type ProfileSet = {
     buffAliases: BuffAliasMap;
     /** Font id -> name of the install the set was read from. */
     fontNames: Record<string, string>;
+    /** This install's shared row styles, which the set's panels may follow.
+     * Never exported: `buildItems` expands the references. */
+    rowStyles?: RowStyle[] | undefined;
   };
 };
 

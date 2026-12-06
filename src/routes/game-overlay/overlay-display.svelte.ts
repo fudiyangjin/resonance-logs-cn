@@ -11,7 +11,8 @@ import {
   resolveBuffCategoryKey,
   resolveBuffDisplayName,
 } from "$lib/config/buff-name-table";
-import { resolveBuffIconSrc } from "$lib/buff-icons";
+import { resolveBuffIcon } from "$lib/buff-icons";
+import { rowIconsOn, type HudIcon } from "$lib/hud-text-row";
 import { buffIconDirUrlPrefix } from "$lib/buff-icon-dir.svelte";
 import type {
   CustomPanelDisplayRow,
@@ -33,14 +34,14 @@ import {
   resolveAlertState,
   withFantasyTierSuffix,
   withFocusMember,
+  withRowIcon,
+  type BuffRowContext,
+  type CustomPanelRowContext,
+  type RowIconResolver,
 } from "./overlay-utils";
 import { t } from "$lib/i18n/index.svelte";
 import { resourceValue } from "$lib/resource-bar";
-import {
-  ensureBuffAlerts,
-  type BuffAlertRule,
-  type BuffAliasMap,
-} from "$lib/settings-store";
+import { ensureBuffAlerts } from "$lib/settings-store";
 import {
   activeProfile,
   buffAliases,
@@ -59,6 +60,7 @@ import {
   resolvedUserCounterRules,
   selectedClassKey,
   textBuffMaxVisible,
+  textBuffPanelStyle,
 } from "./overlay-profile.svelte.js";
 import {
   buffMap,
@@ -121,10 +123,7 @@ const _runtimeFactorPlan = $derived.by(() =>
 
 function buildSeasonNodeRows(
   factorPlan: RuntimeFactorPlan,
-  now: number,
-  currentBuffMap: ReturnType<typeof buffMap>,
-  currentBuffAliases: BuffAliasMap,
-  resolveAlert: (baseId: number) => BuffAlertRule | undefined,
+  context: CustomPanelRowContext,
 ): CustomPanelDisplayRow[] {
   const nextRows: CustomPanelDisplayRow[] = [];
   for (const buff of factorPlan.nodeBuffs) {
@@ -132,21 +131,22 @@ function buildSeasonNodeRows(
       id: `season_node_buff_${buff.buffId}`,
       sourceType: "buff",
       sourceId: buff.buffId,
-      label: resolveBuffDisplayName(buff.buffId, currentBuffAliases),
+      label: context.resolveName(buff.buffId),
       format: "timer",
     };
-    const row = getCustomPanelDisplayRow(
-      entry,
-      now,
-      currentBuffMap,
-      factorCounterMap(),
-      _seasonCultivateFactorRuleMap,
-      (baseId) => resolveBuffDisplayName(baseId, currentBuffAliases),
-      resolveAlert,
-    );
+    const row = getCustomPanelDisplayRow(entry, context);
     if (row) nextRows.push(row);
   }
   return nextRows;
+}
+
+/** The fields an icon-area buff takes from its icon. */
+function iconBuffImage(
+  icon: HudIcon,
+): Pick<IconBuffDisplay, "iconSrc" | "fallbackSrc"> {
+  return icon.fallbackSrc
+    ? { iconSrc: icon.src, fallbackSrc: icon.fallbackSrc }
+    : { iconSrc: icon.src };
 }
 
 const _buffSnapshot = $derived.by(() => {
@@ -158,7 +158,8 @@ const _buffSnapshot = $derived.by(() => {
   const priorityIds = buffPriorityIds();
   const buffDefinitionsMap = buffDefinitions();
   const composites = buffComposites();
-  // Text only: a sequence composite shows its member's name, never an icon.
+  // Text rows only: a sequence composite shows its member's name, never an
+  // icon-area slot.
   const sequenceComposites = new Map(
     composites
       .filter(isSequenceComposite)
@@ -184,6 +185,28 @@ const _buffSnapshot = $derived.by(() => {
   };
   const resolveName = (id: number) =>
     resolveBuffDisplayName(id, currentBuffAliases);
+  const iconOf = (faceId: number) =>
+    resolveBuffIcon(
+      faceId,
+      buffDefinitionsMap.get(faceId)?.spriteFile,
+      iconOverrides,
+      iconDirUrl,
+    );
+  // A composite's row wears its face's icon, like its icon-area slot.
+  const rowIconOf: RowIconResolver = (buffId) =>
+    iconOf(buffIconSourceId(buffId, composites));
+  // Only sequence composites can show an icon in the text panel: any other
+  // buff is there because it has none. The classic rows draw no icon.
+  const textStyle = textBuffPanelStyle();
+  const textRowContext: BuffRowContext = {
+    now,
+    resolveName,
+    resolveAlert,
+    iconOf:
+      textStyle.displayMode !== "classic" && rowIconsOn("textBuff", textStyle)
+        ? rowIconOf
+        : undefined,
+  };
   for (const [baseId, buff] of currentBuffMap) {
     if (buff.durationMs > 0) {
       includeDeadline(buff.createTimeMs + buff.durationMs);
@@ -206,9 +229,7 @@ const _buffSnapshot = $derived.by(() => {
         sequence,
         buff,
         "timer",
-        now,
-        resolveName,
-        resolveAlert,
+        textRowContext,
       );
       if (row) nextTextBuffs.push(row);
       continue;
@@ -226,7 +247,6 @@ const _buffSnapshot = $derived.by(() => {
     // name, any other composite its icon member's icon and override; the
     // slot (position, alert rule) stays the composite's.
     const faceId = buff.focus?.memberId ?? buffIconSourceId(baseId, composites);
-    const definition = buffDefinitionsMap.get(faceId);
     const label = withFantasyTierSuffix(
       withFocusMember(resolveName(baseId), buff, resolveName),
       buff,
@@ -242,25 +262,13 @@ const _buffSnapshot = $derived.by(() => {
     const temporal = focusMissing
       ? undefined
       : getBuffTemporalValue(buff, alertRule);
-    const iconSrc = resolveBuffIconSrc(
-      faceId,
-      definition?.spriteFile,
-      iconOverrides,
-      iconDirUrl,
-    );
-    // The override counts only when actually applied (see
-    // resolveBuffIconSrc): configured and the icon directory is ready.
-    const isIconOverrideActive =
-      iconOverrides[String(faceId)] !== undefined && iconDirUrl !== null;
+    const icon = iconOf(faceId);
 
-    if (iconSrc) {
+    if (icon) {
       nextIconBuffs.push({
         baseId,
         name,
-        iconSrc,
-        ...(isIconOverrideActive && definition?.spriteFile
-          ? { fallbackSrc: `/images/buff/${definition.spriteFile}` }
-          : {}),
+        ...iconBuffImage(icon),
         text: timeText,
         layer: focusMissing ? 0 : buff.layer,
         ...(focusMissing ? { inactive: true } : {}),
@@ -291,8 +299,7 @@ const _buffSnapshot = $derived.by(() => {
       composite,
       undefined,
       "timer",
-      now,
-      resolveName,
+      textRowContext,
     );
     if (row) nextTextBuffs.push(row);
   }
@@ -303,25 +310,13 @@ const _buffSnapshot = $derived.by(() => {
     for (const baseId of explicitSelectedBuffIds) {
       if (!isOrdinaryBuff(configuredPlan, baseId)) continue;
       if (iconIds.has(baseId) || textIds.has(`buff_${baseId}`)) continue;
-      const faceId = buffIconSourceId(baseId, composites);
-      const definition = buffDefinitionsMap.get(faceId);
-      const name = resolveBuffDisplayName(baseId, currentBuffAliases);
-      const iconSrc = resolveBuffIconSrc(
-        faceId,
-        definition?.spriteFile,
-        iconOverrides,
-        iconDirUrl,
-      );
-      const isIconOverrideActive =
-        iconOverrides[String(faceId)] !== undefined && iconDirUrl !== null;
-      if (iconSrc) {
+      const name = resolveName(baseId);
+      const icon = rowIconOf(baseId);
+      if (icon) {
         nextIconBuffs.push({
           baseId,
           name,
-          iconSrc,
-          ...(isIconOverrideActive && definition?.spriteFile
-            ? { fallbackSrc: `/images/buff/${definition.spriteFile}` }
-            : {}),
+          ...iconBuffImage(icon),
           text: "--",
           layer: 1,
           isPlaceholder: true,
@@ -363,17 +358,21 @@ const _buffSnapshot = $derived.by(() => {
 
   for (const group of panelGroups) {
     const nextRows: CustomPanelDisplayRow[] = [];
+    const rowIcons = rowIconsOn("customGroup", group.style)
+      ? rowIconOf
+      : undefined;
     if (group.kind === "seasonCultivateFactor") {
+      const factorContext: CustomPanelRowContext = {
+        now,
+        resolveName,
+        resolveAlert,
+        iconOf: rowIcons,
+        buffMap: currentBuffMap,
+        counterMap: factorCounterMap(),
+        counterRuleMap: _seasonCultivateFactorRuleMap,
+      };
       if (factorPlan.mode === "node") {
-        nextRows.push(
-          ...buildSeasonNodeRows(
-            factorPlan,
-            now,
-            currentBuffMap,
-            currentBuffAliases,
-            resolveAlert,
-          ),
-        );
+        nextRows.push(...buildSeasonNodeRows(factorPlan, factorContext));
       } else if (factorPlan.mode === "factor") {
         const effectBuffIds = new Set<number>();
         const effectBuffEntries: InlineBuffEntry[] = [];
@@ -392,15 +391,7 @@ const _buffSnapshot = $derived.by(() => {
             label: customLabel || rule.name,
             format: "timer",
           };
-          const row = getCustomPanelDisplayRow(
-            entry,
-            now,
-            currentBuffMap,
-            factorCounterMap(),
-            _seasonCultivateFactorRuleMap,
-            (baseId) => resolveBuffDisplayName(baseId, currentBuffAliases),
-            resolveAlert,
-          );
+          const row = getCustomPanelDisplayRow(entry, factorContext);
           if (row) nextRows.push(row);
           for (const buffId of item.effectBuffIds) {
             if (effectBuffIds.has(buffId)) continue;
@@ -409,45 +400,50 @@ const _buffSnapshot = $derived.by(() => {
               id: `season_cultivate_factor_effect_${item.itemId}_${buffId}`,
               sourceType: "buff",
               sourceId: buffId,
-              label: resolveBuffDisplayName(buffId, currentBuffAliases),
+              label: resolveName(buffId),
               format: "timer",
             });
           }
         }
         for (const entry of effectBuffEntries) {
-          const row = getCustomPanelDisplayRow(
-            entry,
-            now,
-            currentBuffMap,
-            factorCounterMap(),
-            _seasonCultivateFactorRuleMap,
-            (baseId) => resolveBuffDisplayName(baseId, currentBuffAliases),
-            resolveAlert,
-          );
+          const row = getCustomPanelDisplayRow(entry, factorContext);
           if (row) {
             nextRows.push(row);
             continue;
           }
           if (!isLayoutScaffold()) continue;
-          const placeholderRow = buildBuffTextRow(
-            `inline_buff_${entry.id}`,
-            entry.label,
-            {
-              baseId: entry.sourceId,
-              durationMs: 0,
-              createTimeMs: now,
-              layer: 1,
-              sourceRemodelLevel: null,
-            },
-            now,
-            true,
-            true,
-            resolveAlert,
+          const placeholderRow = withRowIcon(
+            buildBuffTextRow(
+              `inline_buff_${entry.id}`,
+              entry.label,
+              {
+                baseId: entry.sourceId,
+                durationMs: 0,
+                createTimeMs: now,
+                layer: 1,
+                sourceRemodelLevel: null,
+              },
+              now,
+              true,
+              true,
+              resolveAlert,
+            ),
+            rowIcons?.(entry.sourceId),
           );
           if (placeholderRow) nextRows.push(placeholderRow);
         }
       }
     } else {
+      const manualContext: CustomPanelRowContext = {
+        now,
+        resolveName,
+        resolveAlert,
+        iconOf: rowIcons,
+        buffMap: currentBuffMap,
+        counterMap: counterMap(),
+        counterRuleMap: _counterRuleMap,
+        sequenceComposites,
+      };
       for (const entry of group.entries) {
         const counterRule =
           entry.sourceType === "counter"
@@ -463,16 +459,7 @@ const _buffSnapshot = $derived.by(() => {
                 }),
               }
             : entry;
-        const row = getCustomPanelDisplayRow(
-          displayEntry,
-          now,
-          currentBuffMap,
-          counterMap(),
-          _counterRuleMap,
-          (baseId) => resolveBuffDisplayName(baseId, currentBuffAliases),
-          resolveAlert,
-          sequenceComposites,
-        );
+        const row = getCustomPanelDisplayRow(displayEntry, manualContext);
         if (row) nextRows.push(row);
       }
     }
@@ -579,18 +566,17 @@ const _individualModeIconBuffs = $derived.by(() => {
     if (!isLayoutScaffold()) continue;
     const representativeId = getBuffIdsByCategory(categoryKey)[0];
     if (representativeId === undefined) continue;
-    const definition = buffDefinitions().get(representativeId);
-    const iconSrc = resolveBuffIconSrc(
+    const icon = resolveBuffIcon(
       representativeId,
-      definition?.spriteFile,
+      buffDefinitions().get(representativeId)?.spriteFile,
       buffIconOverrides(),
       buffIconDirUrlPrefix(),
     );
-    if (!iconSrc) continue;
+    if (!icon) continue;
     categoryBuffs.push({
       baseId: representativeId,
       name: getBuffCategoryLabel(categoryKey),
-      iconSrc,
+      ...iconBuffImage(icon),
       text: "--",
       layer: 1,
       isPlaceholder: true,

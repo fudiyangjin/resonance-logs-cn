@@ -1,5 +1,10 @@
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
-import { resolveMonsterPanelStyle } from "$lib/monster-panel-styles";
+import {
+  resolveMonsterPanelStyle,
+  type MonsterTextPanel,
+} from "$lib/monster-panel-styles";
+import type { TextRowPanel } from "$lib/hud-text-row";
+import { followSharedRowStyle } from "$lib/row-styles.svelte";
 import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
 import {
   SETTINGS,
@@ -196,6 +201,18 @@ export function monsterHudTextStyle() {
   return ensureOverlayTextStyle(SETTINGS.monsterMonitor.state.hudTextStyle);
 }
 
+/** A text-row panel's style as drawn: its own (or the one it falls back
+ * to), the shared style's sizes while it follows one, then the default text
+ * style while it follows that. */
+function textRowPanelStyle(panel: TextRowPanel & MonsterTextPanel) {
+  return resolvePanelTextStyle(
+    followSharedRowStyle(
+      resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, panel),
+    ),
+    monsterHudTextStyle(),
+  );
+}
+
 export function teammateCdPanelStyle() {
   return resolvePanelTextStyle(
     ensureTeammateCdPanelStyle(
@@ -206,59 +223,35 @@ export function teammateCdPanelStyle() {
 }
 
 export function monsterSkillPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "monsterSkill"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("monsterSkill");
 }
 
 export function entityDurationPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "entityDuration"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("entityDuration");
 }
 
 export function monsterPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "monsterBuff"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("monsterBuff");
 }
 
 export function dbmPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "bossDbm"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("bossDbm");
 }
 
 export function hatePanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "hate"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("hate");
 }
 
 export function stunPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "stun"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("stun");
 }
 
 export function hpPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "hp"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("hp");
 }
 
 export function rosterPanelStyle() {
-  return resolvePanelTextStyle(
-    resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, "roster"),
-    monsterHudTextStyle(),
-  );
+  return textRowPanelStyle("roster");
 }
 
 export function teammatePanelStyle() {

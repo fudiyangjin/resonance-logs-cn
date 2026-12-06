@@ -2146,9 +2146,6 @@ export const jaJPMessages = {
   "monsterMonitor.roster.skills.monsterNoSkills":
     "このモンスターのスキルデータはありません",
   "monsterMonitor.roster.skills.searchTitle": "スキル名または ID で追加",
-  "monsterMonitor.roster.panelWidth": "パネル幅",
-  "monsterMonitor.roster.panelWidthHint":
-    "HP バーの列の幅です（右側のスキル列は含みません）。長い名前は省略記号で表示し、幅が足りない場合は数値を折り返します。",
   "monsterMonitor.roster.blockTitle": "モンスターの非表示",
   "monsterMonitor.roster.blockDescription":
     "非表示にしたモンスターは戦闘リストに表示されず、数にも含まれません。モンスター ID 単位で、すべてのプロファイルとダンジョンに適用されます。",
@@ -3103,6 +3100,9 @@ export const jaJPMessages = {
   "hudScheme.panel.hp": "HP",
   "hudScheme.scheme.vivid.name": "ビビッド",
   "hudScheme.scheme.vivid.description": "パネルごとに色分けして見分けやすく",
+  "hudScheme.scheme.contrast.name": "ダークバー",
+  "hudScheme.scheme.contrast.description":
+    "暗いバー背景に濃い塗り。明るい場面でも読みやすい",
   "hudScheme.scheme.ice.name": "アイス",
   "hudScheme.scheme.ice.description": "全体を寒色のブルーで統一",
   "hudScheme.scheme.amber.name": "アンバー",
@@ -3490,6 +3490,35 @@ export const jaJPMessages = {
   "panelStyle.gap": "行間隔",
   "panelStyle.columnGap": "名前と数値の間隔",
   "panelStyle.fontSize": "文字サイズ",
+  "panelStyle.rowWidth": "幅",
+  "panelStyle.rowHeight": "バーの高さ",
+  "panelStyle.auto": "自動",
+  "panelStyle.autoWidthHint": "自動（内容に合わせる {min}–{max}）",
+  "panelStyle.preview.title": "プレビュー（100% 表示）",
+  "panelStyle.preview.buff": "サンプル Buff",
+  "panelStyle.preview.longBuff": "名前が長めのサンプル Buff",
+  "panelStyle.preview.monster": "サンプルモンスター",
+  "panelStyle.scaleHint":
+    "パネル全体の拡大・縮小は、レイアウト編集中にパネル右下をドラッグ",
+  "panelStyle.showIcon": "バーの前にアイコンを表示",
+  "panelStyle.showIconHint": "アイコンのない行は空きを残してバーをそろえます",
+  "panelStyle.trackColor": "バーの背景色",
+  "panelStyle.trackOpacity": "バー背景の不透明度",
+  "panelStyle.rowStyle.label": "共有スタイル",
+  "panelStyle.rowStyle.own": "個別設定",
+  "panelStyle.rowStyle.description":
+    "共有スタイルに従うと、文字サイズ・間隔・幅・バーの高さ・バー前のアイコンはそのスタイルのものになり、色はこのパネル独自のままです。共有スタイルを変えると、従うすべてのパネルが一緒に変わります。",
+  "panelStyle.rowStyle.new": "新規スタイル",
+  "panelStyle.rowStyle.newPrompt": "スタイル名（今の見た目から始めます）",
+  "panelStyle.rowStyle.defaultName": "スタイル {index}",
+  "panelStyle.rowStyle.rename": "スタイル名を変更",
+  "panelStyle.rowStyle.renamePrompt": "新しいスタイル名を入力",
+  "panelStyle.rowStyle.delete": "スタイルを削除",
+  "panelStyle.rowStyle.deleteTitle": "共有スタイル「{name}」を削除",
+  "panelStyle.rowStyle.deleteConfirm":
+    "従っている {count} 個のパネルは今の見た目のまま個別設定に切り替わります。",
+  "panelStyle.rowStyle.editingHint":
+    "共有スタイル「{name}」を編集中（{count} 個のパネルが使用）。ここでのサイズとアイコンの変更はそれらすべてに反映されます。",
   "buffSettings.tabGroup": "設定",
   "buffSettings.tab": "バフ設定",
   "buffSettings.title": "バフ設定",

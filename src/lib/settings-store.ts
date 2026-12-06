@@ -33,6 +33,14 @@ import { createDefaultHistoryViewPrefs } from "./history-view-prefs";
 import type { StoredLayoutFrame } from "./hud-layout/transform";
 import type { HistoryRecordingState } from "./history-recording";
 import {
+  DEFAULT_TEXT_ROW_TRACK,
+  ensureTextRowTrack,
+  type RowStyle,
+  type RowStyleRef,
+  type TextRowLayout,
+  type TextRowTrack,
+} from "./hud-text-row";
+import {
   DEFAULT_HUD_COLOR_SCHEME_ID,
   applySchemeToMonsterStyles,
   applySchemeToSkillStyles,
@@ -1264,13 +1272,14 @@ export type CustomPanelStyle = {
   valueColor: string;
   progressColor: string;
   progressOpacity: number;
-} & PanelTextStyle;
+} & PanelTextStyle &
+  TextRowTrack &
+  TextRowLayout &
+  RowStyleRef;
 
-/** Battle roster panel: a fixed-width HP column, the skill column on top. */
-export type RosterPanelStyle = CustomPanelStyle & {
-  /** HP column width in px (`normalizeRosterPanelWidth`). */
-  width: number;
-};
+/** Battle roster panel: its row width is the HP column's (always set);
+ * the skill column comes on top of it. */
+export type RosterPanelStyle = CustomPanelStyle;
 
 export type TeammateBuffColumnKey =
   | `buff:${number}`
@@ -1593,16 +1602,9 @@ export type MonsterMonitorConfig = {
 
 export type TextBuffPanelDisplayMode = "modern" | "classic";
 
-export type TextBuffPanelStyle = {
+export type TextBuffPanelStyle = CustomPanelStyle & {
   displayMode: TextBuffPanelDisplayMode;
-  gap: number;
-  columnGap: number;
-  fontSize: number;
-  nameColor: string;
-  valueColor: string;
-  progressColor: string;
-  progressOpacity: number;
-} & PanelTextStyle;
+};
 
 export type BuffDisplayMode = "individual" | "grouped";
 
@@ -1978,6 +1980,7 @@ export function createDefaultCustomPanelStyle(): CustomPanelStyle {
     progressColor: "#ffffff",
     progressOpacity: 0.4,
     ...createDefaultPanelTextStyle(),
+    ...DEFAULT_TEXT_ROW_TRACK,
   };
 }
 
@@ -2030,7 +2033,7 @@ export function createDefaultHpPanelStyle(): CustomPanelStyle {
 export function createDefaultRosterPanelStyle(): RosterPanelStyle {
   return {
     ...createDefaultHpPanelStyle(),
-    width: DEFAULT_ROSTER_PANEL_WIDTH,
+    rowWidth: DEFAULT_ROSTER_PANEL_WIDTH,
   };
 }
 
@@ -2342,6 +2345,7 @@ export function ensureTeammatePanelStyle(
       Math.min(1, Number(style?.progressOpacity ?? base.progressOpacity)),
     ),
     ...ensurePanelTextStyle(style),
+    ...ensureTextRowTrack(style),
     rowHeight: Math.max(
       16,
       Math.min(
@@ -2567,6 +2571,9 @@ export type SkillMonitorState = {
   /** Composite buffs, referenced from profiles by their negative ids.
    * Global; never exported with loadouts, same as `buffAliases`. */
   buffComposites: BuffComposite[];
+  /** Shared text-panel styles, followed by panels of both monitor pages
+   * (`rowStyleId`). Global; a shared loadout carries the values instead. */
+  rowStyles: RowStyle[];
   profiles: SkillMonitorProfile[];
 };
 
@@ -3125,6 +3132,7 @@ export function createDefaultMonitoringSettingsState(): MonitoringSettingsState 
       buffAliases: {},
       buffIconOverrides: {},
       buffComposites: [],
+      rowStyles: [],
       profiles: [createDefaultSkillMonitorProfile()],
     },
     monsterMonitor: createDefaultMonsterMonitorState(),

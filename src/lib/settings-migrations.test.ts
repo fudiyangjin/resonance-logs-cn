@@ -319,6 +319,72 @@ describe("monitoring settings reconciliation", () => {
     expect(reconcileMonitoringState(repaired)).toEqual(repaired);
   });
 
+  it("gives panels a large name-value gap widened their width, once", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 12;
+    const profile = state.skillMonitor.profiles[0]!;
+    profile.textBuffPanelStyle = {
+      ...profile.textBuffPanelStyle!,
+      columnGap: 160,
+    };
+    state.monsterMonitor.bossDbmPanelStyle = {
+      ...state.monsterMonitor.bossDbmPanelStyle,
+      columnGap: 200,
+    };
+    state.monsterMonitor.hatePanelStyle = {
+      ...state.monsterMonitor.hatePanelStyle,
+      columnGap: 30,
+    };
+    const repaired = reconcileMonitoringState(state);
+    expect(repaired.skillMonitor.profiles[0]!.textBuffPanelStyle).toMatchObject(
+      { rowWidth: 360, columnGap: 12 },
+    );
+    expect(repaired.monsterMonitor.bossDbmPanelStyle).toMatchObject({
+      rowWidth: 360,
+      columnGap: 12,
+    });
+    expect(repaired.monsterMonitor.hatePanelStyle.rowWidth).toBeUndefined();
+    expect(reconcileMonitoringState(repaired)).toEqual(repaired);
+
+    // Once on schema thirteen, a wide gap is no longer read as a width.
+    repaired.monsterMonitor.hatePanelStyle = {
+      ...repaired.monsterMonitor.hatePanelStyle,
+      columnGap: 160,
+    };
+    expect(
+      reconcileMonitoringState(repaired).monsterMonitor.hatePanelStyle.rowWidth,
+    ).toBeUndefined();
+  });
+
+  it("keeps the shared row styles and the panels following them", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = CURRENT_MONITORING_SCHEMA_VERSION;
+    // An install written before the library existed has no field at all.
+    delete (state.skillMonitor as Partial<typeof state.skillMonitor>).rowStyles;
+    let repaired = reconcileMonitoringState(state);
+    expect(repaired.skillMonitor.rowStyles).toEqual([]);
+
+    repaired.skillMonitor.rowStyles = [
+      { id: "a", name: "A", fontSize: 20, gap: 3 },
+    ];
+    const profile = repaired.skillMonitor.profiles[0]!;
+    profile.textBuffPanelStyle = {
+      ...profile.textBuffPanelStyle!,
+      rowStyleId: "a",
+    };
+    repaired.monsterMonitor.hatePanelStyle = {
+      ...repaired.monsterMonitor.hatePanelStyle,
+      rowStyleId: "a",
+    };
+    repaired = reconcileMonitoringState(repaired);
+    expect(repaired.skillMonitor.rowStyles).toHaveLength(1);
+    expect(
+      repaired.skillMonitor.profiles[0]!.textBuffPanelStyle!.rowStyleId,
+    ).toBe("a");
+    expect(repaired.monsterMonitor.hatePanelStyle.rowStyleId).toBe("a");
+    expect(reconcileMonitoringState(repaired)).toEqual(repaired);
+  });
+
   it("drops the skill voice bindings that were silent before schema seven, once and per profile", () => {
     const on = { enabled: true, phrase: { source: "auto" as const } };
     const state = createDefaultMonitoringSettingsState();
@@ -647,6 +713,8 @@ describe("legacy monitoring migration", () => {
               backgroundEnabled: false,
               backgroundOpacity: 0.76,
               followBase: true,
+              trackColor: "#ffffff",
+              trackOpacity: 0.16,
             },
           },
         ];

@@ -14,7 +14,10 @@ import {
   isBuffActive,
   isFocusMissing,
   withFocusMember,
+  type RowIconResolver,
 } from "./overlay-utils";
+
+const iconOf: RowIconResolver = (buffId) => ({ src: `icon-${buffId}` });
 
 function buff(overrides: Partial<BuffUpdateState> = {}): BuffUpdateState {
   return {
@@ -237,15 +240,19 @@ describe("custom panel buff rows", () => {
     };
   }
 
-  function row(format: InlineBuffEntry["format"], buffs: BuffUpdateState[]) {
-    return getCustomPanelDisplayRow(
-      entry(format),
-      1_500,
-      new Map(buffs.map((item) => [item.baseId, item])),
-      new Map(),
-      new Map(),
-      () => "Buff",
-    );
+  function row(
+    format: InlineBuffEntry["format"],
+    buffs: BuffUpdateState[],
+    iconOf?: RowIconResolver,
+  ) {
+    return getCustomPanelDisplayRow(entry(format), {
+      now: 1_500,
+      buffMap: new Map(buffs.map((item) => [item.baseId, item])),
+      counterMap: new Map(),
+      counterRuleMap: new Map(),
+      resolveName: () => "Buff",
+      iconOf,
+    });
   }
 
   it("shows only the active state without timing", () => {
@@ -276,6 +283,17 @@ describe("custom panel buff rows", () => {
       showProgress: true,
     });
   });
+
+  it("carries the buff's icon only when the panel draws icons", () => {
+    expect(row("timer", [buff()])).not.toHaveProperty("icon");
+    expect(row("timer", [buff()], iconOf)).toMatchObject({
+      icon: { src: "icon-100" },
+    });
+    expect(row("active", [], iconOf)).toMatchObject({
+      inactive: true,
+      icon: { src: "icon-100" },
+    });
+  });
 });
 
 describe("most-urgent composite rows", () => {
@@ -299,11 +317,14 @@ describe("most-urgent composite rows", () => {
         label: "",
         format,
       },
-      1_500,
-      new Map([[value.baseId, value]]),
-      new Map(),
-      new Map(),
-      resolveName,
+      {
+        now: 1_500,
+        buffMap: new Map([[value.baseId, value]]),
+        counterMap: new Map(),
+        counterRuleMap: new Map(),
+        resolveName,
+        iconOf,
+      },
     );
   }
 
@@ -336,6 +357,13 @@ describe("most-urgent composite rows", () => {
     expect(isFocusMissing(buff(), 2_500)).toBe(false);
   });
 
+  it("wears the shown member's icon", () => {
+    expect(row("timer", shown(7))).toMatchObject({ icon: { src: "icon-7" } });
+    expect(row("timer", shown(8, true))).toMatchObject({
+      icon: { src: "icon-8" },
+    });
+  });
+
   it("leaves other buffs' labels alone", () => {
     expect(withFocusMember("Buff", buff(), resolveName)).toBe("Buff");
     expect(withFocusMember("Buff", undefined, resolveName)).toBe("Buff");
@@ -365,6 +393,7 @@ describe("sequence composite rows", () => {
     value: BuffUpdateState | undefined,
     showReady = false,
     alertResolver?: (baseId: number) => BuffAlertRule | undefined,
+    icons?: RowIconResolver,
   ) {
     return getCustomPanelDisplayRow(
       {
@@ -374,13 +403,16 @@ describe("sequence composite rows", () => {
         label: "",
         format,
       },
-      1_500,
-      new Map(value ? [[value.baseId, value]] : []),
-      new Map(),
-      new Map(),
-      resolveName,
-      alertResolver,
-      new Map([[-100, composite(showReady)]]),
+      {
+        now: 1_500,
+        buffMap: new Map(value ? [[value.baseId, value]] : []),
+        counterMap: new Map(),
+        counterRuleMap: new Map(),
+        resolveName,
+        resolveAlert: alertResolver,
+        iconOf: icons,
+        sequenceComposites: new Map([[-100, composite(showReady)]]),
+      },
     );
   }
 
@@ -438,6 +470,16 @@ describe("sequence composite rows", () => {
     }
   });
 
+  it("wears the icon of the member in effect, else the first one's", () => {
+    const icon = (value: BuffUpdateState | undefined, showReady = false) =>
+      row("timer", value, showReady, undefined, iconOf)?.icon;
+    expect(icon(stage(7))).toEqual({ src: "icon-7" });
+    expect(icon(stage(8))).toEqual({ src: "icon-8" });
+    expect(icon(stage(8, { durationMs: 100 }))).toEqual({ src: "icon-8" });
+    expect(icon(undefined, true)).toEqual({ src: "icon-7" });
+    expect(row("timer", stage(7))).not.toHaveProperty("icon");
+  });
+
   it("applies the composite's alert rule to every stage", () => {
     const rule: BuffAlertRule = {
       thresholdSeconds: 1,
@@ -464,11 +506,11 @@ describe("custom panel counter rows", () => {
       label: "Counter",
       format: "timer",
     };
-    return getCustomPanelDisplayRow(
-      counterEntry,
-      1_000,
-      new Map(),
-      new Map([
+    return getCustomPanelDisplayRow(counterEntry, {
+      now: 1_000,
+      buffMap: new Map(),
+      iconOf,
+      counterMap: new Map([
         [
           7,
           {
@@ -489,9 +531,9 @@ describe("custom panel counter rows", () => {
           },
         ],
       ]),
-      new Map(),
-      () => "Buff",
-    );
+      counterRuleMap: new Map(),
+      resolveName: () => "Buff",
+    });
   }
 
   it("counts a freeze down from its deadline even without a duration", () => {
@@ -503,5 +545,9 @@ describe("custom panel counter rows", () => {
       showProgress: true,
       temporal: { deadlineMs: 4_000, durationMs: 5_000 },
     });
+  });
+
+  it("has no icon of its own", () => {
+    expect(frozenRow(5_000)).not.toHaveProperty("icon");
   });
 });

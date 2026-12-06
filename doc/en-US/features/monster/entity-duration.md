@@ -25,6 +25,8 @@ These skills spawn a separate entity on the field, which carries an **entity ID*
 | **Fafala Duty** (zone) | 55 | 10 seconds | {{ui:monsterMonitor.entityDuration.scope.any}} | No |
 | **Fafala Imagine** (zone) | 53 | 15 seconds | {{ui:monsterMonitor.entityDuration.scope.any}} | No |
 
+With **{{ui:panelStyle.showIcon}}** on in the style, entries added from a preset show the preset's icon in front of the bar; entries added by hand and entities found while debugging have none and keep an empty slot.
+
 ## Adding manually
 
 | Field | Description |

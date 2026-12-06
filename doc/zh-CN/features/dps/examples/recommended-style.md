@@ -25,7 +25,7 @@
 
 ## 第 3 步（可选）：游戏层一键配色
 
-**{{ui:routes.tools.skillMonitor}}** 和 **{{ui:routes.tools.monsterMonitor}}** 页面顶部的 **{{ui:hudScheme.open}}** 可以给当前配装的游戏层面板套用一套配色（{{ui:hudScheme.scheme.vivid.name}}、{{ui:hudScheme.scheme.ice.name}}、{{ui:hudScheme.scheme.amber.name}}、{{ui:hudScheme.scheme.jade.name}}、{{ui:hudScheme.scheme.violet.name}}、{{ui:hudScheme.scheme.muted.name}}）。只改名称、数值和进度条的颜色，字号、间距和背景不变；血量、破韧、Boss 预警这些语义色在所有配色里都保留。
+**{{ui:routes.tools.skillMonitor}}** 和 **{{ui:routes.tools.monsterMonitor}}** 页面顶部的 **{{ui:hudScheme.open}}** 可以给当前配装的游戏层面板套用一套配色（{{ui:hudScheme.scheme.vivid.name}}、{{ui:hudScheme.scheme.contrast.name}}、{{ui:hudScheme.scheme.ice.name}}、{{ui:hudScheme.scheme.amber.name}}、{{ui:hudScheme.scheme.jade.name}}、{{ui:hudScheme.scheme.violet.name}}、{{ui:hudScheme.scheme.muted.name}}）。只改名称、数值、进度条和条底色的颜色，字号、间距和背景不变；血量、破韧、Boss 预警这些语义色在所有配色里都保留色相。「{{ui:hudScheme.scheme.contrast.name}}」用深色底条配浓色填充和白字，亮场景里也看得清；换回其他配色会恢复浅色底条。
 
 > [!TIP]
 > 全新安装时，DPS 窗口默认就是推荐样式，游戏层默认使用「{{ui:hudScheme.scheme.vivid.name}}」配色。

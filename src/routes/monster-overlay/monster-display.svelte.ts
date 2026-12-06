@@ -43,7 +43,11 @@ import { resolveFantasyDisplayName } from "$lib/fantasy-icons";
 import {
   buildBuffTextRow,
   formatTimerText,
+  withRowIcon,
 } from "../game-overlay/overlay-utils";
+import { buffIcon } from "$lib/buff-lookup.svelte";
+import { entityDurationPresetImage } from "$lib/config/entity-duration-presets";
+import { rowIconsOn, type HudIcon } from "$lib/hud-text-row";
 import type {
   BuffAlertState,
   TextBuffDisplay,
@@ -84,7 +88,9 @@ import type {
   MonsterTeammateBuffRow,
 } from "./monster-types";
 import {
+  entityDurationPanelStyle,
   getMonsterOverlayVisibility,
+  monsterPanelStyle,
   teammatePanelStyle,
 } from "./monster-layout.svelte.js";
 import {
@@ -256,8 +262,14 @@ function selectedMonsterBuffIds() {
   );
 }
 
+/** The monster buff panel's row icons, when it draws them. */
+function monsterBuffIcons(): ((buffId: number) => HudIcon | null) | undefined {
+  return rowIconsOn("monsterBuff", monsterPanelStyle()) ? buffIcon : undefined;
+}
+
 function buildPlaceholderRows(now: number): TextBuffDisplay[] {
   const aliases = getGlobalBuffAliases();
+  const iconOf = monsterBuffIcons();
   const selectedIds = selectedMonsterBuffIds();
   const priorityIds = SETTINGS.monsterMonitor.state.buffPriorityIds ?? [];
 
@@ -277,18 +289,21 @@ function buildPlaceholderRows(now: number): TextBuffDisplay[] {
 
   const rows = sortedIds
     .map((baseId) =>
-      buildBuffTextRow(
-        `monster_preview_${baseId}`,
-        resolveBuffDisplayName(baseId, aliases),
-        {
-          baseId,
-          durationMs: 0,
-          createTimeMs: now,
-          layer: 1,
-          sourceRemodelLevel: null,
-        },
-        now,
-        true,
+      withRowIcon(
+        buildBuffTextRow(
+          `monster_preview_${baseId}`,
+          resolveBuffDisplayName(baseId, aliases),
+          {
+            baseId,
+            durationMs: 0,
+            createTimeMs: now,
+            layer: 1,
+            sourceRemodelLevel: null,
+          },
+          now,
+          true,
+        ),
+        iconOf?.(baseId),
       ),
     )
     .filter((row): row is TextBuffDisplay => row !== null);
@@ -935,6 +950,7 @@ function buildBossDisplay(now: number): {
   const nextSections: MonsterBossBuffSection[] = [];
   const deadlines = createDeadlineTracker(now);
   const bossBuffs = monsterBossBuffs();
+  const iconOf = monsterBuffIcons();
 
   for (const buffs of bossBuffs.values()) {
     for (const buff of buffs.values()) {
@@ -956,14 +972,17 @@ function buildBossDisplay(now: number): {
         return leftPriority - rightPriority || left.baseId - right.baseId;
       })
       .map((buff) =>
-        buildBuffTextRow(
-          `monster_${bossUid}_${buff.baseId}`,
-          resolveBuffDisplayName(buff.baseId, aliases),
-          buff,
-          now,
-          false,
-          false,
-          resolveAlertFor,
+        withRowIcon(
+          buildBuffTextRow(
+            `monster_${bossUid}_${buff.baseId}`,
+            resolveBuffDisplayName(buff.baseId, aliases),
+            buff,
+            now,
+            false,
+            false,
+            resolveAlertFor,
+          ),
+          iconOf?.(buff.baseId),
         ),
       )
       .filter((row): row is TextBuffDisplay => row !== null);
@@ -1128,9 +1147,24 @@ function entityDurationEntryLabel(entry: EntityDurationEntry): string {
   return label || resolveMonsterName(entry.monsterId);
 }
 
+/** A preset entry's image; entries made by hand have none. */
+function entityDurationIcon(entry: EntityDurationEntry): HudIcon | null {
+  const src = entry.presetKey
+    ? entityDurationPresetImage(entry.presetKey)
+    : undefined;
+  return src ? { src } : null;
+}
+
+function entityDurationIcons() {
+  return rowIconsOn("entityDuration", entityDurationPanelStyle())
+    ? entityDurationIcon
+    : undefined;
+}
+
 function buildEntityDurationPlaceholderRows(
   entries: readonly EntityDurationEntry[],
 ): TextBuffDisplay[] {
+  const iconOf = entityDurationIcons();
   if (entries.length === 0) {
     return [
       {
@@ -1143,17 +1177,22 @@ function buildEntityDurationPlaceholderRows(
       },
     ];
   }
-  return entries.slice(0, 3).map((entry) => ({
-    key: `monster_entity_duration_preview_${entry.id}`,
-    label: entityDurationEntryLabel(entry),
-    valueText:
-      entry.durationMs === undefined
-        ? formatTimerText(Number.POSITIVE_INFINITY)
-        : "12.0",
-    progressPercent: entry.durationMs === undefined ? 0 : 60,
-    showProgress: entry.durationMs !== undefined,
-    isPlaceholder: true,
-  }));
+  return entries.slice(0, 3).map((entry) =>
+    withRowIcon(
+      {
+        key: `monster_entity_duration_preview_${entry.id}`,
+        label: entityDurationEntryLabel(entry),
+        valueText:
+          entry.durationMs === undefined
+            ? formatTimerText(Number.POSITIVE_INFINITY)
+            : "12.0",
+        progressPercent: entry.durationMs === undefined ? 0 : 60,
+        showProgress: entry.durationMs !== undefined,
+        isPlaceholder: true,
+      },
+      iconOf?.(entry),
+    ),
+  );
 }
 
 function buildEntityDurationDisplay(now: number): {
@@ -1190,6 +1229,7 @@ function buildEntityDurationDisplay(now: number): {
       (state.isMonster ? findMonsterName(state.monsterId, getLocale()) : null),
     formatElapsed: (seconds) =>
       t("monsterOverlay.entityDuration.elapsed", { value: seconds }),
+    iconOf: entityDurationIcons(),
   });
   let rows = built.rows;
   if (rows.length === 0 && isMonsterLayoutScaffold()) {

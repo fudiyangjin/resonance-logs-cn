@@ -70,6 +70,11 @@ export function findEntityDurationPreset(
   return raw ? toPreset(raw, locale) : undefined;
 }
 
+/** The preset's image (same in every locale), if it has one. */
+export function entityDurationPresetImage(key: string): string | undefined {
+  return RAW_PRESETS.find((preset) => preset.key === key)?.imagePath;
+}
+
 export function createEntryFromEntityDurationPreset(
   preset: EntityDurationPreset,
 ): EntityDurationEntry {

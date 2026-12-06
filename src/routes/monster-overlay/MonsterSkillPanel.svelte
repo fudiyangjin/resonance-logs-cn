@@ -1,9 +1,6 @@
 <script lang="ts">
   import TextBuffRow from "$lib/components/TextBuffRow.svelte";
-  import {
-    overlayPanelBackground,
-    overlayTextShadow,
-  } from "$lib/overlay-text-style";
+  import TextRowPanel from "$lib/components/TextRowPanel.svelte";
   import {
     isMonsterLayoutScaffold,
     monsterSkillPanelStyle,
@@ -14,59 +11,16 @@
 
   const scaffold = $derived(isMonsterLayoutScaffold());
   const rows = $derived(monsterSkillRows());
-  const styleConfig = $derived(monsterSkillPanelStyle());
+  const style = $derived(monsterSkillPanelStyle());
   const panelTarget = monsterPanelTarget("monsterSkillPanel");
 </script>
 
 {#if rows.length > 0 || scaffold}
   <HudPanel target={panelTarget}>
-    <div
-      class="monster-skill-panel"
-      class:has-background={styleConfig.backgroundEnabled === true}
-      style:--overlay-text-shadow={overlayTextShadow(
-        styleConfig.textShadowEnabled,
-      )}
-      style:background={overlayPanelBackground(
-        styleConfig.backgroundEnabled,
-        styleConfig.backgroundOpacity,
-      )}
-    >
-      <div class="monster-skill-rows" style:gap={`${styleConfig.gap}px`}>
-        {#each rows as row (row.key)}
-          <TextBuffRow
-            label={row.label}
-            valueText={row.valueText}
-            progressPercent={row.progressPercent}
-            showProgress={row.showProgress}
-            nameColor={styleConfig.nameColor}
-            valueColor={styleConfig.valueColor}
-            progressColor={styleConfig.progressColor}
-            progressOpacity={styleConfig.progressOpacity ?? 0.4}
-            fontSize={styleConfig.fontSize}
-            columnGap={styleConfig.columnGap}
-            placeholder={row.isPlaceholder}
-            temporal={row.temporal}
-          />
-        {/each}
-      </div>
-    </div>
+    <TextRowPanel panel="monsterSkill" {style}>
+      {#each rows as row (row.key)}
+        <TextBuffRow {row} />
+      {/each}
+    </TextRowPanel>
   </HudPanel>
 {/if}
-
-<style>
-  .monster-skill-panel {
-    min-width: 160px;
-    max-width: 360px;
-  }
-
-  .monster-skill-panel.has-background {
-    padding: 6px;
-    border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-  }
-
-  .monster-skill-rows {
-    display: flex;
-    flex-direction: column;
-  }
-</style>

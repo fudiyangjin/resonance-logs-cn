@@ -17,7 +17,7 @@
 
 加入的 Buff 显示为标签：**★** 置前显示，**⚙** 修改名称、告警和语音，**×** 移除。
 
-页面底部的 **{{ui:panelStyle.title}}**（默认折叠）可调行 / 列间距、字号、名称 / 数值 / 进度条颜色与透明度。
+页面底部的 **{{ui:panelStyle.title}}**（默认折叠）可调行间距、字号、**{{ui:panelStyle.rowWidth}}**、**{{ui:panelStyle.rowHeight}}**、名称 / 数值 / 进度条颜色与透明度、**{{ui:panelStyle.trackColor}}**，还可以打开 **{{ui:panelStyle.showIcon}}**。宽度和条高的用法见 [自定义监控](../monitor/custom-panel.md#监控区样式)；想让多个面板外观一致，可以用 [共享样式](../monitor/custom-panel.md#共享样式)。
 
 ## 优先显示
 

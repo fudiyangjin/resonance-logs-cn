@@ -1,112 +1,60 @@
+<!--
+  The classic text-buff row: name and value on one line, a thin bar under
+  them. Colors and font size come from its `TextRowPanel`'s CSS variables.
+-->
 <script lang="ts">
-  import { barMotion, type BarMotion } from "$lib/bar-motion.svelte.js";
+  import { barMotion } from "$lib/bar-motion.svelte.js";
   import {
     hudTemporalAlert,
     hudTemporalRemainingMs,
-    type HudTemporalValue,
   } from "$lib/hud-temporal.svelte.js";
-  import type { BuffAlertState } from "./overlay-types";
+  import { textRowMotion, type TextRowData } from "$lib/hud-text-row";
   import { overlayNow } from "./overlay-clock.svelte.js";
   import { formatTimerText } from "./overlay-utils";
 
   interface Props {
-    label: string;
-    valueText: string;
-    metaText?: string | undefined;
-    progressPercent: number;
-    showProgress: boolean;
-    nameColor: string;
-    valueColor: string;
-    progressColor: string;
-    progressOpacity?: number | undefined;
-    fontSize: number;
-    placeholder?: boolean | undefined;
-    alert?: BuffAlertState | undefined;
-    temporal?: HudTemporalValue | undefined;
+    row: TextRowData;
   }
 
-  let {
-    label,
-    valueText,
-    metaText,
-    progressPercent,
-    showProgress,
-    nameColor,
-    valueColor,
-    progressColor,
-    progressOpacity = 0.4,
-    fontSize,
-    placeholder = false,
-    alert = undefined,
-    temporal = undefined,
-  }: Props = $props();
+  let { row }: Props = $props();
 
-  const temporalNow = $derived(temporal ? overlayNow() : 0);
-  const effectiveValueText = $derived(
-    temporal
-      ? formatTimerText(hudTemporalRemainingMs(temporal, temporalNow))
-      : valueText,
+  const temporalNow = $derived(row.temporal ? overlayNow() : 0);
+  const valueText = $derived(
+    row.temporal
+      ? formatTimerText(hudTemporalRemainingMs(row.temporal, temporalNow))
+      : row.valueText,
   );
-  // Built from the countdown itself, never from the clock: the bar animates
-  // on its own and only restarts when the countdown changes.
-  const progressMotion = $derived<BarMotion>(
-    temporal
-      ? {
-          kind: "countdown",
-          deadlineMs: temporal.deadlineMs,
-          spanMs: temporal.durationMs,
-        }
-      : { kind: "static", scale: progressPercent / 100 },
-  );
-  const effectiveAlert = $derived(
-    temporal ? hudTemporalAlert(temporal, temporalNow) : alert,
+  const progressMotion = $derived(textRowMotion(row));
+  const alert = $derived(
+    row.temporal ? hudTemporalAlert(row.temporal, temporalNow) : row.alert,
   );
 </script>
 
 <div
   class="text-buff-row"
-  class:placeholder
-  class:alert-flash={effectiveAlert?.flash === true}
-  style:--alert-color={effectiveAlert?.highlightColor}
-  style:--alert-flash-duration={effectiveAlert
-    ? `${effectiveAlert.flashIntervalMs}ms`
+  class:placeholder={row.isPlaceholder || row.inactive}
+  class:alert-flash={alert?.flash === true}
+  style:--alert-color={alert?.highlightColor}
+  style:--alert-flash-duration={alert
+    ? `${alert.flashIntervalMs}ms`
     : undefined}
 >
-  <div
-    class="text-buff-name"
-    style:color={effectiveAlert?.highlightColor ?? nameColor}
-    style:font-size={`${fontSize}px`}
-  >
-    {label}
-  </div>
+  <div class="text-buff-name">{row.label}</div>
   <div class="text-buff-right">
-    {#if metaText}
-      <span
-        class="text-buff-layer"
-        style:color={effectiveAlert?.highlightColor ?? valueColor}
-        style:font-size={`${Math.max(10, fontSize - 1)}px`}
-      >
-        {metaText}
-      </span>
+    {#if row.metaText}
+      <span class="text-buff-layer">{row.metaText}</span>
     {/if}
-    <span
-      class="text-buff-time"
-      style:color={effectiveAlert?.highlightColor ?? valueColor}
-      style:font-size={`${fontSize}px`}
-    >
-      {effectiveValueText}
-    </span>
+    <span class="text-buff-time">{valueText}</span>
   </div>
 
-  {#if showProgress}
+  {#if row.showProgress}
     <div class="text-buff-decay">
       <div
         class="text-buff-decay-fill"
         {@attach barMotion(() => progressMotion)}
-        style:background={effectiveAlert?.applyToProgress
-          ? effectiveAlert.highlightColor
-          : progressColor}
-        style:opacity={progressOpacity}
+        style:background={alert?.applyToProgress
+          ? alert.highlightColor
+          : undefined}
       ></div>
     </div>
   {/if}
@@ -142,6 +90,8 @@
 
   .text-buff-name {
     min-width: 0;
+    color: var(--alert-color, var(--row-name-color, #ffffff));
+    font-size: var(--row-font-size, 14px);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -156,12 +106,18 @@
 
   .text-buff-time,
   .text-buff-layer {
+    color: var(--alert-color, var(--row-value-color, #ffffff));
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   .text-buff-time {
+    font-size: var(--row-font-size, 14px);
     font-weight: 600;
+  }
+
+  .text-buff-layer {
+    font-size: max(10px, calc(var(--row-font-size, 14px) - 1px));
   }
 
   .text-buff-decay {
@@ -175,6 +131,8 @@
   .text-buff-decay-fill {
     width: 100%;
     height: 100%;
+    background: var(--row-progress-color, #ffffff);
+    opacity: var(--row-progress-opacity, 0.4);
     transform-origin: left center;
     will-change: transform;
   }

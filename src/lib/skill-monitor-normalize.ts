@@ -23,8 +23,13 @@ import {
 } from "$lib/settings-store";
 import { unique } from "$lib/list-ops";
 import { dropLegacyUserCounterRules } from "$lib/user-counter-rules";
-import { normalizeRosterPanelWidth } from "$lib/monster-roster-settings";
+import { DEFAULT_ROSTER_PANEL_WIDTH } from "$lib/monster-roster-settings";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
+import {
+  ensureRowStyleRef,
+  ensureTextRowLayout,
+  ensureTextRowTrack,
+} from "$lib/hud-text-row";
 
 export const DEFAULT_OVERLAY_SIZES: OverlaySizes = {
   skillCdGroupScale: 1,
@@ -277,21 +282,32 @@ export function normalizeCustomPanelStyle(
       1,
     ),
     ...ensurePanelTextStyle(style),
+    ...ensureTextRowTrack(style),
+    ...ensureTextRowLayout(style),
+    // Every write path rebuilds the style through here: without this a
+    // panel would stop following its shared style at the next save.
+    ...ensureRowStyleRef(style),
   };
 }
 
 /**
  * The roster's panel style; also accepts the HP panel style it falls back
- * to, which has no width.
+ * to. Its HP column always has a width: the row width, called `width`
+ * before the roster drew text rows.
  */
 export function normalizeRosterPanelStyle(
-  style: Partial<RosterPanelStyle> | CustomPanelStyle | null | undefined,
+  style: (CustomPanelStyle & { width?: unknown }) | null | undefined,
 ): RosterPanelStyle {
+  const { width, ...rest } = (style ?? {}) as CustomPanelStyle & {
+    width?: unknown;
+  };
+  const normalized = normalizeCustomPanelStyle({
+    ...rest,
+    rowWidth: rest.rowWidth ?? (typeof width === "number" ? width : undefined),
+  } as CustomPanelStyle);
   return {
-    ...normalizeCustomPanelStyle(style as CustomPanelStyle | null | undefined),
-    width: normalizeRosterPanelWidth(
-      style && "width" in style ? style.width : undefined,
-    ),
+    ...normalized,
+    rowWidth: normalized.rowWidth ?? DEFAULT_ROSTER_PANEL_WIDTH,
   };
 }
 
@@ -320,21 +336,9 @@ export function ensureTextBuffPanelStyle(
   profile: SkillMonitorProfile | null,
 ): TextBuffPanelStyle {
   const current = profile?.textBuffPanelStyle;
-  const base = createDefaultCustomPanelStyle();
   return {
     displayMode: current?.displayMode === "classic" ? "classic" : "modern",
-    gap: clampRounded(current?.gap ?? base.gap, 0, 24),
-    columnGap: clampRounded(current?.columnGap ?? base.columnGap, 0, 240),
-    fontSize: clampRounded(current?.fontSize ?? base.fontSize, 10, 28),
-    nameColor: current?.nameColor ?? base.nameColor,
-    valueColor: current?.valueColor ?? base.valueColor,
-    progressColor: current?.progressColor ?? base.progressColor,
-    progressOpacity: clampDecimal(
-      current?.progressOpacity ?? base.progressOpacity,
-      0,
-      1,
-    ),
-    ...ensurePanelTextStyle(current),
+    ...normalizeCustomPanelStyle(current),
   };
 }
 

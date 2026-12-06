@@ -24,7 +24,7 @@
 | **{{ui:monsterMonitor.roster.showHpValue}}** | 在百分比旁显示具体血量 |
 | **{{ui:monsterMonitor.roster.showDistance}}** | 显示与你的水平距离，方便区分同名的怪 |
 
-在 **{{ui:panelStyle.title}}** 里可以调 **{{ui:monsterMonitor.roster.panelWidth}}**（120～400px，默认 240）。它控制血条列的宽度，右侧技能列另算。过长的名字显示省略号；宽度不足时，百分比、血量等数值换行显示，底部的小血条也会折行，避免被裁掉。
+在 **{{ui:panelStyle.title}}** 里可以调 **{{ui:panelStyle.rowWidth}}**（默认 240px，最窄随字号变化）和 **{{ui:panelStyle.rowHeight}}**，用法和 [自定义监控](../monitor/custom-panel.md#监控区样式) 一样，也可以跟随 [共享样式](../monitor/custom-panel.md#共享样式)。宽度指血条列的宽度，右侧技能列另算。过长的名字显示省略号；宽度不足时，百分比、血量等数值换行显示，底部的小血条也会折行，避免被裁掉。
 
 ## 关注技能
 

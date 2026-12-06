@@ -5,7 +5,14 @@
 -->
 <script lang="ts" generics="P extends MonsterTextPanel">
   import type { Snippet } from "svelte";
-  import PanelStyleSection from "$lib/components/hud/PanelStyleSection.svelte";
+  import PanelStyleSection, {
+    TEXT_ROW_FIELDS,
+  } from "$lib/components/hud/PanelStyleSection.svelte";
+  import {
+    TEXT_ROW_PANELS,
+    hasBarTrack,
+    isTextRowPanel,
+  } from "$lib/hud-text-row";
   import {
     patchMonsterPanelStyle,
     resolveMonsterPanelStyle,
@@ -49,6 +56,10 @@
 
   const setStyle: Setter = (patch) =>
     updateMonsterMonitor((state) => patchMonsterPanelStyle(state, panel, patch));
+
+  // Panels drawn with text rows get the row layout (and the icon switch
+  // when their rows have icons), every bar with a track its background.
+  const rowPanel = $derived(isTextRowPanel(panel) ? panel : undefined);
 </script>
 
 {#snippet fields()}{@render extraFields?.(style, setStyle)}{/snippet}
@@ -65,6 +76,10 @@
   schemePanel={panel}
   {columnGapMax}
   {showProgress}
+  fields={rowPanel ? TEXT_ROW_FIELDS : undefined}
+  {rowPanel}
+  iconToggle={rowPanel ? TEXT_ROW_PANELS[rowPanel].icons : false}
+  showTrack={showProgress && hasBarTrack(panel)}
   extraFields={extraFields ? fields : undefined}
   extraColors={extraColors ? colors : undefined}
   footer={footer ? bottom : undefined}

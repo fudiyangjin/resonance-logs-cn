@@ -8,10 +8,7 @@ import {
   effectiveRosterBlockedIds,
   ensureRosterBlockedMonsterIds,
   MAX_ROSTER_NORMAL_ROWS,
-  MAX_ROSTER_PANEL_WIDTH,
-  MIN_ROSTER_PANEL_WIDTH,
   normalizeMonsterRosterOptions,
-  normalizeRosterPanelWidth,
   unblockRosterMonster,
 } from "./monster-roster-settings";
 import {
@@ -50,20 +47,11 @@ describe("normalizeMonsterRosterOptions", () => {
 });
 
 describe("roster panel width", () => {
-  it("rounds and clamps to the slider range, defaulting when unusable", () => {
-    expect(normalizeRosterPanelWidth(180.4)).toBe(180);
-    expect(normalizeRosterPanelWidth(10)).toBe(MIN_ROSTER_PANEL_WIDTH);
-    expect(normalizeRosterPanelWidth(9_999)).toBe(MAX_ROSTER_PANEL_WIDTH);
-    for (const bad of [undefined, null, Number.NaN, "180"]) {
-      expect(normalizeRosterPanelWidth(bad)).toBe(DEFAULT_ROSTER_PANEL_WIDTH);
-    }
-  });
-
   it("keeps the former minimum width as the default look", () => {
     expect(DEFAULT_ROSTER_PANEL_WIDTH).toBe(240);
     expect(createDefaultRosterPanelStyle()).toEqual({
       ...createDefaultHpPanelStyle(),
-      width: DEFAULT_ROSTER_PANEL_WIDTH,
+      rowWidth: DEFAULT_ROSTER_PANEL_WIDTH,
     });
   });
 
@@ -74,11 +62,20 @@ describe("roster panel width", () => {
     const narrow = normalizeRosterPanelStyle({
       ...createDefaultRosterPanelStyle(),
       fontSize: 15,
-      width: 150,
+      rowWidth: 150,
     });
-    expect(narrow.width).toBe(150);
+    expect(narrow.rowWidth).toBe(150);
     expect(narrow.fontSize).toBe(15);
     expect(normalizeRosterPanelStyle(narrow)).toEqual(narrow);
+  });
+
+  it("reads the width the HP column had before it was the row width", () => {
+    const legacy = normalizeRosterPanelStyle({
+      ...createDefaultHpPanelStyle(),
+      width: 180,
+    });
+    expect(legacy.rowWidth).toBe(180);
+    expect(legacy).not.toHaveProperty("width");
   });
 });
 

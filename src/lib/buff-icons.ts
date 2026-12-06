@@ -7,6 +7,8 @@
  * handle lives in `buff-icon-dir.svelte.ts`.
  */
 
+import type { HudIcon } from "./hud-text-row";
+
 /** Buff base id (string) -> icon file name, e.g. `"997110_1a2b3c4d.png"`. */
 export type BuffIconOverrideMap = Record<string, string>;
 
@@ -48,4 +50,29 @@ export function resolveBuffIconSrc(
     return `/images/buff/${spriteFile}`;
   }
   return null;
+}
+
+/**
+ * The buff's icon as a HUD draws it: `resolveBuffIconSrc`, plus the game
+ * sprite as `fallbackSrc` when a player override is in use (its file can
+ * vanish from disk), so the image falls back instead of breaking.
+ */
+export function resolveBuffIcon(
+  baseId: number,
+  spriteFile: string | null | undefined,
+  overrides: BuffIconOverrideMap,
+  iconDirUrlPrefix: string | null,
+): HudIcon | null {
+  const src = resolveBuffIconSrc(
+    baseId,
+    spriteFile,
+    overrides,
+    iconDirUrlPrefix,
+  );
+  if (!src) return null;
+  const overrideActive =
+    overrides[String(baseId)] !== undefined && iconDirUrlPrefix !== null;
+  return overrideActive && spriteFile
+    ? { src, fallbackSrc: `/images/buff/${spriteFile}` }
+    : { src };
 }

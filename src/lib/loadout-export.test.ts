@@ -149,20 +149,20 @@ describe("exportLoadout normalization", () => {
   it("keeps the roster panel width through export and import", () => {
     const { loadoutId } = resetWithLegacyLoadout();
     const mirror = SETTINGS.monitoring.state.monsterMonitor;
-    mirror.rosterPanelStyle = { ...mirror.rosterPanelStyle, width: 168 };
+    mirror.rosterPanelStyle = { ...mirror.rosterPanelStyle, rowWidth: 168 };
 
     const data = exportLoadout(loadoutId);
     const parsed = parseLoadoutExport(JSON.parse(JSON.stringify(data)));
     if (!parsed.success) throw new Error(parsed.issues.join("\n"));
-    expect(parsed.output.monsterProfile.rosterPanelStyle.width).toBe(168);
+    expect(parsed.output.monsterProfile.rosterPanelStyle.rowWidth).toBe(168);
 
     const importedId = importLoadout(parsed.output);
     switchLoadout(loadoutId);
-    SETTINGS.monsterMonitor.state.rosterPanelStyle.width = 320;
+    SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth = 320;
     switchLoadout(importedId);
-    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.width).toBe(168);
+    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth).toBe(168);
     switchLoadout(loadoutId);
-    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.width).toBe(320);
+    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth).toBe(320);
   });
 
   it("round-trips the roster sort direction and restores it on loadout switches", () => {

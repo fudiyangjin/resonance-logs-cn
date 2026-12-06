@@ -17,6 +17,7 @@ import {
 import type { SkillDamageFont } from "$lib/skill-damage-settings";
 import { keyIndex } from "./kind";
 import { profileSetFromLegacy } from "./profile-set";
+import { expandRowStyleRefs } from "./row-styles";
 import { kindOf, kindOrder, KINDS } from "./registry";
 import { readItem } from "./unpack";
 import {
@@ -91,11 +92,13 @@ export type RejectedItem = { ref: ItemRef; issue: string };
  * importing runs; one that does not is left out and listed in `rejected`.
  */
 export function buildItems(
-  set: ProfileSet,
+  input: ProfileSet,
   refs: readonly ItemRef[],
   phrases: ReadonlyMap<string, CatalogPhrase>,
   includeAudio: boolean,
 ): { items: ShareItem[]; clipPhraseIds: string[]; rejected: RejectedItem[] } {
+  // Panels following a shared style carry the values they draw with.
+  const set = expandRowStyleRefs(input);
   const clips = new Set<string>();
   const items: ShareItem[] = [];
   const rejected: RejectedItem[] = [];

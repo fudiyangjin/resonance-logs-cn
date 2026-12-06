@@ -1,10 +1,6 @@
 <script lang="ts">
-  import { barMotion } from "$lib/bar-motion.svelte.js";
+  import TextRowPanel from "$lib/components/TextRowPanel.svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import {
-    overlayPanelBackground,
-    overlayTextShadow,
-  } from "$lib/overlay-text-style";
   import {
     isMonsterLayoutScaffold,
     monsterRosterPanelData,
@@ -12,14 +8,13 @@
   } from "./monster-state.svelte.js";
   import HudPanel from "../hud-overlay/HudPanel.svelte";
   import { monsterPanelTarget } from "./monster-layout.svelte.js";
+  import RosterRow from "./RosterRow.svelte";
   import RosterSkillChip from "./RosterSkillChip.svelte";
-
-  const LOOSE_COLOR = "#f87171";
 
   const scaffold = $derived(isMonsterLayoutScaffold());
   const roster = $derived(monsterRosterPanelData());
-  const styleConfig = $derived(rosterPanelStyle());
-  const smallFontSize = $derived(Math.max(10, styleConfig.fontSize - 2));
+  const style = $derived(rosterPanelStyle());
+  const smallFontSize = $derived(Math.max(10, style.fontSize - 2));
   // The skill column exists only while some row has watched skills, so HP
   // bars keep their full width otherwise.
   const hasSkills = $derived(
@@ -30,173 +25,93 @@
 
 {#if roster || scaffold}
   <HudPanel target={panelTarget}>
-    <div
-      class="monster-roster-panel"
-      class:has-background={styleConfig.backgroundEnabled === true}
-      style:--roster-width={`${styleConfig.width}px`}
-      style:--overlay-text-shadow={overlayTextShadow(
-        styleConfig.textShadowEnabled,
-      )}
-      style:background={overlayPanelBackground(
-        styleConfig.backgroundEnabled,
-        styleConfig.backgroundOpacity,
-      )}
-    >
-      {#if roster}
-        <div class="roster" class:placeholder={roster.isPlaceholder}>
-          <div class="roster-header" style:font-size={`${smallFontSize}px`}>
-            <span
-              >{t("monsterOverlay.roster.count", { count: roster.count })}</span
-            >
-            {#if roster.tankMode}
-              <span class:loose={roster.looseCount > 0}>
-                · {t("monsterOverlay.roster.looseCount", {
-                  count: roster.looseCount,
-                })}{#if roster.looseSummary}{t(
-                    "monsterOverlay.roster.looseDetail",
-                    {
-                      summary: roster.looseSummary,
-                    },
-                  )}{/if}
-              </span>
-            {/if}
-          </div>
-
-          <div
-            class="roster-rows"
-            class:with-skills={hasSkills}
-            style:row-gap={`${styleConfig.gap}px`}
-          >
-            {#each roster.rows as row (row.uuid)}
-              <div
-                class="roster-row"
-                class:target={row.isTarget}
-                class:skill-only={row.skillOnly}
+    <TextRowPanel panel="roster" {style} layout="custom">
+      <div class="roster-area">
+        {#if roster}
+          <div class="roster" class:placeholder={roster.isPlaceholder}>
+            <div class="roster-header" style:font-size={`${smallFontSize}px`}>
+              <span
+                >{t("monsterOverlay.roster.count", {
+                  count: roster.count,
+                })}</span
               >
-                {#if !row.skillOnly}
-                  <div class="roster-track">
-                    <div
-                      class="roster-fill"
-                      {@attach barMotion(() => ({
-                        kind: "static",
-                        scale: row.ratio,
-                      }))}
-                      style:background={styleConfig.progressColor}
-                      style:opacity={styleConfig.progressOpacity}
-                    ></div>
-                  </div>
-                {/if}
-                <div
-                  class="roster-main"
-                  style:column-gap={`${styleConfig.columnGap}px`}
-                  style:font-size={`${styleConfig.fontSize}px`}
-                >
-                  <span class="roster-name" style:color={styleConfig.nameColor}>
-                    {#if row.isTarget}<span class="target-mark">★</span>{/if}
-                    {row.name}
-                    {#if row.kind !== "normal"}
-                      <span
-                        class="kind-tag kind-{row.kind}"
-                        style:font-size={`${smallFontSize}px`}
-                      >
-                        {t(`monsterOverlay.roster.kind.${row.kind}`)}
-                      </span>
-                    {/if}
-                  </span>
-                  {#if !row.skillOnly}
-                    <span
-                      class="roster-right"
-                      style:color={styleConfig.valueColor}
-                    >
-                      {#if row.distanceText}
-                        <span
-                          class="roster-meta"
-                          style:font-size={`${smallFontSize}px`}
-                        >
-                          {row.distanceText}
-                        </span>
-                      {/if}
-                      {#if row.hpText}
-                        <span
-                          class="roster-meta"
-                          style:font-size={`${smallFontSize}px`}
-                        >
-                          {row.hpText}
-                        </span>
-                      {/if}
-                      <span class="roster-percent">{row.percentText}</span>
-                      {#if row.looseTargetName}
-                        <span class="roster-loose" style:color={LOOSE_COLOR}>
-                          → {row.looseTargetName}
-                        </span>
-                      {/if}
-                    </span>
-                  {/if}
-                </div>
-              </div>
-              {#if hasSkills}
-                <div class="roster-skills">
-                  {#each row.skills as chip (chip.skillId)}
-                    <RosterSkillChip {chip} fontSize={smallFontSize} />
-                  {/each}
-                </div>
-              {/if}
-            {/each}
-          </div>
-
-          {#if roster.strip.length > 0}
-            <div
-              class="roster-strip"
-              style:font-size={`${smallFontSize}px`}
-              style:color={styleConfig.valueColor}
-            >
-              <span class="strip-label">
-                {t("monsterOverlay.roster.more", { count: roster.strip.length })}
-              </span>
-              <span class="strip-bars">
-                {#each roster.strip as bar (bar.uuid)}
-                  <span class="strip-bar">
-                    <span
-                      class="strip-bar-fill"
-                      style:background={styleConfig.progressColor}
-                      style:transform={`scaleY(${bar.ratio})`}
-                    ></span>
-                  </span>
-                {/each}
-              </span>
-              {#if roster.strip.length === 1}
-                <span class="strip-range">{roster.stripLowestText}</span>
-              {:else if roster.stripHighestText && roster.stripLowestText}
-                <span class="strip-range">
-                  {t("monsterOverlay.roster.stripRange", {
-                    highest: roster.stripHighestText,
-                    lowest: roster.stripLowestText,
-                  })}
+              {#if roster.tankMode}
+                <span class:loose={roster.looseCount > 0}>
+                  · {t("monsterOverlay.roster.looseCount", {
+                    count: roster.looseCount,
+                  })}{#if roster.looseSummary}{t(
+                      "monsterOverlay.roster.looseDetail",
+                      {
+                        summary: roster.looseSummary,
+                      },
+                    )}{/if}
                 </span>
               {/if}
             </div>
-          {/if}
-        </div>
-      {/if}
-    </div>
+
+            <div class="roster-rows" class:with-skills={hasSkills}>
+              {#each roster.rows as row (row.uuid)}
+                <RosterRow {row} />
+                {#if hasSkills}
+                  <div class="roster-skills">
+                    {#each row.skills as chip (chip.skillId)}
+                      <RosterSkillChip {chip} fontSize={smallFontSize} />
+                    {/each}
+                  </div>
+                {/if}
+              {/each}
+            </div>
+
+            {#if roster.strip.length > 0}
+              <div
+                class="roster-strip"
+                style:font-size={`${smallFontSize}px`}
+                style:color={style.valueColor}
+              >
+                <span class="strip-label">
+                  {t("monsterOverlay.roster.more", {
+                    count: roster.strip.length,
+                  })}
+                </span>
+                <span class="strip-bars">
+                  {#each roster.strip as bar (bar.uuid)}
+                    <span class="strip-bar">
+                      <span
+                        class="strip-bar-fill"
+                        style:background={style.progressColor}
+                        style:transform={`scaleY(${bar.ratio})`}
+                      ></span>
+                    </span>
+                  {/each}
+                </span>
+                {#if roster.strip.length === 1}
+                  <span class="strip-range">{roster.stripLowestText}</span>
+                {:else if roster.stripHighestText && roster.stripLowestText}
+                  <span class="strip-range">
+                    {t("monsterOverlay.roster.stripRange", {
+                      highest: roster.stripHighestText,
+                      lowest: roster.stripLowestText,
+                    })}
+                  </span>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    </TextRowPanel>
   </HudPanel>
 {/if}
 
 <style>
-  /* The HP column has the configured width (`--roster-width`); only the
-     skill column grows, with the watched skills of the monsters shown. */
-  .monster-roster-panel {
-    min-width: var(--roster-width);
-  }
-
-  .monster-roster-panel.has-background {
-    padding: 6px;
-    border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
+  /* The HP column has the row width (`--row-width`); only the skill column
+     grows, with the watched skills of the monsters shown. */
+  .roster-area {
+    min-width: var(--row-width, 240px);
   }
 
   /* Room to grab an empty roster in edit mode. */
-  :global(.hud-panel.editing) > .monster-roster-panel {
+  :global(.hud-panel.editing) .roster-area {
     min-height: 40px;
   }
 
@@ -204,7 +119,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-width: var(--roster-width);
   }
 
   .roster.placeholder {
@@ -230,117 +144,18 @@
   /* One grid for all rows, so every HP bar and skill column lines up. */
   .roster-rows {
     display: grid;
-    grid-template-columns: var(--roster-width);
-    column-gap: 6px;
+    grid-template-columns: var(--row-width, 240px);
+    gap: var(--row-gap, 6px) 6px;
   }
 
   .roster-rows.with-skills {
-    grid-template-columns: var(--roster-width) max-content;
+    grid-template-columns: var(--row-width, 240px) max-content;
   }
 
   .roster-skills {
     display: flex;
     align-items: center;
     gap: 4px;
-  }
-
-  .roster-row.skill-only {
-    opacity: 0.85;
-  }
-
-  .roster-row {
-    position: relative;
-    min-height: 20px;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-
-  .roster-row.target {
-    box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.7);
-  }
-
-  .roster-track {
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.16);
-    overflow: hidden;
-  }
-
-  .roster-fill {
-    width: 100%;
-    height: 100%;
-    transform-origin: left center;
-    will-change: transform;
-  }
-
-  .roster-main {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 2px;
-    align-items: center;
-    justify-content: space-between;
-    min-width: 0;
-    padding: 2px 6px;
-    text-shadow: var(
-      --overlay-text-shadow,
-      0 0 3px rgba(0, 0, 0, 1),
-      0 0 6px rgba(0, 0, 0, 0.7),
-      0 1px 2px rgba(0, 0, 0, 0.9)
-    );
-  }
-
-  .roster-name {
-    min-width: 0;
-    flex: 1 1 3em;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .target-mark {
-    color: #facc15;
-    margin-right: 2px;
-  }
-
-  .kind-tag {
-    margin-left: 4px;
-    font-weight: 700;
-  }
-
-  .kind-boss {
-    color: #f59e0b;
-  }
-
-  .kind-elite {
-    color: #a78bfa;
-  }
-
-  .roster-right {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: 6px;
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .roster-right > span {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .roster-percent,
-  .roster-loose {
-    font-weight: 600;
   }
 
   /* Wrap the summary and mini bars when narrow so no monsters are hidden. */
@@ -373,7 +188,7 @@
     min-width: 2px;
     max-width: 6px;
     height: 16px;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--row-track, rgba(255, 255, 255, 0.16));
     border-radius: 1px;
     overflow: hidden;
   }

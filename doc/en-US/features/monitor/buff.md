@@ -48,7 +48,7 @@ In **{{ui:skillBuff.groups.title}}**, each group is a card:
 
 ### Buffs without icons
 
-Buffs without a game icon show in the **{{ui:skillBuff.text.title}}** as a line of text plus a progress bar. You can choose **{{ui:skillBuff.text.modern}}** or **{{ui:skillBuff.text.classic}}**, and cap the count with **{{ui:skillBuff.text.max}}**. Give such a Buff an icon in [Buff settings](#buff-settings) and it shows as an icon instead.
+Buffs without a game icon show in the **{{ui:skillBuff.text.title}}** as a line of text plus a progress bar. You can choose **{{ui:skillBuff.text.modern}}** or **{{ui:skillBuff.text.classic}}**, and cap the count with **{{ui:skillBuff.text.max}}**. Give such a Buff an icon in [Buff settings](#buff-settings) and it shows as an icon instead. Like a custom monitor area, its style has **{{ui:panelStyle.rowWidth}}**; in the modern style also **{{ui:panelStyle.rowHeight}}**, **{{ui:panelStyle.trackColor}}** and **{{ui:panelStyle.showIcon}}**. The Buffs here have no icon of their own, so only "{{ui:skillMonitor.buff.composite.modeSequence}}" composites show one (the member in effect); the other rows keep an empty slot.
 
 ### Class counter
 

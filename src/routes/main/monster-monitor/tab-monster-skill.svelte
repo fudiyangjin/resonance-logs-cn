@@ -196,4 +196,4 @@
   </EntryList>
 </SettingsCard>
 
-<MonsterPanelStyle panel="monsterSkill" columnGapMax={240} />
+<MonsterPanelStyle panel="monsterSkill" />

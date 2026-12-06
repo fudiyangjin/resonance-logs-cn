@@ -25,7 +25,7 @@ Starting from the recommended style, adjust opacity, font size and so on in **{{
 
 ## Step 3 (optional): One color scheme for the game overlay
 
-**{{ui:hudScheme.open}}** at the top of the **{{ui:routes.tools.skillMonitor}}** and **{{ui:routes.tools.monsterMonitor}}** pages applies one color scheme ({{ui:hudScheme.scheme.vivid.name}}, {{ui:hudScheme.scheme.ice.name}}, {{ui:hudScheme.scheme.amber.name}}, {{ui:hudScheme.scheme.jade.name}}, {{ui:hudScheme.scheme.violet.name}}, {{ui:hudScheme.scheme.muted.name}}) to the current loadout's game overlay panels. Only the colors of names, values and progress bars change; font sizes, spacing and backgrounds stay. Semantic colors such as HP, stun and Boss warnings are kept in every scheme.
+**{{ui:hudScheme.open}}** at the top of the **{{ui:routes.tools.skillMonitor}}** and **{{ui:routes.tools.monsterMonitor}}** pages applies one color scheme ({{ui:hudScheme.scheme.vivid.name}}, {{ui:hudScheme.scheme.contrast.name}}, {{ui:hudScheme.scheme.ice.name}}, {{ui:hudScheme.scheme.amber.name}}, {{ui:hudScheme.scheme.jade.name}}, {{ui:hudScheme.scheme.violet.name}}, {{ui:hudScheme.scheme.muted.name}}) to the current loadout's game overlay panels. Only the colors of names, values, progress bars and the bar background change; font sizes, spacing and backgrounds stay. Semantic colors such as HP, stun and Boss warnings keep their hue in every scheme. "{{ui:hudScheme.scheme.contrast.name}}" puts deep fills and white text on a dark bar background, readable even over bright scenes; switching to another scheme brings the light bar background back.
 
 > [!TIP]
 > On a fresh install, the DPS window already uses the recommended style and the game overlay uses the "{{ui:hudScheme.scheme.vivid.name}}" scheme.

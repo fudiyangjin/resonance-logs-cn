@@ -25,8 +25,6 @@
     ensureRosterBlockedMonsterIds,
     isRosterPresetBlock,
     MAX_ROSTER_NORMAL_ROWS,
-    MAX_ROSTER_PANEL_WIDTH,
-    MIN_ROSTER_PANEL_WIDTH,
     normalizeMonsterRosterOptions,
     unblockRosterMonster,
   } from "$lib/monster-roster-settings";
@@ -281,15 +279,4 @@
   </div>
 </SettingsCard>
 
-<MonsterPanelStyle panel="roster">
-  {#snippet extraFields(style, setStyle)}
-    <RangeField
-      label={t("monsterMonitor.roster.panelWidth")}
-      value={style.width}
-      min={MIN_ROSTER_PANEL_WIDTH}
-      max={MAX_ROSTER_PANEL_WIDTH}
-      hint={t("monsterMonitor.roster.panelWidthHint")}
-      onchange={(width) => setStyle({ width })}
-    />
-  {/snippet}
-</MonsterPanelStyle>
+<MonsterPanelStyle panel="roster" />

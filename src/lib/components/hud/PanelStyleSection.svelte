@@ -3,30 +3,77 @@
   the panel's colors (with its scheme row) and the text style switches.
   Every change reaches the parent as one patch of the panel's style.
   Panel-specific fields come in through snippets.
+  A text-row panel (`rowPanel`) also gets its shared style, a live preview,
+  and size ranges from `textRowSizes`, so every slider position shows.
 -->
 <script lang="ts" module>
+  import type { RowStyleRef, TextRowLayout } from "$lib/hud-text-row";
   import type { PanelTextStyle } from "$lib/settings-store";
 
-  /** What every text panel style has; colors and the name-value gap only
-   * where the panel draws them. */
-  export type PanelStyleBase = PanelTextStyle & {
-    gap: number;
-    fontSize: number;
-    columnGap?: number;
-  };
+  /** What every text panel style has; colors, a name-value gap (panels
+   * other than text rows), the row layout and a shared style only where the
+   * panel draws them. */
+  export type PanelStyleBase = PanelTextStyle &
+    TextRowLayout &
+    RowStyleRef & {
+      gap: number;
+      fontSize: number;
+      columnGap?: number;
+    };
+
+  export type SizeField =
+    | "gap"
+    | "columnGap"
+    | "fontSize"
+    | "rowWidth"
+    | "rowHeight";
+
+  /** The size fields of a panel drawn with text rows: the name sits left
+   * and the values right, so there is no name-value gap to set. */
+  export const TEXT_ROW_FIELDS: readonly SizeField[] = [
+    "fontSize",
+    "gap",
+    "rowWidth",
+    "rowHeight",
+  ];
 </script>
 
 <script lang="ts" generics="T extends PanelStyleBase">
   import type { Snippet } from "svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import type { HudPanelKey, PanelColors } from "$lib/hud-color-schemes";
-  import type { OverlayTextStyle } from "$lib/settings-store";
+  import type {
+    CustomPanelStyle,
+    OverlayTextStyle,
+  } from "$lib/settings-store";
+  import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
+  import AutoRangeField from "$lib/components/monitor/AutoRangeField.svelte";
   import RangeField from "$lib/components/monitor/RangeField.svelte";
+  import {
+    findRowStyle,
+    followRowStyle,
+    ownRowStylePatch,
+    rowStyleValues,
+    splitRowStylePatch,
+    textRowSizes,
+    type RowStyleValues,
+    type TextRowPanel,
+  } from "$lib/hud-text-row";
+  import {
+    createRowStyle,
+    removeRowStyle,
+    renameRowStyle,
+    rowStyleUseCount,
+    rowStyles,
+    updateRowStyle,
+  } from "$lib/row-styles.svelte";
   import OverlayTextStyleFields from "./overlay-text-style-fields.svelte";
+  import RowStylePicker from "./RowStylePicker.svelte";
+  import TextRowPreview from "./TextRowPreview.svelte";
 
-  type SizeField = "gap" | "columnGap" | "fontSize";
+  type FixedSizeField = Exclude<SizeField, "rowWidth" | "rowHeight">;
 
   interface Props {
     title?: string | undefined;
@@ -45,6 +92,13 @@
     /** False for panels that draw no value / no progress bar. */
     showValue?: boolean | undefined;
     showProgress?: boolean | undefined;
+    /** The text-row panel styled here: it can follow a shared style, shows
+     * a preview, and its width and bar height follow `textRowSizes`. */
+    rowPanel?: TextRowPanel | undefined;
+    /** Shows the "icon before the bar" switch. */
+    iconToggle?: boolean | undefined;
+    /** Shows the bar background color. */
+    showTrack?: boolean | undefined;
     /** More size fields, after the sliders. */
     extraFields?: Snippet | undefined;
     /** More colors, after the name color. */
@@ -68,6 +122,9 @@
     groupIndex = 0,
     showValue = true,
     showProgress = true,
+    rowPanel,
+    iconToggle = false,
+    showTrack = false,
     extraFields,
     extraColors,
     footer,
@@ -78,14 +135,61 @@
     gap: "panelStyle.gap",
     columnGap: "panelStyle.columnGap",
     fontSize: "panelStyle.fontSize",
+    rowWidth: "panelStyle.rowWidth",
+    rowHeight: "panelStyle.rowHeight",
   };
-  const minOf = (field: SizeField) => (field === "fontSize" ? fontSizeMin : 0);
-  const maxOf = (field: SizeField) =>
-    field === "gap" ? 24 : field === "fontSize" ? 28 : columnGapMax;
+  const sharedStyles = $derived(rowPanel ? rowStyles() : []);
+  const followed = $derived(findRowStyle(sharedStyles, style.rowStyleId));
+  // What the size controls show and edit: the followed style's fields over
+  // the panel's own.
+  const shown = $derived(
+    followed
+      ? (followRowStyle(style as T & RowStyleValues, sharedStyles) as T)
+      : style,
+  );
+  const followedUses = $derived(followed ? rowStyleUseCount(followed.id) : 0);
+  // What the HUD draws and the ranges in which every position shows.
+  const sizes = $derived(rowPanel ? textRowSizes(rowPanel, shown) : null);
+  const previewStyle = $derived(
+    resolvePanelTextStyle(shown as unknown as CustomPanelStyle, base),
+  );
 
+  const minOf = (field: FixedSizeField) =>
+    field === "fontSize" ? fontSizeMin : 0;
+  const maxOf = (field: FixedSizeField) =>
+    field === "gap" ? 24 : field === "fontSize" ? 28 : columnGapMax;
+  const showsRowSizes = $derived(
+    fields.includes("rowWidth") || fields.includes("rowHeight"),
+  );
+
+  /** Sizes and the icon of a followed style change the style itself (and
+   * every panel following it); the rest is the panel's own. */
   function patch(value: Partial<PanelStyleBase & PanelColors>) {
-    // Only fields the shown controls edit, which `T` has.
-    onchange(value as Partial<T>);
+    if (!followed) {
+      // Only fields the shown controls edit, which `T` has.
+      onchange(value as Partial<T>);
+      return;
+    }
+    const { shared, own } = splitRowStylePatch(value);
+    if (Object.keys(shared).length > 0) updateRowStyle(followed.id, shared);
+    if (Object.keys(own).length > 0) onchange(own as Partial<T>);
+  }
+
+  function selectRowStyle(id: string | undefined) {
+    // Back on its own, a panel keeps the look it had.
+    onchange(
+      (id === undefined
+        ? ownRowStylePatch(shown as T & RowStyleValues)
+        : { rowStyleId: id }) as Partial<T>,
+    );
+  }
+
+  function createFromShown(name: string) {
+    const id = createRowStyle(
+      name,
+      rowStyleValues(shown as T & RowStyleValues),
+    );
+    onchange({ rowStyleId: id } as Partial<T>);
   }
 </script>
 
@@ -95,18 +199,105 @@
   collapsible
   bind:open
 >
+  {#if rowPanel}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <RowStylePicker
+        styles={sharedStyles}
+        selected={followed}
+        onselect={selectRowStyle}
+        oncreate={createFromShown}
+        onrename={renameRowStyle}
+        onremove={removeRowStyle}
+        useCount={rowStyleUseCount}
+      />
+      {#if followed}
+        <p class="text-muted-foreground text-xs">
+          {t("panelStyle.rowStyle.editingHint", {
+            name: followed.name,
+            count: followedUses,
+          })}
+        </p>
+      {/if}
+    </div>
+    <TextRowPreview panel={rowPanel} style={previewStyle} />
+  {/if}
+
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
     {#each fields as field (field)}
-      <RangeField
-        label={t(LABELS[field])}
-        value={style[field] ?? 0}
-        min={minOf(field)}
-        max={maxOf(field)}
-        onchange={(value) => patch({ [field]: value })}
-      />
+      {#if field === "rowWidth" || field === "rowHeight"}
+        {#if !sizes}
+          <!-- Row sizes belong to text-row panels only. -->
+        {:else if field === "rowHeight"}
+          <AutoRangeField
+            label={t(LABELS[field])}
+            value={shown.rowHeight === undefined ? undefined : sizes.height}
+            autoValue={sizes.heightRange[0]}
+            min={sizes.heightRange[0]}
+            max={sizes.heightRange[1]}
+            autoAtMin
+            onchange={(rowHeight) => patch({ rowHeight })}
+          />
+        {:else if typeof sizes.autoWidth === "number"}
+          <RangeField
+            label={t(LABELS[field])}
+            value={sizes.width ?? sizes.autoWidth}
+            min={sizes.widthRange[0]}
+            max={sizes.widthRange[1]}
+            onchange={(rowWidth) => patch({ rowWidth })}
+          />
+        {:else}
+          <AutoRangeField
+            label={t(LABELS[field])}
+            value={shown.rowWidth === undefined
+              ? undefined
+              : (sizes.width ?? undefined)}
+            autoValue={sizes.autoWidth[0]}
+            min={sizes.widthRange[0]}
+            max={sizes.widthRange[1]}
+            autoLabel={t("panelStyle.autoWidthHint", {
+              min: sizes.autoWidth[0],
+              max: sizes.autoWidth[1],
+            })}
+            onchange={(rowWidth) => patch({ rowWidth })}
+          />
+        {/if}
+      {:else}
+        <RangeField
+          label={t(LABELS[field])}
+          value={shown[field] ?? 0}
+          min={minOf(field)}
+          max={maxOf(field)}
+          onchange={(value) => patch({ [field]: value })}
+        />
+      {/if}
     {/each}
     {@render extraFields?.()}
   </div>
+  {#if showsRowSizes}
+    <p class="text-muted-foreground text-xs">{t("panelStyle.scaleHint")}</p>
+  {/if}
+
+  {#if iconToggle}
+    <label
+      class="border-border/60 bg-muted/20 flex cursor-pointer items-center justify-between gap-2 rounded border px-3 py-2 text-xs"
+    >
+      <span>
+        <span class="text-foreground font-medium">
+          {t("panelStyle.showIcon")}
+        </span>
+        <span class="text-muted-foreground block">
+          {t("panelStyle.showIconHint")}
+        </span>
+      </span>
+      <input
+        type="checkbox"
+        class="accent-primary h-4 w-4"
+        checked={shown.showIcon === true}
+        onchange={(event) =>
+          patch({ showIcon: event.currentTarget.checked ? true : undefined })}
+      />
+    </label>
+  {/if}
 
   {#if showColors}
     <PanelColorFields
@@ -115,6 +306,7 @@
       {groupIndex}
       {showValue}
       {showProgress}
+      {showTrack}
       {extraColors}
       onchange={patch}
     />

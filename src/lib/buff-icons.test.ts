@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ensureBuffIconOverrides, resolveBuffIconSrc } from "./buff-icons";
+import {
+  ensureBuffIconOverrides,
+  resolveBuffIcon,
+  resolveBuffIconSrc,
+} from "./buff-icons";
 
 const DIR_PREFIX = "http://asset.localhost/C%3A%2Fapp%2Fbuff-icons%2F";
 
@@ -66,5 +70,34 @@ describe("resolveBuffIconSrc", () => {
   it("returns null when neither override nor sprite exists", () => {
     expect(resolveBuffIconSrc(123, null, {}, DIR_PREFIX)).toBeNull();
     expect(resolveBuffIconSrc(123, undefined, {}, DIR_PREFIX)).toBeNull();
+  });
+});
+
+describe("resolveBuffIcon", () => {
+  const overrides = { "997110": "997110_1a2b3c4d.png" };
+
+  it("falls back to the game sprite from an override in use", () => {
+    expect(
+      resolveBuffIcon(997110, "buff_default_1.png", overrides, DIR_PREFIX),
+    ).toEqual({
+      src: `${DIR_PREFIX}997110_1a2b3c4d.png`,
+      fallbackSrc: "/images/buff/buff_default_1.png",
+    });
+  });
+
+  it("has no fallback without an override in use or a sprite", () => {
+    expect(
+      resolveBuffIcon(997110, "buff_default_1.png", overrides, null),
+    ).toEqual({ src: "/images/buff/buff_default_1.png" });
+    expect(resolveBuffIcon(997110, null, overrides, DIR_PREFIX)).toEqual({
+      src: `${DIR_PREFIX}997110_1a2b3c4d.png`,
+    });
+    expect(resolveBuffIcon(2110065, "buff_food_up_1.png", {}, null)).toEqual({
+      src: "/images/buff/buff_food_up_1.png",
+    });
+  });
+
+  it("is null without any image", () => {
+    expect(resolveBuffIcon(123, null, {}, DIR_PREFIX)).toBeNull();
   });
 });

@@ -2180,9 +2180,6 @@ export const enUSMessages = {
   "monsterMonitor.roster.skills.monsterNoSkills":
     "No skill data for this monster",
   "monsterMonitor.roster.skills.searchTitle": "Add by skill name or id",
-  "monsterMonitor.roster.panelWidth": "Panel Width",
-  "monsterMonitor.roster.panelWidthHint":
-    "Width of the HP column, excluding skills on the right. Long names end in an ellipsis; values wrap when space is limited.",
   "monsterMonitor.roster.blockTitle": "Blocked Monsters",
   "monsterMonitor.roster.blockDescription":
     "Blocked monsters are left out of the battle roster and its counts. Blocking works by monster id and applies to every profile and dungeon.",
@@ -3141,6 +3138,9 @@ export const enUSMessages = {
   "hudScheme.scheme.vivid.name": "Vivid",
   "hudScheme.scheme.vivid.description":
     "One color per panel, easy to tell apart",
+  "hudScheme.scheme.contrast.name": "Dark bars",
+  "hudScheme.scheme.contrast.description":
+    "Dark bar background with deep fills, readable even over bright scenes",
   "hudScheme.scheme.ice.name": "Ice",
   "hudScheme.scheme.ice.description": "A cool blue across all panels",
   "hudScheme.scheme.amber.name": "Amber",
@@ -3525,6 +3525,36 @@ export const enUSMessages = {
   "panelStyle.gap": "Row gap",
   "panelStyle.columnGap": "Name–value gap",
   "panelStyle.fontSize": "Font size",
+  "panelStyle.rowWidth": "Width",
+  "panelStyle.rowHeight": "Bar height",
+  "panelStyle.auto": "Auto",
+  "panelStyle.autoWidthHint": "Auto (follows content, {min}–{max})",
+  "panelStyle.preview.title": "Preview (100% scale)",
+  "panelStyle.preview.buff": "Sample Buff",
+  "panelStyle.preview.longBuff": "Sample Buff with a longer name",
+  "panelStyle.preview.monster": "Sample monster",
+  "panelStyle.scaleHint":
+    "To scale the whole panel, drag its bottom-right corner while editing the layout",
+  "panelStyle.showIcon": "Icon before the bar",
+  "panelStyle.showIconHint":
+    "Rows without an icon keep an empty slot so the bars line up",
+  "panelStyle.trackColor": "Bar background",
+  "panelStyle.trackOpacity": "Bar background opacity",
+  "panelStyle.rowStyle.label": "Shared style",
+  "panelStyle.rowStyle.own": "Own settings",
+  "panelStyle.rowStyle.description":
+    "Following a shared style, this panel takes its font size, spacing, width, bar height and icon; colors stay this panel's own. Changing the shared style changes every panel that follows it.",
+  "panelStyle.rowStyle.new": "New style",
+  "panelStyle.rowStyle.newPrompt": "Style name (starts from the current look)",
+  "panelStyle.rowStyle.defaultName": "Style {index}",
+  "panelStyle.rowStyle.rename": "Rename style",
+  "panelStyle.rowStyle.renamePrompt": "Enter a new style name",
+  "panelStyle.rowStyle.delete": "Delete style",
+  "panelStyle.rowStyle.deleteTitle": "Delete shared style \"{name}\"",
+  "panelStyle.rowStyle.deleteConfirm":
+    "The {count} panel(s) following it keep their current look and switch to their own settings.",
+  "panelStyle.rowStyle.editingHint":
+    "Editing shared style \"{name}\", used by {count} panel(s): size and icon changes here apply to all of them.",
   "buffSettings.tabGroup": "Settings",
   "buffSettings.tab": "Buff settings",
   "buffSettings.title": "Buff settings",

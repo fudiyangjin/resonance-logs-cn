@@ -10,7 +10,9 @@
   import BuffChip from "$lib/components/buff-settings/BuffChip.svelte";
   import BuffSettingsDialog from "$lib/components/buff-settings/BuffSettingsDialog.svelte";
   import PriorityList from "$lib/components/buff-settings/PriorityList.svelte";
-  import PanelStyleSection from "$lib/components/hud/PanelStyleSection.svelte";
+  import PanelStyleSection, {
+    TEXT_ROW_FIELDS,
+  } from "$lib/components/hud/PanelStyleSection.svelte";
   import MonitorAllSwitch from "$lib/components/monitor/MonitorAllSwitch.svelte";
   import NameField from "$lib/components/monitor/NameField.svelte";
   import RangeField from "$lib/components/monitor/RangeField.svelte";
@@ -75,6 +77,9 @@
   const catchAll = $derived(ensureIndividualMonitorAllGroup(profile));
   const pins = $derived(unique(profile.buffPriorityIds ?? []));
   const textStyle = $derived(ensureTextBuffPanelStyle(profile));
+  // The classic rows draw a thin bar under the text: no bar height, icon or
+  // bar background.
+  const modernText = $derived(textStyle.displayMode === "modern");
   const textMax = $derived(
     Math.max(1, Math.min(20, profile.textBuffMaxVisible ?? 10)),
   );
@@ -447,11 +452,11 @@
   style={textStyle}
   {base}
   onchange={setTextStyle}
-  fields={textStyle.displayMode === "modern"
-    ? ["gap", "fontSize", "columnGap"]
-    : ["gap", "fontSize"]}
-  columnGapMax={240}
+  fields={modernText ? TEXT_ROW_FIELDS : ["fontSize", "gap", "rowWidth"]}
   schemePanel="textBuff"
+  rowPanel="textBuff"
+  iconToggle={modernText}
+  showTrack={modernText}
 />
 
 <BuffSettingsDialog bind:buffId={settingsBuffId} page={skillBuffSettings} />

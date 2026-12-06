@@ -25,6 +25,8 @@
 | **ファファラ職責**（領域） | 55 | 10 秒 | {{ui:monsterMonitor.entityDuration.scope.any}} | いいえ |
 | **ファファラ幻想**（領域） | 53 | 15 秒 | {{ui:monsterMonitor.entityDuration.scope.any}} | いいえ |
 
+スタイルで **{{ui:panelStyle.showIcon}}** をオンにすると、プリセットから追加した項目はバーの前にプリセットのアイコンを表示します。手動追加やデバッグで見つかったエンティティにはアイコンがなく、空きを残します。
+
 ## 手動追加
 
 | 項目 | 説明 |

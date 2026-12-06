@@ -16,6 +16,7 @@ import {
   type MonsterSchemeStyles,
 } from "./hud-color-schemes";
 import { monsterSchemeStyles } from "./hud-color-scheme-actions";
+import { TEXT_ROW_PANELS, hasBarTrack } from "./hud-text-row";
 import {
   createDefaultCustomPanelGroup,
   createDefaultMonsterMonitorConfig,
@@ -55,6 +56,9 @@ describe("HUD color schemes", () => {
         expect(colors.progressColor).toMatch(HEX);
         expect(colors.progressOpacity).toBeGreaterThan(0);
         expect(colors.progressOpacity).toBeLessThanOrEqual(1);
+        expect(colors.trackColor).toMatch(HEX);
+        expect(colors.trackOpacity).toBeGreaterThanOrEqual(0);
+        expect(colors.trackOpacity).toBeLessThanOrEqual(1);
       }
       expect(scheme.customGroups.length).toBeGreaterThan(0);
     }
@@ -63,9 +67,11 @@ describe("HUD color schemes", () => {
     );
   });
 
-  it("keep the vivid semantic colors in every scheme", () => {
+  it("keep the vivid semantic colors in every light scheme", () => {
     const vivid = getHudColorScheme("vivid");
+    // The dark-bar scheme deepens them for its dark track (below).
     for (const scheme of HUD_COLOR_SCHEMES) {
+      if (scheme.id === "contrast") continue;
       for (const panel of SEMANTIC_HUD_PANELS) {
         expect(scheme.panels[panel]).toEqual(vivid.panels[panel]);
       }
@@ -79,6 +85,28 @@ describe("HUD color schemes", () => {
       }
     }
     expect(new Set(HUD_SCHEME_SWATCHES).size).toBe(HUD_SCHEME_SWATCHES.length);
+  });
+
+  it("keep white text readable on the dark bars, over any scene", () => {
+    // Worst case for white text: a white scene behind the panel. Both the
+    // filled part and the bare track must stay at 4.5:1 (WCAG AA).
+    const contrast = getHudColorScheme("contrast");
+    const all = [
+      ...Object.entries(contrast.panels).filter(([panel]) =>
+        Object.hasOwn(TEXT_ROW_PANELS, panel),
+      ),
+      ...contrast.customGroups.map(
+        (colors) => ["customGroup", colors] as const,
+      ),
+    ];
+    for (const [panel, colors] of all) {
+      const track = over(colors.trackColor, colors.trackOpacity, WHITE_RGB);
+      const fill = over(colors.progressColor, colors.progressOpacity, track);
+      for (const text of [colors.nameColor, colors.valueColor]) {
+        expect(contrastRatio(rgb(text), track), panel).toBeGreaterThan(4.5);
+        expect(contrastRatio(rgb(text), fill), panel).toBeGreaterThan(4.5);
+      }
+    }
   });
 
   it("falls back to vivid for an unknown id", () => {
@@ -97,6 +125,27 @@ describe("schemePatch", () => {
       "nameColor",
       "valueColor",
     ]);
+  });
+
+  it("writes the track only to panels that draw one", () => {
+    const contrast = getHudColorScheme("contrast");
+    for (const panel of [...SKILL_HUD_PANELS, ...MONSTER_HUD_PANELS]) {
+      const patch = schemePatch(contrast, panel);
+      expect("trackColor" in patch, panel).toBe(hasBarTrack(panel));
+      expect("trackOpacity" in patch, panel).toBe(hasBarTrack(panel));
+    }
+  });
+
+  it("puts the light track back when switching to a light scheme", () => {
+    const styles = applySchemeToSkillStyles(
+      skillStyles(),
+      getHudColorScheme("contrast"),
+    );
+    expect(styles.textBuffPanelStyle.trackColor).toBe("#0f172a");
+    const back = applySchemeToSkillStyles(styles, getHudColorScheme("vivid"));
+    expect(back.textBuffPanelStyle.trackColor).toBe("#ffffff");
+    expect(back.textBuffPanelStyle.trackOpacity).toBe(0.16);
+    expect(back.customPanelGroups[0]!.style.trackOpacity).toBe(0.16);
   });
 
   it("rotates custom groups by index", () => {
@@ -159,16 +208,28 @@ describe("applying a scheme", () => {
 
   it("keeps the roster panel width when applied to the monster state", () => {
     const state = createDefaultMonsterMonitorState();
-    state.rosterPanelStyle = { ...state.rosterPanelStyle, width: 168 };
+    state.rosterPanelStyle = { ...state.rosterPanelStyle, rowWidth: 168 };
     const result = applySchemeToMonsterStyles(
       monsterSchemeStyles(state),
       getHudColorScheme("violet"),
     );
-    expect(result.rosterPanelStyle.width).toBe(168);
+    expect(result.rosterPanelStyle.rowWidth).toBe(168);
   });
 });
 
 describe("matchesPatch", () => {
+  it("reads a missing track as the default one", () => {
+    expect(
+      matchesPatch(
+        { nameColor: "#abcdef" },
+        { nameColor: "#abcdef", trackColor: "#FFFFFF", trackOpacity: 0.16 },
+      ),
+    ).toBe(true);
+    expect(
+      matchesPatch({ nameColor: "#abcdef" }, { trackColor: "#0f172a" }),
+    ).toBe(false);
+  });
+
   it("compares colors case-insensitively and opacity loosely", () => {
     expect(
       matchesPatch(
@@ -227,3 +288,33 @@ describe("listWhitePanels", () => {
     expect(listWhitePanels(null, null)).toEqual([]);
   });
 });
+
+type Rgb = readonly [number, number, number];
+
+const WHITE_RGB: Rgb = [255, 255, 255];
+
+function rgb(hex: string): Rgb {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+/** `hex` at `alpha` over `below`. */
+function over(hex: string, alpha: number, below: Rgb): Rgb {
+  const top = rgb(hex);
+  return [0, 1, 2].map(
+    (index) => top[index]! * alpha + below[index]! * (1 - alpha),
+  ) as unknown as Rgb;
+}
+
+function luminance([r, g, b]: Rgb): number {
+  const channel = (value: number) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(a: Rgb, b: Rgb): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light! + 0.05) / (dark! + 0.05);
+}

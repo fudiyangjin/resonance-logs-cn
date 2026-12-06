@@ -48,7 +48,7 @@ Buff の名前がわからない場合は、まず **{{ui:skillBuff.catchAll.lab
 
 ### アイコンなし Buff
 
-ゲーム内アイコンのない Buff は **{{ui:skillBuff.text.title}}** に、1 行のテキストと進行バーで表示されます。**{{ui:skillBuff.text.modern}}** と **{{ui:skillBuff.text.classic}}** から選べ、**{{ui:skillBuff.text.max}}** で件数を制限できます。[バフ設定](#バフ設定) でアイコンを選ぶと、アイコン表示に変わります。
+ゲーム内アイコンのない Buff は **{{ui:skillBuff.text.title}}** に、1 行のテキストと進行バーで表示されます。**{{ui:skillBuff.text.modern}}** と **{{ui:skillBuff.text.classic}}** から選べ、**{{ui:skillBuff.text.max}}** で件数を制限できます。[バフ設定](#バフ設定) でアイコンを選ぶと、アイコン表示に変わります。スタイルはカスタムモニターエリアと同じく **{{ui:panelStyle.rowWidth}}** を調整でき、モダン表示では **{{ui:panelStyle.rowHeight}}**、**{{ui:panelStyle.trackColor}}**、**{{ui:panelStyle.showIcon}}** も使えます。ここの Buff 自体はアイコンを持たないため、アイコンが出るのは「{{ui:skillMonitor.buff.composite.modeSequence}}」組み合わせ（現在有効なメンバー）だけで、ほかの行は空きを残します。
 
 ### 職業カウンター
 

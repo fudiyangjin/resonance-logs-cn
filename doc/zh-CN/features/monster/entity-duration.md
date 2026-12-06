@@ -25,6 +25,8 @@
 | **法法菈职责**（领域） | 55 | 10 秒 | {{ui:monsterMonitor.entityDuration.scope.any}} | 否 |
 | **法法菈幻想**（领域） | 53 | 15 秒 | {{ui:monsterMonitor.entityDuration.scope.any}} | 否 |
 
+在样式里打开 **{{ui:panelStyle.showIcon}}** 后，由预设添加的条目会在条前显示预设的图标；手动添加和调试中发现的实体没有图标，留出空位。
+
 ## 手动添加
 
 | 字段 | 说明 |

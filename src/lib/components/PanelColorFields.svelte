@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The color part of a HUD panel's style section: the scheme row, then
-   * name / value / progress colors and the progress opacity, each one line
-   * of label + control. Every change reaches the parent as a color patch.
+   * name / value / progress colors, the progress opacity and the bar
+   * background, each one line of label + control. Every change reaches the
+   * parent as a color patch.
    */
   import type { Snippet } from "svelte";
   import { t } from "$lib/i18n/index.svelte";
@@ -23,6 +24,8 @@
     groupIndex?: number | undefined;
     showValue?: boolean | undefined;
     showProgress?: boolean | undefined;
+    /** The bar background, for panels whose bar has one. */
+    showTrack?: boolean | undefined;
     /** More color fields of this panel, placed after the name color. */
     extraColors?: Snippet | undefined;
   }
@@ -34,6 +37,7 @@
     groupIndex = 0,
     showValue = true,
     showProgress = true,
+    showTrack = false,
     extraColors,
   }: Props = $props();
 </script>
@@ -72,6 +76,18 @@
         value={style.progressOpacity}
         onchange={(progressOpacity) => onchange({ progressOpacity })}
       />
+      {#if showTrack}
+        <ColorField
+          label={t("panelStyle.trackColor")}
+          value={style.trackColor}
+          onchange={(trackColor) => onchange({ trackColor })}
+        />
+        <OpacityField
+          label={t("panelStyle.trackOpacity")}
+          value={style.trackOpacity}
+          onchange={(trackOpacity) => onchange({ trackOpacity })}
+        />
+      {/if}
     {/if}
   </div>
 </div>

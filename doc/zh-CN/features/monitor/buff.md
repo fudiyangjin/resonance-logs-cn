@@ -48,7 +48,7 @@
 
 ### 无图标 Buff
 
-没有游戏图标的 Buff 显示在 **{{ui:skillBuff.text.title}}** 中，以一行文字 + 进度条显示，可选 **{{ui:skillBuff.text.modern}}** 或 **{{ui:skillBuff.text.classic}}**，并用 **{{ui:skillBuff.text.max}}** 限制条数。在 [Buff 设置](#buff-设置) 中给它选一个图标后，会改为图标显示。
+没有游戏图标的 Buff 显示在 **{{ui:skillBuff.text.title}}** 中，以一行文字 + 进度条显示，可选 **{{ui:skillBuff.text.modern}}** 或 **{{ui:skillBuff.text.classic}}**，并用 **{{ui:skillBuff.text.max}}** 限制条数。在 [Buff 设置](#buff-设置) 中给它选一个图标后，会改为图标显示。它的样式和自定义监控区一样可调 **{{ui:panelStyle.rowWidth}}**；现代样式下还可调 **{{ui:panelStyle.rowHeight}}**、**{{ui:panelStyle.trackColor}}**，并打开 **{{ui:panelStyle.showIcon}}**：这里的 Buff 本身没有图标，只有「{{ui:skillMonitor.buff.composite.modeSequence}}」组合会显示当前生效成员的图标，其余行留出空位。
 
 ### 职业计数
 

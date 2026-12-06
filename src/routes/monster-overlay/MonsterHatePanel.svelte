@@ -1,10 +1,8 @@
 <script lang="ts">
   import TextBuffRow from "$lib/components/TextBuffRow.svelte";
+  import TextRowPanel from "$lib/components/TextRowPanel.svelte";
+  import TextRowSection from "$lib/components/TextRowSection.svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import {
-    overlayPanelBackground,
-    overlayTextShadow,
-  } from "$lib/overlay-text-style";
   import {
     hatePanelStyle,
     isMonsterLayoutScaffold,
@@ -15,92 +13,23 @@
 
   const scaffold = $derived(isMonsterLayoutScaffold());
   const sections = $derived(monsterHateSections());
-  const styleConfig = $derived(hatePanelStyle());
+  const style = $derived(hatePanelStyle());
   const panelTarget = monsterPanelTarget("hatePanel");
 </script>
 
 {#if sections.length > 0 || scaffold}
   <HudPanel target={panelTarget}>
-    <div
-      class="monster-hate-panel"
-      class:has-background={styleConfig.backgroundEnabled === true}
-      style:--overlay-text-shadow={overlayTextShadow(
-        styleConfig.textShadowEnabled,
-      )}
-      style:background={overlayPanelBackground(
-        styleConfig.backgroundEnabled,
-        styleConfig.backgroundOpacity,
-      )}
-    >
-      <div class="section-list">
-        {#each sections as section (section.bossEntityUuid)}
-          <section class="boss-section" class:placeholder={section.isPlaceholder}>
-            <div class="boss-title">
-              {t("monsterOverlay.hateSectionTitle", { title: section.title })}
-            </div>
-            <div class="boss-rows" style:gap={`${styleConfig.gap}px`}>
-              {#each section.rows as row (row.key)}
-                <TextBuffRow
-                  label={row.label}
-                  valueText={row.valueText}
-                  metaText={row.metaText}
-                  progressPercent={row.progressPercent}
-                  showProgress={row.showProgress}
-                  nameColor={styleConfig.nameColor}
-                  valueColor={styleConfig.valueColor}
-                  progressColor={styleConfig.progressColor}
-                  progressOpacity={styleConfig.progressOpacity ?? 0.4}
-                  fontSize={styleConfig.fontSize}
-                  columnGap={styleConfig.columnGap}
-                  placeholder={row.isPlaceholder}
-                />
-              {/each}
-            </div>
-          </section>
-        {/each}
-      </div>
-    </div>
+    <TextRowPanel panel="hate" {style} layout="sections">
+      {#each sections as section (section.bossEntityUuid)}
+        <TextRowSection
+          title={t("monsterOverlay.hateSectionTitle", { title: section.title })}
+          placeholder={section.isPlaceholder}
+        >
+          {#each section.rows as row (row.key)}
+            <TextBuffRow {row} />
+          {/each}
+        </TextRowSection>
+      {/each}
+    </TextRowPanel>
   </HudPanel>
 {/if}
-
-<style>
-  .monster-hate-panel {
-    min-width: 240px;
-    max-width: 320px;
-  }
-
-  .monster-hate-panel.has-background {
-    padding: 6px;
-    border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-  }
-
-  .section-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 240px;
-  }
-
-  .boss-section {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .boss-section.placeholder {
-    opacity: 0.8;
-  }
-
-  .boss-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.92);
-    text-shadow: var(--overlay-text-shadow, 0 0 4px rgba(0, 0, 0, 0.9));
-  }
-
-  .boss-rows {
-    display: flex;
-    flex-direction: column;
-  }
-</style>

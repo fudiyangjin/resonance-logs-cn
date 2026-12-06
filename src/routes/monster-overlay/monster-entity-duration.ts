@@ -18,6 +18,7 @@
  */
 import type { DiscoveredEntityState, EntityDurationTrackState } from "$lib/api";
 import type { EntityDurationEntry } from "$lib/settings-store";
+import type { HudIcon } from "$lib/hud-text-row";
 import type { TextBuffDisplay } from "../game-overlay/overlay-types";
 import {
   hudTemporalProgressPercent,
@@ -42,6 +43,8 @@ export type EntityDurationRowsInput = {
   resolveDiscoveredName?: (state: DiscoveredEntityState) => string | null;
   /** Text of the whole seconds a discovered entity has been present. */
   formatElapsed?: (seconds: number) => string;
+  /** Icon of a listed entry's rows; set only when the panel draws icons. */
+  iconOf?: ((entry: EntityDurationEntry) => HudIcon | null) | undefined;
 };
 
 export type EntityDurationRowsOutput = {
@@ -73,6 +76,7 @@ export function buildEntityDurationRows(
       if (ownerName) label = `${label}-${ownerName}`;
     }
     const key = `entity_duration_${track.key}`;
+    const icon = input.iconOf?.(entry) ?? undefined;
 
     if (track.durationMs === null) {
       rows.push({
@@ -81,6 +85,7 @@ export function buildEntityDurationRows(
         valueText: input.infiniteText,
         progressPercent: 0,
         showProgress: false,
+        ...(icon ? { icon } : {}),
       });
       continue;
     }
@@ -102,6 +107,7 @@ export function buildEntityDurationRows(
       progressPercent: hudTemporalProgressPercent(temporal, input.now),
       showProgress: true,
       temporal,
+      ...(icon ? { icon } : {}),
     });
   }
 

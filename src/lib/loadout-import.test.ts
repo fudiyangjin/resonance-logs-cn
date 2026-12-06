@@ -10,6 +10,7 @@ import {
   resolveVoicePriority,
 } from "./settings-store";
 import { parseLoadoutExport } from "./loadout-import";
+import { normalizeRosterPanelStyle } from "./skill-monitor-normalize";
 
 function validExport(): Record<string, unknown> {
   return {
@@ -851,10 +852,10 @@ describe("parseLoadoutExport", () => {
     expect(result.output.monsterProfile.rosterPanelStyle.progressColor).toBe(
       "#ef4444",
     );
-    expect(result.output.monsterProfile.rosterPanelStyle.width).toBe(240);
+    expect(result.output.monsterProfile.rosterPanelStyle.rowWidth).toBe(240);
   });
 
-  it("defaults the roster panel width missing from an older export", () => {
+  it("reads the roster width of an older export, or the default", () => {
     const data = validExport();
     const monster = data["monsterProfile"] as Record<string, unknown>;
     const style = { ...(monster["rosterPanelStyle"] as object) } as Record<
@@ -863,16 +864,24 @@ describe("parseLoadoutExport", () => {
     >;
     delete style["width"];
     monster["rosterPanelStyle"] = style;
+    delete style["rowWidth"];
     const result = parseLoadoutExport(data);
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(result.output.monsterProfile.rosterPanelStyle.width).toBe(240);
+    expect(
+      normalizeRosterPanelStyle(result.output.monsterProfile.rosterPanelStyle)
+        .rowWidth,
+    ).toBe(240);
 
+    // Before the roster drew text rows, its HP column width was `width`.
     style["width"] = 168;
     const narrow = parseLoadoutExport(data);
     expect(narrow.success).toBe(true);
     if (!narrow.success) return;
-    expect(narrow.output.monsterProfile.rosterPanelStyle.width).toBe(168);
+    expect(
+      normalizeRosterPanelStyle(narrow.output.monsterProfile.rosterPanelStyle)
+        .rowWidth,
+    ).toBe(168);
   });
 
   it("fills dead-teammate defaults missing from an older monster profile", () => {

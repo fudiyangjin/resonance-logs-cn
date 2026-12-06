@@ -8,6 +8,13 @@ import {
   pruneUnknownCompositeRefs,
 } from "./buff-composites";
 import { ensureBuffIconOverrides } from "./buff-icons";
+import { ensureRowStyles } from "./hud-text-row";
+import {
+  adoptRowWidthsFromGaps,
+  mapMonsterRowStyles,
+  mapSkillRowStyles,
+  pickMonsterRowStyles,
+} from "./row-style-refs";
 import {
   SETTINGS,
   adoptTeammateDutySkills,
@@ -88,7 +95,7 @@ import {
 } from "./profile-associations";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 12;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 13;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -602,12 +609,30 @@ export function reconcileMonitoringState(
     // Before normalization, which no longer knows a group's priorities.
     adoptSingleBuffPriorityAndNames(state);
   }
+  if (state.schemaVersion < 13) {
+    // Text rows lost their name–value gap; a panel it used to widen keeps
+    // that width.
+    state.skillMonitor.profiles = state.skillMonitor.profiles.map((profile) =>
+      mapSkillRowStyles(profile, adoptRowWidthsFromGaps),
+    );
+    state.monsterMonitor.profiles = state.monsterMonitor.profiles.map(
+      (profile) => mapMonsterRowStyles(profile, adoptRowWidthsFromGaps),
+    );
+    Object.assign(
+      state.monsterMonitor,
+      mapMonsterRowStyles(
+        pickMonsterRowStyles(state.monsterMonitor),
+        adoptRowWidthsFromGaps,
+      ),
+    );
+  }
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,
   );
   state.skillMonitor.buffComposites = ensureBuffComposites(
     state.skillMonitor.buffComposites,
   );
+  state.skillMonitor.rowStyles = ensureRowStyles(state.skillMonitor.rowStyles);
   const compositeIds = new Set(
     state.skillMonitor.buffComposites.map((composite) => composite.id),
   );
@@ -1000,6 +1025,7 @@ function createLegacyStores() {
         buffAliases: {},
         buffIconOverrides: {},
         buffComposites: [],
+        rowStyles: [],
         profiles: [createDefaultSkillMonitorProfile()],
         activeProfileIndex: 0,
       },

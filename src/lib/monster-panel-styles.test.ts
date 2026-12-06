@@ -23,7 +23,7 @@ describe("resolveMonsterPanelStyle", () => {
     delete (state as Partial<typeof state>).rosterPanelStyle;
     const roster = resolveMonsterPanelStyle(state, "roster");
     expect(roster.valueColor).toBe("#abcdef");
-    expect(roster.width).toBeGreaterThan(0);
+    expect(roster.rowWidth).toBeGreaterThan(0);
   });
 });
 

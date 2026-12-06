@@ -16,6 +16,8 @@
     step?: number | undefined;
     unit?: string | undefined;
     hint?: string | undefined;
+    /** Shown instead of the value (e.g. "Auto"); dragging shows the value. */
+    display?: string | undefined;
     onchange: (value: number) => void;
   }
 
@@ -27,6 +29,7 @@
     step = 1,
     unit = "px",
     hint,
+    display,
     onchange,
   }: Props = $props();
 
@@ -53,7 +56,9 @@
 <label class="flex flex-col gap-1.5">
   <span class="flex items-baseline justify-between gap-2 text-xs">
     <span class="text-muted-foreground">{label}</span>
-    <span class="text-foreground tabular-nums">{shown}{unit}</span>
+    <span class="text-foreground tabular-nums">
+      {draft === null && display !== undefined ? display : `${shown}${unit}`}
+    </span>
   </span>
   <input
     class="accent-primary w-full cursor-pointer"

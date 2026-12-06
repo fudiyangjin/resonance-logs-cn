@@ -29,6 +29,7 @@ import {
   type ShareMeta,
 } from "./types";
 import type { Unpacked } from "./unpack";
+import { expandRowStyleRefs } from "./row-styles";
 
 export type ImportMode = "merge" | "new";
 
@@ -310,6 +311,9 @@ export function planImport(
   };
   const sourceKeys = keyIndex(source);
   const targetKeys = keyIndex(target);
+  // Compared as drawn: a panel following a shared style is the same as an
+  // item holding the same values.
+  const drawnTarget = expandRowStyleRefs(target);
   // In a new loadout the skill items join the author's class.
   const targetClass =
     options.mode === "new"
@@ -358,7 +362,7 @@ export function planImport(
     let changes: string[] = [];
     if (targetKeys(kind).has(key)) {
       // Where the player put it is not a difference: the layout items own that.
-      const current = withoutPlacement(kind, kind.extract(target, key));
+      const current = withoutPlacement(kind, kind.extract(drawnTarget, key));
       const incoming = withoutPlacement(kind, data);
       if (canonical(current) === canonical(incoming)) state = "same";
       else {

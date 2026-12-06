@@ -9,6 +9,7 @@ import {
 } from "$lib/settings-store";
 import { buildConfiguredBuffPlan } from "$lib/buff-monitor-plan";
 import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
+import { followSharedRowStyle } from "$lib/row-styles.svelte";
 import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
 import { ensureBuffComposites } from "$lib/buff-composites";
 import { ensureResourceSections } from "$lib/resource-sections";
@@ -100,7 +101,7 @@ const _overlayVisibility = $derived.by(() =>
 // Text panels draw the profile's default text style while they follow it.
 const _textBuffPanelStyle = $derived.by<TextBuffPanelStyle>(() =>
   resolvePanelTextStyle(
-    ensureTextBuffPanelStyle(_activeProfile),
+    followSharedRowStyle(ensureTextBuffPanelStyle(_activeProfile)),
     _overlayTextStyle,
   ),
 );
@@ -131,8 +132,12 @@ const _monitoredPanelAttrs = $derived.by(() =>
 const _enabledPanelAttrs = $derived.by(() =>
   _monitoredPanelAttrs.filter((item) => item.enabled),
 );
-const _customPanelGroups = $derived.by(
-  () => _configuredBuffPlan.customPanelGroups,
+// A group following a shared style draws with the style's sizes.
+const _customPanelGroups = $derived.by(() =>
+  _configuredBuffPlan.customPanelGroups.map((group) => ({
+    ...group,
+    style: followSharedRowStyle(group.style),
+  })),
 );
 const _resourceSections = $derived.by(() =>
   ensureResourceSections(_activeProfile),

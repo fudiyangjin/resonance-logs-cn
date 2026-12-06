@@ -12,6 +12,7 @@
 import { keyIndex, withoutPlacement } from "./kind";
 import { itemHash } from "./market";
 import type { ImportPlan, PlanRow } from "./plan";
+import { expandRowStyleRefs } from "./row-styles";
 import { kindOf } from "./registry";
 import { refId, type ProfileSet, type ShareBundle } from "./types";
 import { collectClipIds } from "./voice";
@@ -101,13 +102,15 @@ export function buildImportRecord(input: {
   now: number;
 }): ShareImportRecord {
   const sources = sourceHashes(input.bundle);
-  const keys = keyIndex(input.target);
+  // Hashed as drawn, like the import compared it (`planImport`).
+  const target = expandRowStyleRefs(input.target);
+  const keys = keyIndex(target);
   const items: Record<string, ImportedItem> = {
     ...(input.previous?.items ?? {}),
   };
   for (const row of input.rows) {
     const source = sources.get(row.origin);
-    const local = localHash(input.target, keys, row);
+    const local = localHash(target, keys, row);
     if (source === undefined || local === null) continue;
     items[row.origin] = { ref: refId(row.ref), source, local };
   }
@@ -155,14 +158,15 @@ export function localEdits(
   plan: ImportPlan,
   record: ShareImportRecord,
 ): Set<string> {
-  const keys = keyIndex(plan.target);
+  const target = expandRowStyleRefs(plan.target);
+  const keys = keyIndex(target);
   return new Set(
     plan.rows
       .filter((row) => {
         const imported = record.items[row.origin];
         return (
           imported !== undefined &&
-          localHash(plan.target, keys, row) !== imported.local
+          localHash(target, keys, row) !== imported.local
         );
       })
       .map((row) => row.origin),

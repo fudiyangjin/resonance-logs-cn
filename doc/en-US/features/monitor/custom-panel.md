@@ -126,7 +126,25 @@ This is a feature for advanced users; most users can simply use the presets or a
 
 ## Monitor area style
 
-Each monitor area can set its own **{{ui:panelStyle.title}}**: row spacing, font size, spacing between name and value, and the colors and opacity of the name / value / progress bar.
+Each monitor area can set its own **{{ui:panelStyle.title}}**. A preview at the top draws sample rows with the current settings at 100% size, so you see every change even without the game running:
+
+- Font size and row spacing. The name sits left and the values right, with a gap kept between them automatically.
+- **{{ui:panelStyle.rowHeight}}**: the left end of the slider is **{{ui:panelStyle.auto}}** (just tall enough for the text, following the font size); drag right for a thicker bar. A bar is never lower than its text.
+- **{{ui:panelStyle.rowWidth}}**: **{{ui:panelStyle.auto}}** by default, following the content (260–360px); dragging the slider fixes the width, and **{{ui:panelStyle.auto}}** goes back. Even the narrowest width keeps room for the icon, the value and a few characters of the name.
+- To scale the whole panel, still drag its bottom-right corner while editing the layout.
+- Every row has a bar background, including rows without progress (counters, Buffs shown only as active or not), so width, bar height and the bar background show on every row.
+- **{{ui:panelStyle.showIcon}}**: shows the Buff's icon in front of each bar (your custom icon if you set one). A composite Buff uses its representative member; a "{{ui:skillMonitor.buff.composite.modeSequence}}" composite uses the member currently in effect, and its first member while ready. Counters have no icon and keep an empty slot so the bars line up.
+- Name / value / progress bar colors and opacity, plus **{{ui:panelStyle.trackColor}}** (the color behind the progress bar). For bars that stay readable over bright scenes, pick "{{ui:hudScheme.scheme.contrast.name}}" in **{{ui:hudScheme.open}}** at the top of the page.
+
+### Shared styles
+
+To make several panels look the same without tuning each one, click **{{ui:panelStyle.rowStyle.new}}** in **{{ui:panelStyle.rowStyle.label}}** at the top of the style section: it creates a style from this panel's current look. Then pick it in the other panels.
+
+- A shared style covers font size, row spacing, width, bar height and the icon before the bar. Colors, the bar background, shadow and background stay each panel's own; unify those with color schemes and "{{ui:overlay.style.followBase}}".
+- In a panel following a style, dragging these sliders changes the shared style itself, and every panel following it changes too; a note above tells how many panels use it.
+- Every loadout and both monitor pages share one set of styles for their text panels (text Buffs, monster Buffs, Boss warnings, entity duration, hate, HP, monster skills, stun), so you can unify them all, or put some on style A and others on style B.
+- Switching back to **{{ui:panelStyle.rowStyle.own}}**, or deleting the style, keeps the panel's current look for you to adjust on its own.
+- Sharing, exporting or publishing a loadout writes the style's values into each panel: the receiver sees the same look but does not get the style.
 
 ## Examples
 

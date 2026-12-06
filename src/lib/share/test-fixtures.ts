@@ -126,10 +126,20 @@ export function richProfileSet(): ProfileSet {
   skill.presetCounterVoiceConfigs = {
     "1": { "1": { threshold: said("满了") } },
   };
+  // Row layout and a dark track: fields a schema could silently drop.
+  const darkRows = {
+    rowWidth: 320,
+    rowHeight: 28,
+    showIcon: true,
+    trackColor: "#0f172a",
+    trackOpacity: 0.65,
+  };
+  const panelA = createDefaultCustomPanelGroup("面板", 1);
   skill.customPanelGroups = [
     {
-      ...createDefaultCustomPanelGroup("面板", 1),
+      ...panelA,
       id: "panel_a",
+      style: { ...panelA.style, ...darkRows },
       entries: [
         {
           id: "e1",
@@ -153,6 +163,11 @@ export function richProfileSet(): ProfileSet {
     { id: "cov1", buffId: 2110054, label: "覆盖", showInLive: true },
   ];
   skill.factorSlotLabels = { "1": "因子" };
+  skill.textBuffPanelStyle = {
+    ...panelA.style,
+    ...darkRows,
+    displayMode: "modern",
+  };
   skill.textBuffMaxVisible = 7;
   skill.overlayPositions.iconBuffPositions = { 2110054: { x: 5, y: 6 } };
   skill.resourceSectionLayouts = {
@@ -167,6 +182,17 @@ export function richProfileSet(): ProfileSet {
 
   const monster = set.monster;
   monster.enabled = true;
+  monster.panelStyle = { ...monster.panelStyle, ...darkRows };
+  monster.rosterPanelStyle = {
+    ...monster.rosterPanelStyle,
+    trackColor: "#0f172a",
+    trackOpacity: 0.65,
+  };
+  monster.teammatePanelStyle = {
+    ...monster.teammatePanelStyle,
+    trackColor: "#0f172a",
+    trackOpacity: 0.65,
+  };
   monster.hateListMaxDisplay = 3;
   monster.monitoredBuffIds = [500, 501];
   monster.selfAppliedBuffIds = [502];

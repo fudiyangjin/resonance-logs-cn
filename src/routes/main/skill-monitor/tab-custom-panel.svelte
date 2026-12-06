@@ -14,7 +14,9 @@
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import BuffSettingsDialog from "$lib/components/buff-settings/BuffSettingsDialog.svelte";
-  import PanelStyleSection from "$lib/components/hud/PanelStyleSection.svelte";
+  import PanelStyleSection, {
+    TEXT_ROW_FIELDS,
+  } from "$lib/components/hud/PanelStyleSection.svelte";
   import EntryList from "$lib/components/monitor/EntryList.svelte";
   import EntryRow from "$lib/components/monitor/EntryRow.svelte";
   import NameField from "$lib/components/monitor/NameField.svelte";
@@ -700,9 +702,12 @@
       style={selected.style}
       {base}
       onchange={setStyle}
-      columnGapMax={240}
+      fields={TEXT_ROW_FIELDS}
       schemePanel="customGroup"
       groupIndex={Math.max(0, selectedIndex)}
+      rowPanel="customGroup"
+      iconToggle
+      showTrack
     />
   {/key}
 {/if}

@@ -1,11 +1,12 @@
 /**
  * @file Curated HUD color schemes: name / value / progress colors (and the
- * progress opacity) for every HUD text panel. A scheme only ever touches
- * those color keys; sizes, gaps, background and shadow switches, alert
- * highlights and per-buff column overrides are the user's and stay put.
+ * progress opacity) for every HUD text panel, and the bar track of the
+ * panels that draw one. A scheme only ever touches those color keys; sizes,
+ * gaps, background and shadow switches, alert highlights and per-buff column
+ * overrides are the user's and stay put.
  *
- * A leaf module (type-only imports) so `settings-store` can build its
- * reference profiles from it. Callers pass already-normalized styles.
+ * A leaf module (imports only other leaves) so `settings-store` can build
+ * its reference profiles from it. Callers pass already-normalized styles.
  */
 import type { MessageKey } from "$lib/i18n/index.svelte";
 import type {
@@ -15,12 +16,16 @@ import type {
   MonsterMonitorConfig,
   TextBuffPanelStyle,
 } from "./settings-store";
+import { DEFAULT_TEXT_ROW_TRACK, hasBarTrack } from "./hud-text-row";
 
 export type PanelColors = {
   nameColor: string;
   valueColor: string;
   progressColor: string;
   progressOpacity: number;
+  /** Bar track; written only to panels that draw one (`hasBarTrack`). */
+  trackColor: string;
+  trackOpacity: number;
 };
 
 export const SKILL_HUD_PANELS = [
@@ -75,6 +80,7 @@ export type MonsterPanelStyleKey =
 
 export const HUD_COLOR_SCHEME_IDS = [
   "vivid",
+  "contrast",
   "ice",
   "amber",
   "jade",
@@ -103,8 +109,55 @@ function colors(
   progressOpacity = 0.4,
   valueColor = VALUE,
 ): PanelColors {
-  return { nameColor, valueColor, progressColor, progressOpacity };
+  return {
+    nameColor,
+    valueColor,
+    progressColor,
+    progressOpacity,
+    ...DEFAULT_TEXT_ROW_TRACK,
+  };
 }
+
+/** A dark track under a deep, nearly opaque fill and white text: readable
+ * over any scene. Fills are deep enough for white text at 4.5:1. */
+function darkBar(progressColor: string): PanelColors {
+  return {
+    nameColor: VALUE,
+    valueColor: VALUE,
+    progressColor,
+    progressOpacity: 0.85,
+    trackColor: "#0f172a",
+    trackOpacity: 0.65,
+  };
+}
+
+const CONTRAST_CUSTOM_GROUPS: readonly PanelColors[] = [
+  darkBar("#0f766e"),
+  darkBar("#0369a1"),
+  darkBar("#047857"),
+  darkBar("#be123c"),
+  darkBar("#b45309"),
+  darkBar("#6d28d9"),
+];
+
+/** Dark bars; the semantic panels keep their hue, deepened for the dark
+ * track (vivid's light fills are too light under white text). */
+const CONTRAST_PANELS: Record<HudPanelKey, PanelColors> = {
+  textBuff: darkBar("#0e7490"),
+  buffCoverage: darkBar("#047857"),
+  customGroup: CONTRAST_CUSTOM_GROUPS[0]!,
+  monsterBuff: darkBar("#0e7490"),
+  teammate: darkBar("#047857"),
+  teammateCd: colors("#e2e8f0", "#475569"),
+  hate: darkBar("#be123c"),
+  fantasy: colors("#ddd6fe", "#6d28d9"),
+  bossDbm: darkBar("#b45309"),
+  stun: darkBar("#1d4ed8"),
+  hp: darkBar("#b91c1c"),
+  entityDuration: darkBar("#0f766e"),
+  monsterSkill: darkBar("#c2410c"),
+  roster: darkBar("#b91c1c"),
+};
 
 const VIVID_CUSTOM_GROUPS: readonly PanelColors[] = [
   colors("#bae6fd", "#38bdf8"),
@@ -163,6 +216,13 @@ export const HUD_COLOR_SCHEMES: readonly HudColorScheme[] = [
     panels: VIVID_PANELS,
     customGroups: VIVID_CUSTOM_GROUPS,
   },
+  {
+    id: "contrast",
+    nameKey: "hudScheme.scheme.contrast.name",
+    descriptionKey: "hudScheme.scheme.contrast.description",
+    panels: CONTRAST_PANELS,
+    customGroups: CONTRAST_CUSTOM_GROUPS,
+  },
   singleHueScheme("ice", colors("#bae6fd", "#38bdf8")),
   singleHueScheme("amber", colors("#fde68a", "#fbbf24")),
   singleHueScheme("jade", colors("#a7f3d0", "#34d399")),
@@ -185,9 +245,11 @@ export const HUD_SCHEME_SWATCHES: readonly string[] = (() => {
     for (const panel of all) {
       seen.add(panel.nameColor);
       seen.add(panel.progressColor);
+      seen.add(panel.trackColor);
     }
   }
-  return [...seen, "#ffffff", VALUE, "#000000"];
+  for (const extra of ["#ffffff", VALUE, "#000000"]) seen.add(extra);
+  return [...seen];
 })();
 
 export type PanelColorPatch = Partial<PanelColors>;
@@ -212,7 +274,10 @@ export function schemePatch(
       ((groupIndex % groups.length) + groups.length) % groups.length;
     return { ...groups[index]! };
   }
-  return { ...scheme.panels[panel] };
+  const { trackColor, trackOpacity, ...barColors } = scheme.panels[panel];
+  return hasBarTrack(panel)
+    ? { ...barColors, trackColor, trackOpacity }
+    : barColors;
 }
 
 function sameColor(a: unknown, b: unknown): boolean {
@@ -223,16 +288,21 @@ function sameColor(a: unknown, b: unknown): boolean {
   );
 }
 
-/** True when `style` already holds every color of `patch`. */
+/** True when `style` already holds every color of `patch`. A style without
+ * a track draws the default one. */
 export function matchesPatch(
   style: Partial<PanelColors> | null | undefined,
   patch: PanelColorPatch,
 ): boolean {
   if (!style) return false;
+  const current: Partial<PanelColors> = {
+    ...DEFAULT_TEXT_ROW_TRACK,
+    ...style,
+  };
   return (Object.keys(patch) as (keyof PanelColors)[]).every((key) =>
-    key === "progressOpacity"
-      ? Math.abs(Number(style[key]) - Number(patch[key])) < 0.005
-      : sameColor(style[key], patch[key]),
+    key === "progressOpacity" || key === "trackOpacity"
+      ? Math.abs(Number(current[key]) - Number(patch[key])) < 0.005
+      : sameColor(current[key], patch[key]),
   );
 }
 

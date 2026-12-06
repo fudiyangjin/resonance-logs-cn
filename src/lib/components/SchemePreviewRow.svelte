@@ -5,6 +5,7 @@
    * previewing scheme colors in the settings window.
    */
   import type { PanelColorPatch } from "$lib/hud-color-schemes";
+  import { ensureTextRowTrack, textRowTrackCss } from "$lib/hud-text-row";
 
   interface Props {
     colors: PanelColorPatch;
@@ -20,7 +21,10 @@
 
 <div class="preview-row" class:compact>
   {#if colors.progressColor}
-    <div class="track">
+    <div
+      class="track"
+      style:background={textRowTrackCss(ensureTextRowTrack(colors))}
+    >
       <div
         class="fill"
         style:width={`${Math.round(fill * 100)}%`}
@@ -64,7 +68,6 @@
   .track {
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.16);
   }
 
   .fill {

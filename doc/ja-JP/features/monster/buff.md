@@ -17,7 +17,7 @@
 
 追加した Buff はタグとして表示されます。**★** で優先表示、**⚙** で名前・警告・読み上げを変更、**×** で削除します。
 
-ページ下部の **{{ui:panelStyle.title}}**（既定で折りたたみ）では、行 / 列の間隔、フォントサイズ、名前 / 数値 / プログレスバーの色と不透明度を調整できます。
+ページ下部の **{{ui:panelStyle.title}}**（既定で折りたたみ）では、行間、フォントサイズ、**{{ui:panelStyle.rowWidth}}**、**{{ui:panelStyle.rowHeight}}**、名前 / 数値 / プログレスバーの色と不透明度、**{{ui:panelStyle.trackColor}}** を調整でき、**{{ui:panelStyle.showIcon}}** もオンにできます。幅とバーの高さの使い方は [カスタムモニター](../monitor/custom-panel.md#モニターエリアのスタイル) を、複数のパネルを同じ見た目にするには [共有スタイル](../monitor/custom-panel.md#共有スタイル) を参照してください。
 
 ## 優先表示
 

@@ -1,4 +1,5 @@
 import type { BarMotion } from "$lib/bar-motion";
+import type { TextRowData } from "$lib/hud-text-row";
 import type { PanelAttrConfig } from "$lib/settings-store";
 import type { BuffCategoryKey } from "$lib/config/buff-name-table";
 import type {
@@ -46,20 +47,7 @@ export type IconBuffDisplay = {
   temporal?: HudTemporalValue | undefined;
 };
 
-export type TextBuffRowDisplay = {
-  key: string;
-  label: string;
-  valueText: string;
-  metaText?: string | undefined;
-  progressPercent: number;
-  showProgress: boolean;
-  isPlaceholder?: boolean | undefined;
-  /** Shown but off: an always-shown state row whose buff is currently off,
-   * or a most-urgent composite's missing member. */
-  inactive?: boolean | undefined;
-  alert?: BuffAlertState | undefined;
-  temporal?: HudTemporalValue | undefined;
-};
+export type TextBuffRowDisplay = TextRowData;
 
 export type TextBuffDisplay = TextBuffRowDisplay;
 
