@@ -20,6 +20,7 @@ import {
   updateEntityFirstSeen,
 } from "./minimap-runtime.svelte.js";
 import { resolveScene } from "./scene-registry";
+import { setMinimapTimedCue } from "./minimap-timed-cue.svelte.js";
 
 export function handleHudMinimapFrame(
   frame: HudFrame,
@@ -39,6 +40,7 @@ export function handleHudMinimapFrame(
 }
 
 export function clearMinimapLayerState(): void {
+  setMinimapTimedCue();
   setMinimapSnapshot(null);
   minimapRuntime.lastSceneId = null;
   clearSkillCastLog();
@@ -64,14 +66,14 @@ function applyMinimapUpdate(
 
     // The pulled delta is evaluated exactly once. Scene rendering may use the
     // bounded accumulated log, but voice cues never replay that history.
-    const fires = resolveScene(snapshot.sceneId)?.resolveVoiceCues?.(
-      snapshot,
-      skillCasts,
-    );
+    const scene = resolveScene(snapshot.sceneId);
+    setMinimapTimedCue(scene?.resolveTimedCue?.(snapshot));
+    const fires = scene?.resolveVoiceCues?.(snapshot, skillCasts);
     // Empty frames release cues that announce once while a mechanic is active.
     handleMinimapVoiceCues(fires ?? []);
-  } else if (skillCasts.length === 0) {
+  } else {
     clearMinimapLayerState();
+    return;
   }
 
   consumeMinimapSkillCasts(skillCasts);

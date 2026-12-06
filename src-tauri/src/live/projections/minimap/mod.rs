@@ -746,6 +746,45 @@ mod tests {
     }
 
     #[test]
+    fn nappo_projects_hidden_footprints_bombs_and_wind_ring_without_damage_ticks() {
+        let mut projection = MinimapProjection::default();
+        projection.apply(&scene(1, 1723));
+        for (id, kind, config) in [
+            (3, EntityKind::SceneObject, 5040),
+            (4, EntityKind::Monster, 1960),
+            (5, EntityKind::Monster, 33420),
+            (6, EntityKind::SceneObject, 5032), // cloud room, not the bomb trail
+        ] {
+            add_positioned_entity(
+                &mut projection,
+                id * 10,
+                entity(id as i64),
+                kind,
+                Some(config),
+                config == 33420,
+            );
+        }
+        for (i, base_id) in [833009, 833019, 881950, 881964].into_iter().enumerate() {
+            projection.apply(&buff(
+                70 + i as u64,
+                BuffTransition::Baseline,
+                i as i64,
+                base_id,
+            ));
+        }
+        let snapshot = projection.take_payload().snapshot.unwrap();
+        let ids: Vec<_> = snapshot
+            .entities
+            .iter()
+            .filter_map(|e| e.monster_id)
+            .collect();
+        assert_eq!(ids, [5040, 1960, 33420]);
+        let mut buffs: Vec<_> = snapshot.buffs.iter().map(|b| b.base_id).collect();
+        buffs.sort_unstable();
+        assert_eq!(buffs, [833009, 833019, 881950]);
+    }
+
+    #[test]
     fn publishes_snapshots_only_for_registered_scenes() {
         let mut projection = MinimapProjection::default();
 

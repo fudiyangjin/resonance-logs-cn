@@ -48,14 +48,17 @@ describe("S3 voice cue registry", () => {
 
     expect(groups).toHaveLength(2);
     expect(groups[0]?.season).toBe(4);
-    expect(groups[0]?.scenes).toHaveLength(2);
+    expect(groups[0]?.scenes).toHaveLength(3);
     expect(groups[0]?.scenes[0]?.scene.id).toBe("s4-wasteland-court");
     expect(groups[0]?.scenes[1]?.scene.id).toBe("s4-sky-end-raid");
+    expect(groups[0]?.scenes[2]?.scene.id).toBe("s4-nappo");
     expect(groups[1]?.season).toBe(3);
     expect(groups[1]?.scenes).toHaveLength(5);
     expect(
       groups.every((group) =>
-        group.scenes.every(({ scene }) => scene.resolveVoiceCues),
+        group.scenes.every(
+          ({ scene }) => scene.resolveVoiceCues || scene.resolveTimedCue,
+        ),
       ),
     ).toBe(true);
   });

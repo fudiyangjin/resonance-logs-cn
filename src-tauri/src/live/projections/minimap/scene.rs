@@ -12,6 +12,7 @@ const SCENES: &[&MinimapSceneConfig] = &[
     &super::scenes::s3_raid::CONFIG,
     &super::scenes::s3_sea_ringed_reef::CONFIG,
     &super::scenes::s3_tina_mindrealm::CONFIG,
+    &super::scenes::s4_nappo::CONFIG,
     &super::scenes::s4_wasteland_court::CONFIG,
     &super::scenes::s4_sky_end_raid::CONFIG,
 ];

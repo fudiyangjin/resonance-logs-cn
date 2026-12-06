@@ -75,3 +75,9 @@ export function handleMinimapVoiceCues(fires: MinimapVoiceCueFire[]): void {
     void playCue(fire.cueId);
   }
 }
+
+// A deadline can fire between frames. Keep the current frame's active cues intact.
+export function playTimedVoiceCue(cue: MinimapVoiceCueFire): void {
+  if (cueDeduper.shouldFire(cue.cueId, cue.instanceKey))
+    void playCue(cue.cueId);
+}

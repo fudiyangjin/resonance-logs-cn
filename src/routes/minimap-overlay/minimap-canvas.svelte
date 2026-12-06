@@ -587,9 +587,18 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const icon of icons) {
+      ctx.globalAlpha = icon.opacity ?? 1;
       const [sx, sy] = project(icon.x, icon.z);
       const half = icon.sizePx / 2;
-      const image = loadedIcon(icon.src);
+      if (icon.caption) {
+        ctx.font = "600 11px sans-serif";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#0f172a";
+        ctx.strokeText(icon.caption, sx, sy - half - 5);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(icon.caption, sx, sy - half - 5);
+      }
+      const image = icon.src ? loadedIcon(icon.src) : null;
       if (image) {
         ctx.drawImage(image, sx - half, sy - half, icon.sizePx, icon.sizePx);
         continue;

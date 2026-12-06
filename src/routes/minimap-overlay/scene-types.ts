@@ -72,13 +72,15 @@ export type MechanicRegion =
     };
 
 /**
- * An image drawn centred on a world point, above regions and below entities.
- * Until the image loads, a `fallbackColor` dot with `fallbackLabel` stands in.
+ * A map pin drawn above regions and below entities. An optional image replaces
+ * the colored glyph when loaded. The caption stays visible above either.
  */
 export type MapIcon = {
   x: number;
   z: number;
-  src: string;
+  src?: string;
+  caption?: string;
+  opacity?: number;
   sizePx: number;
   fallbackColor: string;
   fallbackLabel?: string;
@@ -109,6 +111,7 @@ export type MechanicRow = {
   durationMs: number;
   targets: MechanicRowTarget[];
   hideTimer?: boolean;
+  alertKey?: string;
   targetStatus?: MechanicRowTargetStatus[];
   /** Leading images, in order; more than one reads as a sequence. */
   icons?: readonly MechanicRowIcon[];
@@ -154,6 +157,11 @@ export type MinimapVoiceCueFire = {
   instanceKey: string;
 };
 
+export type MinimapTimedCue = MinimapVoiceCueFire & {
+  startsAtMs: number;
+  endsAtMs: number;
+};
+
 export type SceneDefinition = {
   id: string;
   /** Content season used to group scene settings, e.g. 3 for S3. */
@@ -170,6 +178,7 @@ export type SceneDefinition = {
   }) => MechanicRow[];
   /** Every voice cue this scene can fire, for the settings page to enumerate. */
   voiceCues?: MinimapVoiceCueDef[];
+  resolveTimedCue?: (snapshot: MinimapSnapshot) => MinimapTimedCue | undefined;
   /**
    * Called on every pulled minimap frame with that frame's fresh skill-cast
    * delta (not the accumulated log `resolveView` receives), so each

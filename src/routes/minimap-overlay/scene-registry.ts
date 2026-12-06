@@ -5,11 +5,13 @@ import { s3SeaRingedReefScene } from "./scenes/s3-sea-ringed-reef";
 import { s3TinaMindrealmScene } from "./scenes/s3-tina-mindrealm";
 import { s4WastelandCourtScene } from "./scenes/s4-wasteland-court";
 import { s4SkyEndRaidScene } from "./scenes/s4-sky-end-raid";
+import { nappoScene } from "./scenes/s4-nappo";
 import type { MinimapVoiceCueDef, SceneDefinition } from "./scene-types";
 
 const SCENES: readonly SceneDefinition[] = [
   s4WastelandCourtScene,
   s4SkyEndRaidScene,
+  nappoScene,
   s3RaidScene,
   s3SeaRingedReefScene,
   s3CursedTombScene,

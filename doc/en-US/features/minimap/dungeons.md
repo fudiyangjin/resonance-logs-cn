@@ -10,6 +10,7 @@ The table below lists the dungeons that currently show mechanics. Normal, Hard, 
 | [Eroded Towering Ruin](#eroded-towering-ruin) | 1150 / 1151 / 1152 | Correct portal, gravity blast, sticky bombs |
 | [Tina's Mindrealm](#tinas-mindrealm) | 1631 / 1632 / 1633 | Pizza danger sectors, Heavy Wound, Red-Light Bind, Wudi-Slash marks |
 | [Master: Wasteland Court](#master-wasteland-court) | 6615 | Void-mark swap, swap orbs, three kinds of wheels, Shadow of Heluga, near/far chain circles |
+| [Master - Illusion-Shroud Illusory Moonveil Wilds](#plague-nappo) | 1723 | Doors, hidden footprints and bomb, Valor Cyclone, targets and gifts |
 
 ## Cursed Tomb
 
@@ -62,6 +63,14 @@ The table below lists the dungeons that currently show mechanics. Normal, Hard, 
 ![Wasteland Court: Void-mark swap](../../../shared/img/changelog/v0.2.3_4.png)
 
 ![Wasteland Court: Energy orb tracking](../../../shared/img/changelog/v0.2.3_5.png)
+
+## Plague Nappo
+
+When Valor Cyclone starts, the mechanics panel shows the explosion countdown and highlights it for the final three seconds. You can bind a voice warning in the minimap settings. The map does not mark the cyclone’s center or attack range.
+
+In the hall, possible door locations appear first. Door types appear once observed. In the bomb room, the map shows hidden footprints and the bomb. Revealed footprints fade and the revealed bomb stays marked.
+
+Boss mechanics include bomb spread, arrow targets, the farthest-player slash, guitar wounds, and the locations and holders of silver and pink gifts.
 
 > [!NOTE]
 > Dungeons not on this list don't show a minimap for now. If you'd like a new dungeon supported, feel free to let us know in [GitHub Issues](https://github.com/fudiyangjin/resonance-logs-cn/issues).

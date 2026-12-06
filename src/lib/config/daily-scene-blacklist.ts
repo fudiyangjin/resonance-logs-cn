@@ -17,6 +17,7 @@ const SUPPORTED_MINIMAP_SCENE_IDS = [
   1632,
   1633,
   6615,
+  1723,
   13031,
   13032,
   13033,

@@ -11,7 +11,9 @@
       row.createTimeMs + row.durationMs,
       overlayNow(),
     );
-    return `${Math.floor(remainingMs / 1000)}s`;
+    // A timed warning should only show 0s once its explosion deadline is reached.
+    const seconds = remainingMs / 1000;
+    return `${row.alertKey ? Math.ceil(seconds) : Math.floor(seconds)}s`;
   });
 </script>
 

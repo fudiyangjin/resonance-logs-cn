@@ -9,6 +9,7 @@
   import { slotColor } from "./colors";
   import { sortLocalFirst } from "./mechanic-row";
   import MinimapTimer from "./MinimapTimer.svelte";
+  import { activeMinimapAlertKey } from "./minimap-timed-cue.svelte.js";
   import {
     backdropFill,
     backdropShadowStrength,
@@ -114,12 +115,15 @@
       <section class="skill-group" style:--accent={head}>
         <h3>{group.group}</h3>
         {#each group.rows as row (row.key)}
-          {@const color = slotColor(row.colorSlot)}
+          {@const urgent =
+            row.alertKey !== undefined &&
+            row.alertKey === activeMinimapAlertKey()}
+          {@const color = slotColor(urgent ? 3 : row.colorSlot)}
           {@const chips = displayTargets(row)}
           {@const showStatus = Boolean(
             row.targetStatus && row.targetStatus.length > 0,
           )}
-          <div class="buff-row">
+          <div class="buff-row" class:urgent>
             <span class="dot" style:background={color} style:color></span>
             <span class="text" title={targetText(row)}>
               {#if row.icons && row.icons.length > 0}
@@ -154,6 +158,9 @@
 </div>
 
 <style>
+  .buff-row.urgent {
+    background-color: rgb(239 68 68 / 22%);
+  }
   .infobar {
     display: flex;
     flex-direction: column;
