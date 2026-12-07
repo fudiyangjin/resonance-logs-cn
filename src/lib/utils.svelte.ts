@@ -34,11 +34,11 @@ export const CLASS_NAMES = Object.values(CLASS_MAP);
 export function getClassColorRaw(
   className: string,
   classSpecName?: string,
+  appearance = SETTINGS.live.appearance.state,
 ): string {
   // Class/spec colors travel with the active loadout's live profile (see
   // `SETTINGS.live.appearance`), so both the main window's history views and
   // the live overlay follow whichever loadout is currently active.
-  const appearance = SETTINGS.live.appearance.state;
   const useSpec = appearance.useClassSpecColors;
   if (useSpec && classSpecName && classSpecName in CLASS_SPEC_MAP) {
     const specColors = appearance.classSpecColors ?? DEFAULT_CLASS_SPEC_COLORS;

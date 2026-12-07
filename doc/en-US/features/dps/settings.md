@@ -1,9 +1,18 @@
 # Display Settings
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}}** determines "what data" the DPS window shows: names, columns, number formatting, refresh rate, and training dummy rules. It has two tabs, **{{ui:settings.tabs.live}}** and **{{ui:settings.tabs.history}}**, which don't affect each other.
+Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}}** and choose a page.
+
+- **{{ui:dps.config.rules}}** — Excluded targets, dummy duration and target locking apply to subsequent combat. Recording and retention are in App Settings.
+- **{{ui:dps.config.live}}** — Set the columns, names and units used in combat and while reviewing a fight in the live window. Compact mode shows total, DPS or TDPS, and share. Switch to the full table to edit columns. Your selection and order are retained.
+- **{{ui:dps.config.history}}** — Choose the main window’s history columns, player names, number format and timeline independently of the live window. Expand the death replay columns in either window’s display settings. Edits apply to both windows.
+- **{{ui:dps.config.appearance}}** — Preview colors and sizes in their respective tabs. Review the recommended style before applying it. Both windows share class colors and row highlights.
+
+The profile picker lists the loadouts that use the current DPS profile. Copy the profile for the current loadout before making changes that should only apply there.
 
 > [!NOTE]
 > These settings are stored in the **DPS settings profile**, and are switched and exported along with the [loadout](../app/loadouts.md). App-level settings such as packet capture, shortcuts, and logs have moved to [App Settings](../app/README.md).
+
+Select the entire loadout in Share and choose **{{ui:share.publish.exportLegacy}}** to create a file for 0.3.1. Use the normal share file for partial shares and newer assets.
 
 ## Live
 
@@ -52,7 +61,7 @@ For the training dummy workflow, see [Example: Test a 3-minute rotation with tra
 
 ## History
 
-The History tab has general settings and column settings with the same structure as Live; they only take effect when you open history details. There are also timeline-related settings:
+Main window review has its own names, number formats, columns and timeline settings.
 
 | Setting | Description |
 | --- | --- |

@@ -8,23 +8,15 @@
    */
   import AbbreviatedNumber from "$lib/components/abbreviated-number.svelte";
   import TableRowGlow from "$lib/components/table-row-glow.svelte";
-  import {
-    historyDpsPlayerColumns,
-    historyHealPlayerColumns,
-    historyTankedPlayerColumns,
-  } from "$lib/column-data";
   import FantasyCastIcons from "$lib/components/fantasy-cast-icons.svelte";
   import type { FantasyCastDisplay } from "$lib/fantasy-icons";
   import type { HistoryPlayerRow } from "$lib/history-derived";
   import { resolveColumnLabel } from "$lib/column-labels";
   import { t } from "$lib/i18n/index.svelte";
-  import getDisplayName from "$lib/name-display";
-  import {
-    DEFAULT_HISTORY_STATS,
-    DEFAULT_HISTORY_TANKED_STATS,
-    SETTINGS,
-    settings,
-  } from "$lib/settings-store";
+  import { visibleMeterColumns } from "$lib/meter-display-settings";
+  import { rowBarPercent } from "$lib/live-meter-table";
+  import PlayerName from "$lib/components/meter-player-name.svelte";
+  import { SETTINGS } from "$lib/settings-store";
   import { getClassIcon, tooltip } from "$lib/utils.svelte";
 
   type MetricKey = "dps" | "heal" | "tanked";
@@ -44,42 +36,19 @@
     /** Optional pinned aggregate row rendered first with a full-width glow. */
     totalRow?: HistoryPlayerRow | null;
     fantasyCastsByEntity?: ReadonlyMap<string, FantasyCastDisplay[]>;
-    onSelect: (row: HistoryPlayerRow) => void;
+    onSelect?: (row: HistoryPlayerRow) => void;
   } = $props();
 
-  const visibleColumns = $derived.by(() => {
-    if (metric === "heal") {
-      return historyHealPlayerColumns.filter(
-        (col) => settings.state.history.heal.players[col.key] ?? true,
-      );
-    }
-    if (metric === "tanked") {
-      return historyTankedPlayerColumns.filter((col) => {
-        const defaultValue =
-          DEFAULT_HISTORY_TANKED_STATS[
-            col.key as keyof typeof DEFAULT_HISTORY_TANKED_STATS
-          ] ?? false;
-        return settings.state.history.tanked.players[col.key] ?? defaultValue;
-      });
-    }
-    const labels = SETTINGS.live.columnLabels.state.history.players.columns;
-    return historyDpsPlayerColumns
-      .filter((col) => {
-        const defaultValue =
-          DEFAULT_HISTORY_STATS[
-            col.key as keyof typeof DEFAULT_HISTORY_STATS
-          ] ?? true;
-        const setting =
-          settings.state.history.dps.players[
-            col.key as keyof typeof settings.state.history.dps.players
-          ];
-        return setting ?? defaultValue;
-      })
-      .map((col) => ({
-        ...col,
-        header: resolveColumnLabel(labels[col.key], col.header),
-      }));
-  });
+  const visibleColumns = $derived(
+    visibleMeterColumns(
+      "history",
+      metric === "heal"
+        ? "healPlayers"
+        : metric === "tanked"
+          ? "tankedPlayers"
+          : "dpsPlayers",
+    ),
+  );
   const playerColumnHeader = $derived(
     metric === "dps"
       ? resolveColumnLabel(
@@ -113,14 +82,16 @@
         : metric === "tanked"
           ? SETTINGS.history.general.state.relativeToTopTankedPlayer
           : SETTINGS.history.general.state.relativeToTopDPSPlayer;
-    if (relative && maxValue > 0) {
-      return (rowMetricValue(row) / maxValue) * 100;
-    }
-    return metric === "heal"
-      ? row.healPct
-      : metric === "tanked"
-        ? row.tankedPct
-        : row.dmgPct;
+    return rowBarPercent(
+      rowMetricValue(row),
+      maxValue,
+      metric === "heal"
+        ? row.healPct
+        : metric === "tanked"
+          ? row.tankedPct
+          : row.dmgPct,
+      relative,
+    );
   }
 
   /** Whether a numeric column renders through the abbreviation component. */
@@ -148,8 +119,9 @@
 {#snippet playerRow(row: HistoryPlayerRow, glow: number)}
   {@const casts = fantasyCastsFor(row)}
   <tr
-    class="border-border/40 hover:bg-muted/60 relative cursor-pointer border-t transition-colors"
-    onclick={() => onSelect(row)}
+    class="border-border/40 hover:bg-muted/60 relative border-t transition-colors"
+    class:cursor-pointer={!!onSelect}
+    onclick={onSelect ? () => onSelect?.(row) : undefined}
   >
     <td class="text-muted-foreground relative z-10 px-3 py-3 text-sm">
       <div class="flex h-full items-center gap-2">
@@ -175,7 +147,11 @@
             >
               {#if row.abilityScore > 0 && (row.isLocalPlayer ? SETTINGS.history.general.state.showYourAbilityScore : SETTINGS.history.general.state.showOthersAbilityScore)}
                 {#if SETTINGS.history.general.state.shortenAbilityScore}
-                  <AbbreviatedNumber num={row.abilityScore} />
+                  <AbbreviatedNumber
+                    num={row.abilityScore}
+                    decimalPlaces={abbreviatedDecimalPlaces}
+                    {abbreviationStyle}
+                  />
                 {:else}
                   <span>{row.abilityScore}</span>
                 {/if}
@@ -185,19 +161,24 @@
               {/if}
             </span>
           {/if}
-          {getDisplayName({
-            player: {
-              entityUuid: row.entityUuid,
-              displayUid: row.displayUid,
-              name: row.name,
-              className: row.className,
-              classSpecName: row.classSpecName,
-            },
-            showYourNameSetting: settings.state.history.general.showYourName,
-            showOthersNameSetting:
-              settings.state.history.general.showOthersName,
-            isLocalPlayer: row.isLocalPlayer,
-          })}
+          {#if onSelect}<button
+              type="button"
+              class="rounded text-left focus-visible:outline"
+              onclick={(e) => {
+                e.stopPropagation();
+                onSelect?.(row);
+              }}
+              ><PlayerName
+                player={row}
+                local={row.isLocalPlayer}
+                general={SETTINGS.history.general.state}
+              /></button
+            >
+          {:else}<PlayerName
+              player={row}
+              local={row.isLocalPlayer}
+              general={SETTINGS.history.general.state}
+            />{/if}
           {#if row.isLocalPlayer}
             <span class="ml-1 text-[oklch(0.65_0.1_250)]"
               >{t("history.detail.player.you")}</span
@@ -227,6 +208,7 @@
       </td>
     {/each}
     <TableRowGlow
+      kind="player"
       className={row.className}
       classSpecName={row.classSpecName}
       percentage={glow}

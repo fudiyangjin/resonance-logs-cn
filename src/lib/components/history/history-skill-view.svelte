@@ -7,11 +7,7 @@
    */
   import AbbreviatedNumber from "$lib/components/abbreviated-number.svelte";
   import TableRowGlow from "$lib/components/table-row-glow.svelte";
-  import {
-    historyDpsSkillColumns,
-    historyHealSkillColumns,
-    historyTankedSkillColumns,
-  } from "$lib/column-data";
+  import { visibleMeterColumns } from "$lib/meter-display-settings";
   import { resolveColumnLabel } from "$lib/column-labels";
   import {
     groupSkillsByRecount,
@@ -31,11 +27,7 @@
     ipcIsZero,
     ipcNumber,
   } from "$lib/ipc-decimal";
-  import {
-    DEFAULT_HISTORY_TANKED_SKILL_STATS,
-    SETTINGS,
-    settings,
-  } from "$lib/settings-store";
+  import { SETTINGS } from "$lib/settings-store";
   import { findSourceByKey } from "$lib/tanked-source-derived";
 
   type SkillType = "dps" | "heal" | "tanked";
@@ -68,7 +60,7 @@
     entityNames: Map<string, string>;
     /** Uuids of real players (kept for numeric-name heal targets). */
     playerUuids: Set<string>;
-    onBack: () => void;
+    onBack?: () => void;
   } = $props();
 
   let expandedGroups = $state<Set<number>>(new Set<number>());
@@ -214,31 +206,16 @@
     return Number((ipcBigInt(totalValue) * 10_000n) / denominator) / 100;
   }
 
-  const visibleSkillColumns = $derived.by(() => {
-    if (skillType === "heal") {
-      return historyHealSkillColumns.filter(
-        (col) => settings.state.history.heal.skillBreakdown[col.key],
-      );
-    }
-    if (skillType === "tanked") {
-      return historyTankedSkillColumns.filter((col) => {
-        const defaultValue =
-          DEFAULT_HISTORY_TANKED_SKILL_STATS[
-            col.key as keyof typeof DEFAULT_HISTORY_TANKED_SKILL_STATS
-          ] ?? false;
-        return (
-          settings.state.history.tanked.skillBreakdown[col.key] ?? defaultValue
-        );
-      });
-    }
-    const labels = SETTINGS.live.columnLabels.state.history.skills.columns;
-    return historyDpsSkillColumns
-      .filter((col) => settings.state.history.dps.skillBreakdown[col.key])
-      .map((col) => ({
-        ...col,
-        header: resolveColumnLabel(labels[col.key], col.header),
-      }));
-  });
+  const visibleSkillColumns = $derived(
+    visibleMeterColumns(
+      "history",
+      skillType === "heal"
+        ? "healSkills"
+        : skillType === "tanked"
+          ? "tankedSkills"
+          : "dpsSkills",
+    ),
+  );
   const idColumnVisible = $derived(
     visibleSkillColumns.some((col) => col.key === "skillId"),
   );
@@ -303,26 +280,26 @@
 
 <div class="mb-4">
   <div class="mb-2 flex items-center gap-3">
-    <button
-      onclick={onBack}
-      class="rounded p-1.5 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"
-      aria-label={t("history.detail.actions.backToOverview")}
-    >
-      <svg
-        class="h-5 w-5"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
+    {#if onBack}<button
+        onclick={onBack}
+        class="rounded p-1.5 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"
+        aria-label={t("history.detail.actions.backToOverview")}
       >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M15 19l-7-7 7-7"
-        />
-      </svg>
-    </button>
+        <svg
+          class="h-5 w-5"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+      </button>{/if}
     <div>
       <h2 class="text-foreground text-xl font-semibold">
         {t("history.detail.skills.title")}
@@ -470,6 +447,7 @@
             </td>
           {/each}
           <TableRowGlow
+            kind="skill"
             className={entity.className}
             classSpecName={entity.classSpecName}
             percentage={skillGlowPercentage(item)}

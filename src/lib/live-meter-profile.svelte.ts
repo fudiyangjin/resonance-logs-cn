@@ -308,15 +308,32 @@ export function persistLiveProfileData(data: LiveMeterProfileData): void {
   flushMirrorToProfile(deepCloneSettings(data));
 }
 
-/**
- * Overwrites the materialized profile with the reference look (style,
- * display format, columns, history display). The forbidden-damage list is
- * a per-loadout function, not part of the look, so it is carried over.
- */
+export function recommendedMeterStyle(
+  compactDpsKey: LiveMeterProfileData["tableCustomization"]["compactDpsKey"],
+) {
+  const { appearance, tableCustomization, headerCustomization } =
+    createReferenceLiveMeterProfileData();
+  return {
+    appearance,
+    tableCustomization: { ...tableCustomization, compactDpsKey },
+    headerCustomization,
+  };
+}
+
+/** Apply only visual fields. Capture rules, visible columns and history are independent. */
 export function applyReferenceStyleToActiveLiveProfile(): void {
-  const data = createReferenceLiveMeterProfileData();
-  data.challengeWatch = deepCloneSettings(SETTINGS.challengeWatch.state);
-  applyProfileData(data);
+  const reference = recommendedMeterStyle(
+    SETTINGS.live.tableCustomization.state.compactDpsKey,
+  );
+  Object.assign(SETTINGS.live.appearance.state, reference.appearance);
+  Object.assign(
+    SETTINGS.live.tableCustomization.state,
+    reference.tableCustomization,
+  );
+  Object.assign(
+    SETTINGS.live.headerCustomization.state,
+    reference.headerCustomization,
+  );
   flushMirrorToProfile();
 }
 

@@ -242,7 +242,7 @@
                       }),
                     )}
                   >
-                    {info.displayName}
+                    <button type="button" class="rounded text-left focus-visible:outline" onclick={(e)=>{e.stopPropagation();onSelect(row.entry.entityUuid)}}>{info.displayName || t("live.table.player")}</button>
                   </span>
                 </div>
               </td>
@@ -275,7 +275,7 @@
                 class="px-3 py-3 text-right text-sm text-muted-foreground relative z-10 tabular-nums"
                 >{formatAbsoluteTime(row.latestMs)}</td
               >
-              <TableRowGlow
+              <TableRowGlow kind="player"
                 className={info.className}
                 classSpecName={row.entry.classSpecName}
                 percentage={glowPercentage(row.totalTakenExact)}
@@ -395,7 +395,7 @@
                     </span>
                   </div>
                 </td>
-                <TableRowGlow
+                <TableRowGlow kind="player"
                   className={info.className}
                   classSpecName={row.entry.classSpecName}
                   percentage={glowPercentage(row.totalTakenExact)}
@@ -461,7 +461,7 @@
                     suffixColor={customThemeColors.tableAbbreviatedColor}
                   />
                 </td>
-                <TableRowGlow
+                <TableRowGlow kind="player"
                   className={info.className}
                   classSpecName={row.entry.classSpecName}
                   percentage={glowPercentage(row.totalTakenExact)}

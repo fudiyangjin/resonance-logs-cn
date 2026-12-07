@@ -6,22 +6,22 @@
 
 ## 第 1 步：套用推荐样式
 
-1. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}**，切到 **{{ui:themes.tabs.presets}}**。
-2. 点击最上方 **{{ui:themes.presets.reference.title}}** 中的 **{{ui:themes.presets.reference.name}}**。
-3. 确认框会说明哪些设置会被覆盖：配色、表格、标题栏、显示格式、列和历史显示。挑战监控的禁用伤害会保留。点击确认。
+1. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**。
+2. 在 **{{ui:themes.presets.reference.title}}** 查看玩家和技能表的预览，点击 **{{ui:dps.config.applyRecommended}}** 后确认。
+3. 颜色预设只修改颜色，尺寸预设只修改尺寸。推荐外观调整配色、表格外观和标题栏布局。统计列、姓名与数字格式、历史偏好、排除名单、打桩参数和挑战规则都会保留。
 
 > [!NOTE]
 > 推荐样式写入当前配装的 DPS 设置方案。多个配装共用这个方案时，确认框会列出这些配装，它们会一起改变。
 
 ## 效果
 
-实时窗口和历史详情换成推荐的配色、列和标题栏布局：
+应用后，浮窗使用推荐配色与布局，原有统计字段和复盘设置保留。
 
 ![套用推荐样式后的 DPS 窗口](../../../../shared/img/changelog/v0.2.6_2.zh-CN.png)
 
 ## 第 2 步：按需微调
 
-在推荐样式的基础上，到 **{{ui:themes.tabs.general}}**、**{{ui:themes.tabs.live}}** 中调整透明度、字号等，或到 [显示设置](../settings.md) 中增减列。想回到推荐样式时，再点一次即可。
+在推荐样式的基础上，到 **{{ui:dps.config.appearance}}**、**{{ui:dps.config.live}}** 中调整透明度、字号等，或到 [显示设置](../settings.md) 中增减列。想回到推荐样式时，再点一次即可。
 
 ## 第 3 步（可选）：游戏层一键配色
 

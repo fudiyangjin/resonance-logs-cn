@@ -523,8 +523,8 @@
                   {@render columnValue(col.key, dmg, pct, false)}
                 </td>
               {/each}
-              <TableRowGlow
-                isSkill={true}
+              <TableRowGlow kind="skill"
+
                 {className}
                 {classSpecName}
                 percentage={pct}
@@ -621,8 +621,8 @@
                   {/each}
                 </div>
               </td>
-              <TableRowGlow
-                isSkill={true}
+              <TableRowGlow kind="skill"
+
                 {className}
                 {classSpecName}
                 percentage={pct}

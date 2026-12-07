@@ -1,53 +1,66 @@
 <script lang="ts">
-  import { getClassColor } from '$lib/utils.svelte';
-  import { SETTINGS } from '$lib/settings-store';
-
+  import { getClassColorRaw } from "$lib/utils.svelte";
+  import { meterAppearance, meterTableStyle } from "$lib/meter-drafts.svelte";
   let {
     className,
     classSpecName = "",
     percentage,
-    isSkill = false
+    kind,
   }: {
     className: string;
     classSpecName?: string;
     percentage: number;
-    isSkill?: boolean;
+    kind: "player" | "skill";
   } = $props();
-
-  let classColor = $derived(getClassColor(className, classSpecName));
-
-  // derive customization from live table settings using runes-friendly $derived
-  // Choose skill-specific settings when rendering skill rows
-  let mode = $derived.by(() => isSkill ? SETTINGS.live.tableCustomization.state.skillRowGlowMode : SETTINGS.live.tableCustomization.state.rowGlowMode);
-  let opacity = $derived.by(() => isSkill ? SETTINGS.live.tableCustomization.state.skillRowGlowOpacity : SETTINGS.live.tableCustomization.state.rowGlowOpacity);
-  let borderHeight = $derived(SETTINGS.live.tableCustomization.state.rowGlowBorderHeight);
-  let spread = $derived(SETTINGS.live.tableCustomization.state.rowGlowSpread);
-  let rowBorderRadius = $derived.by(() => isSkill ? SETTINGS.live.tableCustomization.state.skillRowBorderRadius : SETTINGS.live.tableCustomization.state.rowBorderRadius);
-  
-
-  // glowColor is always the class/spec color
-  let glowColor = $derived.by(() => classColor);
+  const settings = meterTableStyle();
+  const mode = $derived(
+    kind === "skill" ? settings.skillRowGlowMode : settings.rowGlowMode,
+  );
+  const fillOpacity = $derived(
+    kind === "skill" ? settings.skillRowGlowOpacity : settings.rowGlowOpacity,
+  );
+  const radius = $derived(
+    kind === "skill" ? settings.skillRowBorderRadius : settings.rowBorderRadius,
+  );
+  const appearance = meterAppearance();
+  const rawColor = $derived(
+    getClassColorRaw(className, classSpecName, appearance()),
+  );
+  const color = $derived("rgb(from " + rawColor + " r g b / 0.6)");
+  const fill = $derived(
+    mode === "solid"
+      ? color
+      : "linear-gradient(to top," +
+          color +
+          ",transparent),linear-gradient(to right," +
+          color +
+          " 70%,transparent)",
+  );
 </script>
-{#if mode === 'solid'}
-  <!-- Solid full-color fill (no gradient, no underline) -->
+
+<td
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-y-0 left-0"
+  style:width={percentage + "%"}
+  style:background={fill}
+  style:border-radius={radius + "px"}
+  style:opacity={fillOpacity}
+></td>
+{#if mode === "gradient-underline"}
   <td
-    class="absolute left-0 bottom-0 top-0 pointer-events-none"
-    style="background-color: {glowColor}; width: {percentage}%; opacity: {opacity}; border-radius: {rowBorderRadius}px;"
-  ></td>
-{:else if mode === 'gradient'}
-  <!-- Gradient fill only -->
-  <td
-    class="absolute left-0 bottom-0 h-full pointer-events-none"
-    style="background: linear-gradient(to top, {glowColor}, transparent), linear-gradient(to right, {glowColor} 0%, {glowColor} 70%, transparent 100%); width: {percentage}%; opacity: {opacity}; border-radius: {rowBorderRadius}px;"
-  ></td>
-{:else}
-  <!-- gradient-underline: gradient fill with neon underline -->
-  <td
-    class="absolute left-0 bottom-0 h-full pointer-events-none"
-    style="background: linear-gradient(to top, {glowColor}, transparent), linear-gradient(to right, {glowColor} 0%, {glowColor} 70%, transparent 100%); width: {percentage}%; opacity: {opacity}; border-radius: {rowBorderRadius}px;"
-  ></td>
-  <td
-    class="absolute left-0 bottom-0 pointer-events-none z-20"
-    style="height: {borderHeight}px; background-color: {glowColor}; width: {percentage}%; box-shadow: 0 0 {Math.max(2, spread/2)}px {glowColor}, 0 0 {spread}px {glowColor}; border-radius: 0 0 {rowBorderRadius}px {rowBorderRadius}px;"
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-0 left-0 z-20"
+    style:width={percentage + "%"}
+    style:height={settings.rowGlowBorderHeight + "px"}
+    style:background={color}
+    style:border-radius={"0 0 " + radius + "px " + radius + "px"}
+    style:box-shadow={"0 0 " +
+      Math.max(2, settings.rowGlowSpread / 2) +
+      "px " +
+      color +
+      ", 0 0 " +
+      settings.rowGlowSpread +
+      "px " +
+      color}
   ></td>
 {/if}

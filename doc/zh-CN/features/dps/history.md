@@ -2,13 +2,15 @@
 
 **{{ui:routes.tools.dps}} → {{ui:routes.dps.history}}** 保存每一场自动切分的战斗，可以随时打开复盘。
 
+浮窗回看时，点击 **{{ui:dps.config.openReview}}** 可在主窗口打开同一场战斗，浮窗保留当前位置。你仍可在浮窗切换前后场或返回实时。
+
 ![历史记录](../../../shared/img/dps/dps_3.png)
 
 ## 在实时窗口查看历史
 
 实时窗口也可以直接打开历史记录，不必先回到主窗口：
 
-1. 在 **{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中开启 **显示历史按钮**。
+1. 在 **{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** 中开启 **显示历史按钮**。
 2. 点击实时窗口标题栏的历史按钮，按场景、Boss、玩家或 UID 搜索，也可以使用当前场景、当前 Boss、今天和收藏等快捷筛选。
 3. 选择一条记录后，实时窗口中的 DPS、HEAL、TANKED、DEATH 页面都会切换到这场战斗；顶部横幅可以切换更早或更晚的记录，或返回实时数据。
 
@@ -101,7 +103,7 @@
 
 ## 历史页显示设置
 
-泳道行高、曲线高度、瞬时 DPS 统计窗口和历史表格的列，都在 **{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}** 中设置，见 [显示设置](./settings.md#历史)。
+泳道行高、曲线高度、瞬时 DPS 统计窗口和历史表格的列，都在 **{{ui:routes.dps.settings}} → {{ui:dps.config.history}}** 中设置，见 [显示设置](./settings.md#历史)。
 
 ## 例
 

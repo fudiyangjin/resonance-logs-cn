@@ -7,7 +7,7 @@
 ## ステップ 1：準備（最初の 1 回だけ）
 
 1. **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}** を開き、集計する Buff を監視リストに追加します。[バフ稼働率](../../monitor/buff-coverage.md#監視を追加する) を参照してください。追加した後の戦闘から記録されます。
-2. **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で **{{ui:themes.header.showHistoryButton}}** を有効にします。
+2. **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** で **{{ui:themes.header.showHistoryButton}}** を有効にします。
 
 ## ステップ 2：終えたばかりの戦闘を開く
 

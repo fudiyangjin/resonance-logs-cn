@@ -31,7 +31,7 @@
 
 ## 第 4 步：确认 DPS 窗口排版
 
-- 屏幕空间紧张时，在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}** 中改用「小号」尺寸预设，或开启 [紧凑模式](../../features/dps/themes.md#紧凑模式)。
+- 屏幕空间紧张时，在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}** 中改用「小号」尺寸预设，或开启 [紧凑模式](../../features/dps/themes.md#紧凑模式)。
 - 想让窗口透明，参考 [例：透明的极简 DPS 窗口](../../features/dps/examples/transparent-window.md)。
 
 ## 第 5 步：进本前切一次图

@@ -8,8 +8,8 @@
 
 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}}**。
 
-根据需要调整的窗口选择 **{{ui:settings.tabs.live}}** 或 **{{ui:settings.tabs.history}}** 标签页：
-- **实时与历史各自独立**：在 **{{ui:settings.tabs.live}}** 下调整的列配置仅影响实时浮窗；若要修改历史记录详情页里的表格展示列，需切换到 **{{ui:settings.tabs.history}}** 标签页单独调整（仅死亡回放列在实时与历史间共用）。
+根据需要调整的窗口选择 **{{ui:dps.config.live}}** 或 **{{ui:dps.config.history}}** 标签页：
+- **实时与历史各自独立**：在 **{{ui:dps.config.live}}** 下调整的列配置仅影响实时浮窗；若要修改历史记录详情页里的表格展示列，需切换到 **{{ui:dps.config.history}}** 标签页单独调整（仅死亡回放列在实时与历史间共用）。
 
 向下滚动到 **{{ui:settings.common.columns.dpsSkills}}**（或玩家列、治疗列、承伤列等目标表格）：
 
@@ -23,7 +23,7 @@
 
 ## 第 3 步：配置通用显示信息（专精、评分/强度、幻想图标）
 
-在 **{{ui:settings.tabs.live}}** 标签页顶部的 **{{ui:settings.common.general}}** 中，还可以丰富玩家行展示的信息：
+在 **{{ui:dps.config.live}}** 标签页顶部的 **{{ui:settings.common.general}}** 中，还可以丰富玩家行展示的信息：
 - **名称与专精**：在 **{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** 中选择「{{ui:settings.common.name.option.yourNameSpec}}」，即可在名字后显示职业专精。专精按服务器同步的数据识别，玩家一进入视野就能显示；如果软件晚于对方进入视野才启动，要等对方打出专精技能或换场景后才会显示；
 - **能力评分与赛季强度**：勾选 **{{ui:settings.common.ability.your}}**、**{{ui:settings.common.seasonStrength.your}}** 等选项后，玩家名字后会以括号形式显示对应的评分与强度（如 `(64565-3811)`）；
 - **显示幻想图标**：勾选 **{{ui:settings.live.fantasyCastIcons}}**，即可在玩家名字旁展示其携带的 2 个幻想图标。

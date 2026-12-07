@@ -17,7 +17,8 @@
   import { commands, type MarketListing, type PublishedShare } from "$lib/bindings";
   import { getLocale, t, type AppLocale } from "$lib/i18n/index.svelte";
   import { APP_LOCALES, LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
-  import { activeLoadout, findLoadout, listLoadouts } from "$lib/loadouts.svelte.js";
+  import { activeLoadout, findLoadout, listLoadouts, exportLoadout } from "$lib/loadouts.svelte.js";
+  import {legacyLoadoutFile} from "$lib/legacy-loadout-export";
   import { readProfileSet } from "$lib/share/profile-set";
   import { specLabel } from "$lib/share/names";
   import {
@@ -192,18 +193,27 @@
     });
   }
 
-  async function exportFile() {
+  async function exportFile(legacy=false) {
     busy = true;
     try {
-      const bundle = await buildBundle();
-      if (!bundle) return;
+      let contents:string;
+      if(legacy) {
+        if(!loadout || selected.size!==items.length) return;
+        const data=exportLoadout(loadout.id);
+        if(!data) return;
+        contents=JSON.stringify(legacyLoadoutFile(data),null,2);
+      } else {
+        const bundle=await buildBundle();
+        if(!bundle) return;
+        contents=bundleText(bundle);
+      }
       const path = await save({
-        title: t("share.publish.exportFile"),
-        defaultPath: `${(title.trim() || "share").replace(/[\\/:*?"<>|]/g, "_")}.${SHARE_FILE_EXTENSION}`,
+        title: t(legacy?"share.publish.exportLegacy":"share.publish.exportFile"),
+        defaultPath: `${(title.trim() || "share").replace(/[\\/:*?"<>|]/g, "_")}.${legacy?"v2.json":SHARE_FILE_EXTENSION}`,
         filters: [{ name: "Resonance Logs", extensions: ["json"] }],
       });
       if (!path) return;
-      const result = await commands.exportLoadout(path, bundleText(bundle));
+      const result = await commands.exportLoadout(path, contents);
       if (result.status === "error") throw new Error(result.error);
       toast.success(t("share.publish.exported"));
       open = false;
@@ -482,9 +492,12 @@
           <Button variant="outline" disabled={busy} onclick={copyText}>
             {t("share.publish.copyText")}
           </Button>
-          <Button variant="outline" disabled={busy} onclick={exportFile}>
+          <Button variant="outline" disabled={busy} onclick={()=>exportFile()}>
             {t("share.publish.exportFile")}
           </Button>
+          {#if selected.size===items.length}
+            <Button variant="outline" disabled={busy} title={t("share.publish.exportLegacyHint")} onclick={()=>exportFile(true)}>{t("share.publish.exportLegacy")}</Button>
+          {/if}
         {/if}
         <Button disabled={busy} onclick={publishCode}>
           {busy

@@ -8,8 +8,8 @@ Related page: [Display Settings](../settings.md)
 
 Go to **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}}**.
 
-Select either the **{{ui:settings.tabs.live}}** or **{{ui:settings.tabs.history}}** tab based on what you want to change:
-- **Live and History are configured separately**: column configurations under **{{ui:settings.tabs.live}}** only affect the live overlay window; to change columns in history detail pages, switch to the **{{ui:settings.tabs.history}}** tab (only death replay columns are shared between Live and History).
+Select either the **{{ui:dps.config.live}}** or **{{ui:dps.config.history}}** tab based on what you want to change:
+- **Live and History are configured separately**: column configurations under **{{ui:dps.config.live}}** only affect the live overlay window; to change columns in history detail pages, switch to the **{{ui:dps.config.history}}** tab (only death replay columns are shared between Live and History).
 
 Scroll down to **{{ui:settings.common.columns.dpsSkills}}** (or player, healing, damage taken columns):
 
@@ -23,7 +23,7 @@ Scroll down to **{{ui:settings.common.columns.dpsSkills}}** (or player, healing,
 
 ## Step 3: Configure general display info (Spec, score/strength, fantasy icons)
 
-In **{{ui:settings.tabs.live}} → {{ui:settings.common.general}}**, you can also enrich the information shown in player rows:
+In **{{ui:dps.config.live}} → {{ui:settings.common.general}}**, you can also enrich the information shown in player rows:
 - **Name and Spec**: select "**{{ui:settings.common.name.option.yourNameSpec}}**" under **{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** to display class specializations beside player names. The spec comes from data the server syncs, so it shows as soon as a player comes into view; if the app starts after that player is already in view, it shows once they use a spec skill or after a scene change.
 - **Ability Score and Season Strength**: checking **{{ui:settings.common.ability.your}}**, **{{ui:settings.common.seasonStrength.your}}**, etc. displays their score and strength in parentheses after their name (e.g. `(64565-3811)`).
 - **Show Fantasy Icons**: checking **{{ui:settings.live.fantasyCastIcons}}** displays icons of the 2 Fantasies each player has equipped next to their name.

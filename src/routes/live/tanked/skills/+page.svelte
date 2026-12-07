@@ -1,11 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import {
-    settings,
-    SETTINGS,
-    DEFAULT_LIVE_TANKED_SKILL_STATS,
-    normalizeTankedSkillColumnOrder,
-  } from "$lib/settings-store";
+  import { settings, SETTINGS } from "$lib/settings-store";
   import { liveView } from "$lib/stores/live-view-source.svelte";
   import { computePlayerRows } from "$lib/live-derived";
   import {
@@ -14,13 +9,13 @@
     type SkillDisplayRow,
   } from "$lib/config/recount-table";
   import LiveGroupedSkillTable from "$lib/components/live-grouped-skill-table.svelte";
-  import { liveTankedSkillColumns } from "$lib/column-data";
-  import { normalizeNameDisplaySetting } from "$lib/name-display";
+  import { visibleMeterColumns } from "$lib/meter-display-settings";
+  import { applyLiveSort, revealedClassName } from "$lib/live-meter-table";
   import { formatNumber } from "$lib/i18n/index.svelte";
   import { ipcNumber } from "$lib/ipc-decimal";
   import { findSourceByKey } from "$lib/tanked-source-derived";
 
-  const entityUuid = page.url.searchParams.get("entityUuid") ?? "";
+  const entityUuid = $derived(page.url.searchParams.get("entityUuid") ?? "");
   // null or "total" => combined across all monsters; otherwise a specific source.
   const monsterId = page.url.searchParams.get("monsterId");
   const emptyGroupedSkills = {
@@ -81,51 +76,23 @@
 
   let sortKey = $derived(SETTINGS.live.sorting.tankedSkills.state.sortKey);
   let sortDesc = $derived(SETTINGS.live.sorting.tankedSkills.state.sortDesc);
-  let columnOrder = $derived(
-    normalizeTankedSkillColumnOrder(
-      SETTINGS.live.columnOrder.tankedSkills.state.order,
-    ),
-  );
 
   function handleSort(key: string) {
-    if (SETTINGS.live.sorting.tankedSkills.state.sortKey === key) {
-      SETTINGS.live.sorting.tankedSkills.state.sortDesc =
-        !SETTINGS.live.sorting.tankedSkills.state.sortDesc;
-    } else {
-      SETTINGS.live.sorting.tankedSkills.state.sortKey = key;
-      SETTINGS.live.sorting.tankedSkills.state.sortDesc = true;
-    }
+    applyLiveSort(SETTINGS.live.sorting.tankedSkills.state, key);
   }
 
-  let visibleSkillColumns = $derived.by(() => {
-    const visible = liveTankedSkillColumns.filter((col) => {
-      const defaultValue =
-        DEFAULT_LIVE_TANKED_SKILL_STATS[
-          col.key as keyof typeof DEFAULT_LIVE_TANKED_SKILL_STATS
-        ] ?? false;
-      return settings.state.live.tanked.skills[col.key] ?? defaultValue;
-    });
-    return visible.sort((a, b) => {
-      const aIdx = columnOrder.indexOf(a.key);
-      const bIdx = columnOrder.indexOf(b.key);
-      return aIdx - bIdx;
-    });
-  });
+  const visibleSkillColumns = $derived(
+    visibleMeterColumns("live", "tankedSkills"),
+  );
 
-  const glowClassName = $derived.by(() => {
-    if (!currPlayer) return "";
-    const isLocalPlayer =
-      liveData?.localPlayerUuid != null &&
-      currPlayer.entityUuid === liveData.localPlayerUuid;
-    return isLocalPlayer
-      ? normalizeNameDisplaySetting(SETTINGS_YOUR_NAME) !== "Hide Your Name"
-        ? currPlayer.className
-        : ""
-      : normalizeNameDisplaySetting(SETTINGS_OTHERS_NAME) !==
-          "Hide Others' Name"
-        ? currPlayer.className
-        : "";
-  });
+  const glowClassName = $derived(
+    revealedClassName(
+      currPlayer?.className ?? "",
+      !!currPlayer && currPlayer.entityUuid === liveData?.localPlayerUuid,
+      SETTINGS_YOUR_NAME,
+      SETTINGS_OTHERS_NAME,
+    ),
+  );
 
   function formatRateValue(value: number) {
     return formatNumber(value, {

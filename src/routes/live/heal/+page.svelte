@@ -3,13 +3,12 @@
   import { SETTINGS } from "$lib/settings-store";
   import { liveView } from "$lib/stores/live-view-source.svelte";
   import { computePlayerRows } from "$lib/live-derived";
-  import { liveHealPlayerColumns } from "$lib/column-data";
+  import { visibleMeterColumns } from "$lib/meter-display-settings";
   import { collectForbiddenDamageIds } from "$lib/challenge-watch";
   import { formatNumber, t } from "$lib/i18n/index.svelte";
   import {
     applyLiveSort,
     maxTotal,
-    orderVisibleColumns,
     revealedClassName,
     rowBarPercent,
     sortLiveRows,
@@ -19,7 +18,12 @@
   import { BASE_RATE_KEYS, type LiveCellSpec } from "../meter-table/cell-spec";
 
   const CELL_SPEC: LiveCellSpec = {
-    amounts: { totalDmg: null, effectiveTotal: null, dps: null, effectiveDps: null },
+    amounts: {
+      totalDmg: null,
+      effectiveTotal: null,
+      dps: null,
+      effectiveDps: null,
+    },
     rates: BASE_RATE_KEYS,
   };
 
@@ -42,13 +46,7 @@
       : sortLiveRows(rows, sort),
   );
 
-  const columns = $derived(
-    orderVisibleColumns(
-      liveHealPlayerColumns,
-      (key) => SETTINGS.live.heal.players.state[key],
-      SETTINGS.live.columnOrder.healPlayers.state.order,
-    ),
-  );
+  const columns = $derived(visibleMeterColumns("live", "healPlayers"));
 
   function isLocal(entityUuid: string): boolean {
     return (

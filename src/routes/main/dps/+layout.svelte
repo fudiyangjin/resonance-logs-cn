@@ -32,10 +32,9 @@
     return pathname === tabPath || pathname.startsWith(tabPath + "/");
   }
 
-  // Settings / themes / challenge all edit the active live profile.
+  // Both configuration areas edit the active DPS profile.
   const editsLiveProfile = $derived(
     isActiveTab("/main/dps/settings") ||
-      isActiveTab("/main/dps/themes") ||
       isActiveTab("/main/dps/challenge"),
   );
 </script>

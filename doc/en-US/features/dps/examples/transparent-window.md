@@ -6,7 +6,7 @@ Related page: [Themes & Appearance](../themes.md)
 
 ## Step 1: Turn on compact mode
 
-In **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.general}}**, find **{{ui:themes.compact.title}}**, turn on **{{ui:themes.compact.enable}}**, and set the parentheses type to **{{ui:themes.compact.option.tdps}}** (or **{{ui:themes.compact.option.dps}}**). Each row in the player list now shows only the name, total (DPS/True DPS), and share.
+In **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}}**, find **{{ui:themes.compact.title}}**, turn on **{{ui:themes.compact.enable}}**, and set the parentheses type to **{{ui:themes.compact.option.tdps}}** (or **{{ui:themes.compact.option.dps}}**). Each row in the player list now shows only the name, total (DPS/True DPS), and share.
 
 ![Enable compact mode](../../../../shared/img/dps/compact_1.en-US.png)
 
@@ -20,7 +20,7 @@ If you want detail pages to be compact as well, check **{{ui:themes.compact.incl
 
 ## Step 2: Make the background transparent
 
-In **{{ui:themes.tabs.general}} → {{ui:themes.section.colorThemes}} → {{ui:themes.section.customColorTheme}}**, find **Background (Live)** and set its transparency to 30%–50%.
+In **{{ui:dps.config.appearance}} → {{ui:themes.section.colorThemes}} → {{ui:themes.section.customColorTheme}}**, find **Background (Live)** and set its transparency to 30%–50%.
 
 ![Adjusting background transparency](../../../../shared/img/faq/faq_2.png)
 
@@ -28,11 +28,11 @@ If the text is hard to read against bright scenes, raise **{{ui:themes.table.row
 
 ## Step 3: Turn on clickthrough
 
-Go to **{{ui:themes.tabs.live}} → Live Window Display Settings → {{ui:themes.liveDisplay.clickthrough}}**. From then on, the mouse passes straight through the window.
+Go to **{{ui:dps.config.live}} → Live Window Display Settings → {{ui:themes.liveDisplay.clickthrough}}**. From then on, the mouse passes straight through the window.
 
 > [!IMPORTANT]
 > Once clickthrough is on, you can no longer drag or reset the window with the mouse. We recommend binding "Toggle Clickthrough" and "Reset Encounter" in [App Settings · Shortcuts](../../app/README.md#shortcuts) first, and using the shortcuts when needed.
 
 ## Restoring the original look
 
-Turn off **{{ui:themes.compact.enable}}** in **{{ui:themes.tabs.general}} → {{ui:themes.compact.title}}** and restore the background transparency, or select presets in **{{ui:themes.tabs.presets}}** to restore the default appearance.
+Turn off **{{ui:themes.compact.enable}}** in **{{ui:dps.config.live}} → {{ui:themes.compact.title}}** and restore the background transparency, or select presets in **{{ui:dps.config.live}}** to restore the default appearance.

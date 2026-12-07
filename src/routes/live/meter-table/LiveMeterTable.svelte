@@ -6,12 +6,11 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import ChevronDownIcon from "virtual:icons/lucide/chevron-down";
-  import ChevronUpIcon from "virtual:icons/lucide/chevron-up";
+  import SortHeading from "$lib/components/meter-sort-heading.svelte";
+  import { meterAppearance, meterTableStyle } from "$lib/meter-drafts.svelte";
   import type { PlayerRow } from "$lib/api";
   import TableRowGlow from "$lib/components/table-row-glow.svelte";
   import type { LiveSortState } from "$lib/live-meter-table";
-  import { SETTINGS } from "$lib/settings-store";
   import { liveCellKind, type LiveCellSpec } from "./cell-spec";
   import LiveValue from "./LiveValue.svelte";
 
@@ -21,7 +20,11 @@
     format: (value: number) => string;
   };
 
-  type RowBar = { className: string; classSpecName: string; percentage: number };
+  type RowBar = {
+    className: string;
+    classSpecName: string;
+    percentage: number;
+  };
 
   interface Props {
     rows: PlayerRow[];
@@ -34,7 +37,7 @@
     /** The table's "shorten amounts" switch. */
     shorten: boolean;
     bar: (row: PlayerRow) => RowBar;
-    onrowclick: (row: PlayerRow) => void;
+    onrowclick?: ((row: PlayerRow) => void) | undefined;
     /** Name cell; `compact` rows get the rest of the line. */
     identity: Snippet<[PlayerRow, boolean]>;
     /** Compact rows: the "(per second)" figure after the total. */
@@ -63,16 +66,16 @@
     rowKey = (row) => row.entityUuid,
   }: Props = $props();
 
-  const tableSettings = $derived(SETTINGS.live.tableCustomization.state);
-  const colors = $derived(SETTINGS.live.appearance.state.themeColors);
+  const tableSettings = meterTableStyle();
+  const appearance = meterAppearance();
 </script>
 
 <div
-  class="ring-border/60 bg-card/30 relative flex flex-col gap-2 overflow-hidden rounded-lg ring-1"
+  class="ring-border/60 bg-card/30 relative flex flex-col gap-2 overflow-x-auto rounded-lg ring-1"
 >
   <table class="w-full border-collapse overflow-hidden">
     {#if !compact && tableSettings.showTableHeader}
-      <thead>
+      <thead style:color={tableSettings.tableHeaderTextColor}>
         <tr
           class="bg-popover/60"
           style="height: {tableSettings.tableHeaderHeight}px;"
@@ -82,53 +85,51 @@
             class="px-3 py-1 text-left font-medium tracking-wide uppercase"
             style="font-size: {tableSettings.tableHeaderFontSize}px; color: {tableSettings.tableHeaderTextColor};"
             title={firstHeader}
-            ><span class="block max-w-40 truncate">{firstHeader}</span></th
+            ><span class="inline-block max-w-40 truncate"
+              >{firstHeader}</span
+            ></th
           >
           {#each columns as col (col.key)}
             {@const sorted = sort.sortKey === col.key}
-            <th
-              class="hover:bg-muted/40 cursor-pointer px-3 py-1 text-right font-medium tracking-wide uppercase transition-colors select-none"
-              style="font-size: {tableSettings.tableHeaderFontSize}px; color: {tableSettings.tableHeaderTextColor};"
-              aria-sort={sorted
+            <SortHeading
+              label={col.header}
+              size={tableSettings.tableHeaderFontSize}
+              direction={sorted
                 ? sort.sortDesc
                   ? "descending"
                   : "ascending"
                 : "none"}
-              onclick={() => onsort(col.key)}
-            >
-              <span
-                class="inline-flex max-w-40 items-center justify-end gap-1"
-                title={col.header}
-              >
-                <span class="truncate">{col.header}</span>
-                {#if sorted}
-                  {#if sort.sortDesc}
-                    <ChevronDownIcon class="text-primary h-3 w-3 shrink-0" aria-hidden="true" />
-                  {:else}
-                    <ChevronUpIcon class="text-primary h-3 w-3 shrink-0" aria-hidden="true" />
-                  {/if}
-                {/if}
-              </span>
-            </th>
+              onsort={() => onsort(col.key)}
+            />
           {/each}
         </tr>
       </thead>
     {/if}
-    <tbody>
+    <tbody style:color={appearance().themeColors.tableTextColor}>
       {#each rows as row, index (rowKey(row, index))}
         {@const rowBar = bar(row)}
         <tr
-          class="hover:bg-muted/60 group relative cursor-pointer transition-colors"
+          class="hover:bg-muted/60 group relative transition-colors"
           style="height: {tableSettings.playerRowHeight}px; font-size: {tableSettings.playerFontSize}px;"
-          onclick={() => onrowclick(row)}
+          class:cursor-pointer={!!onrowclick}
+          onclick={onrowclick ? () => onrowclick?.(row) : undefined}
         >
           <td class="relative z-10 px-3 py-1">
             <div class="flex h-full items-center gap-2">
-              {@render identity(row, compact)}
+              {#if onrowclick}
+                <button
+                  type="button"
+                  class="flex min-w-0 items-center gap-2 rounded text-left focus-visible:outline"
+                  class:flex-1={compact}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    onrowclick?.(row);
+                  }}>{@render identity(row, compact)}</button
+                >
+              {:else}{@render identity(row, compact)}{/if}
               {#if compact}
                 <span
                   class="inline-flex shrink-0 items-center gap-1 font-medium tabular-nums"
-                  style="color: {colors.tableTextColor};"
                 >
                   <span class="inline-flex items-baseline">
                     <LiveValue value={row.totalDmg} kind="amount" {shorten} />
@@ -153,22 +154,25 @@
           {#if !compact}
             {#each columns as col (col.key)}
               {@const kind = liveCellKind(cellSpec, col.key)}
-              {@const value = Number((row as Record<string, unknown>)[col.key] ?? 0)}
+              {@const value = Number(
+                (row as Record<string, unknown>)[col.key] ?? 0,
+              )}
               <td
                 class="relative z-10 px-3 py-1 text-right font-medium tabular-nums"
-                style="color: {colors.tableTextColor};"
               >
                 <LiveValue
                   {value}
                   {kind}
                   {shorten}
-                  format={(kind === "amount" ? cellSpec.amounts[col.key] : null) ??
-                    col.format}
+                  format={(kind === "amount"
+                    ? cellSpec.amounts[col.key]
+                    : null) ?? col.format}
                 />
               </td>
             {/each}
           {/if}
           <TableRowGlow
+            kind="player"
             className={rowBar.className}
             classSpecName={rowBar.classSpecName}
             percentage={rowBar.percentage}

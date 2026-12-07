@@ -4,6 +4,8 @@
    * what is shown, older / newer stepping through the picker's results, and
    * the way back to live data (flagged while a live fight is running).
    */
+  import {openMainWindow} from "$lib/open-main-window";
+  import ExternalLink from "virtual:icons/lucide/external-link";
   import HistoryIcon from "virtual:icons/lucide/history";
   import ChevronLeftIcon from "virtual:icons/lucide/chevron-left";
   import ChevronRightIcon from "virtual:icons/lucide/chevron-right";
@@ -139,6 +141,10 @@
       {@attach tooltip(() => t("live.history.banner.coverage"))}
     >
       <CoverageIcon class="size-3.5" />
+    </button>
+    <button type="button" class="size-6 shrink-0 rounded p-1 hover:bg-muted" aria-label={t("dps.config.openReview")} title={t("dps.config.openReview")}
+      onclick={async()=>{ if(!summary)return; try { await openMainWindow("/main/dps/history/"+summary.id) } catch(e){stepError=String(e)} }}>
+      <ExternalLink class="size-4" aria-hidden="true"/>
     </button>
     {@render stepButton("older", canOlder, t("live.history.banner.older"))}
     {@render stepButton("newer", canNewer, t("live.history.banner.newer"))}

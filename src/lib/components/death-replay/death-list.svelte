@@ -232,8 +232,8 @@
                   {formatNumber(row.totalTaken)}
                 {/if}
               </td>
-              <TableRowGlow
-                isSkill={true}
+              <TableRowGlow kind="skill"
+
                 {className}
                 {classSpecName}
                 percentage={glowPercentage(row.totalTakenExact)}
@@ -315,8 +315,8 @@
                   </span>
                 </div>
               </td>
-              <TableRowGlow
-                isSkill={true}
+              <TableRowGlow kind="skill"
+
                 {className}
                 {classSpecName}
                 percentage={glowPercentage(row.totalTakenExact)}

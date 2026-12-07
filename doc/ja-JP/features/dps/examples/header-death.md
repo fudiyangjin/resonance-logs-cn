@@ -6,7 +6,7 @@
 
 ## ステップ 1：ヘッダーを配置する
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** の **{{ui:themes.header.title}}** にある **{{ui:themes.header.layout}}** を開きます。
+**{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}}** の **{{ui:themes.header.title}}** にある **{{ui:themes.header.layout}}** を開きます。
 
 タイマー、エンカウント名、訓練用ダミー状態、総ダメージ、総 DPS、Boss HP、操作ボタン、ナビゲーションタブなどのコンポーネントを任意の行の左側・右側へドラッグし、行と行の間にドロップすると新しい行になります。間隔は下のスライダーで調整します。
 

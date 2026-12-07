@@ -1,17 +1,17 @@
 # テーマと外観
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}** では、ライブ DPS ウィンドウの「見た目」——配色、サイズ、テーブルのスタイル、ヘッダーのレイアウト——を決めます。ページは **{{ui:themes.tabs.general}}**、**{{ui:themes.tabs.live}}**、**{{ui:themes.tabs.presets}}** の 3 つのタブに分かれています。
+配色とプリセットは **{{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**、コンパクトモードとヘッダー配置は **{{ui:dps.config.live}}** にあります。
 
 ![テーマページ](../../../shared/img/dps/dps_4.png)
 
 > [!TIP]
-> いちばん手早いのは、まず **{{ui:themes.tabs.presets}}** でカラープリセットとサイズプリセットを選び、ほかのタブで微調整する方法です。
+> いちばん手早いのは、まず **{{ui:dps.config.appearance}}** でカラープリセットとサイズプリセットを選び、ほかのタブで微調整する方法です。
 
 ## プリセット
 
 ### おすすめスタイル
 
-**{{ui:themes.presets.reference.title}}** は、開発者がすすめるスタイル一式（配色、テーブル、ヘッダー、表示形式、列、履歴の表示）をワンクリックで適用します。チャレンジ監視の禁止ダメージは保持されます。現在の DPS 設定プロファイルのこれらの設定を上書きし、このプロファイルを共有しているロードアウトもまとめて変わります（確認画面にそれらのロードアウトが表示されます）。新規インストール時は最初からこのスタイルです。
+カラープリセットは色だけ、サイズプリセットは寸法だけを変更します。おすすめの外観は配色、表の外観、ヘッダー配置を変更します。統計列、名前と数値の形式、履歴の表示設定、除外対象、訓練設定、チャレンジのルールは維持されます。
 
 ### カラープリセット
 
@@ -30,12 +30,12 @@
 
 | プリセット | 効果 |
 | --- | --- |
-| **{{ui:themes.preset.size.compact.name}}** | 余白なし・ヘッダーなしで、テーブルだけを表示 |
+| **{{ui:themes.preset.size.compact.name}}** | 行高、文字、余白を小さくします。ヘッダーの表示設定は維持されます。 |
 | **{{ui:themes.preset.size.small.name}}** / **{{ui:themes.preset.size.medium.name}}** / **{{ui:themes.preset.size.large.name}}** | 行の高さ、文字サイズ、アイコンが段階的に大きくなる |
 
 ## 色
 
-**{{ui:themes.tabs.general}} → {{ui:themes.section.colorThemes}}** で設定します：
+**{{ui:dps.config.appearance}} → {{ui:themes.section.colorThemes}}** で設定します：
 
 - **{{ui:themes.section.customColorTheme}}**：背景、**背景（ライブ）**、文字、ボタン、枠線、テーブル文字、K/M/% 接尾辞、ツールチップなどの色を項目ごとに変更できます。どの項目も透明度に対応しています。
 - **{{ui:themes.section.classSpecColors}}**：テーブルでクラス / スペックごとに色分けする際の色。
@@ -45,7 +45,7 @@
 ![背景の透明度を調整](../../../shared/img/faq/faq_2.png)
 
 > [!NOTE]
-> ここでの色は DPS ウィンドウにのみ影響します。メインウィンドウ自体の配色、背景画像、フォントは [アプリ設定 · 外観](../app/README.md#外観) で設定します。
+> ライブの配色はライブウィンドウに適用されます。職業色とプレイヤー行・スキル行の強調は両方のウィンドウで共通です。メインウィンドウ自体の配色、背景画像、フォントは [アプリ設定 · 外観](../app/README.md#外観) で設定します。
 
 ## テーブル
 
@@ -64,7 +64,7 @@
 
 ## ヘッダー設定
 
-**{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** では、ウィンドウ上部のバーを管理します：
+**{{ui:dps.config.live}} → {{ui:themes.header.title}}** では、ウィンドウ上部のバーを管理します：
 
 - **{{ui:themes.header.overall}}**：**{{ui:themes.header.scale}}** でヘッダーの文字・ボタン・タブを比率を保ったまま拡大縮小します（スライダーを離すと保存）。**{{ui:themes.header.buttonSize}}** と **{{ui:themes.header.buttonPadding}}** はすべてのボタンに共通です。
 
@@ -81,7 +81,7 @@
 
 ## クリックスルー
 
-**{{ui:themes.tabs.live}} → ライブウィンドウ表示設定 → {{ui:themes.liveDisplay.clickthrough}}** をオンにすると、マウス操作が DPS ウィンドウを通り抜けて背後のゲームに届きます。再びウィンドウを操作したいときは、[ショートカット](../app/README.md#ショートカット) またはトレイメニューの **Disable Clickthrough** でオフにします。
+**{{ui:dps.config.live}} → ライブウィンドウ表示設定 → {{ui:themes.liveDisplay.clickthrough}}** をオンにすると、マウス操作が DPS ウィンドウを通り抜けて背後のゲームに届きます。再びウィンドウを操作したいときは、[ショートカット](../app/README.md#ショートカット) またはトレイメニューの **Disable Clickthrough** でオフにします。
 
 ## 例
 

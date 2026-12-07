@@ -31,7 +31,7 @@ See [Skill CD](../../features/monitor/skill-cd.md) and [Buff Monitor](../../feat
 
 ## Step 4: Check the DPS window layout
 
-- If screen space is tight, switch to the "Small" size preset in **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}**, or turn on [Compact mode](../../features/dps/themes.md#compact-mode).
+- If screen space is tight, switch to the "Small" size preset in **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**, or turn on [Compact mode](../../features/dps/themes.md#compact-mode).
 - To make the window transparent, see [Example: A transparent, minimal DPS window](../../features/dps/examples/transparent-window.md).
 
 ## Step 5: Change zones once before entering

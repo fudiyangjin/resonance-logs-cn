@@ -36,6 +36,7 @@
     /** Copies the active profile for the current loadout only. */
     oncopy?: (() => void) | undefined;
     /** Option text; defaults to the profile's display name. */
+    copyLabel?: string;
     optionLabel?: (profile: ProfileEntry, index: number) => string;
   }
 
@@ -49,6 +50,7 @@
     onrename,
     onremove,
     oncopy,
+    copyLabel,
     optionLabel,
   }: Props = $props();
 
@@ -162,7 +164,7 @@
       </button>
       {#if oncopy}
         <button type="button" class="menu-action" onclick={copy}>
-          {t("skillMonitor.profile.copy")}
+          {copyLabel ?? t("skillMonitor.profile.copy")}
         </button>
       {/if}
       <button type="button" class="menu-action" onclick={startRename}>

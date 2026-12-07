@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import AbbreviatedNumber from "$lib/components/abbreviated-number.svelte";
+  import { meterAppearance, meterTableStyle } from "$lib/meter-drafts.svelte";
   import PercentFormat from "$lib/components/percent-format.svelte";
   import { formatNumber } from "$lib/i18n/index.svelte";
   import { SETTINGS } from "$lib/settings-store";
@@ -17,11 +18,16 @@
     format?: (value: number) => string;
   }
 
-  let { value, kind, shorten, format = (v) => formatNumber(v) }: Props =
-    $props();
+  let {
+    value,
+    kind,
+    shorten,
+    format = (v) => formatNumber(v),
+  }: Props = $props();
 
-  const tableSettings = $derived(SETTINGS.live.tableCustomization.state);
-  const colors = $derived(SETTINGS.live.appearance.state.themeColors);
+  const tableSettings = meterTableStyle();
+  const appearance = meterAppearance();
+  const colors = $derived(appearance().themeColors);
   const general = $derived(SETTINGS.live.general.state);
 </script>
 

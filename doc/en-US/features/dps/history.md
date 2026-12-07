@@ -2,13 +2,15 @@
 
 **{{ui:routes.tools.dps}} → {{ui:routes.dps.history}}** stores every automatically split fight so you can open and review it at any time.
 
+While reviewing a fight in the live window, choose **{{ui:dps.config.openReview}}** to open the same fight in the main window. The live window keeps its place and can still step between fights or return to live combat.
+
 ![History](../../../shared/img/dps/dps_3.png)
 
 ## View history in the live window
 
 You can open history directly from the live window without returning to the main window:
 
-1. Turn on **Show History Button** under **{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}**.
+1. Turn on **Show History Button** under **{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}**.
 2. Click the History button in the live window header. Search by scene, Boss, player, or UID, or use the quick filters for the current scene, current Boss, today, and favorites.
 3. Select a record. The DPS, HEAL, TANKED, and DEATH pages in the live window switch to that fight; use the banner at the top to move to an older or newer record, or return to live data.
 
@@ -101,7 +103,7 @@ For the full workflow from setting up the list to reviewing a fight, see [Exampl
 
 ## History page display settings
 
-Lane height, curve height, the instant DPS window, and the history table columns are all set under **{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}**; see [Display Settings](./settings.md#history).
+Lane height, curve height, the instant DPS window, and the history table columns are all set under **{{ui:routes.dps.settings}} → {{ui:dps.config.history}}**; see [Display Settings](./settings.md#history).
 
 ## Examples
 

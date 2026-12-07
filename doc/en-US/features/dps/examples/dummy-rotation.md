@@ -6,8 +6,8 @@ Related page: [DPS Meter](../README.md)
 
 ## Preparation
 
-1. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** and make sure **{{ui:themes.header.showHeaderControl}}** is checked.
-2. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}**:
+1. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** and make sure **{{ui:themes.header.showHeaderControl}}** is checked.
+2. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.rules}}**:
    - Keep **{{ui:settings.live.trainingWindow}}** at the default 3:03, or change it to your preferred duration;
    - Set **{{ui:settings.live.trainingLockPolicy}}** to **{{ui:settings.live.trainingLockPolicy.eliteDummies}}**.
 

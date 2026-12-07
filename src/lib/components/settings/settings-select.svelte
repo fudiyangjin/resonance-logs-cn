@@ -37,6 +37,7 @@
           : value}
         <button
           type="button"
+          aria-pressed={selected === option.value}
           onclick={() => selected = option.value}
           class="px-3 py-1.5 rounded-md text-xs font-medium transition-all {selected === option.value
             ? 'bg-muted text-foreground shadow-sm border border-border'

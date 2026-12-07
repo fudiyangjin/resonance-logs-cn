@@ -5,7 +5,6 @@
    */
   import {
     getCurrentWebviewWindow,
-    WebviewWindow,
   } from "@tauri-apps/api/webviewWindow";
 
   import PauseIcon from "virtual:icons/lucide/pause";
@@ -30,7 +29,7 @@
   } from "$lib/api";
   import { tooltip } from "$lib/utils.svelte";
   import AbbreviatedNumber from "$lib/components/abbreviated-number.svelte";
-  import { emitTo } from "@tauri-apps/api/event";
+  import { openMainWindow } from "$lib/open-main-window";
   import { SETTINGS } from "$lib/settings-store";
   import {
     normalizeHeaderLayout,
@@ -49,8 +48,10 @@
   import { resolveMonsterName, resolveSceneName } from "$lib/config/game-names";
   import { formatNumber, t } from "$lib/i18n/index.svelte";
 
+  import {meterHeaderStyle} from "$lib/meter-drafts.svelte";
+  let { preview=false }:{preview?:boolean}=$props();
   // Get header settings
-  const h = $derived(SETTINGS.live.headerCustomization.state);
+  const h=meterHeaderStyle();
   // Fonts, buttons and tabs at the header's overall size.
   const m = $derived(resolveHeaderMetrics(h));
 
@@ -65,6 +66,7 @@
   );
 
   function isNavActive(path: string): boolean {
+    if (preview) return path === "/live/dps";
     const pathname = page.url.pathname;
     return pathname === path || pathname.startsWith(path + "/");
   }
@@ -73,15 +75,15 @@
   );
 
   // Header totals describe the whole encounter, not the DPS target filter.
-  const liveData = $derived(liveView.encounterCombat);
+  const liveData = $derived(preview ? null : liveView.encounterCombat);
   const displayClock = $derived(liveView.displayClock);
-  const runtimeTrainingDummyState = $derived(liveView.training);
+  const runtimeTrainingDummyState = $derived(preview ? null : liveView.training);
   // Training dummy / reset / pause act on the live runtime, so they are
   // hidden while a saved encounter is displayed.
-  const showLiveControls = $derived(!liveView.isHistory);
+  const showLiveControls = $derived(preview || !liveView.isHistory);
   const isOnHistoryPicker = $derived(isLiveHistoryPath(page.url.pathname));
   const historyBosses = $derived(
-    liveView.history?.summary.bosses.map((boss) => ({
+    preview ? null : liveView.history?.summary.bosses.map((boss) => ({
       ...boss,
       displayName: resolveMonsterName(boss.monsterId) || `#${boss.monsterId}`,
     })) ?? null,
@@ -94,6 +96,7 @@
   let trainingDummyBusy = $state(false);
 
   onMount(() => {
+    if(preview) return;
     try {
       appWindow = getCurrentWebviewWindow();
     } catch (error) {
@@ -125,6 +128,7 @@
   );
   const isEncounterPaused = $derived(!!liveData?.isPaused);
   const headerInfo = $derived.by((): HeaderInfo => {
+    if(preview) return {...emptyHeaderInfo,totalDps:35_600,totalDmg:2_670_000,elapsedMs:75_000,activeCombatTimeMs:60_000};
     const data = liveData;
     if (!data || ipcNumber(data.fightStartTimestampMs) <= 0) {
       return {
@@ -148,10 +152,11 @@
 
   const displayHeaderInfo = $derived(headerInfo);
   const displayElapsedMs = $derived(
-    computeDisplayElapsedMs(displayClock, liveDisplayNow()),
+    preview ? 75_000 : computeDisplayElapsedMs(displayClock, liveDisplayNow()),
   );
 
   $effect(() => {
+    if(preview) return;
     const clock = displayClock;
     syncLiveDisplayClock(clock);
   });
@@ -176,15 +181,7 @@
     await appWindow.hide();
   }
 
-  async function openSettings() {
-    const mainWindow = await WebviewWindow.getByLabel("main");
-    if (mainWindow !== null) {
-      await mainWindow?.unminimize();
-      await mainWindow?.show();
-      await mainWindow?.setFocus();
-      await emitTo("main", "navigate", "/main/dps/settings");
-    }
-  }
+  function openSettings() { return openMainWindow("/main/dps/settings/live"); }
 
   function handleResetEncounter() {
     void resetEncounter();

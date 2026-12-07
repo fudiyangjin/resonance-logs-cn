@@ -182,8 +182,8 @@
               </div>
             </td>
             {#if row.lane}
-              <TableRowGlow
-                isSkill={true}
+              <TableRowGlow kind="skill"
+
                 className={selectedChip?.className ?? ""}
                 classSpecName={selectedChip?.classSpecName ?? ""}
                 percentage={row.lane.coveragePct}

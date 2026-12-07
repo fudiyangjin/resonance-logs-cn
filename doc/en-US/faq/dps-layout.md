@@ -9,7 +9,7 @@ Related guides: [DPS Meter](../features/dps/README.md) · [History](../features/
 - **DPS**: total damage ÷ total combat duration.
 - **True DPS (TDPS)**: total damage ÷ active combat time, excluding gaps such as long pauses in attacking or running around.
 
-To see the active time, turn on **{{ui:themes.header.showActiveTimer}}** in **{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}**.
+To see the active time, turn on **{{ui:themes.header.showActiveTimer}}** in **{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}**.
 
 ### When is the data cleared automatically?
 
@@ -23,7 +23,7 @@ The default is 200 non-favorite entries, configurable from 1 to 2000 in App Sett
 
 ### How do I make the DPS window transparent?
 
-Go to **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.general}}**, expand **{{ui:themes.section.customColorTheme}}**, and lower the opacity of **Background (Live)**.
+Go to **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**, expand **{{ui:themes.section.customColorTheme}}**, and lower the opacity of **Background (Live)**.
 
 ![Background opacity](../../shared/img/faq/faq_2.png)
 
@@ -31,12 +31,12 @@ For the full walkthrough, see [Example: A transparent, minimal DPS window](../fe
 
 ### The title bar is too crowded — how do I slim it down?
 
-In **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}**, turn off the items and buttons you don't need, or drag them onto more rows in **{{ui:themes.header.layout}}**. See [Title bar settings](../features/dps/themes.md#header-settings).
+In **{{ui:dps.config.live}} → {{ui:themes.header.title}}**, turn off the items and buttons you don't need, or drag them onto more rows in **{{ui:themes.header.layout}}**. See [Title bar settings](../features/dps/themes.md#header-settings).
 
 ### How do I change which columns the tables show?
 
-- Live window: **{{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}**.
-- History details: **{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}**.
+- Live window: **{{ui:routes.dps.settings}} → {{ui:dps.config.live}}**.
+- History details: **{{ui:routes.dps.settings}} → {{ui:dps.config.history}}**.
 
 The two column settings are independent. Every column can be toggled, reordered and given a custom header. See [Display Settings](../features/dps/settings.md).
 

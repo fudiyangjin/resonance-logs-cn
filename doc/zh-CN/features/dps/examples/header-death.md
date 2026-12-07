@@ -6,7 +6,7 @@
 
 ## 第 1 步：调整标题栏布局
 
-在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}** 中找到 **{{ui:themes.header.title}}** 下的 **{{ui:themes.header.layout}}**。
+在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}}** 中找到 **{{ui:themes.header.title}}** 下的 **{{ui:themes.header.layout}}**。
 
 把计时器、场景名称、打桩状态、总伤害、总 DPS、Boss 血量、控制按钮、导航标签等组件拖到任意一行的左侧或右侧，拖到两行之间新建一行，再用下方的滑条调整间距。
 

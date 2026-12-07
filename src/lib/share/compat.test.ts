@@ -7,6 +7,8 @@
  * what players and the market still have: add a file when a release changes
  * how a kind is written, and never edit one.
  */
+import { legacyLoadoutFile } from "$lib/legacy-loadout-export";
+import { parseLoadoutExport } from "$lib/loadout-import";
 import { describe, expect, it } from "vitest";
 import { buildLoadoutPresets } from "$lib/config/loadout-presets";
 import type { LoadoutExport } from "$lib/loadout-import";
@@ -77,6 +79,58 @@ describe("files from earlier versions", () => {
 
   it.each(Object.entries(earlierFiles))("%s imports every item", (_, input) => {
     expect(invalidOrigins(input)).toEqual([]);
+  });
+
+  it("writes the concrete layout and retired keys v2 readers need without changing the source", () => {
+    const parsed = parseLoadoutExport(
+      earlierFiles["./fixtures/v2/0.3.1-stormblade.json"],
+    );
+    if (!parsed.success) throw Error(parsed.issues.join("\n"));
+    const before = structuredClone(parsed.output);
+    const file = legacyLoadoutFile(parsed.output);
+    expect(parsed.output).toEqual(before);
+    expect(file.liveProfile).toEqual(before.liveProfile);
+    expect(
+      file.skillProfile.resourceSectionLayouts["professionCount"]?.scale,
+    ).toBeTypeOf("number");
+    expect(file.monsterProfile.teammateCdPanelStyle.slots.twenty).toMatchObject(
+      { rowPitch: 36, blockOffset: 200, columnOffset: 340 },
+    );
+    expect(file.monsterProfile.monitoredBuffIds).toBeInstanceOf(Array);
+    expect(parseLoadoutExport(JSON.parse(JSON.stringify(file))).success).toBe(
+      true,
+    );
+  });
+  it("edits and exports the DPS profile from a legacy loadout without merging the window preferences", () => {
+    const original = readBundle(
+      earlierFiles["./fixtures/v2/0.3.1-stormblade.json"],
+    );
+    if (!original.success) throw Error(original.issues.join("\n"));
+    const set = unpackBundle(original.bundle).source;
+    set.live.general.abbreviationStyle = "cn";
+    set.live.history.general.abbreviationStyle = "western";
+    set.live.dpsPlayers.totalDmg = false;
+    set.live.history.dpsPlayers.totalDmg = true;
+    const { items, rejected } = buildItems(
+      set,
+      listRefs(set),
+      new Map(),
+      false,
+    );
+    expect(rejected).toEqual([]);
+    const exported = bundleOf(items);
+    const reread = readBundle(JSON.parse(JSON.stringify(exported)));
+    if (!reread.success) throw Error(reread.issues.join("\n"));
+    const result = unpackBundle(reread.bundle);
+    expect(result.items.every((x) => x.status === "ok")).toBe(true);
+    expect(result.source.live).toMatchObject({
+      general: { abbreviationStyle: "cn" },
+      history: {
+        general: { abbreviationStyle: "western" },
+        dpsPlayers: { totalDmg: true },
+      },
+      dpsPlayers: { totalDmg: false },
+    });
   });
 
   it("keeps a section's missing scale missing, so it follows the default", () => {

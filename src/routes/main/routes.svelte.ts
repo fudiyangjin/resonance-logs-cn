@@ -11,7 +11,6 @@ import HourglassIcon from "virtual:icons/lucide/hourglass";
 import LayersIcon from "virtual:icons/lucide/layers";
 import MapIcon from "virtual:icons/lucide/map";
 import MicIcon from "virtual:icons/lucide/mic";
-import PaletteIcon from "virtual:icons/lucide/palette";
 import SettingsIcon from "virtual:icons/lucide/settings";
 import Share2Icon from "virtual:icons/lucide/share-2";
 import ShieldAlertIcon from "virtual:icons/lucide/shield-alert";
@@ -78,10 +77,9 @@ export const TOOL_ROUTES: readonly ToolRoute[] = [
 // Sub-routes for DPS tool (tabs in the right panel)
 export const DPS_SUB_ROUTES = {
   "/main/dps/history": { labelKey: "routes.dps.history", icon: HourglassIcon },
+  "/main/dps/settings": { labelKey: "routes.dps.settings", icon: SettingsIcon },
   "/main/dps/challenge": {
     labelKey: "routes.dps.challenge",
     icon: ShieldCheckIcon,
   },
-  "/main/dps/themes": { labelKey: "routes.dps.themes", icon: PaletteIcon },
-  "/main/dps/settings": { labelKey: "routes.dps.settings", icon: SettingsIcon },
 } satisfies Record<string, RouteDefinition>;

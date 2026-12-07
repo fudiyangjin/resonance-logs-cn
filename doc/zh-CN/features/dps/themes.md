@@ -1,17 +1,17 @@
 # 主题与外观
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}** 决定实时 DPS 窗口「长什么样」：配色、大小、表格样式和标题栏布局。页面分为 **{{ui:themes.tabs.general}}**、**{{ui:themes.tabs.live}}**、**{{ui:themes.tabs.presets}}** 三个标签。
+外观与预设在 **{{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**，紧凑模式和标题栏布局在 **{{ui:dps.config.live}}**。
 
 ![主题页](../../../shared/img/dps/dps_4.png)
 
 > [!TIP]
-> 最快的方法是先在 **{{ui:themes.tabs.presets}}** 中选一个颜色预设和尺寸预设，再在其他标签里微调。
+> 最快的方法是先在 **{{ui:dps.config.appearance}}** 中选一个颜色预设和尺寸预设，再在其他标签里微调。
 
 ## 预设
 
 ### 推荐样式
 
-**{{ui:themes.presets.reference.title}}** 一键套用开发者推荐的整套样式：配色、表格、标题栏、显示格式、列和历史显示，挑战监控的禁用伤害保留。它会覆盖当前 DPS 设置方案中的这些设置，多个配装共用这个方案时会一起改变，确认框中会列出这些配装。全新安装默认就是这套样式。
+颜色预设只修改颜色，尺寸预设只修改尺寸。推荐外观调整配色、表格外观和标题栏布局。统计列、姓名与数字格式、历史偏好、排除名单、打桩参数和挑战规则都会保留。
 
 ### 颜色预设
 
@@ -30,12 +30,12 @@
 
 | 预设 | 效果 |
 | --- | --- |
-| **{{ui:themes.preset.size.compact.name}}** | 无内边距、不显示标题栏，只剩表格本身 |
+| **{{ui:themes.preset.size.compact.name}}** | 紧凑行高、字号和内边距，保留标题栏开关。 |
 | **{{ui:themes.preset.size.small.name}}** / **{{ui:themes.preset.size.medium.name}}** / **{{ui:themes.preset.size.large.name}}** | 行高、字号、图标逐级放大 |
 
 ## 颜色
 
-在 **{{ui:themes.tabs.general}} → {{ui:themes.section.colorThemes}}** 中：
+在 **{{ui:dps.config.appearance}} → {{ui:themes.section.colorThemes}}** 中：
 
 - **{{ui:themes.section.customColorTheme}}**：逐项修改背景、**背景（实时）**、文字、按钮、边框、表格文字、K/M/% 后缀、提示框等颜色，每一项都支持透明度。
 - **{{ui:themes.section.classSpecColors}}**：表格中按职业 / 专精着色的颜色。
@@ -45,7 +45,7 @@
 ![调整背景透明度](../../../shared/img/faq/faq_2.png)
 
 > [!NOTE]
-> 这里的颜色只影响 DPS 窗口。主窗口自身的配色、背景图和字体在 [应用设置 · 外观](../app/README.md#外观) 中设置。
+> 浮窗配色只改变实时浮窗。职业色和玩家、技能行高亮由两个窗口共用。主窗口自身的配色、背景图和字体在 [应用设置 · 外观](../app/README.md#外观) 中设置。
 
 ## 表格
 
@@ -64,7 +64,7 @@
 
 ## 标题栏设置
 
-**{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 管理窗口顶部那一条：
+**{{ui:dps.config.live}} → {{ui:themes.header.title}}** 管理窗口顶部那一条：
 
 - **{{ui:themes.header.overall}}**：**{{ui:themes.header.scale}}** 按比例放大或缩小标题栏的文字、按钮和标签，各项之间的比例不变，松开滑条后保存；**{{ui:themes.header.buttonSize}}** 和 **{{ui:themes.header.buttonPadding}}** 对所有按钮生效。
 
@@ -81,7 +81,7 @@
 
 ## 点击穿透
 
-**{{ui:themes.tabs.live}} → 实时窗口显示设置 → {{ui:themes.liveDisplay.clickthrough}}** 开启后，鼠标会穿过 DPS 窗口点到背后的游戏。需要再次操作窗口时，用 [快捷键](../app/README.md#快捷键) 或托盘菜单 **Disable Clickthrough** 关闭。
+**{{ui:dps.config.live}} → 实时窗口显示设置 → {{ui:themes.liveDisplay.clickthrough}}** 开启后，鼠标会穿过 DPS 窗口点到背后的游戏。需要再次操作窗口时，用 [快捷键](../app/README.md#快捷键) 或托盘菜单 **Disable Clickthrough** 关闭。
 
 ## 例
 

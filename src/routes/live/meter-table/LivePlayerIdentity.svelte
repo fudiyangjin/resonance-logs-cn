@@ -11,7 +11,8 @@
   import { formatClassSpecLabel } from "$lib/class-labels";
   import { t } from "$lib/i18n/index.svelte";
   import { revealedClassName } from "$lib/live-meter-table";
-  import getDisplayName from "$lib/name-display";
+  import PlayerName from "$lib/components/meter-player-name.svelte";
+  import { meterAppearance, meterTableStyle } from "$lib/meter-drafts.svelte";
   import { SETTINGS } from "$lib/settings-store";
   import { getClassIcon, tooltip } from "$lib/utils.svelte";
   import FantasyCastIcons from "../fantasy-cast-icons.svelte";
@@ -25,22 +26,9 @@
   let { player, isLocalPlayer, compact }: Props = $props();
 
   const general = $derived(SETTINGS.live.general.state);
-  const tableSettings = $derived(SETTINGS.live.tableCustomization.state);
-  const colors = $derived(SETTINGS.live.appearance.state.themeColors);
-  const displayName = $derived(
-    getDisplayName({
-      player: {
-        entityUuid: player.entityUuid,
-        displayUid: player.displayUid,
-        name: player.name,
-        className: player.className,
-        classSpecName: player.classSpecName,
-      },
-      showYourNameSetting: general.showYourName,
-      showOthersNameSetting: general.showOthersName,
-      isLocalPlayer,
-    }),
-  );
+  const tableSettings = meterTableStyle();
+  const appearance = meterAppearance();
+  const colors = $derived(appearance().themeColors);
   const className = $derived(
     revealedClassName(
       player.className,
@@ -76,10 +64,8 @@
 />
 {#if compact}
   <div class="flex min-w-0 flex-1 items-center gap-1">
-    <span
-      class="min-w-0 truncate font-medium"
-      style="color: {colors.tableTextColor};"
-      >{displayName || `#${player.displayUid}`}</span
+    <span class="min-w-0 truncate font-medium"
+      ><PlayerName {player} local={isLocalPlayer} {general} /></span
     >
     {#if player.forbiddenHit}
       <ChallengeWarningIcon hits={player.forbiddenHits} />
@@ -99,14 +85,13 @@
   </div>
 {:else}
   {#if showAbilityScore || showSeasonStrength}
-    <span
-      class="inline-flex items-center gap-0 tabular-nums"
-      style="color: {colors.tableTextColor};"
-    >
+    <span class="inline-flex items-center gap-0 tabular-nums">
       {#if showAbilityScore}
         {#if general.shortenAbilityScore}
           <AbbreviatedNumber
             num={player.abilityScore}
+            decimalPlaces={general.abbreviatedDecimalPlaces}
+            abbreviationStyle={general.abbreviationStyle}
             suffixFontSize={tableSettings.abbreviatedFontSize}
             suffixColor={colors.tableAbbreviatedColor}
           />
@@ -115,14 +100,12 @@
         {/if}
       {/if}
       {#if showSeasonStrength}
-        <span class="tabular-nums" style="color: {colors.tableTextColor};"
-          >({player.seasonStrength})</span
-        >
+        <span>({player.seasonStrength})</span>
       {/if}
     </span>
   {/if}
-  <span class="truncate font-medium" style="color: {colors.tableTextColor};"
-    >{displayName || `#${player.displayUid}`}</span
+  <span class="truncate font-medium"
+    ><PlayerName {player} local={isLocalPlayer} {general} /></span
   >
   {#if player.forbiddenHit}
     <ChallengeWarningIcon hits={player.forbiddenHits} />

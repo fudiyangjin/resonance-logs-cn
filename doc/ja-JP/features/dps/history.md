@@ -2,13 +2,15 @@
 
 **{{ui:routes.tools.dps}} → {{ui:routes.dps.history}}** には自動で区切られたすべての戦闘が保存され、いつでも開いて振り返ることができます。
 
+ライブウィンドウで履歴を表示中に **{{ui:dps.config.openReview}}** を選ぶと、同じ戦闘をメインウィンドウで開けます。ライブ側の位置は維持され、前後の戦闘への移動やリアルタイム表示への復帰もできます。
+
 ![履歴](../../../shared/img/dps/dps_3.png)
 
 ## リアルタイムウィンドウで履歴を見る
 
 メインウィンドウに戻らなくても、リアルタイムウィンドウから履歴を開けます：
 
-1. **{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で **履歴ボタンを表示** を有効にします。
+1. **{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** で **履歴ボタンを表示** を有効にします。
 2. リアルタイムウィンドウのヘッダーにある履歴ボタンをクリックします。シーン、Boss、プレイヤー、UID で検索でき、現在のシーン・現在の Boss・今日・お気に入りのクイックフィルターも使えます。
 3. 記録を選ぶと、リアルタイムウィンドウの DPS・HEAL・TANKED・DEATH ページがその戦闘に切り替わります。上部のバナーで前後の記録へ移動したり、リアルタイムへ戻ったりできます。
 
@@ -101,7 +103,7 @@
 
 ## 履歴ページの表示設定
 
-レーンの行の高さ、曲線の高さ、瞬間 DPS の集計時間、履歴テーブルの列は、すべて **{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}** で設定します。[表示設定](./settings.md#履歴) を参照してください。
+レーンの行の高さ、曲線の高さ、瞬間 DPS の集計時間、履歴テーブルの列は、すべて **{{ui:routes.dps.settings}} → {{ui:dps.config.history}}** で設定します。[表示設定](./settings.md#履歴) を参照してください。
 
 ## 例
 

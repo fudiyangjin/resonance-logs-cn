@@ -7,7 +7,7 @@ Related page: [History](../history.md#view-history-in-the-live-window)
 ## Step 1: Set up (once)
 
 1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}** and add the Buffs to track to the watch list, see [Buff Coverage](../../monitor/buff-coverage.md#adding-watched-buffs). Only fights after they are added are recorded.
-2. Turn on **{{ui:themes.header.showHistoryButton}}** under **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}**.
+2. Turn on **{{ui:themes.header.showHistoryButton}}** under **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}**.
 
 ## Step 2: Open the fight you just finished
 

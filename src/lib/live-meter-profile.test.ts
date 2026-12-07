@@ -1,3 +1,10 @@
+import { applyColorPreset, applySizePreset } from "./meter-presets";
+import {
+  meterColumns,
+  meterGeneral,
+  visibleMeterColumns,
+  moveMeterColumn,
+} from "./meter-display-settings";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { tick } from "svelte";
 import {
@@ -307,11 +314,20 @@ describe("live meter reference look", () => {
   });
 
   it("applies the reference look to the active profile, keeping challenge watch", () => {
+    SETTINGS.live.general.state.excludedDamageMonsterIds = [99];
+    SETTINGS.live.general.state.trainingWindowMs = 55_000;
+    const before = deepCloneSettings(extractLiveProfileData());
+    const { tableCustomization, headerCustomization, appearance } =
+      createReferenceLiveMeterProfileData();
     applyReferenceStyleToActiveLiveProfile();
-
     const expected = {
-      ...createReferenceLiveMeterProfileData(),
-      challengeWatch: watch(111),
+      ...before,
+      tableCustomization: {
+        ...tableCustomization,
+        compactDpsKey: before.tableCustomization.compactDpsKey,
+      },
+      headerCustomization,
+      appearance,
     };
     expect(extractLiveProfileData()).toEqual(expected);
     const { id, name, ...stored } = findLiveProfile("live-a")!;
@@ -321,5 +337,81 @@ describe("live meter reference look", () => {
     expect(findLiveProfile("live-b")!.tableCustomization.playerRowHeight).toBe(
       42,
     );
+  });
+});
+
+describe("DPS settings ownership", () => {
+  it("edits each window's names, units, player and skill fields independently", () => {
+    const historyBefore = deepCloneSettings(extractLiveProfileData().history);
+    for (const kind of ["dpsPlayers", "dpsSkills"] as const) {
+      const live = meterColumns("live", kind);
+      const key = live.columns[1]!.key;
+      live.flags[key] = false;
+      moveMeterColumn(live, key, -1);
+      expect(live.order?.order[0]).toBe(key);
+      expect(visibleMeterColumns("live", kind).some((c) => c.key === key)).toBe(
+        false,
+      );
+      const main = meterColumns("history", kind);
+      expect(main.flags).not.toBe(live.flags);
+    }
+    meterGeneral("live").showOthersName = "Hide Others' Name";
+    meterGeneral("live").abbreviationStyle = "cn";
+    expect(extractLiveProfileData().history).toEqual(historyBefore);
+    const live = extractLiveProfileData();
+    meterGeneral("history").abbreviationStyle = "western";
+    meterGeneral("history").showOthersName = "Show Others' Class";
+    meterColumns("history", "dpsPlayers").flags["totalDmg"] = false;
+    expect(extractLiveProfileData()).toEqual({
+      ...live,
+      history: extractLiveProfileData().history,
+    });
+    const death = meterColumns("live", "deathReplay"),
+      main = meterColumns("history", "deathReplay");
+    const key = death.columns[0]!.key;
+    death.flags[key] = !main.flags[key];
+    expect(main.flags[key]).toBe(death.flags[key]);
+    expect(main.order).toBe(death.order);
+  });
+  it("applies a size preset without changing colors, visibility, mode or statistics", () => {
+    const before = extractLiveProfileData();
+    applySizePreset("small");
+    const after = extractLiveProfileData();
+    expect(after.tableCustomization.playerRowHeight).toBe(22);
+    const exceptDimensions = (obj: object) =>
+      Object.fromEntries(
+        Object.entries(obj).filter(
+          ([k]) =>
+            !/(?:Height|FontSize|IconSize|Padding[XY]?|Radius|ButtonSize|Scale)$/.test(
+              k,
+            ),
+        ),
+      );
+    expect(exceptDimensions(after.tableCustomization)).toEqual(
+      exceptDimensions(before.tableCustomization),
+    );
+    expect(exceptDimensions(after.headerCustomization)).toEqual(
+      exceptDimensions(before.headerCustomization),
+    );
+    expect(after).toEqual({
+      ...before,
+      tableCustomization: after.tableCustomization,
+      headerCustomization: after.headerCustomization,
+    });
+  });
+  it("applies a color preset without changing any other settings", () => {
+    const before = extractLiveProfileData();
+    applyColorPreset("light");
+    const after = extractLiveProfileData();
+    expect(after.appearance.themeColors).not.toEqual(
+      before.appearance.themeColors,
+    );
+    expect(after).toEqual({
+      ...before,
+      appearance: {
+        ...before.appearance,
+        themeColors: after.appearance.themeColors,
+      },
+    });
   });
 });

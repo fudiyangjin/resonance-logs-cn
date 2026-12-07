@@ -6,8 +6,8 @@
 
 ## 準備
 
-1. **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** を開き、**{{ui:themes.header.showHeaderControl}}** にチェックが入っていることを確認します。
-2. **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}** を開きます：
+1. **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** を開き、**{{ui:themes.header.showHeaderControl}}** にチェックが入っていることを確認します。
+2. **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.rules}}** を開きます：
    - **{{ui:settings.live.trainingWindow}}** は既定の 3:03 のままにするか、好みの時間に変更；
    - **{{ui:settings.live.trainingLockPolicy}}** は **{{ui:settings.live.trainingLockPolicy.eliteDummies}}** を選択。
 

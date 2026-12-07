@@ -6,8 +6,8 @@
 
 ## 准备
 
-1. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}**，确认 **{{ui:themes.header.showHeaderControl}}** 已勾选。
-2. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}**：
+1. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}**，确认 **{{ui:themes.header.showHeaderControl}}** 已勾选。
+2. 打开 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.rules}}**：
    - **{{ui:settings.live.trainingWindow}}** 保持默认 3:03，或改成你习惯的时长；
    - **{{ui:settings.live.trainingLockPolicy}}** 选 **{{ui:settings.live.trainingLockPolicy.eliteDummies}}**。
 

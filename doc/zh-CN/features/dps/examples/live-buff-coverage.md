@@ -7,7 +7,7 @@
 ## 第 1 步：准备（只需做一次）
 
 1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.buffCoverage}}**，把要统计的 Buff 加入监听列表，见 [Buff 覆盖率](../../monitor/buff-coverage.md#添加监听)。加入之后的战斗才会记录。
-2. 在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中开启 **{{ui:themes.header.showHistoryButton}}**。
+2. 在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** 中开启 **{{ui:themes.header.showHistoryButton}}**。
 
 ## 第 2 步：打开刚打完的这一场
 

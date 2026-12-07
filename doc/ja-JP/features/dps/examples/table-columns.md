@@ -8,8 +8,8 @@
 
 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}}** を開きます。
 
-変更したい対象に合わせて **{{ui:settings.tabs.live}}** または **{{ui:settings.tabs.history}}** タブを選択します：
-- **ライブと履歴は個別に設定**：**{{ui:settings.tabs.live}}** で変更した列構成はライブオーバーレイにのみ反映されます。履歴詳細のテーブル列を変更したい場合は、**{{ui:settings.tabs.history}}** タブで個別に設定します（死亡リプレイ列のみライブと履歴で共通です）。
+変更したい対象に合わせて **{{ui:dps.config.live}}** または **{{ui:dps.config.history}}** タブを選択します：
+- **ライブと履歴は個別に設定**：**{{ui:dps.config.live}}** で変更した列構成はライブオーバーレイにのみ反映されます。履歴詳細のテーブル列を変更したい場合は、**{{ui:dps.config.history}}** タブで個別に設定します（死亡リプレイ列のみライブと履歴で共通です）。
 
 **{{ui:settings.common.columns.dpsSkills}}**（またはプレイヤー列、回復列、被ダメージ列など）までスクロールします：
 
@@ -23,7 +23,7 @@
 
 ## ステップ 3：一般設定で表示情報を設定（スペック、スコア/強度、幻想アイコン）
 
-**{{ui:settings.tabs.live}} → {{ui:settings.common.general}}** では、プレイヤー行に表示する追加情報も設定できます：
+**{{ui:dps.config.live}} → {{ui:settings.common.general}}** では、プレイヤー行に表示する追加情報も設定できます：
 - **名前とスペック**：**{{ui:settings.common.name.your}}** / **{{ui:settings.common.name.others}}** で「**{{ui:settings.common.name.option.yourNameSpec}}**」を選択すると、名前の横にクラススペックが表示されます。スペックはサーバーが同期するデータから判別するため、プレイヤーが視界に入った時点で表示されます。相手が視界に入った後にアプリを起動した場合は、相手がスペック固有のスキルを使うか、シーンを切り替えた後に表示されます。
 - **能力スコアとシーズン強度**：**{{ui:settings.common.ability.your}}** や **{{ui:settings.common.seasonStrength.your}}** などをオンにすると、名前の後ろの括弧内にスコアとシーズン強度（例：`(64565-3811)`）が表示されます。
 - **幻想アイコンを表示**：**{{ui:settings.live.fantasyCastIcons}}** をオンにすると、装備中の幻想 2 つのアイコンがプレイヤー名の横に表示されます。

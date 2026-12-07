@@ -382,7 +382,7 @@
     );
   }
 
-  async function onView(enc: EncounterSummaryDto) {
+  function onView(enc: EncounterSummaryDto) {
     // Carry the current pagination state into the detail URL so the
     // in-app "back" button can return you to the same page.
     goto(`/main/dps/history/${enc.id}${appPage.url.search}`);
@@ -691,7 +691,7 @@
             </td>
             <td class="text-muted-foreground px-3 py-2 text-sm">
               <span class="inline-flex items-center gap-1">
-                {enc.displayIndex}
+                <a class="rounded underline-offset-2 hover:underline focus-visible:outline" href={"/main/dps/history/"+enc.id+appPage.url.search} onclick={(event)=>event.stopPropagation()}>{enc.displayIndex}</a>
                 {#if enc.isFavorite}
                   <svg
                     class="h-3.5 w-3.5 flex-shrink-0 text-yellow-500"

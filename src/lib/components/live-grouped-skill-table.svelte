@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SortHeading from "$lib/components/meter-sort-heading.svelte";
   import TableRowGlow from "$lib/components/table-row-glow.svelte";
   import AbbreviatedNumber from "$lib/components/abbreviated-number.svelte";
   import PercentFormat from "$lib/components/percent-format.svelte";
@@ -256,7 +257,7 @@
 <div class="relative flex flex-col">
   <table class="w-full border-collapse">
     {#if tableSettings.skillShowHeader && !compactMode}
-      <thead class="sticky top-0 z-1">
+      <thead class="sticky top-0 z-1" style:color={tableSettings.skillHeaderTextColor}>
         <tr
           class="bg-popover/60"
           style="height: {tableSettings.skillHeaderHeight}px;"
@@ -265,26 +266,13 @@
             class="px-2 py-1 text-left font-medium tracking-wider uppercase"
             style="font-size: {tableSettings.skillHeaderFontSize}px; color: {tableSettings.skillHeaderTextColor};"
             title={firstColumnHeader ?? t("live.table.skill")}
-            ><span class="block max-w-40 truncate"
+            ><span class="inline-block max-w-40 truncate"
               >{firstColumnHeader ?? t("live.table.skill")}</span
             ></th
           >
           {#each visibleColumns as col (col.key)}
-            <th
-              class="hover:bg-muted/40 cursor-pointer px-2 py-1 text-right font-medium tracking-wider uppercase transition-colors select-none"
-              style="font-size: {tableSettings.skillHeaderFontSize}px; color: {tableSettings.skillHeaderTextColor};"
-              onclick={() => onSort(col.key)}
-            >
-              <span
-                class="inline-flex max-w-40 items-center justify-end gap-1"
-                title={col.header}
-              >
-                <span class="truncate">{col.header}</span>
-                {#if sortKey === col.key}
-                  <span class="text-primary">{sortDesc ? "▼" : "▲"}</span>
-                {/if}
-              </span>
-            </th>
+            <SortHeading label={col.header} size={tableSettings.skillHeaderFontSize} direction={sortKey===col.key?(sortDesc?"descending":"ascending"):"none"} onsort={()=>onSort(col.key)}/>
+
           {/each}
         </tr>
       </thead>
@@ -304,7 +292,7 @@
           >
             <td
               class="relative z-10 px-2 py-1"
-              style="color: {customThemeColors.tableTextColor};"
+              style:color={customThemeColors.tableTextColor}
             >
               <div class="flex h-full items-center gap-2">
                 <button
@@ -385,8 +373,8 @@
                 </span>
               </div>
             </td>
-            <TableRowGlow
-              isSkill={true}
+            <TableRowGlow kind="skill"
+
               className={glowClassName}
               {classSpecName}
               percentage={relativeToTop
@@ -407,7 +395,7 @@
           >
             <td
               class="relative z-10 px-2 py-1"
-              style="color: {customThemeColors.tableTextColor};"
+              style:color={customThemeColors.tableTextColor}
             >
               <button
                 class="flex h-full w-full items-center gap-1 text-left"
@@ -453,7 +441,7 @@
             {#each visibleColumns as col (col.key)}
               <td
                 class="relative z-10 px-2 py-1 text-right"
-                style="color: {customThemeColors.tableTextColor};"
+                style:color={customThemeColors.tableTextColor}
               >
                 {#if col.key === "skillId"}
                   {skill.isGroup ? "-" : String(skill.skillId)}
@@ -507,8 +495,8 @@
                 {/if}
               </td>
             {/each}
-            <TableRowGlow
-              isSkill={true}
+            <TableRowGlow kind="skill"
+
               className={glowClassName}
               {classSpecName}
               percentage={relativeToTop

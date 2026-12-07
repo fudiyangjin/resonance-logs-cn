@@ -172,6 +172,11 @@
 }
 
 @layer components {
+  /* The live window and its settings preview share the same base text size. */
+  [data-meter-window="live"] {
+    @apply text-[13px];
+  }
+
   .markdown-body {
     --tw-prose-body: var(--foreground);
     --tw-prose-headings: var(--foreground);

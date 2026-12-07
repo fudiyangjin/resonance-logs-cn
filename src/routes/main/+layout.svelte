@@ -316,7 +316,7 @@
     opacity={SETTINGS.accessibility.state.backgroundImageOpacity ?? 100}
   />
   <div
-    class="bg-background-main pointer-events-none absolute inset-0 z-10"
+    class="pointer-events-none absolute inset-0 z-10" style:background={SETTINGS.accessibility.state.customThemeColors.backgroundMain}
   ></div>
   <div class="relative z-20 flex h-full">
     <!-- Left Sidebar - Tool List -->

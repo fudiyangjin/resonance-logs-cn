@@ -1,19 +1,14 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import {
-    SETTINGS,
-    DEFAULT_LIVE_TANKED_PLAYER_STATS,
-    normalizeTankedPlayerColumnOrder,
-  } from "$lib/settings-store";
+  import { SETTINGS } from "$lib/settings-store";
   import { liveView } from "$lib/stores/live-view-source.svelte";
   import { computePlayerRows } from "$lib/live-derived";
-  import { liveTankedPlayerColumns } from "$lib/column-data";
+  import { visibleMeterColumns } from "$lib/meter-display-settings";
   import { collectForbiddenDamageIds } from "$lib/challenge-watch";
   import { t } from "$lib/i18n/index.svelte";
   import {
     applyLiveSort,
     maxTotal,
-    orderVisibleColumns,
     revealedClassName,
     rowBarPercent,
     sortLiveRows,
@@ -41,20 +36,7 @@
       : sortLiveRows(rows, sort),
   );
 
-  const columns = $derived(
-    orderVisibleColumns(
-      liveTankedPlayerColumns,
-      (key) =>
-        SETTINGS.live.tanked.players.state[key] ??
-        DEFAULT_LIVE_TANKED_PLAYER_STATS[
-          key as keyof typeof DEFAULT_LIVE_TANKED_PLAYER_STATS
-        ] ??
-        false,
-      normalizeTankedPlayerColumnOrder(
-        SETTINGS.live.columnOrder.tankedPlayers.state.order,
-      ),
-    ),
-  );
+  const columns = $derived(visibleMeterColumns("live", "tankedPlayers"));
 
   function isLocal(entityUuid: string): boolean {
     return (

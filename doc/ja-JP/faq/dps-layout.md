@@ -9,7 +9,7 @@
 - **秒間ダメージ (DPS)**：総ダメージ ÷ 戦闘の総時間。
 - **真秒間ダメージ (TDPS)**：総ダメージ ÷ アクティブ戦闘時間。長時間攻撃していない時間や移動中などの空白を除外します。
 
-アクティブ時間を確認するには、**{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で **{{ui:themes.header.showActiveTimer}}** をオンにします。
+アクティブ時間を確認するには、**{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** で **{{ui:themes.header.showActiveTimer}}** をオンにします。
 
 ### データはいつ自動でクリアされる？
 
@@ -23,7 +23,7 @@
 
 ### DPS ウィンドウを透明にするには？
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.general}}** で **{{ui:themes.section.customColorTheme}}** を展開し、**背景（ライブ）** の透明度を下げます。
+**{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}** で **{{ui:themes.section.customColorTheme}}** を展開し、**背景（ライブ）** の透明度を下げます。
 
 ![背景の透明度](../../shared/img/faq/faq_2.png)
 
@@ -31,12 +31,12 @@
 
 ### タイトルバーがごちゃごちゃしている。すっきりさせるには？
 
-**{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** で不要な項目やボタンをオフにするか、**{{ui:themes.header.layout}}** で複数行にドラッグして分けます。[タイトルバー設定](../features/dps/themes.md#ヘッダー設定) を参照してください。
+**{{ui:dps.config.live}} → {{ui:themes.header.title}}** で不要な項目やボタンをオフにするか、**{{ui:themes.header.layout}}** で複数行にドラッグして分けます。[タイトルバー設定](../features/dps/themes.md#ヘッダー設定) を参照してください。
 
 ### テーブルに表示する列を変えたい？
 
-- ライブウィンドウ：**{{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}**。
-- 履歴詳細：**{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}**。
+- ライブウィンドウ：**{{ui:routes.dps.settings}} → {{ui:dps.config.live}}**。
+- 履歴詳細：**{{ui:routes.dps.settings}} → {{ui:dps.config.history}}**。
 
 両者の列設定は互いに影響しません。各列はオン/オフ、並べ替え、見出しのカスタマイズができます。[表示設定](../features/dps/settings.md) を参照してください。
 

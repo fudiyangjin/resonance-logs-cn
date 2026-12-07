@@ -9,7 +9,7 @@
 - **秒伤 (DPS)**：总伤害 ÷ 战斗总时长。
 - **真秒伤 (TDPS)**：总伤害 ÷ 活跃战斗时间，排除长时间停手、跑路等空档。
 
-想看活跃时间，在 **{{ui:routes.dps.themes}} → {{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中打开 **{{ui:themes.header.showActiveTimer}}**。
+想看活跃时间，在 **{{ui:routes.dps.settings}} → {{ui:dps.config.live}} → {{ui:themes.header.title}}** 中打开 **{{ui:themes.header.showActiveTimer}}**。
 
 ### 数据什么时候会自动清空？
 
@@ -23,7 +23,7 @@
 
 ### DPS 窗口怎么变透明？
 
-**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.general}}**，展开 **{{ui:themes.section.customColorTheme}}**，把 **背景（实时）** 的透明度调低。
+**{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**，展开 **{{ui:themes.section.customColorTheme}}**，把 **背景（实时）** 的透明度调低。
 
 ![背景透明度](../../shared/img/faq/faq_2.png)
 
@@ -31,12 +31,12 @@
 
 ### 标题栏太挤，怎么精简？
 
-在 **{{ui:themes.tabs.live}} → {{ui:themes.header.title}}** 中关掉不需要的项目和按钮，或在 **{{ui:themes.header.layout}}** 里把它们拖到多行，见 [标题栏设置](../features/dps/themes.md#标题栏设置)。
+在 **{{ui:dps.config.live}} → {{ui:themes.header.title}}** 中关掉不需要的项目和按钮，或在 **{{ui:themes.header.layout}}** 里把它们拖到多行，见 [标题栏设置](../features/dps/themes.md#标题栏设置)。
 
 ### 想修改表格里显示哪些列？
 
-- 实时窗口：**{{ui:routes.dps.settings}} → {{ui:settings.tabs.live}}**。
-- 历史详情：**{{ui:routes.dps.settings}} → {{ui:settings.tabs.history}}**。
+- 实时窗口：**{{ui:routes.dps.settings}} → {{ui:dps.config.live}}**。
+- 历史详情：**{{ui:routes.dps.settings}} → {{ui:dps.config.history}}**。
 
 两边的列设置互不影响。每列都可以开关、调整顺序、自定义表头。见 [显示设置](../features/dps/settings.md)。
 

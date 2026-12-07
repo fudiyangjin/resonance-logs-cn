@@ -6,22 +6,22 @@ Related page: [Themes & Appearance](../themes.md)
 
 ## Step 1: Apply the recommended style
 
-1. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}** and switch to **{{ui:themes.tabs.presets}}**.
-2. Click **{{ui:themes.presets.reference.name}}** under **{{ui:themes.presets.reference.title}}** at the top.
-3. The confirmation lists what will be overwritten: colors, table, header, display format, columns and history display. The forbidden damages of Challenge Watch are kept. Confirm.
+1. Open **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}**.
+2. Under **{{ui:themes.presets.reference.title}}**, preview the player and skill tables, then choose **{{ui:dps.config.applyRecommended}}** and confirm.
+3. Color presets change colors only. Size presets change dimensions only. Recommended appearance updates colors, table styling and the header layout. It preserves statistical columns, name and number formats, history preferences, excluded targets, dummy settings and challenge rules.
 
 > [!NOTE]
 > The recommended style is written into the current loadout's DPS settings profile. If several loadouts share that profile, the confirmation lists them and they all change together.
 
 ## Result
 
-The live window and history details switch to the recommended colors, columns and header layout:
+The live window uses the recommended colors and layout. Its statistical columns and your main window review settings stay unchanged.
 
 ![DPS window after applying the recommended style](../../../../shared/img/changelog/v0.2.6_2.en-US.png)
 
 ## Step 2: Fine-tune
 
-Starting from the recommended style, adjust opacity, font size and so on in **{{ui:themes.tabs.general}}** and **{{ui:themes.tabs.live}}**, or add and remove columns in [Display Settings](../settings.md). To go back to the recommended style, just apply it again.
+Starting from the recommended style, adjust opacity, font size and so on in **{{ui:dps.config.appearance}}** and **{{ui:dps.config.live}}**, or add and remove columns in [Display Settings](../settings.md). To go back to the recommended style, just apply it again.
 
 ## Step 3 (optional): One color scheme for the game overlay
 

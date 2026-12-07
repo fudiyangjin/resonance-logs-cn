@@ -245,7 +245,23 @@ export const jaJPMessages = {
   "routes.dps.history": "履歴",
   "routes.dps.challenge": "チャレンジ監視",
   "routes.dps.themes": "テーマ",
-  "routes.dps.settings": "設定",
+  "dps.config.rulesHint": "除外対象と訓練のルールは以降の戦闘に適用されます。保存済みの記録は変更されません。",
+  "dps.config.rules": "集計ルール",
+  "dps.config.live": "ライブウィンドウ",
+  "dps.config.history": "メインの履歴詳細",
+  "dps.config.appearance": "配色とプリセット",
+  "dps.config.shared": "ライブとメインの履歴詳細で共通",
+  "dps.config.bars": "職業別の行ハイライト",
+  "dps.config.advanced": "詳細設定",
+  "dps.config.presetPreview": "{name}のプレビュー",
+  "dps.config.applyRecommended": "おすすめスタイルを適用",
+  "dps.config.currentSize": "カスタムサイズ",
+  "dps.config.usedBy": "使用中のロードアウト：{names}",
+  "dps.config.preview": "サンプルプレビュー",
+  "dps.config.openReview": "メインで振り返る",
+  "dps.config.previewName": "サンプルプレイヤー",
+  "dps.config.previewOther": "チームメイト",
+  "routes.dps.settings": "集計設定",
   "dps.title": "DPSメーター",
   "dps.description": "戦闘データとDPS統計をリアルタイムで監視",
   "moduleCalc.title": "モジュール計算",
@@ -1108,8 +1124,7 @@ export const jaJPMessages = {
   "themes.preset.color.rainbow.name": "レインボーグラデーション",
   "themes.preset.color.rainbow.description": "カラフルなグラデーション背景",
   "themes.preset.size.compact.name": "ミニマル",
-  "themes.preset.size.compact.description":
-    "ミニマル: パディングなし、ヘッダーなし",
+  "themes.preset.size.compact.description": "余白を抑えた最小サイズ",
   "themes.preset.size.small.name": "スモール",
   "themes.preset.size.small.description":
     "より多くの行を表示するコンパクトレイアウト",
@@ -1400,11 +1415,9 @@ export const jaJPMessages = {
     "ディスプレイに合わせてテーブルとヘッダーのサイズを調整",
   "themes.presets.reference.title": "おすすめスタイル",
   "themes.presets.reference.name": "デフォルトスタイル",
-  "themes.presets.reference.description":
-    "おすすめの配色・テーブル・ヘッダー・表示形式・列・履歴表示をワンクリックで適用します。チャレンジ監視は保持されます",
+  "themes.presets.reference.description": "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
   "themes.presets.reference.confirmTitle": "おすすめスタイルを適用しますか?",
-  "themes.presets.reference.confirmDescription":
-    "現在の DPS プロファイルの配色・テーブル・ヘッダー・表示形式・列・履歴表示が上書きされます。チャレンジ監視は保持されます。",
+  "themes.presets.reference.confirmDescription": "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
   "themes.presets.reference.shared":
     "この DPS プロファイルは次の構成で共有されており、一緒に変更されます:{names}",
   "components.deathReplay.empty.default":
@@ -3241,6 +3254,8 @@ export const jaJPMessages = {
     "含みません：HTTP 音声サービスのキー、ローカルのパス",
   "share.publish.summaryRejected":
     "{count} 件はデータに異常があるため含めません：{names}（アプリの不具合です。報告してください）",
+  "share.publish.exportLegacy": "旧形式のロードアウトを出力（v2）",
+  "share.publish.exportLegacyHint": "0.3.1 用です。旧版が対応していない共有リソースは含まれません。",
   "share.publish.exportFile": "ファイルに書き出し",
   "share.publish.copyText": "テキストでコピー",
   "share.publish.exported": "書き出しました",

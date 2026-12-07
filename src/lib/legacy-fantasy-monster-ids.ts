@@ -94,6 +94,13 @@ const SKILL_ID_BY_LEGACY_MONSTER_ID: ReadonlyMap<number, number> = new Map([
   [3000096, 3899],
 ]);
 
+/** A single fantasy skill can summon multiple monster types in v2 files. */
+export function legacyMonsterIdsForFantasy(skillId: number): number[] {
+  return [...SKILL_ID_BY_LEGACY_MONSTER_ID]
+    .filter(([, skill]) => skill === skillId)
+    .map(([monster]) => monster);
+}
+
 export function toFantasySkillId(id: number): number {
   return SKILL_ID_BY_LEGACY_MONSTER_ID.get(id) ?? id;
 }

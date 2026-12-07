@@ -6,7 +6,7 @@ Related page: [Themes & Appearance](../themes.md)
 
 ## Step 1: Arrange the header
 
-In **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.live}}**, find **{{ui:themes.header.layout}}** under **{{ui:themes.header.title}}**.
+In **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}}**, find **{{ui:themes.header.layout}}** under **{{ui:themes.header.title}}**.
 
 Drag components such as the timer, encounter name, training dummy status, total damage, total DPS, Boss HP, control buttons and navigation tabs to the left or right side of any row, drop one between two rows to start a new row, and set the gaps with the sliders below.
 

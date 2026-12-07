@@ -31,7 +31,7 @@
 
 ## ステップ 4：DPS ウィンドウのレイアウトを確認する
 
-- 画面スペースが足りない場合は、**{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}}** でサイズプリセットを「スモール」にするか、[コンパクトモード](../../features/dps/themes.md#コンパクトモード) をオンにします。
+- 画面スペースが足りない場合は、**{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.appearance}}** でサイズプリセットを「スモール」にするか、[コンパクトモード](../../features/dps/themes.md#コンパクトモード) をオンにします。
 - ウィンドウを透明にしたい場合は、[例：透明でミニマルな DPS ウィンドウ](../../features/dps/examples/transparent-window.md) を参照してください。
 
 ## ステップ 5：ダンジョンに入る前にマップを 1 回切り替える

@@ -6,7 +6,7 @@
 
 ## 第 1 步：开启紧凑模式
 
-在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.themes}} → {{ui:themes.tabs.general}}** 中找到 **{{ui:themes.compact.title}}**，勾选 **{{ui:themes.compact.enable}}**，括号类型选 **{{ui:themes.compact.option.tdps}}**（或 **{{ui:themes.compact.option.dps}}**）。开启后，玩家列表将隐藏表头，每行仅显示名字、总量（秒伤/真秒伤）和占比。
+在 **{{ui:routes.tools.dps}} → {{ui:routes.dps.settings}} → {{ui:dps.config.live}}** 中找到 **{{ui:themes.compact.title}}**，勾选 **{{ui:themes.compact.enable}}**，括号类型选 **{{ui:themes.compact.option.tdps}}**（或 **{{ui:themes.compact.option.dps}}**）。开启后，玩家列表将隐藏表头，每行仅显示名字、总量（秒伤/真秒伤）和占比。
 
 ![开启紧凑模式](../../../../shared/img/dps/compact_1.zh-CN.png)
 
@@ -20,7 +20,7 @@
 
 ## 第 2 步：让背景变透明
 
-**{{ui:themes.tabs.general}} → {{ui:themes.section.colorThemes}} → {{ui:themes.section.customColorTheme}}**，找到 **背景（实时）**，把透明度调到 30%～50%。
+**{{ui:dps.config.appearance}} → {{ui:themes.section.colorThemes}} → {{ui:themes.section.customColorTheme}}**，找到 **背景（实时）**，把透明度调到 30%～50%。
 
 ![调整背景透明度](../../../../shared/img/faq/faq_2.png)
 
@@ -28,11 +28,11 @@
 
 ## 第 3 步：开启点击穿透
 
-**{{ui:themes.tabs.live}} → 实时窗口显示设置 → {{ui:themes.liveDisplay.clickthrough}}**。之后鼠标会直接穿过窗口。
+**{{ui:dps.config.live}} → 实时窗口显示设置 → {{ui:themes.liveDisplay.clickthrough}}**。之后鼠标会直接穿过窗口。
 
 > [!IMPORTANT]
 > 开启点击穿透后就无法用鼠标拖动或重置窗口了。建议先在 [应用设置 · 快捷键](../../app/README.md#快捷键) 中绑定「切换点击穿透」和「重置战斗」，需要时用快捷键操作。
 
 ## 想恢复原样
 
-在 **{{ui:themes.tabs.general}} → {{ui:themes.compact.title}}** 中取消勾选 **{{ui:themes.compact.enable}}**，并将背景透明度调回；也可以在 **{{ui:themes.tabs.presets}}** 中重新选择预设恢复默认外观。
+在 **{{ui:dps.config.appearance}} → {{ui:themes.compact.title}}** 中取消勾选 **{{ui:themes.compact.enable}}**，并将背景透明度调回；也可以在 **{{ui:dps.config.appearance}}** 中重新选择预设恢复默认外观。

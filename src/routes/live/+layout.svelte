@@ -136,7 +136,8 @@
 <!-- flex flex-col min-h-screen ??makes the page stretch full height and stack header, body, and footer. -->
 <!-- flex-1 on <main> ??makes the body expand to fill leftover space, pushing the footer down. -->
 <div
-  class="text-foreground relative isolate h-screen overflow-hidden rounded-xl font-sans text-[13px] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]"
+  data-meter-window="live"
+  class="text-foreground relative isolate h-screen overflow-hidden rounded-xl font-sans shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]"
   style="padding: {SETTINGS.live.headerCustomization.state.windowPadding}px"
   data-tauri-drag-region
 >
@@ -148,7 +149,7 @@
     opacity={SETTINGS.accessibility.state.backgroundImageOpacity ?? 100}
   />
   <div
-    class="bg-background-live pointer-events-none absolute inset-0 z-10"
+    class="pointer-events-none absolute inset-0 z-10" style:background={SETTINGS.live.appearance.state.themeColors.backgroundLive}
   ></div>
   <div class="relative z-20 flex h-full flex-col">
     <HeaderCustom />
