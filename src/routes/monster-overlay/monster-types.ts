@@ -92,11 +92,8 @@ export type MonsterTeammateBuffCell = {
   valueText: string;
   metaText?: string | undefined;
   progressPercent: number;
-  hasBuff: boolean;
   alert?: BuffAlertState | undefined;
   temporal?: HudTemporalValue | undefined;
-  categoryKey?: BuffCategoryKey | undefined;
-  matchedBuffId?: number | undefined;
 };
 
 export type MonsterTeammateBuffColumn = {
@@ -109,7 +106,8 @@ export type MonsterTeammateBuffColumn = {
 export type MonsterTeammateBuffRow = {
   teammateEntityUuid: EntityId;
   teammateName: string;
-  cells: MonsterTeammateBuffCell[];
+  /** Only active matches, keyed by configured column, in display order. */
+  cells: ReadonlyMap<string, MonsterTeammateBuffCell>;
   /** Dead rows stay even without buffs, drawn in the dead name color. */
   isDead: boolean;
   isPlaceholder?: boolean;

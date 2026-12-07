@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { overlayNow } from "../game-overlay/overlay-clock.svelte.js";
+  import type { MonsterTeammateBuffCell as BuffCell } from "./monster-types";
+  import { t } from "$lib/i18n/index.svelte";
   import {
     overlayPanelBackground,
     overlayTextShadow,
@@ -23,14 +24,7 @@
   const rows = $derived(monsterTeammateRows());
   const columns = $derived(monsterTeammateColumns());
   const styleConfig = $derived(teammatePanelStyle());
-  const displayColumns = $derived.by(() =>
-    columns.length > 0
-      ? columns
-      : (rows[0]?.cells.map((cell) => ({
-          key: cell.key,
-          label: cell.buffName,
-        })) ?? []),
-  );
+  const compact = $derived(styleConfig.layoutMode === "compact");
   const panelColors: TeammateColumnColors = $derived({
     progressColor: styleConfig.progressColor,
     valueColor: styleConfig.valueColor,
@@ -39,23 +33,33 @@
   // color edit re-renders cells without rebuilding the rows.
   const columnColors = $derived.by(() => {
     const styles = teammateBuffColumnStyles();
-    return displayColumns.map((column) =>
-      resolveTeammateColumnColors(styles, column.key, panelColors),
+    return new Map(
+      columns.map((column) => [
+        column.key,
+        resolveTeammateColumnColors(styles, column.key, panelColors),
+      ]),
     );
   });
-  const precise = $derived(styleConfig.preciseTimer === true);
-  // Whole-second mode floors the shared 100ms clock so every cell updates in
-  // the same frame once per second; precise mode follows the clock itself.
-  const teammateNowMs = $derived(
-    precise ? overlayNow() : Math.floor(overlayNow() / 1000) * 1000,
-  );
   const panelTarget = monsterPanelTarget("teammateBuffPanel");
 </script>
+
+{#snippet buffCell(cell: BuffCell)}
+  {@const colors = columnColors.get(cell.key) ?? panelColors}
+  <MonsterTeammateBuffCell
+    {cell}
+    {compact}
+    precise={styleConfig.preciseTimer}
+    progressColor={colors.progressColor}
+    progressOpacity={styleConfig.progressOpacity}
+    valueColor={colors.valueColor}
+  />
+{/snippet}
 
 {#if rows.length > 0 || scaffold}
   <HudPanel target={panelTarget}>
     <div
       class="teammate-buff-panel"
+      class:compact
       class:has-background={styleConfig.backgroundEnabled === true}
       style:--overlay-text-shadow={overlayTextShadow(
         styleConfig.textShadowEnabled,
@@ -67,7 +71,7 @@
     >
       <div
         class="matrix-shell"
-        style:--buff-count={Math.max(displayColumns.length, 1)}
+        style:--buff-count={Math.max(columns.length, 1)}
         style:--font-size={`${styleConfig.fontSize}px`}
         style:--column-gap={`${styleConfig.columnGap}px`}
         style:--name-column-width={`${styleConfig.nameColumnWidth}px`}
@@ -76,13 +80,14 @@
         style:--name-color={styleConfig.nameColor}
         style:--dead-name-color={styleConfig.deadNameColor}
       >
-        <div class="matrix-grid matrix-header">
-          <div class="teammate-header" aria-hidden="true"></div>
-          {#each displayColumns as column (column.key)}
-            <div class="buff-header" title={column.label}>{column.label}</div>
-          {/each}
-        </div>
-
+        {#if !compact}
+          <div class="matrix-grid matrix-header">
+            <div class="teammate-header" aria-hidden="true"></div>
+            {#each columns as column (column.key)}
+              <div class="buff-header" title={column.label}>{column.label}</div>
+            {/each}
+          </div>
+        {/if}
         <div class="matrix-body" style:gap={`${styleConfig.gap}px`}>
           {#each rows as row (row.teammateEntityUuid)}
             <div
@@ -94,19 +99,28 @@
                 class:dead={row.isDead}
                 title={row.teammateName}
               >
+                {#if row.isDead}<span
+                    role="img"
+                    aria-label={t("monsterOverlay.teammate.dead")}>†</span
+                  >{/if}
                 {row.teammateName}
               </div>
-              {#each row.cells as cell, index (cell.key)}
-                {@const colors = columnColors[index] ?? panelColors}
-                <MonsterTeammateBuffCell
-                  {cell}
-                  nowMs={teammateNowMs}
-                  {precise}
-                  progressColor={colors.progressColor}
-                  progressOpacity={styleConfig.progressOpacity ?? 0.4}
-                  valueColor={colors.valueColor}
-                />
-              {/each}
+              {#if compact}
+                <div class="buff-list">
+                  {#each row.cells.values() as cell (cell.key)}
+                    {@render buffCell(cell)}
+                  {/each}
+                </div>
+              {:else}
+                {#each columns as column (column.key)}
+                  {@const cell = row.cells.get(column.key)}
+                  {#if cell}
+                    {@render buffCell(cell)}
+                  {:else}
+                    <div class="empty-cell" title={column.label}></div>
+                  {/if}
+                {/each}
+              {/if}
             </div>
           {/each}
         </div>
@@ -119,6 +133,31 @@
   .teammate-buff-panel {
     min-width: 340px;
     max-width: min(860px, calc(100vw - 24px));
+  }
+
+  .teammate-buff-panel.compact {
+    min-width: 0;
+    width: max-content;
+  }
+
+  .compact .teammate-row {
+    min-width: 0;
+    grid-template-columns: minmax(0, var(--name-column-width)) minmax(0, 1fr);
+  }
+
+  .buff-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--column-gap);
+    min-width: 0;
+  }
+
+  .empty-cell {
+    min-height: var(--row-height);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    opacity: 0.22;
   }
 
   .teammate-buff-panel.has-background {

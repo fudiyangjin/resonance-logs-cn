@@ -21,6 +21,7 @@ import {
   TEAMMATE_CD_DISPLAY_MODES,
   TEAMMATE_CD_SLOT_KINDS,
   TEAMMATE_CD_SLOT_SIDES,
+  TEAMMATE_BUFF_LAYOUT_MODES,
   TEAMMATE_DEAD_ROW_PLACEMENTS,
   type EntityDurationEntry,
   type InlineBuffFormat,
@@ -191,6 +192,10 @@ const rosterPanelStyleSchema = v.object({
 // optional for the same reason as the text-style trio above.
 const teammatePanelStyleDefaults = createDefaultTeammatePanelStyle();
 const teammatePanelStyleSchema = v.object({
+  layoutMode: v.optional(
+    v.picklist(TEAMMATE_BUFF_LAYOUT_MODES),
+    teammatePanelStyleDefaults.layoutMode,
+  ),
   gap: finiteNumberSchema,
   columnGap: finiteNumberSchema,
   fontSize: finiteNumberSchema,

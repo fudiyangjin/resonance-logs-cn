@@ -1,29 +1,116 @@
 import type { BuffUpdateState } from "$lib/api";
-import type { BuffCategoryKey } from "$lib/config/buff-name-table";
 import type { EntityId } from "$lib/entity-id";
-import type { TeammateDeadRowPlacement } from "$lib/settings-store";
+import type {
+  BuffAlertMap,
+  TeammateDeadRowPlacement,
+} from "$lib/settings-store";
 
-/**
- * Selects the newest active snapshot Buff for each configured category.
- *
- * The reverse index is built once from the settings-driven column projection;
- * each teammate only scans Buffs present in its own snapshot instead of the
- * complete catalog for every category cell.
- */
-export function latestBuffsByCategory(
-  buffMap: ReadonlyMap<number, BuffUpdateState>,
-  categoryKeysByBuffId: ReadonlyMap<number, BuffCategoryKey[]>,
-): Map<BuffCategoryKey, BuffUpdateState> {
-  const latestByCategory = new Map<BuffCategoryKey, BuffUpdateState>();
-  for (const buff of buffMap.values()) {
-    for (const categoryKey of categoryKeysByBuffId.get(buff.baseId) ?? []) {
-      const current = latestByCategory.get(categoryKey);
-      if (!current || buff.createTimeMs >= current.createTimeMs) {
-        latestByCategory.set(categoryKey, buff);
-      }
+import { buildBuffTextRow, isBuffActive } from "../game-overlay/overlay-utils";
+import type {
+  MonsterTeammateBuffCell,
+  MonsterTeammateBuffColumn,
+  MonsterTeammateBuffRow,
+} from "./monster-types";
+
+/** Built when the monitored columns change, shared by every teammate. */
+export function indexTeammateColumns(columns: MonsterTeammateBuffColumn[]) {
+  const byBuffId = new Map<number, number[]>();
+  for (const [rank, column] of columns.entries()) {
+    for (const id of column.buffIds) {
+      const ranks = byBuffId.get(id);
+      if (ranks) ranks.push(rank);
+      else byBuffId.set(id, [rank]);
     }
   }
-  return latestByCategory;
+  return { columns, byBuffId };
+}
+
+/** Project one snapshot at a given time. Layout and clock ticks are independent of membership. */
+export function projectTeammateBuffs({
+  buffs,
+  dead,
+  placement,
+  index,
+  now,
+  playerName,
+  buffName,
+  alerts,
+}: {
+  buffs: ReadonlyMap<EntityId, ReadonlyMap<number, BuffUpdateState>>;
+  dead: ReadonlySet<EntityId>;
+  placement: TeammateDeadRowPlacement;
+  index: ReturnType<typeof indexTeammateColumns>;
+  now: number;
+  playerName: (id: EntityId) => string;
+  buffName: (id: number) => string;
+  alerts: BuffAlertMap;
+}) {
+  const rows: MonsterTeammateBuffRow[] = [];
+  const visible = new Set<number>();
+  let nextDeadlineMs: number | null = null;
+  const resolveAlert = (id: number) => alerts[String(id)];
+  for (const uuid of orderTeammateUuids(
+    [...buffs.keys(), ...dead],
+    dead,
+    placement,
+  )) {
+    const isDead = dead.has(uuid);
+    const matches = new Map<number, BuffUpdateState>();
+    for (const buff of buffs.get(uuid)?.values() ?? []) {
+      const ranks = index.byBuffId.get(buff.baseId);
+      if (!ranks || !isBuffActive(buff, now)) continue;
+      for (const rank of ranks) {
+        const previous = matches.get(rank);
+        if (!previous || previous.createTimeMs <= buff.createTimeMs)
+          matches.set(rank, buff);
+      }
+    }
+    const cells = new Map<string, MonsterTeammateBuffCell>();
+    for (const rank of Array.from(matches.keys()).sort((a, b) => a - b)) {
+      const column = index.columns[rank]!;
+      const buff = matches.get(rank)!;
+      const name = column.categoryKey ? buffName(buff.baseId) : column.label;
+      // A monitored teammate buff is visible for as long as it exists, including permanent 0/1-layer buffs.
+      const row = buildBuffTextRow(
+        column.key,
+        name,
+        buff,
+        now,
+        false,
+        true,
+        resolveAlert,
+      );
+      if (!row) continue;
+      visible.add(rank);
+      cells.set(column.key, {
+        key: column.key,
+        buffId: buff.baseId,
+        buffName: name,
+        valueText: row.valueText,
+        metaText: row.metaText,
+        progressPercent: row.progressPercent,
+        temporal: row.temporal,
+        alert: row.alert,
+      });
+      if (row.temporal) {
+        const end = row.temporal.deadlineMs;
+        nextDeadlineMs =
+          nextDeadlineMs === null ? end : Math.min(nextDeadlineMs, end);
+      }
+    }
+    if (cells.size || isDead)
+      rows.push({
+        teammateEntityUuid: uuid,
+        teammateName: playerName(uuid),
+        isDead,
+        cells,
+      });
+  }
+  return {
+    columns: index.columns.filter((_, rank) => visible.has(rank)),
+    rows,
+    nextDeadlineMs,
+  };
 }
 
 /**

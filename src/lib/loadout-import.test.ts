@@ -891,6 +891,7 @@ describe("parseLoadoutExport", () => {
       string,
       unknown
     >;
+    delete teammatePanelStyle["layoutMode"];
     delete teammatePanelStyle["deadNameColor"];
     delete teammatePanelStyle["deadRowPlacement"];
     delete teammatePanelStyle["preciseTimer"];
@@ -899,6 +900,9 @@ describe("parseLoadoutExport", () => {
     const result = parseLoadoutExport(data);
     expect(result.success).toBe(true);
     if (!result.success) return;
+    expect(result.output.monsterProfile.teammatePanelStyle.layoutMode).toBe(
+      "matrix",
+    );
     expect(result.output.monsterProfile.teammatePanelStyle.deadNameColor).toBe(
       "#ef4444",
     );
@@ -909,6 +913,19 @@ describe("parseLoadoutExport", () => {
       false,
     );
     expect(result.output.monsterProfile.teammateBuffColumnStyles).toEqual({});
+  });
+
+  it("preserves compact teammate layout through a profile round trip", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as ReturnType<
+      typeof createDefaultMonsterMonitorProfile
+    >;
+    monster.teammatePanelStyle.layoutMode = "compact";
+    const result = parseLoadoutExport(JSON.parse(JSON.stringify(data)));
+    expect(
+      result.success &&
+        result.output.monsterProfile.teammatePanelStyle.layoutMode,
+    ).toBe("compact");
   });
 
   it("defaults the teammate CD slot layout missing from an older export", () => {

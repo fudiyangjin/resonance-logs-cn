@@ -1301,7 +1301,10 @@ export const TEAMMATE_DEAD_ROW_PLACEMENTS = ["last", "first", "keep"] as const;
 export type TeammateDeadRowPlacement =
   (typeof TEAMMATE_DEAD_ROW_PLACEMENTS)[number];
 
+export const TEAMMATE_BUFF_LAYOUT_MODES = ["matrix", "compact"] as const;
+
 export type TeammatePanelStyle = CustomPanelStyle & {
+  layoutMode: (typeof TEAMMATE_BUFF_LAYOUT_MODES)[number];
   rowHeight: number;
   nameColumnWidth: number;
   buffColumnWidth: number;
@@ -2308,6 +2311,7 @@ export function adoptTeammateDutySkills(profile: {
 export function createDefaultTeammatePanelStyle(): TeammatePanelStyle {
   return {
     ...createDefaultCustomPanelStyle(),
+    layoutMode: "matrix",
     rowHeight: 22,
     nameColumnWidth: 128,
     buffColumnWidth: 72,
@@ -2328,6 +2332,10 @@ export function ensureTeammatePanelStyle(
 ): TeammatePanelStyle {
   const base = createDefaultTeammatePanelStyle();
   return {
+    layoutMode:
+      style && "layoutMode" in style && style.layoutMode === "compact"
+        ? "compact"
+        : base.layoutMode,
     gap: Math.max(0, Math.min(24, Math.round(style?.gap ?? base.gap))),
     columnGap: Math.max(
       0,

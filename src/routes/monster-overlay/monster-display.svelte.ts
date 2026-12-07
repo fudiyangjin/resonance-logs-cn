@@ -2,7 +2,6 @@ import {
   getBuffCategoryLabel,
   getBuffIdsByCategory,
   resolveBuffDisplayName,
-  type BuffCategoryKey,
 } from "$lib/config/buff-name-table";
 import { untrack } from "svelte";
 import { resolveDbmSkillName } from "$lib/config/dbm-table";
@@ -19,26 +18,16 @@ import {
   SETTINGS,
   ensureBuffAlerts,
   getGlobalBuffAliases,
-  type BuffAlertMap,
   type EntityDurationEntry,
   type MonsterSkillWatchEntry,
   type TeammateDeadRowPlacement,
 } from "$lib/settings-store";
 import { ensureEntityDurationEntries } from "$lib/entity-duration-entries";
 import { ensureMonsterSkillEntries } from "$lib/monster-skill-entries";
-import {
-  orderedTeammateColumns,
-  type TeammateColumnRef,
-} from "$lib/teammate-buff-columns";
+import { orderedTeammateColumns } from "$lib/teammate-buff-columns";
 import { buildEntityDurationRows } from "./monster-entity-duration";
 import { buildMonsterSkillRows, monsterSkillRow } from "./monster-skill-rows";
-import type {
-  BuffUpdateState,
-  HateEntry,
-  HpEntry,
-  StunEntry,
-  FantasyCastState,
-} from "$lib/api";
+import type { HateEntry, HpEntry, StunEntry, FantasyCastState } from "$lib/api";
 import { resolveFantasyDisplayName } from "$lib/fantasy-icons";
 import {
   buildBuffTextRow,
@@ -94,8 +83,8 @@ import {
   teammatePanelStyle,
 } from "./monster-layout.svelte.js";
 import {
-  latestBuffsByCategory,
-  orderTeammateUuids,
+  indexTeammateColumns,
+  projectTeammateBuffs,
 } from "./monster-teammate-projection";
 import {
   MONSTER_ROSTER_DEADLINE_SOURCE,
@@ -141,7 +130,9 @@ function sameTemporal(
     left.durationMs === right.durationMs &&
     left.alert?.thresholdMs === right.alert?.thresholdMs &&
     left.alert?.state.highlightColor === right.alert?.state.highlightColor &&
-    left.alert?.state.flash === right.alert?.state.flash
+    left.alert?.state.flash === right.alert?.state.flash &&
+    left.alert?.state.flashIntervalMs === right.alert?.state.flashIntervalMs &&
+    left.alert?.state.applyToProgress === right.alert?.state.applyToProgress
   );
 }
 
@@ -153,19 +144,12 @@ function sameTeammateCell(
     left.key === right.key &&
     left.buffId === right.buffId &&
     left.buffName === right.buffName &&
-    left.hasBuff === right.hasBuff &&
     left.metaText === right.metaText &&
-    left.categoryKey === right.categoryKey &&
-    left.matchedBuffId === right.matchedBuffId &&
+    (left.temporal ||
+      (left.valueText === right.valueText &&
+        left.progressPercent === right.progressPercent)) &&
     sameTemporal(left.temporal, right.temporal)
   );
-}
-
-function reuseTeammateCell(
-  previous: MonsterTeammateBuffCell | undefined,
-  next: MonsterTeammateBuffCell,
-): MonsterTeammateBuffCell {
-  return previous && sameTeammateCell(previous, next) ? previous : next;
 }
 
 function reuseTeammateRow(
@@ -175,15 +159,20 @@ function reuseTeammateRow(
   if (!previous || previous.teammateEntityUuid !== next.teammateEntityUuid) {
     return next;
   }
-  const cells = next.cells.map((cell, index) =>
-    reuseTeammateCell(previous.cells[index], cell),
-  );
-  const cellsUnchanged =
-    cells.length === previous.cells.length &&
-    cells.every((cell, index) => cell === previous.cells[index]);
+  const cells = new Map<string, MonsterTeammateBuffCell>();
+  const previousKeys = previous.cells.keys();
+  let cellsUnchanged = previous.cells.size === next.cells.size;
+  for (const [key, cell] of next.cells) {
+    const oldCell = previous.cells.get(key);
+    const reused = oldCell && sameTeammateCell(oldCell, cell) ? oldCell : cell;
+    cells.set(key, reused);
+    if (previousKeys.next().value !== key || reused !== oldCell)
+      cellsUnchanged = false;
+  }
   if (
     cellsUnchanged &&
     previous.teammateName === next.teammateName &&
+    previous.isPlaceholder === next.isPlaceholder &&
     previous.isDead === next.isDead
   ) {
     return previous;
@@ -236,22 +225,6 @@ function stabilizeTeammateDisplay(
 export function resetMonsterTeammateDisplayStabilizer(): void {
   lastTeammateDisplay = { columns: [], rows: [] };
 }
-
-type TeammateColumnDefinition =
-  | (Extract<TeammateColumnRef, { kind: "buff" }> & { label: string })
-  | (Extract<TeammateColumnRef, { kind: "category" }> & {
-      label: string;
-      buffIds: number[];
-    });
-
-/** Shared by teammates with no watched buffs (dead rows). */
-const NO_TEAMMATE_BUFFS: ReadonlyMap<number, BuffUpdateState> = new Map();
-
-type TeammateColumnProjection = {
-  definitions: TeammateColumnDefinition[];
-  displayColumns: MonsterTeammateBuffColumn[];
-  categoryKeysByBuffId: Map<number, BuffCategoryKey[]>;
-};
 
 function selectedMonsterBuffIds() {
   return Array.from(
@@ -359,99 +332,34 @@ function buildTeammatePlaceholderRows(
   columns: MonsterTeammateBuffColumn[],
   deadRowPlacement: TeammateDeadRowPlacement,
 ): MonsterTeammateBuffRow[] {
-  const effectiveColumns =
-    columns.length > 0
-      ? columns
-      : [
-          {
-            key: "placeholder",
-            label: t("monsterOverlay.placeholder.buffName"),
-            buffIds: [0],
-          },
-        ];
-
   const living: MonsterTeammateBuffRow = {
     teammateEntityUuid: "teammate_preview_1",
     teammateName: t("monsterOverlay.placeholder.teammate"),
     isDead: false,
     isPlaceholder: true,
-    cells: effectiveColumns.map((column, index) => ({
-      key: `teammate_preview_cell_${index + 1}`,
-      buffId: column.buffIds[0] ?? 0,
-      buffName: column.label,
-      valueText: index === 0 ? "12s" : "--",
-      metaText: index === 0 ? "x2" : undefined,
-      progressPercent: index === 0 ? 60 : 0,
-      hasBuff: true,
-      categoryKey: "categoryKey" in column ? column.categoryKey : undefined,
-    })),
+    cells: new Map(
+      columns.map((column, index) => [
+        column.key,
+        {
+          key: column.key,
+          buffId: column.buffIds[0] ?? 0,
+          buffName: column.label,
+          valueText:
+            index === 0 ? formatTimerText(12_000) : formatTimerText(Infinity),
+          metaText: index === 0 ? "x2" : undefined,
+          progressPercent: index === 0 ? 60 : 0,
+        },
+      ]),
+    ),
   };
   const dead: MonsterTeammateBuffRow = {
     teammateEntityUuid: "teammate_preview_2",
     teammateName: t("monsterOverlay.placeholder.deadTeammate"),
     isDead: true,
     isPlaceholder: true,
-    cells: effectiveColumns.map((column, index) => ({
-      key: `teammate_preview_dead_cell_${index + 1}`,
-      buffId: column.buffIds[0] ?? 0,
-      buffName: column.label,
-      valueText: "",
-      progressPercent: 0,
-      hasBuff: false,
-      categoryKey: "categoryKey" in column ? column.categoryKey : undefined,
-    })),
+    cells: new Map(),
   };
   return deadRowPlacement === "first" ? [dead, living] : [living, dead];
-}
-
-function buildTeammateColumnDefinitions(
-  aliases: ReturnType<typeof getGlobalBuffAliases>,
-): TeammateColumnDefinition[] {
-  return orderedTeammateColumns(SETTINGS.monsterMonitor.state).map(
-    (column): TeammateColumnDefinition =>
-      column.kind === "buff"
-        ? { ...column, label: resolveBuffDisplayName(column.buffId, aliases) }
-        : {
-            ...column,
-            label: getBuffCategoryLabel(column.categoryKey),
-            buffIds: getBuffIdsByCategory(column.categoryKey),
-          },
-  );
-}
-
-function toTeammateDisplayColumns(
-  columns: TeammateColumnDefinition[],
-): MonsterTeammateBuffColumn[] {
-  return columns.map((column) => ({
-    key: column.key,
-    buffIds: column.kind === "buff" ? [column.buffId] : [...column.buffIds],
-    label: column.label,
-    categoryKey: column.kind === "category" ? column.categoryKey : undefined,
-  }));
-}
-
-function filterInactiveTeammateColumns(
-  columns: MonsterTeammateBuffColumn[],
-  rows: MonsterTeammateBuffRow[],
-): {
-  columns: MonsterTeammateBuffColumn[];
-  rows: MonsterTeammateBuffRow[];
-} {
-  const activeColumnIndexes = columns
-    .map((_, index) => index)
-    .filter((index) => rows.some((row) => row.cells[index]?.hasBuff === true));
-
-  return {
-    columns: activeColumnIndexes.map((index) => columns[index]!),
-    rows: rows
-      .map((row) => {
-        const cells = activeColumnIndexes
-          .map((index) => row.cells[index])
-          .filter((cell) => cell !== undefined);
-        return { ...row, cells };
-      })
-      .filter((row) => row.isDead || row.cells.some((cell) => cell.hasBuff)),
-  };
 }
 
 function createBuffNameResolver(
@@ -764,181 +672,6 @@ function buildBossBuffPriorityIndex() {
     }
   });
   return priorityIndex;
-}
-
-function buildTeammateDisplay(
-  now: number,
-  columnProjection: TeammateColumnProjection,
-  aliases: ReturnType<typeof getGlobalBuffAliases>,
-  alertMap: BuffAlertMap,
-  deadRowPlacement: TeammateDeadRowPlacement,
-): {
-  columns: MonsterTeammateBuffColumn[];
-  rows: MonsterTeammateBuffRow[];
-  nextDeadlineMs: number | null;
-} {
-  const teammateColumns = columnProjection.definitions;
-  const fullTeammateDisplayColumns = columnProjection.displayColumns;
-  const resolveTeammateBuffName = createBuffNameResolver(aliases);
-  const resolveTeammateAlert = (baseId: number) => alertMap[String(baseId)];
-  const nextTeammateRows: MonsterTeammateBuffRow[] = [];
-  const deadlines = createDeadlineTracker(now);
-  const teammateBuffs = monsterTeammateBuffs();
-  const deadTeammates = monsterDeadTeammates();
-  const teammateUuids = orderTeammateUuids(
-    [...teammateBuffs.keys(), ...deadTeammates],
-    deadTeammates,
-    deadRowPlacement,
-  );
-
-  for (const buffs of teammateBuffs.values()) {
-    for (const buff of buffs.values()) {
-      if (buff.durationMs > 0) {
-        deadlines.include(buff.createTimeMs + buff.durationMs);
-      }
-    }
-  }
-
-  for (const teammateUuid of teammateUuids) {
-    const buffMap = teammateBuffs.get(teammateUuid) ?? NO_TEAMMATE_BUFFS;
-    const isDead = deadTeammates.has(teammateUuid);
-    const latestByCategory = latestBuffsByCategory(
-      buffMap,
-      columnProjection.categoryKeysByBuffId,
-    );
-    const cells = teammateColumns.map((column) => {
-      if (column.kind === "buff") {
-        const buff = buffMap.get(column.buffId);
-        const buffName = column.label;
-        if (!buff) {
-          return {
-            key: column.key,
-            buffId: column.buffId,
-            buffName,
-            valueText: "",
-            progressPercent: 0,
-            hasBuff: false,
-          };
-        }
-
-        const row = buildBuffTextRow(
-          `teammate_${teammateUuid}_${column.key}`,
-          buffName,
-          buff,
-          now,
-          false,
-          false,
-          resolveTeammateAlert,
-        );
-        if (!row) {
-          return {
-            key: column.key,
-            buffId: column.buffId,
-            buffName,
-            valueText: "",
-            progressPercent: 0,
-            hasBuff: false,
-          };
-        }
-
-        return {
-          key: column.key,
-          buffId: column.buffId,
-          buffName,
-          valueText: row.valueText,
-          metaText: row.metaText,
-          progressPercent: row.progressPercent,
-          hasBuff: true,
-          alert: row.alert,
-          temporal: row.temporal,
-        };
-      }
-
-      const buff = latestByCategory.get(column.categoryKey);
-      const buffName = buff
-        ? resolveTeammateBuffName(buff.baseId)
-        : column.label;
-      if (!buff) {
-        return {
-          key: column.key,
-          buffId: column.buffIds[0] ?? 0,
-          buffName: column.label,
-          valueText: "",
-          progressPercent: 0,
-          hasBuff: false,
-          categoryKey: column.categoryKey,
-        };
-      }
-
-      const row = buildBuffTextRow(
-        `teammate_${teammateUuid}_${column.key}`,
-        buffName,
-        buff,
-        now,
-        false,
-        false,
-        resolveTeammateAlert,
-      );
-      if (!row) {
-        return {
-          key: column.key,
-          buffId: buff.baseId,
-          buffName,
-          valueText: "",
-          progressPercent: 0,
-          hasBuff: false,
-          categoryKey: column.categoryKey,
-          matchedBuffId: buff.baseId,
-        };
-      }
-
-      return {
-        key: column.key,
-        buffId: buff.baseId,
-        buffName,
-        valueText: row.valueText,
-        metaText: row.metaText,
-        progressPercent: row.progressPercent,
-        hasBuff: true,
-        alert: row.alert,
-        temporal: row.temporal,
-        categoryKey: column.categoryKey,
-        matchedBuffId: buff.baseId,
-      };
-    });
-
-    if (!isDead && !cells.some((cell) => cell.hasBuff)) continue;
-
-    nextTeammateRows.push({
-      teammateEntityUuid: teammateUuid,
-      teammateName: resolveEntityDisplayName(teammateUuid),
-      cells,
-      isDead,
-    });
-  }
-
-  if (nextTeammateRows.length > 0) {
-    const filteredTeammates = filterInactiveTeammateColumns(
-      fullTeammateDisplayColumns,
-      nextTeammateRows,
-    );
-    return {
-      columns: filteredTeammates.columns,
-      rows: filteredTeammates.rows,
-      nextDeadlineMs: deadlines.value(),
-    };
-  }
-
-  return {
-    columns: fullTeammateDisplayColumns,
-    rows: isMonsterLayoutScaffold()
-      ? buildTeammatePlaceholderRows(
-          fullTeammateDisplayColumns,
-          deadRowPlacement,
-        )
-      : [],
-    nextDeadlineMs: deadlines.value(),
-  };
 }
 
 function buildBossDisplay(now: number): {
@@ -1299,23 +1032,23 @@ function buildMonsterSkillDisplay(now: number): {
 const globalBuffAliasesProjection = $derived.by(() => getGlobalBuffAliases());
 
 const teammateColumnProjection = $derived.by(() => {
-  const definitions = buildTeammateColumnDefinitions(
-    globalBuffAliasesProjection,
+  const aliases = globalBuffAliasesProjection;
+  return indexTeammateColumns(
+    orderedTeammateColumns(SETTINGS.monsterMonitor.state).map((column) =>
+      column.kind === "buff"
+        ? {
+            key: column.key,
+            buffIds: [column.buffId],
+            label: resolveBuffDisplayName(column.buffId, aliases),
+          }
+        : {
+            key: column.key,
+            buffIds: getBuffIdsByCategory(column.categoryKey),
+            label: getBuffCategoryLabel(column.categoryKey),
+            categoryKey: column.categoryKey,
+          },
+    ),
   );
-  const categoryKeysByBuffId = new Map<number, BuffCategoryKey[]>();
-  for (const column of definitions) {
-    if (column.kind !== "category") continue;
-    for (const buffId of column.buffIds) {
-      const categories = categoryKeysByBuffId.get(buffId) ?? [];
-      categories.push(column.categoryKey);
-      categoryKeysByBuffId.set(buffId, categories);
-    }
-  }
-  return {
-    definitions,
-    displayColumns: toTeammateDisplayColumns(definitions),
-    categoryKeysByBuffId,
-  };
 });
 
 const teammateAlertMapProjection = $derived.by(() =>
@@ -1329,14 +1062,41 @@ const teammateDeadRowPlacement = $derived(
 
 const teammateDisplayProjection = $derived.by(() => {
   void hudProjectionRevision(MONSTER_TEAMMATE_DEADLINE_SOURCE);
-  return buildTeammateDisplay(
-    Date.now(),
-    teammateColumnProjection,
-    globalBuffAliasesProjection,
-    teammateAlertMapProjection,
-    teammateDeadRowPlacement,
-  );
+  const index = teammateColumnProjection;
+  const result = projectTeammateBuffs({
+    now: Date.now(),
+    index,
+    buffs: monsterTeammateBuffs(),
+    dead: monsterDeadTeammates(),
+    playerName: resolveEntityDisplayName,
+    buffName: createBuffNameResolver(globalBuffAliasesProjection),
+    alerts: teammateAlertMapProjection,
+    placement: teammateDeadRowPlacement,
+  });
+  if (result.rows.length || !isMonsterLayoutScaffold()) return result;
+  const columns = index.columns.length
+    ? index.columns
+    : [
+        {
+          key: "placeholder",
+          label: t("monsterOverlay.placeholder.buffName"),
+          buffIds: [0],
+        },
+      ];
+  return {
+    ...result,
+    columns,
+    rows: buildTeammatePlaceholderRows(columns, teammateDeadRowPlacement),
+  };
 });
+
+// Other monster projections publish on the same effect; reuse rows until teammate inputs change.
+const stableTeammateDisplay = $derived.by(() =>
+  stabilizeTeammateDisplay(
+    teammateDisplayProjection.columns,
+    teammateDisplayProjection.rows,
+  ),
+);
 
 const bossDisplayProjection = $derived.by(() => {
   void hudProjectionRevision(MONSTER_BOSS_DEADLINE_SOURCE);
@@ -1398,10 +1158,7 @@ function assignRuntime<
 }
 
 export function updateMonsterDisplay() {
-  const teammate = stabilizeTeammateDisplay(
-    teammateDisplayProjection.columns,
-    teammateDisplayProjection.rows,
-  );
+  const teammate = stableTeammateDisplay;
   assignRuntime("teammateColumns", teammate.columns);
   assignRuntime("teammateRows", teammate.rows);
   assignRuntime("bossSections", bossDisplayProjection.sections);

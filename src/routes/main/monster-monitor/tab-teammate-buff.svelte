@@ -195,6 +195,27 @@
 
 <MonsterPanelStyle panel="teammate">
   {#snippet extraFields(style, setStyle)}
+    <label class="flex flex-col gap-1.5 text-xs">
+      <span class="text-muted-foreground"
+        >{t("monsterMonitor.teammate.layout")}</span
+      >
+      <select
+        class="border-border/60 bg-background/60 text-foreground focus:border-primary rounded-md border px-2 py-1.5 text-sm outline-none"
+        value={style.layoutMode}
+        onchange={(e) =>
+          setStyle({
+            layoutMode:
+              e.currentTarget.value === "compact" ? "compact" : "matrix",
+          })}
+      >
+        <option value="matrix"
+          >{t("monsterMonitor.teammate.layout.matrix")}</option
+        >
+        <option value="compact"
+          >{t("monsterMonitor.teammate.layout.compact")}</option
+        >
+      </select>
+    </label>
     <RangeField
       label={t("monsterMonitor.style.rowHeight")}
       value={style.rowHeight}
@@ -209,13 +230,15 @@
       max={240}
       onchange={(nameColumnWidth) => setStyle({ nameColumnWidth })}
     />
-    <RangeField
-      label={t("monsterMonitor.style.buffColumnWidth")}
-      value={style.buffColumnWidth}
-      min={36}
-      max={140}
-      onchange={(buffColumnWidth) => setStyle({ buffColumnWidth })}
-    />
+    {#if style.layoutMode === "matrix"}
+      <RangeField
+        label={t("monsterMonitor.style.buffColumnWidth")}
+        value={style.buffColumnWidth}
+        min={36}
+        max={140}
+        onchange={(buffColumnWidth) => setStyle({ buffColumnWidth })}
+      />
+    {/if}
     <label class="flex flex-col gap-1.5 text-xs">
       <span class="text-muted-foreground">
         {t("monsterMonitor.style.deadRowPlacement")}
