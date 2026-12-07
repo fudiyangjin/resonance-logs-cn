@@ -3,11 +3,13 @@
     label = "",
     description = "",
     checked = $bindable(false),
+    disabled = false,
     onCheckedChange,
   }: {
     label: string;
     description?: string | undefined;
     checked: boolean | undefined;
+    disabled?: boolean;
     onCheckedChange?: (checked: boolean) => void;
   } = $props();
 
@@ -23,6 +25,7 @@
   <div class="relative flex items-center justify-center shrink-0">
     <input
       type="checkbox"
+      {disabled}
       bind:checked
       onchange={(event) =>
         onCheckedChange?.((event.currentTarget as HTMLInputElement).checked)}

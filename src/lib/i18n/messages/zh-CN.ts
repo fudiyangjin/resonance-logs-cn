@@ -337,6 +337,10 @@ export const zhCNMessages = {
   "appSettings.language.title": "语言",
   "appSettings.language.description": "切换界面显示语言。",
   "appSettings.behavior.title": "应用行为",
+  "appSettings.behavior.autoUpdate": "自动更新",
+  "appSettings.behavior.autoUpdateDescription":
+    "发现新版时自动下载并安装。安装后会立即重启应用，可能中断当前战斗记录。",
+  "appSettings.behavior.autoUpdateSaveFailed": "无法保存自动更新设置：{error}",
   "appSettings.behavior.exitOnClose": "点击关闭按钮时退出程序",
   "appSettings.behavior.exitOnCloseDescription":
     "启用后，点击主窗口的关闭按钮将直接退出整个程序，而不是隐藏到系统托盘。此设置将在下次启动后生效。",

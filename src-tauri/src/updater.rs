@@ -1,18 +1,40 @@
 //! One application-owned update task; windows only observe its latest snapshot.
 
+use std::path::Path;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use log::{info, warn};
 use parking_lot::Mutex;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::live::bootstrap_snapshot::{AppLocale, load_monitor_runtime_snapshot};
+use crate::live::store_file::{load_store_json, write_file_atomically};
 
 const STATUS_EVENT: &str = "update-status-changed";
+const SETTINGS_FILE: &str = "updater.json";
+const STARTUP_DELAY: Duration = Duration::from_secs(2);
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(200);
+
+#[derive(Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", default)]
+struct UpdateSettings {
+    auto_update_enabled: bool,
+}
+
+impl UpdateSettings {
+    // Always commit to the preferred store directory. A fallback write could leave
+    // an older readable preference taking precedence on the next launch.
+    fn save(&self, directory: &Path) -> Result<(), String> {
+        let bytes = serde_json::to_vec(self).map_err(|error| error.to_string())?;
+        std::fs::create_dir_all(directory)
+            .and_then(|()| write_file_atomically(directory, &directory.join(SETTINGS_FILE), &bytes))
+            .map_err(|error| format!("{}: {error}", directory.join(SETTINGS_FILE).display()))
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -41,6 +63,7 @@ impl UpdatePhase {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateStatus {
     pub revision: u32,
+    pub auto_update_enabled: bool,
     pub phase: UpdatePhase,
     pub version: Option<String>,
     pub downloaded_bytes: u64,
@@ -51,8 +74,19 @@ pub struct UpdateStatus {
 #[derive(Default)]
 struct UpdateState {
     status: UpdateStatus,
-    release: Option<Update>,
+    release: Option<Arc<Update>>,
     last_progress: Option<Instant>,
+}
+
+/// Work reserved under the state lock and executed after releasing it.
+enum UpdateWork {
+    Check,
+    Download(Arc<Update>),
+}
+
+struct UpdateChange {
+    status: UpdateStatus,
+    work: Option<UpdateWork>,
 }
 
 impl UpdateState {
@@ -62,7 +96,21 @@ impl UpdateState {
         self.status.clone()
     }
 
-    fn begin_check(&mut self) -> Option<UpdateStatus> {
+    fn change(&mut self, phase: UpdatePhase, work: Option<UpdateWork>) -> UpdateChange {
+        UpdateChange {
+            status: self.transition(phase),
+            work,
+        }
+    }
+
+    fn begin_startup_check(&mut self) -> Option<UpdateChange> {
+        if self.status.phase != UpdatePhase::Idle {
+            return None;
+        }
+        self.begin_check()
+    }
+
+    fn begin_check(&mut self) -> Option<UpdateChange> {
         if self.status.phase.busy() {
             return None;
         }
@@ -71,10 +119,24 @@ impl UpdateState {
         self.status.error = None;
         self.status.downloaded_bytes = 0;
         self.status.total_bytes = None;
-        Some(self.transition(UpdatePhase::Checking))
+        Some(self.change(UpdatePhase::Checking, Some(UpdateWork::Check)))
     }
 
-    fn begin_download(&mut self) -> Result<Option<(Update, UpdateStatus)>, String> {
+    fn finish_check(&mut self, release: Option<Update>) -> UpdateChange {
+        let Some(release) = release else {
+            return self.change(UpdatePhase::UpToDate, None);
+        };
+        self.status.version = Some(release.version.clone());
+        let release = Arc::new(release);
+        self.release = Some(Arc::clone(&release));
+        if self.status.auto_update_enabled {
+            self.download(release)
+        } else {
+            self.change(UpdatePhase::Available, None)
+        }
+    }
+
+    fn begin_download(&mut self) -> Result<Option<UpdateChange>, String> {
         if self.status.phase.busy() {
             return Ok(None);
         }
@@ -82,11 +144,40 @@ impl UpdateState {
             .release
             .clone()
             .ok_or("no checked update is available")?;
+        Ok(Some(self.download(release)))
+    }
+
+    fn download(&mut self, release: Arc<Update>) -> UpdateChange {
         self.status.error = None;
         self.status.downloaded_bytes = 0;
         self.status.total_bytes = None;
         self.last_progress = Some(Instant::now());
-        Ok(Some((release, self.transition(UpdatePhase::Downloading))))
+        self.change(
+            UpdatePhase::Downloading,
+            Some(UpdateWork::Download(release)),
+        )
+    }
+
+    fn set_auto_update_enabled(
+        &mut self,
+        enabled: bool,
+        save: impl FnOnce(&UpdateSettings) -> Result<(), String>,
+    ) -> Result<Option<UpdateChange>, String> {
+        if enabled == self.status.auto_update_enabled {
+            return Ok(None);
+        }
+        save(&UpdateSettings {
+            auto_update_enabled: enabled,
+        })?;
+        self.status.auto_update_enabled = enabled;
+        if enabled {
+            match self.status.phase {
+                UpdatePhase::Idle | UpdatePhase::UpToDate => return Ok(self.begin_check()),
+                UpdatePhase::Available => return self.begin_download(),
+                _ => {}
+            }
+        }
+        Ok(Some(self.change(self.status.phase, None)))
     }
 
     fn progress(&mut self, bytes: usize, total: Option<u64>, now: Instant) -> Option<UpdateStatus> {
@@ -110,7 +201,6 @@ impl UpdateState {
     }
 }
 
-#[derive(Default)]
 pub struct UpdateService(Mutex<UpdateState>);
 
 fn emit_status(app: &AppHandle, status: UpdateStatus) {
@@ -216,36 +306,8 @@ pub fn get_update_status(service: State<'_, UpdateService>) -> UpdateStatus {
 #[tauri::command]
 #[specta::specta]
 pub fn check_for_updates(app: AppHandle, service: State<'_, UpdateService>) -> UpdateStatus {
-    let status = {
-        let mut state = service.0.lock();
-        let Some(status) = state.begin_check() else {
-            return state.status.clone();
-        };
-        status
-    };
-    emit_status(&app, status.clone());
-    tauri::async_runtime::spawn(async move {
-        match find_release(&app).await {
-            Ok(release) => {
-                let status = {
-                    let service = app.state::<UpdateService>();
-                    let mut state = service.0.lock();
-                    state.status.version = release.as_ref().map(|update| update.version.clone());
-                    let phase = if release.is_some() {
-                        UpdatePhase::Available
-                    } else {
-                        UpdatePhase::UpToDate
-                    };
-                    state.release = release;
-                    state.transition(phase)
-                };
-                info!(target: "app::updater", "check finished phase={:?} version={:?}", status.phase, status.version);
-                emit_status(&app, status);
-            }
-            Err(error) => fail(&app, error),
-        }
-    });
-    status
+    let change = service.0.lock().begin_check();
+    publish_change(&app, change)
 }
 
 #[tauri::command]
@@ -254,60 +316,112 @@ pub fn start_update(
     app: AppHandle,
     service: State<'_, UpdateService>,
 ) -> Result<UpdateStatus, String> {
-    let (release, status) = {
-        let mut state = service.0.lock();
-        let Some(download) = state.begin_download()? else {
-            return Ok(state.status.clone());
-        };
-        download
-    };
-    info!(target: "app::updater", "downloading version={}", release.version);
-    emit_status(&app, status.clone());
-    tauri::async_runtime::spawn(async move {
-        let downloaded = release
-            .download(
-                |bytes, total| {
-                    let progress = app.state::<UpdateService>().0.lock().progress(
-                        bytes,
-                        total,
-                        Instant::now(),
-                    );
-                    if let Some(status) = progress {
-                        emit_status(&app, status);
-                    }
-                },
-                || transition(&app, UpdatePhase::Verifying),
-            )
-            .await;
-        match downloaded {
-            Ok(bytes) => {
-                transition(&app, UpdatePhase::Installing);
-                // install() extracts the installer before running our exit hook.
-                let result =
-                    tauri::async_runtime::spawn_blocking(move || release.install(bytes)).await;
-                match result {
-                    Ok(Ok(())) => {} // Windows exits inside install().
-                    Ok(Err(error)) => fail(&app, format!("could not install update: {error}")),
-                    Err(error) => fail(&app, format!("installer task failed: {error}")),
-                }
-            }
-            Err(error) => fail(
-                &app,
-                format!("could not download or verify update: {error}"),
-            ),
-        }
-    });
-    Ok(status)
+    let change = service.0.lock().begin_download()?;
+    Ok(publish_change(&app, change))
 }
 
-/// No timer survives this one startup check. Retries are user initiated.
-pub fn schedule_startup_check(app: AppHandle) {
-    tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(Duration::from_secs(5)).await;
-        let service = app.state::<UpdateService>();
-        if service.0.lock().status.phase == UpdatePhase::Idle {
-            check_for_updates(app.clone(), service);
+#[tauri::command]
+#[specta::specta]
+pub fn set_auto_update_enabled(
+    app: AppHandle,
+    service: State<'_, UpdateService>,
+    enabled: bool,
+) -> Result<UpdateStatus, String> {
+    let change = service
+        .0
+        .lock()
+        .set_auto_update_enabled(enabled, |settings| {
+            let data_dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|error| error.to_string())?;
+            settings.save(&data_dir.join("stores"))
+        })?;
+    Ok(publish_change(&app, change))
+}
+
+fn publish_change(app: &AppHandle, change: Option<UpdateChange>) -> UpdateStatus {
+    let Some(UpdateChange { status, work }) = change else {
+        return app.state::<UpdateService>().0.lock().status.clone();
+    };
+    info!(target: "app::updater", "phase={:?} version={:?} auto={}", status.phase, status.version, status.auto_update_enabled);
+    emit_status(app, status.clone());
+    match work {
+        Some(UpdateWork::Check) => {
+            tauri::async_runtime::spawn(check_release(app.clone()));
         }
+        Some(UpdateWork::Download(release)) => {
+            tauri::async_runtime::spawn(download_and_install(app.clone(), release));
+        }
+        None => {}
+    }
+    status
+}
+
+async fn check_release(app: AppHandle) {
+    match find_release(&app).await {
+        Ok(release) => {
+            let change = app.state::<UpdateService>().0.lock().finish_check(release);
+            publish_change(&app, Some(change));
+        }
+        Err(error) => fail(&app, error),
+    }
+}
+
+async fn download_and_install(app: AppHandle, release: Arc<Update>) {
+    let downloaded = release
+        .download(
+            |bytes, total| {
+                let progress =
+                    app.state::<UpdateService>()
+                        .0
+                        .lock()
+                        .progress(bytes, total, Instant::now());
+                if let Some(status) = progress {
+                    emit_status(&app, status);
+                }
+            },
+            || transition(&app, UpdatePhase::Verifying),
+        )
+        .await;
+    match downloaded {
+        Ok(bytes) => {
+            transition(&app, UpdatePhase::Installing);
+            // install() extracts the installer before running our exit hook.
+            let result = tauri::async_runtime::spawn_blocking(move || release.install(bytes)).await;
+            match result {
+                Ok(Ok(())) => {} // Windows exits inside install().
+                Ok(Err(error)) => fail(&app, format!("could not install update: {error}")),
+                Err(error) => fail(&app, format!("installer task failed: {error}")),
+            }
+        }
+        Err(error) => fail(
+            &app,
+            format!("could not download or verify update: {error}"),
+        ),
+    }
+}
+
+pub fn initialize(app: &AppHandle) {
+    let settings = load_store_json::<UpdateSettings>(app, SETTINGS_FILE)
+        .map(|(_, settings)| settings)
+        .unwrap_or_default();
+    app.manage(UpdateService(Mutex::new(UpdateState {
+        status: UpdateStatus {
+            auto_update_enabled: settings.auto_update_enabled,
+            ..Default::default()
+        },
+        ..Default::default()
+    })));
+    #[cfg(windows)]
+    schedule_startup_check(app.clone());
+}
+
+fn schedule_startup_check(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(STARTUP_DELAY).await;
+        let change = app.state::<UpdateService>().0.lock().begin_startup_check();
+        publish_change(&app, change);
     });
 }
 
@@ -317,6 +431,61 @@ mod download_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn startup_only_claims_the_first_check() {
+        assert_eq!(STARTUP_DELAY, Duration::from_secs(2));
+        let mut state = UpdateState::default();
+        assert!(!state.status.auto_update_enabled);
+        assert!(matches!(
+            state.begin_startup_check().unwrap().work,
+            Some(UpdateWork::Check)
+        ));
+        assert!(state.begin_startup_check().is_none());
+        state.finish_check(None);
+        assert!(state.begin_startup_check().is_none());
+        let change = state
+            .set_auto_update_enabled(true, |_| Ok(()))
+            .unwrap()
+            .unwrap();
+        assert!(matches!(change.work, Some(UpdateWork::Check)));
+        assert!(change.status.auto_update_enabled);
+    }
+
+    #[test]
+    fn preference_is_saved_before_starting_work_and_only_on_change() {
+        let mut state = UpdateState::default();
+        let dir = tempfile::tempdir().unwrap();
+        let blocked_dir = dir.path().join("file");
+        std::fs::write(&blocked_dir, b"").unwrap();
+        assert!(
+            state
+                .set_auto_update_enabled(true, |settings| settings.save(&blocked_dir))
+                .is_err()
+        );
+        assert_eq!(state.status.revision, 0);
+        assert!(!state.status.auto_update_enabled);
+        assert_eq!(state.status.phase, UpdatePhase::Idle);
+
+        let file = dir.path().join(SETTINGS_FILE);
+        let change = state
+            .set_auto_update_enabled(true, |settings| settings.save(dir.path()))
+            .unwrap()
+            .unwrap();
+        let persisted: UpdateSettings =
+            serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+        assert!(persisted.auto_update_enabled);
+        assert!(matches!(change.work, Some(UpdateWork::Check)));
+        assert!(state.begin_startup_check().is_none());
+        state.fail("offline".into());
+        assert!(
+            state
+                .set_auto_update_enabled(true, |_| panic!("duplicate write"))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(state.status.phase, UpdatePhase::Failed);
+    }
 
     #[test]
     fn competing_checks_and_install_attempts_do_not_start_another_task() {
@@ -353,9 +522,9 @@ mod tests {
         let failed = state.fail("offline".into());
         assert!(state.begin_download().is_err());
         let retry = state.begin_check().unwrap();
-        assert!(retry.revision > failed.revision);
-        assert_eq!(retry.phase, UpdatePhase::Checking);
-        assert!(retry.error.is_none());
+        assert!(retry.status.revision > failed.revision);
+        assert_eq!(retry.status.phase, UpdatePhase::Checking);
+        assert!(retry.status.error.is_none());
     }
 
     #[test]

@@ -2,16 +2,16 @@
 
 ## 自动更新
 
-有新版本时，左侧栏底部会出现 **{{ui:updater.available}}** 按钮，鼠标悬停可看到新版本号。
+Windows 应用在启动 2 秒后检查一次更新。默认情况下，发现新版后，左侧栏底部会显示 **{{ui:updater.available}}**。点击即可开始下载。
 
-1. 点击 **{{ui:updater.available}}**，应用在后台静默下载，按钮上显示下载进度。你可以继续正常使用，包括打本。
-2. 下载完成后自动校验、安装并重启应用。
-3. 如果中途失败，按钮会变为 **{{ui:updater.retry}}**，点击重试即可。
+在 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** 中开启 **{{ui:appSettings.behavior.autoUpdate}}**，以后发现新版就会自动下载。开启时如果已有新版，会直接下载。如果正在检查，会沿用本次结果。如果还没检查或上次显示已是最新版，会立即检查一次。
+
+侧栏会显示下载进度。校验通过后，应用立即安装并重启。关闭开关后，已经开始的下载和安装仍会完成。如果更新失败，点击侧栏的 **{{ui:updater.retry}}** 可以重试。
 
 更新会保留所有方案、主题、语音和历史记录。也可以随时从 [下载页](https://github.com/fudiyangjin/resonance-logs-cn/releases/latest) 下载安装包覆盖安装，同样不会丢失数据，只要**不删除用户设置目录**。
 
 > [!TIP]
-> 更新会重启应用，建议在两场战斗之间点击，而不是在 Boss 战中途。
+> 自动更新可能中断当前战斗记录。希望在两场战斗之间自行更新时，请保持自动更新关闭。
 
 ## 系统托盘
 

@@ -1,41 +1,9 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import {
-    UPDATE,
-    connectUpdates,
-    reportUpdateConnectionError,
-    requestUpdate,
-  } from "$lib/stores/update-store.svelte";
+  import { UPDATE, requestUpdate } from "$lib/stores/update-store.svelte";
   import Download from "virtual:icons/lucide/download";
   import LoaderCircle from "virtual:icons/lucide/loader-circle";
   import RefreshCw from "virtual:icons/lucide/refresh-cw";
-
-  let disconnect: (() => void) | undefined;
-  let connecting = false;
-  let disposed = false;
-
-  async function connect() {
-    if (connecting || disconnect) return;
-    connecting = true;
-    try {
-      const stop = await connectUpdates();
-      if (disposed) stop();
-      else disconnect = stop;
-    } catch (error) {
-      if (!disposed) reportUpdateConnectionError(error);
-    } finally {
-      connecting = false;
-    }
-  }
-
-  onMount(() => {
-    void connect();
-    return () => {
-      disposed = true;
-      disconnect?.();
-    };
-  });
 
   const status = $derived(UPDATE.status);
   const failed = $derived(
@@ -65,13 +33,10 @@
   const title = $derived(
     failed
       ? UPDATE.connectionError || status?.error || t("updater.retry")
-      : t("updater.hint", { version: status?.version ?? "" }),
+      : actionable
+        ? t("updater.hint", { version: status?.version ?? "" })
+        : label,
   );
-
-  async function activate() {
-    await connect();
-    if (disconnect) await requestUpdate();
-  }
 </script>
 
 {#if visible}
@@ -80,9 +45,9 @@
     class="inline-flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight text-primary transition-colors enabled:cursor-pointer enabled:hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
     class:text-destructive={failed}
     disabled={!actionable || UPDATE.requestPending}
-    onclick={activate}
+    onclick={requestUpdate}
     {title}
-    aria-label={`${label}. ${title}`}
+    aria-label={label === title ? label : `${label}. ${title}`}
     aria-busy={!actionable}
   >
     {#if failed}

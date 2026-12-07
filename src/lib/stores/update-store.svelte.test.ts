@@ -6,11 +6,18 @@ const mocks = vi.hoisted(() => ({
   getUpdateStatus: vi.fn(),
   checkForUpdates: vi.fn(),
   startUpdate: vi.fn(),
+  setAutoUpdateEnabled: vi.fn(),
 }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
 vi.mock("$lib/bindings", () => ({ commands: mocks }));
 
-import { UPDATE, connectUpdates, requestUpdate } from "./update-store.svelte";
+import {
+  UPDATE,
+  connectUpdates,
+  observeUpdates,
+  requestUpdate,
+  setAutoUpdateEnabled,
+} from "./update-store.svelte";
 
 function status(
   revision: number,
@@ -19,6 +26,7 @@ function status(
 ): UpdateStatus {
   return {
     revision,
+    autoUpdateEnabled: false,
     phase,
     version,
     downloadedBytes: 0,
@@ -31,10 +39,27 @@ beforeEach(() => {
   vi.resetAllMocks();
   UPDATE.status = null;
   UPDATE.requestPending = false;
+  UPDATE.preferencePending = false;
+  UPDATE.preferenceError = null;
   UPDATE.connectionError = null;
 });
 
 describe("update status connection", () => {
+  it("releases a late subscription when the main layout unmounts without starting work", async () => {
+    const stop = vi.fn();
+    mocks.listen.mockResolvedValue(stop);
+    mocks.getUpdateStatus.mockResolvedValue({
+      ...status(3, "available", "1.0.0"),
+      autoUpdateEnabled: true,
+    });
+    const dispose = observeUpdates();
+    dispose();
+    await vi.waitFor(() => expect(stop).toHaveBeenCalledOnce());
+    expect(UPDATE.status?.autoUpdateEnabled).toBe(true);
+    expect(mocks.setAutoUpdateEnabled).not.toHaveBeenCalled();
+    expect(mocks.startUpdate).not.toHaveBeenCalled();
+  });
+
   it("keeps a newer event when the initial snapshot arrives late", async () => {
     let onStatus!: (event: { payload: UpdateStatus }) => void;
     let resolveSnapshot!: (value: UpdateStatus) => void;
@@ -81,6 +106,43 @@ describe("update status connection", () => {
     expect(UPDATE.status?.downloadedBytes).toBe(4096);
     expect(UPDATE.status?.totalBytes).toBeNull();
     expect(mocks.startUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("automatic update preference", () => {
+  it("keeps the accepted preference and progress when an older command reply arrives", async () => {
+    UPDATE.status = {
+      ...status(5, "downloading", "1.0.0"),
+      autoUpdateEnabled: true,
+    };
+    mocks.setAutoUpdateEnabled.mockResolvedValue({
+      status: "ok",
+      data: status(3, "checking"),
+    });
+    await Promise.all([setAutoUpdateEnabled(true), setAutoUpdateEnabled(true)]);
+    expect(mocks.setAutoUpdateEnabled).toHaveBeenCalledOnce();
+    expect(UPDATE.status.autoUpdateEnabled).toBe(true);
+    expect(UPDATE.status.phase).toBe("downloading");
+    expect(UPDATE.preferencePending).toBe(false);
+  });
+
+  it("shows a save failure by the switch and accepts a successful retry", async () => {
+    UPDATE.status = status(1, "available", "1.0.0");
+    mocks.setAutoUpdateEnabled.mockResolvedValueOnce({
+      status: "error",
+      error: "disk full",
+    });
+    await setAutoUpdateEnabled(true);
+    expect(UPDATE.status.autoUpdateEnabled).toBe(false);
+    expect(UPDATE.preferenceError).toBe("disk full");
+    expect(UPDATE.connectionError).toBeNull();
+    mocks.setAutoUpdateEnabled.mockResolvedValueOnce({
+      status: "ok",
+      data: { ...status(2, "downloading", "1.0.0"), autoUpdateEnabled: true },
+    });
+    await setAutoUpdateEnabled(true);
+    expect(UPDATE.status.autoUpdateEnabled).toBe(true);
+    expect(UPDATE.preferenceError).toBeNull();
   });
 });
 

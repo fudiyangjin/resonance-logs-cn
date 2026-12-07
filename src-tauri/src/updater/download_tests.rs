@@ -13,7 +13,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use ed25519_dalek::{Signer, SigningKey};
 use tauri_plugin_updater::UpdaterExt;
 
-use super::{UpdatePhase, UpdateState};
+use super::{UpdatePhase, UpdateState, UpdateWork};
 
 fn sign_fixture(bytes: &[u8]) -> (String, String) {
     let key = SigningKey::from_bytes(&[17; 32]);
@@ -145,13 +145,61 @@ async fn missing_length_download_and_corrupt_installer_leave_exit_hook_untouched
     assert!(!exited.load(Ordering::Relaxed));
 
     let mut state = UpdateState::default();
-    state.release = Some(release);
+    state.release = Some(Arc::new(release));
     state.status.version = Some("99.0.0".into());
     state.transition(UpdatePhase::Available);
     assert!(state.begin_download().unwrap().is_some());
     assert!(state.begin_download().unwrap().is_none());
     state.fail("invalid installer".into());
     assert!(state.begin_download().unwrap().is_some());
+}
+
+#[tokio::test]
+async fn latest_preference_claims_a_release_once_and_leaves_active_downloads_running() {
+    let (release, _) = fixture_release(vec![], &[], 200).await;
+    let mut state = UpdateState::default();
+    state.begin_check().unwrap();
+    let enabled = state
+        .set_auto_update_enabled(true, |_| Ok(()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(enabled.status.phase, UpdatePhase::Checking);
+    assert!(enabled.work.is_none());
+    let mut enabled_at_completion = UpdateState::default();
+    enabled_at_completion
+        .set_auto_update_enabled(true, |_| Ok(()))
+        .unwrap();
+    let automatic = enabled_at_completion.finish_check(Some(release.clone()));
+    assert!(matches!(automatic.work, Some(UpdateWork::Download(_))));
+    assert!(enabled_at_completion.begin_download().unwrap().is_none());
+
+    state.set_auto_update_enabled(false, |_| Ok(())).unwrap();
+    let available = state.finish_check(Some(release));
+    assert_eq!(available.status.phase, UpdatePhase::Available);
+    assert!(available.work.is_none());
+    let automatic = state
+        .set_auto_update_enabled(true, |_| Ok(()))
+        .unwrap()
+        .unwrap();
+    assert!(matches!(automatic.work, Some(UpdateWork::Download(_))));
+    assert!(state.begin_download().unwrap().is_none());
+    let disabled = state
+        .set_auto_update_enabled(false, |_| Ok(()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(disabled.status.phase, UpdatePhase::Downloading);
+    assert!(disabled.work.is_none());
+    state.fail("offline".into());
+    let enabled = state
+        .set_auto_update_enabled(true, |_| Ok(()))
+        .unwrap()
+        .unwrap();
+    assert!(enabled.work.is_none());
+    assert_eq!(enabled.status.phase, UpdatePhase::Failed);
+    assert!(matches!(
+        state.begin_download().unwrap().unwrap().work,
+        Some(UpdateWork::Download(_))
+    ));
 }
 
 #[tokio::test]

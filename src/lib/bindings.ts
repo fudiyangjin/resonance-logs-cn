@@ -21,6 +21,14 @@ async startUpdate() : Promise<Result<UpdateStatus, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async setAutoUpdateEnabled(enabled: boolean) : Promise<Result<UpdateStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_auto_update_enabled", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async pullLiveWindowFrame(request: LiveWindowFrameRequest) : Promise<Result<LiveWindowFrame, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("pull_live_window_frame", { request }) };
@@ -2326,7 +2334,7 @@ export type TrainingDummyPhase = "idle" | "armed" | "running" | "finished"
 export type TrainingDummyState = { phase: TrainingDummyPhase }
 export type TrainingLockPolicy = "eliteDummies" | "firstMonster"
 export type UpdatePhase = "idle" | "checking" | "upToDate" | "available" | "downloading" | "verifying" | "installing" | "failed"
-export type UpdateStatus = { revision: number; phase: UpdatePhase; version: string | null; downloadedBytes: number; totalBytes: number | null; error: string | null }
+export type UpdateStatus = { revision: number; autoUpdateEnabled: boolean; phase: UpdatePhase; version: string | null; downloadedBytes: number; totalBytes: number | null; error: string | null }
 /**
  * A single generated take (WAV) for a phrase, using a specific profile/model/params.
  */

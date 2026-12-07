@@ -64,6 +64,7 @@ fn api_builder() -> Builder<tauri::Wry> {
         updater::get_update_status,
         updater::check_for_updates,
         updater::start_update,
+        updater::set_auto_update_enabled,
         live::ipc::commands::pull_live_window_frame,
         live::ipc::commands::pull_hud_frame,
         live::ipc::commands::set_live_pull_active,
@@ -214,7 +215,6 @@ pub fn run() {
         .manage(history_writer.clone())
         .manage(database::history_query::burst::BurstReviewCache::default())
         .manage(ExitOnClose::default())
-        .manage(updater::UpdateService::default())
         .manage(team_share::TeamShareService::new(
             team_net,
             std::sync::Arc::clone(&credentials),
@@ -272,11 +272,6 @@ pub fn run() {
             }
             let history_limit = crate::database::load_history_retention_limit(&app_handle);
             crate::database::startup_maintenance(history_limit);
-
-            #[cfg(windows)]
-            {
-                updater::schedule_startup_check(app_handle.clone());
-            }
 
             // Install panic hook to create a crash dump file when the app panics.
             // This is installed after logs so we can use the configured logger.

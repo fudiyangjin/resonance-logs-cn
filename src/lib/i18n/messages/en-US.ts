@@ -347,6 +347,10 @@ export const enUSMessages = {
   "appSettings.language.title": "Language",
   "appSettings.language.description": "Switch the interface display language.",
   "appSettings.behavior.title": "App Behavior",
+  "appSettings.behavior.autoUpdate": "Automatic updates",
+  "appSettings.behavior.autoUpdateDescription":
+    "Download and install new versions automatically. The app restarts immediately after installation, which may interrupt the current combat record.",
+  "appSettings.behavior.autoUpdateSaveFailed": "Could not save the automatic update setting: {error}",
   "appSettings.behavior.exitOnClose": "Exit when the close button is clicked",
   "appSettings.behavior.exitOnCloseDescription":
     "When enabled, clicking the main window's close button exits the entire app instead of hiding it to the system tray. This setting takes effect after the next launch.",

@@ -345,6 +345,10 @@ export const jaJPMessages = {
   "appSettings.language.description":
     "インターフェースの表示言語を切り替えます。",
   "appSettings.behavior.title": "アプリの動作",
+  "appSettings.behavior.autoUpdate": "自動更新",
+  "appSettings.behavior.autoUpdateDescription":
+    "新しいバージョンを自動でダウンロードしてインストールします。インストール後すぐにアプリが再起動するため、進行中の戦闘記録が中断されることがあります。",
+  "appSettings.behavior.autoUpdateSaveFailed": "自動更新の設定を保存できませんでした：{error}",
   "appSettings.behavior.exitOnClose": "閉じるボタンでアプリを終了する",
   "appSettings.behavior.exitOnCloseDescription":
     "有効にすると、メインウィンドウの閉じるボタンをクリックした際に、システムトレイへ隠さずアプリ全体を終了します。この設定は次回起動後に反映されます。",

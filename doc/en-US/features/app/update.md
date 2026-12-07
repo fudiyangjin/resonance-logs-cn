@@ -2,16 +2,16 @@
 
 ## Auto update
 
-When a new version is available, an **{{ui:updater.available}}** button appears at the bottom of the left sidebar; hover over it to see the new version number.
+On Windows, the app checks for updates once, two seconds after startup. By default, **{{ui:updater.available}}** appears at the bottom of the left sidebar when a new version is found. Click it to start the download.
 
-1. Click **{{ui:updater.available}}**. The app downloads the update silently in the background and shows the download progress on the button. You can keep using the app normally, including running dungeons.
-2. When the download finishes, the app verifies and installs it, then restarts automatically.
-3. If it fails partway, the button changes to **{{ui:updater.retry}}**; click it to try again.
+Turn on **{{ui:appSettings.behavior.autoUpdate}}** under **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** to download new versions automatically. Turning it on downloads an available update, uses a check already in progress, or starts a new check if the app is idle or up to date.
+
+The sidebar shows download progress. After verification, the app installs the update and restarts immediately. Turning the switch off allows an active download or installation to finish. If an update fails, click **{{ui:updater.retry}}** in the sidebar to try again.
 
 Updating keeps all your loadouts, themes, voice and history. You can also download the installer from the [download page](https://github.com/fudiyangjin/resonance-logs-cn/releases/latest) at any time and install over the existing version; this doesn't lose data either, as long as you **don't delete the user settings folder**.
 
 > [!TIP]
-> Updating restarts the app, so it's best to click it between fights rather than in the middle of a Boss fight.
+> An automatic restart can interrupt the current combat record. Leave automatic updates off if you prefer to install updates between fights.
 
 ## System tray
 

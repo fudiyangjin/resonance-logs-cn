@@ -32,6 +32,7 @@
     refreshVoiceStatus,
   } from "$lib/stores/voice-store.svelte";
   import ToolSidebar from "./tool-sidebar.svelte";
+  import { observeUpdates } from "$lib/stores/update-store.svelte";
   import ChangelogModal from "$lib/components/ChangelogModal.svelte";
   import FirstRunLoadoutModal from "$lib/components/FirstRunLoadoutModal.svelte";
   import {
@@ -47,6 +48,8 @@
   import { Toaster, toast } from "svelte-sonner";
 
   let { children } = $props();
+
+  onMount(observeUpdates);
 
   onMount(() => {
     void startShareImports().catch((error) => console.error("[share] could not load import records", error));
