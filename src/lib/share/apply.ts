@@ -16,6 +16,7 @@ import { refId, type ApplyCtx, type ProfileSet } from "./types";
 import { importBinding, mapPhraseBindings } from "./voice";
 
 export type ApplyOptions = {
+  trace?: import("./import-history").ImportWrites;
   adoptedMonsterBuffs?: ReadonlySet<string> | undefined;
   /** Play the author's custom audio (all clips) instead of the player's voice. */
   useAuthorAudio: boolean;
@@ -70,7 +71,9 @@ export function applyPlan(
         ...pickFields(kind.extract(draft, key), kind.placement),
       };
     }
-    kind.apply(draft, key, data, ctx);
+    const apply = (set: ProfileSet) => kind.apply(set, key, data, ctx);
+    if (options.trace) options.trace.apply(draft, row, apply);
+    else apply(draft);
   }
   return normalizeProfileSet(draft);
 }

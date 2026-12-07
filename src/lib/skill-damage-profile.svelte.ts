@@ -121,9 +121,12 @@ export function addSkillDamageFont(name: string, dataUrl: string): string {
 }
 
 /** Drops fonts no profile references any more. */
-export function pruneUnusedSkillDamageFonts(): void {
+export function pruneUnusedSkillDamageFonts(
+  pending: readonly string[] = [],
+): void {
   const state = SETTINGS.skillDamageFonts.state;
   const used = referencedSkillDamageFontIds(profiles());
+  for (const id of [...(state.undoFontIds ?? []), ...pending]) used.add(id);
   if (state.fonts.every((font) => used.has(font.id))) return;
   state.fonts = state.fonts.filter((font) => used.has(font.id));
 }

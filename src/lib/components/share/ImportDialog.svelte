@@ -15,6 +15,8 @@
   import * as Dialog from "$lib/components/ui/dialog";
   import { Button } from "$lib/components/ui/button";
   import ItemTree from "$lib/components/share/ItemTree.svelte";
+  import UndoImport from "./UndoImport.svelte";
+  import { importHistory } from "$lib/share/history";
   import { commands, type MarketListing } from "$lib/bindings";
   import { frameLabel, localLayoutFrame } from "$lib/hud-layout/local-frame";
   import { getLocale, t } from "$lib/i18n/index.svelte";
@@ -42,6 +44,7 @@
     initialText = null,
     share = null,
     update = null,
+    preferredLoadout = null,
   }: {
     open: boolean;
     /** Bundle text to open right away (a picked file). */
@@ -50,6 +53,7 @@
     share?: OpenedShare | null;
     /** Offer a newer version of this earlier import. */
     update?: ShareImportRecord | null;
+    preferredLoadout?: string | null;
   } = $props();
 
   type Stage = "source" | "plan" | "done";
@@ -60,6 +64,7 @@
   let otherId = $state("");
   let useAuthorAudio = $state(true);
   let outcome = $state.raw<ImportOutcome | null>(null);
+  const undone = $derived(outcome && importHistory().some((r) => r.id === outcome?.historyId && r.undone));
   /** Voice bindings the import wrote, counted before the plan changes. */
   let doneVoice = $state(0);
   /** The import wrote positions moved onto this machine's game window. */
@@ -119,6 +124,15 @@
   });
   const missingPanels = $derived((resolved?.rows ?? []).filter(row => unfit.has(row.origin) && isMonsterPanelPresentation(row.kind)).length);
   const edited = $derived(plan && updating ? localEdits(plan, updating) : new Set<string>());
+  const restoreRows = $derived(resolved?.rows.filter((r) => resolved.auto.has(r.origin) && edited.has(r.origin)) ?? []);
+  let restoreDeps = $derived.by<string[]>(() => {
+    void targetKey;
+    void selected;
+    return [];
+  });
+  function confirmRestore(origin: string, checked: boolean) {
+    restoreDeps = checked ? [...restoreDeps, origin] : restoreDeps.filter((id) => id !== origin);
+  }
   /** Loadouts sharing a profile the selected items change: merging changes them too. */
   const sharedWith = $derived.by(() => {
     const loadout = target?.mode === "merge" ? findLoadout(target.loadoutId) : undefined;
@@ -138,8 +152,8 @@
             if (edited.has(item.id) && item.kind === "monster.buffPanel" && !selected.has(item.id)) {
               return { ...item, warning: t("monsterBuffPanel.localEdit") };
             }
-            if (edited.has(item.id) && selected.has(item.id)) {
-              return { ...item, warning: t("share.market.imported.localEdit") };
+            if (edited.has(item.id)) {
+              return { ...item, warning: t(selected.has(item.id) || resolved?.auto.has(item.id) ? "share.market.imported.localEdit" : "share.history.localKept") };
             }
             return item;
           }),
@@ -204,11 +218,12 @@
     targetMode = result.read.bundle.meta.whole ? "new" : "current";
     otherId = loadouts.find((item) => item.id !== current?.id)?.id ?? "";
     // An update goes back into the loadout the share was imported into.
-    if (update && loadouts.some((item) => item.id === update.loadoutId)) {
-      if (update.loadoutId === current?.id) targetMode = "current";
+    const preferred = update?.loadoutId ?? preferredLoadout;
+    if (preferred && loadouts.some((item) => item.id === preferred)) {
+      if (preferred === current?.id) targetMode = "current";
       else {
         targetMode = "other";
-        otherId = update.loadoutId;
+        otherId = preferred;
       }
     }
     useAuthorAudio = true;
@@ -240,21 +255,19 @@
     busy = true;
     try {
       doneVoice = counts.voice;
-      const result = await runImport({ opened, target, selected, adoptedMonsterBuffs, useAuthorAudio, record: updating });
+      const result = await runImport({
+        opened, target, selected, adoptedMonsterBuffs, useAuthorAudio,
+        record: updating, listing: fromShare, restoreDeps: new Set(restoreDeps),
+      });
       if (!result) {
         toast.error(t("share.import.failed"));
         return;
       }
       outcome = result;
+      if (!result.saved) toast.warning(t("share.history.saveFailed"));
       doneRelayout = opened.relayout !== null && writesMovedPlacement(result.plan, opened.unpacked.moved, result.rows);
       stage = "done";
       if (fromShare) {
-        recordShareImport({
-          listing: fromShare,
-          rows: result.rows,
-          bundle: opened.read.bundle,
-          loadoutId: result.loadoutId,
-        });
         // Best effort: a failed count must not look like a failed import.
         void commands.marketRecordImport(fromShare.id, fromShare.rev).catch(() => {});
       }
@@ -408,6 +421,13 @@
             </fieldset>
           {/if}
           <ItemTree {sections} {selected} auto={resolved?.auto ?? new Set()} onchange={changeSelection} />
+          {#each restoreRows as row (row.origin)}
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={restoreDeps.includes(row.origin)}
+                onchange={(e) => confirmRestore(row.origin, e.currentTarget.checked)} />
+              {t("share.history.restoreDep", { name: row.title })}
+            </label>
+          {/each}
         {/if}
         {#if counts.unsupported > 0}
           <p class="text-xs text-amber-400">{t("share.import.unsupported", { count: counts.unsupported })}</p>
@@ -422,6 +442,7 @@
           <p class="text-xs text-amber-400">{t("share.import.unfitCount", { count: unfit.size - missingPanels })}</p>
         {/if}
       {:else if stage === "done" && outcome}
+        {#if !undone}
         <div class="space-y-2 text-sm">
           <p class="text-foreground">
             {t("share.done.summary", { added: outcome.added, replaced: outcome.replaced })}
@@ -439,6 +460,8 @@
             <p class="text-amber-400">{t("share.done.failedClips", { count: outcome.failedClips })}</p>
           {/if}
         </div>
+        {/if}
+        <UndoImport id={outcome.historyId} />
       {/if}
     </div>
 
@@ -456,15 +479,15 @@
             {t("share.import.skipVersion", { rev: fromShare.rev })}
           </Button>
         {:else}
-          <Button disabled={busy || !plan || (resolved?.rows.length ?? 0) === 0} onclick={doImport}>
+          <Button disabled={busy || !plan || (resolved?.rows.length ?? 0) === 0 || restoreRows.some((r) => !restoreDeps.includes(r.origin))} onclick={doImport}>
             {t("share.import.confirm")}
           </Button>
         {/if}
       {:else if stage === "done"}
-        {#if doneRelayout && outcome?.loadoutId === current?.id}
+        {#if !undone && doneRelayout && outcome?.loadoutId === current?.id}
           <Button variant="outline" onclick={viewLayout}>{t("share.done.viewLayout")}</Button>
         {/if}
-        {#if doneVoice > 0}
+        {#if !undone && doneVoice > 0}
           <Button
             variant="outline"
             onclick={() => {

@@ -25,6 +25,7 @@
   } from "$lib/runtime-monitor-sync";
   import { startVoiceRuntimeSync } from "$lib/voice/sync.svelte";
   import { onMount, untrack } from "svelte";
+  import { archiveRemovedImports, startShareImports } from "$lib/share/imports.svelte";
   import { initBuffIconDir } from "$lib/buff-icon-dir.svelte";
   import {
     ensureVoiceListeners,
@@ -46,6 +47,11 @@
   import { Toaster, toast } from "svelte-sonner";
 
   let { children } = $props();
+
+  onMount(() => {
+    void startShareImports().catch((error) => console.error("[share] could not load import records", error));
+  });
+  $effect(archiveRemovedImports);
 
   $effect.pre(() => {
     (async () => {

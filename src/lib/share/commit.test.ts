@@ -7,6 +7,9 @@ import {
   type Loadout,
 } from "$lib/settings-store";
 import { applyPlan } from "./apply";
+import { ImportWrites, receiptData } from "./import-history";
+import { previewUndo, saveReceipt, undoImport } from "./history";
+import { pruneUnusedSkillDamageFonts } from "$lib/skill-damage-profile.svelte.js";
 import {
   changedParts,
   commitImport,
@@ -73,6 +76,63 @@ function runImport(target: ImportTarget, origins?: string[]) {
 describe("commit", () => {
   beforeEach(() => {
     reset();
+  });
+
+  it("retains replaced font bytes for undo and rechecks a stale preview", () => {
+    const loadout = findLoadout("loadout_a")!;
+    const group = SETTINGS.monitoring.state.skillDamage.profiles.find(
+      (p) => p.id === loadout.damageProfileId,
+    )!.groups[0]!;
+    group.fontId = "old-font";
+    SETTINGS.skillDamageFonts.state.fonts = [
+      { id: "old-font", name: "Local", dataUrl: "data:font/woff2;base64,AAAA" },
+    ];
+    const before = readProfileSet(loadout)!;
+    const source = richProfileSet();
+    source.damage.groups[0]!.id = group.id;
+    const plan = planImport(unpackBundle(wholeBundle(source)), before, {
+      mode: "merge",
+    });
+    const { rows } = resolveSelection(
+      plan,
+      new Set(["damage.group|" + group.id]),
+    );
+    const trace = new ImportWrites();
+    const draft = applyPlan(plan, rows, {
+      useAuthorAudio: false,
+      clipPhraseIds: null,
+      resolveFontId: () => null,
+      trace,
+    });
+    commitImport({ mode: "merge", loadoutId: loadout.id }, draft, [], {
+      retainFonts: ["old-font"],
+    });
+    const after = readProfileSet(loadout)!;
+    const id = "test-font-undo";
+    saveReceipt(
+      {
+        id,
+        time: 1,
+        title: "Font",
+        target: loadout,
+        created: false,
+        previous: null,
+        fonts: ["old-font"],
+        ...receiptData(before, after, rows, trace),
+      },
+      after,
+    );
+    pruneUnusedSkillDamageFonts();
+    expect(SETTINGS.skillDamageFonts.state.fonts).toHaveLength(1);
+    const preview = previewUndo(id)!;
+    const installed = SETTINGS.monitoring.state.skillDamage.profiles.find(
+      (p) => p.id === loadout.damageProfileId,
+    )!.groups[0]!;
+    installed.layout.x += 10;
+    expect(undoImport(id, false, preview.token)).toBe(false);
+    expect(undoImport(id, false, previewUndo(id)!.token)).toBe(true);
+    expect(readProfileSet(loadout)!.damage.groups[0]?.fontId).toBe("old-font");
+    expect(SETTINGS.skillDamageFonts.state.undoFontIds).toEqual([]);
   });
 
   it("writes into the active loadout through the mirror", () => {

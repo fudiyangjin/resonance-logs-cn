@@ -26,13 +26,13 @@
   import { Input } from "$lib/components/ui/input";
   import { Skeleton } from "$lib/components/ui/skeleton";
   import { localLayoutFrame } from "$lib/hud-layout/local-frame";
-  import { formatDateTime, t } from "$lib/i18n/index.svelte";
+  import { formatDateTime, getLocale, t } from "$lib/i18n/index.svelte";
   import { LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout, findLoadout } from "$lib/loadouts.svelte.js";
   import { SETTINGS } from "$lib/settings-store";
   import type { ImportTarget } from "$lib/share/commit";
   import type { ShareImportRecord } from "$lib/share/imports";
-  import { findShareImport } from "$lib/share/imports.svelte";
+  import { findShareImport, shareImports } from "$lib/share/imports.svelte";
   import {
     authorLabel,
     blobUrl,
@@ -91,6 +91,12 @@
   const blobBase = $derived(marketBlobBase());
   /** The earlier import as it is now: an update or a skip moves it on. */
   const record = $derived(update ? findShareImport(update.listingId, update.loadoutId) : null);
+  const destinations = $derived(shareImports()
+    .filter((r) => r.listingId === listing?.id)
+    .flatMap((r) => {
+      const loadout = findLoadout(r.loadoutId);
+      return loadout ? [loadout.name] : [];
+    }));
   /** The contents are compared with the loadout an import would go into by default. */
   const target = $derived.by<ImportTarget | null>(() => {
     if (record && findLoadout(record.loadoutId)) return { mode: "merge", loadoutId: record.loadoutId };
@@ -272,6 +278,11 @@
             {newer ? t("share.market.detail.importUpdate") : t("share.market.detail.import")}
           </Button>
           <p class="text-muted-foreground text-xs">{t("share.market.detail.importHint")}</p>
+          {#if destinations.length}
+            <p class="text-muted-foreground break-words text-xs">
+              {t("share.market.imported.loadout", { name: new Intl.ListFormat(getLocale()).format(destinations) })}
+            </p>
+          {/if}
         </div>
 
         <dl class="border-border/60 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-lg border p-3 text-xs">

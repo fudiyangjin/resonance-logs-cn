@@ -131,7 +131,11 @@ export type SkillDamageState = { profiles: SkillDamageProfile[] };
 
 export type SkillDamageFont = { id: string; name: string; dataUrl: string };
 
-export type SkillDamageFontsState = { fonts: SkillDamageFont[] };
+export type SkillDamageFontsState = {
+  fonts: SkillDamageFont[];
+  /** Fonts still referenced by a reversible local import. */
+  undoFontIds?: string[];
+};
 
 export const SKILL_DAMAGE_DURATION_MS = {
   min: 100,

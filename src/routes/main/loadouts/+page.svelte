@@ -44,7 +44,16 @@
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import LoadoutPresetCard from "$lib/components/LoadoutPresetCard.svelte";
   import ImportDialog from "$lib/components/share/ImportDialog.svelte";
+  import ImportHistory from "$lib/components/share/ImportHistory.svelte";
+  import HistoryIcon from "virtual:icons/lucide/history";
   import PublishDialog from "$lib/components/share/PublishDialog.svelte";
+
+  let historyOpen = $state(false);
+  let historyTarget = $state<string | null>(null);
+  function showHistory(id: string | null) {
+    historyTarget = id;
+    historyOpen = true;
+  }
 
   const loadouts = $derived(listLoadouts());
   const active = $derived(activeLoadout());
@@ -183,6 +192,7 @@
 
 <PublishDialog bind:open={publishOpen} loadoutId={publishLoadoutId} />
 <ImportDialog bind:open={importOpen} />
+<ImportHistory bind:open={historyOpen} target={historyTarget} />
 
 <div class="space-y-6">
   <PageHeader
@@ -194,6 +204,10 @@
       <Button variant="outline" onclick={() => (importOpen = true)}>
         <UploadIcon aria-hidden="true" />
         {t("loadout.page.importButton")}
+      </Button>
+      <Button variant="outline" onclick={() => showHistory(null)}>
+        <HistoryIcon aria-hidden="true" class="size-4" />
+        {t("share.history.title")}
       </Button>
       <Button onclick={handleNewLoadout}>
         <PlusIcon aria-hidden="true" />
@@ -234,7 +248,7 @@
         <div
           class="border-border/60 bg-muted/20 space-y-3 rounded-lg border p-3.5"
         >
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex min-w-0 items-center gap-2.5">
               {#if isActive}
                 <span
@@ -256,7 +270,7 @@
                 />
               {/if}
             </div>
-            <div class="flex shrink-0 items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               {#if !isActive}
                 <button
                   type="button"
@@ -289,6 +303,9 @@
               >
                 <DownloadIcon class="h-3.5 w-3.5" />
               </button>
+              <Button size="sm" variant="ghost" title={t("share.history.title")} aria-label={t("share.history.title")} onclick={() => showHistory(loadout.id)}>
+                <HistoryIcon aria-hidden="true" class="size-4" />
+              </Button>
               <button
                 type="button"
                 title={t("loadout.page.delete")}

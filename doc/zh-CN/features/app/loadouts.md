@@ -53,7 +53,7 @@
 > 语音只带绑定和文字，导入后用你自己的音色生成：在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 中点 **{{ui:voice.bindings.generateMissing}}**。作者在短语库里导入的自定义音频（录音、音效）可以选择全部附带；导入时可以选 **{{ui:share.import.audioAuthor}}** 或 **{{ui:share.import.audioMine}}**。
 
 > [!TIP]
-> 导入会直接改动目标配装，没有撤销。想先试试又不想动现有配置时，导入为 **{{ui:share.import.targetNew}}**，不合适直接删除这个配装。
+> 在 **{{ui:share.history.title}}** 中可以撤销最近 20 次导入。补充导入只撤销本次接受的内容。已调整位置或大小的新增面板默认保留，确认时也可以一并移除。
 
 ### 分享码
 
@@ -79,7 +79,7 @@
 - **公开自己的方案**：生成分享码时勾选 **{{ui:share.market.publish.public}}** 并加上标签，或在 **{{ui:share.market.tabs.mine}}** 中点 **{{ui:share.market.mine.makePublic}}**。第一次公开要经过审核，期间显示「{{ui:share.market.status.pending}}」，分享码照常可用；通过后改标题、标签或发新版本都直接生效。没通过时会显示原因，修改后可以再次申请；不想公开了点 **{{ui:share.market.mine.makeUnlisted}}**。
 - **截图**：公开的方案可以在「{{ui:share.market.images.label}}」里加最多 4 张截图（选文件、拖入或 Ctrl+V 粘贴），上传前请遮挡角色名、UID 和聊天内容；之后在 **{{ui:share.market.tabs.mine}}** 编辑时可以换图，立即生效。只用分享码的方案不能带截图。
 - **作者昵称**：在 **{{ui:share.market.tabs.mine}}** 顶部设置，公开的方案上显示昵称而不是「玩家#xxxxxx」。
-- **更新**：从分享码或方案市场导入过的方案列在 **{{ui:share.market.tabs.imported}}** 中。作者发布新版本后点 **{{ui:share.market.imported.viewUpdate}}** 打开详情页，再点 **{{ui:share.market.detail.importUpdate}}**：向导只预选作者改过和新增的条目，你自己改过的条目标有「{{ui:share.market.imported.localEdit}}」，想保留就取消勾选。
+- **更新**：**{{ui:share.market.tabs.imported}}** 按配装汇总分享。点 **{{ui:share.market.imported.viewUpdate}}** 查看作者的新版本。你修改或删除的条目默认不勾选。某个分享在这套配装中的条目全部移除后，会停止更新提醒，仍可从导入历史重新打开。
 
 分享流程见 [例：把方案分享给队友](./examples/share-loadout.md)，找方案见 [例：在方案市场找方案](./examples/find-loadout.md)。
 

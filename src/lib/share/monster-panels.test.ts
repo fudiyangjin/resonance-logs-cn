@@ -234,9 +234,7 @@ describe("monster panel sharing", () => {
     );
     next = prepare(source, target, [panel]);
     expect(localEdits(next.plan, record)).toEqual(new Set([refId(panel)]));
-    expect(updateSelection(next.plan, next.bundle, record)).toEqual(
-      new Set([refId(panel)]),
-    );
+    expect(updateSelection(next.plan, next.bundle, record).size).toBe(0);
     const updated = applyPlan(next.plan, next.rows, options);
     expect(updated.monster.monsterBuffPanels).toHaveLength(2);
     expect(updated.monster.monsterBuffPanels[1]).toMatchObject({

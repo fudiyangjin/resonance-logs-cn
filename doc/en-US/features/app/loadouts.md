@@ -53,7 +53,7 @@ Sharing one monster buff includes its source, alias, alert and voice settings. A
 > Voice lines travel as bindings and text, and you generate them with your own voice: click **{{ui:voice.bindings.generateMissing}}** in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}**. Custom audio the author imported into the phrase library (recordings, sound effects) can come along as a whole; when importing you choose **{{ui:share.import.audioAuthor}}** or **{{ui:share.import.audioMine}}**.
 
 > [!TIP]
-> An import changes the target loadout directly and cannot be undone. To try a share without touching your setup, import it as a **{{ui:share.import.targetNew}}** and delete that loadout if it doesn't fit.
+> Open **{{ui:share.history.title}}** to undo any of the last 20 imports. Undoing a supplementary import restores only the changes accepted in that operation. New panels you moved or resized are kept by default. You can include them in the removal when confirming.
 
 ### Share codes
 
@@ -79,7 +79,7 @@ Once the public market is open, the **{{ui:routes.tools.market}}** page gets a *
 - **List your own**: tick **{{ui:share.market.publish.public}}** and add tags when creating a share code, or click **{{ui:share.market.mine.makePublic}}** under **{{ui:share.market.tabs.mine}}**. The first time is reviewed; meanwhile it shows “{{ui:share.market.status.pending}}” and the share code works. Once approved, new titles, tags and versions apply right away. If it isn't approved you see why and can ask again; **{{ui:share.market.mine.makeUnlisted}}** takes it off the market.
 - **Screenshots**: a public share can carry up to 4 screenshots under “{{ui:share.market.images.label}}” (pick files, drop them, or paste with Ctrl+V). Hide character names, UIDs and chat first. You can change them when editing under **{{ui:share.market.tabs.mine}}**, and the change shows at once. Shares that use a code only carry none.
 - **Author name**: set it at the top of **{{ui:share.market.tabs.mine}}**; public shares show it instead of “Player#xxxxxx”.
-- **Updates**: shares imported from a code or the market are listed under **{{ui:share.market.tabs.imported}}**. When the author publishes a new version, click **{{ui:share.market.imported.viewUpdate}}** to open the details page, then **{{ui:share.market.detail.importUpdate}}**: the wizard preselects only what the author changed or added. Items you edited yourself are marked “{{ui:share.market.imported.localEdit}}”; untick them to keep your version.
+- **Updates** appear under **{{ui:share.market.tabs.imported}}**, grouped by loadout. Choose **{{ui:share.market.imported.viewUpdate}}** to review a release. Items you edited or deleted start unchecked. Removing all of a share’s items from a loadout stops its update notifications for that loadout. You can reopen the share from import history.
 
 For the sharing workflow, see [Example: Share a loadout with teammates](./examples/share-loadout.md); to find shares, see [Example: Find a loadout in the public market](./examples/find-loadout.md).
 

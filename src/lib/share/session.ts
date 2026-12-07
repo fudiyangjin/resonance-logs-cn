@@ -22,14 +22,22 @@ import {
   VOICE,
 } from "$lib/stores/voice-store.svelte";
 import { applyPlan, unappliedRows } from "./apply";
+import { ImportWrites, receiptData } from "./import-history";
+import { persistImport, saveReceipt, startHistory } from "./history";
+import { findShareImport, recordShareImport } from "./imports.svelte";
+import { findLoadout } from "$lib/loadouts.svelte.js";
+import { clone, kindTitle } from "./kind";
 import {
   buildItems,
   buildShareBundle,
   readBundleText,
   type BundleReadResult,
 } from "./bundle";
-import { pinnedKeys, type ShareImportRecord } from "./imports";
-import { kindTitle } from "./kind";
+import {
+  pinnedKeys,
+  unconfirmedDependencies,
+  type ShareImportRecord,
+} from "./imports";
 import {
   commitImport,
   fontResolver,
@@ -197,6 +205,8 @@ export function planFor(
 }
 
 export type ImportRequest = {
+  listing?: MarketListing | null;
+  restoreDeps?: ReadonlySet<string>;
   adoptedMonsterBuffs?: ReadonlySet<string>;
   opened: OpenedBundle;
   target: ImportTarget;
@@ -208,6 +218,8 @@ export type ImportRequest = {
 };
 
 export type ImportOutcome = {
+  historyId: string;
+  saved: boolean;
   loadoutId: string;
   /** The plan the import was applied from, and the rows the loadout took. */
   plan: ImportPlan;
@@ -256,11 +268,18 @@ export async function runImport(
   request: ImportRequest,
 ): Promise<ImportOutcome | null> {
   const { opened, target, selected, useAuthorAudio, record } = request;
+  await startHistory();
   await ensureVoiceCatalog();
   const clipPhraseIds = new Map<string, string>();
   let failedClips = 0;
   const first = planFor(opened, target, record);
   if (!first) return null;
+  const acceptedDeps = (p: ImportPlan) =>
+    !record ||
+    unconfirmedDependencies(p, selected, record).every((row) =>
+      request.restoreDeps?.has(row.origin),
+    );
+  if (!acceptedDeps(first)) return null;
   if (useAuthorAudio) {
     const { rows } = resolveSelection(first, selected);
     const clips = new Set(rows.flatMap((row) => row.clips));
@@ -276,9 +295,19 @@ export async function runImport(
 
   const plan = planFor(opened, target, record);
   if (!plan) return null;
+  if (
+    request.listing &&
+    target.mode === "merge" &&
+    findShareImport(request.listing.id, target.loadoutId)?.importedAt !==
+      record?.importedAt
+  )
+    return null;
   const { rows } = resolveSelection(plan, selected);
+  if (!acceptedDeps(plan)) return null;
+  const trace = new ImportWrites();
   const fonts = fontResolver(plan.fonts);
   const draft = applyPlan(plan, rows, {
+    trace,
     adoptedMonsterBuffs: request.adoptedMonsterBuffs,
     useAuthorAudio,
     clipPhraseIds,
@@ -296,16 +325,68 @@ export async function runImport(
     !SETTINGS.loadouts.state.items.some(
       (item) => item.linkedTalentStageCfgId === spec,
     );
+  const retainFonts = [
+    ...new Set(
+      plan.target.damage.groups.flatMap((group) =>
+        group.fontId &&
+        draft.damage.groups.find((g) => g.id === group.id)?.fontId !==
+          group.fontId
+          ? [group.fontId]
+          : [],
+      ),
+    ),
+  ];
   const committed = commitImport(target, draft, fonts.fontsFor(draft), {
+    retainFonts,
     linkedTalentStageCfgId: specFree ? spec : null,
   });
   if (!committed) return null;
+  const loadout = findLoadout(committed.loadoutId)!;
+  const after = readProfileSet(loadout)!;
+  const before = clone(plan.target);
+  // A new loadout's default damage group is created by the app itself.
+  if (target.mode === "new" && !draft.damage.groups.length)
+    before.damage.groups = clone(after.damage.groups);
+  const ledger = receiptData(before, after, taken, trace, selected);
+  const historyId = crypto.randomUUID();
+  const listing = request.listing;
+  if (listing)
+    recordShareImport({
+      listing,
+      rows: taken,
+      bundle: opened.read.bundle,
+      loadoutId: loadout.id,
+      selected,
+      previous: record,
+    });
+  saveReceipt(
+    {
+      id: historyId,
+      time: Date.now(),
+      title: listing?.title || plan.meta.title || loadout.name,
+      target: clone(loadout),
+      created: target.mode === "new",
+      previous: record ? clone(record) : null,
+      ...(listing
+        ? { listing: { id: listing.id, rev: listing.rev, code: listing.code } }
+        : {}),
+      ...ledger,
+      fonts: retainFonts,
+    },
+    after,
+  );
   // Positions now follow this frame; edit mode compares against it.
   if (opened.relayout && !storedLayoutFrame()) {
     rememberLayoutFrame(opened.relayout.to);
   }
+  const saved = await persistImport().then(
+    () => true,
+    () => false,
+  );
   return {
     ...committed,
+    saved,
+    historyId,
     plan,
     rows: taken,
     added: taken.filter((row) => row.state === "new").length,

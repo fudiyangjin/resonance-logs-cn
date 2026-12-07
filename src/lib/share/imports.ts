@@ -11,7 +11,7 @@
  */
 import { keyIndex, withoutPlacement } from "./kind";
 import { itemHash } from "./market";
-import type { ImportPlan, PlanRow } from "./plan";
+import { resolveSelection, type ImportPlan, type PlanRow } from "./plan";
 import { expandRowStyleRefs } from "./row-styles";
 import { kindOf } from "./registry";
 import {
@@ -23,6 +23,8 @@ import {
 import { collectClipIds } from "./voice";
 
 export type ImportedItem = {
+  /** Original profile slot; a replacement slot may contain an unrelated item with the same key. */
+  profileId?: string;
   /** `kind|key` in the loadout. */
   ref: string;
   /** Hash of the author's item (bundle data). */
@@ -32,6 +34,9 @@ export type ImportedItem = {
 };
 
 export type ShareImportRecord = {
+  archived?: boolean;
+  /** Explicit selections. Automatic dependencies alone do not keep a subscription alive. */
+  roots?: string[];
   listingId: string;
   code: string;
   title: string;
@@ -49,6 +54,16 @@ export type ShareImportRecord = {
 };
 
 export const MAX_IMPORT_RECORDS = 100;
+
+export function groupShareImports(records: readonly ShareImportRecord[]) {
+  const groups = new Map<string, ShareImportRecord[]>();
+  for (const record of records) {
+    const rows = groups.get(record.loadoutId);
+    if (rows) rows.push(record);
+    else groups.set(record.loadoutId, [record]);
+  }
+  return [...groups];
+}
 
 /** Hash of each bundle item, by origin: its data and the recordings it plays
  * (an author can replace a clip's audio without touching the item). */
@@ -103,6 +118,7 @@ export function buildImportRecord(input: {
   loadoutId: string;
   bundle: ShareBundle;
   rows: readonly PlanRow[];
+  selected?: ReadonlySet<string> | undefined;
   target: ProfileSet;
   now: number;
 }): ShareImportRecord {
@@ -122,6 +138,18 @@ export function buildImportRecord(input: {
   const seen = new Set([...(input.previous?.seen ?? []), ...sources.keys()]);
   return {
     ...input.listing,
+    roots: [
+      ...new Set([
+        ...(input.previous?.roots ?? Object.keys(input.previous?.items ?? {})),
+        ...input.rows
+          .filter(
+            (r) =>
+              items[r.origin] &&
+              (!input.selected || input.selected.has(r.origin)),
+          )
+          .map((r) => r.origin),
+      ]),
+    ],
     importedAt: input.now,
     loadoutId: input.loadoutId,
     items,
@@ -139,11 +167,13 @@ export function updateSelection(
 ): Set<string> {
   const sources = sourceHashes(bundle);
   const seen = new Set(record.seen);
+  const edited = localEdits(plan, record);
   return new Set(
     plan.rows
       .filter((row) => {
         if (
           !row.selectable ||
+          edited.has(row.origin) ||
           (row.state !== "new" &&
             plan.mode === "merge" &&
             isMonsterPanelPresentation(row.kind)) ||
@@ -171,7 +201,8 @@ export function localEdits(
   return new Set(
     plan.rows
       .filter((row) => {
-        if (row.kind === "layout.monsterBuffPanel") return false;
+        if (row.kind === "layout.monsterBuffPanel" && row.state !== "new")
+          return false;
         const imported = record.items[row.origin];
         return (
           imported !== undefined &&
@@ -180,6 +211,16 @@ export function localEdits(
       })
       .map((row) => row.origin),
   );
+}
+
+export function unconfirmedDependencies(
+  plan: ImportPlan,
+  selected: ReadonlySet<string>,
+  record: ShareImportRecord,
+) {
+  const { rows, auto } = resolveSelection(plan, selected);
+  const edited = localEdits(plan, record);
+  return rows.filter((row) => auto.has(row.origin) && edited.has(row.origin));
 }
 
 /** Adds or replaces the record of one share in one loadout, newest first. */

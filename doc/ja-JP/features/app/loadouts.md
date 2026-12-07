@@ -53,7 +53,7 @@
 > 音声は設定と文字だけが共有され、取り込んだ側の音声で生成します。**{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしてください。作者がフレーズライブラリにインポートしたカスタム音声（録音・効果音）は、まとめて同梱できます。取り込むときに **{{ui:share.import.audioAuthor}}** か **{{ui:share.import.audioMine}}** を選びます。
 
 > [!TIP]
-> インポートは取り込み先のロードアウトを直接変更し、元に戻せません。今の設定を変えずに試したいときは **{{ui:share.import.targetNew}}** として取り込み、合わなければそのロードアウトを削除してください。
+> **{{ui:share.history.title}}** から直近20回のインポートを取り消せます。追加インポートを取り消すと、その回に取り込んだ変更だけが戻ります。移動やサイズ変更をした新規パネルは既定で保持され、確認時に一緒に削除することもできます。
 
 ### 共有コード
 
@@ -79,7 +79,7 @@
 - **自分の共有を公開する**：共有コードを作るときに **{{ui:share.market.publish.public}}** にチェックしてタグを付けるか、**{{ui:share.market.tabs.mine}}** で **{{ui:share.market.mine.makePublic}}** を押します。初回は審査があり、その間は「{{ui:share.market.status.pending}}」と表示され、共有コードは使えます。承認後はタイトル・タグの変更や新しい版がすぐ反映されます。承認されなかった場合は理由が表示され、修正して再申請できます。**{{ui:share.market.mine.makeUnlisted}}** でマーケットから外せます。
 - **スクリーンショット**：公開する共有には「{{ui:share.market.images.label}}」で最大 4 枚のスクリーンショットを付けられます（ファイル選択、ドロップ、Ctrl+V で貼り付け）。キャラクター名・UID・チャットは事前に隠してください。あとから **{{ui:share.market.tabs.mine}}** の編集で差し替えると、すぐ反映されます。共有コードだけの共有には付けられません。
 - **作成者名**：**{{ui:share.market.tabs.mine}}** の上部で設定すると、公開した共有に「プレイヤー#xxxxxx」の代わりに表示されます。
-- **更新**：共有コードやマーケットからインポートした共有は **{{ui:share.market.tabs.imported}}** に並びます。作成者が新しい版を出したら **{{ui:share.market.imported.viewUpdate}}** で詳細ページを開き、**{{ui:share.market.detail.importUpdate}}** を押します。作成者が変更・追加した項目だけが選ばれ、自分で変えた項目には「{{ui:share.market.imported.localEdit}}」と表示されるので、残したい場合はチェックを外します。
+- **更新**：**{{ui:share.market.tabs.imported}}** にはロードアウトごとに共有が表示されます。**{{ui:share.market.imported.viewUpdate}}** から新版を確認できます。自分で編集または削除した項目は初期選択から外れます。共有の項目をすべて削除すると、そのロードアウトへの更新通知は停止します。インポート履歴から共有を開き直せます。
 
 共有の流れは [例：ロードアウトをパーティーメンバーと共有する](./examples/share-loadout.md)、探し方は [例：公開マーケットでロードアウトを探す](./examples/find-loadout.md) を参照してください。
 

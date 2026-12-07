@@ -3,6 +3,8 @@ import { buildLoadoutPresets } from "$lib/config/loadout-presets";
 import { applyPlan } from "./apply";
 import {
   buildImportRecord,
+  groupShareImports,
+  unconfirmedDependencies,
   localEdits,
   pinnedKeys,
   updateSelection,
@@ -68,6 +70,7 @@ function importAndRecord(
     loadoutId: "L1",
     bundle,
     rows,
+    selected: new Set(origins),
     target: after,
     now: 1,
   });
@@ -114,8 +117,7 @@ describe("import records", () => {
     const both = plan(v2, after);
     const edits = localEdits(both, record);
     const selected = updateSelection(both, v2, record);
-    // A is both preselected and edited locally: the wizard warns before overwriting.
-    expect([...selected].filter((origin) => edits.has(origin))).toEqual([A]);
+    expect([...selected].filter((origin) => edits.has(origin))).toEqual([]);
   });
 
   it("preselect an item whose recording the author replaced", () => {
@@ -187,8 +189,8 @@ describe("import records", () => {
     delete after.monster.dbmAliases["3310022"];
     const v2 = author({ "3310021": "撞球", "3310022": "分散！" });
     const p = plan(v2, after);
-    // Preselected because the author changed it, flagged because it was removed here.
-    expect(updateSelection(p, v2, record).has(B)).toBe(true);
+    // Restoring a locally deleted item requires an explicit choice.
+    expect(updateSelection(p, v2, record).has(B)).toBe(false);
     expect(localEdits(p, record)).toEqual(new Set([B]));
   });
 
@@ -198,6 +200,7 @@ describe("import records", () => {
     const second = importAndRecord(v1, first.after, [B], first.record);
     expect(Object.keys(second.record.items).sort()).toEqual([A, B]);
     expect(second.record.seen).toEqual(first.record.seen);
+    expect(second.record.roots).toEqual([A, B]);
   });
 
   it("keep one record per share and loadout, newest first", () => {
@@ -211,6 +214,12 @@ describe("import records", () => {
     let records = upsertRecord([], base);
     records = upsertRecord(records, { ...base, loadoutId: "L2" });
     records = upsertRecord(records, { ...base, rev: 2 });
+    expect(
+      groupShareImports(records).map(([id, rows]) => [id, rows.length]),
+    ).toEqual([
+      ["L1", 1],
+      ["L2", 1],
+    ]);
     expect(records.map((r) => [r.loadoutId, r.rev])).toEqual([
       ["L1", 2],
       ["L2", 1],
@@ -314,6 +323,28 @@ describe("updates in place", () => {
       first.record,
     );
     expect(localEdits(p, first.record).has(COUNTER)).toBe(true);
+  });
+
+  it("requires confirmation to restore a deleted dependency of a selected panel", () => {
+    const target = vanguard();
+    target.skill.userCounterRules = [];
+    const first = importAndRecord(authored({}), target, [PANEL]);
+    expect(first.record.roots).toEqual([PANEL]);
+    first.after.skill.userCounterRules = [];
+    const next = authored({ panel: "新版面板" });
+    const p = planImport(unpackBundle(next), first.after, {
+      mode: "merge",
+      pinned: pinnedKeys(first.record),
+    });
+    expect(updateSelection(p, next, first.record).has(COUNTER)).toBe(false);
+    expect(
+      unconfirmedDependencies(p, new Set([PANEL]), first.record).map(
+        (row) => row.origin,
+      ),
+    ).toContain(COUNTER);
+    expect(
+      unconfirmedDependencies(p, new Set([PANEL, COUNTER]), first.record),
+    ).toEqual([]);
   });
 
   it("replace a counter and a composite the author changed", () => {

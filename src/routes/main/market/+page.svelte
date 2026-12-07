@@ -29,6 +29,7 @@
   import Mine from "./mine.svelte";
 
   let codeInput = $state("");
+  let preferredLoadout = $state<string | null>(null);
   /** The share whose details page is open. */
   let detail = $state.raw<{ code: string; update: ShareImportRecord | null } | null>(null);
   let query = $state("");
@@ -53,6 +54,12 @@
   );
 
   onMount(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = normalizeShareCode(params.get("code") ?? "");
+    if (code) {
+      openShare(code);
+      preferredLoadout = params.get("loadout");
+    }
     void loadMarketInfo(true).then(() => {
       if (marketClosed() && tab === "discover") tab = "mine";
     });
@@ -73,6 +80,7 @@
   }
 
   function openShare(code: string) {
+    preferredLoadout = null;
     detail = { code, update: null };
   }
 
@@ -87,6 +95,7 @@
   }
 
   function openImport() {
+    preferredLoadout = null;
     importUpdate = null;
     importShare = null;
     importOpen = true;
@@ -119,7 +128,7 @@
   }
 </script>
 
-<ImportDialog bind:open={importOpen} share={importShare} update={importUpdate} />
+<ImportDialog bind:open={importOpen} share={importShare} update={importUpdate} {preferredLoadout} />
 <PublishDialog
   bind:open={publishOpen}
   loadoutId={activeLoadout()?.id ?? null}

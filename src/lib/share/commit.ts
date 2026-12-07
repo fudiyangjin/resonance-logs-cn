@@ -83,7 +83,7 @@ export function fontResolver(bundleFonts: readonly SkillDamageFont[]) {
   };
 }
 
-function writeGlobals(globals: ProfileSet["globals"]): void {
+export function writeGlobals(globals: ProfileSet["globals"]): void {
   const skill = SETTINGS.skillMonitor.state;
   if (canonical(skill.buffComposites ?? []) !== canonical(globals.composites)) {
     skill.buffComposites = deepCloneSettings(globals.composites);
@@ -106,8 +106,12 @@ export function changedParts(
   );
 }
 
-function writeSet(loadout: Loadout, set: ProfileSet): void {
-  const changed = new Set(changedParts(readProfileSet(loadout), set));
+export function writeSet(
+  loadout: Loadout,
+  set: ProfileSet,
+  parts = changedParts(readProfileSet(loadout), set),
+): void {
+  const changed = new Set(parts);
   if (changed.has("skill")) {
     const skillState = SETTINGS.skillMonitor.state;
     skillState.profiles = skillState.profiles.map((profile) =>
@@ -141,19 +145,20 @@ export function commitImport(
   target: ImportTarget,
   draft: ProfileSet,
   fonts: readonly SkillDamageFont[],
-  options: NewLoadoutOptions = {},
+  options: NewLoadoutOptions & { retainFonts?: readonly string[] } = {},
 ): { loadoutId: string } | null {
-  addSkillDamageFonts(fonts);
   if (target.mode === "merge") {
     const loadout = findLoadout(target.loadoutId);
     if (!loadout) return null;
+    addSkillDamageFonts(fonts);
     writeSet(loadout, draft);
     writeGlobals(draft.globals);
-    pruneUnusedSkillDamageFonts();
+    pruneUnusedSkillDamageFonts(options.retainFonts);
     return { loadoutId: loadout.id };
   }
 
   // Globals first: activating the new loadout reads its composites.
+  addSkillDamageFonts(fonts);
   writeGlobals(draft.globals);
   const loadoutId = createLoadoutFromSet(draft, options);
   pruneUnusedSkillDamageFonts();
