@@ -2269,6 +2269,27 @@ export const enUSMessages = {
   "monsterOverlay.edit.done": "Done",
   "monsterOverlay.edit.dragHint":
     "Drag here to move the Monster Overlay window",
+  "monsterBuffPanel.includedWith": "Included with “{name}”",
+  "monsterBuffPanel.localEdit":
+    "This panel was edited locally. Select it to review grouping differences.",
+  "monsterBuffPanel.missingTarget":
+    "This loadout has no matching monster buff panel. Import the panel to apply its appearance or layout.",
+  "monsterBuffPanel.priority":
+    "Choose the buffs to show first in this panel. You can also star a buff. A buff keeps its priority when moved to another panel.",
+  "monsterBuffPanel.default": "Default panel",
+  "monsterBuffPanel.panels": "Target buff panels",
+  "monsterBuffPanel.add": "New panel",
+  "monsterBuffPanel.discovery":
+    "Unassigned self-applied buffs appear in the default panel.",
+  "monsterBuffPanel.moveHere": "In {name} · Move here",
+  "monsterBuffPanel.delete":
+    "The {count} buffs will move to the default panel with their alerts and voice bindings.",
+  "share.kind.monster.buffPanel": "Monster buff panel",
+  "share.kind.monster.buffPanelStyle": "Monster buff panel style",
+  "share.kind.layout.monsterBuffPanel": "Monster buff panel layout",
+  "monsterBuffPanel.adopt": "Use author’s grouping",
+  "monsterBuffPanel.conflicts":
+    "These buffs already belong to another panel. Select the ones to move.",
   "monsterOverlay.buffGroupTag": "Monster Buff Area",
   "monsterOverlay.teammateGroupTag": "Teammate Buff Area",
   "monsterOverlay.teammateCdGroupTag": "Teammate CD Area",
@@ -3237,7 +3258,8 @@ export const enUSMessages = {
   "share.publish.selected": "{count} of {total} selected",
   "share.publish.name": "Title",
   "share.publish.description": "Description",
-  "share.publish.languageHint": "The language of the title, description and custom voice text. Discover can filter by it",
+  "share.publish.languageHint":
+    "The language of the title, description and custom voice text. Discover can filter by it",
   "share.publish.spec": "Spec",
   "share.publish.summaryItems": "{count} items packed",
   "share.publish.summaryDeps":
@@ -3304,8 +3326,7 @@ export const enUSMessages = {
   "share.done.summary": "Imported: {added} new, {replaced} replaced",
   "share.done.voice":
     "{count} voice bindings; generate the missing voices on the Voice page",
-  "share.done.skipped":
-    "{count} items had no room (a full list) and were not imported",
+  "share.done.skipped": "{count} items were skipped",
   "share.done.failedClips":
     "{count} custom clips failed to import and read their text instead",
   "share.done.toVoice": "Generate voices",
@@ -3580,11 +3601,11 @@ export const enUSMessages = {
   "panelStyle.rowStyle.rename": "Rename style",
   "panelStyle.rowStyle.renamePrompt": "Enter a new style name",
   "panelStyle.rowStyle.delete": "Delete style",
-  "panelStyle.rowStyle.deleteTitle": "Delete shared style \"{name}\"",
+  "panelStyle.rowStyle.deleteTitle": 'Delete shared style "{name}"',
   "panelStyle.rowStyle.deleteConfirm":
     "The {count} panel(s) following it keep their current look and switch to their own settings.",
   "panelStyle.rowStyle.editingHint":
-    "Editing shared style \"{name}\", used by {count} panel(s): size and icon changes here apply to all of them.",
+    'Editing shared style "{name}", used by {count} panel(s): size and icon changes here apply to all of them.',
   "buffSettings.tabGroup": "Settings",
   "buffSettings.tab": "Buff settings",
   "buffSettings.title": "Buff settings",

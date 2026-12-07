@@ -198,13 +198,16 @@ function buildMonsterRuntimeSnapshot(): MonitorRuntimeSnapshot["monster"] {
     };
   }
 
+  const entries = SETTINGS.monsterMonitor.state.monsterBuffPanels.flatMap(
+    (p) => p.entries,
+  );
   return {
     enabled: true,
     globalIds: uniqueSortedNumbers(
-      SETTINGS.monsterMonitor.state.monitoredBuffIds,
+      entries.filter((e) => e.scope === "global").map((e) => e.buffId),
     ),
     selfAppliedIds: uniqueSortedNumbers(
-      SETTINGS.monsterMonitor.state.selfAppliedBuffIds,
+      entries.filter((e) => e.scope === "self").map((e) => e.buffId),
     ),
     monitorAllSelfApplied: SETTINGS.monsterMonitor.state.selfAppliedMonitorAll,
     watchedEntities,

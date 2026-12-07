@@ -1,3 +1,7 @@
+import {
+  initialBuffPanelPosition,
+  type MonsterBuffPanel,
+} from "$lib/monster-buff-panels";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
 import {
   resolveMonsterPanelStyle,
@@ -33,10 +37,6 @@ type Point = { x: number; y: number };
  * what the editor calls it. Adding a panel means adding one row here.
  */
 export const MONSTER_PANELS = {
-  monsterBuffPanel: {
-    sizeKey: "monsterBuffPanelScale",
-    label: "monsterOverlay.buffGroupTag",
-  },
   teammateBuffPanel: {
     sizeKey: "teammateBuffPanelScale",
     label: "monsterOverlay.teammateGroupTag",
@@ -146,6 +146,43 @@ export function monsterPanelTarget(key: MonsterPanelKey): HudLayoutTarget {
   };
 }
 
+export function monsterBuffPanelTarget(id: string): HudLayoutTarget {
+  const panels = () => SETTINGS.monsterMonitor.state.monsterBuffPanels;
+  const panel = () => panels().find((p) => p.id === id);
+  const patch = (
+    changes: Partial<Pick<MonsterBuffPanel, "position" | "scale">>,
+  ) => {
+    SETTINGS.monsterMonitor.state.monsterBuffPanels = panels().map((p) =>
+      p.id === id ? { ...p, ...changes } : p,
+    );
+  };
+  return {
+    id: `monster:buff:${id}`,
+    layer: "monster",
+    get exists() {
+      return !!panel();
+    },
+    get label() {
+      return panel()?.name || t("monsterBuffPanel.default");
+    },
+    get position() {
+      return panel()?.position ?? initialBuffPanelPosition(0);
+    },
+    get size() {
+      return scaleSize(panel()?.scale ?? 1);
+    },
+    move: (position) => patch({ position }),
+    resize: (value) => patch({ scale: clampPanelScale(value) }),
+    reset: () =>
+      patch({
+        position: initialBuffPanelPosition(
+          panels().findIndex((p) => p.id === id),
+        ),
+        scale: 1,
+      }),
+  };
+}
+
 function teammateCdSlotLayout() {
   return ensureTeammateCdPanelStyle(
     SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
@@ -230,8 +267,11 @@ export function entityDurationPanelStyle() {
   return textRowPanelStyle("entityDuration");
 }
 
-export function monsterPanelStyle() {
-  return textRowPanelStyle("monsterBuff");
+export function monsterPanelStyle(panel: MonsterBuffPanel) {
+  return resolvePanelTextStyle(
+    followSharedRowStyle(panel.style),
+    monsterHudTextStyle(),
+  );
 }
 
 export function dbmPanelStyle() {
@@ -274,6 +314,11 @@ export function fantasyPanelStyle() {
 }
 
 export function resetMonsterOverlayPositions() {
+  const state = SETTINGS.monsterMonitor.state;
+  state.monsterBuffPanels = state.monsterBuffPanels.map((p, i) => ({
+    ...p,
+    position: initialBuffPanelPosition(i),
+  }));
   SETTINGS.monsterMonitor.state.overlayPositions = {
     ...DEFAULT_MONSTER_OVERLAY_POSITIONS,
   };
@@ -282,6 +327,11 @@ export function resetMonsterOverlayPositions() {
 }
 
 export function resetMonsterOverlaySizes() {
+  const state = SETTINGS.monsterMonitor.state;
+  state.monsterBuffPanels = state.monsterBuffPanels.map((p) => ({
+    ...p,
+    scale: 1,
+  }));
   SETTINGS.monsterMonitor.state.overlaySizes = {
     ...DEFAULT_MONSTER_OVERLAY_SIZES,
   };

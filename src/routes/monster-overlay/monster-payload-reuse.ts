@@ -10,6 +10,21 @@ import type { EntityId } from "$lib/entity-id";
  * `$derived` equality (`Object.is`) stops the fan-out at the source.
  */
 
+/** Each ID keeps the newest event in a backend snapshot. */
+export function latestById<T extends { createTimeMs: number }>(
+  events: readonly T[],
+  keyOf: (value: T) => number,
+): Map<number, T> {
+  const latest = new Map<number, T>();
+  for (const event of events) {
+    const id = keyOf(event);
+    const current = latest.get(id);
+    if (!current || event.createTimeMs >= current.createTimeMs)
+      latest.set(id, event);
+  }
+  return latest;
+}
+
 export function definedEntries<T>(
   source: Partial<Record<string, T>>,
 ): Array<[EntityId, T]> {

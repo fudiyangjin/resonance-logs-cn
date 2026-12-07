@@ -2,6 +2,11 @@
  * @file Monster monitor items: target buffs, teammate buffs and cooldowns,
  * and the fantasy whitelist.
  */
+import {
+  DEFAULT_MONSTER_BUFF_PANEL,
+  setMonsterBuffEntry,
+  type MonsterBuffScope,
+} from "$lib/monster-buff-panels";
 import * as v from "valibot";
 import {
   buffAlertRuleSchema,
@@ -39,10 +44,7 @@ const rankSchema = nullable(v.pipe(v.number(), v.integer(), v.minValue(0)));
 // --- Target buffs -----------------------------------------------------------
 
 type MonsterBuff = {
-  /** Rank in the any-source list. */
-  any: number | null;
-  /** Rank in the self-applied list. */
-  self: number | null;
+  scope: MonsterBuffScope | null;
   priority: number | null;
   alert: BuffAlertRule | null;
   voice: MonsterBuffVoiceConfig | null;
@@ -51,13 +53,21 @@ type MonsterBuff = {
 
 export const monsterBuffKind = defineKind<MonsterBuff>({
   id: "monster.buff",
-  version: 1,
+  version: 2,
+  migrate: {
+    1: (input) => {
+      const old = input as { any?: number | null; self?: number | null } | null;
+      return {
+        ...old,
+        scope: old?.self != null ? "self" : old?.any != null ? "global" : null,
+      };
+    },
+  },
   domain: "monster",
   category: "content",
   singleton: false,
   schema: v.object({
-    any: rankSchema,
-    self: rankSchema,
+    scope: v.nullable(v.picklist(["self", "global"])),
     priority: rankSchema,
     alert: nullable(buffAlertRuleSchema),
     voice: nullable(monsterBuffVoiceConfigSchema),
@@ -66,8 +76,9 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
   list: (set) => {
     const monster = set.monster;
     return uniqueKeys([
-      ...monster.monitoredBuffIds.map(String),
-      ...monster.selfAppliedBuffIds.map(String),
+      ...monster.monsterBuffPanels.flatMap((p) =>
+        p.entries.map((e) => String(e.buffId)),
+      ),
       ...monster.buffPriorityIds.map(String),
       ...Object.keys(monster.buffAlerts ?? {}),
       ...Object.keys(monster.monsterBuffVoiceConfigs ?? {}),
@@ -77,8 +88,10 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
     const id = Number(key);
     const monster = set.monster;
     return {
-      any: indexOrNull(monster.monitoredBuffIds, id),
-      self: indexOrNull(monster.selfAppliedBuffIds, id),
+      scope:
+        monster.monsterBuffPanels
+          .flatMap((p) => p.entries)
+          .find((e) => e.buffId === id)?.scope ?? null,
       priority: indexOrNull(monster.buffPriorityIds, id),
       alert: clone(monster.buffAlerts?.[key] ?? null),
       voice: clone(monster.monsterBuffVoiceConfigs?.[key] ?? null),
@@ -89,20 +102,22 @@ export const monsterBuffKind = defineKind<MonsterBuff>({
     const id = Number(key);
     const monster = set.monster;
     const { orders } = ctx;
-    monster.monitoredBuffIds = orders.set(
-      "monster.monitoredBuffIds",
-      monster.monitoredBuffIds,
-      id,
-      data.any !== null,
-      data.any,
+    const owner = monster.monsterBuffPanels.find((p) =>
+      p.entries.some((e) => e.buffId === id),
     );
-    monster.selfAppliedBuffIds = orders.set(
-      "monster.selfAppliedBuffIds",
-      monster.selfAppliedBuffIds,
-      id,
-      data.self !== null,
-      data.self,
-    );
+    // A binding observed via monitor-all needs a self entry when shared alone.
+    const implicit =
+      !monster.selfAppliedMonitorAll &&
+      !ctx.importing.has(`monster.buffPanel|${DEFAULT_MONSTER_BUFF_PANEL}`) &&
+      (data.alert || data.voice);
+    const scope = data.scope ?? (implicit ? "self" : null);
+    if (scope || !owner)
+      monster.monsterBuffPanels = setMonsterBuffEntry(
+        monster.monsterBuffPanels,
+        id,
+        owner?.id ?? DEFAULT_MONSTER_BUFF_PANEL,
+        scope,
+      );
     monster.buffPriorityIds = orders.set(
       "monster.buffPriorityIds",
       monster.buffPriorityIds,

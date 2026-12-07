@@ -14,7 +14,12 @@ import { itemHash } from "./market";
 import type { ImportPlan, PlanRow } from "./plan";
 import { expandRowStyleRefs } from "./row-styles";
 import { kindOf } from "./registry";
-import { refId, type ProfileSet, type ShareBundle } from "./types";
+import {
+  isMonsterPanelPresentation,
+  refId,
+  type ProfileSet,
+  type ShareBundle,
+} from "./types";
 import { collectClipIds } from "./voice";
 
 export type ImportedItem = {
@@ -139,6 +144,9 @@ export function updateSelection(
       .filter((row) => {
         if (
           !row.selectable ||
+          (row.state !== "new" &&
+            plan.mode === "merge" &&
+            isMonsterPanelPresentation(row.kind)) ||
           (row.state !== "new" && row.state !== "differs")
         ) {
           return false;
@@ -163,6 +171,7 @@ export function localEdits(
   return new Set(
     plan.rows
       .filter((row) => {
+        if (row.kind === "layout.monsterBuffPanel") return false;
         const imported = record.items[row.origin];
         return (
           imported !== undefined &&

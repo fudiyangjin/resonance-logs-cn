@@ -38,6 +38,8 @@ After that, when you change spec in the game, the app automatically switches to 
 
 You can share a whole loadout or only some of it, such as one dungeon's boss timers and their voice lines.
 
+Sharing one monster buff includes its source, alias, alert and voice settings. A new buff goes into the recipient’s default panel. Sharing a panel includes its members, style and placement. When merging, existing panels keep their local appearance and placement. Select a buff under **{{ui:monsterBuffPanel.adopt}}** to move it from its local panel. Importing a style or layout alone requires the corresponding panel.
+
 - **{{ui:share.entry.share}}**: the share icon on the right of each loadout. Pick what to share (everything by default) → add a title, description and language → confirm, then **{{ui:share.market.publish.button}}**, **{{ui:share.publish.exportFile}}** or **{{ui:share.publish.copyText}}**. Composite buffs, groups and counters that the picked items use are packed along automatically.
 - **{{ui:loadout.page.importButton}}**: choose a file or paste text (share codes open on the **{{ui:routes.tools.market}}** page, see [Share details page](#share-details-page)), then:
   1. choose whether to import into the current loadout, another loadout or a **{{ui:share.import.targetNew}}**;

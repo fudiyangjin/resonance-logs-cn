@@ -48,7 +48,8 @@ type SkillRowStyles = Pick<
 type MonsterRowStyles = Partial<
   Pick<
     MonsterMonitorConfig,
-    (typeof MONSTER_PANEL_STYLE_KEYS)[(typeof MONSTER_ROW_PANELS)[number]]
+    | "monsterBuffPanels"
+    | (typeof MONSTER_PANEL_STYLE_KEYS)[(typeof MONSTER_ROW_PANELS)[number]]
   >
 >;
 
@@ -75,6 +76,7 @@ export function mapSkillRowStyles<P extends SkillRowStyles>(
 /** Only the monster text-row panel styles of `data`, for a state patch. */
 export function pickMonsterRowStyles(data: MonsterRowStyles): MonsterRowStyles {
   const result: MonsterRowStyles = {};
+  if (data.monsterBuffPanels) result.monsterBuffPanels = data.monsterBuffPanels;
   for (const [, key] of MONSTER_ROW_STYLE_KEYS) {
     if (data[key]) result[key] = data[key];
   }
@@ -87,6 +89,11 @@ export function mapMonsterRowStyles<D extends MonsterRowStyles>(
   map: RowStyleMap,
 ): D {
   const next: MonsterRowStyles = { ...data };
+  if (data.monsterBuffPanels)
+    next.monsterBuffPanels = data.monsterBuffPanels.map((p) => ({
+      ...p,
+      style: map(p.style, "monsterBuff"),
+    }));
   for (const [panel, key] of MONSTER_ROW_STYLE_KEYS) {
     const style = next[key];
     if (style) next[key] = map(style, panel);
@@ -105,7 +112,11 @@ export function rowStyleRefsOf(
     return style;
   };
   if (skill) mapSkillRowStyles(skill, collect);
-  if (monster) mapMonsterRowStyles(monster, collect);
+  if (monster) {
+    const source = { ...monster };
+    if (source.monsterBuffPanels) delete source.panelStyle;
+    mapMonsterRowStyles(source, collect);
+  }
   return ids;
 }
 

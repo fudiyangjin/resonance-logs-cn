@@ -3,6 +3,11 @@
  * before the items that sit in them, layout comes last so it can position
  * containers created by earlier items.
  */
+import {
+  monsterBuffPanelKind,
+  monsterBuffPanelStyleKind,
+  monsterBuffPanelLayoutKind,
+} from "./kinds/monster-panels";
 import type { AnyItemKind } from "./kind";
 import {
   buffCompositeKind,
@@ -67,12 +72,14 @@ export const KINDS: readonly AnyItemKind[] = [
   monsterSkillKind,
   rosterSkillKind,
   monsterBuffKind,
+  monsterBuffPanelKind,
   teammateBuffKind,
   teammateCdKind,
   fantasyMonsterKind,
   // DPS meter and damage numbers.
   challengeGroupKind,
   damageGroupKind,
+  monsterBuffPanelStyleKind,
   // Panel looks and switches.
   skillOptionsKind,
   skillStyleKind,
@@ -83,6 +90,7 @@ export const KINDS: readonly AnyItemKind[] = [
   dpsAppearanceKind,
   dpsGeneralKind,
   damageOptionsKind,
+  monsterBuffPanelLayoutKind,
   // Layout last: it positions containers the items above created.
   skillLayoutKind,
   monsterLayoutKind,

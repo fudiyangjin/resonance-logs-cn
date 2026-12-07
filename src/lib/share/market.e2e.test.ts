@@ -229,6 +229,17 @@ describe.skipIf(!DIR || PHASE !== "import")("market e2e: import", () => {
       clipPhraseIds: new Map([[CLIP_ID, "local_clip"]]),
       resolveFontId: (id) => id,
     });
+    expect(
+      after.monster.monsterBuffPanels.find((p) => p.id === "burst"),
+    ).toMatchObject({
+      name: "Burst",
+      position: { x: 440, y: 220 },
+      scale: 1.25,
+      entries: [
+        { buffId: 501, scope: "global" },
+        { buffId: 502, scope: "self" },
+      ],
+    });
     expect(after.monster.dbmAliases).toMatchObject({
       "3310021": "撞球",
       "3310022": "分散",

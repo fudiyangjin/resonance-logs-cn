@@ -75,10 +75,7 @@ export type MonsterBuffUsage = "self" | "global" | "teammate" | "pinned";
 export function monsterBuffUsages(
   monster: Pick<
     MonsterMonitorConfig,
-    | "selfAppliedBuffIds"
-    | "monitoredBuffIds"
-    | "teammateBuffIds"
-    | "buffPriorityIds"
+    "monsterBuffPanels" | "teammateBuffIds" | "buffPriorityIds"
   >,
 ): Map<number, MonsterBuffUsage[]> {
   const usages = new Map<number, MonsterBuffUsage[]>();
@@ -87,8 +84,9 @@ export function monsterBuffUsages(
       usages.set(buffId, [...(usages.get(buffId) ?? []), usage]);
     }
   };
-  add(monster.selfAppliedBuffIds, "self");
-  add(monster.monitoredBuffIds, "global");
+  for (const panel of monster.monsterBuffPanels) {
+    for (const entry of panel.entries) add([entry.buffId], entry.scope);
+  }
   add(monster.teammateBuffIds, "teammate");
   add(monster.buffPriorityIds, "pinned");
   return usages;

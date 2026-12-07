@@ -262,7 +262,7 @@ export function transformMonsterSizes(
 // window itself, so no layout change moves it.
 type MonsterLayoutFields = Pick<
   MonsterMonitorProfileData,
-  "overlayPositions" | "overlaySizes"
+  "overlayPositions" | "overlaySizes" | "monsterBuffPanels"
 >;
 
 /** A monster profile, or the store's mirror of the active one. */
@@ -273,6 +273,9 @@ export function transformMonsterProfile<P extends MonsterLayoutFields>(
   const next: P = {
     ...profile,
     overlayPositions: transformMonsterPositions(profile.overlayPositions, t),
+    monsterBuffPanels: profile.monsterBuffPanels.map((panel) =>
+      transformCustomPanelGroup(panel, t),
+    ),
   };
   if (t.resizes) {
     next.overlaySizes = transformMonsterSizes(profile.overlaySizes, t);
@@ -350,6 +353,7 @@ export function applyHudLayoutTransform(t: LayoutTransform): void {
     {
       skillProfiles: skill.profiles,
       monsterMirror: {
+        monsterBuffPanels: monster.monsterBuffPanels,
         overlayPositions: monster.overlayPositions,
         overlaySizes: monster.overlaySizes,
       },

@@ -19,8 +19,7 @@ import type {
 } from "./subject-types";
 
 const EMPTY_MONSTER: MonsterVoiceSlice = {
-  monitoredBuffIds: [],
-  selfAppliedBuffIds: [],
+  monsterBuffPanels: [],
   selfAppliedMonitorAll: false,
   dbmAliases: {},
   entityDurationEntries: [],

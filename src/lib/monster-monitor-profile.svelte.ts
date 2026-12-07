@@ -255,6 +255,10 @@ export function normalizeMonsterProfileStyles<
       ...defaults.overlayVisibility,
       ...profile.overlayVisibility,
     },
+    monsterBuffPanels: profile.monsterBuffPanels.map((p) => ({
+      ...p,
+      style: normalizeCustomPanelStyle(p.style),
+    })),
     panelStyle: normalizeCustomPanelStyle(profile.panelStyle),
     teammatePanelStyle: ensureTeammatePanelStyle(profile.teammatePanelStyle),
     teammateCdSkills: normalizeTeammateCdSkills(profile.teammateCdSkills),

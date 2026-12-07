@@ -2,6 +2,8 @@
 
 页头的 **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}** 是怪物遮罩的总开关，下方显示当前状态。每个区域是否显示，由对应标签顶部的 **{{ui:hudPanel.showOnOverlay}}** 决定，标签上的绿点表示已显示。
 
+目标 Buff 的显示开关控制所有怪物 Buff 面板。编辑布局时，可以分别拖动和缩放每个面板。
+
 | 区域 | 开关所在标签 | 默认 | 内容 |
 | --- | --- | --- | --- |
 | **怪物 Buff 区** | **{{ui:monsterMonitor.tabs.buff}}** | 显示 | [目标 Buff](./buff.md) |

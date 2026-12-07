@@ -1,6 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
-  BossDbmEvent,
   BuffUpdateState,
   DiscoveredEntityState,
   EntityDurationTrackState,
@@ -17,6 +16,7 @@ import type { EntityId } from "$lib/entity-id";
 import type { TextBuffDisplay } from "../game-overlay/overlay-types";
 import {
   definedEntries,
+  latestById,
   reuseEntityBuffMap,
   reuseEntityMap,
   reuseEntitySet,
@@ -34,14 +34,7 @@ import type {
 } from "./monster-types";
 
 function buffsByBaseId(buffs: BuffUpdateState[]) {
-  const result = new Map<number, BuffUpdateState>();
-  for (const buff of buffs) {
-    const current = result.get(buff.baseId);
-    if (!current || buff.createTimeMs >= current.createTimeMs) {
-      result.set(buff.baseId, buff);
-    }
-  }
-  return result;
+  return latestById(buffs, (buff) => buff.baseId);
 }
 
 // Previous views, reused while a payload leaves their content unchanged.
@@ -112,16 +105,12 @@ const _bossHpMap = $derived.by(
       ]),
     ),
 );
-const _bossDbmMap = $derived.by(() => {
-  const result = new Map<number, BossDbmEvent>();
-  for (const event of liveMonsterStore.data?.bossMechanics ?? []) {
-    const current = result.get(event.baseSkillId);
-    if (!current || event.createTimeMs >= current.createTimeMs) {
-      result.set(event.baseSkillId, event);
-    }
-  }
-  return result;
-});
+const _bossDbmMap = $derived(
+  latestById(
+    liveMonsterStore.data?.bossMechanics ?? [],
+    (event) => event.baseSkillId,
+  ),
+);
 
 const _entityDurationTrackCache = $derived.by(
   (): EntityDurationTrackState[] =>
@@ -152,7 +141,7 @@ class MonsterRuntimeState {
   cleanup = $state<(() => void) | null>(null);
   isInitialized = $state(false);
   isMounted = $state(false);
-  bossSections = $state.raw<MonsterBossBuffSection[]>([]);
+  bossSections = $state.raw(new Map<string, MonsterBossBuffSection[]>());
   teammateColumns = $state.raw<MonsterTeammateBuffColumn[]>([]);
   teammateRows = $state.raw<MonsterTeammateBuffRow[]>([]);
   hateSections = $state.raw<MonsterHateSection[]>([]);

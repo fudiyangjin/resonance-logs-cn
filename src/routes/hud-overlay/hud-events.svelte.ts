@@ -375,7 +375,7 @@ function ensureActiveProfileDefaults(): void {
 
 function clearMonsterDisplay(): void {
   resetMonsterTeammateDisplayStabilizer();
-  monsterRuntime.bossSections = [];
+  monsterRuntime.bossSections = new Map();
   monsterRuntime.teammateColumns = [];
   monsterRuntime.teammateRows = [];
   monsterRuntime.hateSections = [];

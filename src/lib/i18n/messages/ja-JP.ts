@@ -2236,6 +2236,27 @@ export const jaJPMessages = {
   "monsterOverlay.edit.done": "完了",
   "monsterOverlay.edit.dragHint":
     "ここをドラッグして Monster Overlay ウィンドウを移動",
+  "monsterBuffPanel.includedWith": "「{name}」に同梱",
+  "monsterBuffPanel.localEdit":
+    "このパネルはローカルで変更されています。選択するとグループ分けの差分を確認できます。",
+  "monsterBuffPanel.missingTarget":
+    "対応するモンスター Buff パネルが構成にありません。外観やレイアウトを適用するには、そのパネルも取り込んでください。",
+  "monsterBuffPanel.priority":
+    "このパネルで先に表示する Buff を選びます。各 Buff の ★ からも追加できます。別のパネルに移しても優先順位は維持されます。",
+  "monsterBuffPanel.default": "デフォルトパネル",
+  "monsterBuffPanel.panels": "ターゲット Buff パネル",
+  "monsterBuffPanel.add": "パネルを追加",
+  "monsterBuffPanel.discovery":
+    "未分類の自身付与 Buff はデフォルトパネルに表示されます。",
+  "monsterBuffPanel.moveHere": "「{name}」に設定済み · ここに移動",
+  "monsterBuffPanel.delete":
+    "{count} 件の Buff をデフォルトパネルに移動します。警告と音声設定は維持されます。",
+  "share.kind.monster.buffPanel": "モンスター Buff パネル",
+  "share.kind.monster.buffPanelStyle": "モンスター Buff パネルのスタイル",
+  "share.kind.layout.monsterBuffPanel": "モンスター Buff パネルの配置",
+  "monsterBuffPanel.adopt": "作者のグループ分けを使用",
+  "monsterBuffPanel.conflicts":
+    "別のパネルに登録済みの Buff です。移動する項目を選択してください。",
   "monsterOverlay.buffGroupTag": "モンスター Buff エリア",
   "monsterOverlay.teammateGroupTag": "味方 Buff エリア",
   "monsterOverlay.teammateCdGroupTag": "味方 CD エリア",
@@ -3198,7 +3219,8 @@ export const jaJPMessages = {
   "share.publish.selected": "{count}/{total} 件を選択",
   "share.publish.name": "タイトル",
   "share.publish.description": "説明",
-  "share.publish.languageHint": "タイトル・説明・カスタム音声テキストの言語。「見つける」で言語ごとに絞り込めます",
+  "share.publish.languageHint":
+    "タイトル・説明・カスタム音声テキストの言語。「見つける」で言語ごとに絞り込めます",
   "share.publish.spec": "特化",
   "share.publish.summaryItems": "{count} 件を含めます",
   "share.publish.summaryDeps":
@@ -3264,8 +3286,7 @@ export const jaJPMessages = {
   "share.import.error.invalid": "内容の形式が正しくありません",
   "share.done.summary": "取り込み完了：新規 {added}・置換 {replaced}",
   "share.done.voice": "音声 {count} 件。音声ページで不足分を一括生成できます",
-  "share.done.skipped":
-    "{count} 件は入りきらず（リストが満杯）、取り込みませんでした",
+  "share.done.skipped": "{count} 件をスキップしました",
   "share.done.failedClips":
     "カスタム音声 {count} 件の取り込みに失敗したため、文字の読み上げにしました",
   "share.done.toVoice": "音声を生成",

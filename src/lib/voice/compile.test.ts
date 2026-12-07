@@ -1,3 +1,5 @@
+import { setMonsterBuffEntry } from "$lib/monster-buff-panels";
+import { buffPanelFixture } from "$lib/monster-buff-panels.fixture";
 import { describe, expect, it } from "vitest";
 import { getCounterRules } from "$lib/skill-mappings";
 import type {
@@ -84,8 +86,7 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
   return {
     skillProfile: null,
     monster: {
-      monitoredBuffIds: [],
-      selfAppliedBuffIds: [],
+      monsterBuffPanels: [],
       selfAppliedMonitorAll: false,
       dbmAliases: {},
       entityDurationEntries: [],
@@ -184,8 +185,7 @@ describe("collectBindings + phraseRequests", () => {
     const bindings = collectBindings(
       view({
         monster: {
-          monitoredBuffIds: [55],
-          selfAppliedBuffIds: [],
+          monsterBuffPanels: buffPanelFixture([55], []),
           selfAppliedMonitorAll: false,
           dbmAliases: {},
           entityDurationEntries: [],
@@ -303,8 +303,7 @@ describe("compileVoiceRules", () => {
       },
     }),
     monster: {
-      monitoredBuffIds: [55],
-      selfAppliedBuffIds: [],
+      monsterBuffPanels: buffPanelFixture([55], []),
       selfAppliedMonitorAll: false,
       dbmAliases: { "8801": "大招" },
       entityDurationEntries: [
@@ -350,6 +349,29 @@ describe("compileVoiceRules", () => {
     "voice:entity:179901:appeared": "P-en-up",
     "voice:entity:179901:expiring": "P-en-exp",
     "voice:entity:179901:gone": "P-en-gone",
+  });
+
+  it("compiles one unchanged voice rule after a monitored buff moves between panels with discovery enabled", () => {
+    const monster = fullView.monster;
+    const first = monster.monsterBuffPanels[0]!;
+    const panels = [first, { ...first, id: "team", entries: [] }];
+    const rules = (monsterBuffPanels: typeof panels) =>
+      compileVoiceRules(
+        collectBindings({
+          ...fullView,
+          monster: {
+            ...monster,
+            monsterBuffPanels,
+            selfAppliedMonitorAll: true,
+          },
+        }),
+        index,
+      ).filter((rule) => rule.id.startsWith("voice:monsterBuff:"));
+    const before = rules(panels);
+    expect(before).toHaveLength(1);
+    expect(rules(setMonsterBuffEntry(panels, 55, "team", "global"))).toEqual(
+      before,
+    );
   });
 
   it("names phrases by their spoken text; bundled alert prompts keep fixed names", () => {
@@ -656,8 +678,7 @@ describe("monster skill bindings", () => {
   const monsterSkillView = (entries: { skillId: number; label: string }[]) =>
     view({
       monster: {
-        monitoredBuffIds: [],
-        selfAppliedBuffIds: [],
+        monsterBuffPanels: [],
         selfAppliedMonitorAll: false,
         dbmAliases: {},
         entityDurationEntries: [],
@@ -772,8 +793,7 @@ describe("roster skill bindings", () => {
   const rosterSkillView = (entries: { skillId: number; label: string }[]) =>
     view({
       monster: {
-        monitoredBuffIds: [],
-        selfAppliedBuffIds: [],
+        monsterBuffPanels: [],
         selfAppliedMonitorAll: false,
         dbmAliases: {},
         entityDurationEntries: [],
@@ -814,8 +834,7 @@ describe("roster skill bindings", () => {
   it("compiles a ready-in binding to a roster expiring rule that can count down", () => {
     const counting = view({
       monster: {
-        monitoredBuffIds: [],
-        selfAppliedBuffIds: [],
+        monsterBuffPanels: [],
         selfAppliedMonitorAll: false,
         dbmAliases: {},
         entityDurationEntries: [],
@@ -856,8 +875,7 @@ describe("roster skill bindings", () => {
   it("is not voiced by the monster-skill panel's entry of the same skill", () => {
     const shared = view({
       monster: {
-        monitoredBuffIds: [],
-        selfAppliedBuffIds: [],
+        monsterBuffPanels: [],
         selfAppliedMonitorAll: false,
         dbmAliases: {},
         entityDurationEntries: [],
@@ -932,8 +950,7 @@ describe("leadTiming", () => {
 
 describe("per-tier rows", () => {
   const emptyMonster = {
-    monitoredBuffIds: [],
-    selfAppliedBuffIds: [],
+    monsterBuffPanels: [],
     selfAppliedMonitorAll: false,
     dbmAliases: {},
     entityDurationEntries: [],

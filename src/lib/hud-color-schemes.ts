@@ -344,13 +344,19 @@ export function applySchemeToSkillStyles(
 export type MonsterSchemeStyles = Pick<
   MonsterMonitorConfig,
   MonsterPanelStyleKey
->;
+> &
+  Partial<Pick<MonsterMonitorConfig, "monsterBuffPanels">>;
 
 export function applySchemeToMonsterStyles(
   styles: MonsterSchemeStyles,
   scheme: HudColorScheme,
 ): MonsterSchemeStyles {
   const result = { ...styles };
+  if (styles.monsterBuffPanels)
+    result.monsterBuffPanels = styles.monsterBuffPanels.map((p) => ({
+      ...p,
+      style: { ...p.style, ...schemePatch(scheme, "monsterBuff") },
+    }));
   for (const panel of MONSTER_HUD_PANELS) {
     const key = MONSTER_PANEL_STYLE_KEYS[panel];
     // Each key holds its own style type; the patch only carries color keys

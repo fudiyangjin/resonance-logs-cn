@@ -30,6 +30,7 @@ import {
   normalizeHealSkillColumnOrder,
   normalizeTankedSkillColumnOrder,
   createDefaultMonsterMonitorState,
+  createDefaultCustomPanelStyle,
   createDefaultSkillMonitorProfile,
   createReferenceSkillMonitorProfile,
   deepCloneSettings,
@@ -84,6 +85,7 @@ import {
   isDefaultLiveMeterProfileData,
   isPristineLegacyMonitoring,
 } from "./starter-loadout";
+import { migrateMonsterBuffPanels } from "./monster-buff-panels";
 import { migrateLegacyMonsterPanels } from "./monster-panel-migration";
 import {
   adoptLegacyFantasyFields,
@@ -95,7 +97,7 @@ import {
 } from "./profile-associations";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 13;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 14;
 
 const READY_EVENT = "monitoring-settings-ready";
 const ERROR_EVENT = "monitoring-settings-error";
@@ -459,7 +461,7 @@ function reconcileMonsterMirror(state: MonitoringSettingsState): void {
   if (mirroredIndex !== -1) {
     monsterState.profiles[mirroredIndex] = {
       ...monsterState.profiles[mirroredIndex]!,
-      ...extractMonsterProfileData(monsterState),
+      ...normalizeMonsterProfileStyles(extractMonsterProfileData(monsterState)),
     };
   }
 
@@ -626,6 +628,7 @@ export function reconcileMonitoringState(
       ),
     );
   }
+  state.monsterMonitor = migrateBuffPanelState(state.monsterMonitor);
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,
   );
@@ -698,6 +701,7 @@ export function migrateLegacyMonitoringState(
     })),
   );
 
+  monsterMonitor = migrateBuffPanelState(monsterMonitor);
   const hasExistingLoadouts = sources.loadouts.items.length > 0;
   const pristineLegacyMonitoring =
     !hasExistingLoadouts &&
@@ -766,6 +770,18 @@ export function migrateLegacyMonitoringState(
 }
 
 /** Convert raw mirrors and slots before extraction can discard legacy flags. */
+function migrateBuffPanelState(
+  state: MonsterMonitorState,
+): MonsterMonitorState {
+  const style = createDefaultCustomPanelStyle();
+  return {
+    ...migrateMonsterBuffPanels(state, style),
+    profiles: (state.profiles ?? []).map((p) =>
+      migrateMonsterBuffPanels(p, style),
+    ),
+  };
+}
+
 function migrateMonsterPanelState(
   state: MonsterMonitorState,
 ): MonsterMonitorState {

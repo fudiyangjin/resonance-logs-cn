@@ -64,7 +64,10 @@ export type SkillProfileLayout = {
 
 type MonsterLayoutSource = Pick<
   MonsterMonitorProfileData,
-  "overlayPositions" | "overlaySizes" | "teammateCdPanelStyle"
+  | "overlayPositions"
+  | "overlaySizes"
+  | "teammateCdPanelStyle"
+  | "monsterBuffPanels"
 >;
 
 export type MonsterLayout = Pick<
@@ -74,6 +77,7 @@ export type MonsterLayout = Pick<
   /** The team-panel slot grid, which following a resized game window
    * scales; the rest of the style is not layout. */
   teammateCdSlots: TeammateCdSlotLayout;
+  buffPanels: Record<string, Pick<CustomPanelGroup, "position" | "scale">>;
 };
 
 export type MinimapLayout = Pick<MinimapConfig, "mapPanel" | "infoPanel">;
@@ -200,17 +204,27 @@ export function pickMonsterLayout(data: MonsterLayoutSource): MonsterLayout {
     overlayPositions: data.overlayPositions,
     overlaySizes: data.overlaySizes,
     teammateCdSlots: data.teammateCdPanelStyle.slots,
+    buffPanels: Object.fromEntries(
+      data.monsterBuffPanels.map((p) => [
+        p.id,
+        { position: p.position, scale: p.scale },
+      ]),
+    ),
   });
 }
 
 /** The fields of `data` that `layout` puts back. */
-function monsterLayoutFields(
+export function restoreMonsterLayout(
   data: MonsterLayoutSource,
   layout: MonsterLayout,
 ): MonsterLayoutSource {
-  const { teammateCdSlots, ...rest } = layout;
+  const { teammateCdSlots, buffPanels, ...rest } = layout;
   return {
     ...rest,
+    monsterBuffPanels: data.monsterBuffPanels.map((p) => ({
+      ...p,
+      ...buffPanels[p.id],
+    })),
     teammateCdPanelStyle: {
       ...data.teammateCdPanelStyle,
       slots: teammateCdSlots,
@@ -322,7 +336,7 @@ function restoreMonsterProfiles(saved: Map<string, MonsterLayout>): void {
     ? layoutChange(pickMonsterLayout(state), mirrored)
     : null;
   if (mirrorChange) {
-    Object.assign(state, monsterLayoutFields(state, mirrorChange));
+    Object.assign(state, restoreMonsterLayout(state, mirrorChange));
   }
 
   let changed = false;
@@ -332,7 +346,7 @@ function restoreMonsterProfiles(saved: Map<string, MonsterLayout>): void {
     const change = layoutChange(pickMonsterLayout(profile), layout);
     if (!change) return profile;
     changed = true;
-    return { ...profile, ...monsterLayoutFields(profile, change) };
+    return { ...profile, ...restoreMonsterLayout(profile, change) };
   });
   if (changed) state.profiles = profiles;
 }

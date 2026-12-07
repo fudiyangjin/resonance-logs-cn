@@ -60,6 +60,7 @@ export function monsterSchemeStyles(
   const resolve = <P extends MonsterTextPanel>(panel: P) =>
     resolveMonsterPanelStyle(state, panel);
   return {
+    monsterBuffPanels: state.monsterBuffPanels,
     panelStyle: resolve("monsterBuff"),
     teammatePanelStyle: resolve("teammate"),
     teammateCdPanelStyle: ensureTeammateCdPanelStyle(

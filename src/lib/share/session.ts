@@ -197,6 +197,7 @@ export function planFor(
 }
 
 export type ImportRequest = {
+  adoptedMonsterBuffs?: ReadonlySet<string>;
   opened: OpenedBundle;
   target: ImportTarget;
   /** Origins the player picked (dependencies come along). */
@@ -278,6 +279,7 @@ export async function runImport(
   const { rows } = resolveSelection(plan, selected);
   const fonts = fontResolver(plan.fonts);
   const draft = applyPlan(plan, rows, {
+    adoptedMonsterBuffs: request.adoptedMonsterBuffs,
     useAuthorAudio,
     clipPhraseIds,
     resolveFontId: fonts.resolve,

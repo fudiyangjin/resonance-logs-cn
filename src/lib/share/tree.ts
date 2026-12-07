@@ -106,15 +106,27 @@ function rowNote(row: PlanRow): string | undefined {
 }
 
 export function planItems(rows: readonly PlanRow[]): TreeItem[] {
+  const includedWith = new Map<string, string>();
+  for (const panel of rows) {
+    if (panel.kind === "monster.buffPanel") {
+      for (const dependency of panel.deps)
+        includedWith.set(dependency, panel.title);
+    }
+  }
   return rows.map((row) => {
     const note = rowNote(row);
+    const panel =
+      row.kind === "monster.buff" ? includedWith.get(row.origin) : undefined;
+    const subtitle = panel
+      ? t("monsterBuffPanel.includedWith", { name: panel })
+      : row.subtitle;
     return {
       id: row.origin,
       kind: row.kind,
       domain: row.domain,
       category: row.category,
       title: row.title,
-      ...(row.subtitle ? { subtitle: row.subtitle } : {}),
+      ...(subtitle ? { subtitle } : {}),
       state: row.state,
       ...(note ? { note } : {}),
       ...(row.foreignClass

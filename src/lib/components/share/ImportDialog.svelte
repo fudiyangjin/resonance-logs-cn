@@ -21,9 +21,10 @@
   import { loadoutsSharingProfiles } from "$lib/loadout-lifecycle";
   import { activeLoadout, findLoadout, listLoadouts } from "$lib/loadouts.svelte.js";
   import { isHudEditActive, toggleHudEditing } from "$lib/overlay-window-visibility.svelte";
+  import { isMonsterPanelPresentation } from "$lib/share/types";
   import { applyPlan, countVoiceBindings, unappliedRows, writesMovedPlacement } from "$lib/share/apply";
   import type { ImportTarget } from "$lib/share/commit";
-  import { defaultSelectionOf, resolveSelection, type ImportPlan } from "$lib/share/plan";
+  import { monsterPanelConflicts, defaultSelectionOf, resolveSelection, type ImportPlan } from "$lib/share/plan";
   import {
     openBundle,
     planFor,
@@ -94,16 +95,29 @@
     });
   });
   const resolved = $derived(plan ? resolveSelection(plan, selected) : null);
-  /** Selected items the target has no room for (a full list), from a dry run. */
+  let adoptedMonsterBuffs = $derived.by<Set<string>>(() => {
+    void opened;
+    void targetKey;
+    return new Set();
+  });
+  function chooseAuthorGroup(key: string, checked: boolean) {
+    adoptedMonsterBuffs = checked
+      ? new Set([...adoptedMonsterBuffs, key])
+      : new Set([...adoptedMonsterBuffs].filter(item => item !== key));
+  }
+  const panelConflicts = $derived(plan && resolved ? monsterPanelConflicts(plan, resolved.rows) : []);
+  /** Dry-run the same choices as the commit to explain skipped items. */
   const unfit = $derived.by(() => {
     if (!plan || !resolved) return new Set<string>();
     const draft = applyPlan(plan, resolved.rows, {
+      adoptedMonsterBuffs,
       useAuthorAudio: false,
       clipPhraseIds: null,
       resolveFontId: (id) => id,
     });
     return new Set(unappliedRows(plan, resolved.rows, draft).map((row) => row.origin));
   });
+  const missingPanels = $derived((resolved?.rows ?? []).filter(row => unfit.has(row.origin) && isMonsterPanelPresentation(row.kind)).length);
   const edited = $derived(plan && updating ? localEdits(plan, updating) : new Set<string>());
   /** Loadouts sharing a profile the selected items change: merging changes them too. */
   const sharedWith = $derived.by(() => {
@@ -117,7 +131,13 @@
     plan
       ? buildTree(
           planItems(plan.rows).map((item) => {
-            if (unfit.has(item.id)) return { ...item, warning: t("share.import.unfit") };
+            if (unfit.has(item.id)) {
+              const reason = isMonsterPanelPresentation(item.kind) ? "monsterBuffPanel.missingTarget" : "share.import.unfit";
+              return { ...item, warning: t(reason) };
+            }
+            if (edited.has(item.id) && item.kind === "monster.buffPanel" && !selected.has(item.id)) {
+              return { ...item, warning: t("monsterBuffPanel.localEdit") };
+            }
             if (edited.has(item.id) && selected.has(item.id)) {
               return { ...item, warning: t("share.market.imported.localEdit") };
             }
@@ -220,7 +240,7 @@
     busy = true;
     try {
       doneVoice = counts.voice;
-      const result = await runImport({ opened, target, selected, useAuthorAudio, record: updating });
+      const result = await runImport({ opened, target, selected, adoptedMonsterBuffs, useAuthorAudio, record: updating });
       if (!result) {
         toast.error(t("share.import.failed"));
         return;
@@ -375,6 +395,18 @@
         {/if}
 
         {#if plan}
+          {#if panelConflicts.length}
+            <fieldset class="border-border rounded-md border p-3 text-sm">
+              <legend>{t("monsterBuffPanel.adopt")}</legend>
+              <p class="text-muted-foreground mb-2">{t("monsterBuffPanel.conflicts")}</p>
+              {#each panelConflicts as conflict (conflict.key)}
+                <label class="flex items-center gap-2 py-1">
+                  <input type="checkbox" checked={adoptedMonsterBuffs.has(conflict.key)} onchange={(event) => chooseAuthorGroup(conflict.key, event.currentTarget.checked)} />
+                  {conflict.name} · {conflict.from || t("monsterBuffPanel.default")} → {conflict.to}
+                </label>
+              {/each}
+            </fieldset>
+          {/if}
           <ItemTree {sections} {selected} auto={resolved?.auto ?? new Set()} onchange={changeSelection} />
         {/if}
         {#if counts.unsupported > 0}
@@ -383,8 +415,11 @@
         {#if counts.invalid > 0}
           <p class="text-xs text-amber-400">{t("share.import.invalid", { count: counts.invalid })}</p>
         {/if}
-        {#if unfit.size > 0}
-          <p class="text-xs text-amber-400">{t("share.import.unfitCount", { count: unfit.size })}</p>
+        {#if missingPanels > 0}
+          <p class="text-xs text-amber-400">{t("monsterBuffPanel.missingTarget")}</p>
+        {/if}
+        {#if unfit.size > missingPanels}
+          <p class="text-xs text-amber-400">{t("share.import.unfitCount", { count: unfit.size - missingPanels })}</p>
         {/if}
       {:else if stage === "done" && outcome}
         <div class="space-y-2 text-sm">

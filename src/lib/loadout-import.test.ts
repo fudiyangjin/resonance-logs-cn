@@ -31,6 +31,18 @@ describe("parseLoadoutExport", () => {
     expect(result.output.skillProfile.selectedClass).toBe("wind_knight");
   });
 
+  it("rejects duplicate panel IDs and ambiguous buff ownership", () => {
+    const data = validExport();
+    const profile = createDefaultMonsterMonitorProfile();
+    data["monsterProfile"] = profile;
+    const panel = profile.monsterBuffPanels[0]!;
+    profile.monsterBuffPanels.push({ ...panel });
+    expect(parseLoadoutExport(data).success).toBe(false);
+    profile.monsterBuffPanels[1]!.id = "another";
+    panel.entries.push({ buffId: 12, scope: "self" });
+    expect(parseLoadoutExport(data).success).toBe(false);
+  });
+
   it("rejects missing and future versions", () => {
     const missing = validExport();
     delete missing["version"];

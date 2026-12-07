@@ -7,6 +7,7 @@
  * player's selection survives switching the target loadout even though the
  * remapped keys may differ per target.
  */
+import { indexMonsterBuffs } from "$lib/monster-buff-panels";
 import {
   allocateBuffCompositeId,
   mapProfileBuffIds,
@@ -16,9 +17,10 @@ import type { SkillDamageFont } from "$lib/skill-damage-settings";
 import { getCounterRules } from "$lib/skill-mappings";
 import { nextUserCounterRuleId } from "$lib/user-counter-rules";
 import { clone, keyIndex, kindTitle, withoutPlacement } from "./kind";
-import { className, skillClassKey } from "./names";
+import { buffName, className, skillClassKey } from "./names";
 import { kindOf, kindOrder } from "./registry";
 import {
+  isMonsterPanelPresentation,
   refId,
   type Category,
   type Domain,
@@ -87,7 +89,9 @@ export function rowData(
   row: Pick<PlanRow, "kind" | "origin" | "ref">,
 ): unknown {
   const kind = kindOf(row.kind)!;
-  return kind.category === "layout"
+  return kind.category === "layout" ||
+    kind.id === "monster.buffPanel" ||
+    kind.id === "monster.buff"
     ? plan.bundleData.get(row.origin)
     : kind.extract(plan.source, row.ref.key);
 }
@@ -357,7 +361,14 @@ export function planImport(
       { source, bundleData: unpacked.data },
       { kind: kind.id, origin: item.origin, ref },
     );
-    const label = kind.describe(source, key, data);
+    const detached =
+      isMonsterPanelPresentation(kind.id) &&
+      !unpacked.data.has(refId({ kind: "monster.buffPanel", key }));
+    const label = kind.describe(
+      detached && targetKeys(kind).has(key) ? target : source,
+      key,
+      data,
+    );
     let state: RowState = "new";
     let changes: string[] = [];
     if (targetKeys(kind).has(key)) {
@@ -424,10 +435,25 @@ export function resolveSelection(
 ): { rows: PlanRow[]; auto: Set<string> } {
   const chosen = new Map<string, PlanRow>();
   const auto = new Set<string>();
+  const targetMembers = indexMonsterBuffs(
+    plan.target.monster.monsterBuffPanels,
+  );
+  const sourceMembers = indexMonsterBuffs(
+    plan.source.monster.monsterBuffPanels,
+  );
   const visit = (origin: string, isDep: boolean) => {
     const row = plan.byOrigin.get(origin);
     if (!row || !row.selectable || chosen.has(origin)) return;
-    if (isDep && row.state !== "new") return;
+    if (isDep && row.state !== "new") {
+      // A pin or a voice binding alone does not put a buff in a panel.
+      const missingMember =
+        row.kind === "monster.buff" &&
+        sourceMembers.has(Number(row.ref.key)) &&
+        !targetMembers.has(Number(row.ref.key));
+      const freshDefault =
+        plan.mode === "new" && isMonsterPanelPresentation(row.kind);
+      if (!missingMember && !freshDefault) return;
+    }
     chosen.set(origin, row);
     if (isDep && !selected.has(origin)) auto.add(origin);
     for (const dep of row.deps) visit(dep, true);
@@ -437,4 +463,36 @@ export function resolveSelection(
     (a, b) => kindOrder(a.kind) - kindOrder(b.kind) || a.index - b.index,
   );
   return { rows, auto };
+}
+
+/** Conflicts are against the original target, before new buffs land in its default panel. */
+export function monsterPanelConflicts(
+  plan: ImportPlan,
+  rows: readonly PlanRow[],
+) {
+  const conflicts: {
+    key: string;
+    buffId: number;
+    name: string;
+    from: string;
+    to: string;
+  }[] = [];
+  if (plan.mode !== "merge") return conflicts;
+  const members = indexMonsterBuffs(plan.target.monster.monsterBuffPanels);
+  for (const row of rows) {
+    if (row.kind !== "monster.buffPanel") continue;
+    const data = rowData(plan, row) as { members: number[] };
+    for (const buffId of data.members) {
+      const owner = members.get(buffId)?.panel;
+      if (owner && owner.id !== row.ref.key)
+        conflicts.push({
+          key: JSON.stringify([buffId, owner.id, row.ref.key]),
+          buffId,
+          name: buffName(plan.source, buffId, plan.source.globals.buffAliases),
+          from: owner.name,
+          to: row.title,
+        });
+    }
+  }
+  return conflicts;
 }

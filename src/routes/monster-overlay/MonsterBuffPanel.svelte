@@ -9,13 +9,15 @@
     monsterPanelStyle,
   } from "./monster-state.svelte.js";
   import HudPanel from "../hud-overlay/HudPanel.svelte";
-  import { monsterPanelTarget } from "./monster-layout.svelte.js";
+  import { monsterBuffPanelTarget } from "./monster-layout.svelte.js";
 
+  import type { MonsterBuffPanel } from "$lib/monster-buff-panels";
+  let { panel }: { panel: MonsterBuffPanel } = $props();
   const scaffold = $derived(isMonsterLayoutScaffold());
-  const sections = $derived(monsterBossSections());
-  const style = $derived(monsterPanelStyle());
+  const sections = $derived(monsterBossSections().get(panel.id) ?? []);
+  const style = $derived(monsterPanelStyle(panel));
   const showIcon = $derived(rowIconsOn("monsterBuff", style));
-  const panelTarget = monsterPanelTarget("monsterBuffPanel");
+  const panelTarget = $derived(monsterBuffPanelTarget(panel.id));
 </script>
 
 {#if sections.length > 0 || scaffold}

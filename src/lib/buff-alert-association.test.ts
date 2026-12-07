@@ -1,3 +1,4 @@
+import { buffPanelFixture } from "$lib/monster-buff-panels.fixture";
 import { describe, expect, it } from "vitest";
 import {
   pruneMonsterBuffAlerts,
@@ -95,8 +96,7 @@ describe("pruneMonsterBuffAlerts", () => {
   it("keeps the rules of watched buffs and drops the rest", () => {
     const monster = {
       ...createDefaultMonsterMonitorProfile("test"),
-      monitoredBuffIds: [1],
-      selfAppliedBuffIds: [2],
+      monsterBuffPanels: buffPanelFixture([1], [2]),
       buffAlerts: alerts(1, 2, 3),
     };
     expect(Object.keys(pruneMonsterBuffAlerts(monster).buffAlerts)).toEqual([

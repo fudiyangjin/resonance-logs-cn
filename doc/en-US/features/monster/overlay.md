@@ -2,6 +2,8 @@
 
 **{{ui:hudDomain.toggle.show}}** / **{{ui:hudDomain.toggle.hide}}** in the page header is the master switch of the monster overlay; the state is shown under the title. Whether each area is shown is decided by **{{ui:hudPanel.showOnOverlay}}** at the top of its tab; a green dot on the tab means it is shown.
 
+The Target Buffs visibility switch controls all monster buff panels. In layout edit mode you can move and resize each panel separately.
+
 | Area | Switch on tab | Default | Content |
 | --- | --- | --- | --- |
 | **Monster Buff Area** | **{{ui:monsterMonitor.tabs.buff}}** | Shown | [Target Buffs](./buff.md) |

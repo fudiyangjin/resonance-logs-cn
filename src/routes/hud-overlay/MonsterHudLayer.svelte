@@ -1,5 +1,6 @@
 <script lang="ts">
   import MonsterBossDbmPanel from "../monster-overlay/MonsterBossDbmPanel.svelte";
+  import { SETTINGS } from "$lib/settings-store";
   import MonsterBuffPanel from "../monster-overlay/MonsterBuffPanel.svelte";
   import MonsterEntityDurationPanel from "../monster-overlay/MonsterEntityDurationPanel.svelte";
   import MonsterFantasyPanel from "../monster-overlay/MonsterFantasyPanel.svelte";
@@ -22,7 +23,9 @@
 
 <div class="hud-layer">
   {#if visibility.showMonsterBuffPanel}
-    <MonsterBuffPanel />
+    {#each SETTINGS.monsterMonitor.state.monsterBuffPanels as panel (panel.id)}
+      <MonsterBuffPanel {panel} />
+    {/each}
   {/if}
   {#if visibility.showTeammateBuffPanel}
     <MonsterTeammateBuffPanel />

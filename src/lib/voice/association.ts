@@ -82,12 +82,15 @@ const ENTITY_EVENTS_WITHOUT_DURATION: readonly EntityEventKind[] = [
 export function resolveMonsterBuffSourceScope(
   monitor: Pick<
     MonsterVoiceSlice,
-    "monitoredBuffIds" | "selfAppliedBuffIds" | "selfAppliedMonitorAll"
+    "monsterBuffPanels" | "selfAppliedMonitorAll"
   >,
   buffId: number,
 ): MonsterBuffSourceScope | null {
-  if (monitor.selfAppliedBuffIds?.includes(buffId)) return "localPlayerSource";
-  if (monitor.monitoredBuffIds?.includes(buffId)) return "anySource";
+  for (const panel of monitor.monsterBuffPanels ?? []) {
+    const entry = panel.entries.find((e) => e.buffId === buffId);
+    if (entry)
+      return entry.scope === "self" ? "localPlayerSource" : "anySource";
+  }
   return monitor.selfAppliedMonitorAll === true ? "localPlayerSource" : null;
 }
 

@@ -194,8 +194,18 @@ export function richProfileSet(): ProfileSet {
     trackOpacity: 0.65,
   };
   monster.hateListMaxDisplay = 3;
-  monster.monitoredBuffIds = [500, 501];
-  monster.selfAppliedBuffIds = [502];
+  monster.monsterBuffPanels[0]!.entries = [{ buffId: 500, scope: "global" }];
+  monster.monsterBuffPanels.push({
+    ...monster.monsterBuffPanels[0]!,
+    id: "burst",
+    name: "Burst",
+    position: { x: 440, y: 220 },
+    scale: 1.25,
+    entries: [
+      { buffId: 501, scope: "global" },
+      { buffId: 502, scope: "self" },
+    ],
+  });
   monster.buffPriorityIds = [501];
   monster.buffAlerts = { "500": createDefaultBuffAlertRule() };
   monster.monsterBuffVoiceConfigs = { "502": { lost: auto } };

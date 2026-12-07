@@ -2,6 +2,12 @@
 
 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.buff}}** configures which Buffs on the target are shown in the monster Buff area.
 
+## Separate panels
+
+Select a panel before searching for buffs. For example, place your vulnerability debuff next to your skills and the boss mechanics next to its health bar. Choose **{{ui:monsterBuffPanel.add}}** to add a panel. Each panel has its own style, position and scale. You can rename any panel you create.
+
+Each buff belongs to one panel. If a search result names another panel, choose “Move here” to move the buff with its source, priority, alert and voice settings. Deleting a panel returns its buffs to the default panel. Upgrading also puts your previous selections and layout in the default panel.
+
 ## Two monitoring modes
 
 The page has two cards, and you search and add Buffs in each:
@@ -13,7 +19,7 @@ The page has two cards, and you search and add Buffs in each:
 
 A Buff can belong to only one of the two; adding it in the other card moves it there automatically.
 
-**{{ui:monsterMonitor.buffGroups.self.monitorAll}}**: when on, the overlay lists every Buff you apply. Handy for finding out the names first and then trimming the list. While it is on, the card's own picks are greyed out and paused; they come back when you turn it off.
+With **{{ui:monsterMonitor.buffGroups.self.monitorAll}}** enabled, assigned buffs appear in their chosen panel. Other buffs you apply appear in the default panel. You can keep sorting and assigning buffs while this is on.
 
 Each added Buff shows as a tag: **★** shows it first, **⚙** changes its name, alert and voice, **×** removes it.
 

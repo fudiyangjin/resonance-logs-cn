@@ -128,6 +128,7 @@ export function unpackBundle(
     .filter((item) => item.status === "ok")
     .sort((a, b) => kindOrder(a.ref.kind) - kindOrder(b.ref.kind));
   const ctx = {
+    unpacking: true,
     mode: "new" as const,
     orders: new OrderBook(),
     resolveFontId: (fontId: string | null) => fontId,

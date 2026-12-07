@@ -2,6 +2,10 @@
  * @file This file contains the settings store for the application.
  * It uses `@tauri-store/svelte` to create persistent stores for user settings.
  */
+import {
+  createMonsterBuffPanel,
+  type MonsterBuffPanel,
+} from "./monster-buff-panels";
 import trackedCastPresets from "./config/tracked_casts.json";
 import dutySkillsRaw from "./config/duty_skills.json";
 import { RuneStore } from "@tauri-store/svelte";
@@ -1533,8 +1537,7 @@ export type MonsterMonitorConfig = {
   enabled: boolean;
   autoHideInDailyScenes: boolean;
   hateListMaxDisplay: number;
-  monitoredBuffIds: number[];
-  selfAppliedBuffIds: number[];
+  monsterBuffPanels: MonsterBuffPanel[];
   selfAppliedMonitorAll: boolean;
   teammateBuffIds: number[];
   teammateBuffCategories?: BuffCategoryKey[];
@@ -2491,8 +2494,9 @@ export function createDefaultMonsterMonitorConfig(): MonsterMonitorConfig {
     enabled: false,
     autoHideInDailyScenes: false,
     hateListMaxDisplay: 5,
-    monitoredBuffIds: [],
-    selfAppliedBuffIds: [],
+    monsterBuffPanels: [
+      createMonsterBuffPanel(createDefaultCustomPanelStyle()),
+    ],
     selfAppliedMonitorAll: false,
     teammateBuffIds: [],
     teammateBuffCategories: [],
@@ -2590,8 +2594,7 @@ export const MONSTER_PROFILE_FIELD_KEYS = [
   "enabled",
   "autoHideInDailyScenes",
   "hateListMaxDisplay",
-  "monitoredBuffIds",
-  "selfAppliedBuffIds",
+  "monsterBuffPanels",
   "selfAppliedMonitorAll",
   "teammateBuffIds",
   "teammateBuffCategories",

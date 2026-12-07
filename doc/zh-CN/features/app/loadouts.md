@@ -38,6 +38,8 @@
 
 可以分享一整套方案，也可以只分享其中几项，比如一个副本的 Boss 时间轴和语音。
 
+分享怪物 Buff 时，单选 Buff 会带上它的来源、别名、告警与语音，新条目进入接收方的默认面板。选择整个面板还会带上成员、样式和位置。合并时，已有面板保留本地外观和位置；当 Buff 已在另一面板，勾选 **{{ui:monsterBuffPanel.adopt}}** 下的对应条目才会移动。只分享样式或布局时，接收方需要已有对应面板。
+
 - **{{ui:share.entry.share}}**：每套方案右侧的分享图标。勾选要分享的内容（默认全选）→ 填写标题、简介和语言 → 确认后 **{{ui:share.market.publish.button}}**、**{{ui:share.publish.exportFile}}** 或 **{{ui:share.publish.copyText}}**。被勾选内容用到的组合 Buff、分组和计数器会自动一起打包。
 - **{{ui:loadout.page.importButton}}**：选择文件或粘贴文本（分享码在 **{{ui:routes.tools.market}}** 页打开，见 [方案详情页](#方案详情页)），然后：
   1. 选择导入到当前配装、其他配装或 **{{ui:share.import.targetNew}}**；

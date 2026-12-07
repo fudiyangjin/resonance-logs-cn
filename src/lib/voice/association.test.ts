@@ -1,3 +1,4 @@
+import { buffPanelFixture } from "$lib/monster-buff-panels.fixture";
 import { describe, expect, it } from "vitest";
 import type {
   EntityDurationEntry,
@@ -60,8 +61,7 @@ function monster(
   overrides: Partial<MonsterVoiceSlice> = {},
 ): MonsterVoiceSlice {
   return {
-    monitoredBuffIds: [],
-    selfAppliedBuffIds: [],
+    monsterBuffPanels: [],
     selfAppliedMonitorAll: false,
     dbmAliases: {},
     entityDurationEntries: [],
@@ -273,8 +273,7 @@ describe("pruneMonsterVoice", () => {
       "3": { gained: on },
     };
     const slice = monster({
-      monitoredBuffIds: [1],
-      selfAppliedBuffIds: [2],
+      monsterBuffPanels: buffPanelFixture([1], [2]),
       monsterBuffVoiceConfigs: configs,
     });
     expect(pruneMonsterVoice(slice).monsterBuffVoiceConfigs).toEqual({
@@ -356,7 +355,7 @@ describe("pruneMonsterVoice", () => {
 
   it("returns the slice itself when every binding still has its subject", () => {
     const slice = monster({
-      monitoredBuffIds: [1],
+      monsterBuffPanels: buffPanelFixture([1]),
       dbmAliases: { "8801": "大招" },
       entityDurationEntries: [entry(179901)],
       monsterBuffVoiceConfigs: { "1": { gained: on } },

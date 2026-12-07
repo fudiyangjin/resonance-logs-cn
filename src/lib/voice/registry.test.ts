@@ -1,3 +1,4 @@
+import { buffPanelFixture } from "$lib/monster-buff-panels.fixture";
 import { describe, expect, it } from "vitest";
 import { overviewGroups } from "./overview";
 import { byKind, VOICE_SUBJECT_ADAPTERS } from "./registry";
@@ -8,8 +9,7 @@ function emptyView(): VoiceBindingView {
   return {
     skillProfile: null,
     monster: {
-      monitoredBuffIds: [],
-      selfAppliedBuffIds: [],
+      monsterBuffPanels: [],
       selfAppliedMonitorAll: false,
       dbmAliases: {},
       entityDurationEntries: [],
@@ -315,8 +315,7 @@ describe("auto text golden values", () => {
 
 describe("resolveMonsterBuffSourceScope", () => {
   const base = {
-    monitoredBuffIds: [1],
-    selfAppliedBuffIds: [2],
+    monsterBuffPanels: buffPanelFixture([1], [2]),
     selfAppliedMonitorAll: false,
   };
   it("prefers the self-applied list, then monitored, then monitor-all", () => {

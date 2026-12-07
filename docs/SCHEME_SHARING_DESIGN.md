@@ -369,7 +369,9 @@ interface ItemKind<D> {
 | `counter.user` | ruleId | `userCounterRules` 项（含 `voice`） | — |
 | `counter.presetVoice` | ruleId | `presetCounterVoiceConfigs[ruleId]` | — |
 | `panel.custom` | 面板 id | `customPanelGroups` 项（entries 引用 buff/计数器） | `buff.composite`、`counter.user` |
-| `monster.buff` | buff id | 怪物 `monitoredBuffIds`/`buffPriorityIds`/`buffAlerts`/`monsterBuffVoiceConfigs`；全局怪物 `buffAliases[id]` | — |
+| `monster.buff` | Buff ID | 成员来源、优先级、告警、语音及全局别名 | — |
+| `monster.buffPanel` | 面板 ID | 名称、成员顺序及默认面板的「监控所有自身施加」 | 成员 Buff、该面板的样式与布局 |
+| `monster.buffPanelStyle` / `layout.monsterBuffPanel` | 面板 ID | 独立外观 / 位置与缩放，可分别应用到已有面板 | — |
 | `monster.selfBuff` | buff id | `selfAppliedBuffIds` | — |
 | `teammate.buff` | buff id | `teammateBuffIds` | — |
 | `teammate.cd` | 职业键 | `teammateCdSkills[key]` | — |

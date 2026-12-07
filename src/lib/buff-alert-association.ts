@@ -24,10 +24,7 @@ export type SkillAlertSlice = SkillBuffDisplaySlice &
 
 export type MonsterAlertSlice = Pick<
   MonsterMonitorConfig,
-  | "monitoredBuffIds"
-  | "selfAppliedBuffIds"
-  | "selfAppliedMonitorAll"
-  | "buffAlerts"
+  "monsterBuffPanels" | "selfAppliedMonitorAll" | "buffAlerts"
 >;
 
 /** `alerts` limited to the buffs `keep` accepts; the same object when

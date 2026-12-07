@@ -1,4 +1,12 @@
 import {
+  projectMonsterBuffs,
+  indexBuffPriority,
+} from "./monster-buff-projection";
+import {
+  indexMonsterBuffs,
+  type MonsterBuffPanel,
+} from "$lib/monster-buff-panels";
+import {
   getBuffCategoryLabel,
   getBuffIdsByCategory,
   resolveBuffDisplayName,
@@ -159,6 +167,7 @@ function reuseTeammateRow(
   if (!previous || previous.teammateEntityUuid !== next.teammateEntityUuid) {
     return next;
   }
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Build a row snapshot before publishing it.
   const cells = new Map<string, MonsterTeammateBuffCell>();
   const previousKeys = previous.cells.keys();
   let cellsUnchanged = previous.cells.size === next.cells.size;
@@ -226,39 +235,26 @@ export function resetMonsterTeammateDisplayStabilizer(): void {
   lastTeammateDisplay = { columns: [], rows: [] };
 }
 
-function selectedMonsterBuffIds() {
-  return Array.from(
-    new Set([
-      ...SETTINGS.monsterMonitor.state.monitoredBuffIds,
-      ...SETTINGS.monsterMonitor.state.selfAppliedBuffIds,
-    ]),
-  );
-}
+const buffPanels = $derived(SETTINGS.monsterMonitor.state.monsterBuffPanels);
+const buffMembership = $derived(indexMonsterBuffs(buffPanels));
+const iconPanels = $derived(
+  new Set(
+    buffPanels
+      .filter((p) => rowIconsOn("monsterBuff", monsterPanelStyle(p)))
+      .map((p) => p.id),
+  ),
+);
 
-/** The monster buff panel's row icons, when it draws them. */
-function monsterBuffIcons(): ((buffId: number) => HudIcon | null) | undefined {
-  return rowIconsOn("monsterBuff", monsterPanelStyle()) ? buffIcon : undefined;
-}
-
-function buildPlaceholderRows(now: number): TextBuffDisplay[] {
+function buildPlaceholderRows(
+  now: number,
+  panel: MonsterBuffPanel,
+): TextBuffDisplay[] {
   const aliases = getGlobalBuffAliases();
-  const iconOf = monsterBuffIcons();
-  const selectedIds = selectedMonsterBuffIds();
-  const priorityIds = SETTINGS.monsterMonitor.state.buffPriorityIds ?? [];
-
-  const priorityIndex = new Map<number, number>();
-  priorityIds.forEach((id, idx) => priorityIndex.set(id, idx));
-  const fallbackBase = priorityIds.length;
-
-  const sortedIds = [...selectedIds].sort((left, right) => {
-    const leftPriority = priorityIndex.has(left)
-      ? priorityIndex.get(left)!
-      : fallbackBase + selectedIds.indexOf(left);
-    const rightPriority = priorityIndex.has(right)
-      ? priorityIndex.get(right)!
-      : fallbackBase + selectedIds.indexOf(right);
-    return leftPriority - rightPriority;
-  });
+  const iconOf = iconPanels.has(panel.id) ? buffIcon : undefined;
+  const selectedIds = panel.entries.map((e) => e.buffId);
+  const sortedIds = selectedIds.sort(
+    (a, b) => bossBuffPriority.get(a)! - bossBuffPriority.get(b)!,
+  );
 
   const rows = sortedIds
     .map((baseId) =>
@@ -365,6 +361,7 @@ function buildTeammatePlaceholderRows(
 function createBuffNameResolver(
   aliases: ReturnType<typeof getGlobalBuffAliases>,
 ) {
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- This lookup cache belongs to one projection.
   const names = new Map<number, string>();
   return (baseId: number): string => {
     const cached = names.get(baseId);
@@ -655,89 +652,62 @@ function createDeadlineTracker(now: number) {
   };
 }
 
+const alertMap = $derived(
+  ensureBuffAlerts(SETTINGS.monsterMonitor.state.buffAlerts),
+);
 function resolveAlertFor(baseId: number) {
-  const alertMap = ensureBuffAlerts(SETTINGS.monsterMonitor.state.buffAlerts);
   return alertMap[String(baseId)];
 }
 
-function buildBossBuffPriorityIndex() {
-  const selectedIds = selectedMonsterBuffIds();
-  const priorityIds = SETTINGS.monsterMonitor.state.buffPriorityIds ?? [];
-  const priorityIndex = new Map<number, number>();
-  priorityIds.forEach((id, idx) => priorityIndex.set(id, idx));
-  const fallbackBase = priorityIds.length;
-  selectedIds.forEach((id, idx) => {
-    if (!priorityIndex.has(id)) {
-      priorityIndex.set(id, fallbackBase + idx);
-    }
-  });
-  return priorityIndex;
-}
+const bossBuffPriority = $derived(
+  indexBuffPriority(
+    SETTINGS.monsterMonitor.state.buffPriorityIds,
+    buffMembership.keys(),
+  ),
+);
 
 function buildBossDisplay(now: number): {
-  sections: MonsterBossBuffSection[];
+  sections: Map<string, MonsterBossBuffSection[]>;
   nextDeadlineMs: number | null;
 } {
   const aliases = getGlobalBuffAliases();
-  const priorityIndex = buildBossBuffPriorityIndex();
-  const nextSections: MonsterBossBuffSection[] = [];
   const deadlines = createDeadlineTracker(now);
-  const bossBuffs = monsterBossBuffs();
-  const iconOf = monsterBuffIcons();
-
-  for (const buffs of bossBuffs.values()) {
-    for (const buff of buffs.values()) {
-      if (buff.durationMs > 0) {
+  const nextSections = projectMonsterBuffs({
+    buffs: monsterBossBuffs(),
+    members: buffMembership,
+    priority: bossBuffPriority,
+    monitorAll: SETTINGS.monsterMonitor.state.selfAppliedMonitorAll,
+    title: resolveMonsterSectionTitle,
+    row: (bossUid, buff, panelId) => {
+      if (buff.durationMs > 0)
         deadlines.include(buff.createTimeMs + buff.durationMs);
-      }
+      return withRowIcon(
+        buildBuffTextRow(
+          `monster_${bossUid}_${buff.baseId}`,
+          resolveBuffDisplayName(buff.baseId, aliases),
+          buff,
+          now,
+          false,
+          false,
+          resolveAlertFor,
+        ),
+        iconPanels.has(panelId) ? buffIcon(buff.baseId) : undefined,
+      );
+    },
+  });
+  if (isMonsterLayoutScaffold()) {
+    for (const panel of buffPanels) {
+      if (!nextSections.has(panel.id))
+        nextSections.set(panel.id, [
+          {
+            bossEntityUuid: "0",
+            title: panel.name || t("monsterBuffPanel.default"),
+            rows: buildPlaceholderRows(now, panel),
+            isPlaceholder: true,
+          },
+        ]);
     }
   }
-
-  const sortedBossUids = Array.from(bossBuffs.keys()).sort();
-  for (const bossUid of sortedBossUids) {
-    const buffMap = bossBuffs.get(bossUid) ?? new Map();
-    const buffRows = Array.from(buffMap.values())
-      .sort((left, right) => {
-        const leftPriority =
-          priorityIndex.get(left.baseId) ?? Number.MAX_SAFE_INTEGER;
-        const rightPriority =
-          priorityIndex.get(right.baseId) ?? Number.MAX_SAFE_INTEGER;
-        return leftPriority - rightPriority || left.baseId - right.baseId;
-      })
-      .map((buff) =>
-        withRowIcon(
-          buildBuffTextRow(
-            `monster_${bossUid}_${buff.baseId}`,
-            resolveBuffDisplayName(buff.baseId, aliases),
-            buff,
-            now,
-            false,
-            false,
-            resolveAlertFor,
-          ),
-          iconOf?.(buff.baseId),
-        ),
-      )
-      .filter((row): row is TextBuffDisplay => row !== null);
-
-    if (buffRows.length === 0) continue;
-    nextSections.push({
-      bossEntityUuid: bossUid,
-      title: resolveMonsterSectionTitle(bossUid),
-      rows: buffRows,
-      kind: "monster",
-    });
-  }
-
-  if (nextSections.length === 0 && isMonsterLayoutScaffold()) {
-    nextSections.push({
-      bossEntityUuid: "0",
-      title: t("monsterOverlay.placeholder.preview"),
-      rows: buildPlaceholderRows(now),
-      isPlaceholder: true,
-    });
-  }
-
   return {
     sections: nextSections,
     nextDeadlineMs: deadlines.value(),

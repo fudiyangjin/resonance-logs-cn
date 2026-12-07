@@ -49,6 +49,9 @@ export const KIND_IDS = [
   "layout.skill",
   // Monster monitor
   "monster.buff",
+  "monster.buffPanel",
+  "monster.buffPanelStyle",
+  "layout.monsterBuffPanel",
   "teammate.buff",
   "teammate.cd",
   "dbm.skill",
@@ -71,6 +74,12 @@ export const KIND_IDS = [
 ] as const;
 
 export type KindId = (typeof KIND_IDS)[number];
+
+export function isMonsterPanelPresentation(kind: KindId): boolean {
+  return (
+    kind === "monster.buffPanelStyle" || kind === "layout.monsterBuffPanel"
+  );
+}
 
 export function isKindId(value: string): value is KindId {
   return (KIND_IDS as readonly string[]).includes(value);
@@ -116,6 +125,10 @@ export type ApplyCtx = {
   mode: "merge" | "new";
   /** Rebuilds list order across items applied one by one. */
   orders: OrderBook;
+  /** Target memberships that the player chose to keep on merge. */
+  keptMonsterBuffs?: ReadonlySet<number>;
+  /** A detached style/layout can be inspected even if its panel is not in the package. */
+  unpacking?: boolean;
   /** Every item this apply writes (`kind|key`): what one of them holds now
    * (a skill's grid cell, say) is about to move, so it is not in the way. */
   importing: ReadonlySet<string>;

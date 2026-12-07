@@ -69,9 +69,11 @@ describe("built-in loadout presets", () => {
     });
     expect(radiantShield.data.skillProfile.selectedClass).toBe("shield_knight");
     expect(radiantShield.data.skillProfile.monitoredBuffIds).toContain(2206011);
-    expect(radiantShield.data.monsterProfile.monitoredBuffIds).toContain(
-      501712,
-    );
+    expect(
+      radiantShield.data.monsterProfile.monsterBuffPanels[0]!.entries.filter(
+        (e) => e.scope === "global",
+      ).map((e) => e.buffId),
+    ).toContain(501712);
     expect(radiantShield.data.liveProfile.appearance.themeColors.primary).toBe(
       "oklch(0.75 0.09 150)",
     );

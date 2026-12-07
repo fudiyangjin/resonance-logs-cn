@@ -8,7 +8,20 @@
   import BuffChip from "$lib/components/buff-settings/BuffChip.svelte";
   import BuffSettingsDialog from "$lib/components/buff-settings/BuffSettingsDialog.svelte";
   import PriorityList from "$lib/components/buff-settings/PriorityList.svelte";
-  import MonitorAllSwitch from "$lib/components/monitor/MonitorAllSwitch.svelte";
+  import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
+  import PanelStyleSection, {
+    TEXT_ROW_FIELDS,
+  } from "$lib/components/hud/PanelStyleSection.svelte";
+  import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
+  import {
+    createMonsterBuffPanel,
+    DEFAULT_MONSTER_BUFF_PANEL,
+    indexMonsterBuffs,
+    removeMonsterBuffPanel,
+    setMonsterBuffEntry,
+    type MonsterBuffPanel,
+    type MonsterBuffScope,
+  } from "$lib/monster-buff-panels";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import {
     buffDefinitionMap,
@@ -18,31 +31,87 @@
   import { monsterBuffSettings } from "$lib/buff-settings.svelte";
   import { t } from "$lib/i18n/index.svelte";
   import { toggle, unique } from "$lib/list-ops";
-  import {
-    monsterBuffListOf,
-    toggleMonsterBuff,
-    type MonsterBuffList,
-  } from "$lib/monster-buff-lists";
   import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
   import { SETTINGS } from "$lib/settings-store";
-  import MonsterPanelStyle from "./monster-panel-style.svelte";
 
   const monster = $derived(SETTINGS.monsterMonitor.state);
   const pins = $derived(unique(monster.buffPriorityIds ?? []));
 
-  let keywords = $state<Record<MonsterBuffList, string>>({
+  const panels = $derived(monster.monsterBuffPanels);
+  const members = $derived(indexMonsterBuffs(panels));
+  let selectedId = $state(DEFAULT_MONSTER_BUFF_PANEL);
+  const panel = $derived(panels.find((p) => p.id === selectedId) ?? panels[0]!);
+  const belongsHere = (buffId: number) =>
+    (members.get(buffId)?.panel.id ?? DEFAULT_MONSTER_BUFF_PANEL) === panel?.id;
+  const panelPins = $derived(pins.filter(belongsHere));
+  function setPins(next: number[]) {
+    let at = 0;
+    const merged: number[] = [];
+    for (const id of pins) {
+      if (!belongsHere(id)) merged.push(id);
+      else if (at < next.length) merged.push(next[at++]!);
+    }
+    updateMonsterMonitor(() => ({
+      buffPriorityIds: [...merged, ...next.slice(at)],
+    }));
+  }
+  let confirmDelete = $state(false);
+  let deleting = $state<{ profileId: string; panel: MonsterBuffPanel } | null>(
+    null,
+  );
+  const panelName = (p: MonsterBuffPanel) =>
+    p.name || t("monsterBuffPanel.default");
+  function addPanel() {
+    const id = crypto.randomUUID();
+    const name = t("skillMonitor.defaults.customPanelGroupName", {
+      index: panels.length + 1,
+    });
+    const next = createMonsterBuffPanel(panel.style, panels.length, id, name);
+    updateMonsterMonitor((state) => ({
+      monsterBuffPanels: [...state.monsterBuffPanels, next],
+    }));
+    selectedId = id;
+  }
+  function patchPanel(
+    id: string,
+    patch: Partial<Pick<MonsterBuffPanel, "name" | "style">>,
+  ) {
+    updateMonsterMonitor((state) => ({
+      monsterBuffPanels: state.monsterBuffPanels.map((p) =>
+        p.id === id ? { ...p, ...patch } : p,
+      ),
+    }));
+  }
+  let keywords = $state<Record<MonsterBuffScope, string>>({
     self: "",
     global: "",
   });
   let settingsBuffId = $state<number | null>(null);
 
-  function toggleIn(list: MonsterBuffList, buffId: number) {
-    updateMonsterMonitor((state) => toggleMonsterBuff(state, buffId, list));
+  function toggleIn(list: MonsterBuffScope, buffId: number) {
+    const existing = members.get(buffId);
+    const scope =
+      existing && existing.panel.id !== panel.id
+        ? existing.scope
+        : existing?.scope === list
+          ? null
+          : list;
+    updateMonsterMonitor((state) => ({
+      monsterBuffPanels: setMonsterBuffEntry(
+        state.monsterBuffPanels,
+        buffId,
+        panel.id,
+        scope,
+      ),
+    }));
   }
 
-  function statusLabel(list: MonsterBuffList, buffId: number): string | null {
-    const current = monsterBuffListOf(monster, buffId);
-    if (current === null) return null;
+  function statusLabel(list: MonsterBuffScope, buffId: number): string | null {
+    const member = members.get(buffId);
+    if (!member) return null;
+    if (member.panel.id !== panel.id)
+      return t("monsterBuffPanel.moveHere", { name: panelName(member.panel) });
+    const current = member.scope;
     if (current === list) {
       return list === "self"
         ? t("monsterMonitor.buffSearch.status.addedSelf")
@@ -54,9 +123,14 @@
   }
 </script>
 
-{#snippet picker(list: MonsterBuffList, ids: readonly number[])}
+{#snippet picker(list: MonsterBuffScope, ids: readonly number[])}
   {@const keyword = keywords[list]}
   <input
+    aria-label={t(
+      list === "self"
+        ? "monsterMonitor.buffGroups.self.title"
+        : "monsterMonitor.buffGroups.global.title",
+    )}
     type="text"
     value={keyword}
     oninput={(event) =>
@@ -103,38 +177,121 @@
   {/if}
 {/snippet}
 
-<div class="grid gap-6 xl:grid-cols-2">
-  <SettingsCard
-    title={t("monsterMonitor.buffGroups.self.title")}
-    description={t("monsterMonitor.buffGroups.self.description")}
-  >
-    <MonitorAllSwitch
-      checked={monster.selfAppliedMonitorAll}
-      onchange={(selfAppliedMonitorAll) =>
-        updateMonsterMonitor(() => ({ selfAppliedMonitorAll }))}
-      label={t("monsterMonitor.buffGroups.self.monitorAll")}
-      description={t("monsterMonitor.buffGroups.self.monitorAllDesc")}
+<SettingsCard title={t("monsterBuffPanel.panels")}>
+  <div class="flex flex-wrap items-center gap-2">
+    {#each panels as item (item.id)}
+      <button
+        type="button"
+        aria-pressed={item.id === panel?.id}
+        class="border-border rounded-md border px-3 py-1.5 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10"
+        onclick={() => (selectedId = item.id)}
+      >
+        {panelName(item)}
+        <span class="text-muted-foreground">({item.entries.length})</span>
+      </button>
+    {/each}
+    <button
+      type="button"
+      class="text-primary rounded-md px-3 py-1.5 text-sm"
+      onclick={addPanel}>{t("monsterBuffPanel.add")}</button
     >
-      <div class="space-y-3">
-        {@render picker("self", monster.selfAppliedBuffIds)}
-      </div>
-    </MonitorAllSwitch>
-  </SettingsCard>
+  </div>
+  <SettingsSwitch
+    checked={monster.selfAppliedMonitorAll}
+    onCheckedChange={(selfAppliedMonitorAll) =>
+      updateMonsterMonitor(() => ({ selfAppliedMonitorAll }))}
+    label={t("monsterMonitor.buffGroups.self.monitorAll")}
+    description={t("monsterBuffPanel.discovery")}
+  />
+</SettingsCard>
 
-  <SettingsCard
-    title={t("monsterMonitor.buffGroups.global.title")}
-    description={t("monsterMonitor.buffGroups.global.description")}
-  >
-    {@render picker("global", monster.monitoredBuffIds)}
-  </SettingsCard>
-</div>
+{#if panel}
+  {#if panel.id !== DEFAULT_MONSTER_BUFF_PANEL}
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        aria-label={t("skillMonitor.customPanel.groupName")}
+        class="border-border bg-background min-w-0 rounded-md border px-3 py-1.5 text-sm"
+        value={panel.name}
+        onchange={(e) => {
+          const name = e.currentTarget.value.trim() || panel.name;
+          e.currentTarget.value = name;
+          patchPanel(panel.id, { name });
+        }}
+      />
+      <button
+        type="button"
+        class="text-destructive rounded-md px-3 py-1.5 text-sm"
+        onclick={() => {
+          deleting = { profileId: monster.mirroredProfileId, panel };
+          confirmDelete = true;
+        }}>{t("common.delete")}</button
+      >
+    </div>
+  {/if}
+  <div class="grid gap-6 xl:grid-cols-2">
+    <SettingsCard
+      title={t("monsterMonitor.buffGroups.self.title")}
+      description={t("monsterMonitor.buffGroups.self.description")}
+    >
+      {@render picker(
+        "self",
+        panel.entries.filter((e) => e.scope === "self").map((e) => e.buffId),
+      )}
+    </SettingsCard>
 
-<PriorityList
-  ids={pins}
-  onchange={(buffPriorityIds) =>
-    updateMonsterMonitor(() => ({ buffPriorityIds }))}
-/>
+    <SettingsCard
+      title={t("monsterMonitor.buffGroups.global.title")}
+      description={t("monsterMonitor.buffGroups.global.description")}
+    >
+      {@render picker(
+        "global",
+        panel.entries.filter((e) => e.scope === "global").map((e) => e.buffId),
+      )}
+    </SettingsCard>
+  </div>
 
-<MonsterPanelStyle panel="monsterBuff" />
+  <PriorityList
+    ids={panelPins}
+    description={t("monsterBuffPanel.priority")}
+    accepts={belongsHere}
+    onchange={setPins}
+  />
+
+  {#key panel.id}
+    <PanelStyleSection
+      style={panel.style}
+      base={monster.hudTextStyle}
+      onchange={(patch) =>
+        patchPanel(panel.id, { style: { ...panel.style, ...patch } })}
+      rowPanel="monsterBuff"
+      schemePanel="monsterBuff"
+      fields={TEXT_ROW_FIELDS}
+      iconToggle
+      showTrack
+    />
+  {/key}
+  <ConfirmDialog
+    bind:open={confirmDelete}
+    title={t("customPanel.deleteTitle", {
+      name: deleting ? panelName(deleting.panel) : "",
+    })}
+    description={t("monsterBuffPanel.delete", {
+      count: deleting?.panel.entries.length ?? 0,
+    })}
+    confirmText={t("common.delete")}
+    cancelText={t("common.cancel")}
+    onconfirm={() => {
+      const target = deleting;
+      if (!target || monster.mirroredProfileId !== target.profileId) return;
+      updateMonsterMonitor((state) => ({
+        monsterBuffPanels: removeMonsterBuffPanel(
+          state.monsterBuffPanels,
+          target.panel.id,
+        ),
+      }));
+      selectedId = DEFAULT_MONSTER_BUFF_PANEL;
+    }}
+  />
+{/if}
 
 <BuffSettingsDialog bind:buffId={settingsBuffId} page={monsterBuffSettings} />

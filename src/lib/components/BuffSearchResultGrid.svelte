@@ -115,7 +115,7 @@
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="break-words text-sm font-medium leading-5 text-foreground">
                 {item.name}
@@ -125,7 +125,7 @@
               </div>
             </div>
             {#if statusLabel}
-              <span class="shrink-0 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+              <span class="max-w-full break-words rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
                 {statusLabel}
               </span>
             {/if}

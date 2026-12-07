@@ -19,24 +19,26 @@
 
   interface Props {
     ids: readonly number[];
+    description?: string;
+    accepts?: (buffId: number) => boolean;
     onchange: (ids: number[]) => void;
     /** Whether search also finds composite buffs. */
     composites?: boolean | undefined;
   }
 
-  let { ids, onchange, composites = false }: Props = $props();
+  let { ids, onchange, accepts, description, composites = false }: Props = $props();
 
   let keyword = $state("");
   const results = $derived(
     searchBuffs(keyword, { composites }).filter(
-      (item) => !ids.includes(item.baseId),
+      (item) => !ids.includes(item.baseId) && (accepts?.(item.baseId) ?? true),
     ),
   );
 </script>
 
 <SettingsCard
   title={t("priorityList.title")}
-  description={t("priorityList.description")}
+  description={description ?? t("priorityList.description")}
 >
   <input
     type="text"

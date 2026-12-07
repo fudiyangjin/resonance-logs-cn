@@ -1,3 +1,4 @@
+import { buffPanelFixture } from "$lib/monster-buff-panels.fixture";
 import { describe, expect, it } from "vitest";
 import {
   createDefaultBuffGroup,
@@ -58,8 +59,7 @@ describe("skillBuffUsages", () => {
 describe("monsterBuffUsages", () => {
   it("lists each monster monitor list a buff is in", () => {
     const usages = monsterBuffUsages({
-      selfAppliedBuffIds: [1],
-      monitoredBuffIds: [2],
+      monsterBuffPanels: buffPanelFixture([2], [1]),
       teammateBuffIds: [1],
       buffPriorityIds: [2],
     });

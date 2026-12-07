@@ -1,3 +1,4 @@
+import { migrateMonsterBuffPanels } from "./monster-buff-panels";
 import * as v from "valibot";
 import {
   MAX_SKILL_CD_GRID_SIZE,
@@ -926,13 +927,44 @@ const teammateColumnStyleSchema = v.object({
   valueColor: v.optional(v.string()),
 });
 
+export const monsterBuffPanelSchema = v.object({
+  id: v.pipe(v.string(), v.nonEmpty()),
+  name: v.string(),
+  entries: v.array(
+    v.object({
+      buffId: positiveI32Schema,
+      scope: v.picklist(["self", "global"]),
+    }),
+  ),
+  style: customPanelStyleSchema,
+  position: pointSchema,
+  scale: v.pipe(finiteNumberSchema, v.gtValue(0)),
+});
 const monsterProfileSchema = v.object({
   name: v.string(),
   enabled: v.optional(v.boolean(), false),
   autoHideInDailyScenes: v.optional(v.boolean(), false),
   hateListMaxDisplay: finiteNumberSchema,
-  monitoredBuffIds: numberArraySchema,
-  selfAppliedBuffIds: numberArraySchema,
+  monitoredBuffIds: v.optional(numberArraySchema),
+  selfAppliedBuffIds: v.optional(numberArraySchema),
+  monsterBuffPanels: v.optional(
+    v.pipe(
+      v.array(monsterBuffPanelSchema),
+      v.check((panels) => {
+        const ids = new Set<string>();
+        const members = new Set<number>();
+        for (const panel of panels) {
+          if (ids.has(panel.id)) return false;
+          ids.add(panel.id);
+          for (const { buffId } of panel.entries) {
+            if (members.has(buffId)) return false;
+            members.add(buffId);
+          }
+        }
+        return true;
+      }, "Panel IDs and monitored Buff IDs must be unique"),
+    ),
+  ),
   selfAppliedMonitorAll: v.boolean(),
   teammateBuffIds: numberArraySchema,
   teammateBuffCategories: v.optional(
@@ -1396,6 +1428,10 @@ export function parseLoadoutExport(data: unknown): LoadoutParseResult {
     version: 2,
   } as unknown as LegacyAwareLoadoutExport;
   migrateLegacyLoadoutExport(output);
+  output.monsterProfile = migrateMonsterBuffPanels(
+    output.monsterProfile,
+    defaultMonster.panelStyle,
+  );
   output.skillProfile.skillCdRegions = normalizeSkillCdRegions(
     output.skillProfile,
   );

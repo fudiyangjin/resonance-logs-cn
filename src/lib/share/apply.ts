@@ -4,13 +4,19 @@
  */
 import { clone, keyIndex, pickFields } from "./kind";
 import { OrderBook } from "./order-book";
-import { rowData, type ImportPlan, type PlanRow } from "./plan";
+import {
+  monsterPanelConflicts,
+  rowData,
+  type ImportPlan,
+  type PlanRow,
+} from "./plan";
 import { normalizeProfileSet } from "./profile-set";
 import { kindOf } from "./registry";
 import { refId, type ApplyCtx, type ProfileSet } from "./types";
 import { importBinding, mapPhraseBindings } from "./voice";
 
 export type ApplyOptions = {
+  adoptedMonsterBuffs?: ReadonlySet<string> | undefined;
   /** Play the author's custom audio (all clips) instead of the player's voice. */
   useAuthorAudio: boolean;
   /** Clip id -> local phrase id, for clips already imported. */
@@ -36,6 +42,11 @@ export function applyPlan(
   }
   const ctx: ApplyCtx = {
     mode: plan.mode,
+    keptMonsterBuffs: new Set(
+      monsterPanelConflicts(plan, rows)
+        .filter((c) => !options.adoptedMonsterBuffs?.has(c.key))
+        .map((c) => c.buffId),
+    ),
     orders: new OrderBook(),
     resolveFontId: options.resolveFontId,
     importing: new Set(

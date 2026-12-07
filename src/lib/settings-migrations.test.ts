@@ -63,6 +63,28 @@ describe("monitoring recovery coordination", () => {
 });
 
 describe("monitoring settings reconciliation", () => {
+  it("migrates the active mirror and each inactive monster profile independently", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 13;
+    const second = createDefaultMonsterMonitorProfile("second");
+    Object.assign(second, { monitoredBuffIds: [], selfAppliedBuffIds: [66] });
+    state.monsterMonitor.profiles.push(second);
+    Object.assign(state.monsterMonitor, {
+      monitoredBuffIds: [55],
+      selfAppliedBuffIds: [],
+      buffPriorityIds: [77],
+    });
+    const migrated = reconcileMonitoringState(state);
+    expect(migrated.monsterMonitor.monsterBuffPanels[0]!.entries).toEqual([
+      { buffId: 55, scope: "global" },
+    ]);
+    expect(
+      migrated.monsterMonitor.profiles.find((p) => p.id === second.id)!
+        .monsterBuffPanels[0]!.entries,
+    ).toEqual([{ buffId: 66, scope: "self" }]);
+    expect(migrated.monsterMonitor.buffPriorityIds).toEqual([77]);
+    expect(reconcileMonitoringState(migrated)).toEqual(migrated);
+  });
   it("repairs invalid ids and loadout references", () => {
     const state = createDefaultMonitoringSettingsState();
     const duplicate = createDefaultSkillMonitorProfile("Duplicate");

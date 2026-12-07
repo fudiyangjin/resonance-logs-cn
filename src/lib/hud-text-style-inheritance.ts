@@ -150,6 +150,11 @@ export function adoptMonsterTextStyles<
     ? textOf(profile.hudTextStyle)
     : mostCommonTextStyle(panels);
   const next: T = { ...profile, hudTextStyle: base };
+  if (profile.monsterBuffPanels)
+    next.monsterBuffPanels = profile.monsterBuffPanels.map((p) => ({
+      ...p,
+      style: adopt(p.style, base),
+    }));
   for (const key of MONSTER_TEXT_PANEL_KEYS) {
     const style = profile[key] as TextStyleLike;
     if (style) (next as Record<string, unknown>)[key] = adopt(style, base);

@@ -2093,6 +2093,25 @@ export const zhCNMessages = {
   "monsterOverlay.edit.resetSize": "重置尺寸",
   "monsterOverlay.edit.done": "完成编辑",
   "monsterOverlay.edit.dragHint": "拖动此处移动 Monster Overlay 窗口",
+  "monsterBuffPanel.includedWith": "随「{name}」分享",
+  "monsterBuffPanel.localEdit": "这个面板在本地改过。选中后可以核对分组差异。",
+  "monsterBuffPanel.missingTarget":
+    "方案中没有对应的怪物 Buff 面板。请一并导入该面板，才能应用它的外观或布局。",
+  "monsterBuffPanel.priority":
+    "选择当前面板优先显示的 Buff。点击条目上的 ★ 也能置顶，移动到其他面板后仍会保留。",
+  "monsterBuffPanel.default": "默认面板",
+  "monsterBuffPanel.panels": "目标 Buff 面板",
+  "monsterBuffPanel.add": "新建面板",
+  "monsterBuffPanel.discovery": "尚未分组的自身 Buff 显示在默认面板。",
+  "monsterBuffPanel.moveHere": "已在「{name}」 · 移到当前面板",
+  "monsterBuffPanel.delete":
+    "其中的 {count} 个 Buff 将移回默认面板，并保留告警和语音。",
+  "share.kind.monster.buffPanel": "怪物 Buff 面板",
+  "share.kind.monster.buffPanelStyle": "怪物 Buff 面板样式",
+  "share.kind.layout.monsterBuffPanel": "怪物 Buff 面板布局",
+  "monsterBuffPanel.adopt": "采用作者分组",
+  "monsterBuffPanel.conflicts":
+    "以下 Buff 已在其他面板。勾选要移动的条目，其余保留本地归属。",
   "monsterOverlay.buffGroupTag": "怪物 Buff 区",
   "monsterOverlay.teammateGroupTag": "队友 Buff 区",
   "monsterOverlay.teammateCdGroupTag": "队友 CD 区",
@@ -3027,7 +3046,8 @@ export const zhCNMessages = {
   "share.publish.selected": "已选 {count} / {total} 项",
   "share.publish.name": "标题",
   "share.publish.description": "简介",
-  "share.publish.languageHint": "标题、简介和自定义语音文字使用的语言，发现页可按语言筛选",
+  "share.publish.languageHint":
+    "标题、简介和自定义语音文字使用的语言，发现页可按语言筛选",
   "share.publish.spec": "专精",
   "share.publish.summaryItems": "打包 {count} 项内容",
   "share.publish.summaryDeps":
@@ -3083,7 +3103,7 @@ export const zhCNMessages = {
   "share.import.error.invalid": "内容格式不正确",
   "share.done.summary": "已导入：新增 {added} 项，替换 {replaced} 项",
   "share.done.voice": "共 {count} 条语音绑定，可在语音页一键生成缺失的语音",
-  "share.done.skipped": "{count} 项放不下（列表已满），没有导入",
+  "share.done.skipped": "{count} 项已跳过，未导入",
   "share.done.failedClips": "{count} 段自定义音频导入失败，已改为朗读文字",
   "share.done.toVoice": "去生成语音",
   "share.done.relayout": "面板位置已按你的游戏窗口调整",

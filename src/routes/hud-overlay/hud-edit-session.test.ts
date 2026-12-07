@@ -22,6 +22,7 @@ import {
   layoutChange,
   pickMinimapLayout,
   pickMonsterLayout,
+  restoreMonsterLayout,
   pickSkillProfileLayout,
   restoreSkillProfileLayout,
   revertHudEditSession,
@@ -229,11 +230,33 @@ describe("minimap layout", () => {
 });
 
 describe("monster layout", () => {
+  it("restores only geometry by panel id across content changes", () => {
+    const profile = createDefaultMonsterMonitorProfile();
+    const saved = pickMonsterLayout(profile);
+    const original = profile.monsterBuffPanels[0]!;
+    const edited = {
+      ...original,
+      name: "Changed",
+      scale: 2,
+      position: { x: 500, y: 300 },
+      entries: [{ buffId: 21, scope: "self" as const }],
+    };
+    const added = { ...edited, id: "new" };
+    const restored = restoreMonsterLayout(
+      { ...profile, monsterBuffPanels: [edited, added] },
+      saved,
+    );
+    expect(restored.monsterBuffPanels).toEqual([
+      { ...edited, position: original.position, scale: original.scale },
+      added,
+    ]);
+  });
   it("keeps the team-panel slot grid, not the rest of its style", () => {
     const profile = createDefaultMonsterMonitorProfile("m");
     const saved = pickMonsterLayout(profile);
     expect(saved.teammateCdSlots).toEqual(profile.teammateCdPanelStyle.slots);
     expect(Object.keys(saved).sort()).toEqual([
+      "buffPanels",
       "overlayPositions",
       "overlaySizes",
       "teammateCdSlots",
