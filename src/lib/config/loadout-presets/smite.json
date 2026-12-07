@@ -899,7 +899,7 @@
     "teammateCdPanelStyle": {
       "displayMode": "slots",
       "slots": {
-        "iconSize": 28,
+        "iconSize": 50,
         "iconGap": 2,
         "previewKind": "five",
         "showSpec": true,
@@ -919,8 +919,8 @@
           }
         }
       },
-      "iconSize": 36,
-      "iconGap": 4,
+      "iconSize": 50,
+      "iconGap": 2,
       "rowGap": 4,
       "nameColumnWidth": 96,
       "fontSize": 13,

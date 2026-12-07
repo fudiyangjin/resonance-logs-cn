@@ -14,7 +14,7 @@
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
-    DEFAULT_CUSTOM_THEME_COLORS,
+    DEFAULT_MAIN_THEME_COLORS,
     CUSTOM_THEME_COLOR_LABELS,
     type CustomThemeColors,
   } from "$lib/settings-store";
@@ -47,19 +47,14 @@
   });
 
   const colorCategories = $derived.by(() => {
-    const categories: Record<
-      string,
-      Array<keyof typeof DEFAULT_CUSTOM_THEME_COLORS>
-    > = {};
+    const categories: Record<string, Array<keyof CustomThemeColors>> = {};
     for (const [key, info] of Object.entries(CUSTOM_THEME_COLOR_LABELS)) {
       if (MAIN_IRRELEVANT_COLOR_KEYS.has(key as keyof CustomThemeColors))
         continue;
       if (!categories[info.category]) {
         categories[info.category] = [];
       }
-      categories[info.category]!.push(
-        key as keyof typeof DEFAULT_CUSTOM_THEME_COLORS,
-      );
+      categories[info.category]!.push(key as keyof CustomThemeColors);
     }
     return categories;
   });
@@ -77,22 +72,15 @@
     return t(`themes.colors.category.${category}` as MessageKey);
   }
 
-  function customThemeColorLabel(
-    colorKey: keyof typeof DEFAULT_CUSTOM_THEME_COLORS,
-  ) {
+  function customThemeColorLabel(colorKey: keyof CustomThemeColors) {
     return t(`themes.colors.${colorKey}.label` as MessageKey);
   }
 
-  function customThemeColorDescription(
-    colorKey: keyof typeof DEFAULT_CUSTOM_THEME_COLORS,
-  ) {
+  function customThemeColorDescription(colorKey: keyof CustomThemeColors) {
     return t(`themes.colors.${colorKey}.description` as MessageKey);
   }
 
-  function updateCustomThemeColor(
-    key: keyof typeof DEFAULT_CUSTOM_THEME_COLORS,
-    value: string,
-  ) {
+  function updateCustomThemeColor(key: keyof CustomThemeColors, value: string) {
     SETTINGS.accessibility.state.customThemeColors = {
       ...SETTINGS.accessibility.state.customThemeColors,
       [key]: value,
@@ -101,7 +89,7 @@
 
   function resetCustomThemeColors() {
     SETTINGS.accessibility.state.customThemeColors = {
-      ...DEFAULT_CUSTOM_THEME_COLORS,
+      ...DEFAULT_MAIN_THEME_COLORS,
     };
   }
 
@@ -218,7 +206,7 @@
                         description={customThemeColorDescription(colorKey)}
                         value={SETTINGS.accessibility.state
                           .customThemeColors?.[colorKey] ??
-                          DEFAULT_CUSTOM_THEME_COLORS[colorKey] ??
+                          DEFAULT_MAIN_THEME_COLORS[colorKey] ??
                           "rgba(128, 128, 128, 1)"}
                         oninput={(value: string) =>
                           updateCustomThemeColor(colorKey, value)}

@@ -2093,7 +2093,7 @@ export function createDefaultMonsterOverlayVisibility(): MonsterOverlayVisibilit
 
 export function createDefaultTeammateCdSlotLayout(): TeammateCdSlotLayout {
   return {
-    iconSize: 28,
+    iconSize: 50,
     iconGap: 2,
     previewKind: "five",
     showSpec: true,
@@ -2106,8 +2106,8 @@ export function createDefaultTeammateCdPanelStyle(): TeammateCdPanelStyle {
   return {
     displayMode: "slots",
     slots: createDefaultTeammateCdSlotLayout(),
-    iconSize: 36,
-    iconGap: 4,
+    iconSize: 50,
+    iconGap: 2,
     rowGap: 4,
     nameColumnWidth: 96,
     fontSize: 13,
@@ -3485,6 +3485,11 @@ export const DEFAULT_CUSTOM_THEME_COLORS: CustomThemeColors = {
   tableAbbreviatedColor: "#71717a",
 };
 
+export const DEFAULT_MAIN_THEME_COLORS: CustomThemeColors = {
+  ...DEFAULT_CUSTOM_THEME_COLORS,
+  ...COLOR_PRESETS["green"]!.vars,
+};
+
 // Labels for custom theme color variables
 export const CUSTOM_THEME_COLOR_LABELS: Record<
   string,
@@ -3614,7 +3619,7 @@ const DEFAULT_SETTINGS = {
     clickthrough: false,
     exitOnClose: false,
     fontSizes: { ...DEFAULT_FONT_SIZES },
-    customThemeColors: { ...DEFAULT_CUSTOM_THEME_COLORS },
+    customThemeColors: { ...DEFAULT_MAIN_THEME_COLORS },
     // Background image settings
     backgroundImage: "" as string,
     backgroundImageEnabled: false,
