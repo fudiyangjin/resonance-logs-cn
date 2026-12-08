@@ -3716,6 +3716,7 @@ export const jaJPMessages = {
   "skillBuff.groups.deleteTitle": "グループ「{name}」を削除しますか？",
   "skillBuff.groups.deleteDescription":
     "中のバフも一緒に外れます。元に戻せません。",
+  "skillBuff.layout.iconSize": "アイコンサイズ",
   "skillBuff.layout.columns": "1 行の数",
   "skillBuff.layout.rows": "最大行数",
   "skillBuff.layout.gap": "間隔",

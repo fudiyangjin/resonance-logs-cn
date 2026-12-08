@@ -3505,6 +3505,7 @@ export const zhCNMessages = {
   "skillBuff.groups.deleteTitle": "删除分组「{name}」？",
   "skillBuff.groups.deleteDescription":
     "分组里的 Buff 会一起移除，删除后无法恢复。",
+  "skillBuff.layout.iconSize": "图标大小",
   "skillBuff.layout.columns": "每行个数",
   "skillBuff.layout.rows": "最多行数",
   "skillBuff.layout.gap": "间距",

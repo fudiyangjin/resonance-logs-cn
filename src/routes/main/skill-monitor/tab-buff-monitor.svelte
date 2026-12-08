@@ -25,6 +25,7 @@
     searchBuffs,
   } from "$lib/buff-lookup.svelte";
   import { skillBuffSettings } from "$lib/buff-settings.svelte";
+  import { ICON_SIZE_MAX, ICON_SIZE_MIN } from "$lib/hud-layout/transform";
   import {
     getBuffCategoryDefinitions,
     normalizeBuffCategoryKeys,
@@ -141,7 +142,14 @@
   layout: BuffGroupLayout,
   onchange: (patch: Partial<BuffGroupLayout>) => void,
 )}
-  <div class="grid gap-4 md:grid-cols-3">
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <RangeField
+      label={t("skillBuff.layout.iconSize")}
+      value={layout.iconSize}
+      min={ICON_SIZE_MIN}
+      max={ICON_SIZE_MAX}
+      onchange={(iconSize) => onchange({ iconSize })}
+    />
     <RangeField
       label={t("skillBuff.layout.columns")}
       value={layout.columns}

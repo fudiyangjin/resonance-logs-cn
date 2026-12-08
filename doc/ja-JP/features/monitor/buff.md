@@ -44,7 +44,8 @@ Buff の名前がわからない場合は、まず **{{ui:skillBuff.catchAll.lab
 - **{{ui:skillMonitor.buff.group.new}}** で作成します。グループを削除するときは確認があり、中の Buff も一緒に削除されます；
 - グループごとに Buff を検索して追加するか、**{{ui:skillBuff.groups.monitorAll}}** をオンにします。オンにすると、他のグループや表示エリアにない Buff がすべてこのグループに表示されます。オンの間、グループ内の個別選択はグレー表示になって無効になり、オフにすると戻ります；
 - 食事・錬金カテゴリをワンクリックでグループに追加・削除できます；
-- グループごとに **{{ui:skillBuff.layout.columns}}**、**{{ui:skillBuff.layout.rows}}**、**{{ui:skillBuff.layout.gap}}**、名前・残り時間・スタック数の表示を設定できます。アイコンの大きさは [レイアウト編集](./overlay.md) で拡大縮小します。
+- グループごとに **{{ui:skillBuff.layout.iconSize}}**、**{{ui:skillBuff.layout.columns}}**、**{{ui:skillBuff.layout.rows}}**、**{{ui:skillBuff.layout.gap}}**、名前・残り時間・スタック数の表示を設定できます。アイコンの大きさは [レイアウト編集](./overlay.md) でドラッグしても変えられ、ドラッグ中の見た目がそのまま結果になります（名前と残り時間の文字サイズは変わりません）。
+- グループはオーバーレイ上で常に「1 行の数 × 最大行数」分の領域を占めます。レイアウト編集では空きマスが点線で表示され、アイコンが埋まったときの場所があらかじめ確保されます。
 
 ### アイコンなし Buff
 

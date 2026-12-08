@@ -4,6 +4,8 @@
     hudTemporalAlert,
     hudTemporalRemainingMs,
   } from "$lib/hud-temporal.svelte.js";
+  import { panelIconSize } from "../hud-overlay/hud-panel-context";
+  import { iconBuffCellWidth, iconBuffTimeFontSize } from "./icon-buff-metrics";
   import type { IconBuffDisplay } from "./overlay-types";
   import { overlayNow } from "./overlay-clock.svelte.js";
   import { formatTimerText } from "./overlay-utils";
@@ -35,6 +37,9 @@
   );
 
   const icon = $derived({ src: buff.iconSrc, fallbackSrc: buff.fallbackSrc });
+  // A single icon panel being resized in the layout editor previews here.
+  const size = panelIconSize(() => iconSize);
+  const cellWidth = $derived(iconBuffCellWidth(size.value));
 </script>
 
 <div
@@ -42,7 +47,7 @@
   class:placeholder={buff.isPlaceholder || buff.inactive}
   class:alert-active={Boolean(alert)}
   class:alert-flash={alert?.flash === true}
-  style:width={`${iconSize + 8}px`}
+  style:width={`${cellWidth}px`}
   style:--alert-color={alert?.highlightColor}
   style:--alert-flash-duration={alert
     ? `${alert.flashIntervalMs}ms`
@@ -51,7 +56,7 @@
   {#if showName}
     <div
       class="buff-name-label"
-      style:max-width={`${iconSize + 8}px`}
+      style:max-width={`${cellWidth}px`}
       style:color={alert?.highlightColor}
     >
       {buff.name.slice(0, 6)}
@@ -60,8 +65,8 @@
 
   <div
     class="buff-icon-wrap"
-    style:width={`${iconSize}px`}
-    style:height={`${iconSize}px`}
+    style:width={`${size.value}px`}
+    style:height={`${size.value}px`}
   >
     <HudIconImage {icon} alt={buff.name} />
 
@@ -73,7 +78,7 @@
   {#if showTime}
     <div
       class="buff-time"
-      style:font-size={`${Math.max(10, Math.round(iconSize * 0.26))}px`}
+      style:font-size={`${iconBuffTimeFontSize(size.value)}px`}
       style:color={alert?.highlightColor}
     >
       {timeText}
@@ -82,6 +87,7 @@
 </div>
 
 <style>
+  /* Name 10px, 2px gaps, line-height 1: mirrored by icon-buff-metrics.ts. */
   .icon-buff-cell {
     display: flex;
     flex-direction: column;

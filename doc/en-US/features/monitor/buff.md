@@ -44,7 +44,8 @@ In **{{ui:skillBuff.groups.title}}**, each group is a card:
 - **{{ui:skillMonitor.buff.group.new}}** adds one; deleting a group asks first and removes its Buffs with it;
 - Search and add Buffs for each group, or turn on **{{ui:skillBuff.groups.monitorAll}}**: Buffs not in another group or display area all go to this group. While it is on, the group's own picks are greyed out and paused; they come back when you turn it off;
 - Add or remove the Food and Alchemy categories for a group in one click;
-- Each group sets **{{ui:skillBuff.layout.columns}}**, **{{ui:skillBuff.layout.rows}}**, **{{ui:skillBuff.layout.gap}}**, and whether to show the name, remaining time and stacks. Icon size is scaled in the [layout editor](./overlay.md).
+- Each group sets **{{ui:skillBuff.layout.iconSize}}**, **{{ui:skillBuff.layout.columns}}**, **{{ui:skillBuff.layout.rows}}**, **{{ui:skillBuff.layout.gap}}**, and whether to show the name, remaining time and stacks. Icon size can also be dragged in the [layout editor](./overlay.md); what you see while dragging is the result (name and time text keep their size).
+- A group always takes up its full per-row × max-rows area on the overlay: in the layout editor, empty cells show as dashed outlines, so the room the group needs when it fills up is reserved.
 
 ### Buffs without icons
 

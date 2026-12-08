@@ -38,6 +38,10 @@
   {@const group = allGroup}
   {@const maxVisible = Math.max(1, group.columns * group.rows)}
   <HudPanel target={allGroupTarget} scaleMode="none">
-    <BuffGroupGrid {group} buffs={allGroupBuffs.slice(0, maxVisible)} />
+    <BuffGroupGrid
+      {group}
+      buffs={allGroupBuffs.slice(0, maxVisible)}
+      {scaffold}
+    />
   </HudPanel>
 {/if}

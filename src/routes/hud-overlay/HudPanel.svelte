@@ -5,10 +5,11 @@
   sits exactly where it does outside edit mode at any scale.
 -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import type { ClassValue } from "svelte/elements";
   import { t } from "$lib/i18n/index.svelte";
   import { hudEditor } from "./edit/hud-editor.svelte";
+  import { setHudPanelContext } from "./hud-panel-context";
   import { registerHudPanel, remeasureHudPanel } from "./hud-panels";
   import type { HudLayoutTarget } from "./layout-target";
 
@@ -16,7 +17,9 @@
     target: HudLayoutTarget;
     /**
      * `transform` scales the panel, `width` scales only its width (the content
-     * reflows), `none` leaves sizing to the content (icon sizes in px).
+     * reflows), `none` leaves sizing to the content (icon sizes in px); while
+     * such a panel is resized, its content redraws at the previewed size
+     * (`panelIconSize`) instead of being scaled.
      */
     scaleMode?: "transform" | "width" | "none";
     /** Unscaled width; required for `scaleMode="width"`. */
@@ -46,8 +49,10 @@
   let root = $state<HTMLDivElement>();
 
   $effect(() => {
-    if (contentKey === undefined || !root) return;
-    remeasureHudPanel(root);
+    const element = root;
+    if (contentKey === undefined || !element) return;
+    // Only a new content shape re-measures, not what measuring reads.
+    untrack(() => remeasureHudPanel(element));
   });
 
   const TAG_ROOM = 34;
@@ -65,6 +70,15 @@
         ? width * sizeValue
         : width,
   );
+  // A pixel-sized panel draws its preview itself; others are scaled.
+  const previewRatio = $derived(
+    scaleMode === "none" ? 1 : (preview?.ratio ?? 1),
+  );
+  setHudPanelContext({
+    get previewSize() {
+      return scaleMode === "none" ? (preview?.size ?? null) : null;
+    },
+  });
   const transform = $derived(
     [
       scale !== 1 ? `scale(${scale})` : "",
@@ -73,7 +87,7 @@
       .filter(Boolean)
       .join(" ") || undefined,
   );
-  const chromeScale = $derived(scale * (preview?.ratio ?? 1));
+  const chromeScale = $derived(scale * previewRatio);
   const tagInside = $derived(
     editing && (hudEditor.rects[target.id]?.top ?? Infinity) < TAG_ROOM,
   );
@@ -93,7 +107,7 @@
   style:translate={preview && (preview.dx || preview.dy)
     ? `${preview.dx}px ${preview.dy}px`
     : undefined}
-  style:scale={preview && preview.ratio !== 1 ? String(preview.ratio) : undefined}
+  style:scale={previewRatio !== 1 ? String(previewRatio) : undefined}
   style:--hud-chrome-scale={chromeScale}
   role="button"
   aria-roledescription={editing ? t("hudEdit.panelRole") : undefined}

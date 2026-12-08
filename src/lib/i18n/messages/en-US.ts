@@ -3751,6 +3751,7 @@ export const enUSMessages = {
   "skillBuff.groups.deleteTitle": "Delete group “{name}”?",
   "skillBuff.groups.deleteDescription":
     "Its buffs go with it. This cannot be undone.",
+  "skillBuff.layout.iconSize": "Icon size",
   "skillBuff.layout.columns": "Per row",
   "skillBuff.layout.rows": "Max rows",
   "skillBuff.layout.gap": "Gap",

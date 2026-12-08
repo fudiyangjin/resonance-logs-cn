@@ -78,7 +78,17 @@ const LAYER_ORDER: readonly HudDomain[] = [
   "minimap",
 ];
 
-export type HudPanelPreview = { dx: number; dy: number; ratio: number };
+/**
+ * A gesture's uncommitted result. `ratio` scales the panel as a whole;
+ * `size` is the layout size a resize would commit (null when not resizing),
+ * which panels sized in pixels draw with instead of scaling.
+ */
+export type HudPanelPreview = {
+  dx: number;
+  dy: number;
+  ratio: number;
+  size: number | null;
+};
 
 export type HudResizeReadout = { text: string; x: number; y: number };
 
@@ -135,6 +145,7 @@ class HudEditor {
     dx: 0,
     dy: 0,
     ratio: 1,
+    size: null,
   });
   #gesture: Gesture | null = null;
   #moveAll: MoveAllGesture | null = null;
@@ -350,6 +361,7 @@ class HudEditor {
       dx: moved.x,
       dy: moved.y,
       ratio: 1,
+      size: null,
     };
   }
 
@@ -511,7 +523,7 @@ class HudEditor {
       nextDx += shift.x;
       nextDy += shift.y;
     }
-    this.#preview = { id, dx: nextDx, dy: nextDy, ratio: 1 };
+    this.#preview = { id, dx: nextDx, dy: nextDy, ratio: 1, size: null };
     if (this.#nudgeTimer !== null) clearTimeout(this.#nudgeTimer);
     this.#nudgeTimer = setTimeout(() => this.flushNudge(), NUDGE_COMMIT_MS);
   }
@@ -629,7 +641,13 @@ class HudEditor {
     );
     const rounded = roundLayoutSize(size.kind, value);
     const ratio = gesture.startSize > 0 ? value / gesture.startSize : 1;
-    this.#preview = { id: gesture.target.id, dx: 0, dy: 0, ratio };
+    this.#preview = {
+      id: gesture.target.id,
+      dx: 0,
+      dy: 0,
+      ratio,
+      size: rounded,
+    };
     const origin = hudViewport.origin;
     this.readout = {
       text:
@@ -647,13 +665,11 @@ class HudEditor {
         x: gesture.startPosition.x + preview.dx,
         y: gesture.startPosition.y + preview.dy,
       });
-    } else if (gesture.target.size) {
-      const { kind, min, max } = gesture.target.size;
-      const value = roundLayoutSize(
-        kind,
-        clampValue(gesture.startSize * preview.ratio, min, max),
-      );
-      if (value !== gesture.target.size.value) gesture.target.resize(value);
+    } else if (gesture.target.size && preview.size !== null) {
+      // The value the preview showed, so the result is what was seen.
+      if (preview.size !== gesture.target.size.value) {
+        gesture.target.resize(preview.size);
+      }
     }
     this.scheduleMeasure();
   }
@@ -664,7 +680,7 @@ class HudEditor {
   }
 
   #clearPreview(): void {
-    this.#preview = { id: "", dx: 0, dy: 0, ratio: 1 };
+    this.#preview = { id: "", dx: 0, dy: 0, ratio: 1, size: null };
     this.guides = [];
     this.readout = null;
     this.dragging = false;

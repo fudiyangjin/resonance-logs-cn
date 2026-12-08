@@ -44,7 +44,8 @@
 - 点 **{{ui:skillMonitor.buff.group.new}}** 新建；删除分组前会确认，组内的 Buff 一起移除；
 - 每组单独搜索添加 Buff，或开启 **{{ui:skillBuff.groups.monitorAll}}**：不在其他分组和显示区的 Buff 都显示在这一组。开启期间组内的单独选择变灰、暂不生效，关闭后恢复；
 - 一键为分组添加或移除食物、炼金分类；
-- 每组可设置 **{{ui:skillBuff.layout.columns}}**、**{{ui:skillBuff.layout.rows}}**、**{{ui:skillBuff.layout.gap}}**，以及是否显示名称、剩余时间、层数。图标大小在 [编辑布局](./overlay.md) 中缩放。
+- 每组可设置 **{{ui:skillBuff.layout.iconSize}}**、**{{ui:skillBuff.layout.columns}}**、**{{ui:skillBuff.layout.rows}}**、**{{ui:skillBuff.layout.gap}}**，以及是否显示名称、剩余时间、层数。图标大小也可以在 [编辑布局](./overlay.md) 中拖动缩放，拖动时看到的就是松手后的效果（名称和时间文字大小不变）。
+- 分组在浮窗上始终占满「每行个数 × 最多行数」的位置：编辑布局时空位显示为虚线格，提前留出图标填满后的空间。
 
 ### 无图标 Buff
 

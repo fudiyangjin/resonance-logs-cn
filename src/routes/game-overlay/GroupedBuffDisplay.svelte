@@ -24,7 +24,7 @@
   {@const groupBuffs = groupedBuffMap.get(group.id) ?? []}
   {#if groupBuffs.length > 0 || scaffold}
     <HudPanel target={buffGroupTarget(group.id)} scaleMode="none">
-      <BuffGroupGrid {group} buffs={groupBuffs} />
+      <BuffGroupGrid {group} buffs={groupBuffs} {scaffold} />
     </HudPanel>
   {/if}
 {/each}

@@ -61,24 +61,29 @@ export function onHudPanelChange(listener: PanelListener): () => void {
  * Attachment for the panel root: registers it while mounted. Targets read
  * everything through getters keyed by id, so a new target object for the same
  * panel (a re-derived list item) is equivalent and does not re-register.
+ *
+ * Runs untracked: listeners read state while measuring (the HUD window's
+ * bounds, layer visibility), and a tracked read would make every window fit
+ * tear down and re-register every panel.
  */
 export function registerHudPanel(
   getTarget: () => HudLayoutTarget,
 ): Attachment<HTMLElement> {
-  return (element) => {
-    const entry: HudPanelEntry = { target: untrack(getTarget), element };
-    panels.set(entry.target.id, entry);
-    byElement.set(element, entry);
-    resizeObserver()?.observe(element);
-    notify(entry);
-    return () => {
-      observer?.unobserve(element);
-      byElement.delete(element);
-      if (panels.get(entry.target.id) === entry) {
-        panels.delete(entry.target.id);
-      }
-    };
-  };
+  return (element) =>
+    untrack(() => {
+      const entry: HudPanelEntry = { target: getTarget(), element };
+      panels.set(entry.target.id, entry);
+      byElement.set(element, entry);
+      resizeObserver()?.observe(element);
+      notify(entry);
+      return () => {
+        observer?.unobserve(element);
+        byElement.delete(element);
+        if (panels.get(entry.target.id) === entry) {
+          panels.delete(entry.target.id);
+        }
+      };
+    });
 }
 
 /**
