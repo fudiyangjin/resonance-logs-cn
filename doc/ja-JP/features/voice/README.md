@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** は、大事なタイミングを音声で知らせてくれます。ティナの CD が戻った、脆弱がもうすぐ切れる、Boss が大技を撃ってくる、マッチが成立して確認待ち……といった場面で、オーバーレイをずっと見ている必要がなくなります。
 
-音声はすべてローカルでオフライン生成・保存されます。戦闘中は生成済みの音声を再生するだけで、モデルは動かさないため、ゲームのパフォーマンスには影響しません。
+プリセットとクローンはローカルモデルで、HTTP 音声は設定したサービスで生成します。録音も取り込めます。戦闘中は保存済みの音声を再生します。
 
 ## 仕組み
 
@@ -13,22 +13,25 @@
 
 ## クイックスタート
 
-1. **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** を開き、**{{ui:voice.model.install}}** をクリックして音声モデルをインストールします。ダウンロード元は既定で **{{ui:voice.model.downloadSourceAuto}}** になっており、通常は変更不要です。
-2. **{{ui:voice.tabs.overview}}** で **{{ui:voice.overview.enabled}}** をオンにし、音量を調整します。
+1. **{{ui:voice.tabs.overview}}** で **{{ui:voice.overview.enabled}}** をオンにし、音量を調整します。
+2. プリセットやクローンでローカル生成する場合は **{{ui:voice.tabs.voices}}** の **{{ui:voice.model.install}}** を押します。HTTP サービスや取り込み済みの録音を使う場合は省略できます。
 3. 機能ページで読み上げを 1 つ設定します（後述）。
-4. **{{ui:voice.tabs.overview}}** に戻り、**{{ui:voice.bindings.generateMissing}}** をクリックします。既定では画面言語に対応するプリセット音色が使われるので、事前準備は不要です。
+4. **{{ui:voice.tabs.overview}}** に戻り、**{{ui:voice.bindings.generateMissing}}** を押します。
 5. **{{ui:voice.bindings.tryPlay}}** で試聴し、問題なければゲームに入りましょう。
+
+![読み上げのスイッチと音量](../../../shared/img/voice/v0.4/overview.ja-JP.png)
+
 
 > [!TIP]
 > **{{ui:voice.tabs.advanced}}** の **{{ui:voice.backend.title}}** は **{{ui:voice.backend.auto}}** のままで構いません。グラフィックカードが Vulkan に対応していれば生成がかなり速くなります。**{{ui:voice.backend.missing}}** と表示される場合は、Vulkan ランタイムをインストールしてから **{{ui:voice.overview.status.refresh}}** をクリックするか、CPU に切り替えてください。
 
 ## 機能ページで読み上げを設定する
 
-読み上げのルールは、各機能ページでその場で設定します。最もよく使う **{{ui:routes.tools.skillMonitor}} → Buff モニター** を例にすると、監視中 Buff の下にある音声読み上げブロックを展開します。
+たとえば **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** で「風雷の力」の行にある **{{ui:buffSettings.settings}}** を押すと、個別設定が開きます。
 
-![Buff モニターで読み上げを設定](../../../shared/img/voice/voice_1.png)
+![Buff モニターで読み上げを設定](../../../shared/img/voice/v0.4/bind.ja-JP.png)
 
-1. 監視中の Buff を検索し、読み上げリストに追加します。
+1. 監視したいバフを表示エリアに追加し、その行の設定を開きます。
 2. イベントにチェックを入れます：**{{ui:voice.binding.event.gained}}**、**{{ui:voice.binding.event.expiring}}**、**{{ui:voice.binding.event.lost}}**。
 3. イベントごとに文言のソースを選びます。
    - **{{ui:voice.binding.source.auto}}**：名前とイベントから自動生成します。例：「ティナ 終了」。

@@ -17,7 +17,7 @@
 
 ## 第 2 步：添加服务
 
-打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**，在 **{{ui:voice.http.title}}** 中选择预设 **{{ui:voice.http.preset.openaiCompatible}}**，点击 **{{ui:voice.http.add}}**。这个预设已经是 POST、JSON 请求体和 `Bearer {secret}` 鉴权，只需要改下面几项：
+打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**，点击 **{{ui:voice.voices.addHttp}}**。在模板列表选择 **{{ui:voice.http.preset.openaiCompatible}}**，再点 **{{ui:voice.http.add}}**。这个预设已经是 POST、JSON 请求体和 `Bearer {secret}` 鉴权，只需要改下面几项：
 
 | 项目 | 填写 |
 | --- | --- |
@@ -54,7 +54,7 @@
 
 这个请求体没有用到 `{lang}`，照填即可。没有专门的英文音色时，英文可以和中文填同一个 ID。
 
-![Fish Audio 服务配置](../../../../shared/img/changelog/voice_http.png)
+![新界面中填写服务名称和请求地址的位置，完整参数见上表](../../../../shared/img/voice/v0.4/http.zh-CN.png)
 
 ## 第 3 步：试听并保存
 

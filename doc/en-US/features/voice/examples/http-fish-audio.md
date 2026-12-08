@@ -17,7 +17,7 @@ Each line is requested once at generation time and saved locally, so cues play i
 
 ## Step 2: Add the service
 
-Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**, choose the preset **{{ui:voice.http.preset.openaiCompatible}}** in **{{ui:voice.http.title}}** and click **{{ui:voice.http.add}}**. The preset already uses POST, a JSON body and `Bearer {secret}` authentication, so only these fields need changing:
+Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** and click **{{ui:voice.voices.addHttp}}**. Choose **{{ui:voice.http.preset.openaiCompatible}}** from the templates, then click **{{ui:voice.http.add}}**. The preset already uses POST, a JSON body and `Bearer {secret}` authentication, so only these fields need changing:
 
 | Field | Value |
 | --- | --- |
@@ -54,7 +54,7 @@ At the bottom of the form, fill in `{lang}` and `{voice}` per language:
 
 This body doesn't use `{lang}`, so any value will do. If you only have one main voice, you can use the same ID for several languages.
 
-![Fish Audio service setup](../../../../shared/img/changelog/voice_http_en.png)
+![Service name and endpoint fields in the current form. See the table for the complete request settings.](../../../../shared/img/voice/v0.4/http.en-US.png)
 
 ## Step 3: Test and save
 

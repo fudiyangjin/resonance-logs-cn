@@ -8,20 +8,24 @@
 
 在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 中，确认模型下载源（国内网络默认选择自动优先镜像），点击 **{{ui:voice.model.install}}**。模型下载安装完成后，应用即具备了离线语音克隆与合成能力。
 
-![下载模型设置位置](../../../../shared/img/voice/voice_model_1.zh-CN.png)
+![下载模型设置位置](../../../../shared/img/voice/v0.4/model.zh-CN.png)
 
 ## 第 2 步：新建或选择音色生成播报（预置或克隆）
 
 在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 的 **{{ui:voice.voices.title}}** 列表中：
-- **使用预置音色（默认）**：保持选中 **{{ui:voice.voices.preset.title}}**，系统会根据当前界面语言自动匹配标准稳定的发音，无需任何准备；
+- **使用预置音色（默认）**：保持选中 **{{ui:voice.voices.preset.title}}**，系统会根据当前界面语言自动匹配标准稳定的发音。
 - **新建克隆自己的音色**：点 **{{ui:voice.voices.addClone}}**，填写 **{{ui:voice.voices.clone.name}}**，点击 **{{ui:voice.voices.clone.pickReference}}** 选取一段 5～10 秒干净清晰的角色干声（WAV 格式，可按需勾选 **{{ui:voice.voices.clone.keepReference}}**），再点 **{{ui:voice.voices.clone.add}}**。新音色会成为默认音色；
 - 选好音色后，到 **{{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后生成。克隆音色在第一次生成时提取并保存。
+
+![打开克隆音色表单，给音色起名并选择参考录音。](../../../../shared/img/voice/v0.4/clone.zh-CN.png)
 
 ## 第 3 步：直接导入任意音频作为短句
 
 如果不想使用 TTS 语音合成，或者想直接播放现成的音效、提示音与外部录音：
-1. 在 **{{ui:voice.tabs.phrases}}** 顶部的短句管理区中输入 **{{ui:voice.phrases.namePlaceholder}}** 和播报文本内容；
+1. 在 **{{ui:voice.tabs.phrases}}** 填写 **{{ui:voice.phrases.namePlaceholder}}**。导入录音时，播报文本可以留空。
 2. 点击 **{{ui:voice.phrases.import.newButton}}**，选择音频文件（支持 wav / mp3 / flac / ogg / m4a，时长 0.2～30 秒）；
 3. 导入后状态显示为 **{{ui:voice.phrases.status.imported}}**，导入音频无需模型支持，可直接在各监控功能页中通过 **{{ui:voice.binding.source.phrase}}** 选用。
 
-![如何导入任意音频作为短句](../../../../shared/img/voice/voice_import_1.zh-CN.png)
+![为录音起名，文本可以留空](../../../../shared/img/voice/v0.4/name.zh-CN.png)
+
+![如何导入任意音频作为短句](../../../../shared/img/voice/v0.4/imported.zh-CN.png)

@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** 可以在关键时刻用语音提醒你：蒂娜 CD 好了、易伤快掉了、Boss 要放大招了、匹配成功待确认……不用一直盯着浮窗。
 
-所有语音都在本地离线生成并保存。战斗中只是播放已经生成好的音频，不会运行模型，也不会影响游戏性能。
+本地预置和克隆音色使用本机模型，HTTP 音色在配置的服务上生成。也可以导入录音。音频保存到本地后，战斗中只需播放。
 
 ## 工作方式
 
@@ -13,22 +13,25 @@
 
 ## 快速开始
 
-1. 打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**，点击 **{{ui:voice.model.install}}** 安装语音模型。下载源默认是 **{{ui:voice.model.downloadSourceAuto}}**，国内网络一般无需修改。
-2. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
+1. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
+2. 使用预置或克隆音色在本机生成时，到 **{{ui:voice.tabs.voices}}** 点击 **{{ui:voice.model.install}}**。使用 HTTP 服务或导入已有录音可以跳过这一步。
 3. 到功能页绑定一条播报（见下文）。
-4. 回到 **{{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。默认使用与界面语言对应的预置音色，无需任何准备。
+4. 回到 **{{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
 5. 点 **{{ui:voice.bindings.tryPlay}}** 试听，没问题就可以进游戏了。
+
+![播报总开关与音量](../../../shared/img/voice/v0.4/overview.zh-CN.png)
+
 
 > [!TIP]
 > **{{ui:voice.tabs.advanced}}** 中的 **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
 
 ## 在功能页绑定播报
 
-播报规则都在各功能页中就地配置。以最常用的 **{{ui:routes.tools.skillMonitor}} → Buff 监控** 为例，展开已监控 Buff 下方的语音播报区块：
+以 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** 里的「风雷之力」为例，点击该行的 **{{ui:buffSettings.settings}}** 打开完整弹窗。
 
-![在 Buff 监控中配置播报](../../../shared/img/voice/voice_1.png)
+![在 Buff 监控中配置播报](../../../shared/img/voice/v0.4/bind.zh-CN.png)
 
-1. 搜索已监控的 Buff，加入播报列表。
+1. 先把想监控的 Buff 加入显示区，再打开该行的设置。
 2. 勾选事件：**{{ui:voice.binding.event.gained}}**、**{{ui:voice.binding.event.expiring}}**、**{{ui:voice.binding.event.lost}}**。
 3. 为每个事件选择文案来源：
    - **{{ui:voice.binding.source.auto}}**：按名称和事件自动生成，例如「蒂娜 失效」。

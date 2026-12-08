@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** can alert you by voice at key moments: Tina's CD is ready, a vulnerability debuff is about to fall off, the Boss is about to use its big attack, a match has been found and needs confirming... so you don't have to keep staring at the overlays.
 
-All voice audio is generated and stored locally, offline. During combat the app only plays audio that has already been generated. It does not run the model, so it has no effect on game performance.
+Preset and cloned voices use the local model. HTTP voices use the configured service. You can also import a recording. Combat playback uses the saved audio.
 
 ## How it works
 
@@ -13,22 +13,25 @@ Voice announcements take two steps:
 
 ## Quick start
 
-1. Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** and click **{{ui:voice.model.install}}** to install the voice model. The download source defaults to **{{ui:voice.model.downloadSourceAuto}}**; you normally don't need to change it.
-2. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
+1. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
+2. For local generation with a preset or clone, open **{{ui:voice.tabs.voices}}** and choose **{{ui:voice.model.install}}**. Skip this step for an HTTP service or an imported recording.
 3. Bind an announcement on a feature page (see below).
-4. Go back to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**. By default this uses the preset voice for your UI language, so no preparation is needed.
+4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 5. Click **{{ui:voice.bindings.tryPlay}}** to listen. If it sounds right, you're ready to play.
+
+![Broadcast switch and volume](../../../shared/img/voice/v0.4/overview.en-US.png)
+
 
 > [!TIP]
 > Leave **{{ui:voice.backend.title}}** (under **{{ui:voice.tabs.advanced}}**) at **{{ui:voice.backend.auto}}**. Generation is much faster if your graphics card supports Vulkan. If it shows **{{ui:voice.backend.missing}}**, install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU.
 
 ## Binding announcements on feature pages
 
-Announcement rules are configured in place on each feature page. Taking the most common one, **{{ui:routes.tools.skillMonitor}} → Buff Monitor**, as an example: expand the voice announcement section below the monitored buffs.
+For example, open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** and click **{{ui:buffSettings.settings}}** on the Thunderwind Power row.
 
-![Configuring announcements in the Buff Monitor](../../../shared/img/voice/voice_1.png)
+![Configuring announcements in the Buff Monitor](../../../shared/img/voice/v0.4/bind.en-US.png)
 
-1. Search for a monitored buff and add it to the announcement list.
+1. Add the buff to a display area, then open the settings on its row.
 2. Tick the events: **{{ui:voice.binding.event.gained}}**, **{{ui:voice.binding.event.expiring}}**, **{{ui:voice.binding.event.lost}}**.
 3. Choose a text source for each event:
    - **{{ui:voice.binding.source.auto}}**: generated automatically from the name and event, for example "Tina expired".

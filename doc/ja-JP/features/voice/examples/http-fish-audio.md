@@ -17,7 +17,7 @@
 
 ## ステップ 2：サービスを追加する
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** を開き、**{{ui:voice.http.title}}** でプリセット **{{ui:voice.http.preset.openaiCompatible}}** を選んで **{{ui:voice.http.add}}** をクリックします。このプリセットはすでに POST、JSON 本文、`Bearer {secret}` 認証になっているので、次の項目だけ変更します。
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** で **{{ui:voice.voices.addHttp}}** を押します。テンプレートの一覧から **{{ui:voice.http.preset.openaiCompatible}}** を選び、**{{ui:voice.http.add}}** を押します。このプリセットはすでに POST、JSON 本文、`Bearer {secret}` 認証になっているので、次の項目だけ変更します。
 
 | 項目 | 入力内容 |
 | --- | --- |
@@ -54,7 +54,7 @@
 
 この本文では `{lang}` を使っていないので、値は何でもかまいません。英語用の音色が特になければ、中国語と同じ ID を入れておけます。
 
-![Fish Audio サービスの設定](../../../../shared/img/changelog/voice_http_jp.png)
+![新しいフォームでのサービス名と URL の入力欄。必要な設定は上の表を参照してください。](../../../../shared/img/voice/v0.4/http.ja-JP.png)
 
 ## ステップ 3：試聴して保存する
 

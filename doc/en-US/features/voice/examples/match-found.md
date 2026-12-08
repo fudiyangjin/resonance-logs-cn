@@ -18,7 +18,7 @@ Open **{{ui:voice.tabs.alerts}}** and turn on each of:
 
 **Preset audio works out of the box**: The app comes with preset audio for all three alerts. Keeping the dropdown set to "Preset" allows immediate playback without downloading models or generating audio.
 
-![Match alerts setting location](../../../../shared/img/voice/alerts_1.en-US.png)
+![Match alerts setting location](../../../../shared/img/voice/v0.4/alerts.en-US.png)
 
 ## Step 3: Customize text (optional)
 

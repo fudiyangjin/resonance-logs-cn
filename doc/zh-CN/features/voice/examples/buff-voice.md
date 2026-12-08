@@ -6,13 +6,13 @@
 
 ## 第 1 步：在功能页为 Buff 绑定语音播报
 
-1. 打开 **{{ui:routes.tools.skillMonitor}} → {{ui:buffSettings.tab}}**。
-2. 展开要播报的 Buff（例如「激励」或「属性交响·普攻」），找到 **{{ui:monitorUi.voice}}**。Buff 要先加入某个显示区（[Buff 监控](../../monitor/buff.md)）才能配置语音，从显示区移除后语音一起删除。
+1. 在 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** 中找到已加入显示区的「风雷之力」。
+2. 点该行的 **{{ui:buffSettings.settings}}**，在弹窗的语音区域设置提醒。
 3. 勾选 **{{ui:voice.binding.event.expiring}}**，设置提前提醒的时间（如 2 秒或 1 秒）。
 4. 文案来源选择 **{{ui:voice.binding.source.custom}}**，输入你想听到的提示词（如「大招结束」或「普攻」）。
 5. 优先级保持默认（最低）或按需调整。
 
-![Buff 语音播报设置位置](../../../../shared/img/voice/voice_bind_1.zh-CN.png)
+![Buff 语音播报设置位置](../../../../shared/img/voice/v0.4/bind.zh-CN.png)
 
 ## 第 2 步：在播报总览中一键生成语音
 
@@ -23,4 +23,6 @@
 3. 点击右上角的 **{{ui:voice.bindings.generateMissing}}**，应用将在后台批量生成音频。
 4. 生成完成后状态显示为 **{{ui:voice.bindings.status.ready}}**，可以点击右侧的 **{{ui:voice.bindings.tryPlay}}** 试听效果。
 
-![一键生成缺失的语音播报](../../../../shared/img/voice/voice_bind_2.zh-CN.png)
+![待生成列表里的风雷之力](../../../../shared/img/voice/v0.4/pending.zh-CN.png)
+
+![一键生成缺失的语音播报](../../../../shared/img/voice/v0.4/generate.zh-CN.png)
