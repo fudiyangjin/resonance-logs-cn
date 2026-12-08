@@ -14,7 +14,7 @@
 ## クイックスタート
 
 1. **{{ui:voice.tabs.overview}}** で **{{ui:voice.overview.enabled}}** をオンにし、音量を調整します。
-2. プリセットやクローンでローカル生成する場合は **{{ui:voice.tabs.voices}}** の **{{ui:voice.model.install}}** を押します。HTTP サービスや取り込み済みの録音を使う場合は省略できます。
+2. プリセット音声やクローン音声でローカル生成する場合は、**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** でダウンロード元を選び、**{{ui:voice.model.install}}** を押します。HTTP サービスや取り込み済みの録音を使う場合は省略できます。
 3. 機能ページで読み上げを 1 つ設定します（後述）。
 4. **{{ui:voice.tabs.overview}}** に戻り、**{{ui:voice.bindings.generateMissing}}** を押します。
 5. **{{ui:voice.bindings.tryPlay}}** で試聴し、問題なければゲームに入りましょう。

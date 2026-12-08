@@ -14,7 +14,7 @@ Voice announcements take two steps:
 ## Quick start
 
 1. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
-2. For local generation with a preset or clone, open **{{ui:voice.tabs.voices}}** and choose **{{ui:voice.model.install}}**. Skip this step for an HTTP service or an imported recording.
+2. To generate speech locally with a preset or cloned voice, open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. You can skip this step for an HTTP service or an imported recording.
 3. Bind an announcement on a feature page (see below).
 4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
 5. Click **{{ui:voice.bindings.tryPlay}}** to listen. If it sounds right, you're ready to play.

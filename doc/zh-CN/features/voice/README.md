@@ -14,7 +14,7 @@
 ## 快速开始
 
 1. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
-2. 使用预置或克隆音色在本机生成时，到 **{{ui:voice.tabs.voices}}** 点击 **{{ui:voice.model.install}}**。使用 HTTP 服务或导入已有录音可以跳过这一步。
+2. 使用预置或克隆音色在本机生成语音时，打开**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源，再点**{{ui:voice.model.install}}**。使用 HTTP 服务或导入已有录音可以跳过这一步。
 3. 到功能页绑定一条播报（见下文）。
 4. 回到 **{{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
 5. 点 **{{ui:voice.bindings.tryPlay}}** 试听，没问题就可以进游戏了。

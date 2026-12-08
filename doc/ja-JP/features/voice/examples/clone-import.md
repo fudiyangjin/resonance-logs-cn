@@ -6,9 +6,13 @@
 
 ## ステップ 1：音声モデルをダウンロードしてインストールする
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** で、モデルのダウンロード元を確認し、**{{ui:voice.model.install}}** をクリックします。モデルのインストールが完了すると、オフラインでの音声クローンと読み上げ生成が利用可能になります。
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** を開き、ダウンロード元を選んで **{{ui:voice.model.install}}** を押します。
 
-![モデルダウンロードの設定位置](../../../../shared/img/voice/v0.4/model.ja-JP.png)
+![「詳細設定」の「音声モデル」でダウンロード元を選び、「ダウンロードしてインストール」を押します。](../../../../shared/img/voice/v0.4/model.ja-JP.png)
+
+完了すると、同じ場所にモデルのバージョン番号と **{{ui:voice.model.installed}}** が表示されます。**{{ui:voice.model.verifyIntegrity}}** を押すとローカルファイルを確認できます。
+
+![インストールが完了すると、「詳細設定」にモデルのバージョン、インストール状態、整合性の検証ボタンが表示されます。](../../../../shared/img/voice/v0.4/model-ready.ja-JP.png)
 
 ## ステップ 2：音声を選択または新規作成して読み上げを生成する（プリセットまたはクローン）
 

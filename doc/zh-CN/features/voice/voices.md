@@ -10,7 +10,7 @@
 | [导入音频](#方式四导入现成音频) | 现成的音频文件 | 就是原音频 | 音效、录音、不想用 TTS |
 | [HTTP 语音服务](#方式五http-语音服务) | 一个能通过 HTTP 调用的 TTS | 取决于所用的服务 | 已有喜欢的 TTS，或不想在本机跑模型 |
 
-前三种方式需要本地语音模型：没有安装时，**{{ui:voice.tabs.voices}}** 页下方会显示 **{{ui:voice.model.install}}**。导入音频和 HTTP 语音服务不需要模型。
+前三种方式需要本地语音模型。打开**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源并点击**{{ui:voice.model.install}}**。模型尚未安装时，**{{ui:voice.tabs.voices}}**页的音色列表下方也有下载入口。导入音频和使用 HTTP 语音服务时可以跳过这一步。
 
 ## 换了音色之后
 

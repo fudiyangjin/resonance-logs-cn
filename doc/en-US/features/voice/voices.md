@@ -10,7 +10,7 @@ Once your announcement text is configured, you need to generate matching audio b
 | [Imported audio](#method-4-import-existing-audio) | Existing audio files | Exactly the original audio | Sound effects, recordings, or not wanting TTS |
 | [HTTP voice service](#method-5-http-voice-service) | A TTS you can call over HTTP | Depends on the service | Anyone with a favorite TTS, or who'd rather not run the model locally |
 
-The first three methods need the local voice model: while it is not installed, the **{{ui:voice.tabs.voices}}** tab shows **{{ui:voice.model.install}}** below the list. Imported audio and HTTP voice services do not need it.
+The first three methods use the local voice model. Open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. Before installation, a download shortcut also appears below the list on the **{{ui:voice.tabs.voices}}** tab. You can skip this step for imported audio and HTTP voice services.
 
 ## After changing the voice
 

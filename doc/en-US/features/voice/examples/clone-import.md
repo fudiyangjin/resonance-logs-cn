@@ -6,9 +6,13 @@ Related page: [Voices and phrases](../voices.md)
 
 ## Step 1: Download and install the voice model
 
-In **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**, verify the model download source and click **{{ui:voice.model.install}}**. Once the model is installed, the app can perform offline voice cloning and synthesis.
+Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**.
 
-![Download model setting location](../../../../shared/img/voice/v0.4/model.en-US.png)
+![In Advanced, choose a download source under Voice model and click Download and install.](../../../../shared/img/voice/v0.4/model.en-US.png)
+
+After installation, the same section shows the model version and **{{ui:voice.model.installed}}**. Click **{{ui:voice.model.verifyIntegrity}}** to check the local files.
+
+![After installation, Advanced shows the model version, its installed status, and the Verify integrity button.](../../../../shared/img/voice/v0.4/model-ready.en-US.png)
 
 ## Step 2: Select or create a voice to generate speech (preset or cloned)
 

@@ -6,9 +6,13 @@
 
 ## 第 1 步：下载并安装语音模型
 
-在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 中，确认模型下载源（国内网络默认选择自动优先镜像），点击 **{{ui:voice.model.install}}**。模型下载安装完成后，应用即具备了离线语音克隆与合成能力。
+打开**{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源，再点**{{ui:voice.model.install}}**。
 
-![下载模型设置位置](../../../../shared/img/voice/v0.4/model.zh-CN.png)
+![在「高级 → 语音模型」选择下载源，点击「下载安装」。](../../../../shared/img/voice/v0.4/model.zh-CN.png)
+
+下载完成后，同一处会显示模型版本号和**{{ui:voice.model.installed}}**。点击**{{ui:voice.model.verifyIntegrity}}**可以检查本地文件。
+
+![安装完成后，「高级」显示模型版本、安装状态和「验证完整性」按钮。](../../../../shared/img/voice/v0.4/model-ready.zh-CN.png)
 
 ## 第 2 步：新建或选择音色生成播报（预置或克隆）
 
