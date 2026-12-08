@@ -9,6 +9,7 @@
 | **{{ui:loadout.page.skillProfileLabel}}** | [ライブモニター](../monitor/README.md) のスキル CD、Buff、カスタムパネル、属性パネルとその音声 |
 | **{{ui:loadout.page.monsterProfileLabel}}** | [モンスターモニター](../monster/README.md) の Buff、Boss DBM、エンティティタイマーとその音声 |
 | **{{ui:loadout.page.liveProfileLabel}}** | [DPS ウィンドウ](../dps/settings.md) の列、名前の表示、更新頻度など |
+| **{{ui:loadout.page.damageProfileLabel}}** | [ダメージ表示](../skill-damage/README.md)のスキルグループ、数値のスタイル、表示位置 |
 
 プロファイルは複数のロードアウトで共用できます。たとえば 2 つのアタッカークラスでスキル監視は別々にしつつ、モンスター監視は同じものを使いたい場合、両方のロードアウトで同じ **{{ui:loadout.page.monsterProfileLabel}}** を選べば、1 か所の変更が両方に反映されます。
 
@@ -20,8 +21,9 @@
 
 - **{{ui:loadout.page.new}}**：空のロードアウトを新しく作成します。
 - **{{ui:loadout.page.activate}}**：このロードアウトに切り替えます。左サイドバーの **{{ui:loadout.sidebar.label}}** から直接切り替えることもできます。
-- **{{ui:loadout.page.rename}}** / **{{ui:loadout.page.duplicate}}** / **{{ui:loadout.page.delete}}**：ロードアウトは最低 1 つ残す必要があります。
-- 3 つのプロファイルのドロップダウンを変更して、このロードアウトで使うプロファイルを決めます。
+- **{{ui:loadout.page.duplicate}}** を押すと、ロードアウトと 4 つのプロファイルが個別に複製されます。使用中のロードアウトは変わりません。通知の **{{ui:loadout.names.renameCopy}}** から名前を編集できます。
+- 各カードの **{{ui:loadout.page.rename}}** から、ロードアウト名と 4 つのプロファイル名をまとめて変更できます。ロードアウト名を入力し、**{{ui:loadout.names.fill}}** を押してから **{{ui:common.save}}** を選びます。共有中の項目と、この画面で手動編集した項目は一括入力の対象外です。共有中の名前を手動で変えるときは、欄の下で共有先を確認できます。
+- 4 つのドロップダウンから使用するプロファイルを選べます。**{{ui:loadout.page.delete}}** で削除する場合も、ロードアウトは最低 1 つ残ります。
 
 ## プリセット
 

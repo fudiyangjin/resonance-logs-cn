@@ -9,6 +9,7 @@
 | **{{ui:loadout.page.skillProfileLabel}}** | [实时监控](../monitor/README.md) 的技能 CD、Buff、自定义面板、属性面板及其语音 |
 | **{{ui:loadout.page.monsterProfileLabel}}** | [怪物监控](../monster/README.md) 的 Buff、Boss DBM、实体计时及其语音 |
 | **{{ui:loadout.page.liveProfileLabel}}** | [DPS 窗口](../dps/settings.md) 的列、名称显示、刷新频率等 |
+| **{{ui:loadout.page.damageProfileLabel}}** | [伤害显示](../skill-damage/README.md)的技能分组、数字样式和显示位置 |
 
 子方案可以在不同总方案之间共用。例如两个输出职业用不同的技能监控，但共用同一套怪物监控：在两个总方案中选择同一个 **{{ui:loadout.page.monsterProfileLabel}}** 即可，修改一处，两边同时生效。
 
@@ -20,8 +21,9 @@
 
 - **{{ui:loadout.page.new}}**：新建一套空白方案。
 - **{{ui:loadout.page.activate}}**：切换到这一套。也可以直接在左侧栏的 **{{ui:loadout.sidebar.label}}** 中切换。
-- **{{ui:loadout.page.rename}}** / **{{ui:loadout.page.duplicate}}** / **{{ui:loadout.page.delete}}**：至少保留一套方案。
-- 修改三个子方案下拉框，决定这套总方案使用哪些子方案。
+- 点 **{{ui:loadout.page.duplicate}}** 会创建总方案和四个子方案的独立副本，当前启用的方案保持不变。点击提示里的 **{{ui:loadout.names.renameCopy}}** 即可整理新名称。
+- 任意方案卡片上的 **{{ui:loadout.page.rename}}** 都可以一起编辑总方案和四个子方案的名称。输入总方案名称后，点 **{{ui:loadout.names.fill}}** 可一次填入子方案名，再点 **{{ui:common.save}}**。批量填写会跳过共用项和本次手动编辑过的项。手动修改共用项时，该行会列出受影响的方案。
+- 四个下拉框决定总方案引用哪些子方案。使用 **{{ui:loadout.page.delete}}** 时至少保留一套总方案。
 
 ## 预置方案
 

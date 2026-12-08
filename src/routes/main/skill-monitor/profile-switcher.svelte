@@ -20,6 +20,7 @@
   import { getClassConfigs } from "$lib/skill-mappings";
   import {
     editSkillProfileClass,
+    renameSkillProfile,
     skillProfileCopyName,
   } from "$lib/skill-monitor-profile.svelte.js";
 
@@ -54,11 +55,6 @@
     return nextProfile.id;
   }
 
-  function renameProfile(profileId: string, name: string) {
-    SETTINGS.skillMonitor.state.profiles = profiles.map((profile) =>
-      profile.id === profileId ? { ...profile, name } : profile,
-    );
-  }
 </script>
 
 <ProfilePicker
@@ -70,7 +66,7 @@
     if (loadout) setLoadoutSkillProfile(loadout.id, profileId);
   }}
   oncreate={createProfile}
-  onrename={renameProfile}
+  onrename={renameSkillProfile}
   onremove={removeSkillProfileEverywhere}
   oncopy={loadout && activeProfile ? copyProfile : undefined}
   optionLabel={(profile, index) => {

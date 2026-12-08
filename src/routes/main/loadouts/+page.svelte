@@ -5,6 +5,9 @@
    * apply built-in class presets, and import/export loadouts as JSON.
    */
   import PageHeader from "$lib/components/page/PageHeader.svelte";
+  import { onDestroy } from "svelte";
+  import LoadoutNamesDialog from "./loadout-names-dialog.svelte";
+  import { readLoadoutNames, type LoadoutNameEditor } from "$lib/loadout-names";
   import { Button } from "$lib/components/ui/button";
   import LayersIcon from "virtual:icons/lucide/layers";
   import PlusIcon from "virtual:icons/lucide/plus";
@@ -22,7 +25,6 @@
     duplicateLoadout,
     listLoadouts,
     removeLoadout,
-    renameLoadout,
     setLoadoutDamageProfile,
     setLoadoutLinkedTalentStage,
     setLoadoutLiveProfile,
@@ -85,9 +87,10 @@
 
   // Dialog states
   let nameDialogOpen = $state(false);
-  let nameDialogTitle = $state("");
-  let nameDialogDefaultValue = $state("");
-  let nameDialogCallback = $state<(name: string) => void>(() => {});
+  let editor = $state.raw<LoadoutNameEditor | null>(null);
+  let editorOpen = $state(false);
+  const copyToastId = "loadout-duplicated";
+  onDestroy(() => toast.dismiss(copyToastId));
 
   let confirmDialogOpen = $state(false);
   let confirmDialogTitle = $state("");
@@ -95,49 +98,20 @@
   let confirmDialogCallback = $state<() => void>(() => {});
   let deleteTargetId = $state<string | null>(null);
 
-  function skillProfileName(id: string, index: number): string {
-    const profile = skillProfiles.find((p) => p.id === id);
-    const trimmed = profile?.name?.trim();
-    if (trimmed) return trimmed;
-    return index === 0
-      ? t("skillMonitor.defaults.defaultProfileName")
-      : t("skillMonitor.defaults.profileName", { index: index + 1 });
+  function handleRename(id: string) {
+    const target = readLoadoutNames(id);
+    if (!target) { toast.error(t("loadout.names.stale")); return; }
+    editor = target;
+    editorOpen = true;
   }
 
-  function monsterProfileName(id: string, index: number): string {
-    const profile = monsterProfiles.find((p) => p.id === id);
-    const trimmed = profile?.name?.trim();
-    if (trimmed) return trimmed;
-    return index === 0
-      ? t("monsterMonitor.defaults.defaultProfileName")
-      : t("monsterMonitor.defaults.profileName", { index: index + 1 });
-  }
-
-  function liveProfileName(id: string, index: number): string {
-    const profile = liveProfiles.find((p) => p.id === id);
-    const trimmed = profile?.name?.trim();
-    if (trimmed) return trimmed;
-    return index === 0
-      ? t("live.defaults.defaultProfileName")
-      : t("live.defaults.profileName", { index: index + 1 });
-  }
-
-  function handleNewLoadout() {
-    nameDialogTitle = t("loadout.page.new");
-    nameDialogDefaultValue = "";
-    nameDialogCallback = (name) => createLoadout({ name });
-    nameDialogOpen = true;
-  }
-
-  function handleRename(id: string, currentName: string) {
-    nameDialogTitle = t("loadout.page.rename");
-    nameDialogDefaultValue = currentName;
-    nameDialogCallback = (name) => renameLoadout(id, name);
-    nameDialogOpen = true;
-  }
-
-  function handleDuplicate(id: string) {
-    duplicateLoadout(id);
+  function handleDuplicate(id: string, name: string) {
+    const copyId = duplicateLoadout(id);
+    if (!copyId) return;
+    toast.success(t("loadout.names.copied", { name }), {
+      id: copyToastId,
+      action: { label: t("loadout.names.renameCopy"), onClick: () => handleRename(copyId) },
+    });
   }
 
   function handleDelete(id: string) {
@@ -174,11 +148,20 @@
 
 <NameInputDialog
   bind:open={nameDialogOpen}
-  title={nameDialogTitle}
-  defaultValue={nameDialogDefaultValue}
+  title={t("loadout.page.new")}
   placeholder={t("loadout.page.namePrompt")}
-  onconfirm={nameDialogCallback}
+  onconfirm={(name) => createLoadout({ name })}
 />
+
+{#if editor}
+  {#key editor}
+    <LoadoutNamesDialog
+      {editor}
+      bind:open={editorOpen}
+      returnFocus={() => document.getElementById("loadout-rename-" + editor?.id)?.focus()}
+    />
+  {/key}
+{/if}
 
 <ConfirmDialog
   bind:open={confirmDialogOpen}
@@ -209,7 +192,7 @@
         <HistoryIcon aria-hidden="true" class="size-4" />
         {t("share.history.title")}
       </Button>
-      <Button onclick={handleNewLoadout}>
+      <Button onclick={() => (nameDialogOpen = true)}>
         <PlusIcon aria-hidden="true" />
         {t("loadout.page.new")}
       </Button>
@@ -283,7 +266,8 @@
               <button
                 type="button"
                 class="border-border/60 text-foreground hover:bg-muted/40 rounded border px-2.5 py-1.5 text-xs transition-colors"
-                onclick={() => handleRename(loadout.id, loadout.name)}
+                id={"loadout-rename-" + loadout.id}
+                onclick={() => handleRename(loadout.id)}
               >
                 {t("loadout.page.rename")}
               </button>
@@ -291,7 +275,7 @@
                 type="button"
                 title={t("loadout.page.duplicate")}
                 class="border-border/60 text-foreground hover:bg-muted/40 flex h-7 w-7 items-center justify-center rounded border transition-colors"
-                onclick={() => handleDuplicate(loadout.id)}
+                onclick={() => handleDuplicate(loadout.id, loadout.name)}
               >
                 <CopyIcon class="h-3.5 w-3.5" />
               </button>
@@ -332,7 +316,7 @@
               >
                 {#each skillProfiles as profile, idx (profile.id)}
                   <option value={profile.id}
-                    >{skillProfileName(profile.id, idx)}</option
+                    >{profileDisplayName("skill", profile.name, idx)}</option
                   >
                 {/each}
               </select>
@@ -350,7 +334,7 @@
               >
                 {#each monsterProfiles as profile, idx (profile.id)}
                   <option value={profile.id}
-                    >{monsterProfileName(profile.id, idx)}</option
+                    >{profileDisplayName("monster", profile.name, idx)}</option
                   >
                 {/each}
               </select>
@@ -368,7 +352,7 @@
               >
                 {#each liveProfiles as profile, idx (profile.id)}
                   <option value={profile.id}
-                    >{liveProfileName(profile.id, idx)}</option
+                    >{profileDisplayName("live", profile.name, idx)}</option
                   >
                 {/each}
               </select>

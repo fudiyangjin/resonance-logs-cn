@@ -9,6 +9,7 @@ A **loadout** bundles together all the configuration you've prepared for a class
 | **{{ui:loadout.page.skillProfileLabel}}** | Skill CDs, buffs, custom panels and the attribute panel of the [Live Monitor](../monitor/README.md), plus their voice |
 | **{{ui:loadout.page.monsterProfileLabel}}** | Buffs, Boss DBM and entity timers of the [Monster Monitor](../monster/README.md), plus their voice |
 | **{{ui:loadout.page.liveProfileLabel}}** | Columns, name display, refresh rate and so on for the [DPS window](../dps/settings.md) |
+| **{{ui:loadout.page.damageProfileLabel}}** | Skill groups, number styles and placement for the [damage display](../skill-damage/README.md) |
 
 Profiles can be shared between loadouts. For example, two DPS classes may use different skill monitoring but the same monster monitoring: just select the same **{{ui:loadout.page.monsterProfileLabel}}** in both loadouts, and a change in one place takes effect in both.
 
@@ -20,8 +21,9 @@ Open **{{ui:routes.tools.loadouts}}**, or click **{{ui:loadout.sidebar.manage}}*
 
 - **{{ui:loadout.page.new}}**: create a new, empty loadout.
 - **{{ui:loadout.page.activate}}**: switch to this loadout. You can also switch directly from **{{ui:loadout.sidebar.label}}** in the left sidebar.
-- **{{ui:loadout.page.rename}}** / **{{ui:loadout.page.duplicate}}** / **{{ui:loadout.page.delete}}**: at least one loadout must remain.
-- Change the three profile dropdowns to decide which profiles this loadout uses.
+- **{{ui:loadout.page.duplicate}}** creates independent copies of the loadout and all four profiles. Your active loadout stays the same. Choose **{{ui:loadout.names.renameCopy}}** in the notification to name the copy.
+- Choose **{{ui:loadout.page.rename}}** on any card to edit the loadout name and its four profile names together. Enter a loadout name, choose **{{ui:loadout.names.fill}}**, then **{{ui:common.save}}**. Filling skips shared profiles and fields you edited by hand in this dialog. Each shared field lists the other loadouts that will show its name if you change it manually.
+- The four dropdowns select which profiles a loadout uses. After **{{ui:loadout.page.delete}}**, at least one loadout must remain.
 
 ## Preset loadouts
 

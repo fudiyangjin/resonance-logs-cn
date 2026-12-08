@@ -61,6 +61,15 @@ export function activeProfile(): SkillMonitorProfile | null {
   return _activeProfile;
 }
 
+export function renameSkillProfile(id: string, name: string): void {
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const state = SETTINGS.skillMonitor.state;
+  state.profiles = state.profiles.map((profile) =>
+    profile.id === id ? { ...profile, name: trimmed } : profile,
+  );
+}
+
 export function activeProfileOrDefault(): SkillMonitorProfile {
   return _activeProfile ?? createDefaultSkillMonitorProfile();
 }
