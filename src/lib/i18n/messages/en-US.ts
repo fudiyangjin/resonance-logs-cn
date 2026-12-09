@@ -2400,6 +2400,10 @@ export const enUSMessages = {
   "hudEdit.offscreenTag": "Off screen",
   "hudEdit.offscreen": "{count} panel(s) are off screen",
   "hudEdit.moveIntoView": "Bring all back on screen",
+  "hudEdit.detachedTag": "Off team panel",
+  "hudEdit.detached": "{name} is off the game's team panel",
+  "hudEdit.reattach": "Snap back to team panel",
+  "hudEdit.attachedHome": "Team panel position",
   "hudEdit.gameChanged":
     "The game window moved or changed size; the panels are still placed for the old one",
   "hudEdit.followGame": "Move panels with it",

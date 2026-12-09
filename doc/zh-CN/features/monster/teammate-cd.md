@@ -65,6 +65,7 @@
 - 计算用的是浮窗记下的游戏窗口，和其他面板对齐的是同一个。不会一直检测游戏窗口：改了游戏窗口大小、分辨率或系统缩放后，点 **{{ui:hudEdit.open}}**，按提示点 **{{ui:hudEdit.followGame}}**，格子就会重新贴好。还没记下过游戏窗口时，会在需要显示格子时读取游戏窗口；游戏没开、也没记下过窗口时不显示格子。
 - 编辑布局时，每个槽位会画出游戏成员卡片所在位置的虚线框和编号，可以直接和游戏里的队伍栏对照；**{{ui:monsterMonitor.teammateCd.slots.editKind}}** 选择编辑时显示 **{{ui:monsterOverlay.teammateCd.slotKind.five}}** 还是 **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**。
 - 如果和游戏画面有几像素偏差，可以在编辑布局里拖动整组格子微调。偏移按游戏界面比例保存，换分辨率后仍然有效；**{{ui:hudEdit.resetPanel}}** 可以清除偏移。
+- 格子拖离原位后，编辑布局会用虚线框标出「{{ui:hudEdit.attachedHome}}」，拖近会吸附回去（按住 `Alt` 不吸附）。只要还有偏移，进入编辑布局时工具栏都会提示没有贴在游戏队伍栏上，面板列表也会标出「{{ui:hudEdit.detachedTag}}」；点 **{{ui:hudEdit.reattach}}** 贴回，不点就保持现在的位置。选「{{ui:monsterMonitor.teammateCd.mode.list}}」时没有这个提示，偏移会保留，切回贴队伍栏后照常提示。
 - **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人分为 **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）决定图标往哪边排，第一个技能总是贴着队伍栏。20 人队伍栏两列卡片之间几乎没有空隙，右列默认向右排，超出游戏窗口右边；窗口化时照样能看到，全屏时超出屏幕的部分看不到。
 
 20 人队伍栏的 4 个组位置固定：左上第 1 组、右上第 2 组、左下第 3 组、右下第 4 组。组内有人离开时，下面的人会上移，图标也跟着上移。

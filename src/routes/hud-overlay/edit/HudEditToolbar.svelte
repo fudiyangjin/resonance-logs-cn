@@ -15,6 +15,7 @@
   import RotateCcwIcon from "virtual:icons/lucide/rotate-ccw";
   import TriangleAlertIcon from "virtual:icons/lucide/triangle-alert";
   import Undo2Icon from "virtual:icons/lucide/undo-2";
+  import UnlinkIcon from "virtual:icons/lucide/unlink";
   import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
   import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
@@ -78,6 +79,13 @@
   );
   const offscreen = $derived(hudEditor.offscreenIds);
   const offscreenSet = $derived(new Set(offscreen));
+  const detached = $derived(
+    hudEditor.detachedIds.flatMap((id) => {
+      const entry = hudPanels().get(id);
+      return entry ? [entry.target] : [];
+    }),
+  );
+  const detachedSet = $derived(new Set(detached.map((target) => target.id)));
   const selectedSize = $derived.by(() => {
     const size = selected?.target.size;
     if (!size) return null;
@@ -273,6 +281,9 @@
                   {#if offscreenSet.has(entry.target.id)}
                     <span class="warn">{t("hudEdit.offscreenTag")}</span>
                   {/if}
+                  {#if detachedSet.has(entry.target.id)}
+                    <span class="warn">{t("hudEdit.detachedTag")}</span>
+                  {/if}
                 </button>
               {/each}
             {/if}
@@ -351,6 +362,20 @@
       </button>
     </div>
   {/if}
+
+  {#each detached as target (target.id)}
+    <div class="row notice" role="status">
+      <UnlinkIcon aria-hidden="true" />
+      <span>{t("hudEdit.detached", { name: target.label })}</span>
+      <button
+        type="button"
+        class="btn"
+        onclick={() => hudEditor.reattach(target.id)}
+      >
+        {t("hudEdit.reattach")}
+      </button>
+    </div>
+  {/each}
 
   {#if hudEditor.gameChanged}
     <div class="row notice" role="status">

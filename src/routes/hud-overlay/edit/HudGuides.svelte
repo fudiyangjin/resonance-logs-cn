@@ -7,6 +7,7 @@
   import { hudEditor } from "./hud-editor.svelte";
 
   const gameRect = $derived(hudEditor.gameRect);
+  const homes = $derived(Object.entries(hudEditor.attachedHomes));
   const guides = $derived(hudEditor.guides);
   const readout = $derived(hudEditor.readout);
 </script>
@@ -23,6 +24,19 @@
       <span class="game-label">{t("hudEdit.gameWindow")}</span>
     </div>
   {/if}
+
+  <!-- Where a detached panel sits on the game's UI; dragging it there snaps. -->
+  {#each homes as [id, home] (id)}
+    <div
+      class="home-outline"
+      style:left={`${home.left}px`}
+      style:top={`${home.top}px`}
+      style:width={`${home.width}px`}
+      style:height={`${home.height}px`}
+    >
+      <span class="home-label">{t("hudEdit.attachedHome")}</span>
+    </div>
+  {/each}
 
   {#each guides as guide, index (index)}
     {#if guide.axis === "x"}
@@ -76,6 +90,26 @@
     color: var(--overlay-edit-toolbar-text);
     background: rgba(15, 23, 42, 0.7);
     font-size: 11px;
+  }
+
+  .home-outline {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed var(--overlay-edit-guide);
+    border-radius: 3px;
+  }
+
+  .home-label {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    margin-bottom: 2px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--overlay-edit-toolbar-text);
+    background: rgba(15, 23, 42, 0.7);
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .guide {

@@ -72,7 +72,7 @@ When you update, text panels that already looked like the default follow it auto
 | Button | What it does |
 | --- | --- |
 | Layer switches | Only enabled features are shown at first. Features that are off can be shown here too so you can place them in advance; this does not turn them on |
-| Panel list | Lists every shown panel; clicking one selects it and brings it to the front. Panels hidden behind others or off screen can be found here |
+| Panel list | Lists every shown panel; clicking one selects it and brings it to the front. Panels hidden behind others or off screen can be found here; a teammate CD grid dragged off the game's team panel is tagged "{{ui:hudEdit.detachedTag}}" |
 | **{{ui:hudEdit.revert}}** | Goes back to the layout you had when you started editing |
 | **{{ui:hudEdit.resetPositions}}** / **{{ui:hudEdit.resetSizes}}** | Apply to the shown layers only and need a second click to confirm. Resetting positions lays the panels out side by side without overlap |
 | **{{ui:hudEdit.resetPanel}}** | Appears once a panel is selected and resets just that panel |

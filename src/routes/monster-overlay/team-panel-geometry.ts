@@ -86,7 +86,11 @@ export function teamPanelAnchor(
   return { x: first.left + nudge.x * s, y: first.top + nudge.y * s };
 }
 
-/** The fine-tune offset (game UI units) that puts the anchor at `point`. */
+/**
+ * The fine-tune offset (game UI units) that puts the anchor at `point`. The
+ * editor places panels on whole pixels while the card's corner rarely is
+ * one, so less than half a pixel off the card is the card itself: no offset.
+ */
 export function teamPanelNudge(
   game: LayoutRect,
   kind: TeammateCdSlotKind,
@@ -94,7 +98,8 @@ export function teamPanelNudge(
 ): LayoutPoint {
   const first = teamCardRect(game, kind, 1, 1)!;
   const s = gameUiScale(game);
-  return { x: (point.x - first.left) / s, y: (point.y - first.top) / s };
+  const axis = (delta: number) => (Math.abs(delta) < 0.5 ? 0 : delta / s);
+  return { x: axis(point.x - first.left), y: axis(point.y - first.top) };
 }
 
 /** A card relative to the grid's anchor (the first card's top-left). */

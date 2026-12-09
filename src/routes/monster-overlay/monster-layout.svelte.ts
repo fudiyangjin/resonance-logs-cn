@@ -27,7 +27,7 @@ import {
   MIN_MONSTER_PANEL_SCALE,
 } from "./monster-constants";
 import { scaleSize, type HudLayoutTarget } from "../hud-overlay/layout-target";
-import type { LayoutRect } from "$lib/hud-layout/transform";
+import { gameUiScale, type LayoutRect } from "$lib/hud-layout/transform";
 import { teamPanelAnchor, teamPanelNudge } from "./team-panel-geometry";
 
 type Point = { x: number; y: number };
@@ -223,6 +223,11 @@ export function teammateCdSlotsTarget(
     },
     get position() {
       return teamPanelAnchor(game(), kind, teammateCdSlotLayout()[kind].nudge);
+    },
+    get offset() {
+      const { nudge } = teammateCdSlotLayout()[kind];
+      const s = gameUiScale(game());
+      return { x: nudge.x * s, y: nudge.y * s };
     },
     size: null,
     attached: true,

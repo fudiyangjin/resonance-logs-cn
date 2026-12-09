@@ -2366,6 +2366,10 @@ export const jaJPMessages = {
   "hudEdit.offscreenTag": "画面外",
   "hudEdit.offscreen": "{count} 個のパネルが画面外にあります",
   "hudEdit.moveIntoView": "すべて画面内に戻す",
+  "hudEdit.detachedTag": "チームパネル外",
+  "hudEdit.detached": "{name} がゲームのチームパネルから外れています",
+  "hudEdit.reattach": "チームパネルに戻す",
+  "hudEdit.attachedHome": "チームパネルの位置",
   "hudEdit.gameChanged":
     "ゲームウィンドウの位置またはサイズが変わりました。パネルは前のウィンドウに合わせたままです",
   "hudEdit.followGame": "パネルを追従させる",

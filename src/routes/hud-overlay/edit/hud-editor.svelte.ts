@@ -52,7 +52,11 @@ import {
 } from "../hud-panels";
 import { hudRuntime, setHudEditLayer } from "../hud-runtime.svelte";
 import { hudViewport } from "../hud-viewport.svelte";
-import { roundLayoutSize, type HudLayoutTarget } from "../layout-target";
+import {
+  isDetached,
+  roundLayoutSize,
+  type HudLayoutTarget,
+} from "../layout-target";
 import { arrangeInRows } from "./hud-arrange";
 import {
   frameChange,
@@ -130,6 +134,9 @@ class HudEditor {
   gameRect = $state.raw<Rect | null>(null);
   /** Last measured box of each mounted panel, in canvas coordinates. */
   rects = $state.raw<Record<string, Rect>>({});
+  /** Where each detached panel's box goes back to on the game's UI, from
+   * the same measurement as `rects`. */
+  attachedHomes = $state.raw<Record<string, Rect>>({});
   guides = $state.raw<SnapGuide[]>([]);
   readout = $state.raw<HudResizeReadout | null>(null);
   /** True while a drag or resize is past its threshold. */
@@ -176,6 +183,15 @@ class HudEditor {
       .map(([id]) => id);
   }
 
+  /** Panels moved off their place on the game's UI (`isDetached`). */
+  get detachedIds(): string[] {
+    const panels = hudPanels();
+    return Object.keys(this.rects).filter((id) => {
+      const target = panels.get(id)?.target;
+      return !!target && isDetached(target);
+    });
+  }
+
   begin(onFinish: () => void): void {
     this.#onFinish = onFinish;
     for (const domain of HUD_DOMAINS) {
@@ -200,6 +216,7 @@ class HudEditor {
     this.#onFinish = null;
     this.selectedId = null;
     this.rects = {};
+    this.attachedHomes = {};
     this.gameRect = null;
     this.gameChanged = null;
   }
@@ -284,6 +301,15 @@ class HudEditor {
     this.#rememberLayout(true);
   }
 
+  /** Puts a detached panel back on its place on the game's UI. */
+  reattach(id: string): void {
+    const target = hudPanels().get(id)?.target;
+    if (!target) return;
+    this.flushNudge();
+    target.reset();
+    this.scheduleMeasure();
+  }
+
   /** Keeps the layout as it is and takes the game window as it is now. */
   dismissGameChanged(): void {
     this.#rememberLayout(true);
@@ -311,12 +337,18 @@ class HudEditor {
 
     const origin = hudViewport.origin;
     const startRect = measureHudPanel(element, origin);
+    const startInk = measureHudInk(element, origin);
     const lines: SnapLine[] = [...centreSnapLines(hudViewport.canvas)];
     for (const entry of hudPanels().values()) {
       if (entry.target.id === target.id) continue;
       lines.push(...rectSnapLines(measureHudInk(entry.element, origin)));
     }
     if (this.gameRect) lines.push(...rectSnapLines(this.gameRect));
+    // An attached panel snaps back onto its place on the game's UI.
+    if (target.attached && target.offset) {
+      const { x, y } = target.offset;
+      lines.push(...rectSnapLines(translateRect(startInk, -x, -y)));
+    }
 
     this.#gesture = {
       kind: onHandle && target.size ? "resize" : "move",
@@ -326,7 +358,7 @@ class HudEditor {
       startX: event.clientX,
       startY: event.clientY,
       startRect,
-      startInk: measureHudInk(element, origin),
+      startInk,
       startPosition: { ...target.position },
       startSize: target.size?.value ?? 1,
       lines,
@@ -618,10 +650,17 @@ class HudEditor {
   #measureNow(): void {
     const origin = hudViewport.origin;
     const rects: Record<string, Rect> = {};
+    const homes: Record<string, Rect> = {};
     for (const [id, entry] of hudPanels()) {
-      rects[id] = measureHudPanel(entry.element, origin);
+      const rect = measureHudPanel(entry.element, origin);
+      rects[id] = rect;
+      const { offset } = entry.target;
+      if (offset && isDetached(entry.target)) {
+        homes[id] = translateRect(rect, -offset.x, -offset.y);
+      }
     }
     this.rects = rects;
+    this.attachedHomes = homes;
   }
 
   #previewResize(

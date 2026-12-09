@@ -47,11 +47,26 @@ export type HudLayoutTarget = {
    * that. Arranging panels and bringing them back on screen leave it alone.
    */
   readonly attached?: boolean;
+  /**
+   * An attached panel's distance (canvas px) from its place on the game's UI:
+   * zero while it sits there. `reset()` puts it back.
+   */
+  readonly offset?: Point;
   move(position: Point): void;
   resize(value: number): void;
   /** Back to this panel's default position and size. */
   reset(): void;
 };
+
+/** An attached panel moved off its place on the game's UI. */
+export function isDetached(
+  target: Pick<HudLayoutTarget, "attached" | "offset">,
+): boolean {
+  const offset = target.offset;
+  return (
+    target.attached === true && !!offset && (offset.x !== 0 || offset.y !== 0)
+  );
+}
 
 export function scaleSize(value: number): HudLayoutSize {
   return { kind: "scale", value, min: SCALE_MIN, max: SCALE_MAX };

@@ -89,6 +89,20 @@ describe("team panel anchor", () => {
     expect(back.y).toBeCloseTo(nudge.y);
   });
 
+  it("takes a whole-pixel position within half a pixel of the card as no offset", () => {
+    // 2560×1440: the first card's corner is at (2256, 349.33).
+    const game = screen(2560, 1440);
+    const first = teamCardRect(game, "five", 1, 1)!;
+    const rounded = { x: Math.round(first.left), y: Math.round(first.top) };
+    expect(teamPanelNudge(game, "five", rounded)).toEqual({ x: 0, y: 0 });
+    const moved = teamPanelNudge(game, "five", {
+      x: rounded.x + 1,
+      y: rounded.y,
+    });
+    expect(moved.x).toBeCloseTo(1 / (1440 / 1080));
+    expect(moved.y).toBe(0);
+  });
+
   it("places cards relative to the first one", () => {
     const card = relativeCardRect(screen(1920, 1080), "twenty", 2, 1)!;
     expect(card.left).toBeCloseTo(205.07);
