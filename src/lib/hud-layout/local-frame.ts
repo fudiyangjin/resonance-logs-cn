@@ -13,7 +13,11 @@
  * with no known window takes positions as they are written.
  */
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { monitorFromPoint } from "@tauri-apps/api/window";
+import {
+  getCurrentWindow,
+  monitorFromPoint,
+  type Monitor,
+} from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
 import { HUD_OVERLAY_LABEL } from "$lib/hud-overlay";
 import { SETTINGS } from "$lib/settings-store";
@@ -37,7 +41,8 @@ export function rememberLayoutFrame(frame: StoredLayoutFrame | null): void {
   SETTINGS.hudLayoutFrame.state.frame = frame && { ...frame };
 }
 
-/** A monitor in physical px, as the HUD viewport keeps it. */
+/** A monitor in physical px, as the HUD viewport keeps it. `scale`: physical
+ * px per canvas px. */
 export type FrameMonitor = {
   key: string;
   x: number;
@@ -46,6 +51,27 @@ export type FrameMonitor = {
   height: number;
   scale: number;
 };
+
+/**
+ * `monitor` with the page's own pixel ratio as its scale. That ratio is what
+ * the webview renders canvas px at; Tauri's `scaleFactor` is the monitor's
+ * DPI alone and misses what WebView2 adds on top (Windows' text size).
+ * Exact for the monitor this window is on; when the HUD moves to a monitor of
+ * another DPI, the ratio changes as it lands there and the HUD reads it again.
+ */
+export function pageMonitor(
+  monitor: Monitor,
+  ratio = window.devicePixelRatio,
+): FrameMonitor {
+  return {
+    key: `${monitor.position.x},${monitor.position.y}`,
+    x: monitor.position.x,
+    y: monitor.position.y,
+    width: monitor.size.width,
+    height: monitor.size.height,
+    scale: ratio > 0 ? ratio : 1,
+  };
+}
 
 /** The frame of `monitor` and the game window on it; `null` without a game
  * window whose centre is on this monitor. */
@@ -57,26 +83,28 @@ export function frameOn(
   const width = monitor.width / monitor.scale;
   const height = monitor.height / monitor.scale;
   if (!game || !centreOnCanvas(game, width, height)) return null;
-  return { monitorKey: monitor.key, width, height, game, panels };
+  return { monitorKey: monitor.key, width, height, game, panels, unit: "page" };
 }
 
-/** The HUD's monitor and the game window on it, as they are now; `null`
- * while the game window is not found there. */
+/**
+ * The HUD's monitor and the game window on it, as they are now, read from
+ * another window (sharing, importing); `null` while the game window is not
+ * found there. The HUD itself uses its viewport's monitor.
+ */
 export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
   try {
     const hud = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
     if (!hud) return null;
     const position = await hud.outerPosition();
-    const found = await monitorFromPoint(position.x, position.y);
+    const [found, scaleFactor] = await Promise.all([
+      monitorFromPoint(position.x, position.y),
+      getCurrentWindow().scaleFactor(),
+    ]);
     if (!found) return null;
-    const monitor: FrameMonitor = {
-      key: `${found.position.x},${found.position.y}`,
-      x: found.position.x,
-      y: found.position.y,
-      width: found.size.width,
-      height: found.size.height,
-      scale: found.scaleFactor > 0 ? found.scaleFactor : 1,
-    };
+    // This page may sit on a monitor of another DPI: carry over what its
+    // webview adds on top of its own DPI to the HUD's monitor.
+    const added = window.devicePixelRatio / (scaleFactor > 0 ? scaleFactor : 1);
+    const monitor = pageMonitor(found, found.scaleFactor * added);
     const rect = await commands.gameWindowRect();
     return frameOn(monitor, rect ? gameRectOnMonitor(rect, monitor) : null);
   } catch (error) {

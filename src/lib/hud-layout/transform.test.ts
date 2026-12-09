@@ -7,6 +7,7 @@ import {
   framesMatch,
   groupPanels,
   offsetTransform,
+  scaleFrame,
   type FramePanel,
   type LayoutFrame,
 } from "./transform";
@@ -143,6 +144,25 @@ describe("frameTransform", () => {
     expect(t.point({ x: 100, y: 1200 })).toEqual({ x: 100, y: 1080 - 240 });
   });
 
+  it("lets a panel hanging off the screen keep hanging off", () => {
+    const from: LayoutFrame = {
+      width: 1920,
+      height: 1080,
+      game: { left: 400, top: 100, width: 1280, height: 720 },
+      // 220 px of it show, the rest is past the right edge.
+      panels: [panel(1700, 300, 600, 50)],
+    };
+    const moved = (dx: number) =>
+      frameTransform(from, {
+        ...from,
+        game: { ...from.game, left: from.game.left + dx },
+      })!;
+    // It follows the game window, instead of being pulled back whole.
+    expect(moved(-100).point({ x: 1700, y: 300 })).toEqual({ x: 1600, y: 300 });
+    // But no more of it goes off the screen than before.
+    expect(moved(100).point({ x: 1700, y: 300 })).toEqual({ x: 1700, y: 300 });
+  });
+
   it("keeps a point no measured panel stands on on the screen", () => {
     const from: LayoutFrame = {
       width: 2560,
@@ -248,5 +268,32 @@ describe("offsetTransform", () => {
     expect(t.point({ x: 1, y: 1 })).toEqual({ x: 6, y: -2 });
     expect(t.scale(1.3)).toBe(1.3);
     expect(t.icon(50)).toBe(50);
+  });
+});
+
+describe("scaleFrame", () => {
+  it("scales the monitor and the game window, not the panels", () => {
+    const panels = [panel(100, 200, 300, 40)];
+    const frame = {
+      monitorKey: "0,0",
+      width: 1650,
+      height: 1100,
+      game: { left: 110, top: 55, width: 1320, height: 990 },
+      panels,
+    };
+    const scaled = scaleFrame(frame, 1 / 1.1);
+    const values = [
+      scaled.width,
+      scaled.height,
+      scaled.game.left,
+      scaled.game.top,
+      scaled.game.width,
+      scaled.game.height,
+    ];
+    [1500, 1000, 100, 50, 1200, 900].forEach((expected, index) =>
+      expect(values[index]).toBeCloseTo(expected, 9),
+    );
+    expect(scaled.monitorKey).toBe("0,0");
+    expect(scaled.panels).toBe(panels);
   });
 });

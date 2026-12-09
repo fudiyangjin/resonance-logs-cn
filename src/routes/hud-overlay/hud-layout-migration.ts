@@ -1,6 +1,10 @@
 import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
-import { offsetTransform } from "$lib/hud-layout/transform";
+import {
+  rememberLayoutFrame,
+  storedLayoutFrame,
+} from "$lib/hud-layout/local-frame";
+import { offsetTransform, scaleFrame } from "$lib/hud-layout/transform";
 import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
 import { translateHudPanelRect } from "$lib/hud-layout-migration";
 import { SETTINGS } from "$lib/settings-store";
@@ -13,6 +17,11 @@ const MONITOR_MIGRATION_MARKER = "hud-overlay-layout-migration-v2";
 export async function migrateLegacyHudLayout(): Promise<void> {
   await migrateSeparateOverlayWindows();
   await migrateToMonitorCoordinates();
+  await migrateFrameToPagePixels();
+}
+
+function pixelRatio(): number {
+  return window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
 }
 
 async function migrateSeparateOverlayWindows(): Promise<void> {
@@ -28,20 +37,12 @@ async function migrateSeparateOverlayWindows(): Promise<void> {
 
   const migration = prepared.data;
   if (migration.translateMinimap) {
-    const currentWindow = getCurrentWindow();
-    const [scaleFactor, physicalSize] = await Promise.all([
-      currentWindow.scaleFactor(),
-      currentWindow.innerSize(),
-    ]);
-    const divisor = scaleFactor > 0 ? scaleFactor : 1;
+    const divisor = pixelRatio();
     const offset = {
       x: migration.minimapOffsetX / divisor,
       y: migration.minimapOffsetY / divisor,
     };
-    const viewport = {
-      width: physicalSize.width / divisor,
-      height: physicalSize.height / divisor,
-    };
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
     const minimap = SETTINGS.minimap.state;
     Object.assign(minimap, {
       mapPanel: translateHudPanelRect(minimap.mapPanel, offset, viewport),
@@ -73,7 +74,7 @@ async function migrateToMonitorCoordinates(): Promise<void> {
     getCurrentWindow().outerPosition(),
   ]);
   if (!monitor) return;
-  const scale = monitor.scaleFactor > 0 ? monitor.scaleFactor : 1;
+  const scale = pixelRatio();
   const offset = roundPoint({
     x: (position.x - monitor.position.x) / scale,
     y: (position.y - monitor.position.y) / scale,
@@ -82,4 +83,20 @@ async function migrateToMonitorCoordinates(): Promise<void> {
     applyHudLayoutTransform(offsetTransform(offset));
   }
   localStorage.setItem(MONITOR_MIGRATION_MARKER, "complete");
+}
+
+/**
+ * A frame without a unit measured the monitor and the game window over
+ * Tauri's `scaleFactor`, which leaves out Windows' text size; the panels'
+ * boxes were measured in the page all along. Rescales it to the page's pixel
+ * ratio, so it still matches the game window and edit mode does not ask to
+ * follow a change that never happened. The frame then carries its unit, so
+ * a restored older frame is converted too and a converted one never twice.
+ */
+async function migrateFrameToPagePixels(): Promise<void> {
+  const frame = storedLayoutFrame();
+  if (!frame || frame.unit === "page") return;
+  const scaleFactor = await getCurrentWindow().scaleFactor();
+  const factor = (scaleFactor > 0 ? scaleFactor : 1) / pixelRatio();
+  rememberLayoutFrame({ ...scaleFrame(frame, factor), unit: "page" });
 }

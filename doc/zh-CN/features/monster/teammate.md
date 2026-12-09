@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.monsterMonitor}} → {{ui:monsterMonitor.tabs.teammate}}** 显示每位队友身上被监控的 Buff。适合指挥或辅助确认全队的增益是否还在。
 
-默认的 **{{ui:monsterMonitor.teammate.layout.matrix}}** 方便按列查看谁缺少增益。切换到 **{{ui:monsterMonitor.teammate.layout.compact}}** 后，每个名字后只排列该玩家当前拥有的监控项，宽度不足时自动换行。标签显示图标、名称和剩余时间。按分类监控时显示最新生效且仍在的 Buff。永久 Buff 显示为 ∞，0 层和 1 层也会显示。
+默认的 **{{ui:monsterMonitor.teammate.layout.matrix}}** 方便按列查看谁缺少增益。面板按全部监控项预留宽度，编辑布局时看到的外框就是战斗中占用的位置，战斗中有几列都不会改变浮窗大小；开启背景时，背景只铺在显示出来的列上。切换到 **{{ui:monsterMonitor.teammate.layout.compact}}** 后，每个名字后只排列该玩家当前拥有的监控项，宽度不足时自动换行。标签显示图标、名称和剩余时间。按分类监控时显示最新生效且仍在的 Buff。永久 Buff 显示为 ∞，0 层和 1 层也会显示。
 
 ## 设置
 

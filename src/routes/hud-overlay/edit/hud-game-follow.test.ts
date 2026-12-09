@@ -64,7 +64,7 @@ describe("frameChange", () => {
 });
 
 describe("frameOn", () => {
-  it("is the monitor in logical px with the game window on it", () => {
+  it("is the monitor in page px with the game window on it", () => {
     expect(
       frameOn(
         { ...monitor, width: 3840, height: 2160, scale: 1.5 },
@@ -76,6 +76,7 @@ describe("frameOn", () => {
       height: 1440,
       game: game(0, 0),
       panels: [],
+      unit: "page",
     });
   });
 

@@ -31,7 +31,9 @@ import {
 import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
 import {
   clampValue,
+  intersectRects,
   isMostlyOutside,
+  panelGrip,
   resizeRatio,
   roundPoint,
   samePoint,
@@ -111,8 +113,9 @@ type Gesture = {
   started: boolean;
 };
 
-/** Where a dragged panel (or the whole layout) started. */
-type DragStart = { box: Rect; ink: Rect };
+/** Where a dragged panel (or the whole layout) started; `keep` is the part
+ * that stays on the monitor. */
+type DragStart = { keep: Rect; ink: Rect };
 
 /** Dragging empty canvas: every panel moves together. */
 type MoveAllGesture = {
@@ -120,7 +123,8 @@ type MoveAllGesture = {
   pointerId: number;
   startX: number;
   startY: number;
-  /** The shown panels together, kept on the monitor as a whole. */
+  /** The shown panels together, but for those on the game's UI; what of
+   * them showed stays on the monitor. */
   start: DragStart;
   lines: SnapLine[];
   started: boolean;
@@ -255,7 +259,7 @@ class HudEditor {
     (document.activeElement as HTMLElement | null)?.blur?.();
 
     const origin = hudViewport.origin;
-    const entries = [...hudPanels().values()];
+    const entries = this.#movablePanels();
     const box = unionRects(
       entries.map((entry) => measureHudPanel(entry.element, origin)),
     );
@@ -277,7 +281,10 @@ class HudEditor {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      start: { box, ink },
+      start: {
+        keep: intersectRects(box, hudViewport.canvas) ?? panelGrip(box),
+        ink,
+      },
       lines,
       started: false,
     };
@@ -382,7 +389,7 @@ class HudEditor {
     }
 
     const moved = this.#dragDelta(
-      { box: gesture.startRect, ink: gesture.startInk },
+      { keep: panelGrip(gesture.startRect), ink: gesture.startInk },
       gesture.lines,
       dx,
       dy,
@@ -399,8 +406,8 @@ class HudEditor {
 
   /**
    * Where a panel dragged by (dx, dy) ends up: Shift keeps one axis, snapping
-   * (unless Alt is held) locks an edge of its ink onto a line, and its box
-   * stays on the monitor. Also updates the guides.
+   * (unless Alt is held) locks an edge of its ink onto a line, and
+   * `start.keep` stays on the monitor. Also updates the guides.
    */
   #dragDelta(
     start: DragStart,
@@ -428,7 +435,7 @@ class HudEditor {
       dy += snapped.dy;
     }
     const shift = shiftIntoArea(
-      translateRect(start.box, dx, dy),
+      translateRect(start.keep, dx, dy),
       hudViewport.canvas,
     );
     dx += shift.x;
@@ -504,19 +511,20 @@ class HudEditor {
 
   /**
    * Records the layout frame with the shown panels' boxes as they are now
-   * (`nextLayoutFrame`). `takeWindow`: the game window as it is now becomes
-   * the one the layout is lined up with; otherwise, or without one on this
-   * monitor, the reference keeps its window. With no game window known at
-   * all, nothing is recorded.
+   * (`nextLayoutFrame`); panels on the game's UI follow the game window on
+   * their own, so they group no others. `takeWindow`: the game window as it
+   * is now becomes the one the layout is lined up with; otherwise, or
+   * without one on this monitor, the reference keeps its window. With no
+   * game window known at all, nothing is recorded.
    */
   #rememberLayout(takeWindow: boolean): void {
     const monitor = hudViewport.monitor;
     if (!monitor) return;
     this.#measureNow();
     const panels: FramePanel[] = [];
-    for (const [id, box] of Object.entries(this.rects)) {
-      const target = hudPanels().get(id)?.target;
-      if (target) panels.push({ at: { ...target.position }, box });
+    for (const { target } of this.#movablePanels()) {
+      const box = this.rects[target.id];
+      if (box) panels.push({ at: { ...target.position }, box });
     }
     const next = nextLayoutFrame(
       storedLayoutFrame(),
@@ -525,6 +533,12 @@ class HudEditor {
       takeWindow,
     );
     if (next) rememberLayoutFrame(next);
+  }
+
+  /** Panels the layout as a whole moves: not those on the game's UI, which
+   * the game window places (`HudLayoutTarget.attached`). */
+  #movablePanels(): HudPanelEntry[] {
+    return [...hudPanels().values()].filter((entry) => !entry.target.attached);
   }
 
   pointerUp(event: PointerEvent): void {
@@ -549,7 +563,7 @@ class HudEditor {
     const base = this.rects[id];
     if (base) {
       const shift = shiftIntoArea(
-        translateRect(base, nextDx, nextDy),
+        panelGrip(translateRect(base, nextDx, nextDy)),
         hudViewport.canvas,
       );
       nextDx += shift.x;

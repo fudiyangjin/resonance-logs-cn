@@ -1,7 +1,8 @@
 /**
  * @file Where the HUD window sits on its monitor.
  *
- * Panel positions are canvas coordinates: logical px from the top-left of the
+ * Panel positions are canvas coordinates: CSS px (physical px over the page's
+ * pixel ratio, not over Tauri's `scaleFactor`) from the top-left of the
  * monitor the HUD lives on. While editing, the window covers that monitor so
  * panels can go anywhere on it. Otherwise the window shrinks to the panels'
  * bounding box (plus a margin) so it covers no more of the screen than it
@@ -23,11 +24,11 @@ import {
   availableMonitors,
   currentMonitor,
   primaryMonitor,
-  type Monitor,
   type getCurrentWindow,
 } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
 import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
+import { pageMonitor, type FrameMonitor } from "$lib/hud-layout/local-frame";
 import {
   exceedsBounds,
   fitBounds,
@@ -48,31 +49,14 @@ import type { HudLayoutTarget } from "./layout-target";
 
 type HudWindow = ReturnType<typeof getCurrentWindow>;
 
-/** A monitor in physical px. */
-export type HudMonitor = {
-  key: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  scale: number;
-};
+/** A monitor in physical px; `scale` is the page's pixel ratio
+ * (`pageMonitor`). */
+export type HudMonitor = FrameMonitor;
 
 /** A panel's last measured box in canvas coordinates. */
 type PanelRecord = { target: HudLayoutTarget; rect: Rect };
 
 const FIT_MARGIN = 32;
-
-export function toHudMonitor(monitor: Monitor): HudMonitor {
-  return {
-    key: `${monitor.position.x},${monitor.position.y}`,
-    x: monitor.position.x,
-    y: monitor.position.y,
-    width: monitor.size.width,
-    height: monitor.size.height,
-    scale: monitor.scaleFactor > 0 ? monitor.scaleFactor : 1,
-  };
-}
 
 /** What moves or rescales a mounted panel without resizing its box. */
 function placementKey(target: HudLayoutTarget): string {
@@ -184,11 +168,11 @@ class HudViewport {
 
   async moveToPrimaryMonitor(): Promise<void> {
     const primary = await primaryMonitor();
-    if (primary) await this.moveToMonitor(toHudMonitor(primary));
+    if (primary) await this.moveToMonitor(pageMonitor(primary));
   }
 
   async monitors(): Promise<HudMonitor[]> {
-    return (await availableMonitors()).map(toHudMonitor);
+    return (await availableMonitors()).map(pageMonitor);
   }
 
   /** The monitor after the current one, wrapping around; null with one monitor. */
@@ -329,31 +313,29 @@ class HudViewport {
 
   async #readMonitor(): Promise<void> {
     const monitor = await currentMonitor();
-    if (monitor) this.monitor = toHudMonitor(monitor);
+    if (monitor) this.monitor = pageMonitor(monitor);
   }
 
   async #readWindow(): Promise<void> {
     const target = this.#window;
     if (!target) return;
-    const [monitor, position, size, scaleFactor] = await Promise.all([
+    const [monitor, position, size] = await Promise.all([
       currentMonitor(),
       target.outerPosition(),
       target.innerSize(),
-      target.scaleFactor(),
     ]);
     if (!monitor) {
       // Without a monitor the window itself is the canvas, as before.
       this.monitor = null;
-      const scale = scaleFactor > 0 ? scaleFactor : 1;
       this.bounds = {
         left: 0,
         top: 0,
-        width: size.width / scale,
-        height: size.height / scale,
+        width: window.innerWidth,
+        height: window.innerHeight,
       };
       return;
     }
-    const hudMonitor = toHudMonitor(monitor);
+    const hudMonitor = pageMonitor(monitor);
     this.monitor = hudMonitor;
     this.bounds = {
       left: (position.x - hudMonitor.x) / hudMonitor.scale,

@@ -1,7 +1,7 @@
 /**
  * @file Rectangle math shared by the HUD editor and the HUD window fit.
  *
- * All rectangles are in canvas coordinates: logical px from the top-left
+ * All rectangles are in canvas coordinates: CSS px from the top-left
  * corner of the monitor the HUD lives on. Pure functions only, so they can be
  * unit tested without a DOM.
  */
@@ -44,6 +44,23 @@ export function intersectRects(a: Rect, b: Rect): Rect | null {
   const bottom = Math.min(rectBottom(a), rectBottom(b));
   if (right <= left || bottom <= top) return null;
   return { left, top, width: right - left, height: bottom - top };
+}
+
+/** How much of a dragged panel's top-left corner stays on the monitor. */
+export const PANEL_GRIP = 48;
+
+/**
+ * The top-left corner of a panel's box, where its edit tag sits. Dragging
+ * keeps only this on the monitor, so a long panel can hang off the right or
+ * bottom edge and still be grabbed.
+ */
+export function panelGrip(rect: Rect, size = PANEL_GRIP): Rect {
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: Math.min(rect.width, size),
+    height: Math.min(rect.height, size),
+  };
 }
 
 /**

@@ -2,8 +2,8 @@
  * @file Moving a HUD layout from one screen to another.
  *
  * A layout frame is what a layout is lined up with: the HUD's monitor and
- * the game window on it, in canvas coordinates (logical px from the
- * monitor's top-left). The game anchors its own UI (skill bar, team panel,
+ * the game window on it, in canvas coordinates (CSS px from the monitor's
+ * top-left). The game anchors its own UI (skill bar, team panel,
  * boss bar) to its window's edges and centre and scales it by
  * `gameUiScale`, so panels do the same: each keeps its distance from the
  * nearest of those anchors times the ratio of the two UI scales, and its
@@ -16,8 +16,9 @@
  *
  * Panels are packed tightly by letting their boxes touch or overlap, so the
  * frame also records the shown panels' boxes: panels close together move as
- * one group and keep their shape, and a group that would leave the screen is
- * moved back onto it whole. Pure functions only.
+ * one group and keep their shape. What of a group showed on the screen stays
+ * on it, so a group hanging off the screen's edge on purpose keeps hanging
+ * off. Pure functions only.
  */
 
 export type LayoutPoint = { x: number; y: number };
@@ -38,7 +39,7 @@ export type FramePanel = {
 };
 
 export type LayoutFrame = {
-  /** The HUD's monitor, logical px. */
+  /** The HUD's monitor, CSS px. */
   width: number;
   height: number;
   /** The game's client area on it, as it was found. */
@@ -50,7 +51,13 @@ export type LayoutFrame = {
 
 /** This machine's frame, with the monitor it was taken on (`x,y` of the
  * monitor), which only edit mode compares; shares carry the frame alone. */
-export type StoredLayoutFrame = LayoutFrame & { monitorKey: string };
+export type StoredLayoutFrame = LayoutFrame & {
+  monitorKey: string;
+  /** "page": measured over the page's pixel ratio. Frames recorded before
+   * have none: their monitor and game window were measured over Tauri's
+   * `scaleFactor`, which leaves out Windows' text size. */
+  unit?: "page";
+};
 
 /** How every stored HUD position and size changes together. */
 export type LayoutTransform = {
@@ -181,7 +188,8 @@ type Axis = {
  * Where a box of `size` starting at `start` goes along one axis. The third
  * of the game window its centre is in picks the anchor it keeps its distance
  * from (start edge, centre or end edge); beyond the window it keeps its
- * distance from the nearer edge. It then stays on the screen.
+ * distance from the nearer edge. Its start then stays on the screen, and so
+ * does as much of it as showed before.
  */
 function placeAxis(
   start: number,
@@ -200,7 +208,8 @@ function placeAxis(
   } else {
     next = to.start + to.size / 2 + k * (start - (from.start + from.size / 2));
   }
-  return clamp(next, 0, Math.max(0, to.screen - k * size));
+  const shown = Math.min(size, Math.max(0, from.screen - start));
+  return clamp(next, 0, Math.max(0, to.screen - k * shown));
 }
 
 const pointKey = (point: LayoutPoint): string =>
@@ -262,6 +271,25 @@ export function gameRectOnMonitor(
     top: (rect.y - monitor.y) / monitor.scale,
     width: rect.width / monitor.scale,
     height: rect.height / monitor.scale,
+  };
+}
+
+/**
+ * `frame` with its monitor and game window scaled by `factor`; the panels'
+ * boxes, measured in the page, stay as they are.
+ */
+export function scaleFrame<F extends LayoutFrame>(frame: F, factor: number): F {
+  const { game } = frame;
+  return {
+    ...frame,
+    width: frame.width * factor,
+    height: frame.height * factor,
+    game: {
+      left: game.left * factor,
+      top: game.top * factor,
+      width: game.width * factor,
+      height: game.height * factor,
+    },
   };
 }
 

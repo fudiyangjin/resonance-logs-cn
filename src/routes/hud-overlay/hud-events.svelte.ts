@@ -1,5 +1,6 @@
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { devicePixelRatio } from "svelte/reactivity/window";
 import { getAvailableBuffDefinitions } from "$lib/config/buff-name-table";
 import {
   HUD_EDIT_REQUEST_EVENT,
@@ -121,8 +122,19 @@ export function initHudOverlay(): () => void {
   const unlistenFocus = currentWindow.onFocusChanged(({ payload: focused }) => {
     if (hudRuntime.editing) void currentWindow.setAlwaysOnTop(focused);
   });
-  const unlistenScale = currentWindow.onScaleChanged(() => {
-    void hudLayoutReady?.then(() => hudViewport.refreshMonitor());
+  // Canvas px are physical px over the page's pixel ratio, which changes with
+  // the monitor's DPI (also when the HUD lands on another monitor) and with
+  // Windows' text size: read the monitor and the game window again.
+  const stopPixelRatio = $effect.root(() => {
+    let seen = devicePixelRatio.current;
+    $effect(() => {
+      const ratio = devicePixelRatio.current;
+      if (ratio === seen) return;
+      seen = ratio;
+      void hudLayoutReady
+        ?.then(() => hudViewport.refreshMonitor())
+        .then(() => hudEditor.loadGameRect());
+    });
   });
   const unlistenResetMonitor = listen(HUD_RESET_MONITOR_EVENT, () => {
     void hudLayoutReady?.then(() => hudViewport.moveToPrimaryMonitor());
@@ -227,6 +239,7 @@ export function initHudOverlay(): () => void {
   });
 
   hudRuntime.cleanup = () => {
+    stopPixelRatio();
     stopInterests();
     stopGameProjection();
     stopMonsterProjection();
@@ -238,7 +251,6 @@ export function initHudOverlay(): () => void {
     void unlistenStateSync.then((unlisten) => unlisten());
     void unlistenPullGate.then((unlisten) => unlisten());
     void unlistenFocus.then((unlisten) => unlisten());
-    void unlistenScale.then((unlisten) => unlisten());
     void unlistenResetMonitor.then((unlisten) => unlisten());
     hudOverlaySession.setMinimapFrameHandler(null);
     hudOverlaySession.stop();

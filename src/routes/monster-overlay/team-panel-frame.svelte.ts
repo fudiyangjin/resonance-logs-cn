@@ -9,11 +9,10 @@
  * the grid is not drawn.
  */
 
-import {
-  currentLayoutFrame,
-  storedLayoutFrame,
-} from "$lib/hud-layout/local-frame";
-import type { LayoutRect } from "$lib/hud-layout/transform";
+import { commands } from "$lib/bindings";
+import { frameOn, storedLayoutFrame } from "$lib/hud-layout/local-frame";
+import { gameRectOnMonitor, type LayoutRect } from "$lib/hud-layout/transform";
+import { hudViewport } from "../hud-overlay/hud-viewport.svelte";
 
 /** The game window found while no frame is stored. */
 let fallback = $state.raw<LayoutRect | null>(null);
@@ -25,15 +24,21 @@ export function teamPanelGame(): LayoutRect | null {
 }
 
 /**
- * Reads the game window while no frame is stored and none was found yet.
- * Called when the grid is needed (a team, or edit mode), so a game started
- * after the HUD is still found.
+ * Reads the game window while no frame is stored and none was found yet, on
+ * the HUD's own monitor (as edit mode does). Called when the grid is needed
+ * (a team, or edit mode), so a game started after the HUD is still found.
+ * The monitor is read first, so a caller's effect runs again once the HUD
+ * knows it.
  */
 export async function loadTeamPanelGame(): Promise<void> {
-  if (storedLayoutFrame() || fallback || loading) return;
+  const monitor = hudViewport.monitor;
+  if (!monitor || storedLayoutFrame() || fallback || loading) return;
   loading = true;
   try {
-    fallback = (await currentLayoutFrame())?.game ?? null;
+    const rect = await commands.gameWindowRect();
+    fallback = rect
+      ? (frameOn(monitor, gameRectOnMonitor(rect, monitor))?.game ?? null)
+      : null;
   } finally {
     loading = false;
   }

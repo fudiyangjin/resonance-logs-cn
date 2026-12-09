@@ -8,7 +8,7 @@
  * place follows from the client rect: its left edge `fromRight` design units
  * left of the right edge, its top `fromTop` units below the top edge.
  *
- * Positions are canvas px (logical px from the HUD monitor's top-left), the
+ * Positions are canvas px (CSS px from the HUD monitor's top-left), the
  * same space as `LayoutRect`. Pure functions only.
  */
 

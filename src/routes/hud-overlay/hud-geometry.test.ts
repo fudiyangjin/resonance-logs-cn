@@ -4,6 +4,7 @@ import {
   exceedsBounds,
   fitBounds,
   isMostlyOutside,
+  panelGrip,
   resizeRatio,
   shiftIntoArea,
   unionRects,
@@ -49,6 +50,28 @@ describe("shiftIntoArea", () => {
       x: -50,
       y: 10,
     });
+  });
+});
+
+describe("panelGrip", () => {
+  it("lets a long panel hang off the right and bottom edges", () => {
+    const long = rect(1800, 1000, 1200, 600);
+    expect(shiftIntoArea(panelGrip(long), area)).toEqual({ x: 0, y: 0 });
+    expect(isMostlyOutside(long, area)).toBe(false);
+  });
+
+  it("keeps the corner on the monitor", () => {
+    expect(shiftIntoArea(panelGrip(rect(1900, 1070, 1200, 600)), area)).toEqual(
+      { x: -28, y: -38 },
+    );
+    expect(shiftIntoArea(panelGrip(rect(-30, -8, 1200, 600)), area)).toEqual({
+      x: 30,
+      y: 8,
+    });
+  });
+
+  it("is the whole box of a panel smaller than the grip", () => {
+    expect(panelGrip(rect(10, 10, 20, 30))).toEqual(rect(10, 10, 20, 30));
   });
 });
 
