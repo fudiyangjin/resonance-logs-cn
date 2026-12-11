@@ -75,8 +75,11 @@ The path is the lowercase hex sha256 of the body. The server recomputes it.
 - Screenshots: the server reads the WebP header only (`VP8 `, `VP8L` or
   `VP8X`), never decodes, and refuses animations, EXIF and XMP metadata, and
   a RIFF size that does not match the file. The app re-encodes every picture
-  in a canvas (1920 px, ≤ 1 MiB; thumbnail 480 px, ≤ 64 KiB), which drops any
-  metadata the original carried.
+  in a canvas (up to 1920 px and 1 MiB), which drops any metadata the original
+  carried. For a thumbnail it first encodes a baseline WebP with a long side
+  of at most 480 px (≤ 64 KiB). On larger pictures it tries high-quality
+  resampling at up to 640 px, then at 480 px, keeping the first WebP that
+  fits the baseline's byte size. The baseline is the fallback.
 - Each upload counts toward the author's storage quota (default 100 MiB of
   stored blobs).
 
