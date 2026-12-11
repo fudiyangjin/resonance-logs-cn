@@ -57,6 +57,8 @@
   // Opened in the system browser by tauri-plugin-opener's injected handler
   // for target="_blank" links.
   const userGuideUrl = $derived(USER_GUIDE_URLS[getLocale()]);
+  const footerLinkClass =
+    "inline-flex items-center gap-1 rounded-md border border-border/60 bg-popover/50 px-2 py-0.5 transition-colors hover:bg-muted hover:border-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 </script>
 
 {#snippet navItem(route: ToolRoute)}
@@ -160,21 +162,21 @@
     {/each}
   </nav>
 
-  <!-- Footer with user guide + version + language switcher -->
+  <!-- Project links, version, and language -->
   <div class="p-3 border-t border-border/50">
     <div
       class="flex flex-col items-center gap-1.5 text-xs text-muted-foreground"
     >
-      <a
-        href={userGuideUrl}
-        target="_blank"
-        rel="noreferrer"
-        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border/60 bg-popover/50 transition-colors hover:bg-muted hover:border-border hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      >
-        <BookOpen class="w-3.5 h-3.5 opacity-70" />
-        {t("toolbox.userGuide")}
-        <ExternalLink class="w-3 h-3 opacity-60" />
-      </a>
+      <div class="flex items-center justify-center gap-1.5">
+        <a href={userGuideUrl} target="_blank" rel="noreferrer" class={footerLinkClass}>
+          <BookOpen class="size-3.5 opacity-70" aria-hidden="true" />
+          {t("toolbox.userGuide")}
+          <ExternalLink class="size-3 opacity-60" aria-hidden="true" />
+        </a>
+        <a href="/main/app-settings?tab=about" class={footerLinkClass}>
+          {t("appSettings.tabs.about")}
+        </a>
+      </div>
       <div class="flex w-full items-center justify-center gap-1.5">
         <span class="shrink-0"
           >v{appVersion || t("toolbox.versionLoading")}</span
