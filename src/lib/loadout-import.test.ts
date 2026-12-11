@@ -987,8 +987,14 @@ describe("parseLoadoutExport", () => {
       iconGap: 3,
       previewKind: "twenty",
       showSpec: true,
-      five: { side: "right", nudge: { x: 0, y: 0 } },
-      twenty: { leftSide: "left", rightSide: "left", nudge: { x: 0, y: 0 } },
+      five: { side: "right", firstIconGap: 0, nudge: { x: 0, y: 0 } },
+      twenty: {
+        leftSide: "left",
+        rightSide: "left",
+        leftFirstIconGap: 3,
+        rightFirstIconGap: 0,
+        nudge: { x: 0, y: 0 },
+      },
     });
     expect(imported.overlayPositions).not.toHaveProperty("teammateCdSlotsFive");
   });

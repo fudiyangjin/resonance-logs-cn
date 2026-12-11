@@ -2044,6 +2044,11 @@ export const jaJPMessages = {
   "monsterMonitor.teammateCd.slots.showSpecDescription":
     "ゲームのチームパネルで職業アイコンの下に味方の型の略称（例：「雷刃」）を表示します。レベルの数字に重なります。型はその味方を一度見かけると分かります。",
   "monsterMonitor.teammateCd.slots.side": "表示方向",
+  "monsterMonitor.teammateCd.slots.firstIconGap": "先頭アイコンまでの距離",
+  "monsterMonitor.teammateCd.slots.leftFirstIconGap":
+    "左列の先頭アイコンまでの距離",
+  "monsterMonitor.teammateCd.slots.rightFirstIconGap":
+    "右列の先頭アイコンまでの距離",
   "monsterMonitor.teammateCd.slots.leftSide": "左列（1・3 組）の表示方向",
   "monsterMonitor.teammateCd.slots.rightSide": "右列（2・4 組）の表示方向",
   "monsterMonitor.teammateCd.slots.side.left": "左へ",

@@ -26,7 +26,7 @@
     SPEC_LABEL_FONT,
     relativeCardRect,
     slotIconRow,
-    slotSide,
+    slotColumn,
     specLabelCentre,
   } from "./team-panel-geometry";
 
@@ -78,36 +78,42 @@
 
   const iconSize = $derived(Math.round(slotLayout.iconSize * scale));
   const iconGap = $derived(slotLayout.iconGap * scale);
-  const sides = $derived({
-    five: slotLayout.five.side,
-    left: slotLayout.twenty.leftSide,
-    right: slotLayout.twenty.rightSide,
+  // This geometry has no cooldown-clock dependency. Live icons and editor
+  // placeholders use the same row, anchored to the same edge.
+  const gridSlots = $derived.by(() => {
+    if (!game) return [];
+    const frame = game;
+    return teammateCdGridSlots(kind).map(({ group, row, number }) => {
+      const card = relativeCardRect(frame, kind, group, row)!;
+      return {
+        number,
+        key: `${group}:${row}`,
+        card,
+        iconRow: slotIconRow(
+          card,
+          slotColumn(kind, group, slotLayout),
+          iconSize,
+          scale,
+        ),
+        centre: specLabelCentre(card, scale),
+      };
+    });
   });
-
-  /** A card relative to the panel's anchor (the first card). */
-  function cardOf(group: number, row: number): LayoutRect | null {
-    return game ? relativeCardRect(game, kind, group, row) : null;
-  }
-
-  const occupied = $derived(
-    new Set(
-      slots
-        .filter((slot) => slot.cells.length > 0)
-        .map((slot) => `${slot.group}:${slot.row}`),
-    ),
+  const slotsByPosition = $derived(
+    new Map(slots.map((slot) => [`${slot.group}:${slot.row}`, slot])),
   );
-  const gridSlots = $derived(editing ? teammateCdGridSlots(kind) : []);
-  // Cards and icon counts decide the grid's extent; the panel root has no
-  // box of its own, so the HUD is told when they change.
+  // The panel root has no box of its own. Remeasure only when the grid or
+  // visible content changes shape.
+  const layoutShape = $derived(
+    JSON.stringify([game, kind, slotLayout, editing]),
+  );
   const gridShape = $derived(
     [
-      game ? `${game.left},${game.top},${game.width},${game.height}` : "",
-      JSON.stringify(slotLayout),
+      layoutShape,
       ...slots.map(
         (slot) =>
           `${slot.group}:${slot.row}:${slot.cells.length}:${slot.specLabel ?? ""}`,
       ),
-      ...gridSlots.map((slot) => `p${slot.number}`),
     ].join("|"),
   );
 </script>
@@ -122,15 +128,9 @@
     >
       <!-- Everything is placed around the panel's anchor: the first card. -->
       <div class="teammate-cd-slots" style:--icon-gap={`${iconGap}px`}>
-        {#each gridSlots as slot (slot.number)}
-          {@const card = cardOf(slot.group, slot.row)}
-          {#if card}
-            {@const iconRow = slotIconRow(
-              card,
-              slotSide(kind, slot.group, sides),
-              iconSize,
-              iconGap,
-            )}
+        {#each gridSlots as { number, key, card, iconRow, centre } (number)}
+          {@const slot = slotsByPosition.get(key)}
+          {#if editing}
             <div
               class="card-outline"
               style:left={`${card.left}px`}
@@ -138,63 +138,47 @@
               style:width={`${card.width}px`}
               style:height={`${card.height}px`}
             >
-              <span class="slot-number">{slot.number}</span>
+              <span class="slot-number">{number}</span>
             </div>
-            {#if !occupied.has(`${slot.group}:${slot.row}`)}
-              <div
-                class="slot-row placeholder"
-                class:left={iconRow.side === "left"}
-                style:left={`${iconRow.x}px`}
-                style:top={`${iconRow.top}px`}
-              >
+          {/if}
+          {#if slot?.cells.length || editing}
+            <div
+              class="slot-row"
+              class:left={iconRow.side === "left"}
+              class:placeholder={!slot?.cells.length}
+              class:stale={slot?.cells.length && slot.isStale}
+              class:dead={slot?.cells.length && slot.isDead}
+              style:left={`${iconRow.x}px`}
+              style:top={`${iconRow.top}px`}
+            >
+              {#if slot?.cells.length}
+                {#key slot.teammateEntityUuid}
+                  {#each slot.cells as cell (cell.skillId)}
+                    <SkillCdCell
+                      skillId={cell.skillId}
+                      name={cell.name}
+                      imagePath={cell.imagePath}
+                      display={cell.display}
+                      size={iconSize}
+                    />
+                  {/each}
+                {/key}
+              {:else}
                 {#each PLACEHOLDER_CELLS as cell (cell)}
                   <SkillCdCell size={iconSize} />
                 {/each}
-              </div>
-            {/if}
+              {/if}
+            </div>
           {/if}
-        {/each}
-
-        {#each slots as slot (slot.teammateEntityUuid)}
-          {@const card = cardOf(slot.group, slot.row)}
-          {#if card}
-            {#if slot.cells.length > 0}
-              {@const iconRow = slotIconRow(
-                card,
-                slotSide(kind, slot.group, sides),
-                iconSize,
-                iconGap,
-              )}
-              <div
-                class="slot-row"
-                class:left={iconRow.side === "left"}
-                class:stale={slot.isStale}
-                class:dead={slot.isDead}
-                style:left={`${iconRow.x}px`}
-                style:top={`${iconRow.top}px`}
-              >
-                {#each slot.cells as cell (cell.skillId)}
-                  <SkillCdCell
-                    skillId={cell.skillId}
-                    name={cell.name}
-                    imagePath={cell.imagePath}
-                    display={cell.display}
-                    size={iconSize}
-                  />
-                {/each}
-              </div>
-            {/if}
-            {#if slot.specLabel}
-              {@const centre = specLabelCentre(card, scale)}
-              <span
-                class="spec-label"
-                style:left={`${centre.x}px`}
-                style:top={`${centre.y}px`}
-                style:font-size={`${SPEC_LABEL_FONT * scale}px`}
-              >
-                {slot.specLabel}
-              </span>
-            {/if}
+          {#if slot?.specLabel}
+            <span
+              class="spec-label"
+              style:left={`${centre.x}px`}
+              style:top={`${centre.y}px`}
+              style:font-size={`${SPEC_LABEL_FONT * scale}px`}
+            >
+              {slot.specLabel}
+            </span>
           {/if}
         {/each}
       </div>

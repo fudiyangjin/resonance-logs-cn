@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { createDefaultTeammateCdSlotLayout } from "$lib/settings-store";
 import type { LayoutRect } from "$lib/hud-layout/transform";
 import {
   relativeCardRect,
   slotIconRow,
-  slotSide,
+  slotColumn,
   specLabelCentre,
   teamCardRect,
   teamPanelAnchor,
@@ -113,20 +114,58 @@ describe("team panel anchor", () => {
 describe("icons and spec on a card", () => {
   const card = { left: 1000, top: 300, width: 195, height: 32 };
 
-  it("puts the icons beside the card, centred on it", () => {
-    expect(slotIconRow(card, "left", 28, 4)).toEqual({
-      x: 996,
-      top: 302,
-      side: "left",
-    });
-    expect(slotIconRow(card, "right", 28, 4).x).toBe(1199);
-  });
+  it.each([1, 2 / 3, 4 / 3])(
+    "places the first icon at either visible edge at scale %f",
+    (scale) => {
+      const game = screen(1920 * scale, 1080 * scale);
+      const layout = createDefaultTeammateCdSlotLayout();
+      layout.iconGap = 0;
+      layout.iconSize = 43;
+      layout.twenty.leftFirstIconGap = 68;
+      const size = Math.round(layout.iconSize * scale);
+      for (const group of [1, 2, 3, 4]) {
+        const card = teamCardRect(game, "twenty", group, 1)!;
+        const row = slotIconRow(
+          card,
+          slotColumn("twenty", group, layout),
+          size,
+          scale,
+        );
+        const offset = group % 2 === 1 ? -68 : 38.468 + 122;
+        expect(row.x - card.left).toBeCloseTo(offset * scale);
+        expect(row.top + size / 2).toBeCloseTo(card.top + card.height / 2);
+      }
+      const five = teamCardRect(game, "five", 1, 1)!;
+      expect(
+        slotIconRow(five, slotColumn("five", 1, layout), size, scale).x,
+      ).toBe(five.left);
+    },
+  );
 
-  it("picks the side of each column", () => {
-    const sides = { five: "left", left: "left", right: "right" } as const;
-    expect(slotSide("five", 1, sides)).toBe("left");
-    expect(slotSide("twenty", 3, sides)).toBe("left");
-    expect(slotSide("twenty", 4, sides)).toBe("right");
+  it("uses the column's own distance when its direction is reversed", () => {
+    const layout = createDefaultTeammateCdSlotLayout();
+    Object.assign(layout.twenty, {
+      leftSide: "right",
+      rightSide: "left",
+      leftFirstIconGap: 11,
+      rightFirstIconGap: 7,
+    });
+    const left = () =>
+      slotIconRow(card, slotColumn("twenty", 3, layout), 28, 1);
+    const right = () =>
+      slotIconRow(card, slotColumn("twenty", 4, layout), 28, 1);
+    expect(left().x).toBeCloseTo(1171.468);
+    expect(right()).toEqual({ x: 993, top: 302, side: "left" });
+    const unchanged = right();
+    layout.twenty.leftFirstIconGap = 0;
+    layout.iconGap = 24;
+    expect(left().x).toBeCloseTo(1160.468);
+    expect(right()).toEqual(unchanged);
+    layout.five.side = "right";
+    layout.five.firstIconGap = 13;
+    expect(
+      slotIconRow(card, slotColumn("five", 1, layout), 28, 1).x,
+    ).toBeCloseTo(1173.468);
   });
 
   it("centres the spec on the level number below the class icon", () => {

@@ -68,7 +68,8 @@
 - レイアウト編集中は、各枠にゲームのメンバーカードの位置を示す点線枠と番号が表示され、ゲームのチームパネルとそのまま見比べられます。**{{ui:monsterMonitor.teammateCd.slots.editKind}}** で **{{ui:monsterOverlay.teammateCd.slotKind.five}}** と **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}** のどちらを表示するか選びます。
 - ゲーム画面と数ピクセルずれる場合は、レイアウト編集で枠全体をドラッグして微調整します。ずらした量はゲームの UI に対する比率で保存されるので、解像度を変えても有効です。**{{ui:hudEdit.resetPanel}}** で元に戻せます。
 - 枠を元の位置からずらすと、レイアウト編集で「{{ui:hudEdit.attachedHome}}」が点線で表示され、近くまでドラッグすると吸着して戻ります（`Alt` を押している間は吸着しません）。ずれが残っている間は、レイアウト編集を開くたびにツールバーがゲームのチームパネルから外れていることを知らせ、パネル一覧にも「{{ui:hudEdit.detachedTag}}」と表示されます。**{{ui:hudEdit.reattach}}** で戻せます。押さなければ今の位置のままです。「{{ui:monsterMonitor.teammateCd.mode.list}}」ではこの表示は出ません。ずれは保存されたままで、元に戻すと再び表示されます。
-- **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人では **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** と **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）でアイコンを並べる方向を決めます。最初のスキルは常にチームパネル側に来ます。20 人パネルの 2 列はほとんど隙間がないため、右列は既定で右へ並び、ゲームウィンドウの右端より外に出ます。ウィンドウモードではそのまま見えますが、フルスクリーンでは画面外にはみ出た部分は見えません。
+- **{{ui:monsterMonitor.teammateCd.slots.side}}** でアイコンを並べる方向を選びます。**{{ui:monsterMonitor.teammateCd.slots.firstIconGap}}** の起点は、左向きなら職業アイコン枠の左端、右向きなら HP バーの背景の右端です。0 にすると先頭アイコンがその端に接し、HP が変わっても位置は変わりません。
+- 20 人チームでは **{{ui:monsterMonitor.teammateCd.slots.leftFirstIconGap}}** と **{{ui:monsterMonitor.teammateCd.slots.rightFirstIconGap}}** を個別に調整できます。リーダーの確認ボタンにアイコンが重なるときは、左列の距離を広げてください。**{{ui:monsterMonitor.teammateCd.style.iconGap}}** を 0 にすると、後続のアイコンは隙間なく並びます。右列は既定で HP バーの右端から右方向に並びます。画面端でも自動で折り返したり、向きを変えたりしません。
 
 20 人パネルの 4 つの組は位置が固定です：左上が 1 組、右上が 2 組、左下が 3 組、右下が 4 組。組内で誰かが抜けると下のメンバーが繰り上がり、アイコンも一緒に移動します。
 
@@ -83,7 +84,7 @@
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}**（既定では折りたたみ）：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（1920×1080 のゲームウィンドウ基準で、ゲームの UI と一緒に拡大縮小）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** は **{{ui:monsterMonitor.teammateCd.displayTitle}}** カードにあります。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.slots.firstIconGap}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**（1920×1080 のゲームウィンドウ基準で、ゲームの UI と一緒に拡大縮小）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** は **{{ui:monsterMonitor.teammateCd.displayTitle}}** カードにあります。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}**、**{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 スキルマスの表示は [スキル CD](../monitor/skill-cd.md) と同じです。クールダウン中は暗くなって残り秒数が表示され、チャージスキルは右上に使用可能回数が表示されます。チームパネル横の表示では、戦闘不能の味方のアイコンが暗くなります。サーバーとの接続が切れている間は共有されたアイコン（リストでは行全体）が薄くなり、最後に受け取った状態であることを示します。推算している味方には影響しません。

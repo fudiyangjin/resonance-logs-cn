@@ -19,12 +19,15 @@ import {
 } from "$lib/hud-layout/transform";
 import type {
   TeammateCdSlotKind,
+  TeammateCdSlotLayout,
   TeammateCdSlotSide,
 } from "$lib/settings-store";
 
 /** A member card, game design units. */
 export const TEAM_CARD_WIDTH = 195;
 export const TEAM_CARD_HEIGHT = 32;
+/** Right edge of the PC health bar background, measured from the card's left. */
+const HEALTH_BAR_RIGHT = 38.468 + 122;
 
 /** Centre of the level number below the card's class icon, card units. */
 const LEVEL_CENTRE = { x: 16, y: 31 };
@@ -115,19 +118,16 @@ export function relativeCardRect(
   return { ...card, left: card.left - first.left, top: card.top - first.top };
 }
 
-/** Which way a card's icons extend: the twenty-member panel's right column
- * (groups 2/4) has its own setting. */
-export function slotSide(
+/** Direction and first-icon distance belong to the column, even if reversed. */
+export function slotColumn(
   kind: TeammateCdSlotKind,
   group: number,
-  sides: {
-    five: TeammateCdSlotSide;
-    left: TeammateCdSlotSide;
-    right: TeammateCdSlotSide;
-  },
-): TeammateCdSlotSide {
-  if (kind === "five") return sides.five;
-  return group % 2 === 0 ? sides.right : sides.left;
+  { five, twenty }: TeammateCdSlotLayout,
+): { side: TeammateCdSlotSide; firstIconGap: number } {
+  if (kind === "five") return five;
+  return group % 2 === 0
+    ? { side: twenty.rightSide, firstIconGap: twenty.rightFirstIconGap }
+    : { side: twenty.leftSide, firstIconGap: twenty.leftFirstIconGap };
 }
 
 export type SlotIconRow = {
@@ -137,15 +137,18 @@ export type SlotIconRow = {
   side: TeammateCdSlotSide;
 };
 
-/** Icons of `size` px beside `card`, `gap` px off it, centred on it. */
+/** Place the nearest icon edge against the class icon or the health bar. */
 export function slotIconRow(
   card: LayoutRect,
-  side: TeammateCdSlotSide,
+  { side, firstIconGap }: ReturnType<typeof slotColumn>,
   size: number,
-  gap: number,
+  scale: number,
 ): SlotIconRow {
   return {
-    x: side === "left" ? card.left - gap : card.left + card.width + gap,
+    x:
+      card.left +
+      (side === "left" ? -firstIconGap : HEALTH_BAR_RIGHT + firstIconGap) *
+        scale,
     top: card.top + (card.height - size) / 2,
     side,
   };

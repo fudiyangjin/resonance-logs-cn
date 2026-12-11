@@ -15,6 +15,7 @@ import {
   createDefaultTeammatePanelStyle,
   createReferenceLiveMeterProfileData,
   deepCloneSettings,
+  ensureTeammateCdSlotLayout,
   MAX_BUFF_COVERAGE_ENTRIES,
   omitProfileId,
   normalizeHistorySettings,
@@ -232,24 +233,30 @@ const slotSideSchema = v.picklist(TEAMMATE_CD_SLOT_SIDES);
 // those fields are dropped, it now follows the game window.
 const slotNudgeSchema = v.optional(pointSchema, () => ({ x: 0, y: 0 }));
 const teammateCdSlotsSchema = v.optional(
-  v.object({
-    iconSize: finiteNumberSchema,
-    iconGap: finiteNumberSchema,
-    previewKind: v.optional(
-      v.picklist(TEAMMATE_CD_SLOT_KINDS),
-      teammateCdSlotDefaults.previewKind,
-    ),
-    showSpec: v.optional(v.boolean(), teammateCdSlotDefaults.showSpec),
-    five: v.object({
-      side: slotSideSchema,
-      nudge: slotNudgeSchema,
+  v.pipe(
+    v.object({
+      iconSize: finiteNumberSchema,
+      iconGap: finiteNumberSchema,
+      previewKind: v.optional(
+        v.picklist(TEAMMATE_CD_SLOT_KINDS),
+        teammateCdSlotDefaults.previewKind,
+      ),
+      showSpec: v.optional(v.boolean(), teammateCdSlotDefaults.showSpec),
+      five: v.object({
+        side: slotSideSchema,
+        firstIconGap: v.exactOptional(finiteNumberSchema),
+        nudge: slotNudgeSchema,
+      }),
+      twenty: v.object({
+        leftSide: slotSideSchema,
+        rightSide: slotSideSchema,
+        leftFirstIconGap: v.exactOptional(finiteNumberSchema),
+        rightFirstIconGap: v.exactOptional(finiteNumberSchema),
+        nudge: slotNudgeSchema,
+      }),
     }),
-    twenty: v.object({
-      leftSide: slotSideSchema,
-      rightSide: slotSideSchema,
-      nudge: slotNudgeSchema,
-    }),
-  }),
+    v.transform((layout) => ensureTeammateCdSlotLayout(layout)),
+  ),
   defaultClone(teammateCdSlotDefaults),
 );
 const teammateCdPanelStyleSchema = v.optional(

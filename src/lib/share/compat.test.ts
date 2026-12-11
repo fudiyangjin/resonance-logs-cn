@@ -221,6 +221,19 @@ describe("custom panel groups stored before their kind existed", () => {
 });
 
 describe("exporting", () => {
+  it("round-trips the independent first-icon distances of a teammate CD grid", () => {
+    const set = richProfileSet();
+    const slots = set.monster.teammateCdPanelStyle.slots;
+    slots.five.firstIconGap = 0;
+    slots.twenty.leftFirstIconGap = 68;
+    slots.twenty.rightFirstIconGap = 7;
+    slots.iconGap = 0;
+    const read = readBundle(JSON.parse(JSON.stringify(wholeBundle(set))));
+    if (!read.success) throw new Error(read.issues.join("\n"));
+    expect(
+      unpackBundle(read.bundle).source.monster.teammateCdPanelStyle.slots,
+    ).toEqual(slots);
+  });
   it("leaves out an item that would not import, and keeps the rest", () => {
     const set = richProfileSet();
     (set.skill as { resourceSectionLayouts?: unknown }).resourceSectionLayouts =

@@ -66,7 +66,8 @@
 - 编辑布局时，每个槽位会画出游戏成员卡片所在位置的虚线框和编号，可以直接和游戏里的队伍栏对照；**{{ui:monsterMonitor.teammateCd.slots.editKind}}** 选择编辑时显示 **{{ui:monsterOverlay.teammateCd.slotKind.five}}** 还是 **{{ui:monsterOverlay.teammateCd.slotKind.twenty}}**。
 - 如果和游戏画面有几像素偏差，可以在编辑布局里拖动整组格子微调。偏移按游戏界面比例保存，换分辨率后仍然有效；**{{ui:hudEdit.resetPanel}}** 可以清除偏移。
 - 格子拖离原位后，编辑布局会用虚线框标出「{{ui:hudEdit.attachedHome}}」，拖近会吸附回去（按住 `Alt` 不吸附）。只要还有偏移，进入编辑布局时工具栏都会提示没有贴在游戏队伍栏上，面板列表也会标出「{{ui:hudEdit.detachedTag}}」；点 **{{ui:hudEdit.reattach}}** 贴回，不点就保持现在的位置。选「{{ui:monsterMonitor.teammateCd.mode.list}}」时没有这个提示，偏移会保留，切回贴队伍栏后照常提示。
-- **{{ui:monsterMonitor.teammateCd.slots.side}}**（20 人分为 **{{ui:monsterMonitor.teammateCd.slots.leftSide}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightSide}}**）决定图标往哪边排，第一个技能总是贴着队伍栏。20 人队伍栏两列卡片之间几乎没有空隙，右列默认向右排，超出游戏窗口右边；窗口化时照样能看到，全屏时超出屏幕的部分看不到。
+- **{{ui:monsterMonitor.teammateCd.slots.side}}** 决定从哪一侧排列技能。**{{ui:monsterMonitor.teammateCd.slots.firstIconGap}}** 向左从职业图标底框左沿量起，向右从血条底框右沿量起。设为 0 时首图贴边，血量变化不会移动图标。
+- 20 人团可以分别调整 **{{ui:monsterMonitor.teammateCd.slots.leftFirstIconGap}}** 和 **{{ui:monsterMonitor.teammateCd.slots.rightFirstIconGap}}**。队长需要看清左侧确认按钮时，只调大左列首图距离。把 **{{ui:monsterMonitor.teammateCd.style.iconGap}}** 设为 0，后续图标仍会紧排。右列默认向右贴着血条展开，超出屏幕的图标不会自动换行或改向。
 
 20 人队伍栏的 4 个组位置固定：左上第 1 组、右上第 2 组、左下第 3 组、右下第 4 组。组内有人离开时，下面的人会上移，图标也跟着上移。
 
@@ -81,7 +82,7 @@
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}** 默认收起：
 
-- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}** 和 **{{ui:monsterMonitor.teammateCd.style.iconGap}}**（按 1920×1080 游戏窗口计，随游戏界面缩放）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** 在 **{{ui:monsterMonitor.teammateCd.displayTitle}}** 卡片中。
+- **{{ui:monsterMonitor.teammateCd.mode.slots}}**：**{{ui:monsterMonitor.teammateCd.slots.editKind}}**、**{{ui:monsterMonitor.teammateCd.slots.side}}**、**{{ui:monsterMonitor.teammateCd.slots.firstIconGap}}**、**{{ui:monsterMonitor.teammateCd.style.iconSize}}** 和 **{{ui:monsterMonitor.teammateCd.style.iconGap}}**（按 1920×1080 游戏窗口计，随游戏界面缩放）。**{{ui:monsterMonitor.teammateCd.slots.showSpec}}** 在 **{{ui:monsterMonitor.teammateCd.displayTitle}}** 卡片中。
 - **{{ui:monsterMonitor.teammateCd.mode.list}}**：**{{ui:monsterMonitor.teammateCd.style.iconSize}}**、**{{ui:monsterMonitor.teammateCd.style.iconGap}}**、**{{ui:monsterMonitor.teammateCd.style.rowGap}}**、**{{ui:monsterMonitor.teammateCd.style.nameColumnWidth}}**、**{{ui:monsterMonitor.teammateCd.style.fontSize}}**、**{{ui:monsterMonitor.teammateCd.style.showClassIcon}}**、**{{ui:monsterMonitor.style.nameColor}}**、**{{ui:monsterMonitor.style.deadNameColor}}** 和 **{{ui:monsterMonitor.style.deadRowPlacement}}**。
 
 技能格子的显示与 [技能 CD](../monitor/skill-cd.md) 相同：冷却中变暗并显示剩余秒数，充能技能在右上角显示可用层数。贴队伍栏模式下队友阵亡时图标变暗。与服务器的连接中断时，共享过来的图标（列表模式下为整行）变淡，表示显示的是最后一次收到的状态；推算的队友不受影响。

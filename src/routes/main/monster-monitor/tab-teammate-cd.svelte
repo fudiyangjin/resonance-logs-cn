@@ -154,24 +154,29 @@
     });
   }
 
-  // The two grids share field names; each lists only its own fields below.
+  const columns = [
+    { kind: "five", side: "side", gap: "firstIconGap" },
+    { kind: "twenty", side: "leftSide", gap: "leftFirstIconGap" },
+    { kind: "twenty", side: "rightSide", gap: "rightFirstIconGap" },
+  ] as const;
+  const activeColumns = $derived(
+    columns.filter((column) => column.kind === editKind),
+  );
+  const [minFirstGap, maxFirstGap] = TEAMMATE_CD_SLOT_LIMITS.firstIconGap;
+
+  type Column = (typeof columns)[number];
   type GridFields = TeammateCdFiveSlots & TeammateCdTwentySlots;
-  type GridSideKey = "side" | "leftSide" | "rightSide";
 
-  const grid = $derived<Partial<GridFields>>(slotLayout[editKind]);
-
-  function updateGrid<K extends GridSideKey>(key: K, value: GridFields[K]) {
+  function updateColumn<K extends Column["side"] | Column["gap"]>(
+    kind: Column["kind"],
+    key: K,
+    value: GridFields[K],
+  ) {
     updateSlots((slots) => ({
       ...slots,
-      [editKind]: { ...slots[editKind], [key]: value },
+      [kind]: { ...slots[kind], [key]: value },
     }));
   }
-
-  // Where the grid goes follows from the game window; dragging it in the
-  // overlay's edit mode fine-tunes that.
-  const gridSideFields = $derived<GridSideKey[]>(
-    editKind === "five" ? ["side"] : ["leftSide", "rightSide"],
-  );
 </script>
 
 {#snippet skillGrid(
@@ -416,32 +421,47 @@
       {/each}
     </div>
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      {#each gridSideFields as key (key)}
-        <label class="flex flex-col gap-1.5 text-xs">
-          <span class="text-muted-foreground">
-            {t(`monsterMonitor.teammateCd.slots.${key}`)}
-          </span>
-          <select
-            class={selectClass}
-            value={grid[key]}
-            onchange={(event) => {
-              const side = (event.currentTarget as HTMLSelectElement).value;
-              const match = TEAMMATE_CD_SLOT_SIDES.find(
-                (value) => value === side,
-              );
-              if (match) updateGrid(key, match);
-            }}
-          >
-            {#each TEAMMATE_CD_SLOT_SIDES as side (side)}
-              <option value={side}>
-                {t(`monsterMonitor.teammateCd.slots.side.${side}`)}
-              </option>
-            {/each}
-          </select>
-        </label>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {#each activeColumns as column (column.side)}
+        <div class="grid content-start gap-3">
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="text-muted-foreground">
+              {t(`monsterMonitor.teammateCd.slots.${column.side}`)}
+            </span>
+            <select
+              class={selectClass}
+              value={column.kind === "five"
+                ? slotLayout.five[column.side]
+                : slotLayout.twenty[column.side]}
+              onchange={(event) => {
+                const value = event.currentTarget.value;
+                const side = TEAMMATE_CD_SLOT_SIDES.find(
+                  (side) => side === value,
+                );
+                if (side) updateColumn(column.kind, column.side, side);
+              }}
+            >
+              {#each TEAMMATE_CD_SLOT_SIDES as side (side)}
+                <option value={side}>
+                  {t(`monsterMonitor.teammateCd.slots.side.${side}`)}
+                </option>
+              {/each}
+            </select>
+          </label>
+          <RangeField
+            label={t(`monsterMonitor.teammateCd.slots.${column.gap}`)}
+            value={column.kind === "five"
+              ? slotLayout.five[column.gap]
+              : slotLayout.twenty[column.gap]}
+            min={minFirstGap}
+            max={maxFirstGap}
+            onchange={(value) => updateColumn(column.kind, column.gap, value)}
+          />
+        </div>
       {/each}
+    </div>
 
+    <div class="grid gap-4 sm:grid-cols-2">
       {#each slotIconFields as key (key)}
         {@const [min, max] = TEAMMATE_CD_SLOT_LIMITS[key]}
         <RangeField

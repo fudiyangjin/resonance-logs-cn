@@ -1342,6 +1342,7 @@ export type TeammateCdSlotKind = (typeof TEAMMATE_CD_SLOT_KINDS)[number];
  */
 export type TeammateCdFiveSlots = {
   side: TeammateCdSlotSide;
+  firstIconGap: number;
   nudge: Point;
 };
 
@@ -1352,6 +1353,8 @@ export type TeammateCdFiveSlots = {
 export type TeammateCdTwentySlots = {
   leftSide: TeammateCdSlotSide;
   rightSide: TeammateCdSlotSide;
+  leftFirstIconGap: number;
+  rightFirstIconGap: number;
   nudge: Point;
 };
 
@@ -2097,8 +2100,14 @@ export function createDefaultTeammateCdSlotLayout(): TeammateCdSlotLayout {
     iconGap: 2,
     previewKind: "five",
     showSpec: true,
-    five: { side: "left", nudge: { x: 0, y: 0 } },
-    twenty: { leftSide: "left", rightSide: "right", nudge: { x: 0, y: 0 } },
+    five: { side: "left", firstIconGap: 0, nudge: { x: 0, y: 0 } },
+    twenty: {
+      leftSide: "left",
+      rightSide: "right",
+      leftFirstIconGap: 2,
+      rightFirstIconGap: 0,
+      nudge: { x: 0, y: 0 },
+    },
   };
 }
 
@@ -2137,6 +2146,7 @@ function clampRounded(
 export const TEAMMATE_CD_SLOT_LIMITS = {
   iconSize: [12, 72],
   iconGap: [0, 24],
+  firstIconGap: [0, 128],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /** How far the grid may be fine-tuned off the team panel, game UI units. */
@@ -2191,20 +2201,38 @@ export function ensureTeammateCdSlotLayout(
   const base = createDefaultTeammateCdSlotLayout();
   const five = layout?.five;
   const twenty = layout?.twenty;
+  const iconGap = clampSlotField("iconGap", layout?.iconGap, base.iconGap);
   return {
     iconSize: clampSlotField("iconSize", layout?.iconSize, base.iconSize),
-    iconGap: clampSlotField("iconGap", layout?.iconGap, base.iconGap),
+    iconGap,
     previewKind: isTeammateCdSlotKind(layout?.previewKind)
       ? layout.previewKind
       : base.previewKind,
     showSpec: layout?.showSpec ?? base.showSpec,
     five: {
       side: ensureSlotSide(five?.side, base.five.side),
+      firstIconGap: clampSlotField(
+        "firstIconGap",
+        five?.firstIconGap,
+        base.five.firstIconGap,
+      ),
       nudge: ensureSlotNudge(five?.nudge),
     },
     twenty: {
       leftSide: ensureSlotSide(twenty?.leftSide, base.twenty.leftSide),
       rightSide: ensureSlotSide(twenty?.rightSide, base.twenty.rightSide),
+      // Older grids used iconGap for the first icon as well. Preserve that
+      // distance for the left column when upgrading an existing layout.
+      leftFirstIconGap: clampSlotField(
+        "firstIconGap",
+        twenty?.leftFirstIconGap,
+        layout?.iconGap === undefined ? base.twenty.leftFirstIconGap : iconGap,
+      ),
+      rightFirstIconGap: clampSlotField(
+        "firstIconGap",
+        twenty?.rightFirstIconGap,
+        base.twenty.rightFirstIconGap,
+      ),
       nudge: ensureSlotNudge(twenty?.nudge),
     },
   };

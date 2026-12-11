@@ -2075,6 +2075,11 @@ export const enUSMessages = {
   "monsterMonitor.teammateCd.slots.showSpecDescription":
     "Shows a short spec name (e.g. \"Iaido\") below the class icon on the game's team panel, over the level number. A teammate's spec is known once you have seen them.",
   "monsterMonitor.teammateCd.slots.side": "Direction",
+  "monsterMonitor.teammateCd.slots.firstIconGap": "First icon offset",
+  "monsterMonitor.teammateCd.slots.leftFirstIconGap":
+    "Left column first icon offset",
+  "monsterMonitor.teammateCd.slots.rightFirstIconGap":
+    "Right column first icon offset",
   "monsterMonitor.teammateCd.slots.leftSide":
     "Left column (groups 1, 3) direction",
   "monsterMonitor.teammateCd.slots.rightSide":

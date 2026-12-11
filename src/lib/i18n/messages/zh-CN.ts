@@ -1914,6 +1914,9 @@ export const zhCNMessages = {
   "monsterMonitor.teammateCd.slots.showSpecDescription":
     "在游戏队伍栏职业图标下方显示队友专精的简称（如「居合」），会盖住等级数字。看到过这位队友后才知道他的专精。",
   "monsterMonitor.teammateCd.slots.side": "展开方向",
+  "monsterMonitor.teammateCd.slots.firstIconGap": "首图距离",
+  "monsterMonitor.teammateCd.slots.leftFirstIconGap": "左列首图距离",
+  "monsterMonitor.teammateCd.slots.rightFirstIconGap": "右列首图距离",
   "monsterMonitor.teammateCd.slots.leftSide": "左列（1、3 组）展开方向",
   "monsterMonitor.teammateCd.slots.rightSide": "右列（2、4 组）展开方向",
   "monsterMonitor.teammateCd.slots.side.left": "向左",

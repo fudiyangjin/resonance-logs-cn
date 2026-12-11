@@ -175,12 +175,40 @@ describe("ensureTeammateCdPanelStyle", () => {
     // The hand-placed grid's row pitch is gone.
     expect(style.slots.five).toEqual({
       side: defaults.five.side,
+      firstIconGap: 0,
       nudge: { x: 3.46, y: 0 },
     });
     expect(style.slots.twenty).toEqual({
       ...defaults.twenty,
       rightSide: "left",
       nudge: { x: -1000, y: 7 },
+    });
+  });
+
+  it("keeps a legacy left distance after changing the spacing between icons", () => {
+    const { slots } = ensureTeammateCdPanelStyle({ slots: { iconGap: 9 } });
+    expect(slots.five.firstIconGap).toBe(0);
+    expect(slots.twenty.leftFirstIconGap).toBe(9);
+    expect(slots.twenty.rightFirstIconGap).toBe(0);
+    const updated = ensureTeammateCdPanelStyle({
+      slots: { ...slots, iconGap: 0 },
+    });
+    expect(updated.slots.twenty.leftFirstIconGap).toBe(9);
+  });
+
+  it("keeps an explicit zero and clamps the first-icon distances independently", () => {
+    const { slots } = ensureTeammateCdPanelStyle({
+      slots: {
+        iconGap: 99,
+        five: { firstIconGap: -3 },
+        twenty: { leftFirstIconGap: 0, rightFirstIconGap: 190 },
+      },
+    });
+    expect(slots.iconGap).toBe(24);
+    expect(slots.five.firstIconGap).toBe(0);
+    expect(slots.twenty).toMatchObject({
+      leftFirstIconGap: 0,
+      rightFirstIconGap: 128,
     });
   });
 });
