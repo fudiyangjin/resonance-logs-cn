@@ -113,9 +113,11 @@ export function initHudOverlay(): () => void {
       await initialized;
       if (hudWindow !== controller || !hudViewport.monitor) return;
       if (!primary && (await currentWindow.isMinimized())) return;
-      const previous = hudViewport.monitor;
-      await hudViewport.refresh(primary ? "primary" : "current");
-      if (hudRuntime.editing && previous !== hudViewport.monitor) {
+      const previous = hudViewport.layout;
+      await hudViewport.refresh(primary ? "primary" : "current", () => {
+        if (hudRuntime.editing) hudEditor.prepareDisplayChange();
+      });
+      if (hudRuntime.editing && previous !== hudViewport.layout) {
         hudEditor.scheduleMeasure();
         await hudEditor.loadGameRect();
       }

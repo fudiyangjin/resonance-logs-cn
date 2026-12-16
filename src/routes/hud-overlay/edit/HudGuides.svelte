@@ -6,7 +6,7 @@
   import { t } from "$lib/i18n/index.svelte";
   import { hudEditor } from "./hud-editor.svelte";
 
-  const gameRect = $derived(hudEditor.gameRect);
+  const gameRect = $derived(hudEditor.gameOutline);
   const homes = $derived(Object.entries(hudEditor.attachedHomes));
   const guides = $derived(hudEditor.guides);
   const readout = $derived(hudEditor.readout);

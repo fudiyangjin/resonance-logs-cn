@@ -11,6 +11,7 @@
   import { hudEditor } from "./edit/hud-editor.svelte";
   import { setHudPanelContext } from "./hud-panel-context";
   import { registerHudPanel } from "./hud-panels";
+  import { panelPlacement } from "./hud-placement";
   import type { HudLayoutTarget } from "./layout-target";
 
   type Props = {
@@ -55,7 +56,8 @@
   });
   const selected = $derived(editing && hudEditor.selectedId === target.id);
   const preview = $derived(editing ? hudEditor.previewFor(target.id) : null);
-  const position = $derived(target.position);
+  const placement = $derived(panelPlacement(target));
+  const position = $derived(placement.position);
   const sizeValue = $derived(target.size?.value ?? 1);
   const scale = $derived(scaleMode === "transform" ? sizeValue : 1);
   const panelWidth = $derived(
@@ -84,7 +86,9 @@
   );
   const chromeScale = $derived(scale * previewRatio);
   const tagInside = $derived(
-    editing && (hudEditor.rects[target.id]?.top ?? Infinity) < TAG_ROOM,
+    editing &&
+      (hudEditor.rects[target.id]?.top ?? Infinity) <
+        (placement.screen?.canvas.top ?? 0) + TAG_ROOM,
   );
 </script>
 

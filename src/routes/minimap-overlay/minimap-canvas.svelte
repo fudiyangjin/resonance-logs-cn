@@ -26,19 +26,19 @@
     type SceneView,
   } from "./scene-types";
 
-  let { snapshot }: { snapshot: MinimapSnapshot | null } = $props();
+  let {
+    snapshot,
+    pixelRatio: dpr,
+  }: { snapshot: MinimapSnapshot | null; pixelRatio: number } = $props();
 
   let canvas: HTMLCanvasElement | null = $state(null);
-  let frameInvalidator = $state.raw<
-    ReturnType<typeof createFrameInvalidator> | null
-  >(null);
-  let arenaCache = $state.raw<
-    | {
-        key: string;
-        canvas: HTMLCanvasElement;
-      }
-    | null
-  >(null);
+  let frameInvalidator = $state.raw<ReturnType<
+    typeof createFrameInvalidator
+  > | null>(null);
+  let arenaCache = $state.raw<{
+    key: string;
+    canvas: HTMLCanvasElement;
+  } | null>(null);
 
   const PADDING = 10;
   const DEFAULT_BOSS_COLOR = "#ef4444";
@@ -49,7 +49,7 @@
   const TEAM_MARK_SIZE = 20;
   // Canvas redraws are explicitly invalidated when an image finishes loading.
   const teamMarkImages: (HTMLImageElement | null)[] = Array(7).fill(null);
-  // Scene icons load lazily by src; each finished load invalidates the frame.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Image loads invalidate the canvas directly.
   const iconImages = new Map<string, HTMLImageElement>();
   const minimapSettings = $derived(SETTINGS.minimap.state);
   const mapBackgroundOpacity = $derived(
@@ -186,7 +186,11 @@
     return minimapSettings.localRing?.enabled !== false;
   }
 
-  function drawLocalRing(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  function drawLocalRing(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+  ) {
     if (!shouldDrawLocalRing()) return;
 
     const width = localRingWidth();
@@ -223,7 +227,10 @@
     }
 
     const rad = (facing * Math.PI) / 180;
-    const [ax, ay] = project(entity.x + Math.sin(rad), entity.z + Math.cos(rad));
+    const [ax, ay] = project(
+      entity.x + Math.sin(rad),
+      entity.z + Math.cos(rad),
+    );
     const dx = ax - cx;
     const dy = ay - cy;
     if (dx === 0 && dy === 0) return;
@@ -384,7 +391,6 @@
     const ctx = el.getContext("2d");
     if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
     const cssW = el.clientWidth || 360;
     const cssH = el.clientHeight || Math.round(cssW / aspect);
     const pxW = Math.round(cssW * dpr);
@@ -877,6 +883,7 @@
 
   $effect(() => {
     void snapshot;
+    void dpr;
     void aspect;
     void sceneView;
     void minimapSettings.hideNormalTeammates;

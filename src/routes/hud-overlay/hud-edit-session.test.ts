@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  SETTINGS,
   createDefaultMinimapConfig,
   createDefaultMonsterMonitorProfile,
   createDefaultSkillMonitorProfile,
@@ -271,6 +272,32 @@ describe("monster layout", () => {
 });
 
 describe("layout frame", () => {
+  it("undoes screen selection and placement changes together", () => {
+    const prefs = SETTINGS.hudDisplayLayout.state;
+    const before = {
+      multiScreen: true,
+      baseDisplayId: "main",
+      placements: {
+        "game:a/game:skill": { displayId: "left", x: 20, y: 75 },
+      },
+    };
+    Object.assign(prefs, structuredClone(before));
+    beginHudEditSession("main");
+    Object.assign(prefs, {
+      multiScreen: false,
+      baseDisplayId: null,
+      placements: {},
+    });
+    expect(revertHudEditSession()).toBe("main");
+    expect(prefs).toEqual(before);
+    endHudEditSession();
+    Object.assign(prefs, {
+      multiScreen: false,
+      baseDisplayId: null,
+      placements: {},
+    });
+  });
+
   const frame = (left: number): StoredLayoutFrame => ({
     monitorKey: "0,0",
     width: 2560,

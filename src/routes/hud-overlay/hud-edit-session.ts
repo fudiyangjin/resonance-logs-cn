@@ -10,13 +10,14 @@
  * to a buff group's icon size) from the settings page mid-session reverts too.
  * The layout frame is part of it, so undoing a follow of the game window also
  * puts back the window the layout was lined up with (and its prompt). The
- * HUD window's size is not: it follows the panels.
+ * HUD window's bounds are derived from the selected display mode.
  */
 import {
   rememberLayoutFrame,
   storedLayoutFrame,
 } from "$lib/hud-layout/local-frame";
 import type { StoredLayoutFrame } from "$lib/hud-layout/transform";
+import type { HudDisplayPreferences } from "$lib/hud-layout/displays";
 import {
   SETTINGS,
   deepCloneSettings,
@@ -93,6 +94,7 @@ type HudEditSession = {
   damageProfiles: Map<string, DamageProfileLayout>;
   minimap: MinimapLayout;
   frame: StoredLayoutFrame | null;
+  display: HudDisplayPreferences;
   monitorKey: string | null;
 };
 
@@ -287,6 +289,7 @@ export function beginHudEditSession(monitorKey: string | null): void {
     damageProfiles,
     minimap,
     frame: frame && deepCloneSettings(frame),
+    display: deepCloneSettings(SETTINGS.hudDisplayLayout.state),
     monitorKey,
   };
 }
@@ -314,6 +317,11 @@ export function revertHudEditSession(): string | null {
   if (!sameLayout(storedLayoutFrame(), current.frame)) {
     rememberLayoutFrame(current.frame && deepCloneSettings(current.frame));
   }
+  const display = layoutChange(
+    SETTINGS.hudDisplayLayout.state,
+    current.display,
+  );
+  if (display) Object.assign(SETTINGS.hudDisplayLayout.state, display);
   return current.monitorKey;
 }
 

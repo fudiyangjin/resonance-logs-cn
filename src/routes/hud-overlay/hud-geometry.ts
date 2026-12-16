@@ -1,8 +1,8 @@
 /**
  * @file Rectangle math for the HUD editor.
  *
- * All rectangles are in canvas coordinates: CSS px from the top-left
- * corner of the monitor the HUD lives on. Pure functions only, so they can be
+ * All rectangles are in canvas coordinates from the top-left of the HUD's
+ * desktop bounds. Pure functions only, so they can be
  * unit tested without a DOM.
  */
 

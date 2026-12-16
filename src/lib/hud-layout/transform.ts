@@ -133,6 +133,9 @@ export function framesMatch(a: LayoutFrame, b: LayoutFrame): boolean {
  * reaches 10 px past its box, so this is where two frames touch.
  */
 export const PANEL_GROUP_GAP = 20;
+// A fractional screen origin and CSS scaling can round the two edges
+// independently, even after a measured box is mapped back to its anchor.
+const GROUP_GAP_TOLERANCE = 0.05;
 
 function gapBetween(a: LayoutRect, b: LayoutRect): number {
   const x = Math.max(a.left - (b.left + b.width), b.left - (a.left + a.width));
@@ -160,7 +163,8 @@ export function groupPanels(panels: readonly FramePanel[]): PanelGroup[] {
   };
   for (let a = 0; a < panels.length; a++) {
     for (let b = a + 1; b < panels.length; b++) {
-      if (gapBetween(panels[a]!.box, panels[b]!.box) <= PANEL_GROUP_GAP) {
+      const gap = gapBetween(panels[a]!.box, panels[b]!.box);
+      if (gap <= PANEL_GROUP_GAP + GROUP_GAP_TOLERANCE) {
         parent[root(b)] = root(a);
       }
     }

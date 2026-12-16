@@ -220,6 +220,24 @@ describe("panel groups", () => {
     });
   });
 
+  it("keeps touching frames together after mixed-DPI subpixel rounding", () => {
+    // 2560 physical pixels to the left of a 150% display give its canvas
+    // a fractional origin. The browser can round one box down by 1/64 px.
+    const a = panel(120, 314, 220, 36);
+    const b = panel(360, 314, 220, 36);
+    a.at.y = 350;
+    b.at.y = 350;
+    const from = { ...fullscreen(1280, 720), panels: [a, b] };
+    const to = fullscreen(2560, 1080);
+    const single = frameTransform(from, to)!;
+    a.box.left -= 1 / 64;
+    const spanning = frameTransform(from, to)!;
+    expect(groupPanels(from.panels)).toHaveLength(1);
+    expect(spanning.point(b.at)).toEqual(single.point(b.at));
+    expect(spanning.point(b.at).x).toBe(540);
+    expect(groupPanels([a, panel(360.1, 314, 220, 36)])).toHaveLength(2);
+  });
+
   it("moves a tight group across an anchor boundary as one piece", () => {
     const from: LayoutFrame = {
       ...fullscreen(3440, 1440),

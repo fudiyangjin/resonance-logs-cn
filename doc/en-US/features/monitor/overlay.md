@@ -50,7 +50,17 @@ When you update, text panels that already looked like the default follow it auto
 
 1. Click **{{ui:hudEdit.open}}** at the top of the page. Each panel shows a border and its name, and the button changes to **{{ui:hudEdit.done}}**.
 2. Drag a panel to move it, and drag the dot on its corner to resize it. Panels can go anywhere on the screen, including outside the game window; at the screen's edge they can hang off it, with their top-left corner always kept on screen.
-3. Click **{{ui:hudEdit.done}}** or press `Esc` to stop editing. The overlay covers the entire selected monitor in both modes. Panels stay where you placed them, and mouse input passes through the whole overlay to the game or app underneath.
+3. Click **{{ui:hudEdit.done}}** or press `Esc` to finish editing. Panels stay where you placed them. Mouse input passes through the whole overlay to the game or app underneath.
+
+### Place panels on multiple displays
+
+The overlay starts on one display by default. It uses the display containing the centre of the game window, or the overlay's previous display if the game cannot be found.
+
+1. Extend the desktop in Windows, then turn on **{{ui:hudEdit.multiScreen}}** in the layout editor.
+2. Drag a panel onto another display. Dragging empty space moves only the visible panels on the display where you started. You can also move the teammate CD grid and use **{{ui:hudEdit.reattach}}** to return it to the team panel.
+3. When you first enable this option, the toolbar stays on the game's display or, if the game is unavailable, the current overlay display. Moving the game later leaves the layout in place. Panels keep their pixel size across displays with different scaling.
+
+Secondary positions are saved on this device only. Turning off spanning, unplugging a display or sharing a loadout uses the original single-display positions. Reconnecting the display or enabling spanning restores the secondary positions. Moving a panel individually in single-display mode clears its secondary position. **{{ui:hudEdit.resetPositions}}** arranges panels from the layers being edited on the toolbar display.
 
 ### Aligning and nudging
 
@@ -62,7 +72,7 @@ When you update, text panels that already looked like the default follow it auto
 
 ### Moving everything and following the game window
 
-- Drag empty space to move all panels together. This applies to every profile and every layer, including panels that are not shown right now, just like moving the overlay window used to; the layout snaps to the centre lines of the screen and the edges of the game window, and what of the panels shows on the screen stays on it. The teammate CD grid on the team panel follows the game's team panel and does not move along.
+- In single-display mode, drag empty space to move all panels together. This applies to every profile and every layer, including panels that are not shown right now, just like moving the overlay window used to; the layout snaps to the centre lines of the screen and the edges of the game window, and what of the panels shows on the screen stays on it. The teammate CD grid on the team panel follows the game's team panel and does not move along.
 - If the game window moved or changed size since you last edited (a new resolution or Windows display scaling counts too), the toolbar says so when you start editing. Click **{{ui:hudEdit.followGame}}** to move all panels after it: panels against an edge or the middle of the window stay there, and when the size changed they also scale the way the game's own interface does (it is designed for 1920×1080 and follows the height of windows wider than 16:9 and the width of narrower ones). Panels whose edit frames touch or overlap count as one group: the group moves as a whole and keeps its arrangement, and what of it showed on the screen stays on it, so a panel you let hang off the screen's edge is not pulled back. The teammate CD grid on the team panel already follows the game's team panel and forms no group with the panels next to it. Click **{{ui:hudEdit.ignore}}** to keep them where they are. Either button, or finishing editing when there is no prompt, remembers the game window for next time; if you finish editing without answering the prompt, it shows again next time. Editing the layout while the game is not running leaves the remembered game window as it is, so editing with the game running later brings no prompt and no scaling because of it; if no game window was ever remembered, the first time you finish editing with the game running simply remembers that window, without a prompt or scaling. Importing someone else's loadout adapts its positions to the remembered window too, see [Import and export](../app/loadouts.md#import-and-export).
 - Individual Buff icons you never dragged line up automatically by which Buffs are active. Moving everything first pins those of the current profile where they are shown in the editor, then moves them along.
 - Both can be undone with **{{ui:hudEdit.revert}}**; undoing a follow also restores the remembered game window, so the prompt shows again.
@@ -76,7 +86,7 @@ When you update, text panels that already looked like the default follow it auto
 | **{{ui:hudEdit.revert}}** | Goes back to the layout you had when you started editing |
 | **{{ui:hudEdit.resetPositions}}** / **{{ui:hudEdit.resetSizes}}** | Apply to the shown layers only and need a second click to confirm. Resetting positions lays the panels out side by side without overlap |
 | **{{ui:hudEdit.resetPanel}}** | Appears once a panel is selected and resets just that panel |
-| **{{ui:hudEdit.monitor}}** | Appears with more than one monitor and moves the overlay to another one, keeping the panels' places relative to the screen |
+| **{{ui:hudEdit.multiScreen}}** | Edit and show panels across all extended displays. Off by default. |
 
 The toolbar shows which profiles you are editing: the **{{ui:hudEdit.layer.game}}**, **{{ui:hudEdit.layer.monster}}** and **{{ui:hudEdit.layer.damage}}** layouts are saved in their own profiles and switch with them; the **{{ui:hudEdit.layer.minimap}}** layout is shared by all profiles.
 

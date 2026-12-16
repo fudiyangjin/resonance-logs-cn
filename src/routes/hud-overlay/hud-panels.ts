@@ -93,7 +93,7 @@ function contentRect(element: Element): Rect | null {
   return unionRects(children);
 }
 
-/** The window and canvas share the same origin, even on a secondary monitor. */
+/** Client pixels, like elementsFromPoint. The editor converts to canvas units. */
 export function measureHudPanel(element: HTMLElement): Rect {
   return (
     contentRect(element) ?? { ...clientRect(element), width: 1, height: 1 }

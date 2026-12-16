@@ -2391,7 +2391,14 @@ export const jaJPMessages = {
   "hudEdit.snap": "スナップ",
   "hudEdit.snapHint":
     "ドラッグ中に他のパネル・画面中央・ゲームウィンドウに揃えます。Alt を押している間は自由に、Shift で一方向だけに移動します",
-  "hudEdit.monitor": "モニターを切り替え",
+  "hudEdit.multiScreen": "複数モニター",
+  "hudEdit.screenNumber": "モニター {number}",
+  "hudEdit.multiScreenHint":
+    "モニター間でパネルを移動できます。サブモニターの位置はこの端末にのみ保存されます。",
+  "hudEdit.crossScreenDrag":
+    "パネルは別の画面にドラッグできます。空白のドラッグでこの画面に表示中のパネルを移動。矢印キーで微調整、Esc で終了します。",
+  "hudEdit.spanFailed":
+    "すべての画面に表示できません。パネルの位置は保持されています。ディスプレイ設定を確認してください。",
   "hudEdit.dockBottom": "ツールバーを下に移動",
   "hudEdit.dockTop": "ツールバーを上に移動",
   "hudEdit.resetPanel": "このパネルをリセット",

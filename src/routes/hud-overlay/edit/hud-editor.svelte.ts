@@ -6,7 +6,7 @@
  * written once when a gesture ends, and only when the rounded value actually
  * changed. Panels snap and are picked by what they draw (their ink) and stay
  * on the monitor by their box, since tightly packed boxes overlap.
- * Moving the whole layout offsets every profile of every layer.
+ * In single-screen mode moving the whole layout offsets all profiles.
  * Following the game window moves and scales
  * it with the same transform an imported share's layout goes through.
  * Keyboard nudges are merged and written after a short pause. The geometry and
@@ -14,6 +14,7 @@
  * unit tested; this class only holds the state between pointer events.
  */
 import { tick } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 import { commands } from "$lib/bindings";
 import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
 import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
@@ -37,7 +38,6 @@ import {
   panelGrip,
   resizeRatio,
   roundPoint,
-  samePoint,
   shiftIntoArea,
   translateRect,
   unionRects,
@@ -55,6 +55,13 @@ import {
 } from "../hud-panels";
 import { hudRuntime, setHudEditLayer } from "../hud-runtime.svelte";
 import { hudViewport } from "../hud-viewport.svelte";
+import { canvasRect, screenAt, type HudScreen } from "$lib/hud-layout/displays";
+import {
+  movePanel,
+  panelPlacement,
+  portableBox,
+  resetPanel,
+} from "../hud-placement";
 import {
   isDetached,
   roundLayoutSize,
@@ -74,6 +81,35 @@ import {
   type SnapGuide,
   type SnapLine,
 } from "./hud-snap";
+
+// Hit testing stays in client pixels. Editor geometry uses logical canvas units.
+function panelBox(element: HTMLElement): Rect {
+  return canvasRect(measureHudPanel(element), hudViewport.zoom);
+}
+
+function inkBox(element: HTMLElement): Rect {
+  return canvasRect(measureHudInk(element), hudViewport.zoom);
+}
+
+function pointerScreen(event: PointerEvent) {
+  const layout = hudViewport.layout;
+  return (
+    layout &&
+    screenAt(layout, {
+      x: event.clientX / layout.zoom,
+      y: event.clientY / layout.zoom,
+    })
+  );
+}
+
+function dragGrip(rect: Rect, target: HudLayoutTarget, screen: HudScreen) {
+  const grip = panelGrip(rect);
+  // Keep both the edit handle and a saved secondary bottom anchor on screen.
+  if (screen !== hudViewport.layout?.baseScreen && target.anchor === "bottom") {
+    grip.height = rect.height;
+  }
+  return grip;
+}
 
 const DRAG_THRESHOLD = 3;
 const NUDGE_COMMIT_MS = 400;
@@ -110,7 +146,8 @@ type Gesture = {
   startInk: Rect;
   startPosition: Point;
   startSize: number;
-  lines: SnapLine[];
+  screen: HudScreen;
+  lines: Map<HudScreen, SnapLine[]>;
   started: boolean;
 };
 
@@ -127,6 +164,8 @@ type MoveAllGesture = {
   /** The shown panels together, but for those on the game's UI; what of
    * them showed stays on the monitor. */
   start: DragStart;
+  screen: HudScreen;
+  members: Map<string, { target: HudLayoutTarget; position: Point }> | null;
   lines: SnapLine[];
   started: boolean;
 };
@@ -135,7 +174,7 @@ class HudEditor {
   selectedId = $state<string | null>(null);
   snap = $state(true);
   dock = $state<"top" | "bottom">("top");
-  /** Game window client area in canvas coordinates, when it was found. */
+  /** Game client area relative to the base display, as used by share frames. */
   gameRect = $state.raw<Rect | null>(null);
   /** Last measured box of each mounted panel, in canvas coordinates. */
   rects = $state.raw<Record<string, Rect>>({});
@@ -171,7 +210,16 @@ class HudEditor {
     return hudRuntime.editing;
   }
 
+  get gameOutline(): Rect | null {
+    const base = hudViewport.base;
+    return this.gameRect && translateRect(this.gameRect, base.left, base.top);
+  }
+
   previewFor(id: string): HudPanelPreview | null {
+    const offset = this.groupOffset;
+    if (offset && this.#moveAll?.members?.has(id)) {
+      return { dx: offset.x, dy: offset.y, ratio: 1, size: null };
+    }
     const preview = this.#preview;
     return preview.id === id ? preview : null;
   }
@@ -179,13 +227,18 @@ class HudEditor {
   /** Panels whose box is (almost) entirely off the monitor. Panels on the
    * game's own UI go where the game window puts them. */
   get offscreenIds(): string[] {
-    const area = hudViewport.canvas;
     const panels = hudPanels();
     return Object.entries(this.rects)
-      .filter(
-        ([id, rect]) =>
-          !panels.get(id)?.target.attached && isMostlyOutside(rect, area),
-      )
+      .filter(([id, rect]) => {
+        const target = panels.get(id)?.target;
+        if (!target) return false;
+        const { screen, secondary } = panelPlacement(target);
+        return (
+          screen &&
+          (!target.attached || secondary) &&
+          isMostlyOutside(rect, screen.canvas)
+        );
+      })
       .map(([id]) => id);
   }
 
@@ -194,7 +247,10 @@ class HudEditor {
     const panels = hudPanels();
     return Object.keys(this.rects).filter((id) => {
       const target = panels.get(id)?.target;
-      return !!target && isDetached(target);
+      return (
+        !!target?.attached &&
+        (isDetached(target) || panelPlacement(target).secondary)
+      );
     });
   }
 
@@ -268,13 +324,26 @@ class HudEditor {
     this.select(null);
     (document.activeElement as HTMLElement | null)?.blur?.();
 
-    const entries = this.#movablePanels();
-    const box = unionRects(
-      entries.map((entry) => measureHudPanel(entry.element)),
-    );
-    const ink = unionRects(
-      entries.map((entry) => measureHudInk(entry.element)),
-    );
+    this.flushNudge();
+    const screen = pointerScreen(event);
+    if (!screen) return;
+    const members = hudViewport.multiScreen
+      ? new SvelteMap<string, { target: HudLayoutTarget; position: Point }>()
+      : null;
+    const entries = members
+      ? [...hudPanels().values()].filter(({ target }) => {
+          const placement = panelPlacement(target);
+          if (
+            placement.screen !== screen ||
+            (target.attached && !placement.secondary)
+          )
+            return false;
+          members.set(target.id, { target, position: placement.position });
+          return true;
+        })
+      : this.#movablePanels();
+    const box = unionRects(entries.map((entry) => panelBox(entry.element)));
+    const ink = unionRects(entries.map((entry) => inkBox(entry.element)));
     if (!box || !ink) return;
     event.preventDefault();
     const element = document.documentElement;
@@ -282,16 +351,16 @@ class HudEditor {
     element.addEventListener("pointermove", this.#onMoveAllMove);
     element.addEventListener("pointerup", this.#onMoveAllUp);
     element.addEventListener("pointercancel", this.#onMoveAllCancel);
-    // Every panel moves, so only the screen and the game window are lines.
-    const lines = [...centreSnapLines(hudViewport.canvas)];
-    if (this.gameRect) lines.push(...rectSnapLines(this.gameRect));
+    const lines = this.#screenLines(screen);
     this.#moveAll = {
       element,
+      screen,
+      members,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       start: {
-        keep: intersectRects(box, hudViewport.canvas) ?? panelGrip(box),
+        keep: intersectRects(box, screen.canvas) ?? panelGrip(box),
         ink,
       },
       lines,
@@ -322,7 +391,7 @@ class HudEditor {
     const target = hudPanels().get(id)?.target;
     if (!target) return;
     this.flushNudge();
-    target.reset();
+    resetPanel(target);
     this.scheduleMeasure();
   }
 
@@ -330,6 +399,14 @@ class HudEditor {
   dismissGameChanged(): void {
     this.#rememberLayout(true);
     this.gameChanged = null;
+  }
+
+  #screenLines(screen: HudScreen): SnapLine[] {
+    const lines = centreSnapLines(screen.canvas);
+    const game = this.gameOutline;
+    if (game && intersectRects(game, screen.canvas))
+      lines.push(...rectSnapLines(game));
+    return lines;
   }
 
   pointerDown(pressed: HudLayoutTarget, event: PointerEvent): void {
@@ -348,21 +425,34 @@ class HudEditor {
     event.stopPropagation();
     // A pending keyboard nudge is written first so the gesture starts from it.
     this.flushNudge();
+    const layout = hudViewport.layout;
+    const placement = panelPlacement(target);
+    if (!layout || !placement.screen) return;
     this.focusPanel(target.id);
     element.setPointerCapture(event.pointerId);
 
-    const startRect = measureHudPanel(element);
-    const startInk = measureHudInk(element);
-    const lines: SnapLine[] = [...centreSnapLines(hudViewport.canvas)];
+    const startRect = panelBox(element);
+    const startInk = inkBox(element);
+    const lines = new Map(layout.screens.map((s) => [s, this.#screenLines(s)]));
     for (const entry of hudPanels().values()) {
       if (entry.target.id === target.id) continue;
-      lines.push(...rectSnapLines(measureHudInk(entry.element)));
+      const { screen } = panelPlacement(entry.target);
+      if (screen)
+        lines.get(screen)!.push(...rectSnapLines(inkBox(entry.element)));
     }
-    if (this.gameRect) lines.push(...rectSnapLines(this.gameRect));
-    // An attached panel snaps back onto its place on the game's UI.
     if (target.attached && target.offset) {
-      const { x, y } = target.offset;
-      lines.push(...rectSnapLines(translateRect(startInk, -x, -y)));
+      const box = portableBox(target, startInk);
+      lines
+        .get(layout.baseScreen)!
+        .push(
+          ...rectSnapLines(
+            translateRect(
+              box,
+              hudViewport.base.left - target.offset.x,
+              hudViewport.base.top - target.offset.y,
+            ),
+          ),
+        );
     }
 
     this.#gesture = {
@@ -374,7 +464,8 @@ class HudEditor {
       startY: event.clientY,
       startRect,
       startInk,
-      startPosition: { ...target.position },
+      startPosition: { ...placement.position },
+      screen: placement.screen,
       startSize: target.size?.value ?? 1,
       lines,
       started: false,
@@ -384,8 +475,8 @@ class HudEditor {
   pointerMove(event: PointerEvent): void {
     const gesture = this.#gesture;
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
+    const dx = (event.clientX - gesture.startX) / hudViewport.zoom;
+    const dy = (event.clientY - gesture.startY) / hudViewport.zoom;
     if (!gesture.started) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       gesture.started = true;
@@ -396,9 +487,14 @@ class HudEditor {
       return;
     }
 
+    gesture.screen = pointerScreen(event) ?? gesture.screen;
     const moved = this.#dragDelta(
-      { keep: panelGrip(gesture.startRect), ink: gesture.startInk },
-      gesture.lines,
+      {
+        keep: dragGrip(gesture.startRect, gesture.target, gesture.screen),
+        ink: gesture.startInk,
+      },
+      gesture.lines.get(gesture.screen) ?? [],
+      gesture.screen.canvas,
       dx,
       dy,
       event,
@@ -420,6 +516,7 @@ class HudEditor {
   #dragDelta(
     start: DragStart,
     lines: readonly SnapLine[],
+    area: Rect,
     dx: number,
     dy: number,
     event: PointerEvent,
@@ -442,10 +539,7 @@ class HudEditor {
       dx += snapped.dx;
       dy += snapped.dy;
     }
-    const shift = shiftIntoArea(
-      translateRect(start.keep, dx, dy),
-      hudViewport.canvas,
-    );
+    const shift = shiftIntoArea(translateRect(start.keep, dx, dy), area);
     dx += shift.x;
     dy += shift.y;
     this.guides = snapping
@@ -457,8 +551,8 @@ class HudEditor {
   #onMoveAllMove = (event: PointerEvent): void => {
     const gesture = this.#moveAll;
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
+    const dx = (event.clientX - gesture.startX) / hudViewport.zoom;
+    const dy = (event.clientY - gesture.startY) / hudViewport.zoom;
     if (!gesture.started) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       gesture.started = true;
@@ -467,6 +561,7 @@ class HudEditor {
     this.groupOffset = this.#dragDelta(
       gesture.start,
       gesture.lines,
+      gesture.screen.canvas,
       dx,
       dy,
       event,
@@ -478,7 +573,16 @@ class HudEditor {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
     const offset = this.groupOffset;
     this.#endMoveAll();
-    if (gesture.started && offset) this.#moveEverything(offset);
+    if (!gesture.started || !offset) return;
+    if (!gesture.members) return this.#moveEverything(offset);
+    for (const { target, position } of gesture.members.values()) {
+      movePanel(
+        target,
+        { x: position.x + offset.x, y: position.y + offset.y },
+        gesture.screen,
+      );
+    }
+    this.scheduleMeasure();
   };
 
   #onMoveAllCancel = (event: PointerEvent): void => {
@@ -532,7 +636,11 @@ class HudEditor {
     const panels: FramePanel[] = [];
     for (const { target } of this.#movablePanels()) {
       const box = this.rects[target.id];
-      if (box) panels.push({ at: { ...target.position }, box });
+      if (box)
+        panels.push({
+          at: { ...target.position },
+          box: portableBox(target, box),
+        });
     }
     const next = nextLayoutFrame(
       storedLayoutFrame(),
@@ -569,10 +677,11 @@ class HudEditor {
     let nextDx = (current?.dx ?? 0) + dx;
     let nextDy = (current?.dy ?? 0) + dy;
     const base = this.rects[id];
-    if (base) {
+    const { screen } = panelPlacement(entry.target);
+    if (base && screen) {
       const shift = shiftIntoArea(
-        panelGrip(translateRect(base, nextDx, nextDy)),
-        hudViewport.canvas,
+        dragGrip(translateRect(base, nextDx, nextDy), entry.target, screen),
+        screen.canvas,
       );
       nextDx += shift.x;
       nextDy += shift.y;
@@ -591,10 +700,16 @@ class HudEditor {
     this.#clearPreview();
     const target = hudPanels().get(preview.id)?.target;
     if (!target) return;
-    this.#move(target, {
-      x: target.position.x + preview.dx,
-      y: target.position.y + preview.dy,
-    });
+    const { position, screen } = panelPlacement(target);
+    if (screen)
+      movePanel(
+        target,
+        {
+          x: position.x + preview.dx,
+          y: position.y + preview.dy,
+        },
+        screen,
+      );
     this.scheduleMeasure();
   }
 
@@ -604,23 +719,25 @@ class HudEditor {
       : undefined;
     if (!target) return;
     this.flushNudge();
-    target.reset();
+    resetPanel(target);
     this.scheduleMeasure();
   }
 
   /** Moves every panel that is off the monitor back fully onto it. */
   moveOffscreenIntoView(): void {
     this.flushNudge();
-    const area = hudViewport.canvas;
     for (const id of this.offscreenIds) {
       const target = hudPanels().get(id)?.target;
       const rect = this.rects[id];
       if (!target || !rect) continue;
-      const shift = shiftIntoArea(rect, area);
-      this.#move(target, {
-        x: target.position.x + shift.x,
-        y: target.position.y + shift.y,
-      });
+      const { screen, position } = panelPlacement(target);
+      if (!screen) continue;
+      const shift = shiftIntoArea(rect, screen.canvas);
+      movePanel(
+        target,
+        { x: position.x + shift.x, y: position.y + shift.y },
+        screen,
+      );
     }
     this.scheduleMeasure();
   }
@@ -638,7 +755,7 @@ class HudEditor {
       );
     const measured = entries.map((entry) => ({
       entry,
-      rect: measureHudPanel(entry.element),
+      rect: panelBox(entry.element),
     }));
     const positions = arrangeInRows(
       measured.map(({ entry, rect }) => ({
@@ -646,16 +763,21 @@ class HudEditor {
         width: rect.width,
         height: rect.height,
       })),
-      hudViewport.canvas,
+      hudViewport.base,
     );
     for (const { entry, rect } of measured) {
       const topLeft = positions.get(entry.target.id);
       if (!topLeft) continue;
-      const { position } = entry.target;
-      this.#move(entry.target, {
-        x: position.x + topLeft.x - rect.left,
-        y: position.y + topLeft.y - rect.top,
-      });
+      const { position, screen } = panelPlacement(entry.target);
+      if (screen)
+        movePanel(
+          entry.target,
+          {
+            x: position.x + topLeft.x - rect.left,
+            y: position.y + topLeft.y - rect.top,
+          },
+          screen,
+        );
     }
     this.scheduleMeasure();
   }
@@ -672,11 +794,18 @@ class HudEditor {
     const rects: Record<string, Rect> = {};
     const homes: Record<string, Rect> = {};
     for (const [id, entry] of hudPanels()) {
-      const rect = measureHudPanel(entry.element);
+      const rect = panelBox(entry.element);
       rects[id] = rect;
       const { offset } = entry.target;
-      if (offset && isDetached(entry.target)) {
-        homes[id] = translateRect(rect, -offset.x, -offset.y);
+      if (
+        offset &&
+        (isDetached(entry.target) || panelPlacement(entry.target).secondary)
+      ) {
+        homes[id] = translateRect(
+          portableBox(entry.target, rect),
+          hudViewport.base.left - offset.x,
+          hudViewport.base.top - offset.y,
+        );
       }
     }
     this.rects = rects;
@@ -710,8 +839,8 @@ class HudEditor {
     this.readout = {
       text:
         size.kind === "px" ? `${rounded}px` : `${Math.round(rounded * 100)}%`,
-      x: event.clientX,
-      y: event.clientY,
+      x: event.clientX / hudViewport.zoom,
+      y: event.clientY / hudViewport.zoom,
     };
   }
 
@@ -719,10 +848,14 @@ class HudEditor {
     const preview = this.#preview;
     if (preview.id !== gesture.target.id) return;
     if (gesture.kind === "move") {
-      this.#move(gesture.target, {
-        x: gesture.startPosition.x + preview.dx,
-        y: gesture.startPosition.y + preview.dy,
-      });
+      movePanel(
+        gesture.target,
+        {
+          x: gesture.startPosition.x + preview.dx,
+          y: gesture.startPosition.y + preview.dy,
+        },
+        gesture.screen,
+      );
     } else if (gesture.target.size && preview.size !== null) {
       // The value the preview showed, so the result is what was seen.
       if (preview.size !== gesture.target.size.value) {
@@ -732,9 +865,9 @@ class HudEditor {
     this.scheduleMeasure();
   }
 
-  #move(target: HudLayoutTarget, next: Point): void {
-    const rounded = roundPoint(next);
-    if (!samePoint(rounded, target.position)) target.move(rounded);
+  prepareDisplayChange(): void {
+    this.#cancelGesture();
+    this.flushNudge();
   }
 
   #clearPreview(): void {

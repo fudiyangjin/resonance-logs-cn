@@ -2425,7 +2425,14 @@ export const enUSMessages = {
   "hudEdit.snap": "Snap",
   "hudEdit.snapHint":
     "Aligns to other panels, the screen centre and the game window while dragging. Hold Alt to drag freely, Shift to move along one axis.",
-  "hudEdit.monitor": "Switch Monitor",
+  "hudEdit.multiScreen": "Span displays",
+  "hudEdit.screenNumber": "Display {number}",
+  "hudEdit.multiScreenHint":
+    "Drag panels between displays. Secondary positions are saved only on this device.",
+  "hudEdit.crossScreenDrag":
+    "Drag panels across displays. Drag empty space to move visible panels on this display. Use arrows to nudge and Esc to exit.",
+  "hudEdit.spanFailed":
+    "Could not span all displays. Your panel positions are saved. Check your display settings.",
   "hudEdit.dockBottom": "Move toolbar to the bottom",
   "hudEdit.dockTop": "Move toolbar to the top",
   "hudEdit.resetPanel": "Reset This Panel",

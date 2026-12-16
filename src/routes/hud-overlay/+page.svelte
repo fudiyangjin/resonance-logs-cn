@@ -13,13 +13,17 @@
   import HudEditToolbar from "./edit/HudEditToolbar.svelte";
   import HudGuides from "./edit/HudGuides.svelte";
   import { hudEditor } from "./edit/hud-editor.svelte";
-  import { initHudOverlay, onHudCanvasPointerDown } from "./hud-events.svelte.js";
+  import {
+    initHudOverlay,
+    onHudCanvasPointerDown,
+  } from "./hud-events.svelte.js";
   import { isHudEditing, isHudLayerShown } from "./hud-runtime.svelte.js";
   import { hudViewport } from "./hud-viewport.svelte";
 
   const editing = $derived(isHudEditing());
   const fontFamily = $derived(overlayCustomFontFamily());
   const canvas = $derived(hudViewport.canvas);
+  const base = $derived(hudViewport.base);
   const groupOffset = $derived(hudEditor.groupOffset);
 
   setupOverlayCustomFonts();
@@ -37,17 +41,20 @@
   class:moving-all={groupOffset !== null}
   style:font-family={fontFamily}
 >
-  <!-- The canvas and the monitor share an origin in both modes. -->
+  <!-- One logical pixel size across the entire desktop, even on mixed-DPI displays. -->
   <div
     class="hud-canvas"
     style:width={`${canvas.width}px`}
     style:height={`${canvas.height}px`}
+    style:transform={hudViewport.zoom === 1
+      ? undefined
+      : `scale(${hudViewport.zoom})`}
   >
     <!-- Every layer moves together while the whole layout is dragged; the
          guides and the game window outline stay put. -->
     <div
       class="hud-layers"
-      style:translate={groupOffset
+      style:translate={groupOffset && !hudViewport.multiScreen
         ? `${groupOffset.x}px ${groupOffset.y}px`
         : undefined}
     >
@@ -78,12 +85,17 @@
 
     {#if editing}
       <HudGuides />
+      <div
+        class="toolbar-area"
+        style:left={`${base.left}px`}
+        style:top={`${base.top}px`}
+        style:width={`${base.width}px`}
+        style:height={`${base.height}px`}
+      >
+        <HudEditToolbar />
+      </div>
     {/if}
   </div>
-
-  {#if editing}
-    <HudEditToolbar />
-  {/if}
 </div>
 
 <style>
@@ -107,8 +119,14 @@
 
   .hud-canvas {
     position: absolute;
+    transform-origin: top left;
     top: 0;
     left: 0;
+  }
+
+  .toolbar-area {
+    position: absolute;
+    pointer-events: none;
   }
 
   .hud-root.editing {

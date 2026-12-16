@@ -35,6 +35,7 @@ import {
 import { COLOR_PRESETS } from "./theme-color-presets";
 import { createDefaultHistoryViewPrefs } from "./history-view-prefs";
 import type { StoredLayoutFrame } from "./hud-layout/transform";
+import type { HudDisplayPreferences } from "./hud-layout/displays";
 import type { HistoryRecordingState } from "./history-recording";
 import {
   DEFAULT_TEXT_ROW_TRACK,
@@ -4079,6 +4080,12 @@ export const SETTINGS = {
     "historyView",
     createDefaultHistoryViewPrefs(),
     RUNE_STORE_OPTIONS,
+  ),
+  // Only the HUD and share dialog need this machine's screen preferences.
+  hudDisplayLayout: new RuneStore<HudDisplayPreferences>(
+    "hudDisplayLayout",
+    { multiScreen: false, baseDisplayId: null, placements: {} },
+    { ...RUNE_STORE_OPTIONS, autoStart: false },
   ),
   // The game window the HUD layout is lined up with (hud-layout/local-frame).
   // Machine state: never in a loadout; shares carry a copy to adapt from.

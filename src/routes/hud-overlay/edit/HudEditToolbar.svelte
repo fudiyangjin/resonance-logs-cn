@@ -41,6 +41,7 @@
   import { revertHudEditSession } from "../hud-edit-session";
   import { finishHudEditing } from "../hud-events.svelte.js";
   import { hudPanels } from "../hud-panels";
+  import { clearLayerPlacements, panelPlacement } from "../hud-placement";
   import { hudEditLayers } from "../hud-runtime.svelte";
   import { hudViewport } from "../hud-viewport.svelte";
   import { hudEditor } from "./hud-editor.svelte";
@@ -54,10 +55,7 @@
     damage: "hudEdit.layer.damage",
   };
 
-  const RESETS: Record<
-    "positions" | "sizes",
-    Record<HudDomain, () => void>
-  > = {
+  const RESETS: Record<"positions" | "sizes", Record<HudDomain, () => void>> = {
     positions: {
       game: resetOverlayPositions,
       monster: resetMonsterOverlayPositions,
@@ -133,6 +131,11 @@
     return panels.filter((entry) => entry.target.layer === layer);
   }
 
+  function screenLabel(id: string) {
+    const display = /DISPLAY(\d+)$/i.exec(id);
+    return display ? t("hudEdit.screenNumber", { number: display[1]! }) : id;
+  }
+
   function pickPanel(id: string) {
     panelListOpen = false;
     hudEditor.focusPanel(id);
@@ -148,26 +151,34 @@
     confirming = null;
     hudEditor.flushNudge();
     for (const domain of HUD_DOMAINS) {
-      if (layers[domain]) RESETS[kind][domain]();
+      if (!layers[domain]) continue;
+      if (kind === "positions") clearLayerPlacements(domain);
+      RESETS[kind][domain]();
     }
     if (kind === "positions") void hudEditor.arrangeShownPanels();
     else hudEditor.scheduleMeasure();
   }
 
-  async function revert() {
-    hudEditor.flushNudge();
-    const monitorKey = revertHudEditSession();
-    if (monitorKey && monitorKey !== hudViewport.monitor?.key) {
-      await hudViewport.refresh({ key: monitorKey });
+  let changingDisplay = $state(false);
+  async function changeDisplay(revert = false) {
+    if (changingDisplay) return;
+    changingDisplay = true;
+    try {
+      hudEditor.prepareDisplayChange();
+      if (revert) {
+        const id = revertHudEditSession();
+        if (id) await hudViewport.refresh({ id });
+      } else {
+        await hudViewport.refresh("toggle");
+      }
+      hudEditor.scheduleMeasure();
+      await hudEditor.loadGameRect();
+    } catch (error) {
+      console.error("[hud-overlay] failed to change display", error);
+      hudViewport.failedToSpan = true;
+    } finally {
+      changingDisplay = false;
     }
-    hudEditor.scheduleMeasure();
-    await hudEditor.loadGameRect();
-  }
-
-  async function switchMonitor() {
-    await hudViewport.refresh("next");
-    hudEditor.scheduleMeasure();
-    await hudEditor.loadGameRect();
   }
 
   function closePanelListOnOutside(event: PointerEvent) {
@@ -192,7 +203,12 @@
       {#if scope}<span class="scope">{scope}</span>{/if}
     </div>
     <div class="spacer"></div>
-    <button type="button" class="btn" onclick={() => void revert()}>
+    <button
+      type="button"
+      class="btn"
+      disabled={changingDisplay}
+      onclick={() => void changeDisplay(true)}
+    >
       <Undo2Icon aria-hidden="true" />
       {t("hudEdit.revert")}
     </button>
@@ -269,6 +285,7 @@
             {#if items.length > 0}
               <div class="list-heading">{t(LAYER_LABELS[domain])}</div>
               {#each items as entry (entry.target.id)}
+                {@const placement = panelPlacement(entry.target)}
                 <button
                   type="button"
                   class="list-item"
@@ -276,6 +293,11 @@
                   onclick={() => pickPanel(entry.target.id)}
                 >
                   <span>{entry.target.label}</span>
+                  {#if placement.secondary && placement.screen}
+                    <span class="screen-name"
+                      >{screenLabel(placement.screen.id)}</span
+                    >
+                  {/if}
                   {#if offscreenSet.has(entry.target.id)}
                     <span class="warn">{t("hudEdit.offscreenTag")}</span>
                   {/if}
@@ -303,9 +325,17 @@
     </button>
 
     {#if hudViewport.monitorCount > 1}
-      <button type="button" class="btn" onclick={() => void switchMonitor()}>
+      <button
+        type="button"
+        class="btn"
+        class:on={hudViewport.multiScreen}
+        aria-pressed={hudViewport.multiScreen}
+        disabled={changingDisplay}
+        title={t("hudEdit.multiScreenHint")}
+        onclick={() => void changeDisplay()}
+      >
         <MonitorIcon aria-hidden="true" />
-        {t("hudEdit.monitor")}
+        {t("hudEdit.multiScreen")}
       </button>
     {/if}
 
@@ -343,10 +373,22 @@
         </button>
       </div>
     {:else}
-      <span class="hint">{t("hudEdit.keyboardHint")}</span>
+      <span class="hint"
+        >{t(
+          hudViewport.multiScreen
+            ? "hudEdit.crossScreenDrag"
+            : "hudEdit.keyboardHint",
+        )}</span
+      >
     {/if}
   </div>
 
+  {#if hudViewport.failedToSpan}
+    <div class="row notice" role="alert">
+      <TriangleAlertIcon aria-hidden="true" />
+      <span>{t("hudEdit.spanFailed")}</span>
+    </div>
+  {/if}
   {#if offscreen.length > 0}
     <div class="row notice" role="status">
       <TriangleAlertIcon aria-hidden="true" />
@@ -399,6 +441,7 @@
 
 <style>
   .hud-edit-toolbar {
+    pointer-events: auto;
     position: absolute;
     top: 12px;
     left: 50%;
@@ -418,6 +461,11 @@
     font-size: 12px;
     translate: -50% 0;
     transition: opacity 150ms ease;
+  }
+
+  .screen-name {
+    opacity: 0.75;
+    font-size: 0.9em;
   }
 
   .hud-edit-toolbar.bottom {

@@ -141,7 +141,7 @@ export class HudWindow {
     }
     if (entering) {
       if (!this.#desired?.editing) return;
-      beginHudEditSession(hudViewport.monitor?.key ?? null);
+      beginHudEditSession(hudViewport.layout?.baseScreen.id ?? null);
       applyHudEditingState(true);
       hudEditor.begin(() => void this.finish());
       await tick();

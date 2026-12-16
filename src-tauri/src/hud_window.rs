@@ -332,6 +332,23 @@ mod tests {
                 assert!(!window.is_visible().unwrap());
             }
         }
+        // A synthetic left-hand display exercises negative coordinates on
+        // single-monitor development machines too. Keep the WebView hidden.
+        let left = position.x - size.width as i32;
+        let width = size.width * 2;
+        set_hud_bounds(window.clone(), left, position.y, width, size.height).unwrap();
+        for editing in [true, false] {
+            set_hud_input_mode(window.clone(), editing).unwrap();
+            assert_eq!(
+                window.outer_position().unwrap(),
+                tauri::PhysicalPosition::new(left, position.y)
+            );
+            assert_eq!(
+                window.inner_size().unwrap(),
+                tauri::PhysicalSize::new(width, size.height)
+            );
+            assert!(!window.is_visible().unwrap());
+        }
         window.destroy().unwrap();
     }
 }

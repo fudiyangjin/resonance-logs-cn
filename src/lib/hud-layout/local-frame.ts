@@ -15,12 +15,15 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
   getCurrentWindow,
+  availableMonitors,
+  primaryMonitor,
   monitorFromPoint,
   type Monitor,
 } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
 import { HUD_OVERLAY_LABEL } from "$lib/hud-overlay";
 import { SETTINGS } from "$lib/settings-store";
+import { displayId } from "./displays";
 import {
   centreOnCanvas,
   frameTransform,
@@ -95,12 +98,21 @@ export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
   try {
     const hud = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
     if (!hud) return null;
-    const position = await hud.outerPosition();
-    const [found, scaleFactor] = await Promise.all([
-      monitorFromPoint(position.x, position.y),
-      getCurrentWindow().scaleFactor(),
-    ]);
+    await SETTINGS.hudDisplayLayout.start();
+    const { multiScreen, baseDisplayId } = SETTINGS.hudDisplayLayout.state;
+    let found: Monitor | null;
+    if (multiScreen && baseDisplayId) {
+      // The top-left of the spanning window can even lie between screens.
+      found =
+        (await availableMonitors()).find(
+          (m) => displayId(m) === baseDisplayId,
+        ) ?? (await primaryMonitor());
+    } else {
+      const position = await hud.outerPosition();
+      found = await monitorFromPoint(position.x, position.y);
+    }
     if (!found) return null;
+    const scaleFactor = await getCurrentWindow().scaleFactor();
     // This page may sit on a monitor of another DPI: carry over what its
     // webview adds on top of its own DPI to the HUD's monitor.
     const added = window.devicePixelRatio / (scaleFactor > 0 ? scaleFactor : 1);

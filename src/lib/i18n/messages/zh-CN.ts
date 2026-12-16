@@ -2242,7 +2242,12 @@ export const zhCNMessages = {
   "hudEdit.snap": "吸附对齐",
   "hudEdit.snapHint":
     "拖动时对齐其他面板、屏幕中线和游戏窗口；按住 Alt 暂时不吸附，按住 Shift 只沿一个方向移动",
-  "hudEdit.monitor": "切换显示器",
+  "hudEdit.multiScreen": "跨屏布局",
+  "hudEdit.screenNumber": "显示器 {number}",
+  "hudEdit.multiScreenHint": "允许将面板拖到其他显示器。副屏位置仅保存在本机。",
+  "hudEdit.crossScreenDrag":
+    "可将面板拖到其他屏幕。拖动空白处仅移动本屏可见面板，方向键微调，Esc 退出。",
+  "hudEdit.spanFailed": "无法覆盖所有显示器，已保留副屏布局。请检查显示设置。",
   "hudEdit.dockBottom": "工具栏移到底部",
   "hudEdit.dockTop": "工具栏移到顶部",
   "hudEdit.resetPanel": "重置此面板",
