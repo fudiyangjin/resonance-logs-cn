@@ -124,7 +124,7 @@
     <HudPanel
       target={teammateCdSlotsTarget(kind, () => game ?? NO_GAME)}
       frame={false}
-      contentKey={gridShape}
+      contentKey={editing ? gridShape : undefined}
     >
       <!-- Everything is placed around the panel's anchor: the first card. -->
       <div class="teammate-cd-slots" style:--icon-gap={`${iconGap}px`}>

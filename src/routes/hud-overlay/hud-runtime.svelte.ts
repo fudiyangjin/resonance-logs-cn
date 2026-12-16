@@ -45,14 +45,6 @@ export function isHudLayerShown(domain: HudDomain): boolean {
   return hudRuntime.editing ? editLayers[domain] : visibility[domain];
 }
 
-export function hudVisibility(): HudDomainVisibility {
-  return visibility;
-}
-
-export function isHudDomainVisible(domain: HudDomain): boolean {
-  return visibility[domain];
-}
-
 export function hasVisibleHudDomain(): boolean {
   return HUD_DOMAINS.some((domain) => visibility[domain]);
 }

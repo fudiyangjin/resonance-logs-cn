@@ -1,13 +1,8 @@
 /**
- * @file Registry of the HUD panels that are currently mounted.
- *
- * `HudPanel` registers its root element here for as long as it is mounted, in
- * and out of edit mode. The editor (selection, snapping, panel list) and the
- * HUD window fit read the same registry. One ResizeObserver reports size
- * changes to whoever subscribed.
+ * @file Edit-only registry. Mounted panels share one ResizeObserver.
  *
  * A panel is measured two ways. Its box is the room it takes (fixed grids,
- * minimum widths, room for more rows): screen clamping, the window fit and
+ * minimum widths, room for more rows): screen clamping and
  * grouping for a moved layout use it. Its ink is what it actually draws:
  * players pack panels tightly by letting their boxes overlap, so snapping,
  * guides and picking a panel by pointer use the ink.
@@ -15,7 +10,7 @@
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { SvelteMap } from "svelte/reactivity";
-import type { Point, Rect } from "./hud-geometry";
+import type { Rect } from "./hud-geometry";
 import { unionRects } from "./hud-geometry";
 import type { HudLayoutTarget } from "./layout-target";
 
@@ -24,37 +19,28 @@ export type HudPanelEntry = {
   readonly element: HTMLElement;
 };
 
-type PanelListener = (entry: HudPanelEntry) => void;
-
 const panels = new SvelteMap<string, HudPanelEntry>();
 const byElement = new Map<Element, HudPanelEntry>();
-const listeners = new Set<PanelListener>();
+let scheduleMeasure: (() => void) | null = null;
 let observer: ResizeObserver | null = null;
-
-function notify(entry: HudPanelEntry): void {
-  for (const listener of listeners) listener(entry);
-}
-
-function resizeObserver(): ResizeObserver | null {
-  if (observer || typeof ResizeObserver === "undefined") return observer;
-  observer = new ResizeObserver((records) => {
-    for (const record of records) {
-      const entry = byElement.get(record.target);
-      if (entry) notify(entry);
-    }
-  });
-  return observer;
-}
 
 /** Mounted panels in mount order. */
 export function hudPanels(): ReadonlyMap<string, HudPanelEntry> {
   return panels;
 }
 
-/** Called once on mount and on every size change of a mounted panel. */
-export function onHudPanelChange(listener: PanelListener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+/** The editor owns one observer for the duration of its session. */
+export function observeHudPanels(schedule: () => void): () => void {
+  scheduleMeasure = schedule;
+  if (typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(schedule);
+    for (const element of byElement.keys()) observer.observe(element);
+  }
+  return () => {
+    observer?.disconnect();
+    observer = null;
+    scheduleMeasure = null;
+  };
 }
 
 /**
@@ -62,9 +48,7 @@ export function onHudPanelChange(listener: PanelListener): () => void {
  * everything through getters keyed by id, so a new target object for the same
  * panel (a re-derived list item) is equivalent and does not re-register.
  *
- * Runs untracked: listeners read state while measuring (the HUD window's
- * bounds, layer visibility), and a tracked read would make every window fit
- * tear down and re-register every panel.
+ * Reading the target untracked keeps this attachment stable across redraws.
  */
 export function registerHudPanel(
   getTarget: () => HudLayoutTarget,
@@ -74,8 +58,8 @@ export function registerHudPanel(
       const entry: HudPanelEntry = { target: getTarget(), element };
       panels.set(entry.target.id, entry);
       byElement.set(element, entry);
-      resizeObserver()?.observe(element);
-      notify(entry);
+      observer?.observe(element);
+      scheduleMeasure?.();
       return () => {
         observer?.unobserve(element);
         byElement.delete(element);
@@ -84,15 +68,6 @@ export function registerHudPanel(
         }
       };
     });
-}
-
-/**
- * Reports a mounted panel as changed. For panels without a box of their own,
- * whose contents can grow without the root resizing.
- */
-export function remeasureHudPanel(element: Element): void {
-  const entry = byElement.get(element);
-  if (entry) notify(entry);
 }
 
 const CHROME_SELECTOR = ".hud-edit-chrome";
@@ -118,23 +93,11 @@ function contentRect(element: Element): Rect | null {
   return unionRects(children);
 }
 
-/**
- * The panel's box in canvas coordinates (`origin` is the window's canvas
- * position). A root without a box of its own (children positioned around an
- * anchor point) measures as the union of its contents.
- */
-export function measureHudPanel(element: HTMLElement, origin: Point): Rect {
-  const rect = contentRect(element) ?? {
-    ...clientRect(element),
-    width: 1,
-    height: 1,
-  };
-  return {
-    left: rect.left + origin.x,
-    top: rect.top + origin.y,
-    width: rect.width,
-    height: rect.height,
-  };
+/** The window and canvas share the same origin, even on a secondary monitor. */
+export function measureHudPanel(element: HTMLElement): Rect {
+  return (
+    contentRect(element) ?? { ...clientRect(element), width: 1, height: 1 }
+  );
 }
 
 /** Edit-only scaffolding inside a panel (empty grid cells): not ink. */
@@ -203,12 +166,11 @@ function collectInk(element: Element, range: Range, out: Rect[]): void {
  * edit-only scaffolding. The box when nothing is drawn. Reads computed
  * styles, so it is measured when a gesture starts, not kept.
  */
-export function measureHudInk(element: HTMLElement, origin: Point): Rect {
+export function measureHudInk(element: HTMLElement): Rect {
   const ink: Rect[] = [];
   collectInk(element, document.createRange(), ink);
   const rect = unionRects(ink.filter((r) => r.width > 0 && r.height > 0));
-  if (!rect) return measureHudPanel(element, origin);
-  return { ...rect, left: rect.left + origin.x, top: rect.top + origin.y };
+  return rect ?? measureHudPanel(element);
 }
 
 /**
@@ -223,7 +185,7 @@ export function hudPanelUnder(x: number, y: number): HudPanelEntry | null {
     const entry = root ? byElement.get(root) : undefined;
     if (!entry || seen.has(entry)) continue;
     seen.add(entry);
-    const ink = measureHudInk(entry.element, { x: 0, y: 0 });
+    const ink = measureHudInk(entry.element);
     if (
       x >= ink.left &&
       x <= ink.left + ink.width &&

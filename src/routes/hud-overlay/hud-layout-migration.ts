@@ -64,8 +64,7 @@ async function completeBackendMigration(): Promise<void> {
 /**
  * Adds the old window's offset from its monitor to every stored position, so
  * panels keep their place on screen once the window is placed per monitor.
- * Runs before the window is first moved; without a monitor it waits for the
- * next launch.
+ * The restored window must stay in place until we can recover this offset.
  */
 async function migrateToMonitorCoordinates(): Promise<void> {
   if (localStorage.getItem(MONITOR_MIGRATION_MARKER) === "complete") return;
@@ -73,7 +72,8 @@ async function migrateToMonitorCoordinates(): Promise<void> {
     currentMonitor(),
     getCurrentWindow().outerPosition(),
   ]);
-  if (!monitor) return;
+  if (!monitor)
+    throw new Error("Cannot migrate HUD positions without a monitor");
   const scale = pixelRatio();
   const offset = roundPoint({
     x: (position.x - monitor.position.x) / scale,

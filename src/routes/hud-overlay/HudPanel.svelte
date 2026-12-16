@@ -5,12 +5,12 @@
   sits exactly where it does outside edit mode at any scale.
 -->
 <script lang="ts">
-  import { untrack, type Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import type { ClassValue } from "svelte/elements";
   import { t } from "$lib/i18n/index.svelte";
   import { hudEditor } from "./edit/hud-editor.svelte";
   import { setHudPanelContext } from "./hud-panel-context";
-  import { registerHudPanel, remeasureHudPanel } from "./hud-panels";
+  import { registerHudPanel } from "./hud-panels";
   import type { HudLayoutTarget } from "./layout-target";
 
   type Props = {
@@ -31,7 +31,7 @@
      * change shape, so they are measured again (a ResizeObserver on the empty
      * root never fires).
      */
-    contentKey?: string;
+    contentKey?: string | undefined;
     class?: ClassValue;
     children: Snippet;
   };
@@ -46,18 +46,13 @@
     children,
   }: Props = $props();
 
-  let root = $state<HTMLDivElement>();
-
-  $effect(() => {
-    const element = root;
-    if (contentKey === undefined || !element) return;
-    // Only a new content shape re-measures, not what measuring reads.
-    untrack(() => remeasureHudPanel(element));
-  });
-
   const TAG_ROOM = 34;
 
   const editing = $derived(hudEditor.active);
+  $effect(() => {
+    // A box-less panel can change shape without firing ResizeObserver.
+    if (editing && contentKey !== undefined) hudEditor.scheduleMeasure();
+  });
   const selected = $derived(editing && hudEditor.selectedId === target.id);
   const preview = $derived(editing ? hudEditor.previewFor(target.id) : null);
   const position = $derived(target.position);
@@ -119,8 +114,7 @@
   onpointerup={(event) => hudEditor.pointerUp(event)}
   onpointercancel={(event) => hudEditor.pointerCancel(event)}
   onfocus={() => hudEditor.select(target.id)}
-  bind:this={root}
-  {@attach registerHudPanel(() => target)}
+  {@attach editing ? registerHudPanel(() => target) : undefined}
 >
   {@render children()}
   {#if editing}

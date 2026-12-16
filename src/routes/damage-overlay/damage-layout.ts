@@ -25,9 +25,6 @@ export function skillDamageGroupTarget(groupId: string): HudLayoutTarget {
   return {
     id: `damage:${groupId}`,
     layer: "damage",
-    get exists() {
-      return findGroup(groupId)?.enabled === true;
-    },
     get label() {
       return findGroup(groupId)?.name || t("skillDamage.defaultGroup");
     },

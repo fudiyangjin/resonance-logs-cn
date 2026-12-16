@@ -4,7 +4,7 @@
  * layers backed by one `hud-overlay` WebView; `live` remains physical.
  */
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { listen } from "@tauri-apps/api/event";
+import { emitTo, listen } from "@tauri-apps/api/event";
 import { emitLivePullGate } from "$lib/live-pull-gate";
 import {
   isHudDomainEnabled,
@@ -19,6 +19,7 @@ import {
   isHudDomain,
   shouldShowHudWindow,
   type HudEditRequestEvent,
+  type HudStateSyncEvent,
   type HudDomain,
   type HudDomainVisibility,
 } from "$lib/hud-overlay";
@@ -39,11 +40,11 @@ let hudReady = false;
 if (typeof window !== "undefined") {
   void listen<HudEditRequestEvent>(HUD_EDIT_REQUEST_EVENT, (event) => {
     hudEdit.editing = event.payload.editing;
-    if (hudReady) void synchronizeHudWindow();
+    // The HUD already finished locally. Echoing this could reopen a failed window.
   });
   void listen(HUD_READY_EVENT, () => {
     hudReady = true;
-    void synchronizeHudWindow();
+    void synchronizeHudWindow({ editing: hudEdit.editing });
   });
 }
 
@@ -68,7 +69,7 @@ export function isHudEditActive(): boolean {
 
 export async function toggleHudEditing(): Promise<void> {
   hudEdit.editing = !hudEdit.editing;
-  if (hudReady) await synchronizeHudWindow();
+  await synchronizeHudWindow({ editing: hudEdit.editing });
 }
 
 export async function toggleHudDomainWithRestore(
@@ -79,8 +80,7 @@ export async function toggleHudDomainWithRestore(
   if (isHudDomainEnabled(domain)) {
     const win = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
     if (win && (await win.isMinimized())) {
-      await win.show();
-      await win.unminimize();
+      await synchronizeHudWindow({ minimized: false });
       return;
     }
   }
@@ -108,7 +108,8 @@ export async function setOverlayWindowVisible(
 ): Promise<void> {
   try {
     if (isHudDomain(label)) {
-      await setHudDomainVisible(label, shouldShow);
+      visibility[label] = shouldShow;
+      await synchronizeHudWindow();
       return;
     }
 
@@ -129,47 +130,23 @@ export async function setOverlayWindowVisible(
   }
 }
 
-async function setHudDomainVisible(
-  domain: HudDomain,
-  shouldShow: boolean,
-): Promise<void> {
-  visibility[domain] = shouldShow;
-  if (!hudReady) return;
-
-  const win = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
-  if (!win) return;
-  await synchronizeHudWindow(win);
-}
-
 function hudVisibilitySnapshot(): HudDomainVisibility {
   return Object.fromEntries(
     HUD_DOMAINS.map((domain) => [domain, visibility[domain]]),
   ) as HudDomainVisibility;
 }
 
-async function synchronizeHudWindow(existing?: WebviewWindow): Promise<void> {
+// Only the HUD applies native state, after its window and input are ready.
+async function synchronizeHudWindow(
+  intent: Omit<HudStateSyncEvent, "visibility"> = {},
+): Promise<void> {
+  if (!hudReady) return;
   try {
-    const win = existing ?? (await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL));
-    if (!win) {
-      hudReady = false;
-      return;
-    }
-
-    const snapshot = hudVisibilitySnapshot();
-    await win.emit(HUD_STATE_SYNC_EVENT, {
-      visibility: snapshot,
-      editing: hudEdit.editing,
-    });
-    if (shouldShowHudWindow(snapshot, hudEdit.editing)) {
-      await win.show();
-      await win.unminimize();
-      await emitLivePullGate(win, true);
-    } else {
-      await emitLivePullGate(win, false);
-      await win.hide();
-    }
+    await emitTo(HUD_OVERLAY_LABEL, HUD_STATE_SYNC_EVENT, {
+      visibility: hudVisibilitySnapshot(),
+      ...intent,
+    } satisfies HudStateSyncEvent);
   } catch (error) {
-    hudReady = false;
     console.error(
       "[overlay-visibility] failed to synchronize hud-overlay",
       error,
@@ -208,29 +185,25 @@ export async function toggleMinimizeMonitorWindows(): Promise<void> {
       await Promise.all(
         states
           .filter((s) => s.visible && !s.minimized)
-          .map((s) => s.win.minimize()),
+          .map((s) =>
+            s.win.label === HUD_OVERLAY_LABEL
+              ? synchronizeHudWindow({ minimized: true })
+              : s.win.minimize(),
+          ),
       );
       return;
     }
 
     await Promise.all(
       states.map(async (s) => {
-        if (s.minimized) {
+        if (s.win.label === HUD_OVERLAY_LABEL) {
+          if (shouldShowHudWindow(hudVisibilitySnapshot(), hudEdit.editing)) {
+            await synchronizeHudWindow({ minimized: false });
+          }
+        } else if (s.minimized) {
           await s.win.unminimize();
-          return;
-        }
-        if (s.visible) return;
-        // This shortcut is the master switch: bring the window back no matter
-        // how it left the screen (the DPS toggle and the live header button
-        // both hide instead of minimizing). The HUD window only shows when one
-        // of its domains is on, otherwise there is nothing to render.
-        if (s.win.label === "live") {
+        } else if (!s.visible) {
           await setOverlayWindowVisible("live", true);
-        } else if (
-          shouldShowHudWindow(hudVisibilitySnapshot(), hudEdit.editing)
-        ) {
-          await s.win.show();
-          await emitLivePullGate(s.win, true);
         }
       }),
     );

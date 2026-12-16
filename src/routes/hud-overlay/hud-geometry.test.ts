@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  exceedsBounds,
-  fitBounds,
   isMostlyOutside,
   panelGrip,
   resizeRatio,
@@ -102,49 +100,5 @@ describe("resizeRatio", () => {
 
   it("never reaches zero", () => {
     expect(resizeRatio(rect(0, 0, 100, 50), -500, -500)).toBeGreaterThan(0);
-  });
-});
-
-describe("fitBounds", () => {
-  it("adds the margin and rounds outward", () => {
-    expect(fitBounds(rect(100.4, 200.6, 50, 50), 32, area)).toEqual({
-      left: 68,
-      top: 168,
-      width: 115,
-      height: 115,
-    });
-  });
-
-  it("stays inside the area", () => {
-    expect(fitBounds(rect(5, 1050, 100, 50), 32, area)).toEqual({
-      left: 0,
-      top: 1018,
-      width: 137,
-      height: 62,
-    });
-  });
-
-  it("covers only the part of the content on the area", () => {
-    // Content hanging off the right edge of a smaller monitor.
-    expect(fitBounds(rect(1800, 100, 400, 50), 32, area)).toEqual({
-      left: 1768,
-      top: 68,
-      width: 152,
-      height: 114,
-    });
-  });
-
-  it("is null when the content is entirely off the area", () => {
-    // Panels placed on a wider monitor, the HUD moved to this one.
-    expect(fitBounds(rect(2400, 100), 32, area)).toBeNull();
-  });
-});
-
-describe("exceedsBounds", () => {
-  it("detects growth on any side", () => {
-    const bounds = rect(100, 100, 300, 300);
-    expect(exceedsBounds(rect(150, 150), bounds)).toBe(false);
-    expect(exceedsBounds(rect(150, 90), bounds)).toBe(true);
-    expect(exceedsBounds(rect(350, 150), bounds)).toBe(true);
   });
 });

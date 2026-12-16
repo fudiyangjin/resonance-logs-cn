@@ -1,8 +1,11 @@
-//! Placement of the HUD overlay window, and the game window rectangle the HUD
-//! layout editor offers as alignment lines.
+//! HUD window placement, input modes, display notifications and game alignment.
 
 use serde::Serialize;
 use specta::Type;
+use tauri::WebviewWindow;
+
+#[cfg(windows)]
+pub use platform::install;
 
 /// A rectangle in physical screen pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
@@ -14,8 +17,15 @@ pub struct ScreenRect {
     pub height: u32,
 }
 
-/// Moves and resizes the HUD window in one step, in physical pixels, without
-/// activating it, so fitting it to its panels never takes focus from the game.
+fn require_hud(label: &str) -> Result<(), String> {
+    if label == crate::WINDOW_HUD_OVERLAY_LABEL {
+        Ok(())
+    } else {
+        Err(format!("unexpected HUD command caller: {label}"))
+    }
+}
+
+/// The window covers one monitor, independent of the panels drawn on it.
 #[tauri::command]
 #[specta::specta]
 pub fn set_hud_bounds(
@@ -25,12 +35,7 @@ pub fn set_hud_bounds(
     width: u32,
     height: u32,
 ) -> Result<(), String> {
-    if window.label() != crate::WINDOW_HUD_OVERLAY_LABEL {
-        return Err(format!(
-            "set_hud_bounds called by unexpected window {}",
-            window.label()
-        ));
-    }
+    require_hud(window.label())?;
     platform::set_bounds(
         &window,
         ScreenRect {
@@ -40,6 +45,30 @@ pub fn set_hud_bounds(
             height: height.max(1),
         },
     )
+}
+
+/// Keep this command synchronous so Tao applies both flags on the window
+/// thread before we verify them and allow the HUD to be shown.
+#[tauri::command]
+#[specta::specta]
+pub fn set_hud_input_mode(window: WebviewWindow, editing: bool) -> Result<(), String> {
+    require_hud(window.label())?;
+    apply_input_mode(&window, editing).inspect_err(|error| {
+        log::error!("HUD input mode failed (editing={editing}): {error}");
+        if let Err(error) = window.hide() {
+            log::error!("failed to hide HUD after input error: {error}");
+        }
+    })
+}
+
+fn apply_input_mode(window: &WebviewWindow, editing: bool) -> Result<(), String> {
+    window
+        .set_ignore_cursor_events(!editing)
+        .map_err(|e| e.to_string())?;
+    window.set_focusable(editing).map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    platform::verify_input_mode(window, editing)?;
+    Ok(())
 }
 
 /// Client area of the largest visible game window, in physical screen pixels.
@@ -52,12 +81,108 @@ pub fn game_window_rect() -> Option<ScreenRect> {
 #[cfg(windows)]
 mod platform {
     use super::ScreenRect;
-    use windows::Win32::Foundation::{HWND, LPARAM};
+    use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+    use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
     use windows::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GetWindowInfo, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
-        SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, WINDOWINFO,
+        RemovePropW, SWP_NOACTIVATE, SWP_NOZORDER, SetPropW, SetWindowPos, WINDOWINFO,
+        WM_DISPLAYCHANGE, WM_NCDESTROY, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
     };
-    use windows::core::BOOL;
+    use windows::core::{BOOL, w};
+
+    const SUBCLASS_ID: usize = 0x485544;
+
+    /// Called once in setup, on the thread that owns the still-hidden HWND.
+    pub fn install(window: &WebviewWindow) -> Result<(), String> {
+        let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+        // SAFETY: the shell interprets this property as a boolean, never a pointer.
+        if let Err(error) =
+            unsafe { SetPropW(hwnd, w!("NonRudeHWND"), Some(HANDLE(1usize as *mut _))) }
+        {
+            log::warn!("failed to exempt HUD from fullscreen detection: {error}");
+        }
+        let app = Box::into_raw(Box::new(window.app_handle().clone()));
+        // SAFETY: this subclass exclusively owns the allocation until WM_NCDESTROY.
+        if unsafe { SetWindowSubclass(hwnd, Some(display_proc), SUBCLASS_ID, app as usize) }
+            .as_bool()
+        {
+            Ok(())
+        } else {
+            // SAFETY: installation failed, so the callback cannot access the box.
+            unsafe { drop(Box::from_raw(app)) };
+            Err("SetWindowSubclass rejected the HUD display hook".into())
+        }
+    }
+
+    unsafe extern "system" fn display_proc(
+        hwnd: HWND,
+        msg: u32,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        id: usize,
+        data: usize,
+    ) -> LRESULT {
+        let app = data as *mut AppHandle;
+        if msg == WM_DISPLAYCHANGE {
+            // SAFETY: installed with a live AppHandle. Clone before dispatch so
+            // the task never borrows the subclass or re-enters the window proc.
+            let app = unsafe { (*app).clone() };
+            tauri::async_runtime::spawn(async move {
+                if let Err(error) =
+                    app.emit_to(crate::WINDOW_HUD_OVERLAY_LABEL, "hud-display-changed", ())
+                {
+                    log::warn!("failed to notify HUD of display change: {error}");
+                }
+            });
+        } else if msg == WM_NCDESTROY {
+            // SAFETY: final notification on the owning thread, paired with install.
+            unsafe {
+                let _ = RemoveWindowSubclass(hwnd, Some(display_proc), id);
+                let _ = RemovePropW(hwnd, w!("NonRudeHWND"));
+                drop(Box::from_raw(app));
+            }
+        }
+        // SAFETY: forward the original message along the subclass chain.
+        unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+    }
+
+    fn matches_mode(style: u32, editing: bool) -> bool {
+        let passive = (WS_EX_TRANSPARENT | WS_EX_NOACTIVATE).0;
+        if editing {
+            style & passive == 0
+        } else {
+            let required = passive | WS_EX_LAYERED.0;
+            style & required == required
+        }
+    }
+
+    pub fn verify_input_mode(window: &WebviewWindow, editing: bool) -> Result<(), String> {
+        let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+        let mut info = WINDOWINFO {
+            cbSize: size_of::<WINDOWINFO>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: the HWND is live on its owner thread and info is writable.
+        unsafe { GetWindowInfo(hwnd, &raw mut info) }.map_err(|e| e.to_string())?;
+        let style = info.dwExStyle.0;
+        if matches_mode(style, editing) {
+            Ok(())
+        } else {
+            Err(format!("unexpected HUD extended styles {style:#x}"))
+        }
+    }
+
+    #[test]
+    fn passive_hud_needs_all_three_flags() {
+        let flags = (WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED).0;
+        assert!(matches_mode(flags, false));
+        assert!(!matches_mode(flags, true));
+        for flag in [WS_EX_TRANSPARENT, WS_EX_NOACTIVATE, WS_EX_LAYERED] {
+            assert!(!matches_mode(flags & !flag.0, false));
+        }
+        assert!(matches_mode(WS_EX_LAYERED.0, true));
+    }
 
     pub fn set_bounds(window: &tauri::WebviewWindow, rect: ScreenRect) -> Result<(), String> {
         let hwnd = window
@@ -143,5 +268,70 @@ mod platform {
 
     pub fn game_window_rect() -> Option<ScreenRect> {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restricts_window_control_to_hud() {
+        assert!(require_hud("hud-overlay").is_ok());
+        assert!(require_hud("main").is_err());
+        assert!(require_hud("live").is_err());
+    }
+
+    /// Run separately on a Windows desktop. Uses Wry without the application's
+    /// services, saved window state, network capture or a visible overlay.
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "requires a Windows desktop and WebView2"]
+    fn hidden_hud_webview_keeps_bounds_across_input_changes() {
+        use tauri::test::{mock_context, noop_assets};
+        let profile = tempfile::tempdir().unwrap();
+        let app = tauri::Builder::default()
+            .any_thread()
+            .build(mock_context(noop_assets()))
+            .unwrap();
+        let window = tauri::WebviewWindowBuilder::new(
+            &app,
+            crate::WINDOW_HUD_OVERLAY_LABEL,
+            tauri::WebviewUrl::default(),
+        )
+        .data_directory(profile.path().to_owned())
+        .visible(false)
+        .focused(false)
+        .focusable(false)
+        .resizable(false)
+        .decorations(false)
+        .shadow(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .build()
+        .unwrap();
+        install(&window).unwrap();
+        let monitor = window.current_monitor().unwrap().unwrap();
+        let position = *monitor.position();
+        let size = *monitor.size();
+        set_hud_bounds(
+            window.clone(),
+            position.x,
+            position.y,
+            size.width,
+            size.height,
+        )
+        .unwrap();
+        set_hud_input_mode(window.clone(), false).unwrap();
+        for _ in 0..100 {
+            for editing in [true, false] {
+                set_hud_input_mode(window.clone(), editing).unwrap();
+                assert_eq!(window.outer_position().unwrap(), position);
+                assert_eq!(window.inner_size().unwrap(), size);
+                assert!(!window.is_visible().unwrap());
+            }
+        }
+        window.destroy().unwrap();
     }
 }

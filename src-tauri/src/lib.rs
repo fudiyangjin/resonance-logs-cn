@@ -73,6 +73,7 @@ fn api_builder() -> Builder<tauri::Wry> {
         live::ipc::commands::get_monster_roster_recent,
         hud_layout::migrate_hud_layout,
         hud_window::set_hud_bounds,
+        hud_window::set_hud_input_mode,
         hud_window::game_window_rect,
         live::ipc::commands::enable_blur,
         live::ipc::commands::disable_blur,
@@ -256,6 +257,10 @@ pub fn run() {
 
             log::info!(target: "app::startup", "starting app v{}", app.package_info().version);
             if let Some(hud_window) = app.get_webview_window(WINDOW_HUD_OVERLAY_LABEL) {
+                #[cfg(windows)]
+                if let Err(error) = hud_window::install(&hud_window) {
+                    warn!("failed to install HUD display hook: {error}");
+                }
                 if let Err(error) =
                     hud_window.restore_state(StateFlags::POSITION | StateFlags::SIZE)
                 {

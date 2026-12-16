@@ -122,10 +122,8 @@
   let panelListOpen = $state(false);
   let confirming = $state<"positions" | "sizes" | null>(null);
   let confirmTimer: ReturnType<typeof setTimeout> | null = null;
-  let monitorCount = $state(1);
 
   onMount(() => {
-    void hudViewport.monitors().then((list) => (monitorCount = list.length));
     return () => {
       if (confirmTimer !== null) clearTimeout(confirmTimer);
     };
@@ -159,15 +157,15 @@
   async function revert() {
     hudEditor.flushNudge();
     const monitorKey = revertHudEditSession();
-    await hudViewport.useMonitorKey(monitorKey);
+    if (monitorKey && monitorKey !== hudViewport.monitor?.key) {
+      await hudViewport.refresh({ key: monitorKey });
+    }
     hudEditor.scheduleMeasure();
     await hudEditor.loadGameRect();
   }
 
   async function switchMonitor() {
-    const next = await hudViewport.nextMonitor();
-    if (!next) return;
-    await hudViewport.moveToMonitor(next);
+    await hudViewport.refresh("next");
     hudEditor.scheduleMeasure();
     await hudEditor.loadGameRect();
   }
@@ -304,7 +302,7 @@
       {t("hudEdit.snap")}
     </button>
 
-    {#if monitorCount > 1}
+    {#if hudViewport.monitorCount > 1}
       <button type="button" class="btn" onclick={() => void switchMonitor()}>
         <MonitorIcon aria-hidden="true" />
         {t("hudEdit.monitor")}

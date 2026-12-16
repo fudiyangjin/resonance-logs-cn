@@ -120,9 +120,6 @@ export function skillCdRegionTarget(regionId: string): HudLayoutTarget {
   return {
     id: `game:skillCd:${regionId}`,
     layer: "game",
-    get exists() {
-      return region() !== undefined;
-    },
     get label() {
       const regions = skillCdRegions();
       const group = t("gameOverlay.group.skillCd");
@@ -150,9 +147,6 @@ export function customPanelGroupTarget(groupId: string): HudLayoutTarget {
   return {
     id: `game:customPanel:${groupId}`,
     layer: "game",
-    get exists() {
-      return group() !== undefined;
-    },
     get label() {
       const groups = customPanelGroups();
       const index = groups.findIndex((g) => g.id === groupId);
@@ -178,9 +172,6 @@ export function resourceSectionTarget(sectionKey: string): HudLayoutTarget {
   return {
     id: `game:resource:${sectionKey}`,
     layer: "game",
-    get exists() {
-      return section()?.layout.visible === true;
-    },
     get label() {
       const name = section()?.label;
       const group = t("gameOverlay.group.resource");
@@ -203,9 +194,6 @@ export function buffGroupTarget(groupId: string): HudLayoutTarget {
   return {
     id: `game:buffGroup:${groupId}`,
     layer: "game",
-    get exists() {
-      return group() !== undefined;
-    },
     get label() {
       const groups = normalizedBuffGroups();
       const index = groups.findIndex((g) => g.id === groupId);
@@ -237,9 +225,6 @@ export function individualAllGroupTarget(): HudLayoutTarget {
   return {
     id: "game:individualAllGroup",
     layer: "game",
-    get exists() {
-      return individualMonitorAllGroup() !== null;
-    },
     get label() {
       const name =
         individualMonitorAllGroup()?.name.trim() ||

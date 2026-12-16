@@ -1,9 +1,7 @@
 /**
- * @file One movable HUD panel, as the editor and the window fit see it.
+ * @file One movable HUD panel and its editing controls.
  *
- * Each domain declares its panels once as targets; the panel component, the
- * editor (drag, resize, snapping, keyboard, reset) and the HUD window fit all
- * work through this shape instead of per-panel getters, setters and if-chains.
+ * Each domain declares its panels once as targets for rendering and editing.
  * Reads are getters over the settings stores, so they stay reactive.
  */
 import type { HudDomain } from "$lib/hud-domain";
@@ -35,12 +33,6 @@ export type HudLayoutTarget = {
   readonly size: HudLayoutSize | null;
   /** `bottom`: `position.y` is the bottom edge and the panel grows upward. */
   readonly anchor?: "top" | "bottom";
-  /**
-   * False once the item behind a list-based panel is gone (deleted, or not in
-   * the current profile), so the window no longer makes room for it. Fixed
-   * panels leave it out.
-   */
-  readonly exists?: boolean;
   /**
    * The panel sits on something the game draws (its team panel): its
    * position follows from the game window, and moving it only fine-tunes

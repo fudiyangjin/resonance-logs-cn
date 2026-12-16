@@ -48,9 +48,9 @@ When you update, text panels that already looked like the default follow it auto
 
 ## Editing the layout
 
-1. Click **{{ui:hudEdit.open}}** at the top of the page. The overlay temporarily covers its monitor, every panel gets a border and its name, and the button turns into **{{ui:hudEdit.done}}**.
+1. Click **{{ui:hudEdit.open}}** at the top of the page. Each panel shows a border and its name, and the button changes to **{{ui:hudEdit.done}}**.
 2. Drag a panel to move it, and drag the dot on its corner to resize it. Panels can go anywhere on the screen, including outside the game window; at the screen's edge they can hang off it, with their top-left corner always kept on screen.
-3. Click **{{ui:hudEdit.done}}** or press `Esc` to stop editing. The overlay goes back to click-through and only covers the area its panels use, so it never sits over other programs.
+3. Click **{{ui:hudEdit.done}}** or press `Esc` to stop editing. The overlay covers the entire selected monitor in both modes. Panels stay where you placed them, and mouse input passes through the whole overlay to the game or app underneath.
 
 ### Aligning and nudging
 

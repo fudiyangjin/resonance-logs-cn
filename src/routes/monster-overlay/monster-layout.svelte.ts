@@ -159,9 +159,6 @@ export function monsterBuffPanelTarget(id: string): HudLayoutTarget {
   return {
     id: `monster:buff:${id}`,
     layer: "monster",
-    get exists() {
-      return !!panel();
-    },
     get label() {
       return panel()?.name || t("monsterBuffPanel.default");
     },

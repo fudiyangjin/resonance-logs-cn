@@ -1,5 +1,5 @@
 /**
- * @file Rectangle math shared by the HUD editor and the HUD window fit.
+ * @file Rectangle math for the HUD editor.
  *
  * All rectangles are in canvas coordinates: CSS px from the top-left
  * corner of the monitor the HUD lives on. Pure functions only, so they can be
@@ -121,50 +121,4 @@ export function roundPoint(point: Point): Point {
 
 export function samePoint(a: Point, b: Point): boolean {
   return a.x === b.x && a.y === b.y;
-}
-
-/**
- * `content` grown by `margin` on every side and cut to `area`, on whole px.
- * Null when none of it is inside `area`, so the result never lies outside.
- */
-export function fitBounds(
-  content: Rect,
-  margin: number,
-  area: Rect,
-): Rect | null {
-  const grown = {
-    left: content.left - margin,
-    top: content.top - margin,
-    width: content.width + margin * 2,
-    height: content.height + margin * 2,
-  };
-  const inside = intersectRects(grown, area);
-  if (!inside) return null;
-  const left = Math.floor(inside.left);
-  const top = Math.floor(inside.top);
-  return {
-    left,
-    top,
-    width: Math.max(1, Math.ceil(rectRight(inside)) - left),
-    height: Math.max(1, Math.ceil(rectBottom(inside)) - top),
-  };
-}
-
-/** Whether `rect` reaches outside `bounds`. */
-export function exceedsBounds(rect: Rect, bounds: Rect): boolean {
-  return (
-    rect.left < bounds.left ||
-    rect.top < bounds.top ||
-    rectRight(rect) > rectRight(bounds) ||
-    rectBottom(rect) > rectBottom(bounds)
-  );
-}
-
-export function sameRect(a: Rect, b: Rect): boolean {
-  return (
-    a.left === b.left &&
-    a.top === b.top &&
-    a.width === b.width &&
-    a.height === b.height
-  );
 }

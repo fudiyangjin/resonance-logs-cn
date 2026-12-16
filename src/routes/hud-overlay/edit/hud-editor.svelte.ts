@@ -5,8 +5,9 @@
  * Gestures only move a preview (`previewFor`, `groupOffset`); the settings are
  * written once when a gesture ends, and only when the rounded value actually
  * changed. Panels snap and are picked by what they draw (their ink) and stay
- * on the monitor by their box, since tightly packed boxes overlap. Moving the whole layout offsets every profile of every layer, as
- * moving the HUD window used to; following the game window moves and scales
+ * on the monitor by their box, since tightly packed boxes overlap.
+ * Moving the whole layout offsets every profile of every layer.
+ * Following the game window moves and scales
  * it with the same transform an imported share's layout goes through.
  * Keyboard nudges are merged and written after a short pause. The geometry and
  * snapping rules are pure functions (`hud-geometry`, `hud-snap`) so they are
@@ -49,7 +50,7 @@ import {
   hudPanels,
   measureHudInk,
   measureHudPanel,
-  onHudPanelChange,
+  observeHudPanels,
   type HudPanelEntry,
 } from "../hud-panels";
 import { hudRuntime, setHudEditLayer } from "../hud-runtime.svelte";
@@ -161,6 +162,7 @@ class HudEditor {
   #gesture: Gesture | null = null;
   #moveAll: MoveAllGesture | null = null;
   #nudgeTimer: ReturnType<typeof setTimeout> | null = null;
+  #gameRequest = 0;
   #measureFrame: number | null = null;
   #onFinish: (() => void) | null = null;
   #stopPanelWatch: (() => void) | null = null;
@@ -202,16 +204,24 @@ class HudEditor {
       setHudEditLayer(domain, isHudDomainEnabled(domain));
     }
     window.addEventListener("keydown", this.#onKeyDown);
-    this.#stopPanelWatch = onHudPanelChange(() => this.scheduleMeasure());
+    this.#stopPanelWatch = observeHudPanels(() => this.scheduleMeasure());
     this.scheduleMeasure();
   }
 
   end(): void {
-    this.#cancelGesture();
-    this.flushNudge();
-    // An unanswered game window prompt keeps the old reference, so it is
-    // asked again (and an undone follow stays undone).
-    if (this.active) this.#rememberLayout(!this.gameChanged);
+    this.#gameRequest++;
+    try {
+      this.#cancelGesture();
+      this.flushNudge();
+      // An unanswered game window prompt keeps the old reference, so it is
+      // asked again (and an undone follow stays undone).
+      if (this.active) this.#rememberLayout(!this.gameChanged);
+    } finally {
+      this.#releaseSession();
+    }
+  }
+
+  #releaseSession(): void {
     window.removeEventListener("keydown", this.#onKeyDown);
     this.#stopPanelWatch?.();
     this.#stopPanelWatch = null;
@@ -258,13 +268,12 @@ class HudEditor {
     this.select(null);
     (document.activeElement as HTMLElement | null)?.blur?.();
 
-    const origin = hudViewport.origin;
     const entries = this.#movablePanels();
     const box = unionRects(
-      entries.map((entry) => measureHudPanel(entry.element, origin)),
+      entries.map((entry) => measureHudPanel(entry.element)),
     );
     const ink = unionRects(
-      entries.map((entry) => measureHudInk(entry.element, origin)),
+      entries.map((entry) => measureHudInk(entry.element)),
     );
     if (!box || !ink) return;
     event.preventDefault();
@@ -342,13 +351,12 @@ class HudEditor {
     this.focusPanel(target.id);
     element.setPointerCapture(event.pointerId);
 
-    const origin = hudViewport.origin;
-    const startRect = measureHudPanel(element, origin);
-    const startInk = measureHudInk(element, origin);
+    const startRect = measureHudPanel(element);
+    const startInk = measureHudInk(element);
     const lines: SnapLine[] = [...centreSnapLines(hudViewport.canvas)];
     for (const entry of hudPanels().values()) {
       if (entry.target.id === target.id) continue;
-      lines.push(...rectSnapLines(measureHudInk(entry.element, origin)));
+      lines.push(...rectSnapLines(measureHudInk(entry.element)));
     }
     if (this.gameRect) lines.push(...rectSnapLines(this.gameRect));
     // An attached panel snaps back onto its place on the game's UI.
@@ -621,7 +629,6 @@ class HudEditor {
   async arrangeShownPanels(): Promise<void> {
     this.flushNudge();
     await tick();
-    const origin = hudViewport.origin;
     const entries = [...hudPanels().values()]
       .filter((entry) => !entry.target.attached)
       .sort(
@@ -631,7 +638,7 @@ class HudEditor {
       );
     const measured = entries.map((entry) => ({
       entry,
-      rect: measureHudPanel(entry.element, origin),
+      rect: measureHudPanel(entry.element),
     }));
     const positions = arrangeInRows(
       measured.map(({ entry, rect }) => ({
@@ -662,11 +669,10 @@ class HudEditor {
   }
 
   #measureNow(): void {
-    const origin = hudViewport.origin;
     const rects: Record<string, Rect> = {};
     const homes: Record<string, Rect> = {};
     for (const [id, entry] of hudPanels()) {
-      const rect = measureHudPanel(entry.element, origin);
+      const rect = measureHudPanel(entry.element);
       rects[id] = rect;
       const { offset } = entry.target;
       if (offset && isDetached(entry.target)) {
@@ -701,12 +707,11 @@ class HudEditor {
       ratio,
       size: rounded,
     };
-    const origin = hudViewport.origin;
     this.readout = {
       text:
         size.kind === "px" ? `${rounded}px` : `${Math.round(rounded * 100)}%`,
-      x: event.clientX + origin.x,
-      y: event.clientY + origin.y,
+      x: event.clientX,
+      y: event.clientY,
     };
   }
 
@@ -752,9 +757,18 @@ class HudEditor {
 
   /** Looks up the game window again, e.g. after switching monitors. */
   async loadGameRect(): Promise<void> {
-    const rect = await commands.gameWindowRect();
     const monitor = hudViewport.monitor;
-    if (!this.active || !monitor || !rect) return;
+    if (!this.active || !monitor) return;
+    const request = ++this.#gameRequest;
+    this.gameRect = null;
+    this.gameChanged = null;
+    const rect = await commands.gameWindowRect();
+    if (
+      request !== this.#gameRequest ||
+      monitor !== hudViewport.monitor ||
+      !rect
+    )
+      return;
     const gameRect = gameRectOnMonitor(rect, monitor);
     this.gameRect = gameRect;
     this.gameChanged = frameChange(

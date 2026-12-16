@@ -20,7 +20,6 @@
   const editing = $derived(isHudEditing());
   const fontFamily = $derived(overlayCustomFontFamily());
   const canvas = $derived(hudViewport.canvas);
-  const bounds = $derived(hudViewport.bounds);
   const groupOffset = $derived(hudEditor.groupOffset);
 
   setupOverlayCustomFonts();
@@ -38,13 +37,11 @@
   class:moving-all={groupOffset !== null}
   style:font-family={fontFamily}
 >
-  <!-- Panels use monitor coordinates; the canvas is shifted by the window's
-       place on the monitor. -->
+  <!-- The canvas and the monitor share an origin in both modes. -->
   <div
     class="hud-canvas"
     style:width={`${canvas.width}px`}
     style:height={`${canvas.height}px`}
-    style:translate={`${-bounds.left}px ${-bounds.top}px`}
   >
     <!-- Every layer moves together while the whole layout is dragged; the
          guides and the game window outline stay put. -->
