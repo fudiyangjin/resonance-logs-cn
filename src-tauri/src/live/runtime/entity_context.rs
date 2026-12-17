@@ -14,6 +14,7 @@ use super::events::{
     ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SegmentId, ShieldDetail,
     SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
 };
+use super::team_diagnostics::TeamDiagnostics;
 use super::team_roster::{TeamMembership, TeamRoster};
 use crate::live::entity_id::{canonical_player_uuid, uid_from_uuid};
 use crate::live::fantasy_skills::{self, FantasySkill};
@@ -141,6 +142,7 @@ pub struct EntityContext {
     entities: HashMap<EntityUuid, EntityState>,
     local_player: Option<EntityUuid>,
     team: TeamRoster,
+    team_diagnostics: TeamDiagnostics,
     passive_skills: HashMap<i32, PassiveWireState>,
     passive_instances_by_entity: HashMap<EntityUuid, HashSet<i32>>,
     attack_targets: HashMap<EntityUuid, EntityUuid>,
@@ -225,6 +227,7 @@ impl EntityContext {
     /// session (entities, local player, team, server clock) applies to it.
     /// Projections reset through the same `ContainerReset` as a scene load.
     fn reset_game_session(&mut self, meta: EventMeta, out: &mut Vec<DomainEnvelope>) {
+        self.team_diagnostics = TeamDiagnostics::default();
         let before = self.team.membership();
         self.team.apply(TeamRosterUpdate::Dissolved, None);
         self.emit_team_changes(meta, &before, out);
@@ -635,6 +638,10 @@ impl EntityContext {
                     return;
                 }
                 self.local_player = uuid;
+                if let Some(id) = uuid {
+                    self.team_diagnostics
+                        .local_player(meta, uid_from_uuid(id.0), &self.team);
+                }
                 self.local_talent = LocalTalent::default();
                 self.emit(
                     meta,
@@ -707,7 +714,12 @@ impl EntityContext {
             ProtocolObservation::TeamRoster(update) => {
                 let before = self.team.membership();
                 let local_char_id = self.local_player.map(|uuid| uid_from_uuid(uuid.0));
+                let notice = self.team_diagnostics.describe(&update, local_char_id);
                 self.team.apply(update, local_char_id);
+                if let Some(notice) = notice {
+                    self.team_diagnostics
+                        .record(meta, notice, local_char_id, &before, &self.team);
+                }
                 self.emit_team_changes(meta, &before, out);
             }
             ProtocolObservation::GameClientIdentified { distribution, pid } => {
@@ -3155,6 +3167,78 @@ mod tests {
 
     fn roster(update: TeamRosterUpdate) -> ProtocolObservation {
         ProtocolObservation::TeamRoster(update)
+    }
+
+    #[test]
+    fn roster_overflow_logs_history_without_changing_membership() {
+        use std::io::{Read, Seek};
+
+        let mut output = tempfile::tempfile().unwrap();
+        let writer = output.try_clone().unwrap();
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_writer(move || writer.try_clone().unwrap())
+            .finish();
+        tracing::subscriber::with_default(subscriber, || {
+            let mut context = EntityContext::new();
+            let team = 7_654_321_098;
+            let me = 1_234_567_890;
+            let members: Vec<_> = (me..me + 20).map(player).collect();
+            let leave = || roster(TeamRosterUpdate::MemberLeft { char_id: me + 19 });
+            let social = || {
+                roster(TeamRosterUpdate::Snapshot {
+                    char_id: me,
+                    team_id: team,
+                    leader_id: me,
+                    members: vec![ObservedTeamMember {
+                        char_id: me + 19,
+                        enter_time: Some(123),
+                        group_id: None,
+                    }],
+                })
+            };
+            context.reduce_batch(batch(
+                1,
+                vec![
+                    ProtocolObservation::LocalPlayerChanged {
+                        uuid: Some(player(me)),
+                    },
+                    joined_team(team, &members),
+                ],
+            ));
+            context.reduce_batch(batch(2, vec![leave()]));
+            context.reduce_batch(batch(3, vec![joined_team(team, &[player(me + 20)])]));
+            assert_eq!(output.metadata().unwrap().len(), 0);
+            context.reduce_batch(batch(4, vec![social(), social()]));
+            assert_eq!(context.team.member_ids().count(), 21);
+            context.reduce_batch(batch(5, vec![leave()]));
+            for seq in 6..25 {
+                context.reduce_batch(batch(seq, vec![joined_team(team, &[player(me)])]));
+            }
+            // A different local character is counted by the share projection,
+            // even when all 20 observed members are still in the table.
+            context.reduce_batch(batch(
+                25,
+                vec![ProtocolObservation::LocalPlayerChanged {
+                    uuid: Some(player(me + 30)),
+                }],
+            ));
+            assert_eq!(context.team.member_ids().count(), 20);
+        });
+        output.rewind().unwrap();
+        let mut logs = String::new();
+        output.read_to_string(&mut logs).unwrap();
+        let alerts: Vec<_> = logs
+            .lines()
+            .filter(|s| s.contains("team_roster_overflow"))
+            .collect();
+        assert_eq!(alerts.len(), 2);
+        assert!(alerts[0].contains("leave ") && alerts[0].contains("social team="));
+        assert!(alerts[0].contains("@123") && alerts[0].contains("members=20->21"));
+        assert!(alerts[1].contains("local_player") && alerts[1].contains("effective=21"));
+        assert_eq!(alerts[1].matches("seq=").count(), 12);
+        assert_eq!(logs.matches("team_roster_recovered count=20").count(), 1);
+        assert!(!logs.contains("7654321098") && !logs.contains("1234567890"));
     }
 
     #[test]
