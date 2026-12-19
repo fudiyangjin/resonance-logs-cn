@@ -9,6 +9,7 @@
  */
 import type { VoiceCatalog, VoiceLanguage } from "$lib/bindings";
 import type { VoicePhraseBinding } from "$lib/settings-store";
+import { normalizeBinding } from "$lib/voice/phrase-key";
 import type { ShareAsset } from "./types";
 
 export const CLIP_PREFIX = "clip:";
@@ -57,7 +58,8 @@ export function collectClipIds(value: unknown): string[] {
 }
 
 /** Drops a pinned http provider: its id names a provider of one machine. */
-function withoutHttpPin(binding: VoicePhraseBinding): VoicePhraseBinding {
+function withoutHttpPin(raw: VoicePhraseBinding): VoicePhraseBinding {
+  const binding = normalizeBinding(raw);
   if (binding.source === "phrase") return binding;
   if (binding.generationSource?.mode !== "http") return binding;
   const { generationSource: _pin, ...rest } = binding;
@@ -72,7 +74,7 @@ function textBinding(
   const trimmed = text.trim();
   if (!trimmed) return { source: "auto" };
   return language
-    ? { source: "custom", text: trimmed, httpLanguage: language }
+    ? { source: "custom", text: trimmed, language }
     : { source: "custom", text: trimmed };
 }
 

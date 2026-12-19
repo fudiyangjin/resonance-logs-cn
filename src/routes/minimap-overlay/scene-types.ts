@@ -140,8 +140,8 @@ export type MinimapVoiceCueDef = {
   /** Unique across all scenes, e.g. "s3-raid.electromagneticRing". */
   id: string;
   labelKey: MessageKey;
-  /** Default spoken text offered when the binding source is "auto". */
-  autoText: string;
+  /** Spoken callout if the full warning differs from its short HUD label. */
+  autoTextKey?: MessageKey;
 };
 
 /** One occurrence of a registered voice cue, produced by `resolveVoiceCues`. */

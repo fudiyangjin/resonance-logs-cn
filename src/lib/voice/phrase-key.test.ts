@@ -7,7 +7,7 @@ import {
   managedPhraseName,
   managedSlotOf,
   parseManagedPhraseName,
-  PREVIEW_TIER,
+  normalizeBinding,
   TIER_LEVELS,
   tierPlan,
   voiceLanguageForLocale,
@@ -43,7 +43,7 @@ describe("managedPhraseName", () => {
       managedPhraseName({
         source: "custom",
         ruleKey: "voice:buff:101:gained",
-        variant: { kind: "previewTier", tier: PREVIEW_TIER },
+        variant: { kind: "previewTier", tier: 5 },
         hash: "0f03554a",
       }),
     ).toBe("custom:voice:buff:101:gained:previewTier5~0f03554a");
@@ -83,12 +83,12 @@ describe("managedPhraseName", () => {
 });
 
 describe("managedSlotOf", () => {
-  it("is the rule key plus variant of content-addressed names only", () => {
+  it("keeps the source and variant of content-addressed names only", () => {
     expect(managedSlotOf("custom:voice:skill:1420:readyIn~76ddfb4a")).toBe(
-      "voice:skill:1420:readyIn",
+      "custom:voice:skill:1420:readyIn",
     );
     expect(managedSlotOf("auto:voice:buff:101:gained:tier3~0f03554a")).toBe(
-      "voice:buff:101:gained:tier3",
+      "auto:voice:buff:101:gained:tier3",
     );
     expect(managedSlotOf("auto:voice:skill:1420:ready")).toBeNull();
     expect(managedSlotOf("auto:voice:alert:matchReady")).toBeNull();
@@ -132,9 +132,9 @@ describe("bindingPhrases", () => {
     ).toEqual([]);
   });
 
-  it("expands tier text to the fallback, tiers 0-5 and, on request, the preview", () => {
+  it("expands tier text to the fallback and tiers 0-5 without a synthetic preview", () => {
     const phrase = { source: "custom", text: "${阶数}狂暴没了" } as const;
-    const phrases = bindingPhrases({ ...base, phrase, includePreview: true });
+    const phrases = bindingPhrases({ ...base, phrase });
     expect(phrases.map((entry) => [entry.variant ?? null, entry.text])).toEqual(
       [
         [null, "狂暴没了"],
@@ -142,7 +142,6 @@ describe("bindingPhrases", () => {
           { kind: "tier", tier },
           `${tier}阶狂暴没了`,
         ]),
-        [{ kind: "previewTier", tier: PREVIEW_TIER }, "5阶狂暴没了"],
       ],
     );
     expect(phrases[1]!.name).toBe(
@@ -237,7 +236,6 @@ it("uses the HTTP language for all variants and keeps other sources unchanged", 
     autoText: "",
     language: "zhCn" as const,
     supportsTier: true,
-    includePreview: true,
   };
   const phrase = {
     source: "custom" as const,
@@ -250,7 +248,7 @@ it("uses the HTTP language for all variants and keeps other sources unchanged", 
     ...input,
     phrase: { ...phrase, httpLanguage: "jaJp" },
   });
-  expect(english.length).toBe(8);
+  expect(english.length).toBe(7);
   expect(english.every((p) => p.language === "enUs")).toBe(true);
   expect(japanese.every((p) => p.language === "jaJp")).toBe(true);
   expect(english[0]!.name).not.toBe(japanese[0]!.name);
@@ -374,7 +372,6 @@ describe("tierPlan", () => {
       ...base,
       phrase: custom("${阶数}蒂娜"),
       tierRanges: [{ fromTier: 4, toTier: 5, phrase: custom("高阶${阶数}") }],
-      includePreview: true,
     });
     expect(plan.base.map((phrase) => phrase.text)).toEqual([
       "蒂娜",
@@ -382,11 +379,9 @@ describe("tierPlan", () => {
       "1阶蒂娜",
       "2阶蒂娜",
       "3阶蒂娜",
-      "3阶蒂娜",
     ]);
     // The preview uses the highest tier the base phrase still speaks for.
-    expect(plan.previewTier).toBe(3);
-    expect(plan.base.at(-1)!.variant).toEqual({ kind: "previewTier", tier: 3 });
+    expect(plan.base.at(-1)!.variant).toEqual({ kind: "tier", tier: 3 });
     expect(plan.rows[0]!.phrases.map((phrase) => phrase.text)).toEqual([
       "高阶4阶",
       "高阶5阶",
@@ -447,4 +442,62 @@ describe("tierPlan", () => {
     expect(plan.rows).toEqual([]);
     expect(plan.targets).toEqual({});
   });
+});
+
+it("migrates language independently from the voice and respects explicit overrides", () => {
+  const old = {
+    source: "custom" as const,
+    text: "Ready",
+    httpLanguage: "jaJp" as const,
+  };
+  expect(normalizeBinding(old)).toEqual({
+    source: "custom",
+    text: "Ready",
+    language: "jaJp",
+  });
+  expect(normalizeBinding({ ...old, language: "enUs" })).toEqual({
+    source: "custom",
+    text: "Ready",
+    language: "enUs",
+  });
+  const preset = { mode: "preset" as const, locale: "en-US" as const };
+  expect(normalizeBinding({ ...old, generationSource: preset })).toEqual({
+    source: "custom",
+    text: "Ready",
+    generationSource: preset,
+  });
+});
+
+it("renders the base and each tier in its own language", () => {
+  const plan = tierPlan({
+    ruleKey: "voice:buff:101:gained",
+    language: "zhCn",
+    autoText: "救護",
+    autoTextForLanguage: (language) => (language === "jaJp" ? "救護" : "中文"),
+    phrase: { source: "auto", language: "jaJp" },
+    supportsTier: true,
+    tierRanges: [
+      { fromTier: 1, toTier: 1, phrase: { source: "auto" } },
+      {
+        fromTier: 2,
+        toTier: 2,
+        phrase: { source: "custom", text: "${阶数}", language: "jaJp" },
+      },
+      {
+        fromTier: 3,
+        toTier: 3,
+        phrase: {
+          source: "custom",
+          text: "Ready ${remodelLevel}",
+          language: "enUs",
+        },
+      },
+    ],
+  });
+  expect(plan.base[0]).toMatchObject({ text: "救護", language: "jaJp" });
+  expect(plan.rows.map((row) => row.phrases[0]?.text)).toEqual([
+    "中文",
+    "2階",
+    "Ready Tier 3",
+  ]);
 });

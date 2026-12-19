@@ -7,20 +7,14 @@
 //! phrase. The frontend builds the same names (`src/lib/voice/phrase-key.ts`)
 //! and both sides pin the hash with the same golden vectors. Bundled prompts
 //! (`auto:voice:alert:*`, `auto:voice:countdown:*`) keep fixed names: the
-//! catalog seeds them, and the player finds them, by that name.
-//!
-//! The *slot* of a name — rule key plus tier variant, without source and
-//! hash — identifies the binding it speaks for. While a slot's current
-//! phrase has no audio yet (text just edited, loadout just switched), the
-//! newest phrase of the same slot that has audio keeps playing.
+//! catalog seeds them. The binding compiler chooses the exact phrase to
+//! play, so Rust never picks another language by slot or recency.
 
 use std::borrow::Cow;
-use std::cmp::Reverse;
 use std::collections::HashSet;
 
-use super::models::{VoiceCatalog, VoiceLanguage, VoicePhraseMeta};
+use super::models::{VoiceCatalog, VoiceLanguage};
 
-const HASH_LEN: usize = 8;
 const SOURCE_PREFIXES: [&str; 2] = ["auto:", "custom:"];
 const RULE_KEY_PREFIX: &str = "voice:";
 /// Rule keys of bundled prompts, which keep fixed names. Every key of the
@@ -47,21 +41,6 @@ fn managed_key(name: &str) -> Option<&str> {
         .iter()
         .find_map(|source| name.strip_prefix(source))
         .filter(|key| key.starts_with(RULE_KEY_PREFIX))
-}
-
-/// The binding slot a content-addressed managed name speaks for; `None`
-/// for every other name (hand-made phrases, bundled prompts, legacy names).
-#[must_use]
-pub(crate) fn managed_slot(name: &str) -> Option<&str> {
-    let (body, hash) = name.rsplit_once('~')?;
-    let is_hash = hash.len() == HASH_LEN
-        && hash
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
-    if !is_hash {
-        return None;
-    }
-    managed_key(body)
 }
 
 /// A managed name from before content addressing (bundled prompts excluded).
@@ -110,14 +89,26 @@ pub(crate) fn migrate_to_content_names(catalog: &mut VoiceCatalog) -> usize {
         .collect();
     let mut renamed = 0;
     for phrase in &mut catalog.phrases {
-        if !is_legacy_managed(&phrase.name) {
+        // Unpinned custom digits once shared one slot across all locales.
+        // Preserve the Chinese key and move the other two to their own slots.
+        let next = if phrase.language != VoiceLanguage::ZhCn
+            && phrase
+                .name
+                .strip_prefix("custom:voice:countdown:")
+                .is_some_and(|digit| digit.parse::<u8>().is_ok())
+        {
+            format!("{}:{}", phrase.name, phrase.language.as_str())
+        } else if is_legacy_managed(&phrase.name)
+            || (phrase.name.starts_with("custom:voice:alert:") && !phrase.name.contains('~'))
+        {
+            format!(
+                "{}~{}",
+                current_rule_name(&phrase.name),
+                content_hash(&phrase.text, phrase.language)
+            )
+        } else {
             continue;
-        }
-        let next = format!(
-            "{}~{}",
-            current_rule_name(&phrase.name),
-            content_hash(&phrase.text, phrase.language)
-        );
+        };
         if taken.insert(next.clone()) {
             phrase.name = next;
             renamed += 1;
@@ -126,25 +117,9 @@ pub(crate) fn migrate_to_content_names(catalog: &mut VoiceCatalog) -> usize {
     renamed
 }
 
-/// Phrases of `slot` other than `exclude_id`, newest first.
-pub(crate) fn slot_siblings<'a>(
-    catalog: &'a VoiceCatalog,
-    slot: &str,
-    exclude_id: Option<&str>,
-) -> Vec<&'a VoicePhraseMeta> {
-    let mut siblings: Vec<&VoicePhraseMeta> = catalog
-        .phrases
-        .iter()
-        .filter(|phrase| {
-            Some(phrase.id.as_str()) != exclude_id && managed_slot(&phrase.name) == Some(slot)
-        })
-        .collect();
-    siblings.sort_by_key(|phrase| Reverse(phrase.updated_at_ms));
-    siblings
-}
-
 #[cfg(test)]
 mod tests {
+    use super::super::models::VoicePhraseMeta;
     use super::*;
 
     fn phrase(id: &str, name: &str, text: &str, updated_at_ms: i64) -> VoicePhraseMeta {
@@ -175,20 +150,24 @@ mod tests {
     }
 
     #[test]
-    fn slot_is_rule_key_and_variant_of_content_addressed_names_only() {
-        assert_eq!(
-            managed_slot("custom:voice:skill:1420:readyIn~76ddfb4a"),
-            Some("voice:skill:1420:readyIn")
+    fn migrates_custom_prompts_without_renaming_the_bundled_ones() {
+        let mut catalog = VoiceCatalog::default();
+        let mut digit = phrase("owned", "custom:voice:countdown:1", "いち", 1);
+        digit.language = VoiceLanguage::JaJp;
+        catalog.phrases = vec![
+            digit,
+            phrase("custom", "custom:voice:alert:matchReady", "方便", 1),
+            phrase("builtin", "auto:voice:alert:matchReady", "匹配成功", 1),
+        ];
+        assert_eq!(migrate_to_content_names(&mut catalog), 2);
+        assert_eq!(catalog.phrases[0].name, "custom:voice:countdown:1:jaJp");
+        assert!(
+            catalog.phrases[1]
+                .name
+                .starts_with("custom:voice:alert:matchReady~")
         );
-        assert_eq!(
-            managed_slot("auto:voice:buff:101:gained:tier3~0f03554a"),
-            Some("voice:buff:101:gained:tier3")
-        );
-        assert_eq!(managed_slot("auto:voice:skill:1420:ready"), None);
-        assert_eq!(managed_slot("auto:voice:skill:1420:ready~XYZ"), None);
-        assert_eq!(managed_slot("auto:voice:skill:1420:ready~0F03554A"), None);
-        assert_eq!(managed_slot("机制来了~0f03554a"), None);
-        assert_eq!(managed_slot("auto:other~0f03554a"), None);
+        assert_eq!(catalog.phrases[2].name, "auto:voice:alert:matchReady");
+        assert_eq!(migrate_to_content_names(&mut catalog), 0);
     }
 
     #[test]
@@ -266,29 +245,5 @@ mod tests {
             ]
         );
         assert_eq!(migrate_to_content_names(&mut catalog), 0);
-    }
-
-    #[test]
-    fn siblings_share_the_slot_across_sources_and_come_newest_first() {
-        let catalog = VoiceCatalog {
-            phrases: vec![
-                phrase("current", "custom:voice:skill:1420:ready~aaaaaaaa", "新", 3),
-                phrase("older", "auto:voice:skill:1420:ready~bbbbbbbb", "旧", 1),
-                phrase("newer", "custom:voice:skill:1420:ready~cccccccc", "中", 2),
-                phrase(
-                    "tier",
-                    "custom:voice:skill:1420:ready:tier1~dddddddd",
-                    "阶",
-                    9,
-                ),
-                phrase("legacy", "custom:voice:skill:1420:ready", "旧", 9),
-            ],
-            ..VoiceCatalog::default()
-        };
-        let ids: Vec<&str> = slot_siblings(&catalog, "voice:skill:1420:ready", Some("current"))
-            .into_iter()
-            .map(|phrase| phrase.id.as_str())
-            .collect();
-        assert_eq!(ids, ["newer", "older"]);
     }
 }

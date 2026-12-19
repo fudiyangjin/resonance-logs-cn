@@ -203,13 +203,15 @@ describe("runtime snapshot delivery", () => {
     queuePolicy: "dropLowPriority" as const,
     rules: [],
     countdownPhraseIds: [],
+    countdownPhraseIdsByLanguage: { zhCn: [], jaJp: [], enUs: [] },
+    minimapCues: {},
   });
 
   it("serializes IPC and coalesces edits to the latest snapshot", async () => {
     vi.useFakeTimers();
     const pending = deferred<void>();
     const send = vi
-      .fn(async (_snapshot: VoiceRuntimeSnapshot) => {})
+      .fn<(snapshot: VoiceRuntimeSnapshot) => Promise<void>>(async () => {})
       .mockImplementationOnce(() => pending.promise);
     const lane = createVoiceSnapshotSync(send, vi.fn());
     lane.queue(snapshot(0.1));
@@ -224,10 +226,24 @@ describe("runtime snapshot delivery", () => {
     lane.dispose();
   });
 
+  it("does not defer a language change while catalog updates keep arriving", async () => {
+    vi.useFakeTimers();
+    const send = vi.fn<(snapshot: VoiceRuntimeSnapshot) => Promise<void>>(
+      async () => {},
+    );
+    const lane = createVoiceSnapshotSync(send, vi.fn());
+    for (let i = 0; i < 6; i++) {
+      lane.queue(snapshot(0.1));
+      await vi.advanceTimersByTimeAsync(10);
+    }
+    expect(send).toHaveBeenCalledOnce();
+    lane.dispose();
+  });
+
   it("retries a failed snapshot and deduplicates only successful delivery", async () => {
     vi.useFakeTimers();
     const send = vi
-      .fn(async (_snapshot: VoiceRuntimeSnapshot) => {})
+      .fn<(snapshot: VoiceRuntimeSnapshot) => Promise<void>>(async () => {})
       .mockRejectedValueOnce(new Error("IPC failed"));
     const lane = createVoiceSnapshotSync(send, vi.fn());
     lane.queue(snapshot(0.1));

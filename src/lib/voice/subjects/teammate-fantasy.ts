@@ -7,7 +7,8 @@ import {
   type VoiceBindingView,
   type VoiceSubjectAdapter,
 } from "../subject-types";
-import { skillAutoText } from "./skill";
+import { localeForVoiceLanguage } from "../voice-language";
+import { spokenText } from "./spoken-text";
 
 type TeammateFantasySubject = Extract<
   VoiceBindingSubject,
@@ -18,10 +19,11 @@ type TeammateFantasySubject = Extract<
 export function teammateFantasyLabel(
   view: VoiceBindingView,
   skillId: number,
+  locale = view.locale,
 ): string {
   return (
     view.monster.fantasyAliases?.[String(skillId)]?.trim() ||
-    resolveFantasyDisplayName(skillId, view.locale)
+    resolveFantasyDisplayName(skillId, locale)
   );
 }
 
@@ -56,14 +58,22 @@ export const teammateFantasyAdapter: VoiceSubjectAdapter<TeammateFantasySubject>
       `voice:teammateFantasy:${subject.skillId}:${eventKind}`,
     label: (view, subject) => teammateFantasyLabel(view, subject.skillId),
     events: (view, subject) => {
-      const name = teammateFantasyLabel(view, subject.skillId);
       return [
         {
           eventKind: "cast",
           labelKey: "voice.binding.event.cast",
           expiring: false,
           supportsTier: true,
-          autoText: () => `队友${skillAutoText(name, "cast")}`,
+          autoText: (_, _config, language) =>
+            spokenText(
+              language,
+              "voice.auto.teammateFantasy.cast",
+              teammateFantasyLabel(
+                view,
+                subject.skillId,
+                localeForVoiceLanguage(language),
+              ),
+            ),
         },
       ];
     },
@@ -97,5 +107,4 @@ export const teammateFantasyAdapter: VoiceSubjectAdapter<TeammateFantasySubject>
             event: { kind: "started" },
           }
         : null,
-    language: () => "zhCn",
   };

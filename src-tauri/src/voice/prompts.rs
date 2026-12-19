@@ -111,12 +111,18 @@ fn phrase_id(key: &str) -> String {
     format!("builtin_phrase_{}", stable_slug(key))
 }
 
-/// Catalog name of the phrase that speaks countdown digit `n` (manifest key
-/// `voice:countdown:{n}`). Looked up by name: the frontend may have created
-/// the phrase before a build that bundles its recording seeded it.
-#[must_use]
-pub(crate) fn countdown_phrase_name(n: u8) -> String {
-    managed_name(&format!("voice:countdown:{n}"))
+/// A single catalog name cannot represent simultaneous countdowns in
+/// different languages. Read the manifest directly for bundled digits.
+pub(crate) fn countdown_path(
+    app_handle: &AppHandle,
+    digit: u8,
+    language: VoiceLanguage,
+) -> VoiceResult<PathBuf> {
+    resolve_prompt_path(
+        app_handle,
+        &format!("voice:countdown:{digit}"),
+        locale_for_language(language),
+    )
 }
 
 fn locale_slug(locale: VoicePresetLocale) -> &'static str {
@@ -162,6 +168,52 @@ fn bundled_source(key: &str, locale: VoicePresetLocale) -> VoiceAssetSource {
 
 fn is_replaceable_by_bundled(source: &VoiceAssetSource) -> bool {
     matches!(source, VoiceAssetSource::BundledPrompt { .. })
+}
+
+/// A managed upsert must not relabel a user's WAV as another language.
+/// Keep its id, audio and text together under a language-specific name.
+/// On a switch back, the matching recording can reclaim the fixed name.
+/// The ':' separator deliberately avoids the old '~hash' startup repair.
+pub(super) fn select_recorded_language(
+    catalog: &mut VoiceCatalog,
+    name: &str,
+    language: VoiceLanguage,
+) {
+    if name.strip_prefix("auto:").and_then(entry).is_none() {
+        return;
+    }
+    let current = catalog
+        .phrases
+        .iter()
+        .position(|phrase| phrase.name == name);
+    if current.is_some_and(|i| catalog.phrases[i].language == language) {
+        return;
+    }
+    let saved_name = |language: VoiceLanguage| format!("{name}:{}", language.as_str());
+    let wanted = saved_name(language);
+    let saved = catalog
+        .phrases
+        .iter()
+        .position(|phrase| phrase.name == wanted && phrase.language == language);
+    if let Some(i) = current {
+        let phrase = &catalog.phrases[i];
+        if saved.is_none()
+            && !catalog.assets.iter().any(|asset| {
+                asset.phrase_id == phrase.id && !is_replaceable_by_bundled(&asset.source)
+            })
+        {
+            // A plain bundled prompt can switch in place.
+            return;
+        }
+        let mut previous = saved_name(phrase.language);
+        if catalog.phrases.iter().any(|other| other.name == previous) {
+            previous = format!("{previous}:{}", phrase.id);
+        }
+        catalog.phrases[i].name = previous;
+    }
+    if let Some(i) = saved {
+        catalog.phrases[i].name = name.to_owned();
+    }
 }
 
 /// Puts a seeded phrase back under its fixed `name`. A build that
@@ -339,6 +391,7 @@ pub(crate) fn sync_phrase(catalog: &mut VoiceCatalog, phrase_id: &str) -> Prompt
                 id: id.clone(),
                 phrase_id: phrase_id.to_string(),
                 source: bundled_source(&prompt.key, locale),
+                synthesis_language: Some(language_for_locale(locale)),
                 model_version: BUNDLED_MODEL_VERSION.to_string(),
                 params_fingerprint: format!("bundled-prompt-r{}", current_revision()),
                 created_at_ms: 0,
@@ -464,7 +517,7 @@ mod tests {
     fn every_countdown_digit_is_bundled_and_fits_inside_its_second() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("voice-prompts");
         for n in 1..=super::super::models::MAX_COUNTDOWN_FROM {
-            let name = countdown_phrase_name(n);
+            let name = managed_name(&format!("voice:countdown:{n}"));
             let prompt = MANIFEST
                 .prompts
                 .iter()

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { commands, type BptimerLanguage } from "$lib/bindings";
+  import { commands } from "$lib/bindings";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
-  import { getLocale, t } from "$lib/i18n/index.svelte";
+  import { t } from "$lib/i18n/index.svelte";
   import {
     fetchCalmVoice,
     fetchCloudVoices,
@@ -26,12 +26,6 @@
   import { pickAudioFile } from "./phrase-helpers";
   import VoiceOptionRow from "./voice-option-row.svelte";
 
-  const examples = {
-    zh: { label: "中文", text: "破甲还有两秒失效。" },
-    ja: { label: "日本語", text: "通常攻撃、あと二秒で使用可能。" },
-    en: { label: "English", text: "Armor break expires in two seconds." },
-  };
-  const locale = $derived(getLocale().slice(0, 2) as BptimerLanguage);
   const calm = { kind: "http", providerId: CLOUD_CALM } as const;
   const calmVoice = $derived(VOICE.calmVoice);
   const preset = { kind: "http", providerId: CLOUD_PRESET } as const;
@@ -54,7 +48,7 @@
     t(personalRevision ? "voice.cloud.replace" : "voice.cloud.upload"),
   );
 
-  async function work(task: () => Promise<void>, useCalm = false) {
+  async function work(task: () => Promise<void>) {
     if (blocked) return;
     busy = true;
     error = null;
@@ -67,15 +61,11 @@
         typeof e === "object" &&
         e &&
         "code" in e &&
-        (e.code === "voice_changed" || (useCalm && e.code === "unauthorized"))
+        e.code === "voice_changed"
       ) {
-        if (useCalm) {
-          await fetchCalmVoice(true).catch(() => {});
-        } else {
-          setCloudVoices(null);
-          await refreshVoiceStatus(true);
-          await fetchCloudVoices().catch(() => {});
-        }
+        setCloudVoices(null);
+        await refreshVoiceStatus(true);
+        await fetchCloudVoices().catch(() => {});
       }
     } finally {
       busy = false;
@@ -105,32 +95,6 @@
   onMount(() => {
     void refresh(false);
   });
-
-  async function preview(language: BptimerLanguage, providerId: string) {
-    const useCalm = providerId === CLOUD_CALM;
-    await work(async () => {
-      const owner = useCalm ? calmVoice?.owner : voices?.owner;
-      const revision = useCalm
-        ? calmVoice?.revision
-        : providerId === CLOUD_PERSONAL
-          ? personalRevision
-          : voices?.presets.find((item) => item.language === language)
-              ?.revision;
-      if (!owner || !revision) return;
-      const res = await runVoiceOperation(
-        { kind: "generating", cancelling: false },
-        () =>
-          commands.voiceBptimerPreview({
-            providerId,
-            revision,
-            owner,
-            language,
-            text: examples[language].text,
-          }),
-      );
-      if (res.status === "error") throw res.error;
-    }, useCalm);
-  }
 
   function ask(next: "upload" | "delete") {
     if (!voices || blocked) return;
@@ -166,31 +130,6 @@
   }
 </script>
 
-{#snippet previews(
-  providerId: string,
-  label: string,
-  languages: BptimerLanguage[],
-)}
-  {#if languages.length}
-    <div class="flex flex-wrap items-center gap-1">
-      <span class="text-foreground/75 mr-1 text-xs"
-        >{t("voice.binding.tryPlay")}</span
-      >
-      {#each languages as language (language)}
-        <button
-          type="button"
-          class={buttonClass}
-          disabled={blocked}
-          aria-label={`${t("voice.binding.tryPlay")} · ${label} · ${examples[language].label}`}
-          onclick={() => preview(language, providerId)}
-        >
-          {examples[language].label}
-        </button>
-      {/each}
-    </div>
-  {/if}
-{/snippet}
-
 <div class="space-y-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h3 class="text-sm font-medium">{t("voice.cloud.title")}</h3>
@@ -219,13 +158,6 @@
         >{calmError}</span
       >
     {/if}
-    {#snippet actions()}
-      {@render previews(
-        CLOUD_CALM,
-        t("voice.cloud.calm"),
-        calmVoice?.languages ?? [],
-      )}
-    {/snippet}
   </VoiceOptionRow>
   <VoiceOptionRow
     title={t("voice.cloud.preset")}
@@ -237,15 +169,7 @@
     selected={sameVoice(selected, preset)}
     disabled={blocked || !voices?.presets.length}
     onselect={() => setDefaultVoice(preset)}
-  >
-    {#snippet actions()}
-      {@render previews(
-        CLOUD_PRESET,
-        t("voice.cloud.preset"),
-        voices?.presets.map((item) => item.language) ?? [],
-      )}
-    {/snippet}
-  </VoiceOptionRow>
+  />
   <VoiceOptionRow
     title={t("voice.cloud.personal")}
     subtitle={t(
@@ -256,16 +180,6 @@
     onselect={() => setDefaultVoice(personal)}
   >
     {#snippet actions()}
-      {#if personalRevision}
-        <button
-          type="button"
-          class={buttonClass}
-          disabled={blocked}
-          onclick={() => preview(locale, CLOUD_PERSONAL)}
-        >
-          {t("voice.binding.tryPlay")}
-        </button>
-      {/if}
       <button
         type="button"
         class={buttonClass}

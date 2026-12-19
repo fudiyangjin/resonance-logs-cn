@@ -21,6 +21,7 @@ function emptyView(): VoiceBindingView {
     minimapCues: [],
     buffAliases: {},
     buffComposites: [],
+    defaultLanguage: "zhCn",
     locale: "zh-CN",
     t: (key) => key,
   };
@@ -294,7 +295,6 @@ describe("auto text golden values", () => {
   it("alerts follow the UI locale and are playable from bundled prompts", () => {
     const a = byKind("gameAlert");
     const subject = { kind: "gameAlert", alertKind: "matchReady" } as const;
-    expect(a.language({ ...emptyView(), locale: "en-US" })).toBe("enUs");
     const view = {
       ...emptyView(),
       alertConfigs: {

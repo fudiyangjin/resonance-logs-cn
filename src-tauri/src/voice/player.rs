@@ -17,39 +17,23 @@ use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_cha
 use std::time::{Duration, Instant};
 
 use log::warn;
-use rodio::source::SineWave;
-use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, Source};
+use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
 
 use super::error::{VoiceError, VoiceResult};
-use super::models::{CastDigit, CastPlayback, CountdownId, VoiceQueuePolicy};
+use super::models::{CastDigit, CastPlayback, CountdownId, PlaybackGuard, VoiceQueuePolicy};
 
 const MAX_QUEUE_LEN: usize = 8;
 const COMMAND_CHANNEL_CAPACITY: usize = 32;
 const POLL_INTERVAL: Duration = Duration::from_millis(60);
 
-/// Frequency/duration of the built-in fallback tone played when a cue's
-/// phrase has no generated (or missing-on-disk) audio, so a misconfigured
-/// or not-yet-generated rule is still audible instead of silently dropped.
-const FALLBACK_TONE_HZ: f32 = 880.0;
-const FALLBACK_TONE_DURATION: Duration = Duration::from_millis(160);
-const FALLBACK_TONE_FADE: Duration = Duration::from_millis(70);
-const FALLBACK_TONE_AMPLITUDE: f32 = 0.3;
-
-fn fallback_tone() -> impl Source<Item = f32> + Send + 'static {
-    SineWave::new(FALLBACK_TONE_HZ)
-        .take_duration(FALLBACK_TONE_DURATION)
-        .amplify(FALLBACK_TONE_AMPLITUDE)
-        .fade_out(FALLBACK_TONE_FADE)
-}
-
-/// A cue queued for playback. `wav_path` is `None` when the phrase has no
-/// generated (or missing-on-disk) audio; the worker then plays a short
-/// built-in tone instead of silently dropping the cue.
+/// Only resolved audio reaches the worker. The file can still disappear
+/// before playback, in which case this cue is skipped.
 #[derive(Debug, Clone)]
 pub struct QueuedCue {
     pub rule_id: String,
     pub priority: u8,
-    pub wav_path: Option<PathBuf>,
+    pub wav_path: PathBuf,
+    pub(crate) guard: PlaybackGuard,
     pub countdown: Option<Arc<CastPlayback>>,
     /// When the cue stops being worth playing (a lead cue whose moment has
     /// come); a cue still waiting in the queue by then is dropped. `None`
@@ -59,7 +43,8 @@ pub struct QueuedCue {
 
 impl QueuedCue {
     fn is_stale(&self, now: Instant) -> bool {
-        self.stale_at.is_some_and(|stale_at| now >= stale_at)
+        !self.guard.is_current()
+            || self.stale_at.is_some_and(|stale_at| now >= stale_at)
             || self
                 .countdown
                 .as_ref()
@@ -74,15 +59,16 @@ pub struct QueuedTick {
     pub countdown: CountdownId,
     pub cast: Option<CastDigit>,
     pub priority: u8,
-    /// `None` plays the built-in tone, like a cue without audio.
-    pub wav_path: Option<PathBuf>,
+    pub wav_path: PathBuf,
+    pub(crate) guard: PlaybackGuard,
     /// When the digit is no longer on its second.
     pub stale_at: Option<Instant>,
 }
 
 impl QueuedTick {
     fn can_play(&self, now: Instant) -> bool {
-        self.stale_at.is_none_or(|deadline| now < deadline)
+        self.guard.can_count_down()
+            && self.stale_at.is_none_or(|deadline| now < deadline)
             && self
                 .cast
                 .as_ref()
@@ -99,6 +85,7 @@ const COUNTDOWN_HOLD: Duration = Duration::from_millis(1_500);
 #[derive(Debug)]
 struct ActiveCountdown {
     id: CountdownId,
+    guard: PlaybackGuard,
     cast: Option<Arc<CastPlayback>>,
     priority: u8,
     last_at: Instant,
@@ -293,31 +280,23 @@ fn device_or_warn<'a>(
     device_sink.as_ref()
 }
 
-/// Appends the WAV at `wav_path` to `player`, or the fallback tone when
-/// there is none or it cannot be read.
-fn append_audio(
-    player: &Player,
-    wav_path: Option<&PathBuf>,
-    can_start: impl FnOnce() -> bool,
-) -> bool {
-    let source = wav_path.and_then(|path| {
-        let result = File::open(path)
-            .map_err(|e| e.to_string())
-            .and_then(|file| Decoder::new(BufReader::new(file)).map_err(|e| e.to_string()));
-        result
-            .inspect_err(|error| {
-                warn!(target: "app::voice", "cannot load cue wav {}: {error}", path.display());
-            })
-            .ok()
-    });
+/// Recheck after opening the file: the cue could have expired or its
+/// language could have changed while the decoder was being constructed.
+fn append_audio(player: &Player, path: &std::path::Path, can_start: impl FnOnce() -> bool) -> bool {
+    let decoded = File::open(path)
+        .map_err(|e| e.to_string())
+        .and_then(|file| Decoder::new(BufReader::new(file)).map_err(|e| e.to_string()));
+    let source = match decoded {
+        Ok(source) => source,
+        Err(error) => {
+            warn!(target: "app::voice", "cannot load cue wav {}: {error}", path.display());
+            return false;
+        }
+    };
     if !can_start() {
         return false;
     }
-    if let Some(source) = source {
-        player.append(source);
-    } else {
-        player.append(fallback_tone());
-    }
+    player.append(source);
     true
 }
 
@@ -344,9 +323,7 @@ impl CueOutput for RodioOutput {
             player.set_volume(volume);
             player
         });
-        append_audio(player, cue.wav_path.as_ref(), || {
-            !cue.is_stale(Instant::now())
-        })
+        append_audio(player, &cue.wav_path, || !cue.is_stale(Instant::now()))
     }
 
     /// A fresh player per digit, for the reason given on [`Self::stop`]:
@@ -358,9 +335,7 @@ impl CueOutput for RodioOutput {
         };
         let player = Player::connect_new(device_sink.mixer());
         player.set_volume(volume);
-        if !append_audio(&player, tick.wav_path.as_ref(), || {
-            tick.can_play(Instant::now())
-        }) {
+        if !append_audio(&player, &tick.wav_path, || tick.can_play(Instant::now())) {
             return false;
         }
         self.tick_player = Some(player);
@@ -388,6 +363,7 @@ struct WorkerState<O: CueOutput> {
     volume: f32,
     policy: VoiceQueuePolicy,
     playing_priority: Option<u8>,
+    playing_guard: PlaybackGuard,
     playing_countdown_phrase: Option<Arc<CastPlayback>>,
     /// Who holds the countdown track.
     countdown: Option<ActiveCountdown>,
@@ -403,6 +379,7 @@ impl<O: CueOutput> WorkerState<O> {
             volume: 1.0,
             policy: VoiceQueuePolicy::default(),
             playing_priority: None,
+            playing_guard: PlaybackGuard::default(),
             playing_countdown_phrase: None,
             countdown: None,
             stop_epoch: 0,
@@ -438,6 +415,7 @@ impl<O: CueOutput> WorkerState<O> {
         }
         self.countdown = Some(ActiveCountdown {
             id: tick.countdown,
+            guard: tick.guard,
             cast: tick.cast.map(|digit| digit.playback),
             priority: tick.priority,
             last_at: now,
@@ -498,7 +476,15 @@ impl<O: CueOutput> WorkerState<O> {
 
     fn play_now(&mut self, cue: QueuedCue) {
         let started = self.output.start(&cue, self.volume);
+        if started || !cue.is_stale(Instant::now()) {
+            cue.guard.set_phrase_available(started);
+        }
         self.playing_priority = started.then_some(cue.priority);
+        self.playing_guard = if started {
+            cue.guard
+        } else {
+            PlaybackGuard::default()
+        };
         self.playing_countdown_phrase = if started { cue.countdown } else { None };
     }
 
@@ -529,10 +515,30 @@ impl<O: CueOutput> WorkerState<O> {
     }
 
     fn record_completed_phrase(&mut self) {
-        if !self.is_playing()
-            && let Some(countdown) = self.playing_countdown_phrase.take()
+        if !self.is_playing() {
+            self.playing_guard = PlaybackGuard::default();
+            if let Some(countdown) = self.playing_countdown_phrase.take() {
+                countdown.finish_phrase();
+            }
+        }
+    }
+
+    /// Release only the tracks owned by a superseded binding. Pending
+    /// messages are checked again on arrival and when dequeued.
+    fn stop_superseded(&mut self) {
+        if !self.playing_guard.is_current() {
+            self.output.stop();
+            self.playing_guard = PlaybackGuard::default();
+            self.playing_priority = None;
+            self.playing_countdown_phrase = None;
+        }
+        if self
+            .countdown
+            .as_ref()
+            .is_some_and(|current| !current.guard.can_count_down())
         {
-            countdown.finish_phrase();
+            self.output.stop_ticks();
+            self.countdown = None;
         }
     }
 
@@ -541,6 +547,7 @@ impl<O: CueOutput> WorkerState<O> {
         self.output.stop_ticks();
         self.queue.clear();
         self.playing_priority = None;
+        self.playing_guard = PlaybackGuard::default();
         self.playing_countdown_phrase = None;
         self.countdown = None;
     }
@@ -605,6 +612,7 @@ fn sync_control<O: CueOutput>(state: &mut WorkerState<O>, control: &Mutex<Contro
         state.stop_all();
         state.stop_epoch = current.stop_epoch;
     }
+    state.stop_superseded();
     state.enabled = current.settings.enabled;
     state.policy = current.settings.policy;
     if state.volume != current.settings.volume {
@@ -673,7 +681,8 @@ mod tests {
             countdown: CountdownId(countdown),
             cast: None,
             priority,
-            wav_path: None,
+            wav_path: PathBuf::new(),
+            guard: PlaybackGuard::default(),
             stale_at: None,
         }
     }
@@ -689,7 +698,8 @@ mod tests {
         QueuedCue {
             rule_id: rule_id.to_string(),
             priority,
-            wav_path: None,
+            wav_path: PathBuf::new(),
+            guard: PlaybackGuard::default(),
             countdown: None,
             stale_at: None,
         }
@@ -715,6 +725,71 @@ mod tests {
     }
 
     #[test]
+    fn absent_corrupt_or_superseded_audio_never_appends_a_tone() {
+        // A detached rodio queue exercises the production decoder without a device.
+        let (player, _output) = Player::new();
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("voice-prompts");
+        assert!(!append_audio(&player, &root.join("missing.wav"), || true));
+        assert!(!append_audio(&player, &root.join("prompts.json"), || true));
+        let valid = root.join("countdown/1.ja-JP.wav");
+        assert!(!append_audio(&player, &valid, || false));
+        assert!(player.empty());
+        assert!(append_audio(&player, &valid, || true));
+        assert!(!player.empty());
+    }
+
+    #[test]
+    fn missing_phrase_suppresses_digits_until_the_cue_can_play_again() {
+        let mut state = WorkerState::new(FakeOutput::default());
+        state.enabled = true;
+        let binding = crate::voice::models::PlaybackBinding::default();
+        let digit = QueuedTick {
+            guard: binding.guard(),
+            ..tick(1, 9)
+        };
+        binding.guard().set_phrase_available(false);
+        state.handle_tick(digit.clone(), Instant::now());
+        assert!(state.output.ticks.is_empty());
+        state.handle_enqueue(QueuedCue {
+            guard: binding.guard(),
+            ..cue("recovered", 9)
+        });
+        state.handle_tick(digit, Instant::now());
+        assert_eq!(state.output.ticks, [1]);
+    }
+
+    #[test]
+    fn revoked_bindings_release_both_tracks_and_skip_pending_or_late_messages() {
+        let mut state = WorkerState::new(FakeOutput::default());
+        state.enabled = true;
+        let owner = crate::voice::models::PlaybackBinding::default();
+        let guard = owner.guard();
+        let old = QueuedCue {
+            guard: guard.clone(),
+            ..cue("old", 9)
+        };
+        let digit = QueuedTick {
+            guard,
+            ..tick(1, 9)
+        };
+        state.handle_enqueue(old.clone());
+        state.handle_tick(digit.clone(), Instant::now());
+        state.handle_enqueue(old.clone());
+        state.handle_enqueue(cue("other", 1));
+        drop(owner);
+        state.stop_superseded();
+        assert_eq!(state.output.stops, 1);
+        assert_eq!(state.output.tick_stops, 1);
+        state.handle_enqueue(old);
+        state.handle_tick(digit, Instant::now());
+        state.handle_tick(tick(2, 1), Instant::now());
+        state.advance_queue_if_idle();
+        assert_eq!(state.output.started, ["old", "other"]);
+        assert_eq!(state.output.ticks, [1, 2]);
+        assert!(state.queue.is_empty());
+    }
+
+    #[test]
     fn full_command_channel_drops_new_cue() {
         let (tx, rx) = sync_channel(1);
         let handle = PlayerHandle {
@@ -728,14 +803,16 @@ mod tests {
         let first = QueuedCue {
             rule_id: "first".to_string(),
             priority: 1,
-            wav_path: Some(PathBuf::from("first.wav")),
+            wav_path: PathBuf::from("first.wav"),
+            guard: PlaybackGuard::default(),
             countdown: None,
             stale_at: None,
         };
         let second = QueuedCue {
             rule_id: "second".to_string(),
             priority: 2,
-            wav_path: Some(PathBuf::from("second.wav")),
+            wav_path: PathBuf::from("second.wav"),
+            guard: PlaybackGuard::default(),
             countdown: None,
             stale_at: None,
         };
@@ -1055,7 +1132,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(start_ms));
             state.handle_enqueue(QueuedCue {
                 countdown: Some(playback.clone()),
-                wav_path: Some(phrase.clone()),
+                wav_path: phrase.clone(),
                 ..cue("cast", 1)
             });
             for n in (1..=8).rev() {
@@ -1071,7 +1148,7 @@ mod tests {
                             expires,
                             speak_before: expires.saturating_sub(n * 1_000).saturating_add(300),
                         }),
-                        wav_path: Some(wav_path),
+                        wav_path,
                         ..tick(1, 1)
                     },
                     now,

@@ -78,7 +78,7 @@
 2. 到 **{{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**；已经用其他音色生成过的播报，点 **用当前音色重新生成**。
 3. 这个选择会被记住，之后生成都会使用 Fish Audio，随时可以在 **{{ui:voice.tabs.voices}}** 中换回其他音色。
 
-每条短句按自己的语言选用对应一行的音色。界面是中文时，自动生成和自定义文本的播报都是中文短句，所以都会用中文那一行的音色。
+每条播报按自己的语言选择音色。要让大多数播报使用中文那一行，在 **{{ui:voice.tabs.overview}}** 里将 **{{ui:voice.overview.defaultLanguage}}** 设为 **{{ui:voice.language.zhCN}}**。
 
 ## 第 5 步：只给「蒂娜好了」换日文音色
 
@@ -87,11 +87,11 @@
 3. **{{ui:voice.binding.generationSource}}** 选「fish audio」，**{{ui:voice.binding.generationLanguage}}** 选 **{{ui:voice.language.jaJP}}**。
 4. 点击 **{{ui:voice.binding.generate}}**，生成后点 **{{ui:voice.binding.tryPlay}}**。
 
-这一条会使用日文那一行的 `{lang}` 和 `{voice}`，其他播报仍然按第 4 步的设置生成。**{{ui:voice.binding.source.auto}}** 的播报也能单独选 **{{ui:voice.binding.generationSource}}**，但只有 **{{ui:voice.binding.source.custom}}** 能改 **{{ui:voice.binding.generationLanguage}}**，所以这里用自定义文本；想改回来时，把 **{{ui:voice.binding.generationSource}}** 选回 **跟随默认**。
+这条播报会使用日文那一行的 `{voice}`。**{{ui:voice.binding.source.auto}}** 也可以单独选择日文。要恢复第 4 步的设置，请把 **{{ui:voice.binding.generationSource}}** 和 **{{ui:voice.binding.generationLanguage}}** 都选回「跟随默认」。
 
 ## 注意事项
 
 - 每条短句请求一次。文案中写了 `${阶数}` 时会展开成多条短句（每个阶数一条），请求次数也会相应增加，见 [幻想阶数占位符](../playback.md#幻想阶数占位符)。
 - 修改了音色 ID、`model`、请求体或 URL 后，用这个服务生成的音频会显示 **{{ui:voice.phrases.status.stale}}**，需要重新生成。只更换密钥不需要重新生成。
 - 批量生成时遇到 `HTTP 401` 或 `HTTP 402` 会立即停止，已经生成好的音频会保留。服务繁忙时返回的 `HTTP 429` / `HTTP 503` 会自动重试；如果经常出现，把 **{{ui:voice.http.form.concurrency}}** 改成 `1`。
-- 服务和密钥只保存在本机，不会随 [方案分享](../../app/examples/share-loadout.md) 导出。队友导入方案后，第 5 步那条播报的 **{{ui:voice.binding.generationSource}}** 会显示 **{{ui:voice.binding.generationUnavailable}}**，需要队友自己添加服务后重新选择。
+- [方案分享](../../app/examples/share-loadout.md) 会保留单条播报指定的语言。HTTP 服务和密钥只保存在本机。队友导入后会使用自己的默认音色，想用 Fish Audio 时需自行配置并选择服务。

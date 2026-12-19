@@ -12,18 +12,17 @@
     VoicePhraseMeta,
   } from "$lib/bindings";
   import * as Popover from "$lib/components/ui/popover/index.js";
-  import { t } from "$lib/i18n/index.svelte";
   import {
-    isGeneratable,
     languageLabel,
-    phraseTitle,
     VOICE_LANGUAGES,
-    type PhraseStatus,
-  } from "./phrase-helpers";
+  } from "$lib/voice/voice-actions.svelte";
+  import { t } from "$lib/i18n/index.svelte";
+  import { phraseTitle, type PhraseStatus } from "./phrase-helpers";
 
   interface Props {
     phrase: VoicePhraseMeta;
     status: PhraseStatus;
+    canGenerate: boolean;
     asset: VoiceAssetMeta | null;
     /** The voice of its audio; `null` while it has none. */
     voiceLabel: string | null;
@@ -52,6 +51,7 @@
   let {
     phrase,
     status,
+    canGenerate,
     asset,
     voiceLabel,
     managed,
@@ -79,6 +79,7 @@
     ready: "bg-emerald-500/15 text-emerald-500",
     stale: "bg-amber-500/15 text-amber-500",
     imported: "bg-sky-500/15 text-sky-500",
+    bundled: "bg-muted/50 text-muted-foreground",
     pending: "bg-muted/50 text-muted-foreground",
   };
 
@@ -114,10 +115,14 @@
     type="checkbox"
     aria-label={phraseTitle(phrase)}
     checked={selected}
-    disabled={locked || !isGeneratable(status)}
-    title={isGeneratable(status)
+    disabled={locked || !canGenerate}
+    title={canGenerate
       ? undefined
-      : t("voice.phrases.import.notGeneratable")}
+      : t(
+          status === "imported"
+            ? "voice.phrases.import.notGeneratable"
+            : "voice.voices.label.bundled",
+        )}
     onchange={ontoggle}
   />
 
@@ -166,7 +171,9 @@
             ? asset.source.originalFileName
             : undefined}
         >
-          {t(`voice.phrases.status.${status}`)}
+          {status === "bundled"
+            ? t("voice.voices.label.bundled")
+            : t(`voice.phrases.status.${status}`)}
           {#if asset && (status === "ready" || status === "imported")}
             · {asset.durationSec.toFixed(1)}s
           {/if}
@@ -174,7 +181,7 @@
       </div>
       <div class="text-muted-foreground truncate text-xs">
         {languageLabel(phrase.language)}
-        {#if voiceLabel}· {voiceLabel}{/if}
+        {#if voiceLabel && status !== "bundled"}· {voiceLabel}{/if}
         {#if !managed && phrase.text.trim()}· {phrase.name}{/if}
       </div>
     </div>
@@ -186,7 +193,7 @@
       </button>
     {/if}
 
-    {#if isGeneratable(status)}
+    {#if canGenerate}
       <button
         type="button"
         class={buttonClass}

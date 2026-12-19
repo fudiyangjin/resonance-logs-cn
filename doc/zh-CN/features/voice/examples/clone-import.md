@@ -17,7 +17,7 @@
 ## 第 2 步：新建或选择音色生成播报（预置或克隆）
 
 在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 的 **{{ui:voice.voices.title}}** 列表中：
-- 要使用本地预置音色，请选中 **{{ui:voice.voices.preset.title}}**。应用会根据当前界面语言自动选择音色。
+- 要使用本地预置音色，请选中 **{{ui:voice.voices.preset.title}}**。默认情况下，应用按每条播报或短句的语言自动选择对应的音色。
 - **新建克隆自己的音色**：点 **{{ui:voice.voices.addClone}}**，填写 **{{ui:voice.voices.clone.name}}**，点击 **{{ui:voice.voices.clone.pickReference}}** 选取一段 5～10 秒干净清晰的角色干声（WAV 格式，可按需勾选 **{{ui:voice.voices.clone.keepReference}}**），再点 **{{ui:voice.voices.clone.add}}**。新音色会成为默认音色；
 - 选好音色后，到 **{{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后生成。克隆音色在第一次生成时提取并保存。
 

@@ -4,6 +4,7 @@ import type { VoiceRuntimeSnapshot } from "$lib/bindings";
 export function createVoiceSnapshotSync(
   send: (snapshot: VoiceRuntimeSnapshot) => Promise<void>,
   reportError: (error: unknown) => void,
+  onApplied?: () => void,
 ) {
   let desired: { snapshot: VoiceRuntimeSnapshot; key: string } | null = null;
   let applied = "";
@@ -28,6 +29,7 @@ export function createVoiceSnapshotSync(
     try {
       await send(next.snapshot);
       applied = next.key;
+      onApplied?.();
       failures = 0;
     } catch (error) {
       failed = true;
@@ -46,9 +48,15 @@ export function createVoiceSnapshotSync(
   return {
     queue(snapshot: VoiceRuntimeSnapshot) {
       const key = JSON.stringify(snapshot);
+      // Catalog refreshes can arrive faster than the debounce window.
+      // They must never postpone silencing a rule until synthesis finishes.
+      if (desired?.key === key && (timer || sending)) return;
+      const retrying = failures > 0;
       desired = { snapshot, key };
       failures = 0;
-      if (key !== applied) schedule(50);
+      if (key === applied) {
+        if (!sending) onApplied?.();
+      } else if (!timer || retrying) schedule(50);
     },
     dispose() {
       disposed = true;

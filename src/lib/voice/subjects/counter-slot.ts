@@ -1,8 +1,10 @@
+import type { VoiceLanguage } from "$lib/bindings";
 import {
   ensureCounterVoiceConfigs,
   ensurePresetCounterVoiceConfigs,
   type CounterSlotVoiceConfig,
 } from "$lib/settings-store";
+import { findCounterRule } from "$lib/skill-mappings";
 import {
   counterSlotLabel,
   counterSlotSupportsExpiry,
@@ -21,6 +23,8 @@ import {
   type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
+import { localeForVoiceLanguage, spokenSeconds } from "../voice-language";
+import { spokenText } from "./spoken-text";
 
 export type { CounterEventKind } from "../association";
 
@@ -34,10 +38,16 @@ export function counterAutoText(
   label: string,
   event: CounterEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
   return event === "threshold"
-    ? `${label}已达到目标`
-    : `${label}还有${secondsBefore}秒`;
+    ? spokenText(language, "voice.auto.threshold", label)
+    : spokenText(
+        language,
+        "voice.auto.expiring",
+        label,
+        spokenSeconds(secondsBefore, language),
+      );
 }
 
 type CounterSubject = Extract<VoiceBindingSubject, { kind: "counterSlot" }>;
@@ -72,7 +82,16 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
     const rule = ruleFor(view.skillProfile, subject.ruleId);
     const slot = rule ? findCounterVoiceSlot(rule, subject.slotId) : undefined;
     if (!rule || !slot) return [];
-    const label = counterSlotLabel(rule, subject.slotId);
+    const label = (language?: VoiceLanguage) => {
+      const preset =
+        rule.origin === "preset"
+          ? findCounterRule(rule.ruleId, localeForVoiceLanguage(language))
+          : undefined;
+      return counterSlotLabel(
+        preset ? { ...rule, name: preset.name } : rule,
+        subject.slotId,
+      );
+    };
     const events: VoiceEventSpec[] = [];
     if (counterSlotSupportsThreshold(slot)) {
       events.push({
@@ -80,7 +99,8 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
         labelKey: "voice.binding.event.threshold",
         expiring: false,
         supportsTier: false,
-        autoText: () => counterAutoText(label, "threshold"),
+        autoText: (_, _config, language) =>
+          counterAutoText(label(language), "threshold", undefined, language),
       });
     }
     if (counterSlotSupportsExpiry(slot)) {
@@ -89,7 +109,8 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
         labelKey: "voice.binding.event.expiring",
         expiring: true,
         supportsTier: false,
-        autoText: (s) => counterAutoText(label, "expiring", s),
+        autoText: (s, _config, language) =>
+          counterAutoText(label(language), "expiring", s, language),
       });
     }
     return events;
@@ -174,5 +195,4 @@ export const counterSlotAdapter: VoiceSubjectAdapter<CounterSubject> = {
         return null;
     }
   },
-  language: () => "zhCn",
 };

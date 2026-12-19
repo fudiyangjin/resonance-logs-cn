@@ -891,7 +891,7 @@ fn nonnegative_int_attr(entity: &EntityState, attr_id: i32) -> Option<u128> {
 fn sync_voice_service_settings(app: &AppHandle, snapshot: &VoiceRuntimeSnapshot) {
     if let Some(service) = app.try_state::<crate::voice::VoiceService>() {
         service.apply_runtime_settings(snapshot.enabled, snapshot.volume, snapshot.queue_policy);
-        service.set_countdown_phrases(&snapshot.countdown_phrase_ids);
+        service.set_playback_bindings(snapshot);
     }
 }
 

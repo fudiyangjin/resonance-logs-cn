@@ -242,6 +242,37 @@ describe("selectedVoice / selectionFor", () => {
 });
 
 describe("expectedVoice / voiceMismatch", () => {
+  it("chooses a matching preset only when following the automatic local voice", () => {
+    const japanese = { kind: "preset", locale: "ja-JP" };
+    expect(expectedVoice({ source: "auto" }, zhPreset, "jaJp")).toEqual(
+      japanese,
+    );
+    expect(
+      expectedVoice(
+        { source: "custom", text: "合図", language: "jaJp" },
+        zhPreset,
+      ),
+    ).toEqual(japanese);
+    expect(
+      expectedVoice(
+        {
+          source: "auto",
+          generationSource: { mode: "preset", locale: "zh-CN" },
+        },
+        zhPreset,
+        "jaJp",
+      ),
+    ).toEqual(zhPreset);
+    const voices: VoiceIdentity[] = [
+      { kind: "clone", profileId: "p" },
+      { kind: "cloneDraft" },
+      { kind: "fineTuned", modelSha256: "m" },
+      { kind: "http", providerId: "h" },
+    ];
+    for (const voice of voices)
+      expect(expectedVoice({ source: "auto" }, voice, "jaJp")).toEqual(voice);
+  });
+
   it("uses a binding's pinned voice, else the default", () => {
     const defaultVoice: VoiceIdentity = { kind: "clone", profileId: "p_user" };
     expect(expectedVoice({ source: "auto" }, defaultVoice)).toBe(defaultVoice);
@@ -281,6 +312,21 @@ describe("expectedVoice / voiceMismatch", () => {
 });
 
 describe("entryVoiceState", () => {
+  it("keeps the library language visible but hides audio synthesized in another language", () => {
+    const edited = createVoiceLookup(
+      {
+        ...catalog,
+        assets: catalog.assets.map((item) => ({
+          ...item,
+          synthesisLanguage: "jaJp",
+        })),
+      },
+      { cloneDraft: null, translate: (key) => key },
+    );
+    expect(edited.phrase("a")?.language).toBe("zhCn");
+    expect(edited.activeVoiceOf("a")).toBeNull();
+  });
+
   const lookup = createVoiceLookup(catalog, {
     cloneDraft: null,
     translate: (key, params) => `${key}:${JSON.stringify(params ?? {})}`,
@@ -310,16 +356,18 @@ describe("entryVoiceState", () => {
     ).toEqual({ done: 2, total: 7, voice: "mixed", mismatched: true });
   });
 
-  it("treats an alert's bundled line as ready", () => {
-    expect(
+  it("waits for the matching alert recording before marking a bundled line ready", () => {
+    const alert = (phraseIds: string[]) =>
       entryVoiceState({
-        phraseIds: [],
+        phraseIds,
         expectedCount: 1,
         bundledFallback: true,
         expected: zhPreset,
-        activeVoiceOf: lookup.activeVoiceOf,
-      }),
-    ).toEqual({
+        activeVoiceOf: (id) => (id === "matching" ? { kind: "bundled" } : null),
+      });
+    expect(alert([]).done).toBe(0);
+    expect(alert(["pending"]).done).toBe(0);
+    expect(alert(["matching"])).toEqual({
       done: 1,
       total: 1,
       voice: { kind: "bundled" },

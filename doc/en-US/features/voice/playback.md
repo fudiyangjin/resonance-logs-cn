@@ -39,22 +39,22 @@ Some buffs are applied by a fantasy, and the source fantasy has a tier from **0 
 | `${阶数}` | Chinese form |
 | `${remodelLevel}` | Equivalent to the above; easier to type on an English keyboard |
 
-The app only recognizes these two exact tokens (in any UI language). The placeholder is always replaced with the tier number followed by the Chinese tier character 阶 (for example `5阶`), whatever the UI language is. For example, with the custom text "Tina${remodelLevel} active", when your Tina is tier 5 the announcement is "Tina5阶 active". Preview the line to check how your voice pronounces it.
+Use either token exactly as shown. At tier 5 it expands to `Tier 5` in English, `5階` in Japanese or `5阶` in Chinese, according to the announcement language. For example, “Tina ${remodelLevel} active” becomes “Tina Tier 5 active” in English. The other words stay as written.
 
-- It only works in the "On gain / On expiry" events of **Live Monitor Buff** and **Monster Buff**, and in **{{ui:voice.binding.event.cast}}** of [teammate fantasies](../monster/status.md#teammate-cast-voice). "x seconds left", counters, Boss DBM and dungeon mechanics do not expand the tier.
+- The placeholder works on gain and expiry for **Live Monitor Buff** and **Monster Buff**, on **{{ui:voice.binding.event.stacks}}** for your own buffs and on **{{ui:voice.binding.event.cast}}** for [teammate fantasies](../monster/status.md#teammate-cast-voice). Timed warnings, counters, Boss DBM and dungeon mechanics do not expand the tier.
 - The app generates one audio clip for each tier 0–5, plus a fallback line with the placeholder removed, which is used when the tier cannot be determined.
 - **Preview** plays the tier 5 example (or the highest tier without a voice of its own, when tier 5 has one); in real combat the audio is picked according to the tier detected at that moment.
 - After editing the text, remember to click **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.overview}}**.
 
 ### Different voices by tier
 
-Once one of the events above is on, **{{ui:voice.binding.tierRanges.add}}** appears below it. Each row picks a range of tiers and what those tiers say: the automatic line, custom text (which may also use the placeholder) or a phrase library reference. Each row has its own voice, generate and preview buttons.
+Once one of the events above is on, **{{ui:voice.binding.tierRanges.add}}** appears below it. Each row picks a range of tiers and what those tiers say: the automatic line, custom text (which may also use the placeholder) or a phrase library reference. You can generate and preview each row separately. Automatic and custom lines have their own language and voice settings. “Use default” follows the global announcement language.
 
 For example, to say "Tina is up" at tiers 0–4 and "Max Tina" at tier 5: set the voice above to "Tina is up", then add a row "Tier 5 to Tier 5" with "Max Tina".
 
-- Rows never overlap. A tier no row covers, and an unknown tier, plays the voice above.
+- Rows never overlap. A tier no row covers, and an unknown tier, plays the voice above. If a row applies but its selected language has no audio yet, that tier stays silent.
 - Row text without the placeholder is one audio clip for all its tiers; with it, one clip per tier.
-- The tier is taken when the buff appears or disappears, or when the teammate casts. A buff refreshed by a higher tier while it is still up is not announced again.
+- The tier is taken when the buff appears, gains stacks or expires, or when the teammate casts. A buff refreshed by a higher tier while it is still up does not trigger another gain announcement.
 - Exported loadouts and shared schemes carry the rows.
 
 Buffs whose source fantasy tier can be detected are also shown as "Name | Tier n" in the overlay, whether or not voice is configured. For a complete example, see [Example: Voice alert when Tina's CD is ready](../monitor/examples/tina-cd.md).
@@ -69,7 +69,7 @@ Buffs whose source fantasy tier can be detected are also shown as "Name | Tier n
 | **{{ui:voice.alerts.readyCheck.title}}** | The party leader starts a ready check | {{ui:voice.alerts.autoText.readyCheck}} |
 | **{{ui:voice.alerts.teamVote.title}}** | The party starts a vote to enter the dungeon | {{ui:voice.alerts.autoText.teamVote}} |
 
-The app comes with built-in preset audio for these three notifications that matches the app language, working out of the box without installing a model or generating audio. Generating audio is only needed when using custom phrases. Match alerts also require **{{ui:voice.overview.enabled}}** to be on.
+All three alerts include recordings in English, Japanese and Chinese. Turn on **{{ui:voice.overview.enabled}}** and choose **{{ui:voice.binding.generationLanguage}}** for each preset alert. The recordings work immediately without a model. Generate audio first if you change to custom text.
 
 ## Examples
 

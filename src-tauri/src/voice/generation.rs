@@ -517,7 +517,7 @@ impl VoiceService {
                 .map_err(|error| VoiceError::io_at("create", &output_dir, error))?;
             let output_path =
                 catalog::asset_wav_path(&self.inner.voice_root, &phrase.id, &asset_id);
-            phrase_by_item_id.insert(asset_id.clone(), phrase.id.clone());
+            phrase_by_item_id.insert(asset_id.clone(), (phrase.id.clone(), phrase.language));
             output_paths.insert(asset_id.clone(), output_path.clone());
             fingerprints.insert(
                 asset_id.clone(),
@@ -572,7 +572,7 @@ impl VoiceService {
             if !item.ok {
                 continue;
             }
-            let Some(phrase_id) = phrase_by_item_id.get(&item.id).cloned() else {
+            let Some((phrase_id, language)) = phrase_by_item_id.get(&item.id).cloned() else {
                 continue;
             };
             let expected_path = output_paths
@@ -589,6 +589,7 @@ impl VoiceService {
                 id: item.id.clone(),
                 phrase_id,
                 source: asset_source.clone(),
+                synthesis_language: Some(language),
                 model_version: generation_model_version.clone(),
                 params_fingerprint: fingerprints.get(&item.id).cloned().unwrap_or_default(),
                 created_at_ms: now_ms(),

@@ -11,9 +11,6 @@
   import { commands, type VoiceLanguage } from "$lib/bindings";
   import { t } from "$lib/i18n/index.svelte";
   import {
-    generationBackendPreference,
-    runVoiceGeneration,
-    generateCloud,
     generationBlocked,
     runVoiceOperation,
     savedGenerationSource,
@@ -26,9 +23,11 @@
     isCloudGeneration,
   } from "$lib/voice/generation-source";
   import { parseManagedPhraseName } from "$lib/voice/phrase-key";
+  import { currentPlaybackIds } from "$lib/voice/sync.svelte";
   import { buildVoiceGcViews } from "$lib/voice/view";
   import {
-    currentDefaultVoice,
+    defaultVoiceLabel,
+    generateTargets,
     currentVoiceLookup,
     defaultVoiceProblem,
     describeOutcome,
@@ -36,17 +35,13 @@
   import { openVoiceTab } from "$lib/voice/voice-page.svelte";
 
   import PhraseCreateForm from "./phrase-create-form.svelte";
-  import { isGeneratable, phraseStatus, pickAudioFile } from "./phrase-helpers";
+  import { phraseStatus, pickAudioFile } from "./phrase-helpers";
   import PhraseRow from "./phrase-row.svelte";
 
   const status = $derived(VOICE.status);
   const phrases = $derived(status?.catalog.phrases ?? []);
-  const assetsById = $derived(
-    new Map((status?.catalog.assets ?? []).map((asset) => [asset.id, asset])),
-  );
   const operationActive = $derived(VOICE.operation.kind !== "idle");
   const lookup = $derived(currentVoiceLookup());
-  const defaultVoice = $derived(currentDefaultVoice());
   /** Why the default voice can't generate right now, if it can't. */
   const source = $derived(savedGenerationSource());
   const blocked = $derived(defaultVoiceProblem());
@@ -65,14 +60,13 @@
 
   const rows = $derived(
     phrases.map((phrase) => {
-      const asset = phrase.activeAssetId
-        ? (assetsById.get(phrase.activeAssetId) ?? null)
-        : null;
+      const asset = lookup.activeAssetOf(phrase.id);
       const voice = lookup.activeVoiceOf(phrase.id);
       return {
         phrase,
         asset,
         status: phraseStatus(asset),
+        canGenerate: lookup.canGenerate(phrase.id),
         managed: parseManagedPhraseName(phrase.name) !== null,
         voiceLabel: voice ? lookup.label(voice) : null,
       };
@@ -93,9 +87,7 @@
   // Selection only holds phrases that exist and can be generated.
   $effect(() => {
     const valid = new Set(
-      rows
-        .filter((row) => isGeneratable(row.status))
-        .map((row) => row.phrase.id),
+      rows.filter((row) => row.canGenerate).map((row) => row.phrase.id),
     );
     for (const id of selectedIds) if (!valid.has(id)) selectedIds.delete(id);
   });
@@ -106,7 +98,7 @@
     classifyOrphanPhrases(
       phrases,
       status?.catalog.assets ?? [],
-      collectVoicePhraseRefs(buildVoiceGcViews()),
+      collectVoicePhraseRefs(buildVoiceGcViews(), currentPlaybackIds()),
     ),
   );
   let gcConfirmOpen = $state(false);
@@ -119,30 +111,21 @@
     if (!source || phraseIds.length === 0) return;
     error = null;
     message = null;
-    if (isCloudGeneration(source)) {
-      const names = new Map(phrases.map((item) => [item.id, item.name]));
-      const outcome = await generateCloud(
-        phraseIds.map((id) => ({
-          providerId: source.providerId,
-          name: names.get(id) ?? "",
-          phraseId: id,
-        })),
-        priority,
-      );
-      message = describeOutcome(outcome);
-      return;
-    }
-    const summary = await runVoiceGeneration({
-      source,
-      phraseIds,
-      backendPreference: generationBackendPreference(),
-    });
-    message = describeOutcome({
-      completed: summary?.completed ?? 0,
-      failed: summary?.failed ?? 0,
-      skipped: 0,
-      error: VOICE.generationError,
-    });
+    const outcome = await generateTargets(
+      phraseIds.map((phraseId) => ({
+        binding: { source: "phrase", phraseId },
+        phrases: [],
+      })),
+      undefined,
+      priority,
+    );
+    message = describeOutcome(outcome);
+  }
+
+  async function preview(phraseId: string) {
+    error = null;
+    const result = await commands.voiceTestTrigger(phraseId);
+    if (result.status === "error") error = voiceErrorMessage(result.error);
   }
 
   async function generateOne(phraseId: string) {
@@ -221,7 +204,7 @@
 
   function selectVisible() {
     for (const row of visibleRows) {
-      if (isGeneratable(row.status)) selectedIds.add(row.phrase.id);
+      if (row.canGenerate) selectedIds.add(row.phrase.id);
     }
   }
 </script>
@@ -359,7 +342,7 @@
         >
           <SparklesIcon class="h-4 w-4" />
           {t("voice.phrases.generate.withVoice", {
-            voice: lookup.label(defaultVoice),
+            voice: defaultVoiceLabel(),
           })}
         </button>
       </div>
@@ -391,6 +374,7 @@
           <PhraseRow
             phrase={row.phrase}
             status={row.status}
+            canGenerate={row.canGenerate}
             asset={row.asset}
             voiceLabel={row.voiceLabel}
             managed={row.managed}
@@ -405,7 +389,7 @@
                 selectedIds.delete(row.phrase.id);
               else selectedIds.add(row.phrase.id);
             }}
-            onplay={() => void commands.voiceTestTrigger(row.phrase.id)}
+            onplay={() => preview(row.phrase.id)}
             ongenerate={() => generateOne(row.phrase.id)}
             onimport={() => importFor(row.phrase.id)}
             onsave={(name, text, language) =>

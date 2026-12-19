@@ -642,6 +642,16 @@ export function findCounterRule(
   return getCounterRules(locale).find((rule) => rule.ruleId === ruleId);
 }
 
+/** Check the override itself, since translated names can equal the original. */
+export function hasCounterRuleTranslation(
+  ruleId: number,
+  locale: AppLocale,
+): boolean {
+  return Boolean(
+    normalizeDisplayText(getCounterRuleOverrides(locale).get(ruleId)?.name),
+  );
+}
+
 export function getCounterDisplayLabel(
   entry: CounterDisplayLabelInput,
   locale = getLocale(),
@@ -1037,7 +1047,8 @@ export function getDutySkills(locale = getLocale()): DutySkillDefinition[] {
   const cached = DUTY_SKILLS_BY_LOCALE.get(locale);
   if (cached) return cached;
   const overrides = mapByNumber(
-    getLocaleConfig<Partial<SkillDisplayInfo>[]>(locale, "duty_skills.json") ?? [],
+    getLocaleConfig<Partial<SkillDisplayInfo>[]>(locale, "duty_skills.json") ??
+      [],
     (item) => numberKey(item.skillId),
   );
   const localized = DUTY_SKILLS.map((skill) => ({
@@ -1116,5 +1127,33 @@ export function findAnySkillByBaseId(
     findSkillById(classKey, skillId, locale) ??
     findDutySkill(skillId, locale) ??
     findResonanceSkill(skillId, locale)
+  );
+}
+
+/** Match the same class / duty / resonance priority as findAnySkillByBaseId. */
+export function hasSkillTranslation(
+  classKey: string,
+  skillId: number,
+  locale: AppLocale,
+): boolean {
+  if (findSkillById(classKey, skillId, locale)) {
+    const skills = getClassConfigOverrides(locale).get(classKey)?.skills;
+    return Boolean(
+      normalizeDisplayText(skills?.find((s) => s.skillId === skillId)?.name),
+    );
+  }
+  if (findDutySkill(skillId, locale)) {
+    const skills = getLocaleConfig<Partial<SkillDisplayInfo>[]>(
+      locale,
+      "duty_skills.json",
+    );
+    return Boolean(
+      normalizeDisplayText(skills?.find((s) => s.skillId === skillId)?.name),
+    );
+  }
+  return Boolean(
+    normalizeDisplayText(
+      getResonanceSkillOverrides(locale).get(skillId)?.NameDesign,
+    ),
   );
 }

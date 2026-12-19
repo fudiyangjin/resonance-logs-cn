@@ -112,8 +112,8 @@ const settingsModule = mock(`
   export const resolveVoicePriority = x => x;
 `);
 const cloudSpeech = await moduleAt("./bptimer-speech.ts", {
-  "./bptimer-labels": mock("export const spokenGameName=(k,i,l,name)=>name;"),
   "./phrase-key": await moduleAt("./phrase-key.ts", {
+    "./voice-language": await moduleAt("./voice-language.ts", {}),
     "./tier-ranges": await moduleAt("./tier-ranges.ts", {}),
   }),
 });
@@ -121,6 +121,7 @@ const storeUrl = await moduleAt("../stores/voice-store.svelte.ts", {
   "@tauri-apps/api/event": mock(
     "export const listen=async(name,fn)=>{ if (name==='bptimer-voices-changed') globalThis.voiceTest.identityChanged=fn; };",
   ),
+  "$lib/voice/voice-language": await moduleAt("./voice-language.ts", {}),
   "$lib/voice/bptimer-speech": cloudSpeech,
   "$lib/voice/bptimer-queue": await moduleAt("./bptimer-queue.ts", {}),
   "$lib/api": mock(
@@ -155,8 +156,12 @@ const syncUrl = await moduleAt("./sync.svelte.ts", {
   "./phrase-key": mock('export const voiceLanguageForLocale = () => "zhCn";'),
   "./phrase-resolver": await moduleAt("./phrase-resolver.ts", {}),
   "./snapshot-sync": await moduleAt("./snapshot-sync.ts", {}),
+  "./phrase-index": await moduleAt("./phrase-index.ts", {}),
   "./compile": mock(`
     export const collectBindings = v => v;
+    export const countdownLanguages = () => [];
+    export const createPlaybackHistory = () => () => new Map();
+    export const compileMinimapCues = () => ({});
     export const phraseRequests = b => b;
     export const compileVoiceRules = (b, index) => b.flatMap(r => index[r.name] ? [{ id: r.name, phraseId: index[r.name].phraseId }] : []);
   `),

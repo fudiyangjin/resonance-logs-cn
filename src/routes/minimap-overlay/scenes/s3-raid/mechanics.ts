@@ -124,81 +124,82 @@ const voiceCueIds = {
 } as const;
 
 export const S3_RAID_VOICE_CUES: MinimapVoiceCueDef[] = [
-  { id: voiceCueIds.phase, labelKey: textKeys.phase, autoText: "相位变化" },
+  {
+    id: voiceCueIds.phase,
+    labelKey: textKeys.phase,
+    autoTextKey: "voice.cue.s3Raid.phase.group",
+  },
   {
     id: voiceCueIds.phaseMirage,
     labelKey: textKeys.phaseMirage,
-    autoText: "相位映射",
+    autoTextKey: "voice.cue.s3Raid.phaseMirage",
   },
   {
     id: voiceCueIds.share,
     labelKey: textKeys.shareGroup,
-    autoText: "分摊衰减分散",
+    autoTextKey: "voice.cue.s3Raid.shareGroup",
   },
   {
     id: voiceCueIds.mirageShare,
     labelKey: textKeys.mirageShareGroup,
-    autoText: "幻想分摊衰减分散",
+    autoTextKey: "voice.cue.s3Raid.mirageShareGroup",
   },
   {
     id: voiceCueIds.causalJump,
     labelKey: textKeys.causalJumpGroup,
-    autoText: "因果折跃",
+    autoTextKey: "voice.cue.s3Raid.causalJump.group",
   },
   {
     id: voiceCueIds.killMark,
     labelKey: textKeys.killMarkGroup,
-    autoText: "累刎宣告",
   },
   {
     id: voiceCueIds.killMarkMirage,
     labelKey: textKeys.killMarkMirageGroup,
-    autoText: "幻想累刎宣告",
+    autoTextKey: "voice.cue.s3Raid.killMark.mirageGroup",
   },
   {
     id: voiceCueIds.presetReturn,
     labelKey: textKeys.presetReturn,
-    autoText: "预置的归途",
+    autoTextKey: "voice.cue.s3Raid.presetReturn.group",
   },
   {
     id: voiceCueIds.electromagneticPulse,
     labelKey: textKeys.electromagneticPulseGroup,
-    autoText: "电磁脉冲点名",
+    autoTextKey: "voice.cue.s3Raid.electromagneticPulse.group",
   },
   {
     id: voiceCueIds.shareMirage,
     labelKey: textKeys.shareMirageGroup,
-    autoText: "分摊幻分摊",
+    autoTextKey: "voice.cue.s3Raid.shareMirage.group",
   },
   {
     id: voiceCueIds.normalDecay,
     labelKey: textKeys.normalDecayGroup,
-    autoText: "普通衰减点名",
+    autoTextKey: "voice.cue.s3Raid.normalDecay.group",
   },
   {
     id: voiceCueIds.hitOrder,
     labelKey: textKeys.hitOrderGroup,
-    autoText: "打击顺序",
   },
   {
     id: voiceCueIds.pinball,
     labelKey: textKeys.pinballGroup,
-    autoText: "弹球",
   },
   {
     id: voiceCueIds.ringInner,
     labelKey: "minimap.s3Raid.electromagneticRing.inner",
-    autoText: "内",
+    autoTextKey: "voice.cue.s3Raid.electromagneticRing.inner",
   },
   {
     id: voiceCueIds.ringMid,
     labelKey: "minimap.s3Raid.electromagneticRing.mid",
-    autoText: "中",
+    autoTextKey: "voice.cue.s3Raid.electromagneticRing.mid",
   },
   {
     id: voiceCueIds.ringOuter,
     labelKey: "minimap.s3Raid.electromagneticRing.outer",
-    autoText: "外",
+    autoTextKey: "voice.cue.s3Raid.electromagneticRing.outer",
   },
 ];
 

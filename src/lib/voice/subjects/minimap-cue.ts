@@ -1,5 +1,6 @@
-import type { VoiceLanguage } from "$lib/bindings";
+import { translateForLocale } from "$lib/i18n/index.svelte";
 import { ensureMechanicVoiceConfigs } from "$lib/settings-store";
+import { localeForVoiceLanguage } from "../voice-language";
 import type {
   VoiceBindingSubject,
   VoiceSubjectAdapter,
@@ -11,14 +12,9 @@ export function minimapCueRuleKey(cueId: string): string {
   return `voice:minimapCue:${cueId}`;
 }
 
-/** Cue phrases are spoken by the Chinese voice (the HUD names them too). */
-export const MINIMAP_CUE_LANGUAGE: VoiceLanguage = "zhCn";
-
 /**
- * Minimap mechanic cues are judged and played by the HUD itself
- * (`minimap-voice.svelte.ts`), so this adapter only owns configuration,
- * naming and the overview; `runtime: "frontend"` keeps it out of the
- * compiled rule set.
+ * The HUD decides when to fire. The main window supplies the resolved
+ * phrase for each cue in the runtime snapshot.
  */
 export const minimapCueAdapter: VoiceSubjectAdapter<MinimapCueSubject> = {
   kind: "minimapCue",
@@ -46,7 +42,13 @@ export const minimapCueAdapter: VoiceSubjectAdapter<MinimapCueSubject> = {
         labelKey: "voice.binding.event.onCast",
         expiring: false,
         supportsTier: false,
-        autoText: () => cue?.autoText ?? "",
+        autoText: (_, _config, language = view.defaultLanguage) =>
+          cue
+            ? translateForLocale(
+                localeForVoiceLanguage(language),
+                cue.autoTextKey ?? cue.labelKey,
+              )
+            : "",
       },
     ];
   },
@@ -67,5 +69,4 @@ export const minimapCueAdapter: VoiceSubjectAdapter<MinimapCueSubject> = {
     }));
   },
   trigger: () => null,
-  language: () => MINIMAP_CUE_LANGUAGE,
 };

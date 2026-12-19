@@ -22,11 +22,13 @@ import {
   type VoiceCatalog,
   type VoiceCommandError,
   type VoiceGenerateRequestDto,
+  type VoiceLanguage,
   type VoiceOperationState,
   type VoicePhraseMeta,
   type VoiceStatus,
 } from "$lib/bindings";
 import { getLocale, t } from "$lib/i18n/index.svelte";
+import { localeForVoiceLanguage } from "$lib/voice/voice-language";
 import {
   SETTINGS,
   type VoiceGenerationBackendSetting,
@@ -88,6 +90,7 @@ export interface VoiceState {
   statusLoading: boolean;
   error: string | null;
   phraseError: string | null;
+  snapshotError: string | null;
   operation: VoiceOperationState;
 
   downloadActive: boolean;
@@ -118,6 +121,7 @@ export const VOICE = $state<VoiceState>({
   statusLoading: false,
   error: null,
   phraseError: null,
+  snapshotError: null,
   operation: { kind: "idle" },
 
   downloadActive: false,
@@ -152,7 +156,14 @@ export function mergeVoicePhrase(phrase: VoicePhraseMeta): void {
   const phrases = VOICE.status.catalog.phrases;
   const index = phrases.findIndex((entry) => entry.id === phrase.id);
   if (index < 0) phrases.push(phrase);
-  else phrases[index] = phrase;
+  else if (
+    phrases.some((entry, i) => i > index && entry.name === phrase.name)
+  ) {
+    // A replaced recording may keep its ID under the old name until refresh.
+    // The last entry for a name wins in the playback index.
+    phrases.splice(index, 1);
+    phrases.push(phrase);
+  } else phrases[index] = phrase;
   catalogRevision++;
 }
 
@@ -209,8 +220,16 @@ function applyReconciledVoiceSettings(catalog: VoiceCatalog) {
   if (voiceGone) state.selectedSource = "preset";
 }
 
+/** The automatically selected preset follows the utterance, including a library phrase. */
+export function currentPresetLocale(language?: VoiceLanguage) {
+  const selected = language ?? SETTINGS.voice.state.defaultLanguage;
+  return selected ? localeForVoiceLanguage(selected) : getLocale();
+}
+
 /** The saved generation source, resolved against the current voice status. */
-export function savedGenerationSource(): GenerationSource | null {
+export function savedGenerationSource(
+  language?: VoiceLanguage,
+): GenerationSource | null {
   const state = SETTINGS.voice.state;
   return resolveSavedGenerationSource({
     selectedSource: state.selectedSource,
@@ -218,7 +237,7 @@ export function savedGenerationSource(): GenerationSource | null {
     selectedHttpProviderId: state.selectedHttpProviderId,
     modelReady: VOICE.status?.model.kind === "ready",
     fineTunedReady: VOICE.status?.fineTunedVoice.kind === "ready",
-    locale: getLocale(),
+    locale: currentPresetLocale(language),
     cloneDraft: VOICE.cloneDraft,
   });
 }
@@ -226,9 +245,12 @@ export function savedGenerationSource(): GenerationSource | null {
 /** What a binding generates with, resolved against the current voice status. */
 export function bindingGenerationSource(
   binding: VoicePhraseBinding,
+  language?: VoiceLanguage,
 ): GenerationSource | null {
   return resolveBindingGenerationSource(binding, {
-    saved: savedGenerationSource(),
+    saved: savedGenerationSource(
+      language ?? (binding.source !== "phrase" ? binding.language : undefined),
+    ),
     modelReady: VOICE.status?.model.kind === "ready",
     httpProviderIds:
       VOICE.status?.catalog.httpProviders.map((provider) => provider.id) ?? [],
@@ -755,7 +777,6 @@ export async function generateCloud(
   inputs: readonly CloudInput[],
   priority: CloudPriority,
 ) {
-  const locale = getLocale();
   const results = await cloudQueue.enqueue(
     inputs.map((input) => {
       let seed: number | undefined;
@@ -786,7 +807,7 @@ export async function generateCloud(
             current?.source.kind === "bundledPrompt"
           )
             return null;
-          const speech = bptimerSpeech(phrase, locale);
+          const speech = bptimerSpeech(phrase);
           const { owner, revision } = await speechTarget(
             input.providerId,
             speech.language,

@@ -19,11 +19,7 @@
  */
 import type { VoiceAssetMeta, VoicePhraseMeta } from "$lib/bindings";
 import { collectBindings } from "./compile";
-import {
-  bindingPhrases,
-  managedSlotOf,
-  parseManagedPhraseName,
-} from "./phrase-key";
+import { parseManagedPhraseName } from "./phrase-key";
 import type { VoiceBindingView } from "./subject-types";
 
 /** Rule keys of bundled prompts, which the backend re-seeds anyway. */
@@ -43,9 +39,10 @@ export type VoicePhraseRefs = {
  */
 export function collectVoicePhraseRefs(
   views: readonly VoiceBindingView[],
+  playing: Iterable<string> = [],
 ): VoicePhraseRefs {
   const names = new Set<string>();
-  const phraseIds = new Set<string>();
+  const phraseIds = new Set<string>(playing);
   for (const view of views) {
     for (const binding of collectBindings(view, { includeDisabled: true })) {
       if (binding.phrase.source === "phrase") {
@@ -53,15 +50,10 @@ export function collectVoicePhraseRefs(
         if (id) phraseIds.add(id);
       }
       // Per-tier rows may pick library phrases whatever the base phrase is.
-      for (const target of Object.values(binding.tierTargets)) {
+      for (const target of Object.values(binding.plan.targets)) {
         if (target && "phraseId" in target) phraseIds.add(target.phraseId);
       }
-      // Tier text also keeps the "试听" variant the binding control makes.
-      const phrases = bindingPhrases({
-        ...binding.phraseInput,
-        includePreview: true,
-      });
-      for (const phrase of phrases) names.add(phrase.name);
+      for (const phrase of binding.phrases) names.add(phrase.name);
     }
   }
   return { names, phraseIds };
@@ -77,44 +69,18 @@ export function classifyOrphanPhrases(
   refs: VoicePhraseRefs,
 ): VoicePhraseMeta[] {
   const assetById = new Map(assets.map((asset) => [asset.id, asset]));
-  const hasAudio = (phrase: VoicePhraseMeta) =>
-    !!phrase.activeAssetId && assetById.has(phrase.activeAssetId);
-  const byName = new Map(phrases.map((phrase) => [phrase.name, phrase]));
-
-  // A needed phrase that is missing or still silent plays the newest
-  // phrase of its slot that has audio: that one is in use too.
-  const fallbackIds = new Set<string>();
-  for (const name of refs.names) {
-    const current = byName.get(name);
-    if (current && hasAudio(current)) continue;
-    const slot = managedSlotOf(name);
-    if (!slot) continue;
-    let fallback: VoicePhraseMeta | undefined;
-    for (const phrase of phrases) {
-      if (phrase === current || !hasAudio(phrase)) continue;
-      if (managedSlotOf(phrase.name) !== slot) continue;
-      if (!fallback || phrase.updatedAtMs > fallback.updatedAtMs) {
-        fallback = phrase;
-      }
-    }
-    if (fallback) fallbackIds.add(fallback.id);
-  }
-
   return phrases.filter((phrase) => {
     const parsed = parseManagedPhraseName(phrase.name);
     if (
       !parsed ||
-      BUNDLED_RULE_KEY_PREFIXES.some((prefix) =>
-        parsed.ruleKey.startsWith(prefix),
-      )
+      (!parsed.hash &&
+        BUNDLED_RULE_KEY_PREFIXES.some((prefix) =>
+          parsed.ruleKey.startsWith(prefix),
+        ))
     ) {
       return false;
     }
-    if (
-      refs.names.has(phrase.name) ||
-      refs.phraseIds.has(phrase.id) ||
-      fallbackIds.has(phrase.id)
-    ) {
+    if (refs.names.has(phrase.name) || refs.phraseIds.has(phrase.id)) {
       return false;
     }
     const asset = phrase.activeAssetId

@@ -18,12 +18,12 @@ use super::{new_id, now_ms};
 /// Where an imported audio clip should land in the phrase library.
 pub enum ImportTarget {
     /// Create (or, for an already-imported identical clip, rename) a phrase
-    /// whose id is derived from the clip hash. `words` is what the clip says
-    /// when that is known (a shared clip carries it); otherwise the phrase's
-    /// text is the file name, in the default language.
+    /// whose id is derived from the clip hash. Shared clips carry the text;
+    /// local imports use the file name and the user's chosen language.
     NewPhrase {
         name: String,
-        words: Option<(String, VoiceLanguage)>,
+        text: Option<String>,
+        language: VoiceLanguage,
     },
     /// Replace the active asset of an existing phrase.
     ExistingPhrase { phrase_id: PhraseId },
@@ -113,7 +113,11 @@ pub(super) fn reconcile_single_asset_per_phrase(
             .iter_mut()
             .find(|phrase| phrase.id == phrase_id)
         {
-            phrase.active_asset_id = Some(keep_id);
+            phrase.active_asset_id = catalog
+                .assets
+                .iter()
+                .find(|asset| asset.id == keep_id && asset.matches_language(phrase))
+                .map(|_| keep_id);
         }
     }
     removed
@@ -182,35 +186,75 @@ pub(super) fn mark_fine_tuned_assets_stale(catalog: &mut models::VoiceCatalog, m
     }
 }
 
+enum PhraseWrite {
+    Create,
+    Update(PhraseId),
+    Upsert,
+}
+
+fn write_catalog_phrase(
+    catalog: &mut models::VoiceCatalog,
+    target: PhraseWrite,
+    name: String,
+    text: String,
+    language: VoiceLanguage,
+) -> VoiceResult<(VoicePhraseMeta, prompts::PromptCatalogSync)> {
+    let existing = match target {
+        PhraseWrite::Create => None,
+        PhraseWrite::Update(id) => Some(
+            catalog
+                .phrases
+                .iter()
+                .position(|phrase| phrase.id == id.as_str())
+                .ok_or_else(|| VoiceError::not_found("voice phrase", id.to_string()))?,
+        ),
+        PhraseWrite::Upsert => {
+            prompts::select_recorded_language(catalog, &name, language);
+            catalog
+                .phrases
+                .iter()
+                .position(|phrase| phrase.name == name)
+        }
+    };
+    let index = if let Some(index) = existing {
+        let phrase = &mut catalog.phrases[index];
+        if phrase.text != text || phrase.language != language {
+            for asset in &mut catalog.assets {
+                if asset.phrase_id == phrase.id && !asset.source.is_external() {
+                    asset.stale = true;
+                }
+            }
+        }
+        phrase.name = name;
+        phrase.text = text;
+        phrase.language = language;
+        phrase.updated_at_ms = now_ms();
+        index
+    } else {
+        catalog.phrases.push(VoicePhraseMeta {
+            id: new_id("phrase"),
+            name,
+            text,
+            language,
+            active_asset_id: None,
+            updated_at_ms: now_ms(),
+        });
+        catalog.phrases.len() - 1
+    };
+    let id = catalog.phrases[index].id.clone();
+    let sync = prompts::sync_phrase(catalog, &id);
+    Ok((catalog.phrases[index].clone(), sync))
+}
+
 impl VoiceService {
-    /// Creates a phrase named `name` if none exists yet, otherwise updates
-    /// its text/language in place. Used by the frontend binding compiler so
-    /// "auto" and "custom" phrase bindings resolve to a stable phrase id
-    /// without the user ever visiting the phrase library.
+    /// Resolves a managed name without changing the language of a recording.
     pub fn upsert_phrase(
         &self,
         name: String,
         text: String,
         language: VoiceLanguage,
     ) -> VoiceResult<VoicePhraseMeta> {
-        // Hold the guard across lookup + write so two concurrent upserts of
-        // the same name cannot both observe "missing" and create duplicates.
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        let existing_id = self
-            .inner
-            .catalog
-            .lock()
-            .phrases
-            .iter()
-            .find(|phrase| phrase.name == name)
-            .map(|phrase| phrase.id.clone());
-        match existing_id {
-            Some(id) => self.update_phrase_inner(PhraseId::parse(id)?, name, text, language),
-            None => self.create_phrase_inner(name, text, language),
-        }
+        self.write_phrase(PhraseWrite::Upsert, name, text, language)
     }
 
     /// Imports an arbitrary audio file as the active asset of a phrase.
@@ -306,7 +350,11 @@ impl VoiceService {
                 }
                 phrase_id
             }
-            ImportTarget::NewPhrase { name, words } => {
+            ImportTarget::NewPhrase {
+                name,
+                text,
+                language,
+            } => {
                 let id = PhraseId::parse(imported_phrase_id(&clip.sha256))?;
                 match catalog
                     .phrases
@@ -319,9 +367,7 @@ impl VoiceService {
                         existing.updated_at_ms = now_ms();
                     }
                     None => {
-                        let (text, language) = words.unwrap_or_else(|| {
-                            (original_file_name.clone(), VoiceLanguage::default())
-                        });
+                        let text = text.unwrap_or_else(|| original_file_name.clone());
                         catalog.phrases.push(VoicePhraseMeta {
                             id: id.as_str().to_string(),
                             name,
@@ -367,6 +413,7 @@ impl VoiceService {
                 sha256: clip.sha256.clone(),
                 original_file_name,
             },
+            synthesis_language: None,
             model_version: models::IMPORTED_MODEL_VERSION.to_string(),
             params_fingerprint: clip.sha256,
             created_at_ms: now_ms(),
@@ -430,43 +477,7 @@ impl VoiceService {
         text: String,
         language: VoiceLanguage,
     ) -> VoiceResult<VoicePhraseMeta> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        self.create_phrase_inner(name, text, language)
-    }
-
-    /// Catalog write without the operation guard; callers must already hold
-    /// `UpdatingCatalog`.
-    pub(super) fn create_phrase_inner(
-        &self,
-        name: String,
-        text: String,
-        language: VoiceLanguage,
-    ) -> VoiceResult<VoicePhraseMeta> {
-        validate_label("name", &name, 120)?;
-        validate_label("text", &text, 1000)?;
-        let id = new_id("phrase");
-        let phrase = VoicePhraseMeta {
-            id: id.clone(),
-            name,
-            text,
-            language,
-            active_asset_id: None,
-            updated_at_ms: now_ms(),
-        };
-        let mut updated_catalog = self.inner.catalog.lock().clone();
-        updated_catalog.phrases.push(phrase);
-        prompts::sync_phrase(&mut updated_catalog, &id);
-        let phrase = updated_catalog
-            .phrases
-            .iter()
-            .find(|phrase| phrase.id == id)
-            .cloned()
-            .expect("newly-created phrase remains in catalog");
-        self.commit_catalog(updated_catalog)?;
-        Ok(phrase)
+        self.write_phrase(PhraseWrite::Create, name, text, language)
     }
 
     pub fn update_phrase(
@@ -476,58 +487,29 @@ impl VoiceService {
         text: String,
         language: VoiceLanguage,
     ) -> VoiceResult<VoicePhraseMeta> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        self.update_phrase_inner(id, name, text, language)
+        self.write_phrase(PhraseWrite::Update(id), name, text, language)
     }
 
-    /// Catalog write without the operation guard; callers must already hold
-    /// `UpdatingCatalog`.
-    pub(super) fn update_phrase_inner(
+    fn write_phrase(
         &self,
-        id: PhraseId,
+        target: PhraseWrite,
         name: String,
         text: String,
         language: VoiceLanguage,
     ) -> VoiceResult<VoicePhraseMeta> {
+        // A language switch may move two names. Publish the catalog only
+        // once, so playback never observes a half-updated recording.
+        let _guard = self
+            .inner
+            .operation
+            .try_begin(VoiceOperationState::UpdatingCatalog)?;
         validate_label("name", &name, 120)?;
         validate_label("text", &text, 1000)?;
-        let mut updated_catalog = self.inner.catalog.lock().clone();
-        let Some(phrase) = updated_catalog
-            .phrases
-            .iter_mut()
-            .find(|phrase| phrase.id == id.as_str())
-        else {
-            return Err(VoiceError::not_found("voice phrase", id.to_string()));
-        };
-        let content_changed = phrase.text != text || phrase.language != language;
-        phrase.name = name;
-        phrase.text = text;
-        phrase.language = language;
-        phrase.updated_at_ms = now_ms();
-        if content_changed {
-            // Imported / bundled audio is not derived from the text, so a
-            // text edit never invalidates it.
-            for asset in updated_catalog
-                .assets
-                .iter_mut()
-                .filter(|asset| asset.phrase_id == id.as_str() && !asset.source.is_external())
-            {
-                asset.stale = true;
-            }
-        }
-        let prompt_sync = prompts::sync_phrase(&mut updated_catalog, id.as_str());
-        let updated = updated_catalog
-            .phrases
-            .iter()
-            .find(|phrase| phrase.id == id.as_str())
-            .cloned()
-            .expect("updated phrase remains in catalog");
-        self.commit_catalog(updated_catalog)?;
-        remove_asset_files_best_effort(&self.inner.voice_root, &prompt_sync.removed_user_assets);
-        Ok(updated)
+        let mut catalog = self.inner.catalog.lock().clone();
+        let (phrase, sync) = write_catalog_phrase(&mut catalog, target, name, text, language)?;
+        self.commit_catalog(catalog)?;
+        remove_asset_files_best_effort(&self.inner.voice_root, &sync.removed_user_assets);
+        Ok(phrase)
     }
 
     pub fn delete_phrase(&self, id: PhraseId) -> VoiceResult<()> {
@@ -564,6 +546,104 @@ impl VoiceService {
 mod tests {
     use super::*;
     use crate::voice::test_support::*;
+
+    #[test]
+    fn imported_prompt_keeps_its_id_language_and_wav_across_switches_and_restart() {
+        let root = tempfile::tempdir().unwrap();
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../../voice-prompts/prompts.json")).unwrap();
+        let mut data = models::VoiceCatalog::default();
+        prompts::seed_catalog(&mut data, 1);
+        let original_count = data.phrases.len();
+        let mut saved = Vec::new();
+
+        // Cover every alert and digit, including seeded ids that startup used
+        // to restore automatically when a fixed name looked renamed.
+        for prompt in manifest["prompts"].as_array().unwrap() {
+            let name = format!("auto:{}", prompt["key"].as_str().unwrap());
+            let original = data
+                .phrases
+                .iter()
+                .find(|p| p.name == name)
+                .unwrap()
+                .clone();
+            let id = original.id.clone();
+            let asset_id = format!("import_{id}");
+            data.assets.retain(|asset| asset.phrase_id != id);
+            data.assets.push(VoiceAssetMeta {
+                id: asset_id.clone(),
+                phrase_id: id.clone(),
+                model_version: "imported".into(),
+                source: VoiceAssetSource::Imported {
+                    sha256: "a".repeat(64),
+                    original_file_name: "zh.wav".into(),
+                },
+                ..Default::default()
+            });
+            data.phrases
+                .iter_mut()
+                .find(|p| p.id == id)
+                .unwrap()
+                .active_asset_id = Some(asset_id.clone());
+            let wav = catalog::asset_wav_path(root.path(), &id, &asset_id);
+            std::fs::create_dir_all(wav.parent().unwrap()).unwrap();
+            std::fs::write(&wav, b"original bytes").unwrap();
+            let (japanese, sync) = write_catalog_phrase(
+                &mut data,
+                PhraseWrite::Upsert,
+                name.clone(),
+                prompt["variants"]["ja-JP"]["text"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned(),
+                VoiceLanguage::JaJp,
+            )
+            .unwrap();
+            assert!(sync.removed_user_assets.is_empty());
+            assert_ne!(japanese.id, id);
+            assert!(
+                data.assets
+                    .iter()
+                    .any(|asset| asset.phrase_id == japanese.id
+                        && asset.synthesis_language == Some(VoiceLanguage::JaJp))
+            );
+            saved.push((original, asset_id, wav));
+        }
+        catalog::save_catalog(root.path(), &data).unwrap();
+        let mut data = catalog::load_catalog(root.path()).unwrap();
+        assert!(reconcile_single_asset_per_phrase(&mut data).is_empty());
+        assert_eq!(
+            crate::voice::phrase_name::migrate_to_content_names(&mut data),
+            0
+        );
+        assert!(!prompts::seed_catalog(&mut data, 2).changed);
+        assert_eq!(data.phrases.len(), original_count * 2);
+        for (original, asset_id, wav) in saved {
+            let old = data.phrases.iter().find(|p| p.id == original.id).unwrap();
+            assert_eq!(old.language, VoiceLanguage::ZhCn);
+            assert_eq!(old.text, original.text);
+            assert_eq!(old.active_asset_id.as_ref(), Some(&asset_id));
+            assert!(
+                data.phrases
+                    .iter()
+                    .any(|p| p.name == original.name && p.language == VoiceLanguage::JaJp)
+            );
+            let (restored, sync) = write_catalog_phrase(
+                &mut data,
+                PhraseWrite::Upsert,
+                original.name,
+                original.text,
+                VoiceLanguage::ZhCn,
+            )
+            .unwrap();
+            assert!(sync.removed_user_assets.is_empty());
+            assert_eq!(restored.id, original.id);
+            assert_eq!(restored.active_asset_id, Some(asset_id));
+            assert_eq!(std::fs::read(wav).unwrap(), b"original bytes");
+        }
+        assert!(!prompts::seed_catalog(&mut data, 3).changed);
+        assert_eq!(data.phrases.len(), original_count * 2);
+    }
 
     #[test]
     fn replacing_a_fine_tuned_model_only_stales_matching_assets() {

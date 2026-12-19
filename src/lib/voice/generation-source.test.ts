@@ -7,6 +7,7 @@ import {
   presetSourceForLocale,
   resolveBindingGenerationSource,
   resolveSavedGenerationSource,
+  switchPhraseSource,
   type BindingSourceContext,
   type SavedSourceContext,
 } from "./generation-source";
@@ -137,6 +138,26 @@ describe("groupBySource", () => {
 });
 
 describe("binding source select values", () => {
+  it("keeps language and voice independent of text mode, except for recordings and references", () => {
+    const line = {
+      source: "auto",
+      language: "jaJp",
+      generationSource: { mode: "preset", locale: "zh-CN" },
+    } as const;
+    const custom = switchPhraseSource(line, "custom", "first");
+    expect(custom).toEqual({ ...line, source: "custom", text: "" });
+    expect(switchPhraseSource(custom, "auto", "first")).toEqual(line);
+    expect(switchPhraseSource(custom, "auto", "first", true)).toEqual({
+      source: "auto",
+      language: "jaJp",
+    });
+    const reference = switchPhraseSource(custom, "phrase", "first");
+    expect(reference).toEqual({ source: "phrase", phraseId: "first" });
+    expect(switchPhraseSource(reference, "auto", "first")).toEqual({
+      source: "auto",
+    });
+  });
+
   it("round-trips every source and rejects malformed values", () => {
     for (const source of [
       undefined,

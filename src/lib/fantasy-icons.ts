@@ -54,6 +54,10 @@ export function resolveFantasyIcon(skillId: number): FantasyIconInfo {
     : { iconPath: FANTASY_PLACEHOLDER_ICON_PATH, isPlaceholder: true };
 }
 
+export function hasFantasyName(skillId: number, locale: AppLocale): boolean {
+  return Boolean(FANTASY_NAMES[locale].get(skillId)?.trim());
+}
+
 /** The fantasy's name (not its skill's), for tooltips/labels. */
 export function resolveFantasyDisplayName(
   skillId: number,

@@ -88,6 +88,9 @@ impl VoiceProjection {
             let Some(spec) = self.book.get(rule) else {
                 continue;
             };
+            if spec.phrase_id.is_empty() {
+                continue;
+            }
             let VoiceEvent::MonsterSkillCast {
                 delay_ms,
                 countdown_window_ms,
@@ -154,6 +157,8 @@ impl VoiceProjection {
         self.pending_cues.push(VoiceCueIntent {
             rule_id: spec.id.clone(),
             phrase_id: spec.phrase_id.clone(),
+            language: Some(spec.language),
+            guard: self.book.playback_guard(rule),
             priority: spec.priority,
             triggered_at_ms: wall,
             countdown: Some(Arc::clone(&round.playback)),

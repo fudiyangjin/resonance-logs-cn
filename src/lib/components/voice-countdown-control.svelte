@@ -1,56 +1,61 @@
 <script lang="ts">
-  /**
-   * @file The digits every countdown speaks: the recordings bundled with the
-   * app, or the same ten digits generated with the user's own voice. Like an
-   * alert's line, the bundled set is always one click away; unlike a
-   * binding, the set is shared by every countdown, so it is chosen here and
-   * not on the events that count down.
-   */
+  /** Every countdown using the same language shares one set of digits. */
   import PlayIcon from "virtual:icons/lucide/play";
   import { commands } from "$lib/bindings";
-  import { getLocale, t } from "$lib/i18n/index.svelte";
+  import { t } from "$lib/i18n/index.svelte";
   import { SETTINGS, type CountdownVoiceSetting } from "$lib/settings-store";
   import {
     bindingGenerationSource,
     generationBlocked,
+    voiceErrorMessage,
   } from "$lib/stores/voice-store.svelte";
+  import { exactPhrase } from "$lib/voice/phrase-index";
   import {
     countdownDigitBinding,
+    countdownPhraseIds,
     countdownPhrases,
   } from "$lib/voice/countdown";
-  import { voiceLanguageForLocale } from "$lib/voice/phrase-key";
   import {
+    currentCountdownLanguages,
     currentPhraseIndex,
-    upsertManagedPhrase,
   } from "$lib/voice/sync.svelte";
   import {
+    currentDefaultVoice,
+    currentVoiceLookup,
     describeOutcome,
     generateTargets,
+    languageLabel,
   } from "$lib/voice/voice-actions.svelte";
+  import { expectedVoice, voiceMismatch } from "$lib/voice/voice-identity";
   import {
     cloudNoticeKey,
     isCloudGeneration,
   } from "$lib/voice/generation-source";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
-  /** Digits the preview counts, one per second like a real countdown. */
-  const PREVIEW_DIGITS = [3, 2, 1];
-
   const voice = $derived<CountdownVoiceSetting>(
     SETTINGS.voice.state.countdownVoice ?? { source: "auto" },
   );
   const binding = $derived(countdownDigitBinding(voice));
   const source = $derived(bindingGenerationSource(binding));
-  const language = $derived(voiceLanguageForLocale(getLocale()));
-  const bundledPhrases = $derived(countdownPhrases(undefined, language));
-  const ownPhrases = $derived(
-    voice.source === "custom" ? countdownPhrases(voice, language) : [],
-  );
-  const ownReadyCount = $derived(
-    ownPhrases.filter((phrase) => currentPhraseIndex()[phrase.name]?.hasAudio)
-      .length,
+  const rows = $derived(
+    currentCountdownLanguages().map((language) => {
+      const phrases =
+        voice.source === "custom" ? countdownPhrases(voice, language) : [];
+      const expected = expectedVoice(binding, currentDefaultVoice(), language);
+      const index = currentPhraseIndex();
+      const lookup = currentVoiceLookup();
+      const missing = phrases.filter((phrase) => {
+        const item = exactPhrase(phrase, index);
+        if (!item?.hasAudio) return true;
+        const actual = lookup.activeVoiceOf(item.phraseId);
+        return !actual || voiceMismatch(actual, expected);
+      });
+      return { language, phrases, missing, expected };
+    }),
   );
 
+  type DigitRow = (typeof rows)[number];
   let busy = $state(false);
   let feedback = $state<string | null>(null);
 
@@ -59,42 +64,44 @@
     SETTINGS.voice.state.countdownVoice = next;
   }
 
-  async function generate() {
-    if (generationBlocked(source)) return;
+  async function generate({ phrases, missing }: DigitRow) {
+    if (generationBlocked(source) || busy) return;
     busy = true;
     feedback = null;
     try {
-      const outcome = await generateTargets([{ binding, phrases: ownPhrases }]);
-      if (outcome.failed > 0 || outcome.error !== null) {
+      const outcome = await generateTargets([
+        { binding, phrases: missing.length ? missing : phrases },
+      ]);
+      if (outcome.failed || outcome.skipped || outcome.error)
         feedback = describeOutcome(outcome);
-      }
+    } catch (error) {
+      feedback = voiceErrorMessage(error);
     } finally {
       busy = false;
     }
   }
 
-  /** Counts "3, 2, 1" with what a countdown would play right now: the
-   * user's digit when it has audio, else the bundled one. */
-  async function tryPlay() {
+  /** No catalog upsert for the built-in fallback. The preview always uses
+   * the clicked row's language, even if another setting changes mid-play. */
+  async function tryPlay({ language }: DigitRow) {
     busy = true;
+    feedback = null;
     try {
-      for (const [position, digit] of PREVIEW_DIGITS.entries()) {
-        const own = ownPhrases[digit - 1];
-        const target =
-          own && currentPhraseIndex()[own.name]?.hasAudio
-            ? own
-            : bundledPhrases[digit - 1];
-        if (!target) continue;
-        const phraseId = await upsertManagedPhrase(
-          target.name,
-          target.text,
-          target.language,
-        );
-        if (phraseId) await commands.voiceTestTrigger(phraseId);
-        if (position < PREVIEW_DIGITS.length - 1) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+      const ids = countdownPhraseIds(voice, language, currentPhraseIndex());
+      for (const digit of [3, 2, 1]) {
+        const id = ids[digit - 1];
+        const result = id
+          ? await commands.voiceTestTrigger(id)
+          : await commands.voicePreviewCountdownDigit(digit, language);
+        if (result.status === "error") {
+          feedback = voiceErrorMessage(result.error);
+          break;
         }
+        if (digit > 1)
+          await new Promise((resolve) => setTimeout(resolve, 1000));
       }
+    } catch (error) {
+      feedback = voiceErrorMessage(error);
     } finally {
       busy = false;
     }
@@ -119,52 +126,81 @@
         <option value="custom">{t("voice.countdown.source.custom")}</option>
       </select>
     </label>
-
-    <button
-      type="button"
-      class="border-border/60 hover:bg-muted/40 ml-auto flex items-center gap-1 rounded border px-2 py-1 text-xs disabled:opacity-50"
-      disabled={busy}
-      onclick={tryPlay}
-    >
-      <PlayIcon class="h-3 w-3" />
-      {t("voice.binding.tryPlay")}
-    </button>
-  </div>
-
-  {#if voice.source === "custom"}
-    <div class="flex flex-wrap items-center gap-2">
+    {#if voice.source === "custom"}
       <VoiceSourceSelect
         value={voice.generationSource}
         onchange={(generationSource) =>
           setVoice({ source: "custom", generationSource })}
       />
-      <button
-        type="button"
-        class="border-border/60 hover:bg-muted/40 rounded border px-2 py-1 text-xs disabled:opacity-50"
-        disabled={generationBlocked(source) || busy}
-        onclick={generate}>{t("voice.binding.generate")}</button
-      >
-      {#if isCloudGeneration(source)}
-        <span class="text-muted-foreground text-xs"
-          >{t(cloudNoticeKey(source.providerId))}</span
-        >
-      {/if}
-      <span class="text-muted-foreground text-xs">
-        {t("voice.countdown.generated", {
-          count: ownReadyCount,
-          total: ownPhrases.length,
-        })}
-      </span>
-    </div>
-    {#if feedback}
-      <p class="text-destructive text-xs break-all">{feedback}</p>
     {/if}
-    <p class="text-muted-foreground text-[11px]">
-      {t("voice.countdown.customHint")}
-    </p>
-  {:else}
-    <p class="text-muted-foreground text-[11px]">
-      {t("voice.countdown.presetHint")}
-    </p>
+  </div>
+
+  {#each rows as row (row.language)}
+    {@const language = languageLabel(row.language)}
+    <div
+      role="group"
+      aria-label={language}
+      class="border-border/40 flex flex-wrap items-center gap-2 border-t pt-2 text-xs"
+    >
+      <span class="font-medium">{language}</span>
+      {#if voice.source === "custom"}
+        {#if row.expected}
+          <span class="text-muted-foreground"
+            >{currentVoiceLookup().label(row.expected)}</span
+          >
+        {/if}
+        <span class="text-muted-foreground">
+          {t("voice.countdown.generated", {
+            count: row.phrases.length - row.missing.length,
+            total: row.phrases.length,
+          })}
+        </span>
+      {/if}
+      <div class="ml-auto flex items-center gap-2">
+        {#if voice.source === "custom"}
+          <button
+            type="button"
+            class="border-border/60 hover:bg-muted/40 rounded border px-2 py-1 text-xs disabled:opacity-50"
+            disabled={generationBlocked(source) || busy}
+            onclick={() => generate(row)}
+            >{t(
+              row.missing.length
+                ? "voice.binding.generate"
+                : "voice.phrases.regenerateOne",
+            )}</button
+          >
+        {/if}
+        <button
+          type="button"
+          class="border-border/60 hover:bg-muted/40 flex items-center gap-1 rounded border px-2 py-1 text-xs disabled:opacity-50"
+          disabled={busy}
+          onclick={() => tryPlay(row)}
+        >
+          <PlayIcon class="h-3 w-3" />
+          {t("voice.binding.tryPlay")}
+        </button>
+      </div>
+    </div>
+  {/each}
+  {#if voice.source === "custom"}
+    {#if isCloudGeneration(source)}
+      <p class="text-muted-foreground text-xs">
+        {t(cloudNoticeKey(source.providerId))}
+      </p>
+    {:else if !source}
+      <p class="text-muted-foreground text-xs">
+        {t("voice.voices.problem.unavailable")}
+      </p>
+    {/if}
   {/if}
+  {#if feedback}
+    <p role="alert" class="text-destructive text-xs break-all">{feedback}</p>
+  {/if}
+  <p class="text-muted-foreground text-[11px]">
+    {t(
+      voice.source === "custom"
+        ? "voice.countdown.customHint"
+        : "voice.countdown.presetHint",
+    )}
+  </p>
 </div>

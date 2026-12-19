@@ -49,17 +49,16 @@ export const S3_GIANT_TOWER_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.portal,
     labelKey: textKeys.portalGroup,
-    autoText: "正确传送门出现",
+    autoTextKey: "voice.cue.s3GiantTower.portal.group",
   },
   {
     id: voiceCueIds.gravity,
     labelKey: textKeys.gravityGroup,
-    autoText: "引力雷爆",
   },
   {
     id: voiceCueIds.sticky,
     labelKey: textKeys.stickyGroup,
-    autoText: "粘着弹点名",
+    autoTextKey: "voice.cue.s3GiantTower.sticky.group",
   },
 ];
 

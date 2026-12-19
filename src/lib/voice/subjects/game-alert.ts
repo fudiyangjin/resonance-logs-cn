@@ -1,11 +1,11 @@
 import type { AlertKind } from "$lib/bindings";
-import type { MessageKey } from "$lib/i18n/index.svelte";
+import { translateForLocale, type MessageKey } from "$lib/i18n/index.svelte";
 import {
   ensureGameAlertVoiceConfigs,
   GAME_ALERT_KINDS,
   type GameAlertKind,
 } from "$lib/settings-store";
-import { voiceLanguageForLocale } from "../phrase-key";
+import { localeForVoiceLanguage } from "../voice-language";
 import type {
   VoiceBindingSubject,
   VoiceSubjectAdapter,
@@ -63,7 +63,12 @@ export const gameAlertAdapter: VoiceSubjectAdapter<GameAlertSubject> = {
       expiring: false,
       supportsTier: false,
       autoSourceLabelKey: "voice.binding.source.preset",
-      autoText: () => view.t(ALERT_DEFS[subject.alertKind].autoTextKey),
+      autoText: (_, _config, language) => {
+        const key = ALERT_DEFS[subject.alertKind].autoTextKey;
+        return language
+          ? translateForLocale(localeForVoiceLanguage(language), key)
+          : view.t(key);
+      },
     },
   ],
   readyWithoutPhrase: (view, subject, eventKind) =>
@@ -93,7 +98,4 @@ export const gameAlertAdapter: VoiceSubjectAdapter<GameAlertSubject> = {
           event: { kind: "started" },
         }
       : null,
-  // Bundled prompts exist per UI language, so alerts follow the app locale
-  // while every other subject stays on the Chinese TTS voice.
-  language: (view) => voiceLanguageForLocale(view.locale),
 };

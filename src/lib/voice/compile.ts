@@ -3,20 +3,33 @@
  * -> `VoiceRule[]`. No runes, no IPC; the reactive layer (`sync.svelte.ts`)
  * owns phrase materialization and feeds the resulting `PhraseIndex` back in.
  */
-import type { VoiceLanguage, VoiceRule, VoiceTrigger } from "$lib/bindings";
+import type {
+  VoiceLanguage,
+  VoiceRule,
+  VoiceTrigger,
+  MinimapVoiceCue,
+} from "$lib/bindings";
 import { ensureMonsterSkillEntries } from "$lib/monster-skill-entries";
+import {
+  exactPhrase,
+  phraseById,
+  type PhraseIndex,
+  type ResolvedPhrase,
+} from "./phrase-index";
 import { usesCountdown } from "./countdown";
 import {
   resolveVoicePriority,
   type VoicePhraseBinding,
 } from "$lib/settings-store";
 import {
+  bindingLanguage,
+  normalizeBinding,
   managedSlotOf,
   planPhrases,
   tierPlan,
   type BindingPhrase,
   type BindingPhraseInput,
-  type TierTarget,
+  type TierPlan,
 } from "./phrase-key";
 import { VOICE_SUBJECT_ADAPTERS } from "./registry";
 import type {
@@ -25,6 +38,7 @@ import type {
   VoiceBindingSubject,
   VoiceBindingView,
   VoiceEventConfigAny,
+  VoiceEventSpec,
 } from "./subject-types";
 
 export {
@@ -32,6 +46,7 @@ export {
   type BindingPhrase,
   type BindingPhraseInput,
 } from "./phrase-key";
+export type { PhraseIndex, ResolvedPhrase } from "./phrase-index";
 export type { TierTarget } from "./phrase-key";
 
 export const DEFAULT_COOLDOWN_MS = 2000;
@@ -53,15 +68,10 @@ export type VoiceBinding = {
   trigger: VoiceTrigger | null;
   castDisplayMs?: number | undefined;
   bundledFallback: boolean;
-  /** What `phrases` were planned from; GC re-plans it with the preview. */
+  plan: TierPlan;
   phraseInput: BindingPhraseInput;
   /** The managed phrases this binding speaks through (no preview variant). */
   phrases: readonly BindingPhrase[];
-  /**
-   * Tiers that speak something other than the base phrase: tier-placeholder
-   * text and per-tier rows. Empty otherwise.
-   */
-  tierTargets: Partial<Record<number, TierTarget>>;
 };
 
 export type PhraseRequest = {
@@ -70,24 +80,35 @@ export type PhraseRequest = {
   language: VoiceLanguage;
 };
 
-export type ResolvedPhrase = {
-  phraseId: string;
-  text: string;
-  language: VoiceLanguage;
-  /** The phrase has an active asset to play. */
-  hasAudio?: boolean;
-  /** Length of that asset; 0 or absent when unknown. */
-  durationMs?: number;
-  updatedAtMs?: number;
-};
-
-/** Managed phrase name -> what the backend last confirmed for it. */
-export type PhraseIndex = Readonly<Record<string, ResolvedPhrase>>;
-
 export function secondsBeforeOf(config: VoiceEventConfigAny): number {
   const raw =
     "secondsBefore" in config ? config.secondsBefore : DEFAULT_SECONDS_BEFORE;
   return Math.max(1, Math.round(raw));
+}
+
+/** Shared by the editor, live rules, shares and cleanup. Render the same
+ * normalized lead time and language even when a setting came from an import. */
+export function eventPhraseInput(
+  ruleKey: string,
+  spec: Pick<VoiceEventSpec, "autoText" | "supportsTier">,
+  config: VoiceEventConfigAny | undefined,
+  defaultLanguage: VoiceLanguage,
+  fixedName = false,
+): BindingPhraseInput {
+  const seconds = config ? secondsBeforeOf(config) : DEFAULT_SECONDS_BEFORE;
+  const phrase = normalizeBinding(config?.phrase ?? { source: "auto" });
+  const autoTextForLanguage = (language: VoiceLanguage) =>
+    spec.autoText(seconds, config, language);
+  return {
+    ruleKey,
+    phrase,
+    language: defaultLanguage,
+    fixedName,
+    autoText: autoTextForLanguage(bindingLanguage(phrase, defaultLanguage)),
+    autoTextForLanguage,
+    supportsTier: spec.supportsTier,
+    tierRanges: config?.tierRanges,
+  };
 }
 
 /** Highest number a countdown starts from (`MAX_COUNTDOWN_FROM` in Rust). */
@@ -156,22 +177,20 @@ export function collectBindings(
       const specs = adapter.events(view, subject);
       if (specs.length === 0) continue;
       const subjectLabel = adapter.label(view, subject);
-      const language = adapter.language(view);
       for (const spec of specs) {
         const config = adapter.read(view, subject, spec.eventKind);
         if (!config || (!includeDisabled && !config.enabled)) continue;
         const seconds = secondsBeforeOf(config);
         const ruleKey = adapter.ruleKey(subject, spec.eventKind);
-        const autoText = spec.autoText(seconds, config);
-        const phraseInput: BindingPhraseInput = {
+        const phraseInput = eventPhraseInput(
           ruleKey,
-          phrase: config.phrase,
-          autoText,
-          language,
-          supportsTier: spec.supportsTier,
-          tierRanges: config.tierRanges,
-          fixedName: adapter.fixedPhraseName === true,
-        };
+          spec,
+          config,
+          view.defaultLanguage,
+          adapter.fixedPhraseName,
+        );
+        const { phrase, autoText } = phraseInput;
+        const language = bindingLanguage(phrase, view.defaultLanguage);
         const plan = tierPlan(phraseInput);
         bindings.push({
           ruleKey,
@@ -180,7 +199,7 @@ export function collectBindings(
           group: adapter.overview.group,
           subjectLabel,
           config,
-          phrase: config.phrase,
+          phrase,
           autoText,
           language,
           castDisplayMs:
@@ -197,8 +216,8 @@ export function collectBindings(
             spec.eventKind,
           ),
           phraseInput,
+          plan,
           phrases: planPhrases(plan),
-          tierTargets: plan.targets,
         });
       }
     }
@@ -219,124 +238,151 @@ export function phraseRequests(
   return [...byName.values()];
 }
 
-/**
- * How to resolve a phrase name: `exact` (status views) finds that phrase or
- * nothing; `playable` (compiled rules) falls back, while the phrase does not
- * exist yet, to the newest phrase of the same binding slot that has audio —
- * so an edited text keeps its old voice until the new phrase lands. The
- * backend applies the same rule while a landed phrase still lacks audio.
- */
-export type PhraseResolution = "exact" | "playable";
+export type PlaybackFallbacks = ReadonlyMap<string, ResolvedPhrase>;
 
-const playableBySlotCache = new WeakMap<
-  PhraseIndex,
-  ReadonlyMap<string, ResolvedPhrase>
->();
-
-/** Newest phrase with audio per binding slot, built once per index. */
-function playableBySlot(
-  index: PhraseIndex,
-): ReadonlyMap<string, ResolvedPhrase> {
-  const cached = playableBySlotCache.get(index);
-  if (cached) return cached;
-  const bySlot = new Map<string, ResolvedPhrase>();
-  for (const [name, phrase] of Object.entries(index)) {
-    if (!phrase.hasAudio) continue;
-    const slot = managedSlotOf(name);
-    if (!slot) continue;
-    const newest = bySlot.get(slot);
-    if (!newest || (phrase.updatedAtMs ?? 0) > (newest.updatedAtMs ?? 0)) {
-      bySlot.set(slot, phrase);
+/** A text edit may retain only the previously selected audio for this slot.
+ * Never infer selection from timestamps: an older request can finish late. */
+export function createPlaybackHistory() {
+  let previous = new Map<string, BindingPhrase>();
+  return (
+    bindings: readonly VoiceBinding[],
+    index: PhraseIndex,
+  ): PlaybackFallbacks => {
+    const next = new Map<string, BindingPhrase>();
+    const fallbacks = new Map<string, ResolvedPhrase>();
+    for (const { phrases } of bindings) {
+      for (const target of phrases) {
+        const slot = managedSlotOf(target.name);
+        if (!slot) continue;
+        if (exactPhrase(target, index)?.hasAudio) {
+          next.set(slot, target);
+          continue;
+        }
+        const last = previous.get(slot);
+        if (!last || last.language !== target.language) continue;
+        const prior = exactPhrase(last, index);
+        if (!prior?.hasAudio) continue;
+        next.set(slot, last);
+        fallbacks.set(target.name, prior);
+      }
     }
-  }
-  playableBySlotCache.set(index, bySlot);
-  return bySlot;
+    previous = next;
+    return fallbacks;
+  };
 }
 
-function phraseIdFor(
-  name: string,
+function playable(
+  target: BindingPhrase,
   index: PhraseIndex,
-  resolution: PhraseResolution,
-): string | null {
-  const exact = index[name];
-  if (exact) return exact.phraseId;
-  if (resolution === "exact") return null;
-  const slot = managedSlotOf(name);
-  return slot ? (playableBySlot(index).get(slot)?.phraseId ?? null) : null;
+  fallbacks?: PlaybackFallbacks,
+) {
+  const exact = exactPhrase(target, index);
+  return exact?.hasAudio ? exact : fallbacks?.get(target.name);
 }
 
-/**
- * Length of the audio a binding's base phrase plays: its own, or while it
- * has none, the same-slot phrase the backend falls back to. 0 when unknown.
- */
-export function playableDurationMs(
+export function countdownLanguages(
+  bindings: readonly VoiceBinding[],
+  index: PhraseIndex,
+): VoiceLanguage[] {
+  const languages = new Set<VoiceLanguage>();
+  for (const binding of bindings) {
+    if (!usesCountdown(binding.config)) continue;
+    const language =
+      binding.phrase.source === "phrase"
+        ? phraseById(index, binding.phrase.phraseId)?.language
+        : binding.language;
+    if (language) languages.add(language);
+  }
+  return [...languages];
+}
+
+function playableBase(
   binding: VoiceBinding,
   index: PhraseIndex,
-): number {
+  fallbacks?: PlaybackFallbacks,
+) {
   if (binding.phrase.source === "phrase") {
-    const phraseId = binding.phrase.phraseId.trim();
-    const picked = Object.values(index).find(
-      (phrase) => phrase.phraseId === phraseId,
-    );
-    return picked?.durationMs ?? 0;
+    const ref = phraseById(index, binding.phrase.phraseId);
+    return ref?.hasAudio ? ref : undefined;
   }
   const base = binding.phrases.find((phrase) => !phrase.variant);
-  if (!base) return 0;
-  const exact = index[base.name];
-  if (exact?.hasAudio) return exact.durationMs ?? 0;
-  const slot = managedSlotOf(base.name);
-  return (slot ? playableBySlot(index).get(slot)?.durationMs : 0) ?? 0;
+  return base ? playable(base, index, fallbacks) : undefined;
 }
 
-/** Phrase id a binding compiles to (its base phrase). */
-export function resolvePhraseId(
+/** A defined empty id deliberately silences an unready override. */
+function resolveTierPhraseIds(
   binding: VoiceBinding,
   index: PhraseIndex,
-  resolution: PhraseResolution = "playable",
-): string | null {
-  if (binding.phrase.source === "phrase")
-    return binding.phrase.phraseId.trim() || null;
-  const base = binding.phrases.find((phrase) => !phrase.variant);
-  return base ? phraseIdFor(base.name, index, resolution) : null;
-}
-
-/** Phrase id per tier that speaks something other than the base phrase. */
-export function resolveTierPhraseIds(
-  binding: VoiceBinding,
-  index: PhraseIndex,
-  resolution: PhraseResolution = "playable",
-): Record<number, string> {
+  language: VoiceLanguage,
+  fallbacks?: PlaybackFallbacks,
+) {
+  const languages: Record<number, VoiceLanguage> = {};
   const byTier: Record<number, string> = {};
-  for (const [tier, target] of Object.entries(binding.tierTargets)) {
+  for (const [tier, target] of Object.entries(binding.plan.targets)) {
     if (!target) continue;
-    const id =
-      "phraseId" in target
-        ? target.phraseId
-        : phraseIdFor(target.name, index, resolution);
-    if (id) byTier[Number(tier)] = id;
+    let resolved: ResolvedPhrase | undefined;
+    if ("phraseId" in target) {
+      resolved = phraseById(index, target.phraseId);
+    } else {
+      const phrase = binding.phrases.find(
+        (phrase) => phrase.name === target.name,
+      );
+      if (phrase) resolved = playable(phrase, index, fallbacks);
+    }
+    byTier[Number(tier)] = resolved?.hasAudio ? resolved.phraseId : "";
+    if (resolved?.hasAudio && resolved.language !== language)
+      languages[Number(tier)] = resolved.language;
   }
-  return byTier;
+  return { byTier, languages };
+}
+
+export function compileMinimapCues(
+  bindings: readonly VoiceBinding[],
+  index: PhraseIndex,
+  fallbacks?: PlaybackFallbacks,
+): Record<string, MinimapVoiceCue> {
+  const cues: Record<string, MinimapVoiceCue> = {};
+  for (const binding of bindings) {
+    if (binding.subject.kind !== "minimapCue" || !binding.config.enabled)
+      continue;
+    const base = playableBase(binding, index, fallbacks);
+    if (base)
+      cues[binding.subject.cueId] = {
+        phraseId: base.phraseId,
+        language: base.language,
+        priority: resolveVoicePriority(binding.config.priority),
+      };
+  }
+  return cues;
 }
 
 /** Backend rules for every enabled binding with a trigger and a phrase. */
 export function compileVoiceRules(
   bindings: readonly VoiceBinding[],
   index: PhraseIndex,
+  fallbacks?: PlaybackFallbacks,
 ): VoiceRule[] {
   const rules: VoiceRule[] = [];
   for (const binding of bindings) {
     if (!binding.trigger || !binding.config.enabled) continue;
-    const phraseId = resolvePhraseId(binding, index);
-    if (!phraseId) continue;
+    const base = playableBase(binding, index, fallbacks);
+    const { byTier, languages } = resolveTierPhraseIds(
+      binding,
+      index,
+      base?.language ?? binding.language,
+      fallbacks,
+    );
+    if (!base && !Object.values(byTier).some(Boolean)) continue;
     const rule: VoiceRule = {
       id: binding.ruleKey,
       enabled: true,
       trigger: binding.trigger,
-      phraseId,
+      phraseId: base?.phraseId ?? "",
+      language: base?.language ?? binding.language,
       priority: resolveVoicePriority(binding.config.priority),
       cooldownMs: DEFAULT_COOLDOWN_MS,
     };
-    const byTier = resolveTierPhraseIds(binding, index);
+    if (Object.keys(languages).length > 0) rule.languageByTier = languages;
     if (Object.keys(byTier).length > 0) rule.phraseIdByTier = byTier;
     if (
       binding.subject.kind === "monsterSkill" &&
@@ -371,7 +417,7 @@ export function compileVoiceRules(
       const timing = leadTiming(
         binding.config,
         binding.trigger.event.secondsBefore,
-        playableDurationMs(binding, index),
+        base?.durationMs ?? 0,
       );
       // Left out when 0, the backend's default.
       if (timing.leadAdvanceMs > 0) rule.leadAdvanceMs = timing.leadAdvanceMs;

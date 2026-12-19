@@ -21,7 +21,7 @@ import {
   type MinimapMarkerColors,
 } from "./minimap-marker-settings";
 export type { MinimapMarkerColors } from "./minimap-marker-settings";
-import type { BuffStackRepeat, CounterSource } from "./bindings";
+import type { BuffStackRepeat, CounterSource, VoiceLanguage } from "./bindings";
 import { buffCompositeAliases, type BuffComposite } from "./buff-composites";
 import type { BuffIconOverrideMap } from "./buff-icons";
 import type {
@@ -409,12 +409,14 @@ export type VoiceQueuePolicySetting =
 export type VoiceGenerationBackendSetting = "auto" | "cpu" | "vulkan";
 /**
  * New settings use the cloud preset. Saved choices take precedence, including
- * the local preset that follows the UI locale and requires the local model.
+ * the local preset that follows each phrase and requires the local model.
  */
 export type VoiceSourceSetting = "preset" | "clone" | "fineTuned" | "http";
 export type VoiceModelDownloadSource = "auto" | "huggingFace" | "hfMirror";
 
 export type VoiceSettingsConfig = {
+  /** null follows the UI language, also when reset in another window. */
+  defaultLanguage: VoiceLanguage | null;
   enabled: boolean;
   volume: number;
   queuePolicy: VoiceQueuePolicySetting;
@@ -438,6 +440,7 @@ export function createDefaultVoiceSettings(): VoiceSettingsConfig {
     alertConfigs: {},
     selectedProfileId: null,
     selectedHttpProviderId: CLOUD_CALM,
+    defaultLanguage: null,
     selectedSource: "http",
     generationBackend: "auto",
     modelDownloadSource: "auto",
@@ -452,18 +455,20 @@ export function createDefaultVoiceSettings(): VoiceSettingsConfig {
  *
  * `auto` and `custom` text is generated into managed phrases; either can
  * pin the voice it is generated with (`generationSource`, otherwise the
- * voice settings' source). `httpLanguage` only applies to custom text: auto
- * text is written in its subject's language.
+ * voice settings' source). Language overrides are independent of the voice.
  */
 export type VoicePhraseBinding =
   | {
       source: "auto";
+      language?: VoiceLanguage | undefined;
       generationSource?: VoiceBindingGenerationSource | undefined;
     }
   | {
       source: "custom";
       text: string;
-      httpLanguage?: "zhCn" | "enUs" | "jaJp";
+      language?: VoiceLanguage | undefined;
+      /** @deprecated Read only for pre-language settings. */
+      httpLanguage?: VoiceLanguage | undefined;
       generationSource?: VoiceBindingGenerationSource | undefined;
     }
   | { source: "phrase"; phraseId: string };
@@ -474,9 +479,8 @@ export type VoiceBindingGenerationSource =
   | { mode: "http"; providerId: string };
 
 /**
- * The digits every countdown speaks: one shared set, like the bundled alert
- * prompts. `auto` is the recordings shipped with the app (in the app
- * language); `custom` is the same ten digits generated with the user's
+ * A shared digit set per language. `auto` uses bundled recordings;
+ * `custom` is the same ten digits generated with the user's
  * voice, kept apart from the bundled ones so switching back is always
  * possible. A custom digit without audio is spoken by its bundled twin.
  */

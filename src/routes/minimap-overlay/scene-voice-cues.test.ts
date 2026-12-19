@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MinimapEntity, MinimapSnapshot } from "$lib/api";
+import { APP_LOCALES } from "$lib/i18n/locales";
+import { MESSAGES } from "$lib/i18n/messages";
 import {
   allMinimapVoiceCues,
   allMinimapVoiceCueSeasonGroups,
@@ -66,6 +68,15 @@ describe("S3 voice cue registry", () => {
   it("registers globally unique cue ids", () => {
     const cueIds = allMinimapVoiceCues().map((cue) => cue.id);
     expect(new Set(cueIds).size).toBe(cueIds.length);
+  });
+
+  it("has a spoken instruction for every mechanic in every language", () => {
+    for (const cue of allMinimapVoiceCues()) {
+      const key = cue.autoTextKey ?? cue.labelKey;
+      for (const locale of APP_LOCALES) {
+        expect(MESSAGES[locale][key]?.trim(), `${locale} ${key}`).toBeTruthy();
+      }
+    }
   });
 });
 

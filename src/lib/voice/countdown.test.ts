@@ -3,7 +3,11 @@ import type {
   CountdownVoiceSetting,
   VoiceExpiringEventConfig,
 } from "$lib/settings-store";
-import type { PhraseIndex, VoiceBinding } from "./compile";
+import {
+  countdownLanguages,
+  type PhraseIndex,
+  type VoiceBinding,
+} from "./compile";
 import {
   countdownDigitBinding,
   countdownPhraseIds,
@@ -24,7 +28,7 @@ function binding(countdown: boolean): VoiceBinding {
     secondsBefore: 5,
     countdown,
   };
-  return { config } as VoiceBinding;
+  return { config, phrase: config.phrase, language: "zhCn" } as VoiceBinding;
 }
 
 describe("countdownPhrases", () => {
@@ -69,29 +73,23 @@ describe("countdownDigitBinding", () => {
 });
 
 describe("countdownPhraseRequests", () => {
-  it("asks for the bundled digits only while a binding counts down", () => {
-    expect(countdownPhraseRequests([binding(false)], "zhCn")).toEqual([]);
-    expect(countdownPhraseRequests([binding(false)], "zhCn", OWN)).toEqual([]);
-    const requests = countdownPhraseRequests([binding(true)], "enUs");
-    expect(requests).toHaveLength(10);
-    expect(requests[0]).toEqual({
-      name: "auto:voice:countdown:1",
-      text: "one",
-      language: "enUs",
-    });
-  });
-
-  it("asks for the user's digits too once they are chosen", () => {
-    const names = countdownPhraseRequests([binding(true)], "zhCn", OWN).map(
-      (request) => request.name,
+  it("leaves the bundled digits to the manifest and requests ten custom digits per language", () => {
+    const picked = {
+      ...binding(true),
+      phrase: { source: "phrase" as const, phraseId: "p" },
+    };
+    const languages = countdownLanguages(
+      [binding(false), binding(true), binding(true), picked],
+      { library: { phraseId: "p", text: "注意", language: "jaJp" } },
     );
-    expect(names).toHaveLength(20);
-    // The bundled set stays: it speaks for a custom digit without audio.
-    expect(names).toContain("auto:voice:countdown:3");
-    expect(names).toContain("custom:voice:countdown:3");
+    expect(languages).toEqual(["zhCn", "jaJp"]);
+    expect(countdownPhraseRequests(languages)).toEqual([]);
+    const requests = countdownPhraseRequests(languages, OWN);
+    expect(new Set(requests.map((r) => r.name)).size).toBe(20);
+    expect(requests[10]).toMatchObject({ language: "jaJp", text: "いち" });
   });
 
-  it("prepares custom and bundled digits for a monster cast alone", () => {
+  it("prepares custom digits for a monster cast alone", () => {
     const cast = {
       ...binding(false),
       config: {
@@ -100,12 +98,13 @@ describe("countdownPhraseRequests", () => {
         castCountdown: true,
       },
     };
-    const names = countdownPhraseRequests([cast], "zhCn", OWN).map(
-      ({ name }) => name,
-    );
-    expect(names).toHaveLength(20);
+    const names = countdownPhraseRequests(
+      countdownLanguages([cast], {}),
+      OWN,
+    ).map(({ name }) => name);
+    expect(names).toHaveLength(10);
     expect(names).toContain("custom:voice:countdown:7");
-    expect(names).toContain("auto:voice:countdown:7");
+    expect(names).not.toContain("auto:voice:countdown:7");
   });
 });
 
@@ -113,11 +112,13 @@ describe("countdownPhraseIds", () => {
   const index: PhraseIndex = {
     "auto:voice:countdown:1": { phraseId: "B1", text: "一", language: "zhCn" },
     "custom:voice:countdown:1": {
+      hasAudio: true,
       phraseId: "C1",
       text: "一",
       language: "zhCn",
     },
     "custom:voice:countdown:3": {
+      hasAudio: true,
       phraseId: "C3",
       text: "三",
       language: "zhCn",
@@ -127,6 +128,22 @@ describe("countdownPhraseIds", () => {
   it("sends nothing for the bundled digits, which the backend finds by name", () => {
     expect(countdownPhraseIds(undefined, "zhCn", index)).toEqual([]);
     expect(countdownPhraseIds({ source: "auto" }, "zhCn", index)).toEqual([]);
+  });
+
+  it("honors an imported preset replacement only in the labeled language", () => {
+    const customTake = {
+      "auto:voice:countdown:1": {
+        phraseId: "recorded",
+        language: "jaJp" as const,
+        imported: true,
+        hasAudio: true,
+        text: "いち",
+      },
+    };
+    expect(countdownPhraseIds(undefined, "jaJp", customTake)[0]).toBe(
+      "recorded",
+    );
+    expect(countdownPhraseIds(undefined, "zhCn", customTake)).toEqual([]);
   });
 
   it("lists the user's digits by position, leaving the missing ones empty", () => {

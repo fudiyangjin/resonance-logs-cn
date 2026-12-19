@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** 可以在关键时刻用语音提醒你：蒂娜 CD 好了、易伤快掉了、Boss 要放大招了、匹配成功待确认……不用一直盯着浮窗。
 
-新安装默认使用 **{{ui:voice.cloud.calm}}**，联网即可生成。音色由服务指定，不能手动更换。生成或试听时，文本会发送给第三方 AI 语音服务。升级会保留原来的选择。战斗中直接播放本机音频。
+新安装默认使用 **{{ui:voice.cloud.calm}}**，联网即可生成。音色由服务指定，不能手动更换。生成时，文本会发送给第三方 AI 语音服务。试听和战斗播报都使用本机保存的音频。升级会保留原来的选择。
 
 ## 工作方式
 
@@ -25,6 +25,16 @@
 > [!TIP]
 > 使用本地模型时，**{{ui:voice.tabs.advanced}}** 中的 **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
 
+## 中文界面也能播日文
+
+在 **{{ui:voice.tabs.overview}}** 设置 **{{ui:voice.overview.defaultLanguage}}**。初始为「跟随界面」，也可以固定为中文、日文或英文。只想让某个 Buff 播日文时，保持全局设置不变，在这个 Buff 的事件里把 **{{ui:voice.binding.generationLanguage}}** 设为 **{{ui:voice.language.jaJP}}**。
+
+- 选 **{{ui:voice.binding.source.auto}}** 时，先看生成按钮上方的日文预览。例如「救护」生效时会播「救護が発動」。你设置的别名会保留原文。
+- 选 **{{ui:voice.binding.source.custom}}** 时，直接输入「ティナ、準備完了」等日文。应用会把所选语言和原文交给语音服务，不会根据文字猜语言或自动翻译。
+- 选 **{{ui:voice.binding.source.phrase}}** 时，使用短句已有的语言和音频。
+
+切换语言后，若没有对应音频，这条播报和它的倒数都会暂停。点 **{{ui:voice.binding.generate}}**，或到 **{{ui:voice.tabs.overview}}** 点 **{{ui:voice.bindings.generateMissing}}**。要恢复全局设置，把这一条的语言选回「跟随默认」。
+
 ## 在功能页绑定播报
 
 以 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** 里的「风雷之力」为例，点击该行的 **{{ui:buffSettings.settings}}** 打开完整弹窗。
@@ -45,11 +55,12 @@
 | --- | --- | --- |
 | [实时监控 · Buff](../monitor/buff.md) | 生效时 / 剩 x 秒 / 失效时 / 叠层时（达到 N 层起，只播一次或每层都播） | [蒂娜 CD 转好时语音提醒](../monitor/examples/tina-cd.md) |
 | [实时监控 · 技能 CD](../monitor/skill-cd.md) | 释放时 / 就绪时 / 就绪前 x 秒 | — |
-| [实时监控 · 自定义面板计数器](../monitor/custom-panel.md) | 达到目标时 | — |
+| [实时监控 · 自定义面板计数器](../monitor/custom-panel.md) | 达到目标时 / 剩 x 秒（有计时的槽位） | — |
 | [怪物监控 · Buff](../monster/buff.md) | 生效时 / 剩 x 秒 / 失效时 | [盯住自己挂的易伤，快掉时提醒](../monster/examples/vulnerability.md) |
-| [怪物监控 · Boss DBM](../monster/boss-dbm.md) | 触发时 | [给 Boss 技能起别名并语音预警](../monster/examples/boss-alias.md) · [用自己的音效提醒 Boss 大招](./examples/custom-sfx.md) |
+| [怪物监控 · Boss DBM](../monster/boss-dbm.md) | 触发时 / 剩 x 秒 | [给 Boss 技能起别名并语音预警](../monster/examples/boss-alias.md) · [用自己的音效提醒 Boss 大招](./examples/custom-sfx.md) |
 | [怪物监控 · 实体持续时间](../monster/entity-duration.md) | 出现时 / 剩 x 秒 / 消失时 | [显示镰车剩余时间](../monster/examples/scythe-cart.md) |
 | [怪物监控 · 怪物技能](../monster/monster-skill.md) | 触发时 | — |
+| [怪物监控 · 战斗名单技能](../monster/roster.md) | 触发时 / 就绪前 x 秒 | — |
 | [怪物监控 · 队友幻想](../monster/status.md#队友施放播报) | 释放时（可按阶数分段） | — |
 | [副本机制 · 机制语音播报](../minimap/README.md#机制语音播报) | 各副本已接入的机制 | [团本开荒前的小地图设置](../minimap/examples/raid-setup.md) |
 | [{{ui:voice.tabs.alerts}}](./playback.md#匹配提醒) | 匹配成功 / 准备确认 / 进本投票 | [挂机排本时听到匹配成功](./examples/match-found.md) |
@@ -59,7 +70,7 @@
 - 技能播报只针对自己，不需要把技能加入技能 CD 监控。多层充能技能**每恢复一层**都会播报「就绪」，「就绪前 x 秒」也对每一层生效。
 - 「剩 x 秒」「就绪前 x 秒」默认在剩 x 秒时**开始**念。秒数旁有两个开关，默认都不勾选：
   - **{{ui:voice.binding.finishBefore}}**：按语音长度提前开口，在剩 x 秒时正好**念完**（3 秒的语音设 5 秒，会在剩 8 秒时开口）。语音还没生成时无从得知长度，按不提前处理。
-  - **{{ui:voice.binding.countdown}}**：语音念完后逐秒倒数，每个数字落在对应的那一秒上，最多从 10 开始数。和上一项一起勾选时从 x 开始数；只勾选这一项时，从语音念完后剩下的整秒开始数（3 秒的语音设 5 秒，念完后数「2、1」）。数字随应用自带，所有倒数共用一套；想换成自己的音色，在 **{{ui:voice.tabs.voices}}** 页底部的 **{{ui:voice.countdown.title}}** 里把 **{{ui:voice.countdown.source}}** 改为 **{{ui:voice.countdown.source.custom}}** 并生成。自己生成的数字和预置数字分开保存，随时可以切回 **{{ui:voice.binding.source.preset}}**；还没生成的数字仍然播放预置。
+  - **{{ui:voice.binding.countdown}}**：语音念完后逐秒倒数，每个数字落在对应的那一秒上，最多从 10 开始数。和上一项一起勾选时从 x 开始数；只勾选这一项时，从语音念完后剩下的整秒开始数（3 秒的语音设 5 秒，念完后数「2、1」）。倒数跟随这条播报的语言。应用自带三种语言的数字。想换成自己的音色，在 **{{ui:voice.tabs.voices}}** 页底部的 **{{ui:voice.countdown.title}}** 里把 **{{ui:voice.countdown.source}}** 改为 **{{ui:voice.countdown.source.custom}}** 并生成。自己生成的数字和预置数字分开保存，随时可以切回 **{{ui:voice.binding.source.preset}}**；还没生成的数字会用同一语言的预置音频。
   - 倒数和其他语音**同时播放**，不会互相等待；同一时刻只有一个倒数在数，优先级更高的可以接管。
   - 倒数跟着对象的真实剩余时间走：Buff 被续上、技能被减 CD、机制重新触发时，没数完的数字立即停下，等新的时间走到 x 秒时重新播报并倒数；对象消失则直接停止。
 - 「剩 x 秒」「就绪前 x 秒」：如果剩余时间被更新（如减 CD、Buff 被缩短、机制重新触发）刚好越过 x 秒（不超过 1.5 秒），会立即补播一次；越过得更多（比如设 5 秒却只剩 3 秒）或已经结束的不补播，排队等前一条语音超过 1.5 秒的也不再播。刚出现时剩余就不足 x 秒的不播报。
@@ -69,10 +80,10 @@
 
 ## 播报总览
 
-**{{ui:voice.tabs.overview}}** 页上方是播放设置和默认音色，下方汇总所有功能页中的播报，按来源分组，显示每一条的对象、事件、文案来源、**{{ui:voice.bindings.column.voice}}**、优先级和状态。这里只能查看，不能新建播报：
+**{{ui:voice.tabs.overview}}** 页上方是播放设置、默认音色和默认播报语言，下方汇总所有功能页中的播报，按来源分组，显示每一条的对象、事件、文案来源、**{{ui:voice.bindings.column.voice}}**、优先级和状态。请到对应功能页新建播报。
 
 - 状态为 **{{ui:voice.bindings.status.pending}}** 时，点 **{{ui:voice.bindings.generateMissing}}**。
-- 音色列标为黄色（**{{ui:voice.overview.filter.mismatched}}**）时，说明音频是用别的音色生成的，点 **用当前音色重新生成** 更新。不更新也照常播放旧音频。
+- 音色列标为黄色（**{{ui:voice.overview.filter.mismatched}}**）时，说明音频是用别的音色生成的，点 **用当前音色重新生成** 更新。只更换默认音色且语言不变时，更新前仍会播放原音频。
 - 可以用上方的筛选只看待生成或音色不一致的播报。
 - 点「前往…」跳转到对应功能页修改。
 

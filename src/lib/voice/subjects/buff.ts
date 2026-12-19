@@ -1,4 +1,4 @@
-import type { VoiceSubject } from "$lib/bindings";
+import type { VoiceLanguage, VoiceSubject } from "$lib/bindings";
 import { resolveBuffDisplayName } from "$lib/config/buff-name-table";
 import {
   createDefaultVoiceStacksEventConfig,
@@ -17,6 +17,12 @@ import {
   type VoiceSubjectAdapter,
 } from "../subject-types";
 import { skillBuffVoiceKeeper } from "../association";
+import {
+  localeForVoiceLanguage,
+  spokenSeconds,
+  spokenStacks,
+} from "../voice-language";
+import { spokenText } from "./spoken-text";
 
 export type BuffEventKind = "gained" | "expiring" | "lost";
 
@@ -63,32 +69,47 @@ export function stacksOf(config: VoiceEventConfigAny | undefined): BuffStacks {
 export function buffStacksAutoText(
   name: string,
   { minStacks, repeat }: BuffStacks,
+  language?: VoiceLanguage,
 ): string {
-  return repeat === "once" ? `${name}已叠到${minStacks}层` : `${name}叠层`;
+  return repeat === "once"
+    ? spokenText(
+        language,
+        "voice.auto.buff.stacks",
+        name,
+        spokenStacks(minStacks, language),
+      )
+    : spokenText(language, "voice.auto.buff.stacked", name);
 }
 
-export function buffLabel(view: VoiceBindingView, buffId: number): string {
-  return resolveBuffDisplayName(buffId, view.buffAliases, view.locale);
+export function buffLabel(
+  view: VoiceBindingView,
+  buffId: number,
+  locale = view.locale,
+): string {
+  return resolveBuffDisplayName(buffId, view.buffAliases, locale);
 }
 
 export function buffAutoText(
   name: string,
   event: BuffEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
-  switch (event) {
-    case "gained":
-      return `${name}已生效`;
-    case "expiring":
-      return `${name}还有${secondsBefore}秒失效`;
-    case "lost":
-      return `${name}已失效`;
-  }
+  return spokenText(
+    language,
+    `voice.auto.buff.${event}`,
+    name,
+    event === "expiring" ? spokenSeconds(secondsBefore, language) : undefined,
+  );
 }
 
 /** Buff-shaped events shared by `buff` and `monsterBuff`. */
 export function buffEventSpecs(
-  autoText: (event: BuffEventKind, seconds: number) => string,
+  autoText: (
+    event: BuffEventKind,
+    seconds: number,
+    language?: VoiceLanguage,
+  ) => string,
 ): readonly VoiceEventSpec[] {
   return [
     {
@@ -96,21 +117,21 @@ export function buffEventSpecs(
       labelKey: "voice.binding.event.gained",
       expiring: false,
       supportsTier: true,
-      autoText: () => autoText("gained", 0),
+      autoText: (_, _config, language) => autoText("gained", 0, language),
     },
     {
       eventKind: "expiring",
       labelKey: "voice.binding.event.expiring",
       expiring: true,
       supportsTier: false,
-      autoText: (s) => autoText("expiring", s),
+      autoText: (s, _config, language) => autoText("expiring", s, language),
     },
     {
       eventKind: "lost",
       labelKey: "voice.binding.event.lost",
       expiring: false,
       supportsTier: true,
-      autoText: () => autoText("lost", 0),
+      autoText: (_, _config, language) => autoText("lost", 0, language),
     },
   ];
 }
@@ -169,15 +190,19 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
   ruleKey: (subject, eventKind) => `voice:buff:${subject.buffId}:${eventKind}`,
   label: (view, subject) => buffLabel(view, subject.buffId),
   events: (view, subject) => {
-    const name = buffLabel(view, subject.buffId);
+    const name = (language?: VoiceLanguage) =>
+      buffLabel(view, subject.buffId, localeForVoiceLanguage(language));
     return [
-      ...buffEventSpecs((event, s) => buffAutoText(name, event, s)),
+      ...buffEventSpecs((event, s, language) =>
+        buffAutoText(name(language), event, s, language),
+      ),
       {
         eventKind: "stacks",
         labelKey: "voice.binding.event.stacks",
         expiring: false,
         supportsTier: true,
-        autoText: (_, config) => buffStacksAutoText(name, stacksOf(config)),
+        autoText: (_, config, language) =>
+          buffStacksAutoText(name(language), stacksOf(config), language),
       },
     ];
   },
@@ -220,5 +245,4 @@ export const buffAdapter: VoiceSubjectAdapter<BuffSubject> = {
       event: { kind: "buffStacksReached", minStacks, repeat },
     };
   },
-  language: () => "zhCn",
 };

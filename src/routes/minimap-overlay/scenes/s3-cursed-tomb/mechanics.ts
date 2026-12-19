@@ -154,27 +154,23 @@ export const S3_CURSED_TOMB_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.tower,
     labelKey: textKeys.towerGroup,
-    autoText: "蓝塔激活",
+    autoTextKey: "voice.cue.s3CursedTomb.tower.group",
   },
   {
     id: voiceCueIds.energy,
     labelKey: textKeys.energyGroup,
-    autoText: "能量柱点名",
   },
   {
     id: voiceCueIds.chargeTarget,
     labelKey: textKeys.chargeTargetGroup,
-    autoText: "半场冲锋点名",
   },
   {
     id: voiceCueIds.chargeClone,
     labelKey: textKeys.cloneGroup,
-    autoText: "冲锋分身",
   },
   {
     id: voiceCueIds.puzzle,
     labelKey: textKeys.puzzleGroup,
-    autoText: "拼图点名",
   },
 ];
 

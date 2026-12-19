@@ -80,6 +80,7 @@ where
                 id: job.asset_id,
                 phrase_id: job.phrase_id,
                 source: source.clone(),
+                synthesis_language: Some(job.language),
                 model_version: HTTP_MODEL_VERSION.to_string(),
                 params_fingerprint: job.params_fingerprint,
                 created_at_ms: now_ms(),

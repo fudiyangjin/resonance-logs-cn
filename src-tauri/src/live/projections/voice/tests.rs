@@ -7,7 +7,9 @@ use crate::live::runtime::events::{
     EntityUuid, EventMeta, FieldPatch, ObservedBuff, ObservedBuffChange, ProtocolBatch,
     ProtocolObservation, TimerScope, VoiceBuffScope, VoiceLeadSubject,
 };
-use crate::voice::models::{BuffStackRepeat, MonsterBuffSourceScope, VoiceSubject, VoiceTrigger};
+use crate::voice::models::{
+    BuffStackRepeat, MonsterBuffSourceScope, VoiceLanguage, VoiceSubject, VoiceTrigger,
+};
 
 fn trigger(subject: VoiceSubject, event: VoiceEvent) -> VoiceTrigger {
     VoiceTrigger::new(subject, event)
@@ -112,10 +114,12 @@ fn rule(id: &str, trigger: VoiceTrigger, phrase_id: &str, cooldown_ms: u64) -> V
         id: id.to_string(),
         enabled: true,
         trigger,
+        language: Default::default(),
         phrase_id: phrase_id.to_string(),
         priority: 1,
         cooldown_ms,
         phrase_id_by_tier: None,
+        language_by_tier: None,
         lead_advance_ms: 0,
         countdown_from: 0,
     }
@@ -128,6 +132,8 @@ fn snapshot_of(rules: Vec<VoiceRule>) -> VoiceRuntimeSnapshot {
         volume: 1.0,
         queue_policy: Default::default(),
         countdown_phrase_ids: Vec::new(),
+        countdown_phrase_ids_by_language: Default::default(),
+        minimap_cues: Default::default(),
         rules,
     };
     snapshot.normalize();
@@ -1114,6 +1120,53 @@ fn disabled_rule_never_fires() {
 }
 
 #[test]
+fn pending_tier_does_not_play_the_base_or_consume_a_ready_tiers_cooldown() {
+    for base in ["base", ""] {
+        let mut tiered = rule(
+            "tiered",
+            trigger(local_buff(42), VoiceEvent::Started),
+            base,
+            1_000,
+        );
+        tiered.phrase_id_by_tier = Some(HashMap::from([
+            (2, String::new()),
+            (3, "tier-3".to_string()),
+        ]));
+        tiered.language_by_tier = Some(HashMap::from([(3, VoiceLanguage::JaJp)]));
+        let mut projection = projection_with(vec![tiered]);
+        assert!(!projection.fire(VoiceRuleHandle(0), 10, Some(2), None));
+        assert!(projection.fire(VoiceRuleHandle(0), 11, Some(3), None));
+        let cues = projection.take_cues();
+        assert_eq!(cues.len(), 1);
+        assert_eq!(cues[0].phrase_id, "tier-3");
+        assert_eq!(cues[0].language, Some(VoiceLanguage::JaJp));
+    }
+}
+
+#[test]
+fn reconfiguring_the_same_id_revokes_only_the_changed_language_even_after_switching_back() {
+    let a = rule("a", alert(AlertKind::MatchmakingPopped), "fixed-id", 0);
+    let b = rule("b", alert(AlertKind::ReadyCheckStarted), "other", 0);
+    let mut projection = projection_with(vec![a.clone(), b.clone()]);
+    assert!(projection.fire(VoiceRuleHandle(0), 10, None, None));
+    assert!(projection.fire(VoiceRuleHandle(1), 10, None, None));
+    for language in [VoiceLanguage::JaJp, VoiceLanguage::ZhCn] {
+        let mut updated = a.clone();
+        updated.language = language;
+        assert!(projection.apply_config(
+            &snapshot_of(vec![updated, b.clone()]),
+            &local_context(),
+            20,
+            MonoTimeMs(20),
+            &mut DeadlineScheduler::new(),
+        ));
+    }
+    let cues = projection.take_cues();
+    assert!(!cues[0].guard.is_current());
+    assert!(cues[1].guard.is_current());
+}
+
+#[test]
 fn buff_gained_selects_phrase_variant_by_fantasy_tier() {
     let mut tiered = rule(
         "tiered",
@@ -1318,6 +1371,8 @@ fn normalize_drops_unsupported_subject_event_pairs() {
         volume: 2.0,
         queue_policy: Default::default(),
         countdown_phrase_ids: Vec::new(),
+        countdown_phrase_ids_by_language: Default::default(),
+        minimap_cues: Default::default(),
         rules: vec![
             rule("ok", alert(AlertKind::MatchmakingPopped), "p", 0),
             rule(
@@ -2701,6 +2756,35 @@ mod entity_monitor_bridge {
             assert!(phrase.is_live(MonoTimeMs(end - 1)));
             assert!(!phrase.is_live(MonoTimeMs(end)));
         }
+    }
+
+    #[test]
+    fn countdown_language_is_rule_local_and_pending_replacement_cancels_old_digits() {
+        let mut a = counting_cast("a", MONSTER_SKILL);
+        a.language = VoiceLanguage::JaJp;
+        let mut b = counting_cast("b", MONSTER_SKILL + 1);
+        b.language = VoiceLanguage::EnUs;
+        let mut h = Harness::new(vec![a.clone(), b.clone()], vec![]);
+        let boss = EntityUuid(30);
+        let mut observations = monster(boss, None);
+        for skill in [MONSTER_SKILL, MONSTER_SKILL + 1] {
+            observations.push(cast(boss, skill, SkillPhase::Observed));
+        }
+        h.step(10, observations);
+        h.drain(20);
+        let ticks = h.voice.take_ticks();
+        assert_eq!(ticks.len(), 2);
+        assert_eq!(ticks[0].language, VoiceLanguage::JaJp);
+        assert_eq!(ticks[1].language, VoiceLanguage::EnUs);
+        a.phrase_id.clear();
+        a.language = VoiceLanguage::ZhCn;
+        h.reconfigure(vec![a, b], 21);
+        assert!(!ticks[0].guard.is_current());
+        assert!(ticks[1].guard.is_current());
+        h.drain(30);
+        let remaining = h.voice.take_ticks();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].language, VoiceLanguage::EnUs);
     }
 
     #[test]

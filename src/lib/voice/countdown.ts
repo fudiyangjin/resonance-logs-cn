@@ -1,19 +1,11 @@
-/**
- * @file The digits a countdown speaks: one shared set of ten phrases, not a
- * binding. Pure, like `compile.ts`.
- *
- * The bundled recordings live under `auto:voice:countdown:{n}`, seeded by
- * the backend (`prompts.rs`). The user's own takes live next to them under
- * `custom:voice:countdown:{n}` (one set per pinned voice, like a binding),
- * so choosing them never touches the bundled set and switching back is
- * always possible. Both use fixed names, like the alert prompts.
- */
+/** Custom countdown digits have one set per voice and language. Bundled
+ * recordings are resolved directly from the Rust manifest during playback. */
 import type { VoiceLanguage } from "$lib/bindings";
 import type {
   CountdownVoiceSetting,
   VoicePhraseBinding,
 } from "$lib/settings-store";
-import type { PhraseIndex, PhraseRequest, VoiceBinding } from "./compile";
+import type { PhraseIndex, PhraseRequest } from "./compile";
 import type { VoiceEventConfigAny } from "./subject-types";
 import { bindingPhrases, type BindingPhrase } from "./phrase-key";
 
@@ -73,7 +65,14 @@ export function countdownPhrases(
 ): BindingPhrase[] {
   return COUNTDOWN_DIGIT_TEXT[language].flatMap((text, index) =>
     bindingPhrases({
-      ruleKey: `voice:countdown:${index + 1}`,
+      // Pinned names already include the language in their source hash.
+      ruleKey:
+        `voice:countdown:${index + 1}` +
+        (voice?.source === "custom" &&
+        !voice.generationSource &&
+        language !== "zhCn"
+          ? `:${language}`
+          : ""),
       phrase: countdownDigitBinding(voice, text),
       autoText: text,
       language,
@@ -83,23 +82,13 @@ export function countdownPhrases(
   );
 }
 
-/**
- * The digit phrases the catalog must hold while any binding counts down:
- * the bundled set, which also stands in for a custom digit without audio,
- * and the custom set when it is chosen. They follow the app language.
- */
 export function countdownPhraseRequests(
-  bindings: readonly VoiceBinding[],
-  language: VoiceLanguage,
+  languages: readonly VoiceLanguage[],
   voice?: CountdownVoiceSetting,
 ): PhraseRequest[] {
-  const counts = bindings.some(({ config }) => usesCountdown(config));
-  if (!counts) return [];
-  const phrases = [
-    ...countdownPhrases(undefined, language),
-    ...(voice?.source === "custom" ? countdownPhrases(voice, language) : []),
-  ];
-  return phrases.map(({ name, text, language }) => ({ name, text, language }));
+  return voice?.source === "custom"
+    ? languages.flatMap((language) => countdownPhrases(voice, language))
+    : [];
 }
 
 export function usesCountdown(config: VoiceEventConfigAny): boolean {
@@ -110,18 +99,34 @@ export function usesCountdown(config: VoiceEventConfigAny): boolean {
 
 /**
  * The phrase ids the backend counts with instead of the bundled digits
- * (`VoiceRuntimeSnapshot.countdownPhraseIds`): digit `n` at index `n - 1`,
- * `""` for a digit whose phrase does not exist yet. Empty for the bundled
- * set, which the backend finds by name.
+ * (`VoiceRuntimeSnapshot.countdownPhraseIdsByLanguage`): digit `n` at index `n - 1`,
+ * `""` selects the same-language manifest recording. A user may have
+ * replaced individual preset numbers with recordings in an older version.
  */
 export function countdownPhraseIds(
   voice: CountdownVoiceSetting | undefined,
   language: VoiceLanguage,
   index: PhraseIndex,
 ): string[] {
-  if (voice?.source !== "custom") return [];
-  const ids = countdownPhrases(voice, language).map(
-    (phrase) => index[phrase.name]?.phraseId ?? "",
-  );
+  if (voice?.source !== "custom") {
+    const ids = COUNTDOWN_DIGIT_TEXT[language].map((_, i) => {
+      const name = `auto:voice:countdown:${i + 1}`;
+      const main = index[name];
+      const item =
+        main?.language === language ? main : index[`${name}:${language}`];
+      return item?.imported && item.hasAudio && item.language === language
+        ? item.phraseId
+        : "";
+    });
+    return ids.some(Boolean) ? ids : [];
+  }
+  const ids = countdownPhrases(voice, language).map((phrase) => {
+    const known = index[phrase.name];
+    return known?.hasAudio &&
+      known.language === language &&
+      known.text === phrase.text
+      ? known.phraseId
+      : "";
+  });
   return ids.some(Boolean) ? ids : [];
 }

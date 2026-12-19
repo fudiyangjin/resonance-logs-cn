@@ -13,47 +13,51 @@ import {
   type BindingPhrase,
   type BindingPhraseInput,
 } from "./phrase-key";
-import { upsertManagedPhrase } from "./sync.svelte";
+import { exactPhrase, type ResolvedPhrase } from "./phrase-index";
+import { currentPhraseIndex, upsertManagedPhrase } from "./sync.svelte";
 
-/**
- * Resolves a binding to a phrase id and plays it through the test-trigger
- * pipeline. Custom text with the tier placeholder has no single phrase, so
- * it is previewed expanded with an example tier under a dedicated variant.
- * With `row`, previews that per-tier row instead: its phrase at its highest
- * tier.
- */
+/** The displayed example and the preview button use the highest ready tier.
+ * Old text, a different language and live-only fallbacks are ineligible. */
+export function previewCandidate(
+  phrases: readonly BindingPhrase[],
+): ResolvedPhrase | undefined {
+  const index = currentPhraseIndex();
+  for (let i = phrases.length - 1; i >= 0; i--) {
+    const hit = exactPhrase(phrases[i]!, index);
+    if (hit?.hasAudio) return hit;
+  }
+  return undefined;
+}
+
+/** Only built-in alerts can request an existing recording on demand. */
 export async function previewPhraseBinding(
   input: BindingPhraseInput,
   row?: number,
 ): Promise<void> {
-  const plan = tierPlan({ ...input, includePreview: true });
-  let target: BindingPhrase | undefined;
-  if (row !== undefined) {
-    const rowPlan = plan.rows[row];
-    if (!rowPlan) return;
-    if (rowPlan.range.phrase.source === "phrase") {
-      const id = rowPlan.range.phrase.phraseId.trim();
-      if (id) await commands.voiceTestTrigger(id);
-      return;
-    }
-    target = rowPlan.phrases.at(-1);
+  const plan = tierPlan(input);
+  const range = row === undefined ? undefined : plan.rows[row];
+  if (row !== undefined && !range) return;
+  const binding = range?.range.phrase ?? input.phrase;
+  let phraseId: string | undefined;
+  if (binding.source === "phrase") {
+    phraseId = binding.phraseId.trim();
   } else {
-    if (input.phrase.source === "phrase") {
-      const id = input.phrase.phraseId.trim();
-      if (id) await commands.voiceTestTrigger(id);
-      return;
+    phraseId = previewCandidate(range?.phrases ?? plan.base)?.phraseId;
+    const bundled = plan.base[0];
+    if (!phraseId && input.fixedName && binding.source === "auto" && bundled) {
+      const id = await upsertManagedPhrase(
+        bundled.name,
+        bundled.text,
+        bundled.language,
+      );
+      // An old request for the same fixed alert name may have just completed.
+      if (id && exactPhrase(bundled, currentPhraseIndex())?.phraseId === id)
+        phraseId = id;
     }
-    target =
-      plan.base.find((phrase) => phrase.variant?.kind === "previewTier") ??
-      plan.base.find((phrase) => !phrase.variant);
   }
-  if (!target) return;
-  const phraseId = await upsertManagedPhrase(
-    target.name,
-    target.text,
-    target.language,
-  );
-  if (phraseId) await commands.voiceTestTrigger(phraseId);
+  if (!phraseId) return;
+  const result = await commands.voiceTestTrigger(phraseId);
+  if (result.status === "error") throw result.error;
 }
 
 /**

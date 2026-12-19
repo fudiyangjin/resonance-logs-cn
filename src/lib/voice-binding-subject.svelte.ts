@@ -13,8 +13,9 @@ import {
   type VoiceExpiringEventConfig,
   type VoiceStacksEventConfig,
 } from "$lib/settings-store";
-import { secondsBeforeOf } from "$lib/voice/compile";
-import { bindingPhrases } from "$lib/voice/phrase-key";
+import { eventPhraseInput } from "$lib/voice/compile";
+import { bindingPhrases, normalizeBinding } from "$lib/voice/phrase-key";
+import { usesNameFallback } from "$lib/voice/subjects/name-fallback";
 import { adapterFor } from "$lib/voice/registry";
 import type {
   VoiceBindingEventKind,
@@ -34,7 +35,8 @@ export type VoiceBindingEventDef = {
   expiring: boolean;
   config: VoiceEventConfigAny | undefined;
   autoText: VoiceEventSpec["autoText"];
-  language?: VoiceLanguage;
+  language: VoiceLanguage;
+  usesNameFallback: (language: VoiceLanguage) => boolean;
   /** Label for `phrase.source === "auto"`. Alerts use bundled presets. */
   autoSourceLabelKey?: MessageKey;
   /**
@@ -67,7 +69,7 @@ export function subjectEvents(
 ): VoiceBindingEventDef[] {
   const adapter = adapterFor(subject);
   const view = buildVoiceBindingView();
-  const language = adapter.language(view);
+  const language = view.defaultLanguage;
   return adapter.events(view, subject).map((spec) => ({
     key: adapter.ruleKey(subject, spec.eventKind),
     eventKind: spec.eventKind,
@@ -75,6 +77,7 @@ export function subjectEvents(
     expiring: spec.expiring,
     config: adapter.read(view, subject, spec.eventKind),
     autoText: spec.autoText,
+    usesNameFallback: (target) => usesNameFallback(subject, view, target),
     language,
     ...(spec.autoSourceLabelKey
       ? { autoSourceLabelKey: spec.autoSourceLabelKey }
@@ -106,22 +109,27 @@ export function updateSubjectEvent(
     ...(current ?? defaultEventConfig(spec)),
     ...patch,
   };
+  next.phrase = normalizeBinding(next.phrase);
+  if (next.tierRanges)
+    next.tierRanges = next.tierRanges.map((range) => ({
+      ...range,
+      phrase: normalizeBinding(range.phrase),
+    }));
   adapter.write(SETTINGS_WRITER, subject, eventKind, next);
   if (!current || !spec) return;
 
   // Another source, text or lead time can leave the old phrase unused; one
   // that never got audio goes right away (`releaseSilentPhrases`).
   const phraseNames = (config: VoiceEventConfigAny) =>
-    bindingPhrases({
-      ruleKey: adapter.ruleKey(subject, eventKind),
-      phrase: config.phrase,
-      autoText: spec.autoText(secondsBeforeOf(config), config),
-      language: adapter.language(view),
-      supportsTier: spec.supportsTier,
-      tierRanges: config.tierRanges,
-      fixedName: adapter.fixedPhraseName === true,
-      includePreview: true,
-    }).map((phrase) => phrase.name);
+    bindingPhrases(
+      eventPhraseInput(
+        adapter.ruleKey(subject, eventKind),
+        spec,
+        config,
+        view.defaultLanguage,
+        adapter.fixedPhraseName,
+      ),
+    ).map((phrase) => phrase.name);
   const kept = phraseNames(next);
   const dropped = phraseNames(current).filter((name) => !kept.includes(name));
   if (dropped.length > 0) void releaseSilentPhrases(dropped);

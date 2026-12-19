@@ -8,10 +8,8 @@
  * parallel calls would only trade `Conflict` errors), and pushes the
  * compiled `VoiceRuntimeSnapshot` down its own debounced IPC lane.
  *
- * The effect never early-returns while phrases are pending: unresolved
- * bindings keep their previous phrase id (old audio keeps playing) and
- * `enabled` / `volume` / `queuePolicy` changes are never held hostage by a
- * long-running generation.
+ * Recompile even while synthesis is busy. A language change must silence
+ * its previous playback immediately, independently of catalog upserts.
  */
 import { untrack } from "svelte";
 import {
@@ -48,47 +46,46 @@ import {
   voiceErrorMessage,
 } from "$lib/stores/voice-store.svelte";
 import { collectVoicePhraseRefs, silentOrphanPhrases } from "./gc";
-import { voiceLanguageForLocale } from "./phrase-key";
 import { createPhraseResolver } from "./phrase-resolver";
 import { createVoiceSnapshotSync } from "./snapshot-sync";
 import {
   collectBindings,
+  compileMinimapCues,
+  countdownLanguages,
+  createPlaybackHistory,
+  type PlaybackFallbacks,
   compileVoiceRules,
   phraseRequests,
   type PhraseIndex,
-  type ResolvedPhrase,
 } from "./compile";
+import { indexCatalog } from "./phrase-index";
 import { countdownPhraseIds, countdownPhraseRequests } from "./countdown";
 import { mergeVoiceConfigPatch } from "./subject-types";
 import { buildVoiceBindingView, buildVoiceGcViews } from "./view";
 
-const phraseIndex = $derived.by(() => {
-  const catalog = VOICE.status?.catalog;
-  const durationMsByAsset = new Map(
-    (catalog?.assets ?? []).map((asset) => [
-      asset.id,
-      Math.round(asset.durationSec * 1000),
-    ]),
-  );
-  const index: Record<string, ResolvedPhrase> = {};
-  for (const phrase of catalog?.phrases ?? []) {
-    index[phrase.name] = {
-      phraseId: phrase.id,
-      text: phrase.text,
-      language: phrase.language,
-      hasAudio: phrase.activeAssetId != null,
-      durationMs:
-        (phrase.activeAssetId != null
-          ? durationMsByAsset.get(phrase.activeAssetId)
-          : undefined) ?? 0,
-      updatedAtMs: phrase.updatedAtMs,
-    };
-  }
-  return index;
-});
+const phraseIndex = $derived(indexCatalog(VOICE.status?.catalog));
 
 export function currentPhraseIndex(): PhraseIndex {
   return phraseIndex;
+}
+
+const view = $derived(buildVoiceBindingView());
+const activeBindings = $derived(collectBindings(view));
+const digitLanguages = $derived(
+  countdownLanguages(activeBindings, phraseIndex),
+);
+let fallbacks = $state.raw<PlaybackFallbacks>(new Map());
+
+export function currentCountdownLanguages(): VoiceLanguage[] {
+  return digitLanguages.length ? digitLanguages : [view.defaultLanguage];
+}
+
+export function currentPlaybackIds(): string[] {
+  return Array.from(fallbacks.values(), (phrase) => phrase.phraseId);
+}
+
+export function currentFallback(name: string) {
+  return fallbacks.get(name);
 }
 
 const resolver = createPhraseResolver({
@@ -225,10 +222,15 @@ function migrateLegacyVoiceRules(): void {
 
 /** Must be called during component initialisation (it creates effects). */
 export function startVoiceRuntimeSync(): () => void {
+  const playbackHistory = createPlaybackHistory();
   const snapshots = createVoiceSnapshotSync(
     saveAndApplyVoiceRuntimeSnapshot,
     (error) => {
+      VOICE.snapshotError = String(error);
       console.error("[voice-sync] failed to apply voice snapshot", error);
+    },
+    () => {
+      VOICE.snapshotError = null;
     },
   );
   $effect(() => {
@@ -237,13 +239,12 @@ export function startVoiceRuntimeSync(): () => void {
 
   $effect(() => {
     const voice = SETTINGS.voice.state;
-    const view = buildVoiceBindingView();
-    const bindings = collectBindings(view);
+    const bindings = activeBindings;
     const index = phraseIndex;
-    const digitLanguage = voiceLanguageForLocale(view.locale);
+    const selected = playbackHistory(bindings, index);
     const requests = [
       ...phraseRequests(bindings),
-      ...countdownPhraseRequests(bindings, digitLanguage, voice.countdownVoice),
+      ...countdownPhraseRequests(digitLanguages, voice.countdownVoice),
     ];
     const missing = requests.filter((request) => {
       const known = index[request.name];
@@ -256,14 +257,19 @@ export function startVoiceRuntimeSync(): () => void {
       enabled: voice.enabled,
       volume: voice.volume,
       queuePolicy: voice.queuePolicy,
-      rules: voice.enabled ? compileVoiceRules(bindings, index) : [],
-      countdownPhraseIds: countdownPhraseIds(
-        voice.countdownVoice,
-        digitLanguage,
-        index,
-      ),
+      rules: voice.enabled ? compileVoiceRules(bindings, index, selected) : [],
+      minimapCues: voice.enabled
+        ? compileMinimapCues(bindings, index, selected)
+        : {},
+      countdownPhraseIds: [],
+      countdownPhraseIdsByLanguage: {
+        zhCn: countdownPhraseIds(voice.countdownVoice, "zhCn", index),
+        jaJp: countdownPhraseIds(voice.countdownVoice, "jaJp", index),
+        enUs: countdownPhraseIds(voice.countdownVoice, "enUs", index),
+      },
     };
     untrack(() => {
+      fallbacks = selected;
       resolver.sync(missing, busy);
       snapshots.queue(snapshot);
     });

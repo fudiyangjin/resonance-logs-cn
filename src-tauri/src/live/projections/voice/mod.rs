@@ -447,6 +447,7 @@ impl VoiceProjection {
                     valid_for_ms: Some(valid_for_ms),
                 } = armed.staleness(fired_at)
                     && let Some(rule_spec) = self.book.get(rule)
+                    && !rule_spec.phrase_id.is_empty()
                 {
                     let cast = if matches!(subject, VoiceLeadSubject::MonsterSkill { .. }) {
                         let Some(round) = self.monster_casts.get(&rule) else {
@@ -461,6 +462,8 @@ impl VoiceProjection {
                         None
                     };
                     self.pending_ticks.push(CountdownTick {
+                        guard: self.book.playback_guard(rule),
+                        language: rule_spec.language,
                         countdown: countdown_id(&rule_spec.id, subject),
                         cast,
                         n,
@@ -552,21 +555,15 @@ impl VoiceProjection {
         tier: Option<u8>,
         valid_for_ms: Option<u64>,
     ) -> bool {
-        let Some(rule) = self.book.try_fire(handle, now_ms) else {
+        let Some((rule, phrase_id, language)) = self.book.try_fire(handle, now_ms, tier) else {
             return false;
         };
-        let phrase_id = tier
-            .and_then(|tier| {
-                rule.phrase_id_by_tier
-                    .as_ref()
-                    .and_then(|phrases| phrases.get(&tier))
-            })
-            .unwrap_or(&rule.phrase_id)
-            .clone();
         self.pending_cues.push(VoiceCueIntent {
             rule_id: rule.id.clone(),
-            phrase_id,
+            phrase_id: phrase_id.to_owned(),
+            language: Some(language),
             priority: rule.priority,
+            guard: self.book.playback_guard(handle),
             triggered_at_ms: now_ms,
             countdown: None,
             valid_for_ms,

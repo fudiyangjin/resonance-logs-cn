@@ -25,7 +25,11 @@ export const nappoScene: SceneDefinition = {
   season: 4,
   sceneIds: [1723],
   voiceCues: [
-    { id: WIND_CUE, labelKey: "minimap.nappo.cue", autoText: "风环快炸了" },
+    {
+      id: WIND_CUE,
+      labelKey: "minimap.nappo.cue",
+      autoTextKey: "voice.cue.nappo.cue",
+    },
   ],
   resolveTimedCue: windWarning,
   resolveView(snapshot, displayName, casts = []) {

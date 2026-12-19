@@ -5,13 +5,13 @@ use crate::voice::{
     catalog,
     generation::{GenerationArtifactsGuard, apply_generated_assets},
     http_tts, import,
-    models::{VoiceAssetSource, VoiceCatalog, VoiceOperationState},
+    models::{VoiceAssetSource, VoiceCatalog, VoiceLanguage, VoiceOperationState},
     new_id, now_ms,
     phrases::remove_asset_files_best_effort,
     types::PhraseId,
 };
 use sha2::{Digest, Sha256};
-use std::{collections::HashSet, path::Path};
+use std::collections::HashSet;
 use tauri::Emitter;
 use tokio_util::sync::CancellationToken;
 
@@ -41,16 +41,17 @@ pub(super) fn personal_access(c: &mut VoiceCatalog, verified: Option<&str>) -> b
                 config_fingerprint,
             } if provider_id == PERSONAL => Some((
                 asset.phrase_id.as_str(),
-                (asset.id.as_str(), config_fingerprint.as_str()),
+                (asset, config_fingerprint.as_str()),
             )),
             _ => None,
         })
         .collect();
     let mut changed = false;
     for phrase in &mut c.phrases {
-        let Some(&(id, fingerprint)) = personal.get(phrase.id.as_str()) else {
+        let Some(&(asset, fingerprint)) = personal.get(phrase.id.as_str()) else {
             continue;
         };
+        let id = asset.id.as_str();
         if phrase
             .active_asset_id
             .as_deref()
@@ -58,7 +59,8 @@ pub(super) fn personal_access(c: &mut VoiceCatalog, verified: Option<&str>) -> b
         {
             continue;
         }
-        let active = (verified == Some(fingerprint)).then_some(id);
+        let active =
+            (verified == Some(fingerprint) && asset.matches_language(phrase)).then_some(id);
         if phrase.active_asset_id.as_deref() != active {
             phrase.active_asset_id = active.map(str::to_owned);
             changed = true;
@@ -122,9 +124,6 @@ pub(super) fn retire_before_refresh(status: u16, used_personal: bool) -> bool {
     status == 401 || (used_personal && matches!(status, 409 | 412))
 }
 
-fn preview_dir(root: &Path) -> PathBuf {
-    catalog::preview_dir(root).join("bptimer")
-}
 fn cancelled() -> VoiceError {
     VoiceError::Cancelled("voice generation cancelled".into())
 }
@@ -165,7 +164,6 @@ impl VoiceService {
     }
     fn discard_retired_audio(&self, deleted: &[(String, String)]) {
         self.stop_playback();
-        http_tts::clear_previews(&preview_dir(&self.inner.voice_root));
         remove_asset_files_best_effort(&self.inner.voice_root, deleted);
     }
     // Remove all playback references before switching credentials. Keep them
@@ -461,39 +459,6 @@ impl VoiceService {
         }
     }
 
-    pub(super) async fn preview_bptimer(
-        &self,
-        r: BptimerPreviewRequest,
-    ) -> VoiceResult<HttpProviderTestResult> {
-        let cancel = CancellationToken::new();
-        let _guard = self.begin_clip(&cancel)?;
-        let speech = Speech {
-            text: r.text.trim(),
-            language: r.language,
-            voice: selector(&r.provider_id)?,
-            revision: &r.revision,
-            priority: BptimerPriority::Interactive,
-            mode: BptimerMode::Auto,
-            seed: 42,
-        };
-        let (wav, token) = self.fetch_voice(&r.owner, &speech, &cancel).await?;
-        let dir = preview_dir(&self.inner.voice_root);
-        http_tts::clear_previews(&dir);
-        let path = dir.join(format!("{}.wav", new_id("preview")));
-        let mut guard = GenerationArtifactsGuard::default();
-        guard.track_output_files([path.clone()]);
-        let info = http_tts::save_bptimer_clip(wav, path.clone()).await?;
-        self.check_current(&token).await?;
-        if cancel.is_cancelled() {
-            return Err(cancelled());
-        }
-        self.check_known_voice(&token, &r.owner, &speech)?;
-        guard.commit();
-        self.play_preview_file(path);
-        Ok(HttpProviderTestResult {
-            duration_sec: info.duration_sec,
-        })
-    }
     fn begin_clip(
         &self,
         token: &CancellationToken,
@@ -518,8 +483,20 @@ impl VoiceService {
             let catalog = self.inner.catalog.lock();
             eligible(&catalog, &r.phrase_id)?.clone()
         };
+        let language = match r.language {
+            BptimerLanguage::Zh => VoiceLanguage::ZhCn,
+            BptimerLanguage::Ja => VoiceLanguage::JaJp,
+            BptimerLanguage::En => VoiceLanguage::EnUs,
+        };
+        if phrase.language != language
+            || r.spoken_text
+                .as_deref()
+                .is_some_and(|text| text.trim() != phrase.text.trim())
+        {
+            return Err(changed());
+        }
         let speech = Speech {
-            text: r.spoken_text.as_deref().unwrap_or(&phrase.text).trim(),
+            text: phrase.text.trim(),
             language: r.language,
             voice: selector(&r.provider_id)?,
             revision: &r.revision,
@@ -556,6 +533,7 @@ impl VoiceService {
                 provider_id: r.provider_id,
                 config_fingerprint,
             },
+            synthesis_language: Some(language),
             model_version: "bptimer-tts-v1".into(),
             params_fingerprint: hex::encode(Sha256::digest(params)),
             created_at_ms: now_ms(),

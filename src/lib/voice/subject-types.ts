@@ -89,7 +89,11 @@ export type VoiceEventSpec = {
    * lead time (a stack event's minimum and repeat); absent until the event
    * is first configured.
    */
-  autoText: (secondsBefore: number, config?: VoiceEventConfigAny) => string;
+  autoText: (
+    secondsBefore: number,
+    config?: VoiceEventConfigAny,
+    language?: VoiceLanguage,
+  ) => string;
 };
 
 export type OverviewGroup =
@@ -166,6 +170,7 @@ export type VoiceBindingView = {
   /** Global: a shown composite lets its members carry voice bindings. */
   buffComposites: readonly BuffComposite[];
   locale: AppLocale;
+  defaultLanguage: VoiceLanguage;
   t: (key: MessageKey, params?: MessageParams) => string;
 };
 
@@ -246,7 +251,6 @@ export interface VoiceSubjectAdapter<
     secondsBefore: number,
     config?: VoiceEventConfigAny,
   ): VoiceTrigger | null;
-  language(view: VoiceBindingView): VoiceLanguage;
 }
 
 export function mergeVoiceConfigPatch<T extends object>(

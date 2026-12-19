@@ -96,122 +96,51 @@ describe("BPTimer speech", () => {
       );
     }
   });
-  const auto = (key: string, text: string) => ({
-    name: "auto:voice:" + key + "~deadbeef",
-    text,
-    language: "zhCn" as const,
-  });
-  it("localizes verified game names by ID, keeping aliases and custom text intact", () => {
-    expect(
-      bptimerSpeech(auto("buff:2202740:gained", "救护已生效"), "en-US")
-        .spokenText,
-    ).toBe("Rescue active");
-    expect(
-      bptimerSpeech(
-        auto("monsterBuff:any:2202740:lost", "目标救护已失效"),
-        "ja-JP",
-      ).spokenText,
-    ).toBe("対象の救護が終了");
-    expect(
-      bptimerSpeech(auto("monsterSkill:1405:onCast", "疾风刺"), "ja-JP")
-        .spokenText,
-    ).toBe("烈風撃");
+
+  it("uses the catalog language and original text even when the UI language differs", () => {
+    const phrase = {
+      name: "auto:voice:buff:2202740:gained~deadbeef",
+      text: "救護が発動",
+      language: "jaJp" as const,
+    };
+    const speech = { language: "ja", mode: "short", spokenText: null };
+    expect(bptimerSpeech(phrase)).toEqual(speech);
+    expect(bptimerSpeech(phrase, "zh-CN")).toEqual(speech);
     expect(
       bptimerSpeech(
-        auto("rosterSkill:1405:readyIn", "疾风刺还有2秒就绪"),
-        "en-US",
-      ).spokenText,
-    ).toBe("Gale Thrust ready in two seconds");
-    expect(
-      bptimerSpeech(auto("monsterSkill:1405:onCast", "Watch left"), "en-US")
-        .spokenText,
-    ).toBe("Watch left");
-    expect(
-      bptimerSpeech(
-        {
-          name: "custom:voice:monsterSkill:1405:onCast",
-          text: "疾风刺",
-          language: "zhCn",
-        },
-        "en-US",
-      ).spokenText,
-    ).toBeNull();
-  });
-  it("normalizes only the count slot in automatic templates", () => {
-    const original = auto(
-      "buff:9:expiring:sourceabbacdfe",
-      "T2护盾还有2秒失效",
-    );
-    expect(bptimerSpeech(original, "zh-CN")).toEqual({
-      language: "zh",
-      mode: "short",
-      spokenText: "T2护盾还有两秒失效",
-    });
-    expect(original.text).toBe("T2护盾还有2秒失效");
-    expect(
-      bptimerSpeech(auto("buff:9:stacks", "狂暴已叠到2层"), "zh-CN").spokenText,
-    ).toBe("狂暴已叠到两层");
-    expect(
-      bptimerSpeech(auto("buff:9:expiring", "护盾还有12秒失效"), "zh-CN")
-        .spokenText,
-    ).toBe("护盾还有十二秒失效");
-    expect(
-      bptimerSpeech(auto("buff:9:stacks", "狂暴已叠到102层"), "zh-CN")
-        .spokenText,
-    ).toBe("狂暴已叠到一百零二层");
-  });
-  it("sends translated templates with the matching language", () => {
-    expect(
-      bptimerSpeech(
-        auto("monsterBuff:any:18:expiring", "目标弱体还有12秒失效"),
+        { ...phrase, language: "enUs", text: "Rescue active" },
         "ja-JP",
       ),
-    ).toEqual({
-      language: "ja",
-      spokenText: "対象の弱体、あと十二秒で終了",
-      mode: "short",
-    });
+    ).toEqual({ ...speech, language: "en" });
     expect(
       bptimerSpeech(
-        auto("rosterSkill:91:readyIn", "Shield还有2秒就绪"),
+        { ...phrase, language: "zhCn", text: "救护已生效" },
         "en-US",
       ),
-    ).toEqual({
-      language: "en",
-      spokenText: "Shield ready in two seconds",
-      mode: "short",
-    });
-    expect(
-      bptimerSpeech(auto("skill:25:cast", "斬撃已释放"), "ja-JP").spokenText,
-    ).toBe("斬撃を発動");
-    expect(
-      bptimerSpeech(auto("monsterSkill:14:onCast", "Lightning Strike"), "en-US")
-        .spokenText,
-    ).toBe("Lightning Strike");
-    expect(
-      bptimerSpeech(auto("counter:11:1:expiring", "Hook还有1秒"), "en-US")
-        .spokenText,
-    ).toBe("Hook in one second");
-    expect(
-      bptimerSpeech(auto("entity:5:appeared", "Dragon已出现"), "en-US").mode,
-    ).toBe("auto");
+    ).toEqual({ ...speech, language: "zh" });
   });
-  it("keeps library and custom text exact, routes long phrases through full synthesis", () => {
+
+  it("leaves custom and library phrases alone, even if they match a template", () => {
     for (const name of ["custom:voice:buff:101:expiring~deadbeef", "demo"]) {
       expect(
-        bptimerSpeech(
-          { name, text: "护盾还有2秒失效", language: "jaJp" },
-          "zh-CN",
-        ),
+        bptimerSpeech({ name, text: "护盾还有2秒失效", language: "jaJp" }),
       ).toEqual({ mode: "auto", language: "ja", spokenText: null });
     }
+  });
+
+  it("only requests short synthesis for brief automatic combat cues", () => {
+    const mode = (key: string, text: string) =>
+      bptimerSpeech({
+        name: "auto:voice:" + key + "~deadbeef",
+        text,
+        language: "enUs",
+      }).mode;
     expect(
-      bptimerSpeech(auto("buff:1:stacks", "第三层解除"), "en-US").spokenText,
-    ).toBeNull();
-    expect(
-      bptimerSpeech(auto("monsterSkill:10:onCast", "A".repeat(33)), "en-US")
-        .mode,
-    ).toBe("auto");
+      mode("rosterSkill:1405:readyIn", "Gale Thrust ready in two seconds"),
+    ).toBe("short");
+    expect(mode("entity:5:appeared", "Dragon appeared")).toBe("auto");
+    expect(mode("monsterSkill:10:onCast", "A".repeat(33))).toBe("auto");
+    expect(mode("monsterSkill:10:onCast", "Go!")).toBe("auto");
   });
 });
 

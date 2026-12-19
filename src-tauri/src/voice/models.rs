@@ -4,8 +4,8 @@
 
 use crate::live::runtime::events::MonoTimeMs;
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Weak};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -239,6 +239,9 @@ pub struct VoiceAssetMeta {
     pub id: String,
     pub phrase_id: String,
     pub source: VoiceAssetSource,
+    /// Language used at synthesis time. Older assets may have no record of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub synthesis_language: Option<VoiceLanguage>,
     pub model_version: String,
     /// Fingerprint of (text, language, profile version, model sha, generation params).
     /// Used to detect staleness without storing absolute paths in rules.
@@ -248,6 +251,35 @@ pub struct VoiceAssetMeta {
     pub sample_rate: i32,
     /// True when the phrase/profile/model changed after this asset was generated.
     pub stale: bool,
+}
+
+impl VoiceAssetMeta {
+    pub(crate) fn matches_language(&self, phrase: &VoicePhraseMeta) -> bool {
+        if let Some(language) = self.synthesis_language {
+            return language == phrase.language;
+        }
+        // Imported audio uses its editable phrase label. Older cloud templates
+        // could be rewritten in the UI language after the phrase was saved.
+        let rewritten = self.model_version == "bptimer-tts-v1"
+            && matches!(
+                phrase
+                    .name
+                    .strip_prefix("auto:voice:")
+                    .and_then(|s| s.split(':').next()),
+                Some(
+                    "buff"
+                        | "monsterBuff"
+                        | "skill"
+                        | "teammateFantasy"
+                        | "monsterSkill"
+                        | "rosterSkill"
+                        | "dbm"
+                        | "entity"
+                        | "counter"
+                )
+            );
+        self.source.is_external() || (!self.stale && !rewritten)
+    }
 }
 
 /// The full persisted voice catalog (`catalog.json`).
@@ -489,12 +521,19 @@ pub struct VoiceRule {
     pub id: String,
     pub enabled: bool,
     pub trigger: VoiceTrigger,
+    #[serde(default)]
+    pub language: VoiceLanguage,
+    /// An empty id silences the base while a tier may already be playable.
     pub phrase_id: String,
     /// 0 = lowest, 255 = highest. Higher priority can interrupt lower priority playback.
     pub priority: u8,
     pub cooldown_ms: u64,
+    /// A missing tier inherits the base. An explicit empty id is silent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phrase_id_by_tier: Option<HashMap<u8, String>>,
+    /// Only populated for explicit tier phrases in a different language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language_by_tier: Option<HashMap<u8, VoiceLanguage>>,
     /// `ExpiringIn` only: start this much earlier than `seconds_before`, so
     /// a phrase of that length has finished by then. 0 starts exactly at
     /// `seconds_before`.
@@ -515,6 +554,45 @@ pub const MAX_COUNTDOWN_FROM: u8 = 10;
 /// player only compares it to tell two countdowns apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CountdownId(pub u64);
+
+/// The current rule or minimap binding owns the strong reference. Pending
+/// and playing items only observe its lifetime, so replacing one binding
+/// can cancel it even if the same settings are subsequently restored.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct PlaybackBinding {
+    phrase_unavailable: Arc<AtomicBool>,
+}
+
+impl PlaybackBinding {
+    pub(crate) fn guard(&self) -> PlaybackGuard {
+        PlaybackGuard(Some(Arc::downgrade(&self.phrase_unavailable)))
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct PlaybackGuard(Option<Weak<AtomicBool>>);
+
+impl PlaybackGuard {
+    pub(crate) fn is_current(&self) -> bool {
+        self.0.as_ref().is_none_or(|owner| owner.strong_count() > 0)
+    }
+
+    /// If a file vanished after the snapshot was compiled, do not play a
+    /// countdown on its own. The next successful cue re-enables the digits.
+    pub(crate) fn set_phrase_available(&self, available: bool) {
+        if let Some(owner) = self.0.as_ref().and_then(Weak::upgrade) {
+            owner.store(!available, Ordering::Release);
+        }
+    }
+
+    pub(crate) fn can_count_down(&self) -> bool {
+        self.0.as_ref().is_none_or(|owner| {
+            owner
+                .upgrade()
+                .is_some_and(|unavailable| !unavailable.load(Ordering::Acquire))
+        })
+    }
+}
 
 /// Shared only by a cast, its queued phrase and its digits. The projection
 /// owns the deadline and the player marks natural completion of the phrase.
@@ -573,6 +651,8 @@ impl CastDigit {
 #[derive(Debug, Clone)]
 pub struct CountdownTick {
     pub countdown: CountdownId,
+    pub language: VoiceLanguage,
+    pub(crate) guard: PlaybackGuard,
     pub cast: Option<CastDigit>,
     /// The digit: seconds left when it is spoken.
     pub n: u8,
@@ -589,6 +669,13 @@ pub struct CountdownTick {
 pub struct VoiceCueIntent {
     pub rule_id: String,
     pub phrase_id: String,
+    /// Explicit tier references may use the selected library phrase's language.
+    #[serde(skip)]
+    #[specta(skip)]
+    pub(crate) language: Option<VoiceLanguage>,
+    #[serde(skip)]
+    #[specta(skip)]
+    pub(crate) guard: PlaybackGuard,
     pub priority: u8,
     pub triggered_at_ms: i64,
     #[serde(skip)]
@@ -741,6 +828,34 @@ pub enum VoiceGenerationProgress {
     },
 }
 
+/// Digit n is at index n - 1. Empty entries use the bundled recording
+/// in this same language.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CountdownPhraseIdsByLanguage {
+    pub zh_cn: Vec<String>,
+    pub en_us: Vec<String>,
+    pub ja_jp: Vec<String>,
+}
+
+impl CountdownPhraseIdsByLanguage {
+    pub(crate) fn for_language(&self, language: VoiceLanguage) -> &[String] {
+        match language {
+            VoiceLanguage::ZhCn => &self.zh_cn,
+            VoiceLanguage::EnUs => &self.en_us,
+            VoiceLanguage::JaJp => &self.ja_jp,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct MinimapVoiceCue {
+    pub phrase_id: String,
+    pub language: VoiceLanguage,
+    pub priority: u8,
+}
+
 /// Persisted + hot-synced runtime settings for the voice feature.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Default)]
 #[serde(rename_all = "camelCase", default)]
@@ -749,11 +864,10 @@ pub struct VoiceRuntimeSnapshot {
     pub volume: f32,
     pub queue_policy: VoiceQueuePolicy,
     pub rules: Vec<VoiceRule>,
-    /// Phrases that speak the countdown digits instead of the bundled
-    /// prompts: digit `n` at index `n - 1`, an empty id for none. Empty
-    /// when the bundled digits count. A digit whose phrase has no audio
-    /// (yet) is spoken by its bundled prompt.
+    /// Legacy single-language selection, retained for old snapshots.
     pub countdown_phrase_ids: Vec<String>,
+    pub countdown_phrase_ids_by_language: CountdownPhraseIdsByLanguage,
+    pub minimap_cues: HashMap<String, MinimapVoiceCue>,
 }
 
 pub const MAX_VOICE_RULE_COOLDOWN_MS: u64 = 600_000;
@@ -764,12 +878,25 @@ impl VoiceRuntimeSnapshot {
     /// warning) and clears rules entirely when voice is disabled.
     pub fn normalize(&mut self) {
         self.volume = self.volume.clamp(0.0, 1.0);
-        self.countdown_phrase_ids
-            .truncate(usize::from(MAX_COUNTDOWN_FROM));
+        let digits = &mut self.countdown_phrase_ids_by_language;
+        for ids in [
+            &mut self.countdown_phrase_ids,
+            &mut digits.zh_cn,
+            &mut digits.en_us,
+            &mut digits.ja_jp,
+        ] {
+            ids.truncate(usize::from(MAX_COUNTDOWN_FROM));
+        }
         self.rules.sort_by(|a, b| a.id.cmp(&b.id));
         self.rules.dedup_by(|a, b| a.id == b.id);
         self.rules.retain(|rule| match rule.trigger.validate() {
-            Ok(()) => true,
+            Ok(()) => {
+                !rule.phrase_id.is_empty()
+                    || rule
+                        .phrase_id_by_tier
+                        .as_ref()
+                        .is_some_and(|tiers| tiers.values().any(|id| !id.is_empty()))
+            }
             Err(reason) => {
                 log::warn!(target: "app::voice", "dropping voice rule {}: {reason}", rule.id);
                 false
@@ -809,6 +936,7 @@ impl VoiceRuntimeSnapshot {
         }
         if !self.enabled {
             self.rules.clear();
+            self.minimap_cues.clear();
         }
     }
 }

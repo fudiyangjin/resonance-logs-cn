@@ -6,8 +6,9 @@
  * events — the roster also knows each monster's cooldown, so it can speak
  * ahead of the next cast — so both are built here and cannot drift apart.
  */
-import type { VoiceTrigger } from "$lib/bindings";
+import type { VoiceLanguage, VoiceTrigger } from "$lib/bindings";
 import type { MessageKey } from "$lib/i18n/index.svelte";
+import type { AppLocale } from "$lib/i18n/locales";
 import {
   ensureMonsterSkillVoiceConfigs,
   type RosterSkillVoiceConfig,
@@ -19,8 +20,10 @@ import {
   type VoiceBindingEventKind,
   type VoiceBindingSubject,
   type VoiceBindingView,
+  type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
+import { localeForVoiceLanguage } from "../voice-language";
 import { skillAutoText } from "./skill";
 
 type CastSkillKind = "monsterSkill" | "rosterSkill";
@@ -38,7 +41,11 @@ export type CastSkillEventKind = keyof RosterSkillVoiceConfig;
 type CastSkillEventDef = {
   labelKey: MessageKey;
   expiring: boolean;
-  autoText: (name: string, secondsBefore: number) => string;
+  autoText: (
+    name: string,
+    secondsBefore: number,
+    language?: VoiceLanguage,
+  ) => string;
   event: (secondsBefore: number) => VoiceTrigger["event"];
 };
 
@@ -52,8 +59,8 @@ const EVENT_DEFS: Record<CastSkillEventKind, CastSkillEventDef> = {
   readyIn: {
     labelKey: "voice.binding.event.readyIn",
     expiring: true,
-    autoText: (name, secondsBefore) =>
-      skillAutoText(name, "readyIn", secondsBefore),
+    autoText: (name, secondsBefore, language) =>
+      skillAutoText(name, "readyIn", secondsBefore, language),
     event: (secondsBefore) => ({ kind: "expiringIn", secondsBefore }),
   },
 };
@@ -66,7 +73,7 @@ type CastSkillAdapterSpec<K extends CastSkillKind> = {
   events: readonly CastSkillEventKind[];
   /** Skill ids on the watch list: a binding lives exactly as long as its entry. */
   entryIds: (monster: MonsterVoiceSlice) => ReadonlySet<number>;
-  label: (view: VoiceBindingView, skillId: number) => string;
+  label: (view: VoiceBindingView, skillId: number, locale: AppLocale) => string;
 };
 
 export function castSkillAdapter<K extends CastSkillKind>(
@@ -89,18 +96,25 @@ export function castSkillAdapter<K extends CastSkillKind>(
     overview: spec.overview,
     ruleKey: (subject, eventKind) =>
       `voice:${spec.kind}:${subject.skillId}:${eventKind}`,
-    label: (view, subject) => spec.label(view, subject.skillId),
+    label: (view, subject) => spec.label(view, subject.skillId, view.locale),
     events: (view, subject) => {
-      const name = spec.label(view, subject.skillId);
-      return spec.events.map((eventKind) => {
+      return spec.events.map((eventKind): VoiceEventSpec => {
         const def = EVENT_DEFS[eventKind];
         return {
           eventKind,
           labelKey: def.labelKey,
           expiring: def.expiring,
           supportsTier: false,
-          autoText: (secondsBefore: number) =>
-            def.autoText(name, secondsBefore),
+          autoText: (secondsBefore, _config, language) =>
+            def.autoText(
+              spec.label(
+                view,
+                subject.skillId,
+                localeForVoiceLanguage(language),
+              ),
+              secondsBefore,
+              language,
+            ),
         };
       });
     },
@@ -134,7 +148,6 @@ export function castSkillAdapter<K extends CastSkillKind>(
             event: EVENT_DEFS[eventKind].event(secondsBefore),
           }
         : null,
-    language: () => "zhCn",
   };
   // Every subject the adapter produces or receives has `kind === spec.kind`;
   // TypeScript cannot narrow the union by a generic `K` on its own.

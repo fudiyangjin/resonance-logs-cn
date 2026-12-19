@@ -299,6 +299,38 @@ describe("parseLoadoutExport", () => {
     expect(parseLoadoutExport(data).success).toBe(false);
   });
 
+  it("reads explicit tier languages and upgrades the old HTTP language field", () => {
+    const data = validExport();
+    const skill = data["skillProfile"] as Record<string, unknown>;
+    skill["buffVoiceConfigs"] = {
+      "101": {
+        gained: {
+          enabled: true,
+          phrase: { source: "custom", text: "注意", httpLanguage: "jaJp" },
+          tierRanges: [
+            {
+              fromTier: 1,
+              toTier: 2,
+              phrase: { source: "auto", language: "enUs" },
+            },
+          ],
+        },
+      },
+    };
+    const parsed = parseLoadoutExport(data);
+    if (!parsed.success) throw new Error("voice import failed");
+    const gained = parsed.output.skillProfile.buffVoiceConfigs?.["101"]?.gained;
+    expect(gained?.phrase).toEqual({
+      source: "custom",
+      text: "注意",
+      language: "jaJp",
+    });
+    expect(gained?.tierRanges?.[0]?.phrase).toEqual({
+      source: "auto",
+      language: "enUs",
+    });
+  });
+
   it("round-trips valid buff, counter, monster, and DBM voice bindings", () => {
     const data = validExport();
     const skill = data["skillProfile"] as Record<string, unknown>;

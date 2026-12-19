@@ -7,7 +7,6 @@ mod tests;
 use super::{
     VoiceService,
     error::{VoiceCommandError, VoiceError, VoiceResult},
-    http_tts::HttpProviderTestResult,
     models::{VoiceAssetMeta, VoicePhraseMeta},
 };
 pub(super) use client::Client;
@@ -125,16 +124,6 @@ pub struct BptimerGenerateRequest {
     pub spoken_text: Option<String>,
     #[serde(default)]
     pub seed: Option<u32>,
-}
-
-#[derive(Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct BptimerPreviewRequest {
-    pub text: String,
-    pub language: BptimerLanguage,
-    pub provider_id: String,
-    pub revision: String,
-    pub owner: String,
 }
 
 #[derive(Clone, Serialize, Type)]
@@ -280,12 +269,4 @@ pub async fn voice_bptimer_generate(
     request: BptimerGenerateRequest,
 ) -> ResultDto<BptimerGenerated> {
     Ok(voice.generate_bptimer(request).await?)
-}
-#[tauri::command]
-#[specta::specta]
-pub async fn voice_bptimer_preview(
-    voice: State<'_, VoiceService>,
-    request: BptimerPreviewRequest,
-) -> ResultDto<HttpProviderTestResult> {
-    Ok(voice.preview_bptimer(request).await?)
 }

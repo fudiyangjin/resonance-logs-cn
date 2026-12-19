@@ -303,6 +303,7 @@ pub fn voice_update_phrase(
 pub enum VoiceImportTargetDto {
     NewPhrase {
         name: String,
+        language: Option<VoiceLanguage>,
     },
     ExistingPhrase {
         #[specta(rename = "phraseId")]
@@ -320,7 +321,11 @@ pub async fn voice_import_phrase_audio(
     source_path: String,
 ) -> CommandResult<VoicePhraseMeta> {
     let target = match target {
-        VoiceImportTargetDto::NewPhrase { name } => ImportTarget::NewPhrase { name, words: None },
+        VoiceImportTargetDto::NewPhrase { name, language } => ImportTarget::NewPhrase {
+            name,
+            text: None,
+            language: language.unwrap_or_default(),
+        },
         VoiceImportTargetDto::ExistingPhrase { phrase_id } => ImportTarget::ExistingPhrase {
             phrase_id: PhraseId::parse(phrase_id).map_err(VoiceCommandError::from)?,
         },
@@ -385,7 +390,8 @@ pub async fn voice_import_phrase_audio_bytes(
     let service = voice.inner().clone();
     let target = ImportTarget::NewPhrase {
         name,
-        words: Some((text, language)),
+        text: Some(text),
+        language,
     };
     run_blocking_voice_operation("audio import", move || {
         service.import_phrase_audio_bytes(target, bytes, file_name)
@@ -492,11 +498,30 @@ pub fn voice_test_trigger(voice: State<'_, VoiceService>, phrase_id: String) -> 
         .map_err(VoiceCommandError::from)
 }
 
-/// Production playback entry point for frontend-detected cues (e.g. a
-/// minimap mechanic edge), gated by the same enabled/volume/queue-policy
-/// settings as backend rule-triggered cues. Unlike `voice_test_trigger`,
-/// never errors on a missing/ungenerated asset: it falls back to a short
-/// built-in tone instead.
+/// Preview the bundled recording without changing the catalog's active language.
+#[tauri::command]
+#[specta::specta]
+pub fn voice_preview_countdown_digit(
+    voice: State<'_, VoiceService>,
+    digit: u8,
+    language: VoiceLanguage,
+) -> CommandResult<()> {
+    voice
+        .preview_countdown_digit(digit, language)
+        .map_err(Into::into)
+}
+
+/// The overlay only reports an edge. The latest settings select the audio.
+#[tauri::command]
+#[specta::specta]
+pub fn voice_enqueue_minimap_cue(
+    voice: State<'_, VoiceService>,
+    cue_id: String,
+) -> CommandResult<bool> {
+    Ok(voice.enqueue_minimap_cue(&cue_id))
+}
+
+/// Enqueues an exact phrase if it has playable audio.
 #[tauri::command]
 #[specta::specta]
 pub fn voice_enqueue_phrase(
@@ -512,7 +537,7 @@ pub fn voice_enqueue_phrase(
 }
 
 /// Plays the phrase with managed name `name` through the production cue
-/// path. Returns whether a phrase with that name existed.
+/// path. Returns whether an exact playable phrase was found.
 #[tauri::command]
 #[specta::specta]
 pub fn voice_enqueue_phrase_by_name(

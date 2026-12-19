@@ -15,7 +15,7 @@
 
 ## 云端语音
 
-云端生成和试听会上传文本，无需下载模型或填写密钥。每句最长 7 秒，生成后保存在本机。
+使用云端音色无需下载模型或填写密钥。生成时会将文本上传到云端，每句最长 7 秒。想听效果，先用该音色生成一条播报，再点 **{{ui:voice.bindings.tryPlay}}**。重复试听只播放本机保存的音频。
 
 ### {{ui:voice.cloud.calm}}
 
@@ -23,11 +23,11 @@
 
 ### {{ui:voice.cloud.preset}}
 
-按播报语言自动选用中文、日语或英语预置音色。技能和 Buff 的自动模板跟随界面语言，中文数字读作「两秒」「两层」「十二秒」。自定义文本保留原文。
+应用会按每条播报的语言请求中文、日文或英文预置音色。自动文案中的名称、秒数和层数会按所选语言生成。自定义文本保留原文，输入日文后请把 **{{ui:voice.binding.generationLanguage}}** 选为 **{{ui:voice.language.jaJP}}**。
 
 ### {{ui:voice.cloud.personal}}
 
-每个作者凭证限一个音色。只上传你本人的录音，或已获说话人同意用于声音克隆的录音，选 5～12 秒清晰单人说话，避免音乐和其他人声。云端会从录音中提取声纹，并将其与作者凭证关联保存。可试听、设为默认或单条固定。替换或删除音色后，请重新补齐原个人音色的播报。凭证失效或切换身份时，应用会停用原身份的个人播报并保留文件。切回原身份后，刷新音色即可恢复仍与原音色版本匹配的播报。导入的录音仍可用。导出的作者凭证允许在其他设备迁移、使用、替换及删除个人音色，请妥善保管。
+每个作者凭证限一个音色。只上传你本人的录音，或已获说话人同意用于声音克隆的录音，选 5～12 秒清晰单人说话，避免音乐和其他人声。云端会从录音中提取声纹，并将其与作者凭证关联保存。你可以将这个音色设为默认，也可以只用于单条播报。替换或删除音色后，请重新补齐原个人音色的播报。凭证失效或切换身份时，应用会停用原身份的个人播报并保留文件。切回原身份后，刷新音色即可恢复仍与原音色版本匹配的播报。导入的录音仍可用。导出的作者凭证允许在其他设备迁移、使用、替换及删除个人音色，请妥善保管。
 
 ### 批量生成
 
@@ -43,9 +43,9 @@
 
 如需在本机生成，在 **{{ui:voice.tabs.voices}}** 中选中 **{{ui:voice.voices.preset.title}}**，然后到 **{{ui:voice.tabs.overview}}** 点 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后点 **用 … 生成**。
 
-- 预置音色按**当前界面语言**自动选择（简体中文 / English / 日本語），与短句本身是什么语言无关。
-- 切换界面语言后，预置声线随之改变；之前用其他语言声线生成的播报会显示 **{{ui:voice.overview.filter.mismatched}}**。
-- 功能页中单条播报的 **{{ui:voice.binding.generationSource}}** 可以单独指定某种语言的预置音色。
+- 把本地预置设为默认音色后，每条播报按自己的语言选择声线。一次批量生成可以同时包含中文、日文和英文。短句库中的短句按各自保存的语言生成。
+- 在 **{{ui:voice.tabs.overview}}** 设置 **{{ui:voice.overview.defaultLanguage}}**。单条指定了语言后，切换界面语言不会影响这一条。
+- 用 **{{ui:voice.binding.generationSource}}** 单独固定本地预置声线后，该声线优先。要让声线自动匹配播报语言，选回「跟随默认」。
 
 ## 方式二：克隆音色
 
@@ -121,7 +121,7 @@
 3. 点击 **{{ui:voice.http.form.testButton}}** 试听一句，确认没问题后点 **{{ui:voice.http.form.save}}**。
 4. 保存后，服务会出现在 **{{ui:voice.voices.title}}** 列表中，选中它就成为默认音色。之后的生成方式与其他来源相同，**{{ui:voice.bindings.generateMissing}}** 也会使用它。可以添加多个服务，随时切换。
 
-   功能页中文案为 **{{ui:voice.binding.source.auto}}** 或 **{{ui:voice.binding.source.custom}}** 的播报，还可以用 **{{ui:voice.binding.generationSource}}** 单独指定这一条使用哪个服务；文案为 **{{ui:voice.binding.source.custom}}** 时，还能用 **{{ui:voice.binding.generationLanguage}}** 指定按哪种语言生成。
+   **{{ui:voice.binding.source.auto}}** 和 **{{ui:voice.binding.source.custom}}** 都能单独选择 **{{ui:voice.binding.generationSource}}** 和 **{{ui:voice.binding.generationLanguage}}**。应用会按这条播报的语言取出 `{lang}` 和 `{voice}`，只替换请求中实际使用的占位符。
 
 > [!NOTE]
 > - 服务返回的音频需要是 wav / mp3 / flac / ogg（vorbis）/ m4a。**不支持 Opus 和没有文件头的原始 PCM**，请在服务端选择 wav 或 mp3。

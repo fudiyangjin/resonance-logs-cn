@@ -46,6 +46,7 @@
   import { openBundle, planFor, type OpenedBundle, type OpenedShare } from "$lib/share/session";
   import { buildTree, planItems } from "$lib/share/tree";
   import { shareVoiceLines } from "$lib/share/voice-lines";
+  import { localeForVoiceLanguage } from "$lib/voice/voice-language";
   import { buildVoiceBindingView } from "$lib/voice/view";
 
   const REPORT_REASONS = ["abuse", "copyright", "broken", "other"] as const;
@@ -110,7 +111,7 @@
   });
   const sections = $derived(plan ? buildTree(planItems(plan.rows)) : []);
   const voiceLines = $derived(
-    opened ? shareVoiceLines(opened.unpacked.source, buildVoiceBindingView()) : [],
+    opened ? shareVoiceLines(opened.unpacked.source, buildVoiceBindingView(), opened.read.bundle.assets) : [],
   );
   const shownVoice = $derived(showAllVoice ? voiceLines : voiceLines.slice(0, VOICE_PREVIEW_COUNT));
   const clips = $derived(opened?.read.bundle.assets ?? []);
@@ -404,7 +405,12 @@
                     <span class="text-muted-foreground w-44 shrink-0 truncate text-xs" title={line.subjectLabel}>
                       {line.subjectLabel} · {t(line.eventLabelKey)}
                     </span>
-                    <span class="text-foreground min-w-0 flex-1" style:overflow-wrap="anywhere">{line.text || "—"}</span>
+                    <span class="text-foreground min-w-0 flex-1" style:overflow-wrap="anywhere">
+                      {#if line.language}
+                        <span class="text-muted-foreground mr-1 text-xs">{LOCALE_NATIVE_NAMES[localeForVoiceLanguage(line.language)]}</span>
+                      {/if}
+                      {line.text || "—"}
+                    </span>
                   </li>
                 {/each}
               </ul>

@@ -9,14 +9,15 @@
   import RefreshCwIcon from "virtual:icons/lucide/refresh-cw";
   import SparklesIcon from "virtual:icons/lucide/sparkles";
   import { commands } from "$lib/bindings";
-  import { t, type MessageKey } from "$lib/i18n/index.svelte";
+  import VoiceLanguageSelect from "$lib/components/voice-language-select.svelte";
+  import { getLocale, t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
     SETTINGS,
     VOICE_PRIORITY_TIERS,
     type VoicePhraseBinding,
     type VoiceQueuePolicySetting,
   } from "$lib/settings-store";
-  import { VOICE } from "$lib/stores/voice-store.svelte";
+  import { VOICE, voiceErrorMessage } from "$lib/stores/voice-store.svelte";
   import {
     listVoiceBindingOverview,
     overviewGroups,
@@ -27,13 +28,16 @@
     mergeCloudNotice,
     type CloudNotice,
   } from "$lib/voice/generation-source";
-  import { currentPhraseIndex } from "$lib/voice/sync.svelte";
+  import { voiceLanguageForLocale } from "$lib/voice/phrase-key";
+  import { currentFallback, currentPhraseIndex } from "$lib/voice/sync.svelte";
   import { buildVoiceBindingView } from "$lib/voice/view";
   import {
     currentDefaultVoice,
     currentVoiceLookup,
+    defaultVoiceLabel,
     describeOutcome,
     generateTargets,
+    languageLabel,
   } from "$lib/voice/voice-actions.svelte";
   import {
     entryVoiceState,
@@ -82,6 +86,9 @@
     expected: VoiceIdentity | null;
     state: EntryVoiceState;
     ready: boolean;
+    canGenerateMissing: boolean;
+    statusKey: MessageKey;
+    languages: string;
   };
 
   const { rows, batchNotice } = $derived.by(
@@ -93,8 +100,24 @@
       ).map((entry) => {
         // The base phrase and each per-tier row may be in a voice of
         // their own, so each part is judged against its own voice.
+        let canGenerateMissing = false;
+        let statusKey: MessageKey = entry.bundledFallback
+          ? "voice.binding.bundledPending"
+          : "voice.binding.waiting";
+        const languages: string[] = [];
         const parts = entry.parts.map((part) => {
-          const expected = expectedVoice(part.binding, defaultVoice);
+          const expected: VoiceIdentity | null = entry.bundledFallback
+            ? { kind: "bundled" }
+            : expectedVoice(part.binding, defaultVoice, part.language);
+          const label = languageLabel(part.language);
+          const missingReference =
+            part.binding.source === "phrase" &&
+            !lookup.phrase(part.binding.phraseId.trim());
+          if (missingReference) statusKey = "voice.binding.missingPhrase";
+          else if (!languages.includes(label)) languages.push(label);
+          if (part.phrases.some((phrase) => currentFallback(phrase.name))) {
+            statusKey = "voice.binding.usingFallback";
+          }
           const state = entryVoiceState({
             phraseIds: part.phraseIds,
             expectedCount:
@@ -105,8 +128,15 @@
             expected,
             activeVoiceOf: lookup.activeVoiceOf,
           });
+          const hasTarget =
+            !entry.bundledFallback &&
+            (part.binding.source === "phrase"
+              ? lookup.canGenerate(part.binding.phraseId.trim())
+              : !!part.phrases.length);
+          if (hasTarget && state.done < state.total) canGenerateMissing = true;
           const voice = expected ?? defaultVoice;
           if (
+            hasTarget &&
             (state.done < state.total || state.mismatched) &&
             voice.kind === "http" &&
             isCloudProvider(voice.providerId)
@@ -125,6 +155,9 @@
           expected,
           state,
           ready: state.done >= state.total,
+          canGenerateMissing,
+          statusKey,
+          languages: languages.join(" · "),
         };
       });
       return { rows, batchNotice };
@@ -184,7 +217,8 @@
     if (!entry.phraseId) return;
     previewingId = entry.id;
     try {
-      await commands.voiceTestTrigger(entry.phraseId);
+      const result = await commands.voiceTestTrigger(entry.phraseId);
+      if (result.status === "error") message = voiceErrorMessage(result.error);
     } finally {
       previewingId = null;
     }
@@ -192,21 +226,27 @@
 
   async function generate(target: Row[], mode: "missing" | "mismatched") {
     message = null;
-    const parts = target.flatMap((row) => row.entry.parts);
-    const expectedOf = new Map(
-      parts.map((part) => [
-        part.binding,
-        expectedVoice(part.binding, defaultVoice),
-      ]),
-    );
+    const selectedVoice = defaultVoice;
+    const catalog = lookup;
+    const parts = target
+      .filter((row) => !row.entry.bundledFallback)
+      .flatMap((row) => row.entry.parts)
+      .filter((part) =>
+        part.binding.source === "phrase"
+          ? catalog.canGenerate(part.binding.phraseId.trim())
+          : !!part.phrases.length,
+      );
     const outcome = await generateTargets(
-      parts.map((part) => ({ binding: part.binding, phrases: part.phrases })),
-      (phraseId, { binding }) => {
-        const actual = lookup.activeVoiceOf(phraseId);
+      parts,
+      (phraseId, { binding, phrases }) => {
+        const actual = catalog.activeVoiceOf(phraseId);
         if (mode === "missing") return actual === null;
         return (
           actual !== null &&
-          voiceMismatch(actual, expectedOf.get(binding) ?? null)
+          voiceMismatch(
+            actual,
+            expectedVoice(binding, selectedVoice, phrases[0]?.language),
+          )
         );
       },
       "batch",
@@ -217,6 +257,15 @@
 </script>
 
 <div class="space-y-5">
+  {#if VOICE.snapshotError}
+    <p
+      role="alert"
+      class="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-3 py-2 text-xs break-words"
+    >
+      {VOICE.snapshotError}
+    </p>
+  {/if}
+
   <section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
     <SettingsSwitch
       label={t("voice.overview.enabled")}
@@ -258,32 +307,49 @@
 
   <section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="space-y-1">
-        <div class="text-foreground text-sm">
-          {t("voice.overview.defaultVoice")}
-          <span class="font-semibold">{lookup.label(defaultVoice)}</span>
-          <button
-            type="button"
-            class="text-primary ml-2 text-xs hover:underline"
-            onclick={() => openVoiceTab("voices")}
-          >
-            {t("voice.overview.changeVoice")}
-          </button>
-        </div>
-        <p class="text-muted-foreground text-xs">
-          {t("voice.overview.counts", {
-            total: rows.length,
-            ready: readyCount,
-            pending: pendingRows.length,
-            mismatched: mismatchedRows.length,
-          })}
-        </p>
+      <div class="text-foreground text-sm">
+        {t("voice.overview.defaultVoice")}
+        <span class="font-semibold">{defaultVoiceLabel()}</span>
+        <button
+          type="button"
+          class="text-primary ml-2 text-xs hover:underline"
+          onclick={() => openVoiceTab("voices")}
+        >
+          {t("voice.overview.changeVoice")}
+        </button>
       </div>
+      <div class="flex min-w-0 max-w-full flex-[0_1_19rem]">
+        <VoiceLanguageSelect
+          scope="global"
+          value={voice.defaultLanguage}
+          inherited={voiceLanguageForLocale(getLocale())}
+          onchange={(language) => {
+            SETTINGS.voice.state.defaultLanguage = language ?? null;
+            message = null;
+          }}
+        />
+      </div>
+    </div>
+    <p class="text-muted-foreground text-xs">
+      {t("voice.overview.languageHint")}
+    </p>
+    <div
+      class="border-border/50 flex flex-wrap items-center justify-between gap-3 border-t pt-3"
+    >
+      <p class="text-muted-foreground text-xs">
+        {t("voice.overview.counts", {
+          total: rows.length,
+          ready: readyCount,
+          pending: pendingRows.length,
+          mismatched: mismatchedRows.length,
+        })}
+      </p>
       <div class="flex flex-wrap gap-2">
         <button
           type="button"
           class="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 rounded px-3 py-2 text-sm font-medium disabled:opacity-50"
-          disabled={operationActive || pendingRows.length === 0}
+          disabled={operationActive ||
+            !pendingRows.some((row) => row.canGenerateMissing)}
           onclick={() => generate(pendingRows, "missing")}
         >
           <SparklesIcon class="h-4 w-4" />
@@ -401,9 +467,10 @@
                   <td class="text-muted-foreground px-3 py-2"
                     >{t(entry.eventLabelKey)}</td
                   >
-                  <td class="text-muted-foreground px-3 py-2"
-                    >{textSourceLabel(entry)}</td
-                  >
+                  <td class="text-muted-foreground px-3 py-2">
+                    <div>{textSourceLabel(entry)}</div>
+                    <div class="mt-0.5">{row.languages}</div>
+                  </td>
                   <td class="px-3 py-2">
                     {#if row.state.mismatched && row.expected}
                       <span
@@ -416,7 +483,9 @@
                       </span>
                     {:else}
                       <span class="text-muted-foreground"
-                        >{voiceText(row.state)}</span
+                        >{!row.state.voice && row.expected
+                          ? lookup.label(row.expected)
+                          : voiceText(row.state)}</span
                       >
                     {/if}
                   </td>
@@ -443,7 +512,7 @@
                       <span
                         class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-500"
                       >
-                        {t("voice.bindings.status.pending")}
+                        {t(row.statusKey)}
                       </span>
                     {/if}
                   </td>
@@ -451,7 +520,9 @@
                     <button
                       type="button"
                       class="border-border/60 hover:bg-muted/40 inline-flex items-center gap-1 rounded border px-2 py-1 disabled:opacity-50"
-                      disabled={!row.ready || previewingId === entry.id}
+                      disabled={!entry.phraseId ||
+                        !row.ready ||
+                        previewingId === entry.id}
                       onclick={() => tryPlay(entry)}
                     >
                       <PlayIcon class="h-3 w-3" />

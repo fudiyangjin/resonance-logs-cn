@@ -45,6 +45,11 @@ export function resolveDbmSkillName(
 
 export type DbmSearchItem = { id: number; name: string };
 
+/** Whether the requested table itself supplies a name, before fallback. */
+export function hasDbmName(id: number, locale: AppLocale): boolean {
+  return Boolean(DBM_TABLE_BY_LOCALE[locale][String(id)]?.Content?.trim());
+}
+
 export function lookupDbmDefaultName(
   id: number,
   locale = getLocale(),

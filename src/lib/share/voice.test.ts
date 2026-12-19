@@ -82,13 +82,36 @@ describe("export", () => {
     expect(exportBinding(preset, phrases, true)).toEqual(preset);
   });
 
+  it("keeps explicit and legacy languages when removing HTTP service IDs", () => {
+    const pin = { mode: "http" as const, providerId: "local" };
+    expect(
+      exportBinding(
+        { source: "auto", language: "enUs", generationSource: pin },
+        phrases,
+        false,
+      ),
+    ).toEqual({ source: "auto", language: "enUs" });
+    expect(
+      exportBinding(
+        {
+          source: "custom",
+          text: "注意",
+          httpLanguage: "jaJp",
+          generationSource: pin,
+        },
+        phrases,
+        false,
+      ),
+    ).toEqual({ source: "custom", text: "注意", language: "jaJp" });
+  });
+
   it("turns generated library phrases into text", () => {
     expect(
       exportBinding({ source: "phrase", phraseId: "tts" }, phrases, true),
     ).toEqual({
       source: "custom",
       text: "快躲",
-      httpLanguage: "zhCn",
+      language: "zhCn",
     });
   });
 
@@ -104,7 +127,7 @@ describe("export", () => {
     ).toEqual({
       source: "custom",
       text: "注意",
-      httpLanguage: "jaJp",
+      language: "jaJp",
     });
     // No text to speak: the subject's auto text.
     expect(
@@ -152,7 +175,7 @@ describe("import", () => {
     ).toEqual({
       source: "custom",
       text: "注意",
-      httpLanguage: "zhCn",
+      language: "zhCn",
     });
     // No text: the phrase name.
     expect(
@@ -165,7 +188,7 @@ describe("import", () => {
     ).toEqual({
       source: "custom",
       text: "sfx",
-      httpLanguage: "zhCn",
+      language: "zhCn",
     });
   });
 

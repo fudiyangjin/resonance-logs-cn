@@ -128,7 +128,7 @@ pub fn load_catalog(voice_root: &Path) -> VoiceResult<VoiceCatalog> {
         return Ok(VoiceCatalog::default());
     }
 
-    let catalog: VoiceCatalog = match serde_json::from_value(value) {
+    let mut catalog: VoiceCatalog = match serde_json::from_value(value) {
         Ok(catalog) => catalog,
         Err(error) => {
             quarantine_catalog(&path, "invalid")?;
@@ -141,7 +141,34 @@ pub fn load_catalog(voice_root: &Path) -> VoiceResult<VoiceCatalog> {
         warn!(target: "app::voice", "quarantined invalid catalog {}: {error}", path.display());
         return Ok(VoiceCatalog::default());
     }
+    migrate_asset_languages(&mut catalog);
     Ok(catalog)
+}
+
+/// Only infer a legacy recording's language before the phrase can be edited.
+/// Keep unverifiable takes on disk, but never advertise them as ready.
+fn migrate_asset_languages(catalog: &mut VoiceCatalog) {
+    let mut phrases: std::collections::HashMap<_, _> = catalog
+        .phrases
+        .iter_mut()
+        .map(|phrase| (phrase.id.clone(), phrase))
+        .collect();
+    for asset in &mut catalog.assets {
+        if asset.synthesis_language.is_some() || asset.source.is_external() {
+            continue;
+        }
+        let Some(phrase) = phrases.get_mut(&asset.phrase_id) else {
+            continue;
+        };
+        if asset.matches_language(phrase) {
+            asset.synthesis_language = Some(phrase.language);
+        } else {
+            asset.stale = true;
+            if phrase.active_asset_id.as_ref() == Some(&asset.id) {
+                phrase.active_asset_id = None;
+            }
+        }
+    }
 }
 
 /// Atomically writes the catalog: write to a temp file, then rename over the target.
@@ -292,6 +319,50 @@ fn timestamp_ms() -> u128 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_cloud_templates_are_suspended_without_removing_the_asset() {
+        use crate::voice::{
+            models::VoiceLanguage,
+            test_support::{asset_stub, phrase_stub},
+        };
+        let mut catalog = VoiceCatalog::default();
+        for (key, name, model) in [
+            (
+                "cloud",
+                "auto:voice:buff:101:gained~00abcdef",
+                "bptimer-tts-v1",
+            ),
+            (
+                "manual",
+                "custom:voice:buff:101:gained~00abcdef",
+                "bptimer-tts-v1",
+            ),
+            ("local", "auto:voice:skill:12:cast~00abcdef", "model-v1"),
+        ] {
+            let mut phrase = phrase_stub(key, Some(key));
+            phrase.name = name.to_owned();
+            phrase.language = VoiceLanguage::JaJp;
+            let mut asset = asset_stub(key, key, 0);
+            asset.model_version = model.to_owned();
+            catalog.phrases.push(phrase);
+            catalog.assets.push(asset);
+        }
+        migrate_asset_languages(&mut catalog);
+        migrate_asset_languages(&mut catalog);
+        assert_eq!(catalog.assets.len(), 3);
+        assert!(catalog.assets[0].stale);
+        assert_eq!(catalog.phrases[0].active_asset_id, None);
+        assert!(!catalog.assets[0].matches_language(&catalog.phrases[0]));
+        for index in [1, 2] {
+            let asset = &catalog.assets[index];
+            let phrase = &mut catalog.phrases[index];
+            assert!(asset.matches_language(phrase));
+            assert_eq!(asset.synthesis_language, Some(VoiceLanguage::JaJp));
+            phrase.language = VoiceLanguage::ZhCn;
+            assert!(!asset.matches_language(phrase));
+        }
+    }
 
     #[test]
     fn v2_catalog_migrates_assets_in_place() {

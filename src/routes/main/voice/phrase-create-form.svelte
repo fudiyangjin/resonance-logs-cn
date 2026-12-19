@@ -3,13 +3,16 @@
   import FileAudioIcon from "virtual:icons/lucide/file-audio";
   import PlusIcon from "virtual:icons/lucide/plus";
   import { commands, type VoiceLanguage } from "$lib/bindings";
-  import { t } from "$lib/i18n/index.svelte";
+  import { getLocale, t } from "$lib/i18n/index.svelte";
   import {
     runVoiceOperation,
     VOICE,
     voiceErrorMessage,
   } from "$lib/stores/voice-store.svelte";
-  import { pickAudioFile, VOICE_LANGUAGES } from "./phrase-helpers";
+  import { SETTINGS } from "$lib/settings-store";
+  import { voiceLanguageForLocale } from "$lib/voice/phrase-key";
+  import { VOICE_LANGUAGES } from "$lib/voice/voice-actions.svelte";
+  import { pickAudioFile } from "./phrase-helpers";
 
   interface Props {
     onfeedback: (feedback: {
@@ -22,7 +25,12 @@
 
   let name = $state("");
   let text = $state("");
-  let language = $state<VoiceLanguage>("zhCn");
+  let selected = $state<VoiceLanguage | null>(null);
+  const language = $derived(
+    selected ??
+      SETTINGS.voice.state.defaultLanguage ??
+      voiceLanguageForLocale(getLocale()),
+  );
   let busy = $state(false);
   const operationActive = $derived(VOICE.operation.kind !== "idle");
 
@@ -62,7 +70,7 @@
       );
       const res = await runVoiceOperation({ kind: "updatingCatalog" }, () =>
         commands.voiceImportPhraseAudio(
-          { kind: "newPhrase", name: trimmed },
+          { kind: "newPhrase", name: trimmed, language },
           sourcePath,
         ),
       );
@@ -97,7 +105,8 @@
   <select
     class="px-3 py-2 text-sm"
     aria-label={t("voice.phrases.language")}
-    bind:value={language}
+    value={language}
+    onchange={(ev) => (selected = ev.currentTarget.value as VoiceLanguage)}
   >
     {#each VOICE_LANGUAGES as lang (lang.value)}
       <option value={lang.value}>{t(lang.labelKey)}</option>

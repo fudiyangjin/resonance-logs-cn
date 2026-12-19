@@ -198,123 +198,117 @@ export const S4_SKY_END_RAID_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.lightTrack,
     labelKey: textKeys.lightTrack,
-    autoText: "指生苍轨",
   },
-  { id: voiceCueIds.sprout, labelKey: textKeys.sprout, autoText: "金石生芽" },
+  { id: voiceCueIds.sprout, labelKey: textKeys.sprout },
   {
     id: voiceCueIds.eternalDay,
     labelKey: textKeys.eternalDay,
-    autoText: "谒彼诸天",
   },
-  { id: voiceCueIds.shadow, labelKey: textKeys.shadow, autoText: "影似澄炼" },
+  { id: voiceCueIds.shadow, labelKey: textKeys.shadow },
   {
     id: voiceCueIds.rainVulnerable,
     labelKey: textKeys.rainVulnerable,
-    autoText: "死刑易伤",
   },
   {
     id: voiceCueIds.outerLight,
     labelKey: textKeys.outerLight,
-    autoText: "化光眷属出现",
+    autoTextKey: "voice.cue.s4SkyEndRaid.outerLight",
   },
   {
     id: voiceCueIds.prayer,
     labelKey: textKeys.prayer,
-    autoText: "祈光人形出现",
+    autoTextKey: "voice.cue.s4SkyEndRaid.prayer",
   },
   {
     id: voiceCueIds.runeWheel,
     labelKey: textKeys.runeWheel,
-    autoText: "符文轮盘",
   },
   {
     id: voiceCueIds.chargeInterval,
     labelKey: textKeys.chargeInterval,
-    autoText: "充能间隔",
   },
-  { id: voiceCueIds.sin, labelKey: textKeys.sin, autoText: "罪罚层数变化" },
+  {
+    id: voiceCueIds.sin,
+    labelKey: textKeys.sin,
+    autoTextKey: "voice.cue.s4SkyEndRaid.sin",
+  },
   {
     id: voiceCueIds.extremeSin,
     labelKey: textKeys.extremeSin,
-    autoText: "极罪",
   },
   {
     id: voiceCueIds.shareFirst,
     labelKey: textKeys.shareFirst,
-    autoText: "第一次分摊点名",
+    autoTextKey: "voice.cue.s4SkyEndRaid.shareFirst",
   },
   {
     id: voiceCueIds.shareSecond,
     labelKey: textKeys.shareSecond,
-    autoText: "第二次分摊点名",
+    autoTextKey: "voice.cue.s4SkyEndRaid.shareSecond",
   },
   {
     id: voiceCueIds.shareVulnerable,
     labelKey: textKeys.shareVulnerable,
-    autoText: "分摊易伤",
+    autoTextKey: "voice.cue.s4SkyEndRaid.shareVulnerable",
   },
   {
     id: voiceCueIds.tankSwap,
     labelKey: textKeys.tankSwap,
-    autoText: "死刑换T",
+    autoTextKey: "voice.cue.s4SkyEndRaid.tankSwap",
   },
   {
     id: voiceCueIds.evilRitual,
     labelKey: textKeys.evilRitual,
-    autoText: "邪恶仪式",
   },
   {
     id: voiceCueIds.ritualLight,
     labelKey: textKeys.ritualLight,
-    autoText: "你是光球",
+    autoTextKey: "voice.cue.s4SkyEndRaid.ritualLight",
   },
   {
     id: voiceCueIds.ritualDark,
     labelKey: textKeys.ritualDark,
-    autoText: "你是暗球",
+    autoTextKey: "voice.cue.s4SkyEndRaid.ritualDark",
   },
   {
     id: voiceCueIds.erosion,
     labelKey: textKeys.erosion,
-    autoText: "暗之侵蚀层数变化",
+    autoTextKey: "voice.cue.s4SkyEndRaid.erosion",
   },
   {
     id: voiceCueIds.selfDestruct,
     labelKey: textKeys.selfDestruct,
-    autoText: "自我毁灭",
   },
   {
     id: voiceCueIds.fogOrbTarget,
     labelKey: textKeys.fogOrbTarget,
-    autoText: "虚雾球点名",
   },
   {
     id: voiceCueIds.fogOrbSpawn,
     labelKey: textKeys.fogOrbSpawn,
-    autoText: "虚雾球出现",
   },
   {
     id: voiceCueIds.celestial,
     labelKey: textKeys.celestial,
-    autoText: "天体碰撞",
   },
 
   {
     id: voiceCueIds.fullBurst,
     labelKey: textKeys.fullBurst,
-    autoText: "全屏爆发",
   },
   {
     id: voiceCueIds.lightSpear,
     labelKey: textKeys.lightSpear,
-    autoText: "巨型光矛",
   },
-  { id: voiceCueIds.rain, labelKey: textKeys.rain, autoText: "天光化雨" },
-  { id: voiceCueIds.wish, labelKey: textKeys.wish, autoText: "名启归愿" },
+  {
+    id: voiceCueIds.rain,
+    labelKey: textKeys.rain,
+    autoTextKey: "voice.cue.s4SkyEndRaid.rain",
+  },
+  { id: voiceCueIds.wish, labelKey: textKeys.wish },
   {
     id: voiceCueIds.chaserTarget,
     labelKey: textKeys.chaserTarget,
-    autoText: "小金人追你",
   },
 ];
 

@@ -15,12 +15,12 @@ export const monsterSkillAdapter = castSkillAdapter({
   },
   events: ["onCast"],
   entryIds: monsterSkillEntryIds,
-  label: (view, skillId) =>
+  label: (view, skillId, locale) =>
     monsterSkillDisplayName(
       ensureMonsterSkillEntries(view.monster.monsterSkillEntries).find(
         (entry) => entry.skillId === skillId,
       )?.label,
       skillId,
-      view.locale,
+      locale,
     ),
 });

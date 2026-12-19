@@ -37,14 +37,22 @@ function lookupMessage(locale: AppLocale, key: MessageKey): string | undefined {
   return MESSAGES[locale][key];
 }
 
-export function t(key: MessageKey, params?: MessageParams): string {
-  const locale = getLocale();
+/** Resolve a translation without changing or subscribing to the UI locale. */
+export function translateForLocale(
+  locale: AppLocale,
+  key: MessageKey,
+  params?: MessageParams,
+): string {
   for (const candidate of getLocaleFallbackChain(locale)) {
     const message = lookupMessage(candidate, key);
     if (message) return interpolate(message, params);
   }
 
   return key;
+}
+
+export function t(key: MessageKey, params?: MessageParams): string {
+  return translateForLocale(getLocale(), key, params);
 }
 
 // Constructing an Intl.NumberFormat costs far more than formatting with one,

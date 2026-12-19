@@ -1,4 +1,6 @@
+import type { VoiceLanguage } from "$lib/bindings";
 import { lookupDbmDefaultName } from "$lib/config/dbm-table";
+import { APP_LOCALES } from "$lib/i18n/locales";
 import {
   ensureDbmVoiceConfigs,
   type DbmVoiceConfig,
@@ -12,6 +14,8 @@ import {
   type VoiceBindingView,
   type VoiceSubjectAdapter,
 } from "../subject-types";
+import { localeForVoiceLanguage, spokenSeconds } from "../voice-language";
+import { spokenText } from "./spoken-text";
 
 export type DbmEventKind = "onCast" | "expiring";
 
@@ -19,10 +23,32 @@ function isDbmEventKind(kind: VoiceBindingEventKind): kind is DbmEventKind {
   return kind === "onCast" || kind === "expiring";
 }
 
-export function dbmLabel(view: VoiceBindingView, baseSkillId: number): string {
-  const alias = view.monster.dbmAliases?.[String(baseSkillId)];
+// DBM stores the default name in the alias list when the watch is added.
+export function customDbmAlias(
+  view: VoiceBindingView,
+  baseSkillId: number,
+): string | undefined {
+  const alias = view.monster.dbmAliases?.[String(baseSkillId)]?.trim();
+  if (
+    !alias ||
+    APP_LOCALES.some(
+      (locale) => alias === lookupDbmDefaultName(baseSkillId, locale)?.trim(),
+    )
+  )
+    return undefined;
+  return alias;
+}
+
+export function dbmLabel(
+  view: VoiceBindingView,
+  baseSkillId: number,
+  locale = view.locale,
+): string {
   return (
-    alias?.trim() || lookupDbmDefaultName(baseSkillId) || `#${baseSkillId}`
+    customDbmAlias(view, baseSkillId) ||
+    lookupDbmDefaultName(baseSkillId, locale)?.trim() ||
+    view.monster.dbmAliases?.[String(baseSkillId)]?.trim() ||
+    `#${baseSkillId}`
   );
 }
 
@@ -30,8 +56,16 @@ export function dbmAutoText(
   name: string,
   event: DbmEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
-  return event === "onCast" ? name : `${name}还有${secondsBefore}秒`;
+  return event === "onCast"
+    ? name
+    : spokenText(
+        language,
+        "voice.auto.expiring",
+        name,
+        spokenSeconds(secondsBefore, language),
+      );
 }
 
 function writeDbmConfig(
@@ -60,21 +94,23 @@ export const dbmAdapter: VoiceSubjectAdapter<DbmSubject> = {
     `voice:dbm:${subject.baseSkillId}:${eventKind}`,
   label: (view, subject) => dbmLabel(view, subject.baseSkillId),
   events: (view, subject) => {
-    const name = dbmLabel(view, subject.baseSkillId);
+    const name = (language?: VoiceLanguage) =>
+      dbmLabel(view, subject.baseSkillId, localeForVoiceLanguage(language));
     return [
       {
         eventKind: "onCast",
         labelKey: "voice.binding.event.onCast",
         expiring: false,
         supportsTier: false,
-        autoText: () => dbmAutoText(name, "onCast"),
+        autoText: (_, _config, language) => name(language),
       },
       {
         eventKind: "expiring",
         labelKey: "voice.binding.event.expiring",
         expiring: true,
         supportsTier: false,
-        autoText: (s) => dbmAutoText(name, "expiring", s),
+        autoText: (s, _config, language) =>
+          dbmAutoText(name(language), "expiring", s, language),
       },
     ];
   },
@@ -120,5 +156,4 @@ export const dbmAdapter: VoiceSubjectAdapter<DbmSubject> = {
         return null;
     }
   },
-  language: () => "zhCn",
 };

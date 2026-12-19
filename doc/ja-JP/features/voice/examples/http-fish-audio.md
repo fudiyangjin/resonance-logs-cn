@@ -78,7 +78,7 @@
 2. **{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** をクリックします。別の音色ですでに生成した読み上げは **現在の音声で再生成** をクリックします。
 3. この選択は保存されます。以降 **{{ui:voice.tabs.overview}}** で **{{ui:voice.bindings.generateMissing}}** をクリックしたときも Fish Audio で生成されます。
 
-各フレーズは自分の言語の行の音色を使います。アプリが日本語表示なら、自動生成とカスタムテキストの読み上げはどれも日本語のフレーズなので、日本語の行の音色が使われます。
+読み上げごとに、その言語の行の音色を使います。通常は日本語を使いたい場合、**{{ui:voice.tabs.overview}}** の **{{ui:voice.overview.defaultLanguage}}** を **{{ui:voice.language.jaJP}}** に設定します。
 
 ## ステップ 5：ティナの一文だけ中国語の音色にする
 
@@ -87,11 +87,11 @@
 3. **{{ui:voice.binding.generationSource}}** を「fish audio」、**{{ui:voice.binding.generationLanguage}}** を **{{ui:voice.language.zhCN}}** にします。
 4. **{{ui:voice.binding.generate}}** をクリックし、生成が終わったら **{{ui:voice.binding.tryPlay}}** で確認します。
 
-この一文は中国語の行の `{lang}` と `{voice}` を使い、ほかの読み上げは引き続きステップ 4 の設定で生成されます。**{{ui:voice.binding.source.auto}}** の読み上げも **{{ui:voice.binding.generationSource}}** を個別に選べますが、**{{ui:voice.binding.generationLanguage}}** を変えられるのは **{{ui:voice.binding.source.custom}}** だけなので、ここではカスタムテキストを使います。元に戻すときは **{{ui:voice.binding.generationSource}}** を **既定** に戻します。
+この一文には中国語の行の `{voice}` が使われます。**{{ui:voice.binding.source.auto}}** でも個別に中国語を選べます。ステップ 4 の設定に戻すには、**{{ui:voice.binding.generationSource}}** と **{{ui:voice.binding.generationLanguage}}** を両方とも既定に戻します。
 
 ## 注意点
 
 - フレーズ 1 つにつきリクエストは 1 回です。文に `${阶数}` を含めると複数のフレーズ（階級ごとに 1 つ）に展開され、その分リクエストも増えます。[幻想階級プレースホルダー](../playback.md#幻想階級プレースホルダー) を参照してください。
 - 音色 ID、`model`、本文、URL を変更すると、このサービスで生成した音声は **{{ui:voice.phrases.status.stale}}** と表示され、再生成が必要になります。キーだけを変更した場合は再生成は不要です。
 - 一括生成中に `HTTP 401` や `HTTP 402` が返ると、生成はすぐに止まります。生成済みの音声は残ります。サービス混雑時の `HTTP 429` / `HTTP 503` は自動で再試行されます。頻繁に出る場合は **{{ui:voice.http.form.concurrency}}** を `1` にしてください。
-- サービスとキーはこの PC にだけ保存され、[ロードアウトの共有](../../app/examples/share-loadout.md) には含まれません。メンバーがロードアウトをインポートすると、ステップ 5 の読み上げの **{{ui:voice.binding.generationSource}}** は **{{ui:voice.binding.generationUnavailable}}** と表示されます。メンバー自身がサービスを追加し、選び直す必要があります。
+- [ロードアウトの共有](../../app/examples/share-loadout.md) では、個別に指定した言語が引き継がれます。HTTP サービスとキーはこの PC にだけ保存されます。受け取った側では自分の既定の音色が使われます。Fish Audio を使うには各自でサービスを設定して選んでください。

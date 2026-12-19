@@ -2,6 +2,7 @@
 //! phrase id into a playable WAV (generated asset or bundled prompt) and hands
 //! it to the player worker.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -9,12 +10,15 @@ use crate::live::runtime::events::monotonic_now_ms;
 use log::warn;
 
 use super::error::{VoiceError, VoiceResult};
-use super::models::{CountdownTick, VoiceAssetMeta, VoiceAssetSource, VoiceCueIntent};
+use super::models::{
+    CountdownPhraseIdsByLanguage, CountdownTick, MinimapVoiceCue, PlaybackBinding, PlaybackGuard,
+    VoiceAssetMeta, VoiceAssetSource, VoiceCueIntent, VoiceLanguage, VoiceRuntimeSnapshot,
+};
 use super::now_ms;
 use super::player::{QueuedCue, QueuedTick};
 use super::service::VoiceService;
 use super::types::{AssetId, PhraseId};
-use super::{catalog, models, phrase_name, presets, prompts};
+use super::{catalog, models, presets, prompts};
 
 pub(super) const PREVIEW_RULE_ID: &str = "__preview__";
 
@@ -52,69 +56,79 @@ impl CueAudioRef {
     }
 }
 
-/// Audio `phrase_id` may play, in preference order: its own active asset,
-/// then — for a content-addressed managed phrase — the newest phrases of
-/// the same binding slot that have one.
-fn playable_candidates(
-    catalog: &models::VoiceCatalog,
-    phrase_id: &str,
-) -> Vec<(String, CueAudioRef)> {
-    let own = catalog_audio_ref(catalog, phrase_id).map(|audio| (phrase_id.to_string(), audio));
-    let slot = catalog
-        .phrases
-        .iter()
-        .find(|phrase| phrase.id == phrase_id)
-        .and_then(|phrase| phrase_name::managed_slot(&phrase.name));
-    let siblings = slot
-        .map(|slot| phrase_name::slot_siblings(catalog, slot, Some(phrase_id)))
-        .unwrap_or_default();
-    own.into_iter()
-        .chain(siblings.into_iter().filter_map(|phrase| {
-            catalog_audio_ref(catalog, &phrase.id).map(|audio| (phrase.id.clone(), audio))
-        }))
-        .collect()
+/// Small runtime index changed by settings sync, never by overlay windows.
+#[derive(Default)]
+pub(super) struct PlaybackBindings {
+    digits: CountdownPhraseIdsByLanguage,
+    minimap: HashMap<String, (MinimapVoiceCue, PlaybackBinding)>,
 }
 
-/// Audio countdown digit `n` may play, in preference order: the phrase the
-/// voice settings picked for it (`picked[n - 1]`), then its bundled prompt.
-/// The bundled prompt is looked up by name: the frontend may have created
-/// the phrase before a build that bundles its recording seeded it.
-fn tick_candidates(
-    catalog: &models::VoiceCatalog,
-    picked: &[String],
-    n: u8,
-) -> Vec<(String, CueAudioRef)> {
-    let picked = usize::from(n)
-        .checked_sub(1)
-        .and_then(|index| picked.get(index))
-        .map(String::as_str)
-        .filter(|id| !id.is_empty());
-    let bundled_name = prompts::countdown_phrase_name(n);
-    let bundled = catalog
-        .phrases
-        .iter()
-        .find(|phrase| phrase.name == bundled_name)
-        .map(|phrase| phrase.id.as_str());
-    picked
-        .into_iter()
-        .chain(bundled)
-        .filter_map(|id| catalog_audio_ref(catalog, id).map(|audio| (id.to_string(), audio)))
-        .collect()
+impl PlaybackBindings {
+    fn apply(&mut self, snapshot: &VoiceRuntimeSnapshot) {
+        self.digits
+            .clone_from(&snapshot.countdown_phrase_ids_by_language);
+        self.minimap
+            .retain(|id, (cue, _)| snapshot.minimap_cues.get(id) == Some(cue));
+        for (id, cue) in &snapshot.minimap_cues {
+            if !cue.phrase_id.is_empty() && !self.minimap.contains_key(id) {
+                self.minimap
+                    .insert(id.clone(), (cue.clone(), PlaybackBinding::default()));
+            }
+        }
+    }
+
+    fn digit(&self, n: u8, language: VoiceLanguage) -> Option<&str> {
+        self.digits
+            .for_language(language)
+            .get(usize::from(n).checked_sub(1)?)
+            .map(String::as_str)
+            .filter(|id| !id.is_empty())
+    }
+
+    fn minimap_cue(&self, id: &str) -> Option<VoiceCueIntent> {
+        let (cue, owner) = self.minimap.get(id)?;
+        Some(VoiceCueIntent {
+            rule_id: format!("minimap_{id}"),
+            phrase_id: cue.phrase_id.clone(),
+            language: Some(cue.language),
+            guard: owner.guard(),
+            priority: cue.priority,
+            triggered_at_ms: now_ms(),
+            countdown: None,
+            valid_for_ms: None,
+        })
+    }
 }
 
 pub(super) fn catalog_audio_ref(
     catalog: &models::VoiceCatalog,
     phrase_id: &str,
 ) -> Option<CueAudioRef> {
+    exact_audio_ref(catalog, phrase_id, None)
+}
+
+/// Same-language editing fallbacks are selected by the binding compiler.
+/// Never substitute a slot sibling at playback time.
+fn exact_audio_ref(
+    catalog: &models::VoiceCatalog,
+    phrase_id: &str,
+    expected: Option<VoiceLanguage>,
+) -> Option<CueAudioRef> {
     let phrase = catalog
         .phrases
         .iter()
         .find(|phrase| phrase.id == phrase_id)?;
+    if expected.is_some_and(|language| language != phrase.language) {
+        return None;
+    }
     let active_id = phrase.active_asset_id.as_deref()?;
     let asset = catalog
         .assets
         .iter()
         .find(|asset| asset.id == active_id && asset.phrase_id == phrase_id)?;
+    if !asset.matches_language(phrase) {
+        return None;
+    }
     Some(CueAudioRef::from_asset(asset))
 }
 
@@ -167,135 +181,121 @@ impl VoiceService {
         self.audio_ref_wav_path(phrase_id, self.cue_audio_ref(phrase_id)?)
     }
 
-    /// Like [`Self::cue_wav_path`], but while the phrase has no playable
-    /// audio yet it falls back to the newest phrase of the same binding slot
-    /// that has, so an edited text or a freshly switched loadout keeps its
-    /// previous voice until the new audio is generated.
-    fn playable_wav_path(&self, phrase_id: &str) -> Option<PathBuf> {
-        // Only candidate references are taken under the lock; the file
-        // checks happen after it is released.
-        let candidates = {
-            let catalog = self.inner.catalog.lock();
-            playable_candidates(&catalog, phrase_id)
-        };
-        candidates
-            .into_iter()
-            .find_map(|(phrase_id, audio)| self.audio_ref_wav_path(&phrase_id, audio))
+    pub(crate) fn set_playback_bindings(&self, snapshot: &VoiceRuntimeSnapshot) {
+        self.inner.playback_bindings.lock().apply(snapshot);
     }
 
-    /// Resolves `intent.phrase_id` to a generated or bundled WAV and enqueues playback.
-    /// Never drops the cue silently: if the phrase is missing, has no
-    /// playable asset (and no same-slot predecessor has one), or the asset
-    /// file is gone from disk, a short built-in fallback tone plays instead
-    /// so a misconfigured or pending rule is still noticeable.
-    pub fn enqueue_cue(&self, intent: VoiceCueIntent) {
-        if intent
-            .countdown
-            .as_ref()
-            .is_some_and(|round| !round.is_live(monotonic_now_ms()))
+    /// Missing or unverified speech stays silent. A binding can change while
+    /// the WAV is being opened, so the worker also checks the guard.
+    pub(crate) fn enqueue_cue(&self, intent: VoiceCueIntent) -> bool {
+        if !intent.guard.is_current()
+            || intent.phrase_id.is_empty()
+            || intent
+                .countdown
+                .as_ref()
+                .is_some_and(|round| !round.is_live(monotonic_now_ms()))
         {
-            return;
+            return false;
         }
-        let wav_path = self.playable_wav_path(&intent.phrase_id);
-        if wav_path.is_none() {
-            warn!(
-                target: "app::voice",
-                "rule {} phrase {} has no playable audio; playing fallback tone",
-                intent.rule_id, intent.phrase_id
-            );
-        }
+        let audio = exact_audio_ref(
+            &self.inner.catalog.lock(),
+            &intent.phrase_id,
+            intent.language,
+        );
+        let Some(wav_path) =
+            audio.and_then(|audio| self.audio_ref_wav_path(&intent.phrase_id, audio))
+        else {
+            intent.guard.set_phrase_available(false);
+            return false;
+        };
         self.inner.player.enqueue(QueuedCue {
             rule_id: intent.rule_id,
             priority: intent.priority,
             wav_path,
+            guard: intent.guard,
             countdown: intent.countdown,
             stale_at: intent
                 .valid_for_ms
                 .and_then(|ms| Instant::now().checked_add(Duration::from_millis(ms))),
         });
+        true
     }
 
-    /// Plays one countdown digit on the countdown track, over whatever the
-    /// cue queue is speaking. Without playable audio it falls back to the
-    /// built-in tone, so the beat is still audible.
+    /// A missing custom digit falls back only to the same language's WAV.
+    /// The bundled digit is independent of the catalog's fixed-name phrase.
     pub fn enqueue_tick(&self, tick: CountdownTick) {
-        if tick
-            .cast
-            .as_ref()
-            .is_some_and(|digit| !digit.is_current(monotonic_now_ms()))
+        if !tick.guard.can_count_down()
+            || tick
+                .cast
+                .as_ref()
+                .is_some_and(|digit| !digit.is_current(monotonic_now_ms()))
         {
             return;
         }
         let stale_at = Instant::now().checked_add(Duration::from_millis(tick.valid_for_ms));
-        let picked = self.inner.countdown_phrase_ids.lock().clone();
-        // Only candidate references are taken under the lock; the file
-        // checks happen after it is released.
-        let candidates = {
-            let catalog = self.inner.catalog.lock();
-            tick_candidates(&catalog, &picked, tick.n)
-        };
-        let wav_path = candidates
-            .into_iter()
-            .find_map(|(phrase_id, audio)| self.audio_ref_wav_path(&phrase_id, audio));
+        let picked = self
+            .inner
+            .playback_bindings
+            .lock()
+            .digit(tick.n, tick.language)
+            .map(str::to_owned);
+        let path = picked
+            .and_then(|id| {
+                let audio = exact_audio_ref(&self.inner.catalog.lock(), &id, Some(tick.language))?;
+                self.audio_ref_wav_path(&id, audio)
+            })
+            .or_else(|| {
+                prompts::countdown_path(&self.inner.app_handle, tick.n, tick.language).ok()
+            });
+        let Some(wav_path) = path else { return };
         self.inner.player.enqueue_tick(QueuedTick {
             countdown: tick.countdown,
             cast: tick.cast,
             priority: tick.priority,
+            guard: tick.guard,
             wav_path,
             stale_at,
         });
     }
 
-    /// Production playback entry point for the frontend (e.g. a minimap
-    /// mechanic edge detected client-side): enqueues `phrase_id` through the
-    /// same enabled/volume/queue-policy-gated path as rule-triggered cues,
-    /// as opposed to `test_trigger`/`preview_asset` which are for the voice
-    /// settings UI and validate the asset exists first.
-    pub fn enqueue_phrase(&self, phrase_id: &PhraseId, priority: u8) {
-        self.enqueue_cue(VoiceCueIntent {
-            rule_id: format!("frontend_{}", phrase_id.as_str()),
-            phrase_id: phrase_id.as_str().to_string(),
-            priority,
-            triggered_at_ms: now_ms(),
-            countdown: None,
-            valid_for_ms: None,
-        });
+    pub fn preview_countdown_digit(&self, digit: u8, language: VoiceLanguage) -> VoiceResult<()> {
+        let path = prompts::countdown_path(&self.inner.app_handle, digit, language)?;
+        self.play_preview_file(path);
+        Ok(())
     }
 
-    /// Like [`Self::enqueue_phrase`] but resolves the phrase by its managed
-    /// `name` (e.g. `auto:voice:minimapCue:...~h8`), so HUD windows can play
-    /// a binding without keeping their own phrase-id cache in sync with the
-    /// main window. Until the main window has materialized that name, the
-    /// newest phrase of the same binding slot stands in; returns `false`
-    /// (and plays nothing) when there is neither.
+    pub fn enqueue_minimap_cue(&self, cue_id: &str) -> bool {
+        let cue = self.inner.playback_bindings.lock().minimap_cue(cue_id);
+        cue.is_some_and(|cue| self.enqueue_cue(cue))
+    }
+
+    pub fn enqueue_phrase(&self, phrase_id: &PhraseId, priority: u8) {
+        self.enqueue_exact(phrase_id.as_str().to_owned(), priority);
+    }
+
     pub fn enqueue_phrase_by_name(&self, name: &str, priority: u8) -> bool {
-        let phrase_id = {
-            let catalog = self.inner.catalog.lock();
-            catalog
-                .phrases
-                .iter()
-                .find(|phrase| phrase.name == name)
-                .or_else(|| {
-                    let slot = phrase_name::managed_slot(name)?;
-                    phrase_name::slot_siblings(&catalog, slot, None)
-                        .into_iter()
-                        .next()
-                })
-                .map(|phrase| phrase.id.clone())
-        };
-        let Some(phrase_id) = phrase_id else {
-            warn!(target: "app::voice", "no phrase named {name:?}; dropping cue");
-            return false;
-        };
+        let id = self
+            .inner
+            .catalog
+            .lock()
+            .phrases
+            .iter()
+            .find(|phrase| phrase.name == name)
+            .map(|phrase| phrase.id.clone());
+        id.is_some_and(|id| self.enqueue_exact(id, priority))
+    }
+
+    fn enqueue_exact(&self, phrase_id: String, priority: u8) -> bool {
         self.enqueue_cue(VoiceCueIntent {
-            rule_id: format!("frontend_{name}"),
+            rule_id: format!("frontend_{phrase_id}"),
             phrase_id,
+            language: None,
+            guard: PlaybackGuard::default(),
             priority,
             triggered_at_ms: now_ms(),
             countdown: None,
             valid_for_ms: None,
-        });
-        true
+        })
     }
 
     pub fn test_trigger(&self, phrase_id: &PhraseId) -> VoiceResult<()> {
@@ -308,7 +308,8 @@ impl VoiceService {
         self.inner.player.enqueue(QueuedCue {
             rule_id: PREVIEW_RULE_ID.to_string(),
             priority: TEST_TRIGGER_PRIORITY,
-            wav_path: Some(wav_path),
+            wav_path,
+            guard: PlaybackGuard::default(),
             countdown: None,
             stale_at: None,
         });
@@ -316,7 +317,7 @@ impl VoiceService {
     }
 
     pub fn preview_asset(&self, phrase_id: &PhraseId, asset_id: &AssetId) -> VoiceResult<()> {
-        // Like cues and same-slot fallbacks, previews must only resolve the
+        // Like cues, previews must only resolve the
         // active clip. A suspended personal WAV remains on disk by design.
         let audio_ref = preview_audio_ref(
             &self.inner.catalog.lock(),
@@ -337,7 +338,8 @@ impl VoiceService {
         self.inner.player.enqueue(QueuedCue {
             rule_id: PREVIEW_RULE_ID.to_string(),
             priority: PREVIEW_PRIORITY,
-            wav_path: Some(wav_path),
+            wav_path,
+            guard: PlaybackGuard::default(),
             countdown: None,
             stale_at: None,
         });
@@ -363,7 +365,7 @@ mod tests {
     }
 
     #[test]
-    fn suspended_clips_cannot_be_previewed_or_used_as_same_slot_fallbacks() {
+    fn unavailable_phrases_never_borrow_same_slot_audio() {
         let mut catalog = models::VoiceCatalog {
             phrases: vec![
                 named(
@@ -378,104 +380,102 @@ mod tests {
             ..Default::default()
         };
         assert!(preview_audio_ref(&catalog, "older", "retained").is_none());
-        assert!(playable_candidates(&catalog, "current").is_empty());
-        assert!(tick_candidates(&catalog, &["older".into()], 1).is_empty());
+        assert!(catalog_audio_ref(&catalog, "current").is_none());
         catalog.phrases[1].active_asset_id = Some("retained".into());
         assert!(preview_audio_ref(&catalog, "older", "retained").is_some());
-        assert_eq!(playable_candidates(&catalog, "current").len(), 1);
+        assert!(catalog_audio_ref(&catalog, "current").is_none());
     }
 
     #[test]
-    fn phrase_without_audio_falls_back_to_the_newest_same_slot_phrase_with_audio() {
-        let phrases = vec![
-            named(
-                "current",
-                "custom:voice:skill:1420:ready~aaaaaaaa",
-                false,
-                30,
-            ),
-            named("older", "auto:voice:skill:1420:ready~bbbbbbbb", true, 10),
-            named("newer", "custom:voice:skill:1420:ready~cccccccc", true, 20),
-            named(
-                "pending",
-                "custom:voice:skill:1420:ready~dddddddd",
-                false,
-                25,
-            ),
-            named("other", "custom:voice:skill:9:ready~eeeeeeee", true, 99),
-            named("hand-made", "机制来了", false, 1),
-        ];
-        let assets = phrases
-            .iter()
-            .filter_map(|phrase| phrase.active_asset_id.as_deref())
-            .map(|asset| {
-                let phrase_id = asset.trim_end_matches("-asset");
-                asset_stub(asset, phrase_id, 0)
-            })
-            .collect();
-        let catalog = models::VoiceCatalog {
-            phrases,
-            assets,
+    fn a_language_mismatch_blocks_even_an_exact_id_or_preview() {
+        let mut catalog = models::VoiceCatalog {
+            phrases: vec![named("id", "short phrase", true, 30)],
+            assets: vec![asset_stub("id-asset", "id", 10)],
             ..Default::default()
         };
-
-        let ids = |phrase_id: &str| {
-            playable_candidates(&catalog, phrase_id)
-                .into_iter()
-                .map(|(id, _)| id)
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(ids("current"), ["newer", "older"]);
-        // A phrase with audio plays its own first.
-        assert_eq!(ids("older"), ["older", "newer"]);
-        // Hand-made phrases have no slot to fall back within.
-        assert!(ids("hand-made").is_empty());
+        assert!(exact_audio_ref(&catalog, "id", Some(VoiceLanguage::JaJp)).is_none());
+        catalog.assets[0].synthesis_language = Some(VoiceLanguage::JaJp);
+        assert!(preview_audio_ref(&catalog, "id", "id-asset").is_none());
+        catalog.phrases[0].language = VoiceLanguage::JaJp;
+        assert!(exact_audio_ref(&catalog, "id", Some(VoiceLanguage::JaJp)).is_some());
     }
 
     #[test]
-    fn countdown_digit_plays_the_picked_phrase_and_falls_back_to_the_bundled_one() {
-        let mut catalog = models::VoiceCatalog::default();
-        prompts::seed_catalog(&mut catalog, 1);
-        // The user's own "3" has audio; their "2" is not generated yet.
-        catalog
-            .phrases
-            .push(named("own-3", "custom:voice:countdown:3", true, 1));
-        catalog
-            .phrases
-            .push(named("own-2", "custom:voice:countdown:2", false, 1));
-        catalog.assets.push(asset_stub("own-3-asset", "own-3", 0));
-        let catalog = catalog;
-        let bundled = |n: u8| {
-            let name = prompts::countdown_phrase_name(n);
-            catalog
-                .phrases
-                .iter()
-                .find(|phrase| phrase.name == name)
-                .map(|phrase| phrase.id.clone())
-                .expect("seeded digit")
+    fn legacy_cloud_templates_are_silent_but_compatible_recordings_can_play() {
+        let mut asset = asset_stub("id-asset", "id", 10);
+        asset.model_version = "bptimer-tts-v1".into();
+        asset.source = VoiceAssetSource::Http {
+            provider_id: "bptimer-cloud".into(),
+            config_fingerprint: "old".into(),
         };
-        let (bundled_two, bundled_three) = (bundled(2), bundled(3));
+        let mut catalog = models::VoiceCatalog {
+            phrases: vec![named("id", "auto:voice:buff:42:gained~aaaaaaaa", true, 30)],
+            assets: vec![asset],
+            ..Default::default()
+        };
+        // A legacy active id may survive a catalog repair.
+        assert!(catalog_audio_ref(&catalog, "id").is_none());
+        assert!(preview_audio_ref(&catalog, "id", "id-asset").is_none());
+        catalog.phrases[0].name = "custom:voice:buff:42:gained~aaaaaaaa".into();
+        assert!(catalog_audio_ref(&catalog, "id").is_some());
+        catalog.phrases[0].name = "auto:voice:buff:42:gained~aaaaaaaa".into();
+        catalog.assets[0].source = VoiceAssetSource::Imported {
+            sha256: "a".repeat(64),
+            original_file_name: "original.wav".into(),
+        };
+        assert!(exact_audio_ref(&catalog, "id", Some(VoiceLanguage::ZhCn)).is_some());
+        assert!(exact_audio_ref(&catalog, "id", Some(VoiceLanguage::JaJp)).is_none());
+    }
 
-        let ids = |picked: &[&str], n: u8| {
-            let picked: Vec<String> = picked.iter().map(ToString::to_string).collect();
-            tick_candidates(&catalog, &picked, n)
-                .into_iter()
-                .map(|(id, _)| id)
-                .collect::<Vec<_>>()
+    #[test]
+    fn countdown_choices_do_not_cross_language_boundaries() {
+        let mut bindings = PlaybackBindings::default();
+        let mut snapshot = VoiceRuntimeSnapshot::default();
+        snapshot.countdown_phrase_ids = vec!["legacy".into()];
+        snapshot.countdown_phrase_ids_by_language.zh_cn = vec!["cn1".into(), "cn2".into()];
+        snapshot.countdown_phrase_ids_by_language.ja_jp = vec!["".into(), "jp2".into()];
+        bindings.apply(&snapshot);
+        assert_eq!(bindings.digit(2, VoiceLanguage::ZhCn), Some("cn2"));
+        assert_eq!(bindings.digit(2, VoiceLanguage::JaJp), Some("jp2"));
+        assert_eq!(bindings.digit(1, VoiceLanguage::JaJp), None);
+        assert_eq!(bindings.digit(1, VoiceLanguage::EnUs), None);
+        assert_eq!(bindings.digit(0, VoiceLanguage::ZhCn), None);
+        assert_eq!(bindings.digit(11, VoiceLanguage::ZhCn), None);
+    }
+
+    #[test]
+    fn minimap_edges_use_the_current_snapshot_and_revoke_old_audio() {
+        let mut bindings = PlaybackBindings::default();
+        let mut snapshot = VoiceRuntimeSnapshot::default();
+        let cue = MinimapVoiceCue {
+            phrase_id: "cn".into(),
+            language: VoiceLanguage::ZhCn,
+            priority: 7,
         };
-        let picked = ["", "own-2", "own-3"];
-        assert_eq!(
-            ids(&picked, 3),
-            ["own-3", bundled_three.as_str()],
-            "the bundled digit stays behind it in case the file is gone"
+        snapshot.minimap_cues.insert("fire".into(), cue.clone());
+        snapshot.minimap_cues.insert("ice".into(), cue);
+        bindings.apply(&snapshot);
+        let fire = bindings.minimap_cue("fire").unwrap();
+        let ice = bindings.minimap_cue("ice").unwrap();
+        assert_eq!(fire.priority, 7);
+        snapshot.minimap_cues.remove("fire");
+        bindings.apply(&snapshot);
+        assert!(!fire.guard.is_current());
+        assert!(ice.guard.is_current());
+        assert!(bindings.minimap_cue("fire").is_none());
+        snapshot.minimap_cues.insert(
+            "fire".into(),
+            MinimapVoiceCue {
+                phrase_id: "jp".into(),
+                language: VoiceLanguage::JaJp,
+                priority: 7,
+            },
         );
-        assert_eq!(ids(&picked, 2), [bundled_two.as_str()]);
-        assert_eq!(ids(&picked, 1), [bundled(1).as_str()]);
-        // Nothing picked: the bundled digits count; digit 0 does not exist.
-        assert_eq!(ids(&[], 3), [bundled_three.as_str()]);
-        assert!(ids(&picked, 0).is_empty());
-        // A digit beyond the picked list.
-        assert_eq!(ids(&picked, 4), [bundled(4).as_str()]);
+        bindings.apply(&snapshot);
+        let current = bindings.minimap_cue("fire").unwrap();
+        assert_eq!(current.phrase_id, "jp");
+        assert_eq!(current.language, Some(VoiceLanguage::JaJp));
+        assert!(!fire.guard.is_current());
     }
 
     #[test]

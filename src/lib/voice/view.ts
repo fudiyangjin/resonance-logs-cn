@@ -5,6 +5,7 @@
  * place binding edits are committed back.
  */
 import { ensureBuffComposites } from "$lib/buff-composites";
+import { voiceLanguageForLocale } from "./phrase-key";
 import { getLocale, t } from "$lib/i18n/index.svelte";
 import { updateMonsterMonitor } from "$lib/monster-monitor-profile.svelte.js";
 import {
@@ -37,6 +38,9 @@ export function buildVoiceBindingView(): VoiceBindingView {
       SETTINGS.skillMonitor.state.buffComposites,
     ),
     locale: getLocale(),
+    defaultLanguage:
+      SETTINGS.voice.state.defaultLanguage ??
+      voiceLanguageForLocale(getLocale()),
     t,
   };
 }

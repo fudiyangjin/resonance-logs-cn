@@ -78,7 +78,7 @@ When a test fails, the status code and reason returned by the service appear bel
 2. On the **{{ui:voice.tabs.overview}}** tab, click **{{ui:voice.bindings.generateMissing}}**; for announcements already generated with another voice, click **Regenerate in current voice**.
 3. This choice is remembered. Clicking **{{ui:voice.bindings.generateMissing}}** in **{{ui:voice.tabs.overview}}** later also generates with Fish Audio.
 
-Each phrase uses the row for its own language. With the app in English, auto-generated and custom-text cues are English phrases, so they all use the English row's voice.
+Each announcement uses the row for its own language. For English by default, set **{{ui:voice.overview.defaultLanguage}}** to **{{ui:voice.language.enUS}}** in **{{ui:voice.tabs.overview}}**.
 
 ## Step 5: Give only the Tina cue a Japanese voice
 
@@ -87,11 +87,11 @@ Each phrase uses the row for its own language. With the app in English, auto-gen
 3. Set **{{ui:voice.binding.generationSource}}** to "fish audio" and **{{ui:voice.binding.generationLanguage}}** to **{{ui:voice.language.jaJP}}**.
 4. Click **{{ui:voice.binding.generate}}**, then **{{ui:voice.binding.tryPlay}}** once it's done.
 
-This cue uses the Japanese row's `{lang}` and `{voice}`; every other cue is still generated with the step 4 setting. **{{ui:voice.binding.source.auto}}** cues can pick their own **{{ui:voice.binding.generationSource}}** too, but only **{{ui:voice.binding.source.custom}}** can change **{{ui:voice.binding.generationLanguage}}**, which is why this step uses custom text. To undo it, set **{{ui:voice.binding.generationSource}}** back to **Default**.
+This cue uses `{voice}` from the Japanese row. You can also choose Japanese for **{{ui:voice.binding.source.auto}}**. To restore the settings from step 4, reset both **{{ui:voice.binding.generationSource}}** and **{{ui:voice.binding.generationLanguage}}** to their defaults.
 
 ## Notes
 
 - Each phrase is one request. Text containing `${remodelLevel}` expands into several phrases (one per tier), with one request each; see [Fantasy tier placeholder](../playback.md#fantasy-tier-placeholder).
 - After changing a voice ID, `model`, the body or the URL, audio generated with this service shows **{{ui:voice.phrases.status.stale}}** and needs regenerating. Changing only the key doesn't.
 - Batch generation stops immediately on `HTTP 401` or `HTTP 402`, keeping the audio already generated. `HTTP 429` / `HTTP 503` (service busy) are retried automatically; if they happen often, set **{{ui:voice.http.form.concurrency}}** to `1`.
-- Services and keys stay on this computer and aren't included when you [share a loadout](../../app/examples/share-loadout.md). After a teammate imports the loadout, the step 5 cue's **{{ui:voice.binding.generationSource}}** shows **{{ui:voice.binding.generationUnavailable}}**; they need to add their own service and pick it again.
+- A [shared loadout](../../app/examples/share-loadout.md) keeps explicit language choices. HTTP services and keys stay on your computer. Recipients use their own default voice unless they configure and select Fish Audio.

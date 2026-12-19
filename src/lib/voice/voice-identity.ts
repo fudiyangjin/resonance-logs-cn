@@ -13,9 +13,13 @@ import type {
   HttpProviderMeta,
   VoiceAssetMeta,
   VoiceCatalog,
+  VoiceLanguage,
+  VoicePhraseMeta,
   VoiceProfileMeta,
 } from "$lib/bindings";
 import { LOCALE_NATIVE_NAMES, type AppLocale } from "$lib/i18n/locales";
+import { canPlayAsset } from "./phrase-index";
+import { localeForVoiceLanguage } from "./voice-language";
 import type {
   VoicePhraseBinding,
   VoiceSettingsConfig,
@@ -124,10 +128,16 @@ export function selectionFor(voice: VoiceIdentity): Partial<VoiceSelection> {
 export function expectedVoice(
   binding: VoicePhraseBinding,
   defaultVoice: VoiceIdentity,
+  language?: VoiceLanguage,
 ): VoiceIdentity | null {
   if (binding.source === "phrase") return null;
   const pinned = binding.generationSource;
-  if (!pinned) return defaultVoice;
+  if (!pinned) {
+    const actual = language ?? binding.language;
+    return defaultVoice.kind === "preset" && actual
+      ? { kind: "preset", locale: localeForVoiceLanguage(actual) }
+      : defaultVoice;
+  }
   return pinned.mode === "http"
     ? { kind: "http", providerId: pinned.providerId }
     : { kind: "preset", locale: pinned.locale };
@@ -184,6 +194,9 @@ export type Translate = (
 ) => string;
 
 export type VoiceLookup = {
+  phrase(id: string): VoicePhraseMeta | undefined;
+  activeAssetOf(phraseId: string): VoiceAssetMeta | null;
+  canGenerate(phraseId: string): boolean;
   /** The voice of the phrase's active audio; `null` while it has none. */
   activeVoiceOf(phraseId: string): VoiceIdentity | null;
   label(voice: VoiceIdentity): string;
@@ -204,14 +217,31 @@ export function createVoiceLookup(
     (catalog?.assets ?? []).map((asset) => [asset.id, asset]),
   );
   const activeAssets = new Map<string, VoiceAssetMeta>();
+  const phrases = new Map<string, VoicePhraseMeta>();
   for (const phrase of catalog?.phrases ?? []) {
+    phrases.set(phrase.id, phrase);
     const asset = phrase.activeAssetId && assets.get(phrase.activeAssetId);
-    if (asset) activeAssets.set(phrase.id, asset);
+    if (asset && canPlayAsset(phrase, asset))
+      activeAssets.set(phrase.id, asset);
   }
   const fineTuned = catalog?.fineTunedVoice ?? null;
   const { translate } = context;
   const removed = () => translate("voice.voices.label.removed");
   return {
+    phrase: (id) => phrases.get(id),
+    activeAssetOf: (id) => activeAssets.get(id) ?? null,
+    canGenerate(id) {
+      const phrase = phrases.get(id);
+      if (!phrase) return false;
+      // A built-in recording can be awaiting refresh after a language change.
+      if (
+        phrase.name.startsWith("auto:voice:alert:") ||
+        phrase.name.startsWith("auto:voice:countdown:")
+      )
+        return false;
+      const kind = activeAssets.get(id)?.source.kind;
+      return kind !== "imported" && kind !== "bundledPrompt";
+    },
     activeVoiceOf(phraseId) {
       const asset = activeAssets.get(phraseId);
       return asset ? assetVoice(asset, profiles) : null;
@@ -283,9 +313,6 @@ export function entryVoiceState(input: {
   expected: VoiceIdentity | null;
   activeVoiceOf: (phraseId: string) => VoiceIdentity | null;
 }): EntryVoiceState {
-  if (input.bundledFallback) {
-    return { done: 1, total: 1, voice: { kind: "bundled" }, mismatched: false };
-  }
   let done = 0;
   let voice: VoiceIdentity | "mixed" | null = null;
   let mismatched = false;
@@ -301,7 +328,7 @@ export function entryVoiceState(input: {
     done,
     total: Math.max(input.expectedCount, input.phraseIds.length),
     voice,
-    mismatched,
+    mismatched: !input.bundledFallback && mismatched,
   };
 }
 

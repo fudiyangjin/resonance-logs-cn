@@ -19,12 +19,12 @@ export const rosterSkillAdapter = castSkillAdapter({
     route: "/main/monster-monitor?tab=roster",
   },
   entryIds: rosterSkillEntryIds,
-  label: (view, skillId) =>
+  label: (view, skillId, locale) =>
     monsterSkillDisplayName(
       ensureRosterSkillEntries(view.monster.rosterSkillEntries).find(
         (entry) => entry.skillId === skillId,
       )?.label,
       skillId,
-      view.locale,
+      locale,
     ),
 });

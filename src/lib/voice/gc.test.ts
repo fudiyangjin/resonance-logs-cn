@@ -36,6 +36,7 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
     minimapCues: [],
     buffAliases: { "101": "狂暴" },
     buffComposites: [],
+    defaultLanguage: "zhCn",
     locale: "zh-CN",
     t: (key) => key,
     ...overrides,
@@ -121,11 +122,12 @@ function phrase(
 function orphanNames(
   entries: ReturnType<typeof phrase>[],
   views: VoiceBindingView[],
+  playing: string[] = [],
 ): string[] {
   return classifyOrphanPhrases(
     entries.map((entry) => entry.phrase),
     entries.flatMap((entry) => (entry.asset ? [entry.asset] : [])),
-    collectVoicePhraseRefs(views),
+    collectVoicePhraseRefs(views, playing),
   ).map((orphan) => orphan.name);
 }
 
@@ -186,7 +188,7 @@ describe("collectVoicePhraseRefs", () => {
     expect(refs.names.size).toBe(1);
   });
 
-  it("keeps the base, tier and preview phrases of tier-placeholder text", () => {
+  it("keeps the base and tier phrases of tier-placeholder text", () => {
     const text = "${阶数}狂暴没了";
     const refs = collectVoicePhraseRefs([
       skillView({
@@ -199,9 +201,8 @@ describe("collectVoicePhraseRefs", () => {
       autoText: "",
       language: "zhCn",
       supportsTier: true,
-      includePreview: true,
     }).map((entry) => entry.name);
-    expect(expected).toHaveLength(8);
+    expect(expected).toHaveLength(7);
     expect([...refs.names]).toEqual(expected);
   });
 
@@ -255,7 +256,7 @@ describe("classifyOrphanPhrases", () => {
     ]);
   });
 
-  it("protects the newest same-slot phrase with audio while the current one has none", () => {
+  it("protects the selected fallback independently of clip timestamps", () => {
     const older = phrase(buffName("custom", "gained", "更旧"), {
       updatedAtMs: 1,
     });
@@ -269,13 +270,17 @@ describe("classifyOrphanPhrases", () => {
     const pending = phrase(buffName("custom", "gained", "狂暴来了"), {
       audio: null,
     });
-    // Current phrase still silent: the newest voiced sibling keeps playing.
-    expect(orphanNames([older, newer, silent, pending], [current])).toEqual([
+    expect(
+      orphanNames(
+        [older, newer, silent, pending],
+        [current],
+        [older.phrase.id],
+      ),
+    ).toEqual([newer.phrase.name, silent.phrase.name]);
+    expect(orphanNames([older, newer], [current])).toEqual([
       older.phrase.name,
-      silent.phrase.name,
+      newer.phrase.name,
     ]);
-    // Current phrase not even created yet: same.
-    expect(orphanNames([older, newer], [current])).toEqual([older.phrase.name]);
   });
 
   it("orphans tier variants of an old text but keeps the current ones", () => {
@@ -289,7 +294,6 @@ describe("classifyOrphanPhrases", () => {
       autoText: "",
       language: "zhCn",
       supportsTier: true,
-      includePreview: true,
     }).map((entry) => phrase(entry.name));
     const stale = phrase(
       buffName("custom", "lost", "2阶旧文本", { kind: "tier", tier: 2 }),

@@ -13,6 +13,26 @@ import type {
 
 export type GenerationSource = VoiceGenerateRequestDto["source"];
 
+/** Text source changes keep the spoken language and an explicitly pinned voice.
+ * Library items have their own language and audio, bundled alerts their own voice. */
+export function switchPhraseSource(
+  binding: VoicePhraseBinding,
+  source: VoicePhraseBinding["source"],
+  firstPhraseId: string,
+  bundledAuto = false,
+): VoicePhraseBinding {
+  if (source === "phrase") return { source, phraseId: firstPhraseId };
+  const options = binding.source === "phrase" ? undefined : binding;
+  const language = options?.language ? { language: options.language } : {};
+  const voice =
+    options?.generationSource && !(source === "auto" && bundledAuto)
+      ? { generationSource: options.generationSource }
+      : {};
+  return source === "auto"
+    ? { source, ...language, ...voice }
+    : { source, text: "", ...language, ...voice };
+}
+
 // These reserved IDs are persisted in settings and in generated audio metadata.
 export const CLOUD_CALM = "bptimer-cloud";
 export const CLOUD_PRESET = "bptimer-preset";
@@ -53,11 +73,8 @@ export function isCloudGeneration(source: GenerationSource | null): source is {
 }
 
 /**
- * "Preset" generation always uses the bundled reference voice matching the
- * language the user reads the app in, regardless of the phrase's own
- * language. `VoicePresetLocale` (Rust) and `AppLocale` serialize to the same
- * literals, so this is a type-checked identity kept as a named function so
- * call sites read intentionally.
+ * A preset uses the resolved speech locale unless the user pinned a
+ * reference voice. Rust's VoicePresetLocale uses the same identifiers.
  */
 export function presetSourceForLocale(locale: AppLocale): GenerationSource {
   return { mode: "preset", locale };

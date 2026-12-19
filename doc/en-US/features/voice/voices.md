@@ -15,7 +15,7 @@ The first three methods use the local voice model. Open **{{ui:voice.tabs.advanc
 
 ## Cloud speech
 
-Cloud generation and previews send text to the cloud. No model or API key is required. Clips are limited to 7 seconds and saved locally.
+Cloud voices require no model download or API key. Generating speech sends your text to the cloud. Each clip lasts up to 7 seconds. To hear a voice, generate an announcement with it and click **{{ui:voice.bindings.tryPlay}}**. Each preview plays the file saved on your device.
 
 ### {{ui:voice.cloud.calm}}
 
@@ -23,11 +23,11 @@ Supports Chinese, Japanese and English. A third-party AI speech service receives
 
 ### {{ui:voice.cloud.preset}}
 
-The app selects a Chinese, Japanese or English preset for each announcement. Automatic skill and buff templates follow the interface language and spell out counts. Custom text stays unchanged.
+The app requests a Chinese, Japanese or English preset for each announcement. Automatic lines use the selected language for game names, seconds and stack counts. Custom text stays as written. For Japanese text, set **{{ui:voice.binding.generationLanguage}}** to **{{ui:voice.language.jaJP}}**.
 
 ### {{ui:voice.cloud.personal}}
 
-Each author credential supports one personal voice. Upload 5–12 seconds of clear speech without music. Only use your own voice or a recording you have permission to clone. The cloud service extracts a voice embedding from the recording and stores it with your author credential. Preview it, make it the default or pin it to one announcement. Regenerate missing announcements after replacing or deleting the voice. If your credential expires or you switch identities, the app disables the previous personal clips and keeps the files. Switch back to the original identity and refresh voices to restore clips that still match the original voice revision. Imported recordings remain intact. Protect the exported credential as it also allows someone to transfer, use, replace and delete your cloud voice.
+Each author credential supports one personal voice. Upload 5–12 seconds of clear speech without music. Only use your own voice or a recording you have permission to clone. The cloud service extracts a voice embedding from the recording and stores it with your author credential. You can make this voice the default or pin it to one announcement. Regenerate missing announcements after replacing or deleting the voice. If your credential expires or you switch identities, the app disables the previous personal clips and keeps the files. Switch back to the original identity and refresh voices to restore clips that still match the original voice revision. Imported recordings remain intact. Protect the exported credential as it also allows someone to transfer, use, replace and delete your cloud voice.
 
 ### Batch generation
 
@@ -43,9 +43,9 @@ Changing the default voice does not regenerate existing audio; it keeps playing.
 
 To generate audio locally, select **{{ui:voice.voices.preset.title}}** in **{{ui:voice.tabs.voices}}**, then click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and click **Generate with …**.
 
-- The preset voice is chosen automatically from the **current UI language** (简体中文 / English / 日本語), regardless of what language the phrase itself is written in.
-- Switching the UI language switches the preset voice too; announcements generated with another language's preset are then marked **{{ui:voice.overview.filter.mismatched}}**.
-- On a feature page, a single announcement's **{{ui:voice.binding.generationSource}}** can pin the preset voice of a particular language.
+- With local presets as the default, each announcement uses the voice for its language. One batch can contain Chinese, Japanese and English. Library phrases use their saved language.
+- Set **{{ui:voice.overview.defaultLanguage}}** in **{{ui:voice.tabs.overview}}**. Changing the app language leaves announcements with an explicit language unchanged.
+- A specific preset chosen under **{{ui:voice.binding.generationSource}}** takes priority. Choose “Default” to let the local preset follow the announcement language again.
 
 ## Method 2: Cloned voice
 
@@ -121,7 +121,7 @@ If you already have a TTS you like (a locally hosted TTS server, an OpenAI-compa
 3. Click **{{ui:voice.http.form.testButton}}** to hear a line, then **{{ui:voice.http.form.save}}**.
 4. Once saved, the service appears in the **{{ui:voice.voices.title}}** list; select it to make it the default voice. Generation then works like any other source, and **{{ui:voice.bindings.generateMissing}}** uses it too. You can add several services and switch between them.
 
-   On feature pages, a cue whose text is **{{ui:voice.binding.source.auto}}** or **{{ui:voice.binding.source.custom}}** can also use **{{ui:voice.binding.generationSource}}** to pick its own service. With **{{ui:voice.binding.source.custom}}** text, **{{ui:voice.binding.generationLanguage}}** also sets the generation language.
+   Both **{{ui:voice.binding.source.auto}}** and **{{ui:voice.binding.source.custom}}** let you choose **{{ui:voice.binding.generationSource}}** and **{{ui:voice.binding.generationLanguage}}** per announcement. The app uses the selected language’s row for `{lang}` and `{voice}` wherever those placeholders appear in the request.
 
 > [!NOTE]
 > - The service must return wav / mp3 / flac / ogg (vorbis) / m4a. **Opus and headerless raw PCM are not supported**; ask the service for wav or mp3.

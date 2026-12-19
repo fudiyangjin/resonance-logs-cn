@@ -1,4 +1,4 @@
-import type { VoiceSubject } from "$lib/bindings";
+import type { VoiceLanguage, VoiceSubject } from "$lib/bindings";
 import { ensureEntityDurationEntries } from "$lib/entity-duration-entries";
 import {
   ensureEntityVoiceConfigs,
@@ -22,6 +22,8 @@ import {
   type VoiceEventSpec,
   type VoiceSubjectAdapter,
 } from "../subject-types";
+import { spokenSeconds } from "../voice-language";
+import { spokenText } from "./spoken-text";
 
 export type { EntityEventKind } from "../association";
 
@@ -54,15 +56,14 @@ export function entityAutoText(
   name: string,
   event: EntityEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
-  switch (event) {
-    case "appeared":
-      return `${name}已出现`;
-    case "expiring":
-      return `${name}还有${secondsBefore}秒消失`;
-    case "gone":
-      return `${name}已消失`;
-  }
+  return spokenText(
+    language,
+    `voice.auto.entity.${event}`,
+    name,
+    event === "expiring" ? spokenSeconds(secondsBefore, language) : undefined,
+  );
 }
 
 const ENTITY_EVENT_SPECS: Record<
@@ -91,13 +92,20 @@ const ENTITY_EVENT_SPECS: Record<
 
 /** Specs of `events`; `expiring` only exists for entries with a duration. */
 export function entityEventSpecs(
-  autoText: (event: EntityEventKind, seconds: number) => string,
+  autoText: (
+    event: EntityEventKind,
+    seconds: number,
+    language?: VoiceLanguage,
+  ) => string,
   events: readonly EntityEventKind[],
 ): readonly VoiceEventSpec[] {
-  return events.map((event) => ({
-    ...ENTITY_EVENT_SPECS[event],
-    autoText: (seconds: number) => autoText(event, seconds),
-  }));
+  return events.map(
+    (event): VoiceEventSpec => ({
+      ...ENTITY_EVENT_SPECS[event],
+      autoText: (seconds, _config, language) =>
+        autoText(event, seconds, language),
+    }),
+  );
 }
 
 /**
@@ -145,7 +153,7 @@ export const entityAdapter: VoiceSubjectAdapter<EntitySubject> = {
     if (!entry) return [];
     const name = entityLabel(view, subject);
     return entityEventSpecs(
-      (event, s) => entityAutoText(name, event, s),
+      (event, s, language) => entityAutoText(name, event, s, language),
       entityVoiceEvents(entry),
     );
   },
@@ -201,5 +209,4 @@ export const entityAdapter: VoiceSubjectAdapter<EntitySubject> = {
         return null;
     }
   },
-  language: () => "zhCn",
 };

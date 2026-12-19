@@ -133,47 +133,43 @@ export const S4_WASTELAND_COURT_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.pair,
     labelKey: textKeys.pairGroup,
-    autoText: "虚痕对对碰",
   },
   {
     id: voiceCueIds.pairSettle,
     labelKey: textKeys.pairSettle,
-    autoText: "虚痕结算",
   },
   {
     id: voiceCueIds.wheelBlue,
     labelKey: textKeys.wheelBlue,
-    autoText: "宿命之轮集合",
+    autoTextKey: "voice.cue.s4WastelandCourt.wheel.blue",
   },
   {
     id: voiceCueIds.wheelRed,
     labelKey: textKeys.wheelRed,
-    autoText: "悲惨之轮独处",
+    autoTextKey: "voice.cue.s4WastelandCourt.wheel.red",
   },
   {
     id: voiceCueIds.wheelDoom,
     labelKey: textKeys.wheelDoom,
-    autoText: "绝望之轮",
   },
   {
     id: voiceCueIds.shadow,
     labelKey: textKeys.shadowPhase,
-    autoText: "赫鲁加之影",
   },
   {
     id: voiceCueIds.energyTarget,
     labelKey: textKeys.energyTarget,
-    autoText: "能量球点名",
+    autoTextKey: "voice.cue.s4WastelandCourt.shadow.energyTarget",
   },
   {
     id: voiceCueIds.chainNear,
     labelKey: textKeys.chainNear,
-    autoText: "近圈",
+    autoTextKey: "voice.cue.s4WastelandCourt.chain.near",
   },
   {
     id: voiceCueIds.chainFar,
     labelKey: textKeys.chainFar,
-    autoText: "远圈",
+    autoTextKey: "voice.cue.s4WastelandCourt.chain.far",
   },
 ];
 

@@ -9,7 +9,7 @@ use crate::live::runtime::events::{
 };
 use crate::voice::models::{
     AlertKind, EntityOwnerScope, MAX_COUNTDOWN_FROM, MAX_LEAD_ADVANCE_MS, MonsterBuffSourceScope,
-    VoiceEvent, VoiceRule, VoiceSubject,
+    PlaybackBinding, PlaybackGuard, VoiceEvent, VoiceLanguage, VoiceRule, VoiceSubject,
 };
 
 /// How late a lead cue may still start: past this it would talk about a
@@ -189,6 +189,8 @@ pub(super) struct BossLeadRule {
 #[derive(Debug, Default)]
 pub(super) struct RuleBook {
     rules: Vec<VoiceRule>,
+    /// Reused for every unchanged audio target across snapshot rebuilds.
+    playback: Vec<PlaybackBinding>,
     by_subject: HashMap<SubjectKey, Vec<VoiceRuleHandle>>,
     pub(super) buff_leads: Vec<BuffLeadRule>,
     pub(super) counters: Vec<CounterRule>,
@@ -213,23 +215,36 @@ impl RuleBook {
     /// phrase finishing generation — cannot make a rule speak twice inside
     /// its cooldown.
     pub(super) fn build(rules: Vec<VoiceRule>, previous: &Self) -> Self {
-        let carried: HashMap<&str, i64> = previous
+        let carried: HashMap<&str, usize> = previous
             .rules
             .iter()
-            .zip(&previous.last_fired_ms)
-            .filter_map(|(rule, last)| last.map(|at| (rule.id.as_str(), at)))
+            .enumerate()
+            .map(|(index, rule)| (rule.id.as_str(), index))
             .collect();
         let mut book = Self {
-            last_fired_ms: rules
-                .iter()
-                .map(|rule| carried.get(rule.id.as_str()).copied())
-                .collect(),
+            last_fired_ms: Vec::with_capacity(rules.len()),
+            playback: Vec::with_capacity(rules.len()),
             ..Self::default()
         };
         for (index, rule) in rules.iter().enumerate() {
             let Ok(raw) = u32::try_from(index) else {
                 break;
             };
+            let old = carried.get(rule.id.as_str()).copied();
+            book.last_fired_ms
+                .push(old.and_then(|i| previous.last_fired_ms[i]));
+            let unchanged = old.filter(|&i| {
+                let prior = &previous.rules[i];
+                prior.language == rule.language
+                    && prior.phrase_id == rule.phrase_id
+                    && prior.phrase_id_by_tier == rule.phrase_id_by_tier
+                    && prior.language_by_tier == rule.language_by_tier
+            });
+            book.playback.push(
+                unchanged
+                    .map(|i| previous.playback[i].clone())
+                    .unwrap_or_default(),
+            );
             book.index(VoiceRuleHandle(raw), rule);
         }
         book.rules = rules;
@@ -336,22 +351,44 @@ impl RuleBook {
         self.rules.get(handle.0 as usize)
     }
 
+    pub(super) fn playback_guard(&self, handle: VoiceRuleHandle) -> PlaybackGuard {
+        self.playback[handle.0 as usize].guard()
+    }
+
     /// Handles of every rule on `key`.
     pub(super) fn matching(&self, key: SubjectKey) -> &[VoiceRuleHandle] {
         self.by_subject.get(&key).map_or(&[], Vec::as_slice)
     }
 
-    /// Starts `handle`'s cooldown unless it is still running; returns the
-    /// rule when it may speak now.
-    pub(super) fn try_fire(&mut self, handle: VoiceRuleHandle, now_ms: i64) -> Option<&VoiceRule> {
+    /// A tier explicitly waiting for generation stays silent and consumes no
+    /// cooldown. Only tiers with no override use the base phrase.
+    pub(super) fn try_fire(
+        &mut self,
+        handle: VoiceRuleHandle,
+        now_ms: i64,
+        tier: Option<u8>,
+    ) -> Option<(&VoiceRule, &str, VoiceLanguage)> {
         let index = handle.0 as usize;
         let rule = self.rules.get(index)?;
         let last = self.last_fired_ms.get_mut(index)?;
         if last.is_some_and(|at| now_ms.saturating_sub(at) < rule.cooldown_ms as i64) {
             return None;
         }
+        let (phrase_id, language) = tier
+            .and_then(|tier| {
+                let phrase_id = rule.phrase_id_by_tier.as_ref()?.get(&tier)?;
+                let language = rule
+                    .language_by_tier
+                    .as_ref()
+                    .and_then(|languages| languages.get(&tier));
+                Some((phrase_id, language.copied().unwrap_or(rule.language)))
+            })
+            .unwrap_or((&rule.phrase_id, rule.language));
+        if phrase_id.is_empty() {
+            return None;
+        }
         *last = Some(now_ms);
-        Some(rule)
+        Some((rule, phrase_id, language))
     }
 
     pub(super) fn clear_cooldowns(&mut self) {

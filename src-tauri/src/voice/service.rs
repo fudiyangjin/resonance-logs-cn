@@ -3,6 +3,7 @@
 //! `phrases`, `generation`, `model_lifecycle`); this file owns the shared
 //! state and the pieces that don't belong to any one of them.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
@@ -32,9 +33,10 @@ pub(super) struct VoiceServiceInner {
     pub(super) app_handle: AppHandle,
     pub(super) voice_root: PathBuf,
     pub(super) catalog: Mutex<models::VoiceCatalog>,
-    /// The phrases picked to speak the countdown digits, as the runtime
-    /// snapshot lists them (`VoiceRuntimeSnapshot::countdown_phrase_ids`).
-    pub(super) countdown_phrase_ids: Mutex<Vec<String>>,
+    /// Missing takes are hidden from status, without deleting their metadata
+    /// or making an imported recording eligible for automatic replacement.
+    missing_audio: HashSet<String>,
+    pub(super) playback_bindings: Mutex<super::playback::PlaybackBindings>,
     pub(super) player: Arc<dyn PlaybackSink>,
     pub(super) http_client: reqwest::Client,
     /// HTTP TTS provider calls; unlike `http_client` it allows plain HTTP to
@@ -109,6 +111,41 @@ pub(super) fn engine_ready(state: &EngineState) -> bool {
     matches!(state, EngineState::Ready { .. })
 }
 
+/// Probe files once at startup, outside the catalog lock. Include suspended
+/// clips too, since an account refresh may make one active again.
+fn missing_audio_ids(
+    root: &Path,
+    catalog: &models::VoiceCatalog,
+    bundled_exists: impl Fn(&str, super::presets::VoicePresetLocale) -> bool,
+) -> HashSet<String> {
+    catalog
+        .assets
+        .iter()
+        .filter(|asset| match &asset.source {
+            models::VoiceAssetSource::BundledPrompt { key, locale, .. } => {
+                !bundled_exists(key, *locale)
+            }
+            _ => !catalog::asset_wav_path(root, &asset.phrase_id, &asset.id).is_file(),
+        })
+        .map(|asset| asset.id.clone())
+        .collect()
+}
+
+fn hide_missing_audio(catalog: &mut models::VoiceCatalog, missing: &HashSet<String>) {
+    if missing.is_empty() {
+        return;
+    }
+    for phrase in &mut catalog.phrases {
+        if phrase
+            .active_asset_id
+            .as_ref()
+            .is_some_and(|id| missing.contains(id))
+        {
+            phrase.active_asset_id = None;
+        }
+    }
+}
+
 impl VoiceService {
     pub fn new(
         app_handle: AppHandle,
@@ -130,6 +167,9 @@ impl VoiceService {
             catalog::save_catalog(&voice_root, &catalog_data)?;
             remove_asset_files_best_effort(&voice_root, &removed_assets);
         }
+        let missing_audio = missing_audio_ids(&voice_root, &catalog_data, |key, locale| {
+            prompts::resolve_prompt_path(&app_handle, key, locale).is_ok()
+        });
         let http_client = reqwest::Client::builder()
             .https_only(true)
             .build()
@@ -143,7 +183,8 @@ impl VoiceService {
                 app_handle,
                 voice_root,
                 catalog: Mutex::new(catalog_data),
-                countdown_phrase_ids: Mutex::new(Vec::new()),
+                missing_audio,
+                playback_bindings: Mutex::default(),
                 player: Arc::new(PlayerHandle::spawn()?),
                 http_client,
                 tts_http_client: http_tts::build_client()?,
@@ -177,14 +218,6 @@ impl VoiceService {
                 volume,
                 policy,
             });
-    }
-
-    /// Replaces the phrases picked to speak the countdown digits.
-    pub fn set_countdown_phrases(&self, phrase_ids: &[String]) {
-        let mut current = self.inner.countdown_phrase_ids.lock();
-        if current.as_slice() != phrase_ids {
-            *current = phrase_ids.to_vec();
-        }
     }
 
     /// Persists `updated` to disk, then swaps it in as the in-memory
@@ -327,7 +360,8 @@ impl VoiceService {
     }
 
     pub async fn status(&self, force_refresh: bool) -> VoiceStatus {
-        let catalog = self.accessible_catalog();
+        let mut catalog = self.accessible_catalog();
+        hide_missing_audio(&mut catalog, &self.inner.missing_audio);
         let operation = self.inner.operation.state();
         let generation = operation.generation_state();
         let model_version = catalog.installed_model_version.clone();
@@ -382,5 +416,43 @@ impl VoiceService {
             }),
             fine_tuned_voice: fine_tuned_voice.unwrap_or_default(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::voice::test_support::{asset_stub, phrase_stub};
+
+    #[test]
+    fn startup_masks_missing_wavs_without_losing_the_import_or_other_languages() {
+        let root = tempfile::tempdir().unwrap();
+        let mut data = models::VoiceCatalog::default();
+        prompts::seed_catalog(&mut data, 0);
+        data.phrases.push(phrase_stub("recording", Some("missing")));
+        data.phrases.push(phrase_stub("spoken", Some("existing")));
+        let mut imported = asset_stub("missing", "recording", 0);
+        imported.source = models::VoiceAssetSource::Imported {
+            original_file_name: "voice.wav".into(),
+            sha256: "a".repeat(64),
+        };
+        data.assets
+            .extend([imported, asset_stub("existing", "spoken", 0)]);
+        let path = catalog::asset_wav_path(root.path(), "spoken", "existing");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, b"present").unwrap();
+
+        let missing = missing_audio_ids(root.path(), &data, |_, _| true);
+        assert_eq!(missing, HashSet::from(["missing".to_owned()]));
+        let mut status = data.clone();
+        hide_missing_audio(&mut status, &missing);
+        assert_eq!(status.assets.len(), data.assets.len());
+        assert!(data.phrases.iter().all(|p| p.active_asset_id.is_some()));
+        assert!(
+            status
+                .phrases
+                .iter()
+                .all(|p| p.active_asset_id.is_none() == (p.id == "recording"))
+        );
     }
 }

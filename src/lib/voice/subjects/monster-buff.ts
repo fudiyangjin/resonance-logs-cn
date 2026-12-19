@@ -1,10 +1,14 @@
+import type { VoiceLanguage } from "$lib/bindings";
 import { ensureBuffVoiceConfigs } from "$lib/settings-store";
 import { resolveMonsterBuffSourceScope } from "../association";
+import { localeForVoiceLanguage } from "../voice-language";
+import { spokenText } from "./spoken-text";
 import type {
   VoiceBindingSubject,
   VoiceSubjectAdapter,
 } from "../subject-types";
 import {
+  buffAutoText,
   buffConfigIds,
   buffEventSpecs,
   buffLabel,
@@ -20,15 +24,14 @@ export function monsterBuffAutoText(
   name: string,
   event: BuffEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
-  switch (event) {
-    case "gained":
-      return `目标${name}已生效`;
-    case "expiring":
-      return `目标${name}还有${secondsBefore}秒失效`;
-    case "lost":
-      return `目标${name}已失效`;
-  }
+  return buffAutoText(
+    spokenText(language, "voice.auto.target", name),
+    event,
+    secondsBefore,
+    language,
+  );
 }
 
 type MonsterBuffSubject = Extract<VoiceBindingSubject, { kind: "monsterBuff" }>;
@@ -46,8 +49,14 @@ export const monsterBuffAdapter: VoiceSubjectAdapter<MonsterBuffSubject> = {
     `voice:monsterBuff:${subject.sourceScope}:${subject.buffId}:${eventKind}`,
   label: (view, subject) => buffLabel(view, subject.buffId),
   events: (view, subject) => {
-    const name = buffLabel(view, subject.buffId);
-    return buffEventSpecs((event, s) => monsterBuffAutoText(name, event, s));
+    return buffEventSpecs((event, s, language) =>
+      monsterBuffAutoText(
+        buffLabel(view, subject.buffId, localeForVoiceLanguage(language)),
+        event,
+        s,
+        language,
+      ),
+    );
   },
   readyWithoutPhrase: () => false,
   enumerate: (view) =>
@@ -85,5 +94,4 @@ export const monsterBuffAdapter: VoiceSubjectAdapter<MonsterBuffSubject> = {
       eventKind,
       secondsBefore,
     ),
-  language: () => "zhCn",
 };

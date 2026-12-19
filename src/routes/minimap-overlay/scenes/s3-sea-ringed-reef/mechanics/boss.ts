@@ -82,17 +82,16 @@ export const S3_SEA_RINGED_REEF_BOSS_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.dual,
     labelKey: textKeys.dualGroup,
-    autoText: "双响颜色点名",
+    autoTextKey: "voice.cue.s3SeaRingedReef.boss.dualGroup",
   },
   {
     id: voiceCueIds.wave,
     labelKey: textKeys.waveGroup,
-    autoText: "冰海浪安全区",
+    autoTextKey: "voice.cue.s3SeaRingedReef.boss.waveGroup",
   },
   {
     id: voiceCueIds.pizza,
     labelKey: textKeys.pizzaGroup,
-    autoText: "披萨危险区",
   },
 ];
 

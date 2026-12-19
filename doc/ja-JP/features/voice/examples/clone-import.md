@@ -17,7 +17,7 @@
 ## ステップ 2：音声を選択または新規作成して読み上げを生成する（プリセットまたはクローン）
 
 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** の **{{ui:voice.voices.title}}** の一覧で：
-- ローカルのプリセットを使う場合は **{{ui:voice.voices.preset.title}}** を選択します。現在の画面言語に合わせて音色が自動で選ばれます。
+- **{{ui:voice.voices.preset.title}}** を選ぶと、既定では読み上げやフレーズごとに、その言語に合う音色が選ばれます。
 - **新しい音声をクローン作成**：**{{ui:voice.voices.addClone}}** をクリックし、**{{ui:voice.voices.clone.name}}** を入力して **{{ui:voice.voices.clone.pickReference}}** から 5〜10 秒程度のノイズのないキャラクター音声（WAV 形式）を選び（必要に応じて **{{ui:voice.voices.clone.keepReference}}** をオン）、**{{ui:voice.voices.clone.add}}** をクリックします。新しい音色が既定になります；
 - 音色を選んだら、**{{ui:voice.tabs.overview}}** タブで **{{ui:voice.bindings.generateMissing}}** をクリックするか、**{{ui:voice.tabs.phrases}}** でフレーズを選んで生成します。クローン音色は初めて生成するときに抽出・保存されます。
 

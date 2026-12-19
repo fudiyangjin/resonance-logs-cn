@@ -13,6 +13,27 @@ use crate::voice::models::VoiceRuntimeSnapshot;
 
 const VOICE_RUNTIME_FILE_NAME: &str = "voiceRuntime.json";
 
+/// The runtime cache may predate language-aware compilation. A default
+/// language on an old rule cannot identify the audio it used to play.
+/// Leave that rule silent until the frontend rebuilds it from the settings.
+#[derive(serde::Deserialize)]
+#[serde(try_from = "serde_json::Value")]
+struct StartupSnapshot(VoiceRuntimeSnapshot);
+
+impl TryFrom<serde_json::Value> for StartupSnapshot {
+    type Error = serde_json::Error;
+
+    fn try_from(mut value: serde_json::Value) -> Result<Self, Self::Error> {
+        if let Some(rules) = value
+            .get_mut("rules")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            rules.retain(|rule| rule.get("language").is_some());
+        }
+        serde_json::from_value(value).map(Self)
+    }
+}
+
 /// Saves an already-normalized snapshot.
 pub(crate) fn save_voice_runtime_snapshot(
     app_handle: &AppHandle,
@@ -34,8 +55,8 @@ pub(crate) fn save_voice_runtime_snapshot(
 /// file yields `None`; the caller falls back to defaults (voice disabled)
 /// and the frontend re-syncs the real settings shortly after startup.
 pub(crate) fn load_voice_runtime_snapshot(app_handle: &AppHandle) -> Option<VoiceRuntimeSnapshot> {
-    let (path, mut snapshot) =
-        load_store_json::<VoiceRuntimeSnapshot>(app_handle, VOICE_RUNTIME_FILE_NAME)?;
+    let (path, StartupSnapshot(mut snapshot)) =
+        load_store_json::<StartupSnapshot>(app_handle, VOICE_RUNTIME_FILE_NAME)?;
     let raw_rules = snapshot.rules.len();
     snapshot.normalize();
     if snapshot.rules.len() != raw_rules && snapshot.enabled {
@@ -71,6 +92,8 @@ mod tests {
             volume: 0.4,
             queue_policy: VoiceQueuePolicy::InterruptForHigherPriority,
             countdown_phrase_ids: Vec::new(),
+            countdown_phrase_ids_by_language: Default::default(),
+            minimap_cues: Default::default(),
             rules: vec![VoiceRule {
                 id: "voice:alert:matchReady".to_string(),
                 enabled: true,
@@ -80,10 +103,12 @@ mod tests {
                     },
                     VoiceEvent::Started,
                 ),
+                language: crate::voice::models::VoiceLanguage::JaJp,
                 phrase_id: "p1".to_string(),
                 priority: 3,
                 cooldown_ms: 100,
                 phrase_id_by_tier: None,
+                language_by_tier: None,
                 lead_advance_ms: 0,
                 countdown_from: 0,
             }],
@@ -94,7 +119,16 @@ mod tests {
         let parsed: VoiceRuntimeSnapshot = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed.rules.len(), 1);
         assert_eq!(parsed.rules[0].trigger, snapshot.rules[0].trigger);
+        assert_eq!(parsed.rules[0].language, snapshot.rules[0].language);
         assert_eq!(parsed.queue_policy, snapshot.queue_policy);
+
+        let mut cache = serde_json::to_value(&snapshot).unwrap();
+        let mut legacy = cache["rules"][0].clone();
+        legacy.as_object_mut().unwrap().remove("language");
+        cache["rules"].as_array_mut().unwrap().push(legacy);
+        let startup: super::StartupSnapshot = serde_json::from_value(cache).unwrap();
+        assert_eq!(startup.0.rules, snapshot.rules);
+        assert_eq!(startup.0.volume, snapshot.volume);
     }
 
     #[test]

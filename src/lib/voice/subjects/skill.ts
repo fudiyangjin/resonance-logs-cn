@@ -1,10 +1,12 @@
-import type { VoiceSubject } from "$lib/bindings";
+import type { VoiceLanguage, VoiceSubject } from "$lib/bindings";
 import {
   ensureSkillVoiceConfigs,
   type SkillVoiceConfig,
   type SkillVoiceConfigMap,
 } from "$lib/settings-store";
 import { findAnySkillByBaseId } from "$lib/skill-mappings";
+import { localeForVoiceLanguage, spokenSeconds } from "../voice-language";
+import { spokenText } from "./spoken-text";
 import {
   mergeVoiceConfigPatch,
   type VoiceBindingEventKind,
@@ -22,10 +24,14 @@ export function isSkillEventKind(
   return kind === "cast" || kind === "ready" || kind === "readyIn";
 }
 
-export function skillLabel(view: VoiceBindingView, skillId: number): string {
+export function skillLabel(
+  view: VoiceBindingView,
+  skillId: number,
+  locale = view.locale,
+): string {
   const classKey = view.skillProfile?.selectedClass ?? "";
   return (
-    findAnySkillByBaseId(classKey, skillId, view.locale)?.name?.trim() ||
+    findAnySkillByBaseId(classKey, skillId, locale)?.name?.trim() ||
     `#${skillId}`
   );
 }
@@ -34,19 +40,22 @@ export function skillAutoText(
   name: string,
   event: SkillEventKind,
   secondsBefore = 5,
+  language?: VoiceLanguage,
 ): string {
-  switch (event) {
-    case "cast":
-      return `${name}已释放`;
-    case "ready":
-      return `${name}已就绪`;
-    case "readyIn":
-      return `${name}还有${secondsBefore}秒就绪`;
-  }
+  return spokenText(
+    language,
+    `voice.auto.skill.${event}`,
+    name,
+    event === "readyIn" ? spokenSeconds(secondsBefore, language) : undefined,
+  );
 }
 
 export function skillEventSpecs(
-  autoText: (event: SkillEventKind, seconds: number) => string,
+  autoText: (
+    event: SkillEventKind,
+    seconds: number,
+    language?: VoiceLanguage,
+  ) => string,
 ): readonly VoiceEventSpec[] {
   return [
     {
@@ -54,21 +63,21 @@ export function skillEventSpecs(
       labelKey: "voice.binding.event.cast",
       expiring: false,
       supportsTier: false,
-      autoText: () => autoText("cast", 0),
+      autoText: (_, _config, language) => autoText("cast", 0, language),
     },
     {
       eventKind: "ready",
       labelKey: "voice.binding.event.ready",
       expiring: false,
       supportsTier: false,
-      autoText: () => autoText("ready", 0),
+      autoText: (_, _config, language) => autoText("ready", 0, language),
     },
     {
       eventKind: "readyIn",
       labelKey: "voice.binding.event.readyIn",
       expiring: true,
       supportsTier: false,
-      autoText: (s) => autoText("readyIn", s),
+      autoText: (s, _config, language) => autoText("readyIn", s, language),
     },
   ];
 }
@@ -111,8 +120,14 @@ export const skillAdapter: VoiceSubjectAdapter<SkillSubject> = {
     `voice:skill:${subject.skillId}:${eventKind}`,
   label: (view, subject) => skillLabel(view, subject.skillId),
   events: (view, subject) => {
-    const name = skillLabel(view, subject.skillId);
-    return skillEventSpecs((event, s) => skillAutoText(name, event, s));
+    return skillEventSpecs((event, s, language) =>
+      skillAutoText(
+        skillLabel(view, subject.skillId, localeForVoiceLanguage(language)),
+        event,
+        s,
+        language,
+      ),
+    );
   },
   readyWithoutPhrase: () => false,
   enumerate: (view) =>
@@ -158,5 +173,4 @@ export const skillAdapter: VoiceSubjectAdapter<SkillSubject> = {
         return null;
     }
   },
-  language: () => "zhCn",
 };

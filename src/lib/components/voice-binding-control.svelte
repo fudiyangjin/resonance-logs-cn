@@ -19,7 +19,6 @@
    * managed phrases are named by their text, so every intermediate text
    * would otherwise land in the phrase library as a phrase of its own.
    */
-  import PlayIcon from "virtual:icons/lucide/play";
   import { t } from "$lib/i18n/index.svelte";
   import {
     resolveVoicePriority,
@@ -28,10 +27,11 @@
   } from "$lib/settings-store";
   import { VOICE } from "$lib/stores/voice-store.svelte";
   import { blurOnEnter } from "$lib/utils.svelte";
-  import { tierPlan, type BindingPhraseInput } from "$lib/voice/phrase-key";
+  import { switchPhraseSource } from "$lib/voice/generation-source";
+  import { normalizeBinding, tierPlan } from "$lib/voice/phrase-key";
   import { previewPhraseBinding } from "$lib/voice/preview.svelte";
   import { PRIORITY_LABEL_KEYS } from "$lib/voice/priority-labels";
-  import type { VoiceEventConfigAny } from "$lib/voice/subject-types";
+  import { eventPhraseInput } from "$lib/voice/compile";
   import {
     subjectEvents,
     updateSubjectEvent,
@@ -45,59 +45,17 @@
   let { subject }: { subject: VoiceBindingSubject } = $props();
 
   const events = $derived(subjectEvents(subject));
-  const phrases = $derived(VOICE.status?.catalog.phrases ?? []);
-
-  let previewingKey = $state<string | null>(null);
-
-  /** What the event's phrases are planned from: the one source of names. */
-  function phraseInput(
-    event: VoiceBindingEventDef,
-    config: VoiceEventConfigAny | undefined,
-    binding: VoicePhraseBinding,
-    autoText: string,
-  ): BindingPhraseInput {
-    return {
-      ruleKey: event.key,
-      phrase: binding,
-      autoText,
-      language: event.language ?? "zhCn",
-      supportsTier: event.supportsTier,
-      tierRanges: config?.tierRanges,
-      fixedName: event.fixedPhraseName,
-    };
-  }
-
-  async function tryPlay(
-    event: VoiceBindingEventDef,
-    input: BindingPhraseInput,
-  ) {
-    previewingKey = event.key;
-    try {
-      await previewPhraseBinding(input);
-    } finally {
-      previewingKey = null;
-    }
-  }
-
   function setSource(
     event: VoiceBindingEventDef,
     binding: VoicePhraseBinding,
     source: VoicePhraseBinding["source"],
   ) {
-    // The pinned voice doesn't depend on where the text comes from, except
-    // for an alert's auto line, which is a bundled recording.
-    const pinned =
-      binding.source === "phrase" ||
-      (source === "auto" && event.fixedPhraseName)
-        ? undefined
-        : binding.generationSource;
-    const voice = pinned ? { generationSource: pinned } : {};
-    const phrase: VoicePhraseBinding =
-      source === "custom"
-        ? { source: "custom", text: "", ...voice }
-        : source === "phrase"
-          ? { source: "phrase", phraseId: phrases[0]?.id ?? "" }
-          : { source: "auto", ...voice };
+    const phrase = switchPhraseSource(
+      binding,
+      source,
+      VOICE.status?.catalog.phrases[0]?.id ?? "",
+      event.fixedPhraseName,
+    );
     updateSubjectEvent(subject, event.eventKind, { phrase });
   }
 </script>
@@ -106,7 +64,7 @@
   {#each events as event (event.key)}
     {@const config = event.config}
     {@const enabled = config?.enabled ?? false}
-    {@const binding = config?.phrase ?? { source: "auto" }}
+    {@const binding = normalizeBinding(config?.phrase ?? { source: "auto" })}
     {@const priority = config?.priority}
     {@const hasKnownPriority = VOICE_PRIORITY_TIERS.some(
       (tier) => tier.value === priority,
@@ -114,9 +72,6 @@
     {@const expiringConfig =
       event.expiring && config && "secondsBefore" in config ? config : null}
     {@const seconds = expiringConfig?.secondsBefore ?? 5}
-    {@const autoText = event.autoText(seconds, config)}
-    {@const input = phraseInput(event, config, binding, autoText)}
-    {@const basePhrases = tierPlan(input).base}
     {@const autoSourceLabelKey =
       event.autoSourceLabelKey ?? "voice.binding.source.auto"}
     <div class="border-border/50 bg-muted/10 space-y-2 rounded border p-2.5">
@@ -137,6 +92,7 @@
         {#if enabled}
           <select
             class="px-1.5 py-1 text-xs"
+            aria-label={t("voice.bindings.column.source")}
             value={binding.source}
             onchange={(ev) =>
               setSource(
@@ -251,6 +207,7 @@
               max="120"
               class="border-border/60 bg-muted/30 text-foreground w-16 rounded border px-1.5 py-1 text-xs"
               value={seconds}
+              aria-label={t("voice.binding.secondsBefore", { seconds })}
               title={t("voice.binding.secondsBefore", { seconds })}
               {@attach blurOnEnter}
               onchange={(ev) => {
@@ -294,82 +251,35 @@
               {t("voice.binding.countdown")}
             </label>
           {/if}
-
-          <button
-            type="button"
-            class="border-border/60 hover:bg-muted/40 ml-auto flex items-center gap-1 rounded border px-2 py-1 text-xs disabled:opacity-50"
-            disabled={previewingKey === event.key}
-            onclick={() => tryPlay(event, input)}
-          >
-            <PlayIcon class="h-3 w-3" />
-            {t("voice.binding.tryPlay")}
-          </button>
         {/if}
       </div>
 
       {#if enabled}
-        {#if binding.source === "auto"}
-          <div class="text-muted-foreground text-xs">
-            {t("voice.binding.autoPreview", { text: autoText })}
-          </div>
-          {#if !event.fixedPhraseName}
-            <VoiceGenerationRow
-              {binding}
-              phrases={basePhrases}
-              language={event.language ?? "zhCn"}
-              busy={previewingKey !== null}
-              onchange={(phrase) =>
-                updateSubjectEvent(subject, event.eventKind, { phrase })}
-            />
-          {/if}
-        {:else if binding.source === "custom"}
-          <input
-            class="border-border/60 bg-muted/30 text-foreground placeholder:text-muted-foreground w-full rounded border px-2 py-1 text-xs"
-            placeholder={t("voice.binding.customPlaceholder")}
-            value={binding.text}
-            {@attach blurOnEnter}
-            onchange={(ev) =>
-              updateSubjectEvent(subject, event.eventKind, {
-                phrase: {
-                  ...binding,
-                  source: "custom",
-                  text: (ev.currentTarget as HTMLInputElement).value,
-                },
-              })}
-          />
-          <VoiceGenerationRow
-            {binding}
-            phrases={basePhrases}
-            language={event.language ?? "zhCn"}
-            busy={previewingKey !== null}
-            onchange={(phrase) =>
-              updateSubjectEvent(subject, event.eventKind, { phrase })}
-          />
-          {#if event.supportsTier}
-            <p class="text-muted-foreground text-[11px]">
-              {t("voice.binding.tierPlaceholderHint")}
-            </p>
-          {/if}
-        {:else}
-          <select
-            class="w-full px-2 py-1 text-xs"
-            value={binding.phraseId}
-            onchange={(ev) =>
-              updateSubjectEvent(subject, event.eventKind, {
-                phrase: {
-                  source: "phrase",
-                  phraseId: (ev.currentTarget as HTMLSelectElement).value,
-                },
-              })}
-          >
-            <option value="">{t("voice.binding.pickPhrase")}</option>
-            {#each phrases as phrase (phrase.id)}
-              <option value={phrase.id}>{phrase.name}</option>
-            {/each}
-          </select>
+        {@const input = eventPhraseInput(
+          event.key,
+          event,
+          config,
+          event.language,
+          event.fixedPhraseName,
+        )}
+        {@const plan = tierPlan(input)}
+        <VoiceGenerationRow
+          {binding}
+          phrases={plan.base}
+          language={input.language}
+          usesNameFallback={event.usesNameFallback}
+          bundled={binding.source === "auto" && event.fixedPhraseName}
+          onpreview={() => previewPhraseBinding(input)}
+          onchange={(phrase) =>
+            updateSubjectEvent(subject, event.eventKind, { phrase })}
+        />
+        {#if event.supportsTier && binding.source === "custom"}
+          <p class="text-muted-foreground text-[11px]">
+            {t("voice.binding.tierPlaceholderHint")}
+          </p>
         {/if}
         {#if event.supportsTier}
-          <VoiceTierRanges {subject} {event} {input} />
+          <VoiceTierRanges {subject} {event} {input} {plan} />
         {/if}
       {/if}
     </div>

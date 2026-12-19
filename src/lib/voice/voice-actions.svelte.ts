@@ -4,10 +4,12 @@
  * set of bindings. Shared by the voice page, the inline binding controls
  * and the countdown control so they all generate the same way.
  */
-import { getLocale, t, type MessageKey } from "$lib/i18n/index.svelte";
+import { t, type MessageKey } from "$lib/i18n/index.svelte";
+import type { VoiceLanguage } from "$lib/bindings";
 import { SETTINGS, type VoicePhraseBinding } from "$lib/settings-store";
 import {
   bindingGenerationSource,
+  currentPresetLocale,
   generationBackendPreference,
   generateCloud,
   type CloudInput,
@@ -22,6 +24,7 @@ import {
   type CloneDraft,
 } from "./generation-source";
 import type { BindingPhrase } from "./phrase-key";
+import { exactPhrase } from "./phrase-index";
 import { currentPhraseIndex } from "./sync.svelte";
 import { materializeBindingPhraseIds } from "./preview.svelte";
 import {
@@ -33,12 +36,31 @@ import {
 } from "./voice-identity";
 
 /** The voice "跟随默认" bindings are generated with. */
-export function currentDefaultVoice(): VoiceIdentity {
+export function currentDefaultVoice(language?: VoiceLanguage): VoiceIdentity {
   return selectedVoice(SETTINGS.voice.state, {
-    locale: getLocale(),
+    locale: currentPresetLocale(language),
     hasCloneDraft: VOICE.cloneDraft !== null,
     fineTuned: VOICE.status?.catalog.fineTunedVoice ?? null,
   });
+}
+
+/** Global and batch labels must not imply that every phrase uses a single preset. */
+export function defaultVoiceLabel(): string {
+  const voice = currentDefaultVoice();
+  return voice.kind === "preset"
+    ? t("voice.voices.preset.automatic")
+    : currentVoiceLookup().label(voice);
+}
+
+export const VOICE_LANGUAGES = [
+  { value: "zhCn", labelKey: "voice.language.zhCN" },
+  { value: "enUs", labelKey: "voice.language.enUS" },
+  { value: "jaJp", labelKey: "voice.language.jaJP" },
+] as const;
+
+export function languageLabel(language: VoiceLanguage): string {
+  const option = VOICE_LANGUAGES.find((item) => item.value === language);
+  return option ? t(option.labelKey) : language;
 }
 
 export function setDefaultVoice(voice: VoiceIdentity): void {
@@ -116,46 +138,66 @@ export async function generateTargets(
 ): Promise<GenerationOutcome> {
   const cloud: CloudInput[] = [];
   const items = [];
-  let skipped = 0;
-  for (const target of targets) {
-    const source = bindingGenerationSource(target.binding);
+  const outcome: GenerationOutcome = {
+    completed: 0,
+    failed: 0,
+    skipped: 0,
+    error: null,
+  };
+  // Capture the voice plan before the first upsert can yield to a settings
+  // change. A target is one base phrase, tier range or set of digits.
+  const lookup = currentVoiceLookup();
+  const planned = targets.map((target) => {
+    const reference =
+      target.binding.source === "phrase"
+        ? lookup.phrase(target.binding.phraseId.trim())
+        : undefined;
+    const language = reference?.language ?? target.phrases[0]?.language;
+    return {
+      target,
+      reference,
+      source: language
+        ? bindingGenerationSource(target.binding, language)
+        : null,
+    };
+  });
+  for (const { target, reference, source } of planned) {
     if (!source) {
-      skipped++;
+      outcome.skipped++;
+      continue;
+    }
+    if (reference) {
+      const { id, name } = reference;
+      if (!lookup.canGenerate(id) || !include(id, target)) continue;
+      if (isCloudGeneration(source)) {
+        cloud.push({ providerId: source.providerId, name, phraseId: id });
+      } else {
+        items.push({ source, phraseIds: [id] });
+      }
       continue;
     }
     if (isCloudGeneration(source)) {
       const providerId = source.providerId;
       const binding = target.binding;
-      if (binding.source === "phrase") {
-        const id = binding.phraseId.trim();
-        const item = VOICE.status?.catalog.phrases.find((row) => row.id === id);
-        if (item && include(id, target))
-          cloud.push({
-            providerId,
-            name: item.name,
-            phraseId: id,
-          });
-      } else {
-        for (const phrase of target.phrases) {
-          const id = currentPhraseIndex()[phrase.name]?.phraseId;
-          if (!include(id ?? "", target)) continue;
-          cloud.push({
-            providerId,
-            name: phrase.name,
-            phraseId: id,
-            materialize: async () => {
-              const [created] = await materializeBindingPhraseIds(binding, [
-                phrase,
-              ]);
-              if (!created)
-                throw {
-                  code: "materialization",
-                  message: VOICE.phraseError ?? t("voice.operation.conflict"),
-                };
-              return created;
-            },
-          });
-        }
+      for (const phrase of target.phrases) {
+        const id = exactPhrase(phrase, currentPhraseIndex())?.phraseId;
+        if (!include(id ?? "", target)) continue;
+        cloud.push({
+          providerId,
+          name: phrase.name,
+          phraseId: id,
+          materialize: async () => {
+            const [created] = await materializeBindingPhraseIds(binding, [
+              phrase,
+            ]);
+            if (!created)
+              throw {
+                code: "materialization",
+                message: VOICE.phraseError ?? t("voice.operation.conflict"),
+              };
+            return created;
+          },
+        });
       }
       continue;
     }
@@ -163,23 +205,21 @@ export async function generateTargets(
       target.binding,
       target.phrases,
     );
+    if (ids.length < target.phrases.length) {
+      outcome.failed += target.phrases.length - ids.length;
+      outcome.error ??= VOICE.phraseError ?? t("voice.operation.conflict");
+    }
     items.push({
       source,
       phraseIds: ids.filter((id) => include(id, target)),
     });
   }
-  const outcome: GenerationOutcome = {
-    completed: 0,
-    failed: 0,
-    skipped,
-    error: null,
-  };
   if (cloud.length) {
     const result = await generateCloud(cloud, priority);
     outcome.completed += result.completed;
     outcome.failed += result.failed;
     outcome.skipped += result.skipped;
-    outcome.error = result.error;
+    outcome.error ??= result.error;
     if (result.cancelled) return outcome;
   }
   for (const batch of groupBySource(items)) {

@@ -17,9 +17,9 @@
   } from "$lib/bindings";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import VoiceCountdownControl from "$lib/components/voice-countdown-control.svelte";
-  import { getLocale, t, type MessageKey } from "$lib/i18n/index.svelte";
-  import { LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
+  import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
+    currentPresetLocale,
     runVoiceOperation,
     VOICE,
     voiceErrorMessage,
@@ -64,7 +64,7 @@
       catalog: status?.catalog,
       fineTuned: status?.fineTunedVoice,
       cloneDraft: VOICE.cloneDraft,
-      locale: getLocale(),
+      locale: currentPresetLocale(),
     }),
   );
 
@@ -122,9 +122,7 @@
         endpoint: endpointOf(option.provider),
       });
     }
-    return t("voice.voices.preset.subtitle", {
-      language: LOCALE_NATIVE_NAMES[getLocale()],
-    });
+    return t("voice.voices.preset.subtitle");
   }
 
   function badgeOf(

@@ -8,6 +8,8 @@ import type {
 } from "$lib/settings-store";
 import {
   collectBindings,
+  createPlaybackHistory,
+  compileMinimapCues,
   compileVoiceRules,
   leadTiming,
   phraseRequests,
@@ -15,6 +17,8 @@ import {
   type ResolvedPhrase,
   type VoiceBinding,
 } from "./compile";
+import { canPlayAsset, indexCatalog, phraseById } from "./phrase-index";
+import { bptimerSpeech } from "./bptimer-speech";
 import { listVoiceBindingOverview } from "./overview";
 import {
   contentHash,
@@ -98,6 +102,7 @@ function view(overrides: Partial<VoiceBindingView> = {}): VoiceBindingView {
     minimapCues: [],
     buffAliases: { "101": "狂暴", "55": "破甲" },
     buffComposites: [],
+    defaultLanguage: "zhCn",
     locale: "zh-CN",
     t: (key) => key,
     ...overrides,
@@ -118,6 +123,44 @@ function voicedProfile(
 }
 
 describe("collectBindings + phraseRequests", () => {
+  it("keeps the Chinese UI while the preview, cloud, local recording and countdown agree on Japanese", () => {
+    const mixed = view({
+      skillProfile: voicedProfile({
+        selectedClass: "wind_knight",
+        buffVoiceConfigs: {
+          "2202740": {
+            expiring: {
+              ...expiring(5),
+              countdown: true,
+              phrase: { source: "auto", language: "jaJp" },
+            },
+          },
+        },
+      }),
+    });
+    const bindings = collectBindings(mixed);
+    const [request] = phraseRequests(bindings);
+    expect(request).toMatchObject({
+      language: "jaJp",
+      text: "救護、あと五秒で終了",
+    });
+    expect(bptimerSpeech(request!)).toMatchObject({
+      language: "ja",
+      spokenText: null,
+    });
+    const entry = listVoiceBindingOverview(mixed, {})[0]!;
+    expect(entry.subjectLabel).toBe("救护");
+    expect(entry.parts[0]?.language).toBe("jaJp");
+    const pending = {
+      [request!.name]: { ...request!, phraseId: "jp", hasAudio: false },
+    };
+    expect(compileVoiceRules(bindings, pending)).toEqual([]);
+    const ready = indexOf(bindings, { "voice:buff:2202740:expiring": "jp" });
+    expect(compileVoiceRules(bindings, ready)).toMatchObject([
+      { language: "jaJp", phraseId: "jp", countdownFrom: 5 },
+    ]);
+  });
+
   it("lists only enabled events, with auto text and triggers", () => {
     const bindings = collectBindings(
       view({
@@ -144,13 +187,13 @@ describe("collectBindings + phraseRequests", () => {
     expect(bindings[0]).toMatchObject({
       autoText: "狂暴已生效",
       language: "zhCn",
-      tierTargets: {},
+      plan: { targets: {} },
       trigger: {
         subject: { kind: "buff", buffId: 101 },
         event: { kind: "started" },
       },
     });
-    expect(Object.keys(bindings[1]!.tierTargets)).toEqual([
+    expect(Object.keys(bindings[1]!.plan.targets)).toEqual([
       "0",
       "1",
       "2",
@@ -241,7 +284,7 @@ describe("collectBindings + phraseRequests", () => {
       [
         "voice:buff:101:stacks",
         { kind: "buffStacksReached", minStacks: 3, repeat: "once" },
-        "狂暴已叠到3层",
+        "狂暴已叠到三层",
       ],
     ]);
   });
@@ -329,7 +372,11 @@ describe("compileVoiceRules", () => {
     },
     alertConfigs: { matchReady: auto() },
     minimapCues: [
-      { id: "s3-raid:bomb", labelKey: "voice.alerts.title", autoText: "炸弹" },
+      {
+        id: "s3-raid:bomb",
+        labelKey: "voice.alerts.title",
+        autoTextKey: "voice.cue.s4SkyEndRaid.ritualLight",
+      },
     ],
     mechanicVoiceConfigs: { "s3-raid:bomb": auto() },
   });
@@ -377,10 +424,10 @@ describe("compileVoiceRules", () => {
   it("names phrases by their spoken text; bundled alert prompts keep fixed names", () => {
     const names = phraseRequests(fullBindings).map((request) => request.name);
     expect(names).toContain(
-      nameOf("auto", "voice:entity:179901:expiring", "镰车还有5秒消失"),
+      nameOf("auto", "voice:entity:179901:expiring", "镰车还有五秒消失"),
     );
     expect(names).toContain(
-      nameOf("auto", "voice:buff:101:expiring", "狂暴还有3秒失效"),
+      nameOf("auto", "voice:buff:101:expiring", "狂暴还有三秒失效"),
     );
     expect(names).toContain("auto:voice:alert:matchReady");
   });
@@ -421,6 +468,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-gained",
         priority: 200,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -432,6 +480,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-exp",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -442,8 +491,9 @@ describe("compileVoiceRules", () => {
           event: { kind: "ended" },
         },
         phraseId: "P-lost",
-        phraseIdByTier: { 2: "P-lost-2" },
+        phraseIdByTier: { 0: "", 1: "", 2: "P-lost-2", 3: "", 4: "", 5: "" },
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -455,6 +505,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-sk-cast",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -466,6 +517,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-sk-in",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -481,6 +533,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-mb",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -492,6 +545,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-dbm",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -503,6 +557,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-dbm-exp",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -514,6 +569,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-en-up",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -525,6 +581,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-en-exp",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -536,6 +593,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-en-gone",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
       {
@@ -547,67 +605,106 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-alert",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
     ]);
   });
 
-  it("plays the slot's newest voiced phrase until the current text's phrase exists", () => {
-    const phrase = (
-      phraseId: string,
-      text: string,
-      hasAudio: boolean,
-      updatedAtMs: number,
-    ): ResolvedPhrase => ({
-      phraseId,
-      text,
-      language: "zhCn",
-      hasAudio,
-      updatedAtMs,
-    });
-    const gained = (text: string) =>
-      nameOf("custom", "voice:buff:101:gained", text);
-    const pending: PhraseIndex = {
-      [gained("旧")]: phrase("P-old", "旧", true, 2),
-      [gained("更旧")]: phrase("P-older", "更旧", true, 1),
-      [gained("无声")]: phrase("P-silent", "无声", false, 3),
-      // Newer, but of another slot: only stands in for its own binding.
-      [nameOf("custom", "voice:buff:101:lost", "旧")]: phrase(
-        "P-lost-old",
-        "旧",
-        true,
-        9,
-      ),
+  it("keeps only previously selected same-language audio during an edit and ignores a late completion", () => {
+    const make = (text: string, language: "zhCn" | "jaJp" = "zhCn") =>
+      collectBindings(
+        view({
+          defaultLanguage: language,
+          skillProfile: voicedProfile({
+            selectedClass: "wind_knight",
+            buffVoiceConfigs: { "101": { gained: custom(text) } },
+          }),
+        }),
+      );
+    const slot = "voice:buff:101:gained";
+    const old = make("旧");
+    const changed = make("新");
+    const japanese = make("新", "jaJp");
+    const known = {
+      ...indexOf(old, { [slot]: "old" }),
+      ...indexOf(make("任意"), { [slot]: "unrelated" }),
     };
-    const rulesOf = (catalog: PhraseIndex) =>
-      compileVoiceRules(fullBindings, catalog).map((r) => [r.id, r.phraseId]);
-    expect(rulesOf(pending)).toEqual([
-      ["voice:buff:101:gained", "P-old"],
-      ["voice:buff:101:lost", "P-lost-old"],
-    ]);
-    // The status view stays exact: the binding is pending.
-    const gainedEntry = (catalog: PhraseIndex) =>
-      listVoiceBindingOverview(fullView, catalog).find(
-        (entry) => entry.id === "voice:buff:101:gained",
-      )!;
-    expect(gainedEntry(pending).phraseId).toBeNull();
+    const history = createPlaybackHistory();
+    const play = (b: VoiceBinding[], i: PhraseIndex = known) =>
+      compileVoiceRules(b, i, history(b, i)).map((r) => r.phraseId);
+    expect(play(changed)).toEqual([]);
+    expect(play(old)).toEqual(["old"]);
+    expect(play(changed)).toEqual(["old"]);
+    expect(play(japanese)).toEqual([]);
+    const late = { ...known, ...indexOf(changed, { [slot]: "zh" }) };
+    expect(play(japanese, late)).toEqual([]);
+    const ready = { ...late, ...indexOf(japanese, { [slot]: "ja" }) };
+    expect(play(japanese, ready)).toEqual(["ja"]);
+    expect(play(changed, ready)).toEqual(["zh"]);
+    expect(
+      play(
+        fullBindings.filter((b) => b.ruleKey === slot),
+        ready,
+      ),
+    ).toEqual([]);
+  });
 
-    // Once it exists it compiles, audio or not (the backend falls back
-    // while it is silent).
-    const landed: PhraseIndex = {
-      ...pending,
-      [nameOf("auto", "voice:buff:101:gained", "狂暴已生效")]: phrase(
-        "P-new",
-        "狂暴已生效",
-        false,
-        4,
-      ),
+  it("resolves library references by ID even when two phrases have the same display name", () => {
+    const item = {
+      name: "recording",
+      text: "注意",
+      updatedAtMs: 0,
+      activeAssetId: null,
     };
-    expect(rulesOf(landed)).toEqual([
-      ["voice:buff:101:gained", "P-new"],
-      ["voice:buff:101:lost", "P-lost-old"],
-    ]);
-    expect(gainedEntry(landed).phraseId).toBe("P-new");
+    const index = indexCatalog({
+      assets: [],
+      phrases: [
+        { ...item, id: "jp", language: "jaJp" },
+        { ...item, id: "cn", language: "zhCn" },
+      ],
+    });
+    expect(phraseById(index, "jp")?.language).toBe("jaJp");
+    expect(phraseById(index, "cn")?.language).toBe("zhCn");
+  });
+
+  it("checks the recorded language and keeps imported recordings relabelable", () => {
+    const phrase = {
+      id: "p",
+      language: "jaJp" as const,
+      activeAssetId: "a",
+      name: "test",
+      text: "名",
+      updatedAtMs: 0,
+    };
+    const asset = {
+      id: "a",
+      phraseId: "p",
+      source: { kind: "imported" as const, originalFileName: "", sha256: "" },
+      modelVersion: "",
+      paramsFingerprint: "",
+      createdAtMs: 0,
+      durationSec: 1,
+      sampleRate: 24000,
+      stale: false,
+    };
+    expect(canPlayAsset(phrase, asset)).toBe(true);
+    expect(canPlayAsset(phrase, { ...asset, synthesisLanguage: "zhCn" })).toBe(
+      false,
+    );
+    expect(canPlayAsset(phrase, undefined)).toBe(false);
+  });
+
+  it("publishes only the current language to the HUD", () => {
+    expect(compileMinimapCues(fullBindings, index)).toEqual({
+      "s3-raid:bomb": { phraseId: "P-cue", language: "zhCn", priority: 0 },
+    });
+    expect(
+      compileMinimapCues(
+        collectBindings({ ...fullView, defaultLanguage: "jaJp" }),
+        index,
+      ),
+    ).toEqual({});
   });
 
   it("includes preset counter slots when configured", () => {
@@ -646,6 +743,7 @@ describe("compileVoiceRules", () => {
         },
         phraseId: "P-c",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
     ]);
@@ -670,7 +768,7 @@ describe("compileVoiceRules", () => {
     )!;
     expect(mb.monsterBuffSourceScope).toBe("anySource");
     const alert = entries.find((e) => e.id === "voice:alert:matchReady")!;
-    expect(alert).toMatchObject({ bundledFallback: true, language: "enUs" });
+    expect(alert).toMatchObject({ bundledFallback: true, language: "zhCn" });
   });
 });
 
@@ -711,6 +809,7 @@ describe("monster skill bindings", () => {
         },
         phraseId: "P-ms",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
     ]);
@@ -823,6 +922,7 @@ describe("roster skill bindings", () => {
         },
         phraseId: "P-rs",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
     ]);
@@ -850,7 +950,7 @@ describe("roster skill bindings", () => {
       "voice:rosterSkill:101403:readyIn",
     ]);
     expect(phraseRequests(bindings).map((request) => request.text)).toEqual([
-      "下砸还有3秒就绪",
+      "下砸还有三秒就绪",
     ]);
     const index = indexOf(bindings, {
       "voice:rosterSkill:101403:readyIn": "P-ready",
@@ -865,6 +965,7 @@ describe("roster skill bindings", () => {
         },
         phraseId: "P-ready",
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
         // The phrase has no known length, so the count starts at the top.
         countdownFrom: 3,
@@ -989,8 +1090,17 @@ describe("per-tier rows", () => {
       "voice:buff:101:gained": "P-base",
       "voice:buff:101:gained:tier5": "P-high",
     });
-    const [rule] = compileVoiceRules(bindings, index);
+    const [rule] = compileVoiceRules(bindings, {
+      ...index,
+      library: {
+        phraseId: "P-recorded",
+        language: "jaJp",
+        text: "音声",
+        hasAudio: true,
+      },
+    });
     expect(rule).toMatchObject({
+      languageByTier: { 0: "jaJp", 1: "jaJp", 2: "jaJp", 3: "jaJp", 4: "jaJp" },
       phraseId: "P-base",
       phraseIdByTier: {
         0: "P-recorded",
@@ -1007,7 +1117,7 @@ describe("per-tier rows", () => {
     ]);
   });
 
-  it("leaves a tier out until its row's phrase exists", () => {
+  it("silences a configured tier until its audio exists", () => {
     const bindings = collectBindings(
       view({
         skillProfile: voicedProfile({
@@ -1034,7 +1144,7 @@ describe("per-tier rows", () => {
       indexOf(bindings, { "voice:buff:101:lost": "P-base" }),
     );
     expect(rule!.phraseId).toBe("P-base");
-    expect(rule!.phraseIdByTier).toBeUndefined();
+    expect(rule!.phraseIdByTier).toEqual({ 5: "" });
   });
 
   it("compiles a teammate fantasy cast to a started rule with tier phrases", () => {
@@ -1079,6 +1189,7 @@ describe("per-tier rows", () => {
         phraseId: "P-cast",
         phraseIdByTier: { 5: "P-cast-5" },
         priority: 0,
+        language: "zhCn",
         cooldownMs: 2000,
       },
     ]);

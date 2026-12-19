@@ -1,22 +1,23 @@
 /**
  * @file The voice lines a share speaks, for its details page: every enabled
  * binding of the share's items, collected the way the voice overview reads
- * the settings, so a player can hear each line before importing. Pure.
+ * the settings, so the displayed text matches the imported configuration.
  */
 import type { MessageKey } from "$lib/i18n/index.svelte";
 import { collectBindings } from "$lib/voice/compile";
-import type { BindingPhraseInput } from "$lib/voice/phrase-key";
+import type { VoiceLanguage } from "$lib/bindings";
+import type { VoicePhraseBinding } from "$lib/settings-store";
+import type { BindingPhrase } from "$lib/voice/phrase-key";
+import { CLIP_PREFIX } from "./voice";
 import type { VoiceBindingView } from "$lib/voice/subject-types";
-import type { ProfileSet } from "./types";
+import type { ProfileSet, ShareAsset } from "./types";
 
 export type ShareVoiceLine = {
   id: string;
   subjectLabel: string;
   eventLabelKey: MessageKey;
-  /** What it says: the custom text or the automatic one ("" for a picked phrase). */
   text: string;
-  /** For `previewPhraseBinding`, which speaks it with this install's voice. */
-  input: BindingPhraseInput;
+  language: VoiceLanguage | null;
 };
 
 /**
@@ -43,17 +44,43 @@ export function voiceViewOfSet(
 export function shareVoiceLines(
   set: ProfileSet,
   base: VoiceBindingView,
+  assets: readonly ShareAsset[] = [],
 ): ShareVoiceLine[] {
-  return collectBindings(voiceViewOfSet(set, base)).map((binding) => ({
-    id: binding.ruleKey,
-    subjectLabel: binding.subjectLabel,
-    eventLabelKey: `voice.binding.event.${binding.eventKind}` as MessageKey,
-    text:
-      binding.phrase.source === "custom"
-        ? binding.phrase.text
-        : binding.phrase.source === "auto"
-          ? binding.autoText
-          : "",
-    input: binding.phraseInput,
-  }));
+  const clips = new Map(assets.map((clip) => [CLIP_PREFIX + clip.id, clip]));
+  return collectBindings(voiceViewOfSet(set, base)).flatMap((binding) => {
+    const line = (
+      source: VoicePhraseBinding,
+      phrases: readonly BindingPhrase[],
+      tiers?: string,
+    ): ShareVoiceLine => {
+      // Preview the last covered tier, just like a freshly generated row.
+      const sample =
+        source.source === "phrase"
+          ? clips.get(source.phraseId)
+          : phrases.at(-1);
+      return {
+        id: tiers ? binding.ruleKey + ":" + tiers : binding.ruleKey,
+        subjectLabel: tiers
+          ? binding.subjectLabel +
+            " · " +
+            base.t("voice.binding.tierRanges.tier", { tier: tiers })
+          : binding.subjectLabel,
+        eventLabelKey: `voice.binding.event.${binding.eventKind}`,
+        text: sample?.text ?? "",
+        language: sample?.language ?? null,
+      };
+    };
+    return [
+      line(binding.phrase, binding.plan.base),
+      ...binding.plan.rows.map(({ range, phrases }) =>
+        line(
+          range.phrase,
+          phrases,
+          range.fromTier === range.toTier
+            ? String(range.fromTier)
+            : `${range.fromTier}–${range.toTier}`,
+        ),
+      ),
+    ];
+  });
 }

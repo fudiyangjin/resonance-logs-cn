@@ -6,6 +6,7 @@
    * removed stays listed, disabled.
    */
   import ArrowUpRightIcon from "virtual:icons/lucide/arrow-up-right";
+  import type { VoiceLanguage } from "$lib/bindings";
   import { t } from "$lib/i18n/index.svelte";
   import { APP_LOCALES, LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import type { VoiceBindingGenerationSource } from "$lib/settings-store";
@@ -21,27 +22,32 @@
   import {
     currentDefaultVoice,
     currentVoiceLookup,
+    defaultVoiceLabel,
   } from "$lib/voice/voice-actions.svelte";
   import { openVoiceTab } from "$lib/voice/voice-page.svelte";
 
   interface Props {
     value: VoiceBindingGenerationSource | undefined;
+    language?: VoiceLanguage;
     onchange: (next: VoiceBindingGenerationSource | undefined) => void;
   }
 
-  let { value, onchange }: Props = $props();
+  let { value, language, onchange }: Props = $props();
 
   const httpProviders = $derived(VOICE.status?.catalog.httpProviders ?? []);
   const defaultLabel = $derived(
-    currentVoiceLookup().label(currentDefaultVoice()),
+    language
+      ? currentVoiceLookup().label(currentDefaultVoice(language))
+      : defaultVoiceLabel(),
   );
 </script>
 
-<div class="flex items-center gap-1">
-  <label class="flex items-center gap-2 text-xs">
+<div class="flex min-w-0 flex-[1_1_18rem] items-center gap-1">
+  <label class="flex min-w-0 flex-1 items-center gap-2 text-xs">
     {t("voice.binding.generationSource")}
     <select
-      class="px-2 py-1 text-xs"
+      class="min-w-0 flex-1 truncate px-2 py-1 text-xs"
+      title={value ? undefined : defaultLabel}
       value={encodeBindingSource(value)}
       onchange={(ev) => onchange(decodeBindingSource(ev.currentTarget.value))}
     >
@@ -53,7 +59,9 @@
       <optgroup label={t("voice.voices.preset.title")}>
         {#each APP_LOCALES as locale (locale)}
           <option value={encodeBindingSource({ mode: "preset", locale })}
-            >{LOCALE_NATIVE_NAMES[locale]}</option
+            >{t("voice.voices.label.preset", {
+              language: LOCALE_NATIVE_NAMES[locale],
+            })}</option
           >
         {/each}
       </optgroup>

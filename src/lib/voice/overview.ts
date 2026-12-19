@@ -6,12 +6,12 @@ import {
 } from "$lib/settings-store";
 import {
   collectBindings,
-  resolvePhraseId,
   type BindingPhrase,
   type PhraseIndex,
   type VoiceBinding,
 } from "./compile";
-import { tierPlan } from "./phrase-key";
+import { exactPhrase, phraseById } from "./phrase-index";
+import { bindingLanguage } from "./phrase-key";
 import { byKind } from "./registry";
 import type {
   OverviewGroup,
@@ -24,6 +24,7 @@ import type {
  * per-tier rows (which may pin a voice of its own).
  */
 export type VoiceBindingPart = {
+  language: VoiceLanguage;
   binding: VoicePhraseBinding;
   /** Its managed phrases (none for a library phrase). */
   phrases: readonly BindingPhrase[];
@@ -57,31 +58,45 @@ function partOf(
   binding: VoicePhraseBinding,
   phrases: readonly BindingPhrase[],
   index: PhraseIndex,
+  defaultLanguage: VoiceLanguage,
 ): VoiceBindingPart {
   const phraseIds =
     binding.source === "phrase"
       ? [binding.phraseId.trim()].filter(Boolean)
-      : phrases.flatMap((phrase) => index[phrase.name]?.phraseId ?? []);
-  return { binding, phrases, phraseIds };
+      : phrases.flatMap((phrase) => exactPhrase(phrase, index)?.phraseId ?? []);
+  const language =
+    binding.source === "phrase"
+      ? (phraseById(index, binding.phraseId)?.language ?? defaultLanguage)
+      : bindingLanguage(binding, defaultLanguage);
+  return { binding, phrases, phraseIds, language };
 }
 
 export function overviewEntryOf(
   binding: VoiceBinding,
   index: PhraseIndex,
 ): VoiceBindingOverviewEntry {
-  const plan = tierPlan(binding.phraseInput);
+  const { plan } = binding;
+  const part = (
+    source: VoicePhraseBinding,
+    phrases: readonly BindingPhrase[],
+  ) => partOf(source, phrases, index, binding.phraseInput.language);
+  const base = part(binding.phrase, plan.base);
+  const main = plan.base.find((phrase) => !phrase.variant);
   return {
     id: binding.ruleKey,
     subjectLabel: binding.subjectLabel,
     eventLabelKey: `voice.binding.event.${binding.eventKind}`,
     binding: binding.phrase,
     autoText: binding.autoText,
-    phraseId: resolvePhraseId(binding, index, "exact"),
-    language: binding.language,
+    phraseId:
+      binding.phrase.source === "phrase"
+        ? (base.phraseIds[0] ?? null)
+        : ((main && exactPhrase(main, index)?.phraseId) ?? null),
+    language: base.language,
     bundledFallback: binding.bundledFallback,
     parts: [
-      partOf(binding.phrase, plan.base, index),
-      ...plan.rows.map((row) => partOf(row.range.phrase, row.phrases, index)),
+      base,
+      ...plan.rows.map((row) => part(row.range.phrase, row.phrases)),
     ],
     priority: resolveVoicePriority(binding.config.priority),
     navigateTo: binding.group,

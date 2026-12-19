@@ -630,14 +630,6 @@ async voiceBptimerGenerate(request: BptimerGenerateRequest) : Promise<Result<Bpt
     else return { status: "error", error: e  as any };
 }
 },
-async voiceBptimerPreview(request: BptimerPreviewRequest) : Promise<Result<HttpProviderTestResult, VoiceCommandError>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_preview", { request }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async voiceCancelGeneration() : Promise<void> {
     await TAURI_INVOKE("voice_cancel_generation");
 },
@@ -677,6 +669,28 @@ async voicePreviewAsset(phraseId: string, assetId: string) : Promise<Result<null
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Preview the bundled recording without changing the catalog's active language.
+ */
+async voicePreviewCountdownDigit(digit: number, language: VoiceLanguage) : Promise<Result<null, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_preview_countdown_digit", { digit, language }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The overlay only reports an edge. The latest settings select the audio.
+ */
+async voiceEnqueueMinimapCue(cueId: string) : Promise<Result<boolean, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_enqueue_minimap_cue", { cueId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async voiceTestTrigger(phraseId: string) : Promise<Result<null, VoiceCommandError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("voice_test_trigger", { phraseId }) };
@@ -686,11 +700,7 @@ async voiceTestTrigger(phraseId: string) : Promise<Result<null, VoiceCommandErro
 }
 },
 /**
- * Production playback entry point for frontend-detected cues (e.g. a
- * minimap mechanic edge), gated by the same enabled/volume/queue-policy
- * settings as backend rule-triggered cues. Unlike `voice_test_trigger`,
- * never errors on a missing/ungenerated asset: it falls back to a short
- * built-in tone instead.
+ * Enqueues an exact phrase if it has playable audio.
  */
 async voiceEnqueuePhrase(phraseId: string, priority: number) : Promise<Result<null, VoiceCommandError>> {
     try {
@@ -702,7 +712,7 @@ async voiceEnqueuePhrase(phraseId: string, priority: number) : Promise<Result<nu
 },
 /**
  * Plays the phrase with managed name `name` through the production cue
- * path. Returns whether a phrase with that name existed.
+ * path. Returns whether an exact playable phrase was found.
  */
 async voiceEnqueuePhraseByName(name: string, priority: number) : Promise<Result<boolean, VoiceCommandError>> {
     try {
@@ -1025,7 +1035,6 @@ export type BptimerLanguage = "zh" | "ja" | "en"
 export type BptimerMode = "short" | "auto"
 export type BptimerPersonal = { revision: string }
 export type BptimerPreset = { language: BptimerLanguage; revision: string }
-export type BptimerPreviewRequest = { text: string; language: BptimerLanguage; providerId: string; revision: string; owner: string }
 export type BptimerPriority = "interactive" | "batch"
 export type BptimerVoices = { owner: string; presets: BptimerPreset[]; personal: BptimerPersonal | null }
 export type BrowsePage = { items: MarketCard[];
@@ -1187,6 +1196,11 @@ incomplete: boolean }
  */
 export type BurstSource = { cast: number } | { buff: BuffKey } | { fantasy: number }
 export type BurstWindowData = { entities: EncounterEntityData[]; elapsedMs: number }
+/**
+ * Digit n is at index n - 1. Empty entries use the bundled recording
+ * in this same language.
+ */
+export type CountdownPhraseIdsByLanguage = { zhCn: string[]; enUs: string[]; jaJp: string[] }
 export type CounterAction = "reset" | "freeze" | "resetAndFreeze" | "resetAndFreezeKeepCounting" | "resetAndStartCount" | "startCount" | "noOp"
 export type CounterRule = { ruleId: number; sources: CounterSource[]; effectSlots: EffectSlotConfig[] }
 export type CounterSource = { damageBySkillKey: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageBySkillKeyOnce: { skillKeys: number[]; increment: number; requiredTypeFlags?: number | null } } | { damageBySkillKeySelfTarget: { skillKeys: number[]; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { anyDamage: { increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { damageTaken: { skillKeys?: number[] | null; increment: number; hitsRequired?: number | null; requiredTypeFlags?: number | null } } | { fightResourceSpent: { resourceId: number; unitsRequired: number; increment: number } } | { buffAdded: { buffId: number; sourceConfigId?: number | null; increment: number } } | { buffLayerSpent: { buffId: number; unitsRequired: number; increment: number } } | { buffDurationTick: { buffId: number; tickIntervalMs: number; increment: number; attrCondition?: TickAttrCondition | null } } | { skillCast: { skillBaseIds: number[]; increment: number } } | { skillDurationTick: { skillBaseId: number; tickIntervalMs: number; increment: number } } | { skillCastComplete: { skillBaseIds: number[]; increment: number } } | { movementDistance: { buffId: number; attrId: number; metersRequired: number; increment: number } }
@@ -1961,6 +1975,7 @@ buffs: MinimapBuffFact[];
  */
 markers: MinimapMarker[] }
 export type MinimapSnapshotUpdate = { revision: number; snapshot: MinimapSnapshot | null }
+export type MinimapVoiceCue = { phraseId: string; language: VoiceLanguage; priority: number }
 export type ModelDownloadSource = "auto" | "huggingFace" | "hfMirror"
 export type ModelState = { kind: "notInstalled" } | { kind: "installing" } | { kind: "ready"; version: string } | { kind: "corrupt"; version: string; reason: string }
 export type ModuleInfo = { name: string; config_id: number; uuid: number; quality: number; parts: ModulePart[] }
@@ -2407,7 +2422,11 @@ export type UpdateStatus = { revision: number; autoUpdateEnabled: boolean; phase
 /**
  * A single generated take (WAV) for a phrase, using a specific profile/model/params.
  */
-export type VoiceAssetMeta = { id: string; phraseId: string; source: VoiceAssetSource; modelVersion: string;
+export type VoiceAssetMeta = { id: string; phraseId: string; source: VoiceAssetSource;
+/**
+ * Language used at synthesis time. Older assets may have no record of it.
+ */
+synthesisLanguage?: VoiceLanguage | null; modelVersion: string;
 /**
  * Fingerprint of (text, language, profile version, model sha, generation params).
  * Used to detect staleness without storing absolute paths in rules.
@@ -2472,7 +2491,7 @@ export type VoiceEvent =
 { kind: "threshold" }
 export type VoiceGenerateRequestDto = { source: VoiceSourceSelectionDto; phraseIds: string[]; backendPreference?: VoiceGenerationBackend }
 export type VoiceGenerationBackend = "auto" | "cpu" | "vulkan"
-export type VoiceImportTargetDto = { kind: "newPhrase"; name: string } | { kind: "existingPhrase"; phraseId: string }
+export type VoiceImportTargetDto = { kind: "newPhrase"; name: string; language: VoiceLanguage | null } | { kind: "existingPhrase"; phraseId: string }
 export type VoiceLanguage = "zhCn" | "enUs" | "jaJp"
 export type VoiceOperationState = { kind: "idle" } | { kind: "installingModel"; cancelling: boolean } | { kind: "importingModel" } | { kind: "verifyingModel" } | { kind: "removingModel" } | { kind: "generating"; cancelling: boolean } | { kind: "updatingCatalog" }
 /**
@@ -2527,11 +2546,23 @@ export type VoiceQueuePolicy =
 /**
  * A user-defined rule mapping a trigger to a phrase to play.
  */
-export type VoiceRule = { id: string; enabled: boolean; trigger: VoiceTrigger; phraseId: string;
+export type VoiceRule = { id: string; enabled: boolean; trigger: VoiceTrigger; language?: VoiceLanguage;
+/**
+ * An empty id silences the base while a tier may already be playable.
+ */
+phraseId: string;
 /**
  * 0 = lowest, 255 = highest. Higher priority can interrupt lower priority playback.
  */
-priority: number; cooldownMs: number; phraseIdByTier?: Partial<{ [key in number]: string }> | null;
+priority: number; cooldownMs: number;
+/**
+ * A missing tier inherits the base. An explicit empty id is silent.
+ */
+phraseIdByTier?: Partial<{ [key in number]: string }> | null;
+/**
+ * Only populated for explicit tier phrases in a different language.
+ */
+languageByTier?: Partial<{ [key in number]: VoiceLanguage }> | null;
 /**
  * `ExpiringIn` only: start this much earlier than `seconds_before`, so
  * a phrase of that length has finished by then. 0 starts exactly at
@@ -2548,12 +2579,9 @@ countdownFrom?: number }
  */
 export type VoiceRuntimeSnapshot = { enabled: boolean; volume: number; queuePolicy: VoiceQueuePolicy; rules: VoiceRule[];
 /**
- * Phrases that speak the countdown digits instead of the bundled
- * prompts: digit `n` at index `n - 1`, an empty id for none. Empty
- * when the bundled digits count. A digit whose phrase has no audio
- * (yet) is spoken by its bundled prompt.
+ * Legacy single-language selection, retained for old snapshots.
  */
-countdownPhraseIds: string[] }
+countdownPhraseIds: string[]; countdownPhraseIdsByLanguage: CountdownPhraseIdsByLanguage; minimapCues: Partial<{ [key in string]: MinimapVoiceCue }> }
 export type VoiceSourceSelectionDto = { mode: "cloneNew"; name: string; referenceWavPath: string; keepReference?: boolean } | { mode: "cloneExisting"; profileId: string } |
 /**
  * Auto-selects the bundled reference voice for a UI locale, extracting

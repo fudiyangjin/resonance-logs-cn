@@ -85,22 +85,21 @@ export const S3_TINA_MINDREALM_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: voiceCueIds.pizza,
     labelKey: textKeys.pizzaGroup,
-    autoText: "披萨危险区",
   },
   {
     id: voiceCueIds.heavyWound,
     labelKey: textKeys.heavyWound,
-    autoText: "重伤点名",
+    autoTextKey: "voice.cue.s3TinaMindrealm.heavyWound",
   },
   {
     id: voiceCueIds.redBind,
     labelKey: textKeys.redBind,
-    autoText: "红光束缚点名",
+    autoTextKey: "voice.cue.s3TinaMindrealm.redBind",
   },
   {
     id: voiceCueIds.wudiSlash,
     labelKey: textKeys.wudiSlash,
-    autoText: "无敌斩点名",
+    autoTextKey: "voice.cue.s3TinaMindrealm.wudiSlash",
   },
 ];
 

@@ -1,3 +1,4 @@
+import { normalizeBinding } from "$lib/voice/phrase-key";
 import { migrateMonsterBuffPanels } from "./monster-buff-panels";
 import * as v from "valibot";
 import {
@@ -319,19 +320,24 @@ const voiceGenerationSourceSchema = v.variant("mode", [
   v.object({ mode: v.literal("http"), providerId: v.string() }),
 ]);
 
-const voicePhraseBindingSchema = v.variant("source", [
-  v.object({
-    source: v.literal("auto"),
-    generationSource: v.optional(voiceGenerationSourceSchema),
-  }),
-  v.object({
-    source: v.literal("custom"),
-    text: v.string(),
-    httpLanguage: v.optional(voiceLanguageSchema),
-    generationSource: v.optional(voiceGenerationSourceSchema),
-  }),
-  v.object({ source: v.literal("phrase"), phraseId: v.string() }),
-]);
+const voicePhraseBindingSchema = v.pipe(
+  v.variant("source", [
+    v.object({
+      source: v.literal("auto"),
+      language: v.optional(voiceLanguageSchema),
+      generationSource: v.optional(voiceGenerationSourceSchema),
+    }),
+    v.object({
+      source: v.literal("custom"),
+      text: v.string(),
+      httpLanguage: v.optional(voiceLanguageSchema),
+      language: v.optional(voiceLanguageSchema),
+      generationSource: v.optional(voiceGenerationSourceSchema),
+    }),
+    v.object({ source: v.literal("phrase"), phraseId: v.string() }),
+  ]),
+  v.transform(normalizeBinding),
+);
 
 const voiceEventSchema = v.object({
   enabled: v.boolean(),

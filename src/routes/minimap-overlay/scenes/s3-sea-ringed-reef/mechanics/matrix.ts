@@ -47,7 +47,7 @@ export const S3_SEA_RINGED_REEF_MATRIX_VOICE_CUES: MinimapVoiceCueDef[] = [
   {
     id: MATRIX_CALLOUT_VOICE_CUE_ID,
     labelKey: textKeys.calloutGroup,
-    autoText: "矩阵机关点名",
+    autoTextKey: "voice.cue.s3SeaRingedReef.matrix.calloutGroup",
   },
 ];
 

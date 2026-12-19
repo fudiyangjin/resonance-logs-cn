@@ -100,7 +100,8 @@ pub async fn market_import_clip(
     let voice = voice.inner().clone();
     let target = ImportTarget::NewPhrase {
         name,
-        words: Some((text, language)),
+        text: Some(text),
+        language,
     };
     tauri::async_runtime::spawn_blocking(move || {
         voice.import_phrase_audio_bytes(target, bytes, file_name)
