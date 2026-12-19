@@ -14,6 +14,20 @@ use specta::Type;
 use tokio_util::sync::CancellationToken;
 
 pub(super) use batch::clear_previews;
+pub(super) async fn save_bptimer_clip(
+    bytes: Vec<u8>,
+    path: std::path::PathBuf,
+) -> VoiceResult<super::audio::WavInfo> {
+    write_clip_blocking(
+        synth::FetchedAudio {
+            bytes,
+            mime_type: Some("audio/wav".to_string()),
+        },
+        path,
+        false,
+    )
+    .await
+}
 pub use config::{
     HttpBodyEncoding, HttpBodyTemplate, HttpHeaderTemplate, HttpLanguageParam, HttpLanguageParams,
     HttpMethod, HttpProviderInput, HttpProviderMeta, HttpRequestSpec, HttpResponseFormat,
@@ -49,6 +63,7 @@ impl VoiceService {
     pub fn save_http_provider(&self, input: HttpProviderInput) -> VoiceResult<HttpProviderMeta> {
         let is_new = input.id.is_none();
         let provider = input.into_provider()?;
+        super::bptimer::reject_builtin(&provider.id)?;
         let _guard = self
             .inner
             .operation
@@ -69,6 +84,7 @@ impl VoiceService {
     }
 
     pub fn delete_http_provider(&self, id: HttpProviderId) -> VoiceResult<()> {
+        super::bptimer::reject_builtin(id.as_str())?;
         let _guard = self
             .inner
             .operation
@@ -177,6 +193,7 @@ impl VoiceService {
         &self,
         request: &HttpGenerateRequest,
     ) -> VoiceResult<(HttpProviderMeta, Vec<HttpJob>)> {
+        super::bptimer::reject_builtin(request.provider_id.as_str())?;
         if request.items.is_empty() {
             return Err(VoiceError::validation("phraseIds", "must not be empty"));
         }

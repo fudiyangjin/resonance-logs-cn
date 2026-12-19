@@ -2,28 +2,28 @@
 
 **{{ui:routes.tools.voice}}** 可以在关键时刻用语音提醒你：蒂娜 CD 好了、易伤快掉了、Boss 要放大招了、匹配成功待确认……不用一直盯着浮窗。
 
-本地预置和克隆音色使用本机模型，HTTP 音色在配置的服务上生成。也可以导入录音。音频保存到本地后，战斗中只需播放。
+新安装的应用默认使用**云端语音**中的 **{{ui:voice.cloud.preset}}**，联网即可生成，无需下载模型或填写密钥。升级后会保留你原来选择的音色。生成和云端试听时，应用会把播报文本发送到云端。战斗中直接播放保存在本机的音频。
 
 ## 工作方式
 
 使用语音播报分两步：
 
 1. **决定什么时候播、播什么**：在 Buff、技能 CD、怪物监控等功能页中，为某个事件绑定一句播报。
-2. **把文字变成声音**：选一种音色，把这些文案生成音频。可以用内置的预置音色，克隆某个角色的声音，也可以直接导入现成的音频，见 [音色与短句](./voices.md)。
+2. **把文字变成声音**。可以使用云端语音、本地模型或配置好的 HTTP 服务生成播报，也可以直接导入录音。详见 [音色与短句](./voices.md)。
 
 ## 快速开始
 
 1. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
-2. 使用预置或克隆音色在本机生成语音时，打开**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源，再点**{{ui:voice.model.install}}**。使用 HTTP 服务或导入已有录音可以跳过这一步。
+2. 使用默认的 **{{ui:voice.cloud.preset}}** 时，直接进入下一步。若要更换音色，请在 **{{ui:voice.tabs.voices}}** 中选择。仅使用本地模型生成时，才需要在 **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** 中选择下载源并点 **{{ui:voice.model.install}}**。
 3. 到功能页绑定一条播报（见下文）。
-4. 回到 **{{ui:voice.tabs.overview}}**，点击 **{{ui:voice.bindings.generateMissing}}**。
+4. 回到 **{{ui:voice.tabs.overview}}**，点 **{{ui:voice.bindings.generateMissing}}**。使用云端预置的播报会直接开始生成，无需再次确认。
 5. 点 **{{ui:voice.bindings.tryPlay}}** 试听，没问题就可以进游戏了。
 
 ![播报总开关与音量](../../../shared/img/voice/v0.4/overview.zh-CN.png)
 
 
 > [!TIP]
-> **{{ui:voice.tabs.advanced}}** 中的 **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
+> 使用本地模型时，**{{ui:voice.tabs.advanced}}** 中的 **{{ui:voice.backend.title}}** 保持 **{{ui:voice.backend.auto}}** 即可；显卡支持 Vulkan 时生成会快很多。如果显示 **{{ui:voice.backend.missing}}**，安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或者改用 CPU。
 
 ## 在功能页绑定播报
 
@@ -83,7 +83,7 @@
 
 | 现象 | 处理 |
 | --- | --- |
-| 试听提示播放失败 | 确认模型已安装，并且这一条已经生成了音频 |
+| 试听提示播放失败 | 确认这条播报已生成音频。若尚未生成，使用云端语音时请检查网络，使用本地模型时请确认模型已安装 |
 | 生成加速显示不可用 | 安装 Vulkan 运行时后点 **{{ui:voice.overview.status.refresh}}**，或改用 CPU / 自动 |
 | 提示已有语音操作正在进行 | 等待当前下载或生成完成，或者取消后再试 |
 | 副本机制页看不到可播报项 | 当前副本尚未接入机制语音 |

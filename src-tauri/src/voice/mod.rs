@@ -3,6 +3,7 @@
 //! (`playback`, `phrases`, `generation`, `model_lifecycle`, `operation`).
 
 pub mod audio;
+pub mod bptimer;
 pub mod catalog;
 pub mod commands;
 pub mod error;

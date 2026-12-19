@@ -1,16 +1,25 @@
 # Voices and phrases
 
-Once your announcement text is configured, you need to generate matching audio before it can play. The voice used for generation is chosen in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**: the preset voice and the cloned, fine-tuned and HTTP voices you add sit side by side in the **{{ui:voice.voices.title}}** list. Whichever one is selected is used from then on, and you can switch at any time. This page covers the five sources of voices and how to manage the **{{ui:voice.tabs.phrases}}**.
+After setting up an announcement, generate its audio before playing it. New installations use **{{ui:voice.cloud.preset}}** by default. Updates keep your existing voice settings. You can change the default voice at any time in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**. This page covers six audio sources and how to manage **{{ui:voice.tabs.phrases}}**.
 
 | Method | Preparation | Result | Best for |
 | --- | --- | --- | --- |
-| [Preset voice](#method-1-preset-voice) | None | Standard, stable | Everyone, works out of the box |
+| [Local preset voice](#method-1-preset-voice) | Download the local model | Standard, stable | Generating audio on your device |
 | [Cloned voice](#method-2-cloned-voice) | A 5–10 second clean vocal clip | Close to the reference audio | Anyone who wants a particular character's voice |
 | [Fine-tuned voice](#method-3-fine-tuned-voice-advanced) | 10–30 minutes of speech + GPU training | Highest fidelity | Experienced, advanced users |
 | [Imported audio](#method-4-import-existing-audio) | Existing audio files | Exactly the original audio | Sound effects, recordings, or not wanting TTS |
 | [HTTP voice service](#method-5-http-voice-service) | A TTS you can call over HTTP | Depends on the service | Anyone with a favorite TTS, or who'd rather not run the model locally |
+| [Cloud speech](#cloud-speech) | Internet access | Chinese, Japanese and English presets or a personal voice | No model download. New installations use cloud presets by default. |
 
-The first three methods use the local voice model. Open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. Before installation, a download shortcut also appears below the list on the **{{ui:voice.tabs.voices}}** tab. You can skip this step for imported audio and HTTP voice services.
+The first three methods use the local voice model. Open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. Before installation, a download shortcut also appears below the list on the **{{ui:voice.tabs.voices}}** tab. You can skip this step for cloud speech, imported audio and HTTP voice services.
+
+## Cloud speech
+
+Select **{{ui:voice.cloud.preset}}** under **{{ui:voice.tabs.voices}}** or pin it to an announcement. No local model or API key is required. The app matches the preset to the announcement language automatically for Chinese, Japanese and English. Automatic skill and buff templates use the interface language and spell out counts. Custom text stays unchanged. When you generate or preview cloud speech, the app sends the text to the cloud. Combat playback uses local audio.
+
+Each author credential can have one **{{ui:voice.cloud.personal}}**. Upload 5–12 seconds of clear speech without music. Only use your own voice or a recording you have permission to clone. The cloud service extracts a voice embedding from the recording and stores it with your author credential. Preview it, make it the default or pin it to one announcement. Replacing or deleting this voice or importing another identity invalidates audio generated with the previous personal voice on this device. Fill in missing announcements again. Imported recordings remain intact. Protect the exported credential as it also allows someone to transfer, use, replace and delete your cloud voice.
+
+Choose **{{ui:voice.bindings.generateMissing}}** on **{{ui:voice.tabs.overview}}** to fill gaps one at a time. You can change pages. Single requests take priority after the current clip. Pause finishes the current clip and still accepts single requests. Cancel keeps completed clips. Resume after repeated service or network errors. After restarting, click the button again to fill remaining gaps. Pending requests are never submitted automatically on restart.
 
 ## After changing the voice
 
@@ -20,7 +29,7 @@ Changing the default voice does not regenerate existing audio; it keeps playing.
 
 ## Method 1: Preset voice
 
-Select **{{ui:voice.voices.preset.title}}** in **{{ui:voice.tabs.voices}}** (it is the default), then click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and click **Generate with …**.
+To generate audio locally, select **{{ui:voice.voices.preset.title}}** in **{{ui:voice.tabs.voices}}**, then click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and click **Generate with …**.
 
 - The preset voice is chosen automatically from the **current UI language** (简体中文 / English / 日本語), regardless of what language the phrase itself is written in.
 - Switching the UI language switches the preset voice too; announcements generated with another language's preset are then marked **{{ui:voice.overview.filter.mismatched}}**.

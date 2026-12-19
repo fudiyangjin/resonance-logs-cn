@@ -12,7 +12,7 @@
   import { SETTINGS, type CountdownVoiceSetting } from "$lib/settings-store";
   import {
     bindingGenerationSource,
-    voiceOperationActive,
+    generationBlocked,
   } from "$lib/stores/voice-store.svelte";
   import {
     countdownDigitBinding,
@@ -27,6 +27,7 @@
     describeOutcome,
     generateTargets,
   } from "$lib/voice/voice-actions.svelte";
+  import { isCloudGeneration } from "$lib/voice/generation-source";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
   /** Digits the preview counts, one per second like a real countdown. */
@@ -35,6 +36,8 @@
   const voice = $derived<CountdownVoiceSetting>(
     SETTINGS.voice.state.countdownVoice ?? { source: "auto" },
   );
+  const binding = $derived(countdownDigitBinding(voice));
+  const source = $derived(bindingGenerationSource(binding));
   const language = $derived(voiceLanguageForLocale(getLocale()));
   const bundledPhrases = $derived(countdownPhrases(undefined, language));
   const ownPhrases = $derived(
@@ -54,8 +57,7 @@
   }
 
   async function generate() {
-    const binding = countdownDigitBinding(voice);
-    if (!bindingGenerationSource(binding) || voiceOperationActive()) return;
+    if (generationBlocked(source)) return;
     busy = true;
     feedback = null;
     try {
@@ -136,11 +138,14 @@
       <button
         type="button"
         class="border-border/60 hover:bg-muted/40 rounded border px-2 py-1 text-xs disabled:opacity-50"
-        disabled={voiceOperationActive() ||
-          busy ||
-          !bindingGenerationSource(countdownDigitBinding(voice))}
+        disabled={generationBlocked(source) || busy}
         onclick={generate}>{t("voice.binding.generate")}</button
       >
+      {#if isCloudGeneration(source)}
+        <span class="text-muted-foreground text-xs"
+          >{t("voice.cloud.sendNotice")}</span
+        >
+      {/if}
       <span class="text-muted-foreground text-xs">
         {t("voice.countdown.generated", {
           count: ownReadyCount,

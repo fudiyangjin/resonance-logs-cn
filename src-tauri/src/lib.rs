@@ -134,6 +134,11 @@ fn api_builder() -> Builder<tauri::Wry> {
         voice::commands::voice_update_phrase,
         voice::commands::voice_delete_phrase,
         voice::commands::voice_generate,
+        voice::bptimer::voice_bptimer_voices,
+        voice::bptimer::voice_bptimer_upload,
+        voice::bptimer::voice_bptimer_delete,
+        voice::bptimer::voice_bptimer_generate,
+        voice::bptimer::voice_bptimer_preview,
         voice::commands::voice_cancel_generation,
         voice::commands::voice_save_http_provider,
         voice::commands::voice_delete_http_provider,
@@ -344,7 +349,10 @@ pub fn run() {
 
             // Voice broadcasting / cloning feature: model, catalog and playback are all
             // owned by this single service, independent of the live capture pipeline.
-            match crate::voice::VoiceService::new(app_handle.clone()) {
+            match crate::voice::VoiceService::new(
+                app_handle.clone(),
+                std::sync::Arc::clone(&credentials),
+            ) {
                 Ok(voice_service) => {
                     // Probing the CPU/Vulkan sidecars spawns short-lived
                     // processes and can take a couple of seconds; do it once

@@ -46,6 +46,7 @@
   import HttpProviderForm from "./http-provider-form.svelte";
   import ModelInstallCard from "./model-install-card.svelte";
   import VoiceOptionRow from "./voice-option-row.svelte";
+  import BptimerVoices from "./bptimer-voices.svelte";
 
   const HTTP_PRESET_LABELS: Record<HttpProviderPresetId, MessageKey> = {
     openaiCompatible: "voice.http.preset.openaiCompatible",
@@ -221,6 +222,7 @@
       role="radiogroup"
       aria-label={t("voice.voices.title")}
     >
+      <BptimerVoices />
       {#each options as option (option.key)}
         <VoiceOptionRow
           title={titleOf(option)}

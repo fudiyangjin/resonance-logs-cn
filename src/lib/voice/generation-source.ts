@@ -13,6 +13,22 @@ import type {
 
 export type GenerationSource = VoiceGenerateRequestDto["source"];
 
+// These reserved IDs are persisted in settings and in generated audio metadata.
+export const CLOUD_PRESET = "bptimer-preset";
+export const CLOUD_PERSONAL = "bptimer-personal";
+export function isCloudProvider(
+  id: string | null | undefined,
+): id is typeof CLOUD_PRESET | typeof CLOUD_PERSONAL {
+  return id === CLOUD_PRESET || id === CLOUD_PERSONAL;
+}
+
+export function isCloudGeneration(source: GenerationSource | null): source is {
+  mode: "http";
+  providerId: typeof CLOUD_PRESET | typeof CLOUD_PERSONAL;
+} {
+  return source?.mode === "http" && isCloudProvider(source.providerId);
+}
+
 /**
  * "Preset" generation always uses the bundled reference voice matching the
  * language the user reads the app in, regardless of the phrase's own
@@ -130,7 +146,10 @@ export function resolveBindingGenerationSource(
     binding.source === "phrase" ? undefined : binding.generationSource;
   if (!pinned) return context.saved;
   if (pinned.mode === "preset") return context.modelReady ? pinned : null;
-  return context.httpProviderIds.includes(pinned.providerId) ? pinned : null;
+  return isCloudProvider(pinned.providerId) ||
+    context.httpProviderIds.includes(pinned.providerId)
+    ? pinned
+    : null;
 }
 
 /** Identifies a source regardless of its fields' order (settings read back key-sorted). */

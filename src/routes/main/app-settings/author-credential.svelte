@@ -7,11 +7,14 @@
   import { open, save } from "@tauri-apps/plugin-dialog";
   import { toast } from "svelte-sonner";
   import { commands } from "$lib/bindings";
+  import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
+  import { VOICE } from "$lib/stores/voice-store.svelte";
   import { Button } from "$lib/components/ui/button";
   import { t } from "$lib/i18n/index.svelte";
   import { marketErrorText } from "$lib/share/market";
 
   let busy = $state(false);
+  let confirmExport = $state(false);
 
   async function exportCredential() {
     const path = await save({
@@ -44,7 +47,9 @@
       if (result.status === "error") toast.error(marketErrorText(result.error));
       else
         toast.success(
-          t("appSettings.authorCredential.imported", { count: result.data.shares }),
+          t("appSettings.authorCredential.imported", {
+            count: result.data.shares,
+          }),
         );
     } finally {
       busy = false;
@@ -59,15 +64,39 @@
     <h2 class="text-foreground text-base font-semibold">
       {t("appSettings.authorCredential.title")}
     </h2>
-    <p class="text-muted-foreground text-xs">{t("appSettings.authorCredential.description")}</p>
-    <p class="text-xs text-amber-400">{t("appSettings.authorCredential.warning")}</p>
+    <p class="text-muted-foreground text-xs">
+      {t("appSettings.authorCredential.description")}
+    </p>
+    <p class="text-xs text-amber-400">
+      {t("appSettings.authorCredential.warning")}
+    </p>
     <div class="flex flex-wrap gap-2 pt-1">
-      <Button size="sm" variant="outline" disabled={busy} onclick={exportCredential}>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={busy}
+        onclick={() => (confirmExport = true)}
+      >
         {t("appSettings.authorCredential.export")}
       </Button>
-      <Button size="sm" variant="outline" disabled={busy} onclick={importCredential}>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={busy || VOICE.cloudProgress.active}
+        onclick={importCredential}
+      >
         {t("appSettings.authorCredential.import")}
       </Button>
     </div>
   </div>
 </div>
+
+<ConfirmDialog
+  bind:open={confirmExport}
+  title={t("appSettings.authorCredential.export")}
+  description={t("appSettings.authorCredential.warning")}
+  confirmText={t("appSettings.authorCredential.export")}
+  cancelText={t("common.cancel")}
+  variant="default"
+  onconfirm={() => void exportCredential()}
+/>

@@ -2868,7 +2868,7 @@ export const enUSMessages = {
 
   "voice.title": "Voice Broadcasting",
   "voice.description":
-    "Offline voice cloning and fixed-phrase broadcasting; playback never reloads the model",
+    "Generate announcements with cloud or local voices and play them offline.",
 
   "voice.tabs.overview": "Broadcasts",
   "voice.tabs.voices": "Voices",
@@ -2891,10 +2891,46 @@ export const enUSMessages = {
   "voice.bindings.column.voice": "Voice",
   "voice.voices.title": "Default voice",
   "voice.voices.description":
-    "The voice audio is generated with; switch any time. A single broadcast on a feature page can still pick a preset language or an HTTP service of its own.",
-  "voice.voices.label.preset": "Preset · {language}",
+    "Change the default voice at any time or choose a cloud voice, local preset or HTTP service for a specific announcement.",
+  "voice.voices.label.preset": "Local preset · {language}",
   "voice.voices.label.clone": "Clone · {name}",
   "voice.voices.label.fineTuned": "Fine-tuned · {name}",
+  "voice.cloud.wait": "The service is busy. Resume in {seconds} seconds.",
+  "voice.cloud.disabled": "Cloud speech is disabled on this server.",
+  "voice.cloud.budget": "This line exceeds the generation budget. Try a shorter phrase.",
+  "voice.cloud.invalid": "The service could not process this request. Check your text or recording.",
+  "voice.cloud.title": "Cloud speech",
+  "voice.cloud.hint":
+    "No model download or API key needed. Generating speech or previewing a cloud voice sends text to the cloud. Generated announcements are saved on this device.",
+  "voice.cloud.sendNotice": "Generating speech sends the text to the cloud.",
+  "voice.cloud.batchNotice":
+    "For announcements using cloud voices, generation sends the text to the cloud.",
+  "voice.cloud.preset": "Cloud preset",
+  "voice.cloud.noPresets": "No cloud presets are available. Refresh voices or select another voice.",
+  "voice.cloud.presetMissing": "No cloud preset is available for {language}. Refresh voices or select another voice.",
+  "voice.cloud.language": "Matches the announcement language automatically",
+  "voice.cloud.personal": "My cloud voice",
+  "voice.cloud.registered": "One voice per author credential",
+  "voice.cloud.registerFirst": "Upload 5–12 seconds of clear speech from one speaker on the Voices tab first.",
+  "voice.cloud.changed": "The voice or identity changed. Check your voice before generating again.",
+  "voice.cloud.working": "Working…",
+  "voice.cloud.refresh": "Refresh voices",
+  "voice.cloud.replace": "Replace recording",
+  "voice.cloud.upload": "Upload recording",
+  "voice.cloud.delete": "Delete cloud voice",
+  "voice.cloud.deleteConfirm": "Deleting this voice invalidates announcements generated with it on this device. Choose another voice and regenerate them. Imported recordings are unaffected.",
+  "voice.cloud.consent":
+    "Confirm you own this recording or have the speaker’s permission to clone their voice. The cloud service receives 5–12 seconds of audio and stores a voice embedding linked to this credential. Replacing the voice invalidates announcements generated with its previous version on this device.",
+  "voice.cloud.agree": "I have permission. Choose file",
+  "voice.cloud.deleted": "Cloud voice deleted.",
+  "voice.cloud.saved": "Voice saved. Preview it or set it as your default.",
+  "voice.cloud.progress": "Cloud · {done} generated · {failed} failed · {pending} remaining",
+  "voice.cloud.pause": "Pause batch",
+  "voice.cloud.paused": "Batch paused",
+  "voice.cloud.resume": "Resume batch",
+  "voice.cloud.offline": "The cloud service is unavailable. Try again later.",
+  "voice.cloud.limited": "Too many requests. Try again later.",
+  "voice.cloud.unauthorized": "Check your author credential in app settings.",
   "voice.voices.label.http": "HTTP · {name}",
   "voice.voices.label.bundled": "Built-in recording",
   "voice.voices.label.imported": "Imported audio",
@@ -2902,7 +2938,7 @@ export const enUSMessages = {
   "voice.voices.label.mixed": "Several voices",
   "voice.voices.mismatchHint":
     "Differs from the voice now in use ({voice}); regenerate to update",
-  "voice.voices.preset.title": "Preset voice",
+  "voice.voices.preset.title": "Local preset voice",
   "voice.voices.preset.subtitle":
     "Ships with the app and follows the UI language ({language})",
   "voice.voices.clone.subtitle": "Cloned voice",
@@ -2928,7 +2964,7 @@ export const enUSMessages = {
   "voice.voices.addHttp": "HTTP service",
   "voice.voices.addFineTuned": "Import fine-tuned voice",
   "voice.voices.model.needed":
-    "Preset, cloned and fine-tuned voices need the local voice model; HTTP services don't.",
+    "Local presets, clones and fine-tuned voices need a model download. Cloud voices and HTTP services work without one.",
   "voice.voices.model.corrupt": "The voice model is damaged: {reason}",
   "voice.voices.model.openAdvanced": 'Fix it under "Advanced"',
   "voice.voices.problem.unavailable": "The default voice is unavailable",
@@ -2969,7 +3005,7 @@ export const enUSMessages = {
   "voice.overview.status.profiles": "Voice profiles",
   "voice.overview.status.phrases": "Phrases",
 
-  "voice.model.title": "Voice model",
+  "voice.model.title": "Local voice model",
   "voice.model.downloadSource": "Model download source",
   "voice.model.downloadSourceAuto": "Automatic (mirror for China)",
   "voice.model.downloadSourceHuggingFace": "Hugging Face",
@@ -3157,7 +3193,7 @@ export const enUSMessages = {
   "voice.binding.tryPlay": "Preview",
   "voice.binding.pendingGeneration": "Pending generation",
   "voice.binding.playFailed":
-    "Playback failed, check the voice model installation",
+    "Playback failed. Check the audio file and output device.",
 
   "voice.countdown.title": "Countdown Digits",
   "voice.countdown.description":
@@ -3438,7 +3474,7 @@ export const enUSMessages = {
   "share.market.publish.button": "Create share code",
   "share.market.publish.uploading": "Uploading…",
   "share.market.publish.hint":
-    "Creating a share code uploads the selected items (and the custom audio, if ticked) to bptimer.cn. Anyone with the code can view and import them; you can update or delete the share later on the Share Codes page.",
+    "Creating a share code uploads the selected items and any custom audio you include to the sharing service. Anyone with the code can view and import them. You can update or delete the share later on the Share Codes page.",
   "share.market.publish.done": "Share code created",
   "share.market.publish.revised": "Version {rev} published under the same code",
   "share.market.publish.manageHint":
@@ -3469,7 +3505,7 @@ export const enUSMessages = {
     "Shares belong to this install's anonymous credential. Export it before reinstalling or moving to another PC:",
   "share.market.mine.credentialLink": "App Settings → Author credential",
   "share.market.error.offline":
-    "Can't reach bptimer.cn; check your connection and retry",
+    "Can't reach the sharing service. Check your connection and try again.",
   "share.market.error.bad_response":
     "The server sent something unexpected; try again later",
   "share.market.error.invalid_bundle":
@@ -3506,7 +3542,7 @@ export const enUSMessages = {
   "appSettings.authorCredential.description":
     "Your share codes belong to this install's anonymous credential. Import it after reinstalling or on a new PC to keep managing your shares.",
   "appSettings.authorCredential.warning":
-    "The file works like a password: whoever has it can change or delete your shares. Don't give it to anyone.",
+    "Keep this credential private. Anyone with the file can change or delete your shares and use, replace or delete your cloud voice on another device.",
   "appSettings.authorCredential.export": "Export credential",
   "appSettings.authorCredential.import": "Import credential",
   "appSettings.authorCredential.exported": "Exported",

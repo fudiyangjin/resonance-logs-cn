@@ -2,28 +2,28 @@
 
 **{{ui:routes.tools.voice}}** can alert you by voice at key moments: Tina's CD is ready, a vulnerability debuff is about to fall off, the Boss is about to use its big attack, a match has been found and needs confirming... so you don't have to keep staring at the overlays.
 
-Preset and cloned voices use the local model. HTTP voices use the configured service. You can also import a recording. Combat playback uses the saved audio.
+New installations use **{{ui:voice.cloud.preset}}** under **Cloud speech** by default. You need an internet connection, but no model download or API key. Updates keep your existing voice selection. When you generate or preview cloud speech, the app sends the text to the cloud. Combat playback uses audio saved on your device.
 
 ## How it works
 
 Voice announcements take two steps:
 
 1. **Decide when to announce and what to say**: on feature pages such as Buff, Skill CD and Monster Monitor, bind an announcement line to an event.
-2. **Turn the text into sound**: choose a voice and generate audio for those lines. You can use the built-in preset voice, clone a character's voice, or import ready-made audio directly. See [Voices and phrases](./voices.md).
+2. **Turn the text into sound**. Generate announcements with cloud speech, a local model or a configured HTTP service, or import a recording. See [Voices and phrases](./voices.md).
 
 ## Quick start
 
 1. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
-2. To generate speech locally with a preset or cloned voice, open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. You can skip this step for an HTTP service or an imported recording.
+2. If you use **{{ui:voice.cloud.preset}}**, skip to the next step. You can switch voices in **{{ui:voice.tabs.voices}}**. Only local generation requires a model download. For that option, open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source and click **{{ui:voice.model.install}}**.
 3. Bind an announcement on a feature page (see below).
-4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**.
+4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**. Generation starts immediately for announcements using cloud presets, with no additional confirmation.
 5. Click **{{ui:voice.bindings.tryPlay}}** to listen. If it sounds right, you're ready to play.
 
 ![Broadcast switch and volume](../../../shared/img/voice/v0.4/overview.en-US.png)
 
 
 > [!TIP]
-> Leave **{{ui:voice.backend.title}}** (under **{{ui:voice.tabs.advanced}}**) at **{{ui:voice.backend.auto}}**. Generation is much faster if your graphics card supports Vulkan. If it shows **{{ui:voice.backend.missing}}**, install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU.
+> For local generation, leave **{{ui:voice.backend.title}}** (under **{{ui:voice.tabs.advanced}}**) at **{{ui:voice.backend.auto}}**. Generation is much faster if your graphics card supports Vulkan. If it shows **{{ui:voice.backend.missing}}**, install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU.
 
 ## Binding announcements on feature pages
 
@@ -83,7 +83,7 @@ The top of the **{{ui:voice.tabs.overview}}** tab holds the playback settings an
 
 | Symptom | Solution |
 | --- | --- |
-| Preview says playback failed | Make sure the model is installed and this line already has generated audio |
+| Preview says playback failed | Check whether the announcement has been generated. If it has not, check your internet connection for cloud speech or make sure the local model is installed for local generation. |
 | Generation acceleration shows as unavailable | Install the Vulkan runtime and click **{{ui:voice.overview.status.refresh}}**, or switch to CPU / Auto |
 | Says another voice operation is in progress | Wait for the current download or generation to finish, or cancel it and try again |
 | No announceable items on the Dungeon Mechanics page | Mechanic voice has not been added for the current dungeon yet |

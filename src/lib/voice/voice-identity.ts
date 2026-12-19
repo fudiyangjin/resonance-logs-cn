@@ -20,7 +20,11 @@ import type {
   VoicePhraseBinding,
   VoiceSettingsConfig,
 } from "$lib/settings-store";
-import type { CloneDraft } from "./generation-source";
+import {
+  CLOUD_PERSONAL,
+  CLOUD_PRESET,
+  type CloneDraft,
+} from "./generation-source";
 
 export type VoiceIdentity =
   /** The bundled reference voice of a UI language (a profile tagged `preset`). */
@@ -165,6 +169,8 @@ export type VoiceLabelKey =
   | "voice.voices.label.preset"
   | "voice.voices.label.clone"
   | "voice.voices.label.fineTuned"
+  | "voice.cloud.preset"
+  | "voice.cloud.personal"
   | "voice.voices.label.http"
   | "voice.voices.label.bundled"
   | "voice.voices.label.imported"
@@ -231,6 +237,10 @@ export function createVoiceLookup(
               })
             : removed();
         case "http": {
+          if (voice.providerId === CLOUD_PRESET)
+            return translate("voice.cloud.preset");
+          if (voice.providerId === CLOUD_PERSONAL)
+            return translate("voice.cloud.personal");
           const provider = providers.get(voice.providerId);
           return provider
             ? translate("voice.voices.label.http", { name: provider.name })

@@ -117,7 +117,11 @@ fn clip_from(samples: Vec<i16>, sha256: String) -> ImportedClip {
 /// `UniformSourceIterator` would instead rebuild its converter at every
 /// decoder span (one per compressed packet), resetting the interpolation
 /// phase and leaving audible discontinuities at packet boundaries.
-fn normalize<S>(mut source: S, field: &'static str) -> VoiceResult<Vec<i16>>
+fn normalize<S: Source<Item = f32>>(source: S, field: &'static str) -> VoiceResult<Vec<i16>> {
+    normalize_at(source, field, IMPORT_SAMPLE_RATE)
+}
+
+fn normalize_at<S>(mut source: S, field: &'static str, rate: u32) -> VoiceResult<Vec<i16>>
 where
     S: Source<Item = f32>,
 {
@@ -155,7 +159,7 @@ where
     if mono.len() as f64 / f64::from(source_rate) < MIN_IMPORT_DURATION_SEC {
         return Err(invalid("audio duration is shorter than 0.2 seconds"));
     }
-    Ok(resample_linear(&mono, source_rate, IMPORT_SAMPLE_RATE)
+    Ok(resample_linear(&mono, source_rate, rate)
         .map(|sample| (sample.clamp(-1.0, 1.0) * f32::from(i16::MAX)).round() as i16)
         .collect())
 }
@@ -200,6 +204,15 @@ pub fn write_pcm16_wav(path: &Path, samples: &[i16], sample_rate: u32) -> VoiceR
     let mut out = BufWriter::new(file);
     let write_err = |e| VoiceError::io_at("write", path, e);
 
+    write_pcm16(&mut out, samples, sample_rate, write_err)
+}
+
+fn write_pcm16(
+    out: &mut impl Write,
+    samples: &[i16],
+    sample_rate: u32,
+    write_err: impl Fn(std::io::Error) -> VoiceError + Copy,
+) -> VoiceResult<()> {
     let channels: u16 = 1;
     let bits_per_sample: u16 = 16;
     let block_align = channels * bits_per_sample / 8;
@@ -231,6 +244,35 @@ pub fn write_pcm16_wav(path: &Path, samples: &[i16], sample_rate: u32) -> VoiceR
     }
     out.flush().map_err(write_err)?;
     Ok(())
+}
+
+/// Normalize directly from the local recording, without staging or retaining the source file.
+pub(super) fn reference_wav(path: &Path) -> VoiceResult<Vec<u8>> {
+    const RATE: u32 = 16_000;
+    let file = File::open(path).map_err(|e| VoiceError::io_at("open", path, e))?;
+    let meta = file
+        .metadata()
+        .map_err(|e| VoiceError::io_at("inspect", path, e))?;
+    if !meta.is_file() || meta.len() > MAX_IMPORT_FILE_BYTES {
+        return Err(VoiceError::validation(
+            "reference",
+            "invalid reference file",
+        ));
+    }
+    let decoder =
+        Decoder::new(BufReader::new(file)).map_err(|e| unsupported_audio("reference", &e))?;
+    let samples = normalize_at(decoder, "reference", RATE)?;
+    if !(5 * RATE as usize..=12 * RATE as usize).contains(&samples.len()) {
+        return Err(VoiceError::validation(
+            "reference",
+            "expected 5 to 12 seconds",
+        ));
+    }
+    let mut out = Vec::with_capacity(44 + 2 * samples.len());
+    write_pcm16(&mut out, &samples, RATE, |e| {
+        VoiceError::io("encode reference audio", e)
+    })?;
+    Ok(out)
 }
 
 #[cfg(test)]

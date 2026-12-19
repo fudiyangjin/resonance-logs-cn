@@ -590,6 +590,46 @@ async voiceGenerate(request: VoiceGenerateRequestDto) : Promise<Result<Generatio
     else return { status: "error", error: e  as any };
 }
 },
+async voiceBptimerVoices() : Promise<Result<BptimerVoices, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_voices") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async voiceBptimerUpload(path: string, revision: string, owner: string) : Promise<Result<BptimerVoices, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_upload", { path, revision, owner }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async voiceBptimerDelete(revision: string, owner: string) : Promise<Result<BptimerVoices, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_delete", { revision, owner }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async voiceBptimerGenerate(request: BptimerGenerateRequest) : Promise<Result<BptimerGenerated, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_generate", { request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async voiceBptimerPreview(request: BptimerPreviewRequest) : Promise<Result<HttpProviderTestResult, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_preview", { request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async voiceCancelGeneration() : Promise<void> {
     await TAURI_INVOKE("voice_cancel_generation");
 },
@@ -970,6 +1010,15 @@ maxHp: number | null;
 isDead: boolean }
 export type BossMonsterIdsResult = { ids: number[] }
 export type BossSummaryDto = { monsterId: number; maxHp: number | null; isDefeated: boolean }
+export type BptimerGenerateRequest = { phraseId: string; providerId: string; owner: string; revision: string; priority: BptimerPriority; language: BptimerLanguage; mode: BptimerMode; spokenText?: string | null; seed?: number | null }
+export type BptimerGenerated = { phrase: VoicePhraseMeta; asset: VoiceAssetMeta }
+export type BptimerLanguage = "zh" | "ja" | "en"
+export type BptimerMode = "short" | "auto"
+export type BptimerPersonal = { revision: string }
+export type BptimerPreset = { language: BptimerLanguage; revision: string }
+export type BptimerPreviewRequest = { text: string; language: BptimerLanguage; providerId: string; revision: string; owner: string }
+export type BptimerPriority = "interactive" | "batch"
+export type BptimerVoices = { owner: string; presets: BptimerPreset[]; personal: BptimerPersonal | null }
 export type BrowsePage = { items: MarketCard[];
 /**
  * Offset of the next page; `None` on the last one.
@@ -2382,7 +2431,7 @@ export type VoiceBackendStatus = { backend: EngineBackend; engine: EngineState; 
  * The full persisted voice catalog (`catalog.json`).
  */
 export type VoiceCatalog = { schemaVersion: number; profiles: VoiceProfileMeta[]; phrases: VoicePhraseMeta[]; assets: VoiceAssetMeta[]; installedModelVersion: string | null; installedModelSha256: string | null; fineTunedVoice: FineTunedVoiceMeta | null; httpProviders: HttpProviderMeta[] }
-export type VoiceCommandError = { code: string; message: string; retriable: boolean }
+export type VoiceCommandError = { code: string; message: string; retriable: boolean; retryAfterSec?: number | null }
 /**
  * *When* a voice rule fires relative to its subject.
  */

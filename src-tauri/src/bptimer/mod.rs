@@ -70,6 +70,18 @@ impl Endpoints {
         format!("{}/v1/clients", self.http)
     }
 
+    pub fn tts(&self) -> String {
+        format!("{}/v1/tts", self.http)
+    }
+
+    pub fn tts_voices(&self) -> String {
+        format!("{}/voices", self.tts())
+    }
+
+    pub fn tts_voice(&self) -> String {
+        format!("{}/voice", self.tts())
+    }
+
     /// `GET`: the mobs the server tracks.
     #[must_use]
     pub fn mobs(&self) -> String {

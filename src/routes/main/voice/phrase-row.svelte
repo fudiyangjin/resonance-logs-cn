@@ -33,8 +33,10 @@
     /** Disables every action (another voice operation is running). */
     locked: boolean;
     generating: boolean;
+    generationLocked: boolean;
     /** Why it can't be generated with the default voice, if it can't. */
     generateBlocked: string | null;
+    generateHint: string | undefined;
     ontoggle: () => void;
     onplay: () => void;
     ongenerate: () => void;
@@ -56,7 +58,9 @@
     selected,
     locked,
     generating,
+    generationLocked,
     generateBlocked,
+    generateHint,
     ontoggle,
     onplay,
     ongenerate,
@@ -186,8 +190,11 @@
       <button
         type="button"
         class={buttonClass}
-        disabled={locked || generateBlocked !== null}
-        title={generateBlocked ?? undefined}
+        disabled={generationLocked || generating || generateBlocked !== null}
+        title={generateBlocked ?? generateHint}
+        aria-describedby={generateHint
+          ? "voice-phrase-cloud-notice"
+          : undefined}
         onclick={ongenerate}
       >
         <RefreshCwIcon class="h-3.5 w-3.5 {generating ? 'animate-spin' : ''}" />

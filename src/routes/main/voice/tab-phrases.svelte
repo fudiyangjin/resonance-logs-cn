@@ -13,12 +13,15 @@
   import {
     generationBackendPreference,
     runVoiceGeneration,
+    generateCloud,
+    generationBlocked,
     runVoiceOperation,
     savedGenerationSource,
     VOICE,
     voiceErrorMessage,
   } from "$lib/stores/voice-store.svelte";
   import { classifyOrphanPhrases, collectVoicePhraseRefs } from "$lib/voice/gc";
+  import { isCloudGeneration } from "$lib/voice/generation-source";
   import { parseManagedPhraseName } from "$lib/voice/phrase-key";
   import { buildVoiceGcViews } from "$lib/voice/view";
   import {
@@ -28,7 +31,7 @@
     describeOutcome,
   } from "$lib/voice/voice-actions.svelte";
   import { openVoiceTab } from "$lib/voice/voice-page.svelte";
-  import GenerationProgress from "./generation-progress.svelte";
+
   import PhraseCreateForm from "./phrase-create-form.svelte";
   import { isGeneratable, phraseStatus, pickAudioFile } from "./phrase-helpers";
   import PhraseRow from "./phrase-row.svelte";
@@ -42,7 +45,11 @@
   const lookup = $derived(currentVoiceLookup());
   const defaultVoice = $derived(currentDefaultVoice());
   /** Why the default voice can't generate right now, if it can't. */
+  const source = $derived(savedGenerationSource());
   const blocked = $derived(defaultVoiceProblem());
+  const cloudNotice = $derived(
+    isCloudGeneration(source) ? t("voice.cloud.sendNotice") : undefined,
+  );
 
   let query = $state("");
   let showManaged = $state(true);
@@ -100,11 +107,26 @@
   let gcConfirmOpen = $state(false);
   let gcRunning = $state(false);
 
-  async function generate(phraseIds: string[]) {
-    const source = savedGenerationSource();
+  async function generate(
+    phraseIds: string[],
+    priority: "interactive" | "batch" = "batch",
+  ) {
     if (!source || phraseIds.length === 0) return;
     error = null;
     message = null;
+    if (isCloudGeneration(source)) {
+      const names = new Map(phrases.map((item) => [item.id, item.name]));
+      const outcome = await generateCloud(
+        phraseIds.map((id) => ({
+          providerId: source.providerId,
+          name: names.get(id) ?? "",
+          phraseId: id,
+        })),
+        priority,
+      );
+      message = describeOutcome(outcome);
+      return;
+    }
     const summary = await runVoiceGeneration({
       source,
       phraseIds,
@@ -121,7 +143,7 @@
   async function generateOne(phraseId: string) {
     generatingId = phraseId;
     try {
-      await generate([phraseId]);
+      await generate([phraseId], "interactive");
     } finally {
       generatingId = null;
     }
@@ -336,7 +358,11 @@
           })}
         </button>
       </div>
-      {#if blocked !== null}
+      {#if cloudNotice}
+        <p id="voice-phrase-cloud-notice" class="text-muted-foreground text-xs">
+          {cloudNotice}
+        </p>
+      {:else if blocked !== null}
         <p class="text-xs text-amber-500">
           {t("voice.phrases.generate.blocked", { reason: blocked })}
           <button
@@ -348,7 +374,7 @@
           </button>
         </p>
       {/if}
-      <GenerationProgress />
+
       {#if message}
         <p class="text-muted-foreground text-xs break-all">{message}</p>
       {/if}
@@ -367,6 +393,8 @@
             locked={operationActive}
             generating={generatingId === row.phrase.id}
             generateBlocked={blocked}
+            generateHint={cloudNotice}
+            generationLocked={generationBlocked(source)}
             ontoggle={() => {
               if (selectedIds.has(row.phrase.id))
                 selectedIds.delete(row.phrase.id);

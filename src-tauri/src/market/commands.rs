@@ -317,7 +317,15 @@ pub async fn bptimer_import_credential(
         Err(error) if error.status == Some(401) => return Err(invalid()),
         Err(error) => return Err(error),
     };
-    market.credentials().replace(&app, token).await;
+    use tauri::Manager;
+    if let Some(voice) = app.try_state::<VoiceService>() {
+        voice
+            .replace_voice_credential(token)
+            .await
+            .map_err(|e| MarketError::local(code::IO, e.to_string()))?;
+    } else {
+        market.credentials().replace(&app, token).await;
+    }
     log::info!(target: "app::market", "imported an author credential ({} shares)", shares.len());
     Ok(CredentialImported {
         shares: u32::try_from(shares.len()).unwrap_or(u32::MAX),

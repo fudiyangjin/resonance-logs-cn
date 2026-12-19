@@ -11,6 +11,7 @@
   import * as Tabs from "$lib/components/ui/tabs/index.js";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
+    VOICE,
     ensureVoiceListeners,
     refreshVoiceStatus,
   } from "$lib/stores/voice-store.svelte";
@@ -20,6 +21,7 @@
     type VoiceTab,
   } from "$lib/voice/voice-page.svelte";
   import TabAdvanced from "./tab-advanced.svelte";
+  import GenerationProgress from "./generation-progress.svelte";
   import TabAlerts from "./tab-alerts.svelte";
   import TabOverview from "./tab-overview.svelte";
   import TabPhrases from "./tab-phrases.svelte";
@@ -47,7 +49,7 @@
 
   onMount(async () => {
     await ensureVoiceListeners();
-    await refreshVoiceStatus();
+    if (!VOICE.cloudProgress.active) await refreshVoiceStatus();
   });
 </script>
 
@@ -73,6 +75,7 @@
     </button>
   </div>
 
+  {#if !VOICE.cloudProgress.active}<GenerationProgress />{/if}
   <Tabs.Content value="overview"><TabOverview /></Tabs.Content>
   <Tabs.Content value="voices"><TabVoices /></Tabs.Content>
   <Tabs.Content value="phrases"><TabPhrases /></Tabs.Content>

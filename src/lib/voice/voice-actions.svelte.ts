@@ -9,13 +9,20 @@ import { SETTINGS, type VoicePhraseBinding } from "$lib/settings-store";
 import {
   bindingGenerationSource,
   generationBackendPreference,
+  generateCloud,
+  type CloudInput,
   lastGenerationError,
   runVoiceGeneration,
   savedGenerationSource,
   VOICE,
 } from "$lib/stores/voice-store.svelte";
-import { groupBySource, type CloneDraft } from "./generation-source";
+import {
+  groupBySource,
+  isCloudGeneration,
+  type CloneDraft,
+} from "./generation-source";
 import type { BindingPhrase } from "./phrase-key";
+import { currentPhraseIndex } from "./sync.svelte";
 import { materializeBindingPhraseIds } from "./preview.svelte";
 import {
   createVoiceLookup,
@@ -105,13 +112,51 @@ export type GenerationOutcome = {
 export async function generateTargets(
   targets: readonly GenerationTarget[],
   include: (phraseId: string, target: GenerationTarget) => boolean = () => true,
+  priority: "interactive" | "batch" = "interactive",
 ): Promise<GenerationOutcome> {
+  const cloud: CloudInput[] = [];
   const items = [];
   let skipped = 0;
   for (const target of targets) {
     const source = bindingGenerationSource(target.binding);
     if (!source) {
       skipped++;
+      continue;
+    }
+    if (isCloudGeneration(source)) {
+      const providerId = source.providerId;
+      const binding = target.binding;
+      if (binding.source === "phrase") {
+        const id = binding.phraseId.trim();
+        const item = VOICE.status?.catalog.phrases.find((row) => row.id === id);
+        if (item && include(id, target))
+          cloud.push({
+            providerId,
+            name: item.name,
+            phraseId: id,
+          });
+      } else {
+        for (const phrase of target.phrases) {
+          const id = currentPhraseIndex()[phrase.name]?.phraseId;
+          if (!include(id ?? "", target)) continue;
+          cloud.push({
+            providerId,
+            name: phrase.name,
+            phraseId: id,
+            materialize: async () => {
+              const [created] = await materializeBindingPhraseIds(binding, [
+                phrase,
+              ]);
+              if (!created)
+                throw {
+                  code: "materialization",
+                  message: VOICE.phraseError ?? t("voice.operation.conflict"),
+                };
+              return created;
+            },
+          });
+        }
+      }
       continue;
     }
     const ids = await materializeBindingPhraseIds(
@@ -129,6 +174,14 @@ export async function generateTargets(
     skipped,
     error: null,
   };
+  if (cloud.length) {
+    const result = await generateCloud(cloud, priority);
+    outcome.completed += result.completed;
+    outcome.failed += result.failed;
+    outcome.skipped += result.skipped;
+    outcome.error = result.error;
+    if (result.cancelled) return outcome;
+  }
   for (const batch of groupBySource(items)) {
     const summary = await runVoiceGeneration({
       source: batch.source,

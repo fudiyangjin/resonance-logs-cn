@@ -1,0 +1,515 @@
+use super::*;
+use crate::bptimer::{Credentials, Endpoints};
+use crate::voice::{
+    catalog,
+    generation::GenerationArtifactsGuard,
+    http_tts, import,
+    models::{VoiceAssetSource, VoiceCatalog},
+    test_support::{phrase_stub, serve_sequence},
+};
+use std::{
+    io::{Read, Write},
+    net::TcpListener,
+    sync::Arc,
+    thread,
+    time::{Duration, Instant},
+};
+use tokio_util::sync::CancellationToken;
+
+fn stub(id: &str, phrase: &str, provider: &str, fingerprint: &str) -> VoiceAssetMeta {
+    VoiceAssetMeta {
+        id: id.into(),
+        phrase_id: phrase.into(),
+        source: VoiceAssetSource::Http {
+            provider_id: provider.into(),
+            config_fingerprint: fingerprint.into(),
+        },
+        model_version: "bptimer-tts-v1".into(),
+        duration_sec: 0.3,
+        sample_rate: 24000,
+        ..Default::default()
+    }
+}
+fn client(base: &str) -> Client {
+    Client::new(
+        Arc::new(Credentials::default()),
+        Endpoints::parse(base).unwrap(),
+    )
+    .unwrap()
+}
+fn speech(language: BptimerLanguage, text: &str) -> Speech<'_> {
+    Speech {
+        text,
+        language,
+        voice: "personal",
+        revision: "r1",
+        priority: BptimerPriority::Interactive,
+        mode: BptimerMode::Short,
+        seed: 42,
+    }
+}
+fn reply(code: &str, kind: &str, body: &[u8]) -> Vec<u8> {
+    let mut bytes=format!("HTTP/1.1 {code}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\nRetry-After: 0\r\n\r\n",body.len()).into_bytes();
+    bytes.extend_from_slice(body);
+    bytes
+}
+#[test]
+fn scope_cleanup_skips_recordings_and_other_sources() {
+    let mut c = VoiceCatalog::default();
+    let f = |owner: &str, rev: &str| library::fingerprint(PERSONAL, owner, rev);
+    let current = f("u1", "r1");
+    assert_ne!(current, library::fingerprint(PRESET, "u1", "r1"));
+    for (id, provider, fp) in [
+        ("current", PERSONAL, current.clone()),
+        ("other", PERSONAL, f("u2", "r1")),
+        ("old", PERSONAL, f("u1", "r0")),
+        ("preset", PRESET, current.clone()),
+        ("custom", "http1", current.clone()),
+        ("imported", "http1", current.clone()),
+    ] {
+        let mut a = stub(id, id, provider, &fp);
+        if id == "imported" {
+            a.source = VoiceAssetSource::Imported {
+                sha256: "a".repeat(64),
+                original_file_name: "user.wav".into(),
+            };
+        }
+        c.assets.push(a);
+        c.phrases.push(phrase_stub(id, Some(id)));
+    }
+    assert_eq!(library::purge(&mut c, Some(&current)).len(), 2);
+    assert!(c.phrases[1..3].iter().all(|p| p.active_asset_id.is_none()));
+    assert_eq!(library::purge(&mut c, None).len(), 1);
+    assert_eq!(c.assets.len(), 3);
+    let tmp = tempfile::tempdir().unwrap();
+    catalog::save_catalog(tmp.path(), &c).unwrap();
+    let mut c = catalog::load_catalog(tmp.path()).unwrap();
+    let p = c.phrases[5].clone();
+    assert!(library::stage(&mut c, &p, stub("x", &p.id, PERSONAL, &current)).is_err());
+    let p = c.phrases[0].clone();
+    c.phrases[0].text = "changed".into();
+    assert!(library::stage(&mut c, &p, stub("x", &p.id, PERSONAL, &current)).is_err());
+    assert_eq!(c.assets.len(), 3);
+}
+#[test]
+fn references_are_length_checked_and_reencoded_to_pcm16() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("voice.wav");
+    for seconds in [4, 5, 12, 13] {
+        import::write_pcm16_wav(&path, &vec![100; 44100 * seconds], 44_100).unwrap();
+        let result = import::reference_wav(&path);
+        if matches!(seconds, 5 | 12) {
+            let bytes = result.unwrap();
+            assert_eq!(bytes.len(), 44 + seconds * 32000);
+            assert_eq!(&bytes[24..28], &16_000u32.to_le_bytes());
+            assert_eq!(&bytes[22..24], &1u16.to_le_bytes());
+        } else {
+            assert!(result.is_err());
+        }
+    }
+}
+#[test]
+fn limits_and_stable_fingerprints() {
+    assert!(reject_builtin(PERSONAL).is_err());
+    assert!(reject_builtin(PRESET).is_err());
+    assert!(reject_builtin("http1").is_ok());
+    assert!(client("http://tts.example.org").check_origin().is_err());
+    let text = "防".repeat(161);
+    let mut s = speech(BptimerLanguage::Zh, &text);
+    assert!(s.validate().is_err());
+    s.text = &text[..160 * 3];
+    assert!(s.validate().is_err());
+    s.mode = BptimerMode::Auto;
+    s.validate().unwrap();
+    s.text = "bad\nline";
+    assert!(s.validate().is_err());
+    let v = BptimerVoices {
+        owner: "u1".into(),
+        personal: Some(BptimerPersonal {
+            revision: "r1".into(),
+        }),
+        presets: vec![],
+    };
+    let s = speech(BptimerLanguage::Zh, "普攻");
+    assert!(v.check("u2", &s).is_err());
+    v.check("u1", &s).unwrap();
+    v.check_change("u1", "r1").unwrap();
+    assert!(v.check_change("u1", "r0").is_err());
+    assert!(v.check_change("u1", "new").is_err());
+    assert!(v.check_change("u2", "r1").is_err());
+    let empty = BptimerVoices {
+        personal: None,
+        ..v
+    };
+    empty.check_change("u1", "new").unwrap();
+    assert!(empty.check_change("u2", "new").is_err());
+}
+#[tokio::test]
+async fn missing_cloud_route_stops_a_batch_on_old_servers() {
+    let (base, server) = serve_sequence(vec![reply("404 Not Found", "application/json", b"{}")]);
+    let error = client(&base).voices("fixture", None).await.unwrap_err();
+    server.join().unwrap();
+    let command = VoiceCommandError::from(error);
+    assert_eq!(command.code, "tts_disabled");
+    assert!(!command.retriable);
+    assert_eq!(
+        VoiceError::Upstream {
+            status: 404,
+            message: String::new()
+        }
+        .code(),
+        "upstream"
+    );
+}
+
+#[test]
+fn only_conflicts_on_a_personal_revision_retire_it_before_refresh() {
+    use crate::voice::playback::catalog_audio_ref;
+    for status in [409, 412] {
+        let mut catalog = VoiceCatalog::default();
+        for (id, provider) in [
+            ("active", PERSONAL),
+            ("old_slot", PERSONAL),
+            ("preset", PRESET),
+        ] {
+            catalog.assets.push(stub(id, id, provider, "fp"));
+            catalog.phrases.push(phrase_stub(id, Some(id)));
+        }
+        assert!(!library::retire_before_refresh(status, false));
+        assert!(library::retire_before_refresh(status, true));
+        // No refreshed owner or revision is available. Both direct and fallback
+        // lookups must already be detached from the rejected personal voice.
+        library::purge(&mut catalog, None);
+        assert!(catalog_audio_ref(&catalog, "active").is_none());
+        assert!(catalog_audio_ref(&catalog, "old_slot").is_none());
+        assert!(catalog_audio_ref(&catalog, "preset").is_some());
+    }
+    assert!(library::retire_before_refresh(401, false));
+    assert!(!library::retire_before_refresh(503, true));
+}
+
+#[tokio::test]
+async fn rejects_redirects_cancels_and_preserves_retry_status() {
+    let err = reply("429 Too Many Requests", "application/json", b"{}");
+    let (base, server) = serve_sequence(vec![err; 3]);
+    let backend = client(&base);
+    let cancel = CancellationToken::new();
+    let s = speech(BptimerLanguage::En, "Shield");
+    let error = backend.speak("fixture", &s, &cancel).await.unwrap_err();
+    server.join().unwrap();
+    let e = VoiceCommandError::from(error);
+    assert_eq!(e.code, "rate_limited");
+    assert_eq!(e.retry_after_sec, Some(0));
+    let (base,server)=serve_sequence(vec![b"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()]);
+    let backend = client(&base);
+    assert!(matches!(
+        backend.speak("fixture", &s, &cancel).await,
+        Err(VoiceError::Bptimer { status: 302, .. })
+    ));
+    server.join().unwrap();
+    cancel.cancel();
+    assert!(matches!(
+        backend.speak("fixture", &s, &cancel).await,
+        Err(VoiceError::Cancelled(_))
+    ));
+}
+
+#[tokio::test]
+async fn upload_list_generate_and_delete_over_loopback() {
+    let tmp = tempfile::tempdir().unwrap();
+    let source = tmp.path().join("sample.wav");
+    import::write_pcm16_wav(&source, &vec![1000; 44_100 * 5], 44_100).unwrap();
+    let upload = import::reference_wav(&source).unwrap();
+    import::write_pcm16_wav(&source, &vec![1000; 22050], 44_100).unwrap();
+    let wav = std::fs::read(&source).unwrap();
+    let listen = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listen.local_addr().unwrap());
+    let expected = upload.clone();
+    let server = thread::spawn(move || {
+        let data=br#"{"owner":"u1","presets":[{"language":"ja","revision":"p1"}],"personal":{"revision":"r1"}}"#;
+        let deleted = br#"{"owner":"u1","presets":[],"personal":null}"#;
+        for action in 0..6 {
+            let (mut socket, _) = listen.accept().unwrap();
+            socket
+                .set_read_timeout(Some(Duration::from_secs(3)))
+                .unwrap();
+            let mut data_in = vec![];
+            let mut buf = [0; 8192];
+            let (head, body) = loop {
+                let n = socket.read(&mut buf).unwrap();
+                assert!(n > 0);
+                data_in.extend_from_slice(&buf[..n]);
+                if let Some(i) = data_in.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let head = String::from_utf8(data_in[..i].to_vec())
+                        .unwrap()
+                        .to_ascii_lowercase();
+                    let len = head
+                        .lines()
+                        .find_map(|l| l.strip_prefix("content-length: ")?.parse::<usize>().ok())
+                        .unwrap_or(0);
+                    if data_in.len() >= i + 4 + len {
+                        break (head, &data_in[i + 4..]);
+                    }
+                }
+            };
+            assert!(head.contains("authorization: bearer fixture"));
+            let out = match action {
+                0 => {
+                    assert!(head.starts_with("put /v1/tts/voice "));
+                    assert!(head.contains("if-match: new"));
+                    assert_eq!(body, expected);
+                    reply("200 OK", "application/json", data)
+                }
+                1 => {
+                    assert!(head.starts_with("get /v1/tts/voices "));
+                    reply("200 OK", "application/json", data)
+                }
+                2..=4 => {
+                    assert!(head.starts_with("post /v1/tts "));
+                    let v: serde_json::Value = serde_json::from_slice(body).unwrap();
+                    assert_eq!(v["language"], ["zh", "ja", "en"][action - 2]);
+                    assert_eq!(v["mode"], "short");
+                    assert_eq!(v["priority"], "interactive");
+                    assert_eq!(v["revision"], "r1");
+                    assert_eq!(v["seed"], 42);
+                    reply("200 OK", "audio/wav", &wav)
+                }
+                _ => {
+                    assert!(head.starts_with("delete /v1/tts/voice "));
+                    assert!(head.contains("if-match: r1"));
+                    reply("200 OK", "application/json", deleted)
+                }
+            };
+            socket.write_all(&out).unwrap();
+        }
+    });
+    let api = client(&base);
+    let known = api
+        .voices("fixture", Some(("new", Some(upload.into()))))
+        .await
+        .unwrap();
+    assert_eq!(known, api.voices("fixture", None).await.unwrap());
+    for (lang, text) in [
+        (BptimerLanguage::Zh, "普攻"),
+        (BptimerLanguage::Ja, "通常攻撃"),
+        (BptimerLanguage::En, "Attack"),
+    ] {
+        let data = api
+            .speak("fixture", &speech(lang, text), &CancellationToken::new())
+            .await
+            .unwrap();
+        let info = http_tts::save_bptimer_clip(data, tmp.path().join(format!("{lang:?}.wav")))
+            .await
+            .unwrap();
+        assert_eq!(info.sample_rate, 24000);
+        assert_eq!(info.duration_sec, 0.5);
+    }
+    let deleted = api.voices("fixture", Some(("r1", None))).await.unwrap();
+    assert!(deleted.personal.is_none());
+    server.join().unwrap();
+}
+
+/// Optional BPTIMER_TEST_WAV_DIR contains real server responses, 0000.wav to 0999.wav.
+/// Read the inputs in order, writing clips and the catalog only to the temporary directory.
+#[tokio::test]
+#[ignore = "writes 1000 files and 1000 complete catalog snapshots in a temporary directory"]
+async fn thousand_incremental_commits() {
+    let wav_dir = std::env::var_os("BPTIMER_TEST_WAV_DIR").map(PathBuf::from);
+    if let Some(dir) = &wav_dir {
+        assert!(dir.is_dir(), "BPTIMER_TEST_WAV_DIR must be a directory");
+        for i in 0..1000 {
+            assert!(
+                dir.join(format!("{i:04}.wav")).is_file(),
+                "missing {i:04}.wav"
+            );
+        }
+    }
+    let mut input_bytes = 0u64;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut catalog = VoiceCatalog::default();
+    for i in 0..1000 {
+        catalog.phrases.push(phrase_stub(&format!("p{i}"), None));
+    }
+    let fp = library::fingerprint(PERSONAL, "u1", "v1");
+    let start = Instant::now();
+    let mut times = Vec::new();
+    let mut saved_bytes = 0;
+    for i in 0..1000 {
+        let before = Instant::now();
+        let mut snapshot = catalog.clone();
+        let p = catalog.phrases[i].clone();
+        let mut a = stub(&format!("a{i}"), &p.id, PERSONAL, &fp);
+        let f = catalog::asset_wav_path(root, &p.id, &a.id);
+        let mut guard = GenerationArtifactsGuard::default();
+        guard.track_output_files([f.clone()]);
+        if let Some(dir) = &wav_dir {
+            let bytes = std::fs::read(dir.join(format!("{i:04}.wav")))
+                .unwrap_or_else(|e| panic!("read {i:04}.wav: {e}"));
+            input_bytes += bytes.len() as u64;
+            let info = http_tts::save_bptimer_clip(bytes, f.clone())
+                .await
+                .unwrap_or_else(|e| panic!("decode {i:04}.wav: {e}"));
+            a.duration_sec = info.duration_sec;
+            a.sample_rate = info.sample_rate as i32;
+        } else {
+            import::write_pcm16_wav(&f, &[1000; 7200], 24000).unwrap();
+        }
+        let (delta, deleted) = library::stage(&mut snapshot, &p, a).unwrap();
+        assert!(deleted.is_empty());
+        assert_eq!(
+            delta.phrase.active_asset_id.as_deref(),
+            Some(delta.asset.id.as_str())
+        );
+        catalog::save_catalog(root, &snapshot).unwrap();
+        guard.commit();
+        catalog = snapshot;
+        times.push(before.elapsed().as_micros());
+        saved_bytes += root.join("catalog.json").metadata().unwrap().len();
+        if matches!(i, 0 | 499 | 999) {
+            catalog = catalog::load_catalog(root).unwrap();
+            assert_eq!(catalog.assets.len(), i + 1);
+            assert_eq!(
+                catalog
+                    .phrases
+                    .iter()
+                    .filter(|p| p.active_asset_id.is_none())
+                    .count(),
+                999 - i
+            );
+        }
+    }
+    let elapsed = start.elapsed();
+    times.sort_unstable();
+    let mut seconds = 0.0;
+    for a in catalog.assets {
+        let path = catalog::asset_wav_path(root, &a.phrase_id, &a.id);
+        let info = crate::voice::audio::read_wav_info(&path).unwrap();
+        assert_eq!(
+            (info.sample_rate, info.channels, info.bits_per_sample),
+            (24_000, 1, 16)
+        );
+        assert_eq!(a.sample_rate, info.sample_rate as i32);
+        assert!(info.duration_sec > 0.0 && (info.duration_sec - a.duration_sec).abs() < 1e-6);
+        seconds += info.duration_sec;
+    }
+    eprintln!(
+        "catalog commits=1000, source={}, input={input_bytes} bytes, verified=24000 Hz mono PCM16, duration={seconds:.3}s, elapsed={elapsed:?}, p50={}us, p95={}us, max={}us, JSON writes={saved_bytes} bytes",
+        if wav_dir.is_some() {
+            "WAV"
+        } else {
+            "synthetic"
+        },
+        times[499],
+        times[949],
+        times[999],
+    );
+}
+
+/// Opt-in live test for a disposable local server. Does not consult app credentials.
+#[tokio::test]
+#[ignore = "requires an explicitly provisioned loopback BPTimer test account"]
+async fn isolated_provider() {
+    let Some(origin) = std::env::var_os("BPTIMER_TEST_ORIGIN") else {
+        eprintln!("skip live provider (no BPTIMER_TEST_ORIGIN)");
+        return;
+    };
+    let origin = origin.to_str().unwrap();
+    let url = reqwest::Url::parse(origin).unwrap();
+    assert!(url.scheme() == "http" && url.host_str() == Some("127.0.0.1") && url.port().is_some());
+    let backend = client(origin);
+    backend.check_origin().unwrap();
+    let key_file = std::env::var_os("BPTIMER_TEST_TOKEN_FILE").expect("test token file required");
+    let raw = std::fs::read_to_string(key_file).unwrap();
+    let key = raw.trim_start_matches('\u{feff}').trim();
+    assert!(!key.is_empty() && key.len() < 4096);
+    let state = backend.voices(key, None).await.unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let check = |language: BptimerLanguage,
+                 text: &'static str,
+                 voice: &'static str,
+                 revision: String| {
+        let api = &backend;
+        let dest = temp.path().join(format!("{voice}-{language:?}.wav"));
+        async move {
+            let s = Speech {
+                language,
+                text,
+                voice,
+                revision: &revision,
+                priority: BptimerPriority::Interactive,
+                mode: BptimerMode::Short,
+                seed: 42,
+            };
+            let start = Instant::now();
+            let data = api.speak(key, &s, &CancellationToken::new()).await?;
+            let bytes = data.len();
+            let info = http_tts::save_bptimer_clip(data, dest).await?;
+            eprintln!(
+                "loopback {voice} {language:?}: received={bytes} bytes, canonical={} Hz, duration={:.3}s, elapsed={:?}",
+                info.sample_rate,
+                info.duration_sec,
+                start.elapsed()
+            );
+            if (info.sample_rate, info.channels, info.bits_per_sample) != (24_000, 1, 16) {
+                return Err(VoiceError::validation("audio", "unexpected WAV format"));
+            }
+            Ok::<_, VoiceError>(())
+        }
+    };
+    for (language, text) in [
+        (BptimerLanguage::Zh, "减伤还有两秒失效。"),
+        (BptimerLanguage::Ja, "通常攻撃。"),
+        (BptimerLanguage::En, "Basic attack."),
+    ] {
+        let revision = state
+            .presets
+            .iter()
+            .find(|p| p.language == language)
+            .expect("missing preset")
+            .revision
+            .clone();
+        check(language, text, "preset", revision).await.unwrap();
+    }
+    if let Some(file) = std::env::var_os("BPTIMER_TEST_REFERENCE") {
+        assert!(
+            state.personal.is_none(),
+            "refusing to replace an existing voice"
+        );
+        let wav = import::reference_wav(&PathBuf::from(file)).unwrap();
+        let created = backend
+            .voices(key, Some(("new", Some(wav.into()))))
+            .await
+            .unwrap();
+        let revision = created.personal.expect("registration missing").revision;
+        let result = check(
+            BptimerLanguage::Zh,
+            "激励已生效。",
+            "personal",
+            revision.clone(),
+        )
+        .await;
+        let state = backend.voices(key, Some((&revision, None))).await.unwrap();
+        assert!(state.personal.is_none());
+        result.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn one_bad_phrase_and_long_limit_are_not_blindly_retried() {
+    let budget = reply(
+        "422 Unprocessable Entity",
+        "application/json",
+        br#"{"code":"tts_budget","message":"over"}"#,
+    );
+    let cooldown=b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 600\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
+    let (origin, server) = serve_sequence(vec![budget, cooldown]);
+    let backend = client(&origin);
+    let s = speech(BptimerLanguage::Zh, "防护");
+    let cancel = CancellationToken::new();
+    let err = backend.speak("fixture", &s, &cancel).await.unwrap_err();
+    assert_eq!(err.code(), "tts_budget");
+    let err = backend.speak("fixture", &s, &cancel).await.unwrap_err();
+    assert_eq!(VoiceCommandError::from(err).retry_after_sec, Some(600));
+    server.join().unwrap();
+}

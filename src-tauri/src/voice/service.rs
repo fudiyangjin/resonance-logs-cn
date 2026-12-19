@@ -40,6 +40,7 @@ pub(super) struct VoiceServiceInner {
     /// HTTP TTS provider calls; unlike `http_client` it allows plain HTTP to
     /// local/LAN endpoints.
     pub(super) tts_http_client: reqwest::Client,
+    pub(super) bptimer: super::bptimer::Client,
     pub(super) sidecar_runner: Arc<dyn SidecarRunner>,
     pub(super) model_downloader: Arc<dyn ModelDownloader>,
     pub(super) model_store: Arc<dyn ModelStore>,
@@ -109,7 +110,10 @@ pub(super) fn engine_ready(state: &EngineState) -> bool {
 }
 
 impl VoiceService {
-    pub fn new(app_handle: AppHandle) -> VoiceResult<Self> {
+    pub fn new(
+        app_handle: AppHandle,
+        credentials: Arc<crate::bptimer::Credentials>,
+    ) -> VoiceResult<Self> {
         let voice_root = catalog::voice_root_dir(&app_handle)?;
         let mut catalog_data = catalog::load_catalog(&voice_root)?;
         // Upgrades catalogs written before generation started enforcing a
@@ -143,6 +147,10 @@ impl VoiceService {
                 player: Arc::new(PlayerHandle::spawn()?),
                 http_client,
                 tts_http_client: http_tts::build_client()?,
+                bptimer: super::bptimer::Client::new(
+                    credentials,
+                    crate::bptimer::Endpoints::from_env(),
+                )?,
                 sidecar_runner: Arc::new(generator::ProcessSidecarRunner),
                 model_downloader: Arc::new(model_manager::SignedHttpModelDownloader),
                 model_store: Arc::new(model_manager::FileModelStore),

@@ -11,8 +11,11 @@
   import type { VoiceBindingGenerationSource } from "$lib/settings-store";
   import { VOICE } from "$lib/stores/voice-store.svelte";
   import {
+    CLOUD_PERSONAL,
+    CLOUD_PRESET,
     decodeBindingSource,
     encodeBindingSource,
+    isCloudProvider,
   } from "$lib/voice/generation-source";
   import {
     currentDefaultVoice,
@@ -53,8 +56,24 @@
           >
         {/each}
       </optgroup>
+      <optgroup label={t("voice.cloud.title")}>
+        <option
+          disabled={VOICE.cloudVoices?.presets.length === 0}
+          value={encodeBindingSource({
+            mode: "http",
+            providerId: CLOUD_PRESET,
+          })}>{t("voice.cloud.preset")}</option
+        >
+        <option
+          disabled={VOICE.cloudVoices !== null && !VOICE.cloudVoices.personal}
+          value={encodeBindingSource({
+            mode: "http",
+            providerId: CLOUD_PERSONAL,
+          })}>{t("voice.cloud.personal")}</option
+        >
+      </optgroup>
       <optgroup label={t("voice.http.title")}>
-        {#if value?.mode === "http" && !httpProviders.some((provider) => provider.id === value.providerId)}
+        {#if value?.mode === "http" && !isCloudProvider(value.providerId) && !httpProviders.some((provider) => provider.id === value.providerId)}
           <option value={encodeBindingSource(value)} disabled
             >{t("voice.binding.generationUnavailable")}</option
           >

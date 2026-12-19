@@ -2,7 +2,7 @@
 
 Related page: [Voices and phrases](../voices.md)
 
-**Scenario**: You want to personalize your voice experience: install the offline model and generate speech using preset voices or a newly cloned custom voice, or directly import existing sound effects and recordings as fixed phrases.
+New installations use **{{ui:voice.cloud.preset}}** by default. You can generate speech online without downloading a model. Follow steps 1 and 2 to generate audio on your device with a local preset or cloned voice. Only local generation requires a model download. To import existing sound effects or recordings as fixed phrases, skip to step 3.
 
 ## Step 1: Download and install the voice model
 
@@ -17,7 +17,7 @@ After installation, the same section shows the model version and **{{ui:voice.mo
 ## Step 2: Select or create a voice to generate speech (preset or cloned)
 
 In the **{{ui:voice.voices.title}}** list under **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**:
-- **Use preset voice (default)**: keep **{{ui:voice.voices.preset.title}}** selected. The system automatically selects standard speech matching the current UI language.
+- To use a local preset, select **{{ui:voice.voices.preset.title}}**. The app matches the voice to the current interface language.
 - **Create a new cloned voice**: click **{{ui:voice.voices.addClone}}**, enter a **{{ui:voice.voices.clone.name}}**, click **{{ui:voice.voices.clone.pickReference}}** to select a clean 5–10 second voice clip (WAV format; optionally check **{{ui:voice.voices.clone.keepReference}}**), then click **{{ui:voice.voices.clone.add}}**. The new voice becomes the default;
 - Once the voice is selected, click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and generate them. A cloned voice is extracted and saved the first time it generates.
 

@@ -14,7 +14,7 @@
   import type { VoicePhraseBinding } from "$lib/settings-store";
   import {
     bindingGenerationSource,
-    voiceOperationActive,
+    generationBlocked,
   } from "$lib/stores/voice-store.svelte";
   import type { BindingPhrase } from "$lib/voice/phrase-key";
   import { currentPhraseIndex } from "$lib/voice/sync.svelte";
@@ -25,6 +25,7 @@
     generateTargets,
   } from "$lib/voice/voice-actions.svelte";
   import { entryVoiceState, expectedVoice } from "$lib/voice/voice-identity";
+  import { isCloudGeneration } from "$lib/voice/generation-source";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
   interface Props {
@@ -44,6 +45,7 @@
   /** Why the last generation failed. */
   let feedback = $state<string | null>(null);
 
+  const source = $derived(bindingGenerationSource(binding));
   const lookup = $derived(currentVoiceLookup());
   const expected = $derived(expectedVoice(binding, currentDefaultVoice()));
   const audio = $derived.by(() => {
@@ -60,7 +62,7 @@
   });
 
   async function generate() {
-    if (!bindingGenerationSource(binding) || voiceOperationActive()) return;
+    if (generationBlocked(source)) return;
     generating = true;
     feedback = null;
     try {
@@ -99,13 +101,17 @@
   <button
     type="button"
     class="border-border/60 hover:bg-muted/40 rounded border px-2 py-1 text-xs disabled:opacity-50"
-    disabled={voiceOperationActive() ||
+    disabled={generationBlocked(source) ||
       busy ||
       generating ||
-      phrases.length === 0 ||
-      !bindingGenerationSource(binding)}
+      phrases.length === 0}
     onclick={generate}>{t("voice.binding.generate")}</button
   >
+  {#if isCloudGeneration(source)}
+    <span class="text-muted-foreground text-xs"
+      >{t("voice.cloud.sendNotice")}</span
+    >
+  {/if}
   {#if audio.voice !== null}
     {@const voiceText =
       audio.voice === "mixed"

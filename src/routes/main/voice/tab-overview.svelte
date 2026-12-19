@@ -22,6 +22,7 @@
     overviewGroups,
     type VoiceBindingOverviewEntry,
   } from "$lib/voice/overview";
+  import { isCloudProvider } from "$lib/voice/generation-source";
   import { currentPhraseIndex } from "$lib/voice/sync.svelte";
   import { buildVoiceBindingView } from "$lib/voice/view";
   import {
@@ -40,7 +41,7 @@
   } from "$lib/voice/voice-identity";
   import { openRoute, openVoiceTab } from "$lib/voice/voice-page.svelte";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
-  import GenerationProgress from "./generation-progress.svelte";
+
   import { PRIORITY_LABEL_KEYS } from "$lib/voice/priority-labels";
 
   const voice = $derived(SETTINGS.voice.state);
@@ -77,6 +78,7 @@
     expected: VoiceIdentity | null;
     state: EntryVoiceState;
     ready: boolean;
+    needsCloud: boolean;
   };
 
   const rows = $derived.by((): Row[] =>
@@ -103,7 +105,21 @@
           parts.find((part) => part.state.mismatched)?.expected ??
           parts[0]?.expected ??
           null;
-        return { entry, expected, state, ready: state.done >= state.total };
+        const needsCloud = parts.some(({ expected, state }) => {
+          const voice = expected ?? defaultVoice;
+          return (
+            (state.done < state.total || state.mismatched) &&
+            voice.kind === "http" &&
+            isCloudProvider(voice.providerId)
+          );
+        });
+        return {
+          entry,
+          expected,
+          state,
+          ready: state.done >= state.total,
+          needsCloud,
+        };
       },
     ),
   );
@@ -186,6 +202,7 @@
           voiceMismatch(actual, expectedOf.get(binding) ?? null)
         );
       },
+      "batch",
     );
     message =
       describeOutcome(outcome) ?? t("voice.bindings.generateMissing.none");
@@ -279,7 +296,12 @@
         </button>
       </div>
     </div>
-    <GenerationProgress />
+
+    {#if rows.some((row) => row.needsCloud)}
+      <p class="text-muted-foreground text-xs">
+        {t("voice.cloud.batchNotice")}
+      </p>
+    {/if}
     {#if message}
       <p class="text-muted-foreground text-xs break-all">{message}</p>
     {/if}

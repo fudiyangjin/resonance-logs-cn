@@ -282,6 +282,7 @@ pub(super) fn mark_mismatched_http_assets_stale(catalog: &mut VoiceCatalog) {
             provider_id,
             config_fingerprint,
         } = &asset.source
+            && !super::super::bptimer::is_builtin(provider_id)
             && current.get(provider_id.as_str()) != Some(&config_fingerprint.as_str())
         {
             asset.stale = true;

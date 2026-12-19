@@ -2,7 +2,7 @@
 
 对应页面：[音色与短句](../voices.md)
 
-**场景**：你想为语音播报打造个性化的声音体验：安装离线模型后使用默认预置音色或新建克隆专属音色生成播报，或者直接导入现成的音效与录音作为固定短句。
+新安装的应用默认使用 **{{ui:voice.cloud.preset}}**，联网即可生成，无需下载模型。本例的前两步适用于在本机使用预置或克隆音色生成播报，只有本地生成需要下载模型。若只想导入现成的音效或录音作为固定短句，请直接跳到第 3 步。
 
 ## 第 1 步：下载并安装语音模型
 
@@ -17,7 +17,7 @@
 ## 第 2 步：新建或选择音色生成播报（预置或克隆）
 
 在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 的 **{{ui:voice.voices.title}}** 列表中：
-- **使用预置音色（默认）**：保持选中 **{{ui:voice.voices.preset.title}}**，系统会根据当前界面语言自动匹配标准稳定的发音。
+- 要使用本地预置音色，请选中 **{{ui:voice.voices.preset.title}}**。应用会根据当前界面语言自动选择音色。
 - **新建克隆自己的音色**：点 **{{ui:voice.voices.addClone}}**，填写 **{{ui:voice.voices.clone.name}}**，点击 **{{ui:voice.voices.clone.pickReference}}** 选取一段 5～10 秒干净清晰的角色干声（WAV 格式，可按需勾选 **{{ui:voice.voices.clone.keepReference}}**），再点 **{{ui:voice.voices.clone.add}}**。新音色会成为默认音色；
 - 选好音色后，到 **{{ui:voice.tabs.overview}}** 点击 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后生成。克隆音色在第一次生成时提取并保存。
 

@@ -28,9 +28,11 @@
   import { archiveRemovedImports, startShareImports } from "$lib/share/imports.svelte";
   import { initBuffIconDir } from "$lib/buff-icon-dir.svelte";
   import {
+    VOICE,
     ensureVoiceListeners,
     refreshVoiceStatus,
   } from "$lib/stores/voice-store.svelte";
+  import GenerationProgress from "./voice/generation-progress.svelte";
   import ToolSidebar from "./tool-sidebar.svelte";
   import { observeUpdates } from "$lib/stores/update-store.svelte";
   import ChangelogModal from "$lib/components/ChangelogModal.svelte";
@@ -324,6 +326,9 @@
 
     <!-- Right Content Area -->
     <main class="flex flex-1 flex-col overflow-hidden">
+      {#if VOICE.cloudProgress.active}
+        <div class="px-6 pt-3"><GenerationProgress /></div>
+      {/if}
       <div class="flex-1 overflow-y-auto p-6">
         {@render children()}
       </div>

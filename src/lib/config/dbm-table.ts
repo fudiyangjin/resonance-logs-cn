@@ -16,8 +16,11 @@ const DBM_TABLE_BY_LOCALE: Record<AppLocale, Record<string, DbmTableEntry>> = {
   "ja-JP": dbmTableJaJP,
 };
 
-function lookupDbmEntry(id: number): DbmTableEntry | undefined {
-  for (const locale of getLocaleFallbackChain(getLocale())) {
+function lookupDbmEntry(
+  id: number,
+  language = getLocale(),
+): DbmTableEntry | undefined {
+  for (const locale of getLocaleFallbackChain(language)) {
     const entry = DBM_TABLE_BY_LOCALE[locale][String(id)];
     if (entry?.Content?.trim()) return entry;
   }
@@ -42,8 +45,11 @@ export function resolveDbmSkillName(
 
 export type DbmSearchItem = { id: number; name: string };
 
-export function lookupDbmDefaultName(id: number): string | undefined {
-  const name = lookupDbmEntry(id)?.Content;
+export function lookupDbmDefaultName(
+  id: number,
+  locale = getLocale(),
+): string | undefined {
+  const name = lookupDbmEntry(id, locale)?.Content;
   return name?.trim() ? name : undefined;
 }
 

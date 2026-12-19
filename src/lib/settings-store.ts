@@ -9,6 +9,7 @@ import {
 import trackedCastPresets from "./config/tracked_casts.json";
 import dutySkillsRaw from "./config/duty_skills.json";
 import { RuneStore } from "@tauri-store/svelte";
+import { CLOUD_PRESET } from "./voice/generation-source";
 import {
   createDefaultSkillCdRegion,
   type SkillCdLayout,
@@ -407,11 +408,8 @@ export type VoiceQueuePolicySetting =
 
 export type VoiceGenerationBackendSetting = "auto" | "cpu" | "vulkan";
 /**
- * `"preset"` auto-selects the bundled reference voice matching the app's
- * current UI locale (see `$lib/voice/generation-source.ts`) and is the
- * default so generation works right after the model is installed, without
- * the user recording or importing a reference clip first. `"http"` uses the
- * provider in `selectedHttpProviderId` and needs no local model.
+ * New settings use the cloud preset. Saved choices take precedence, including
+ * the local preset that follows the UI locale and requires the local model.
  */
 export type VoiceSourceSetting = "preset" | "clone" | "fineTuned" | "http";
 export type VoiceModelDownloadSource = "auto" | "huggingFace" | "hfMirror";
@@ -439,8 +437,8 @@ export function createDefaultVoiceSettings(): VoiceSettingsConfig {
     queuePolicy: "dropLowPriority",
     alertConfigs: {},
     selectedProfileId: null,
-    selectedHttpProviderId: null,
-    selectedSource: "preset",
+    selectedHttpProviderId: CLOUD_PRESET,
+    selectedSource: "http",
     generationBackend: "auto",
     modelDownloadSource: "auto",
   };

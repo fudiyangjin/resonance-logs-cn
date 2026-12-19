@@ -2831,8 +2831,7 @@ export const jaJPMessages = {
   "routes.tools.voice": "音声読み上げ",
 
   "voice.title": "音声読み上げ",
-  "voice.description":
-    "オフライン音声クローンと固定フレーズ読み上げ。再生時にモデルを再読み込みしません",
+  "voice.description": "クラウドまたはローカルの音声で読み上げを生成し、オフラインで再生できます。",
 
   "voice.tabs.overview": "読み上げ",
   "voice.tabs.voices": "音声",
@@ -2854,10 +2853,45 @@ export const jaJPMessages = {
   "voice.bindings.column.voice": "音声",
   "voice.voices.title": "既定の音声",
   "voice.voices.description":
-    "音声を生成するときに使う音声です。いつでも切り替えられます。機能ページの各読み上げでは、プリセットの言語や HTTP サービスを個別に指定することもできます。",
-  "voice.voices.label.preset": "プリセット · {language}",
+    "デフォルトの音声はいつでも変更できます。読み上げごとにクラウド音声、ローカルプリセット、HTTP サービスを指定できます。",
+  "voice.voices.label.preset": "ローカルプリセット · {language}",
   "voice.voices.label.clone": "クローン · {name}",
   "voice.voices.label.fineTuned": "微調整 · {name}",
+  "voice.cloud.wait": "サービスが混み合っています。{seconds} 秒後に再開してください。",
+  "voice.cloud.disabled": "サーバーでクラウド音声が無効になっています。",
+  "voice.cloud.budget": "生成上限を超えました。短いフレーズをお試しください。",
+  "voice.cloud.invalid": "内容を処理できません。テキストや録音を確認してください。",
+  "voice.cloud.title": "クラウド音声",
+  "voice.cloud.hint":
+    "モデルのダウンロードや API キーの設定は不要です。生成時とクラウド音声の試聴時にテキストをクラウドへ送信します。生成した読み上げはこの端末に保存されます。",
+  "voice.cloud.sendNotice": "生成時に読み上げテキストをクラウドへ送信します。",
+  "voice.cloud.batchNotice": "クラウド音声を使う項目は、生成時にテキストをクラウドへ送信します。",
+  "voice.cloud.preset": "クラウドプリセット",
+  "voice.cloud.noPresets": "利用できるクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
+  "voice.cloud.presetMissing": "{language}のクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
+  "voice.cloud.language": "読み上げ言語に応じて中国語・日本語・英語を自動選択",
+  "voice.cloud.personal": "マイボイス（クラウド）",
+  "voice.cloud.registered": "認証情報ごとに 1 件まで",
+  "voice.cloud.registerFirst": "音色タブで、1 人の声が明瞭に聞こえる 5～12 秒の録音を登録してください。",
+  "voice.cloud.changed": "音色または認証情報が変更されました。音色を確認してから生成してください。",
+  "voice.cloud.working": "処理中…",
+  "voice.cloud.refresh": "音色を更新",
+  "voice.cloud.replace": "録音を差し替え",
+  "voice.cloud.upload": "録音をアップロード",
+  "voice.cloud.delete": "クラウド音色を削除",
+  "voice.cloud.deleteConfirm": "削除すると、この端末でこの音色から生成した音声が無効になります。別の音色で再生成してください。インポートした録音は残ります。",
+  "voice.cloud.consent":
+    "ご自身の録音、または話者から音声のクローン作成の許可を得た録音のみを使用してください。クラウド音声サービスは 5～12 秒の録音を受け取り、声の特徴量を現在の認証情報に紐づけて保存します。差し替え後は古い音色で生成した音声を再生成してください。",
+  "voice.cloud.agree": "許可を確認してファイルを選ぶ",
+  "voice.cloud.deleted": "音色を削除しました。",
+  "voice.cloud.saved": "音色を保存しました。試聴またはデフォルトに設定できます。",
+  "voice.cloud.progress": "クラウド生成 · 完了 {done} · 失敗 {failed} · 残り {pending}",
+  "voice.cloud.pause": "一括生成を一時停止",
+  "voice.cloud.paused": "一括生成を一時停止中",
+  "voice.cloud.resume": "一括生成を再開",
+  "voice.cloud.offline": "クラウドサービスが一時的に利用できません。しばらくしてから再試行してください。",
+  "voice.cloud.limited": "リクエストが多すぎます。しばらくしてから再試行してください。",
+  "voice.cloud.unauthorized": "アプリ設定で認証情報を確認してください。",
   "voice.voices.label.http": "HTTP · {name}",
   "voice.voices.label.bundled": "内蔵の録音",
   "voice.voices.label.imported": "インポートした音声",
@@ -2865,7 +2899,7 @@ export const jaJPMessages = {
   "voice.voices.label.mixed": "複数の音声",
   "voice.voices.mismatchHint":
     "現在使うべき音声（{voice}）と異なります。再生成できます",
-  "voice.voices.preset.title": "プリセット音声",
+  "voice.voices.preset.title": "ローカルプリセット音声",
   "voice.voices.preset.subtitle":
     "アプリに付属し、表示言語（{language}）に合わせます",
   "voice.voices.clone.subtitle": "クローン音声",
@@ -2891,7 +2925,7 @@ export const jaJPMessages = {
   "voice.voices.addHttp": "HTTP サービス",
   "voice.voices.addFineTuned": "微調整音声をインポート",
   "voice.voices.model.needed":
-    "プリセット・クローン・微調整の音声にはローカル音声モデルが必要です。HTTP サービスには不要です。",
+    "ローカルプリセット、クローン、微調整にはモデルのダウンロードが必要です。クラウド音声や HTTP サービスを利用する場合は不要です。",
   "voice.voices.model.corrupt": "音声モデルが破損しています：{reason}",
   "voice.voices.model.openAdvanced": "「詳細設定」で対処",
   "voice.voices.problem.unavailable": "既定の音声は現在利用できません",
@@ -2932,7 +2966,7 @@ export const jaJPMessages = {
   "voice.overview.status.profiles": "音声プロファイル数",
   "voice.overview.status.phrases": "フレーズ数",
 
-  "voice.model.title": "音声モデル",
+  "voice.model.title": "ローカル音声モデル",
   "voice.model.downloadSource": "モデルのダウンロード元",
   "voice.model.downloadSourceAuto": "自動（中国ではミラー優先）",
   "voice.model.downloadSourceHuggingFace": "Hugging Face",
@@ -3119,7 +3153,7 @@ export const jaJPMessages = {
   "voice.binding.tryPlay": "試聴",
   "voice.binding.pendingGeneration": "生成待ち",
   "voice.binding.playFailed":
-    "再生に失敗しました。音声モデルがインストールされているか確認してください",
+    "再生に失敗しました。音声ファイルと再生デバイスを確認してください。",
 
   "voice.countdown.title": "カウントダウンの数字",
   "voice.countdown.description":
@@ -3398,7 +3432,7 @@ export const jaJPMessages = {
   "share.market.publish.button": "共有コードを作成",
   "share.market.publish.uploading": "アップロード中…",
   "share.market.publish.hint":
-    "共有コードを作成すると、選んだ内容（チェック時はカスタム音声も）を bptimer.cn にアップロードし、コードを知っている人は誰でも閲覧・インポートできます。後で「共有コード」ページから更新・削除できます。",
+    "共有コードを作成すると、選んだ内容（チェック時はカスタム音声も）を共有サービスにアップロードします。コードを知っている人は誰でも閲覧・インポートできます。後で「共有コード」ページから更新・削除できます。",
   "share.market.publish.done": "共有コードを作成しました",
   "share.market.publish.revised":
     "第 {rev} 版を公開しました（コードは変わりません）",
@@ -3429,8 +3463,7 @@ export const jaJPMessages = {
   "share.market.mine.credentialHint":
     "共有はこの環境の匿名認証情報に紐づきます。再インストールや PC の移行前にエクスポートしてください：",
   "share.market.mine.credentialLink": "アプリ設定 → 作成者認証情報",
-  "share.market.error.offline":
-    "bptimer.cn に接続できません。ネットワークを確認して再試行してください",
+  "share.market.error.offline": "共有サービスに接続できません。ネットワークを確認して再試行してください",
   "share.market.error.bad_response":
     "サーバーの応答を読み取れませんでした。しばらくして再試行してください",
   "share.market.error.invalid_bundle":
@@ -3471,7 +3504,7 @@ export const jaJPMessages = {
   "appSettings.authorCredential.description":
     "作成した共有コードはこの環境の匿名認証情報に紐づきます。再インストール後や別の PC でインポートすると、以前の共有を引き続き管理できます。",
   "appSettings.authorCredential.warning":
-    "このファイルはパスワードと同じです。持っている人はあなたの共有を変更・削除できるため、他人に渡さないでください。",
+    "認証ファイルは他人に渡さないでください。ファイルの所持者は共有内容の変更や削除に加え、別の端末であなたのクラウド音色を使用・差し替え・削除できます。",
   "appSettings.authorCredential.export": "認証情報をエクスポート",
   "appSettings.authorCredential.import": "認証情報をインポート",
   "appSettings.authorCredential.exported": "エクスポートしました",
