@@ -14,6 +14,7 @@ import {
 } from "$lib/api";
 import {
   commands,
+  type BptimerCloudVoice,
   type BptimerLanguage,
   type BptimerVoices,
   type GenerationSummary,
@@ -32,6 +33,7 @@ import {
   type VoicePhraseBinding,
 } from "$lib/settings-store";
 import {
+  CLOUD_CALM,
   CLOUD_PERSONAL,
   isCloudGeneration,
   isCloudProvider,
@@ -79,6 +81,8 @@ export interface VoiceItemProgress {
 
 export interface VoiceState {
   cloudProgress: CloudProgress;
+  calmDisabled: boolean;
+  calmVoice: BptimerCloudVoice | null;
   cloudVoices: BptimerVoices | null;
   status: VoiceStatus | null;
   statusLoading: boolean;
@@ -107,6 +111,8 @@ export interface VoiceState {
 
 export const VOICE = $state<VoiceState>({
   cloudProgress: emptyProgress(),
+  calmDisabled: false,
+  calmVoice: null,
   cloudVoices: null,
   status: null,
   statusLoading: false,
@@ -535,14 +541,26 @@ export function fetchCloudVoices(): Promise<BptimerVoices> {
   cloudFetch = loading
     .then(async (result) => {
       if (voiceEpoch !== epoch) throw changedVoice();
-      if (result.status === "error") throw result.error;
+      if (result.status === "error") {
+        if (result.error.code === "unauthorized" && !identityReload) {
+          await reloadCloudIdentity(false);
+          if (!duringGeneration && VOICE.cloudVoices) return VOICE.cloudVoices;
+        }
+        throw result.error;
+      }
       const old = VOICE.cloudVoices;
+      const previous = old?.owner ?? VOICE.calmVoice?.owner;
       VOICE.cloudVoices = result.data;
+      if (VOICE.calmVoice?.owner !== result.data.owner) VOICE.calmVoice = null;
+      // Another service may already have replaced the shared credential.
+      if (duringGeneration && previous && previous !== result.data.owner) {
+        void cloudQueue.cancel();
+        throw changedVoice();
+      }
       if (
         duringGeneration &&
         (old
-          ? old.owner !== result.data.owner ||
-            old.personal?.revision !== result.data.personal?.revision
+          ? old.personal?.revision !== result.data.personal?.revision
           : VOICE.status?.catalog.assets.some(
               (a) =>
                 a.source.kind === "http" &&
@@ -559,19 +577,75 @@ export function fetchCloudVoices(): Promise<BptimerVoices> {
   return cloudFetch;
 }
 
+// The calm voice is served independently. In particular, never synthesize an
+// empty worker list when its endpoint fails or the worker is offline.
+export async function fetchCalmVoice(
+  refresh = false,
+): Promise<BptimerCloudVoice> {
+  const epoch = voiceEpoch;
+  const previous = VOICE.calmVoice?.owner ?? VOICE.cloudVoices?.owner;
+  const lookup = () => commands.voiceBptimerCloudVoice(refresh);
+  const result = VOICE.cloudProgress.active
+    ? await lookup()
+    : await runVoiceOperation({ kind: "updatingCatalog" }, lookup);
+  if (epoch !== voiceEpoch) throw changedVoice();
+  VOICE.calmDisabled =
+    result.status === "error" && result.error.code === "tts_disabled";
+  if (result.status === "error") {
+    VOICE.calmVoice = null;
+    if (result.error.code === "unauthorized" && !identityReload) {
+      await reloadCloudIdentity(true);
+    }
+    if (VOICE.calmDisabled) {
+      throw {
+        ...result.error,
+        code: "calm_unavailable",
+        message: t("voice.cloud.calmUnavailable"),
+      };
+    }
+    throw result.error;
+  }
+  if (VOICE.cloudVoices?.owner !== result.data.owner) VOICE.cloudVoices = null;
+  VOICE.calmVoice = result.data;
+  if (previous && previous !== result.data.owner) {
+    await refreshVoiceStatus(true);
+    if (VOICE.cloudProgress.active) {
+      void cloudQueue.cancel();
+      throw changedVoice();
+    }
+  }
+  return result.data;
+}
+
 let identityReload: Promise<void> | null = null;
-function reloadCloudIdentity(): Promise<void> {
+function reloadCloudIdentity(
+  calm = Boolean(
+    calmSession ||
+      (!cloudSession &&
+        SETTINGS.voice.state.selectedHttpProviderId === CLOUD_CALM),
+  ),
+): Promise<void> {
   if (identityReload) return identityReload;
-  const previous = cloudSession?.owner;
+  const previous = sessionOwner ?? cloudSession?.owner ?? calmSession?.owner;
   cloudSession = null;
+  calmSession = null;
+  VOICE.calmVoice = null;
+  VOICE.calmDisabled = false;
   setCloudVoices(null);
-  if (VOICE.cloudProgress.active) cloudQueue.pause(true);
+  if (VOICE.cloudProgress.active) {
+    // A rejected first lookup has no session owner to check on resume.
+    // Retire its tasks even if loading the replacement identity fails.
+    if (!previous) void cloudQueue.cancel();
+    else cloudQueue.pause(true);
+  }
   identityReload = (async () => {
     try {
       await refreshVoiceStatus(true);
-      const voices = await fetchCloudVoices();
+      const voices = calm
+        ? await fetchCalmVoice(true)
+        : await fetchCloudVoices();
       // Never replay queued text against a different identity.
-      if (previous && previous !== voices.owner && VOICE.cloudProgress.active)
+      if (previous !== voices.owner && VOICE.cloudProgress.active)
         void cloudQueue.cancel();
     } catch (error) {
       VOICE.generationError = cloudErrorMessage(error);
@@ -591,7 +665,9 @@ export function generationBlocked(source: GenerationSource | null) {
   return voiceOperationActive();
 }
 
+let calmSession: BptimerCloudVoice | null = null;
 let cloudSession: BptimerVoices | null = null;
+let sessionOwner: string | null = null;
 let cloudEpoch = 0;
 
 // A managed phrase can acquire its catalog ID while its original task is still queued.
@@ -604,6 +680,8 @@ const cloudQueue = createCloudQueue({
     if (started) {
       operationRevision++;
       cloudSession = null;
+      calmSession = null;
+      sessionOwner = null;
       cloudEpoch = voiceEpoch;
       VOICE.generationError = null;
       VOICE.generationSummary = null;
@@ -619,6 +697,8 @@ const cloudQueue = createCloudQueue({
         VOICE.generationPhase === "cancelling" ? "cancelled" : "done";
       VOICE.generationError = progress.error;
       cloudSession = null;
+      calmSession = null;
+      sessionOwner = null;
       materializedKeys = {};
     }
   },
@@ -643,6 +723,33 @@ export type CloudInput = {
   /** Only managed phrases need a deferred catalog upsert. */
   materialize?: () => Promise<string | null>;
 };
+
+async function speechTarget(providerId: string, language: BptimerLanguage) {
+  if (providerId === CLOUD_CALM) {
+    const voice = (calmSession ??= await fetchCalmVoice());
+    if (!voice.languages.includes(language)) {
+      throw {
+        code: "missing_voice",
+        message: t("voice.cloud.calmUnavailable"),
+      };
+    }
+    return { owner: voice.owner, revision: voice.revision };
+  }
+  const voices = (cloudSession ??= await fetchCloudVoices());
+  const personal = providerId === CLOUD_PERSONAL;
+  const revision = personal
+    ? voices.personal?.revision
+    : voices.presets.find((p) => p.language === language)?.revision;
+  if (!revision) {
+    throw {
+      code: "missing_voice",
+      message: personal
+        ? t("voice.cloud.registerFirst")
+        : missingPreset(voices, language),
+    };
+  }
+  return { owner: voices.owner, revision };
+}
 
 export async function generateCloud(
   inputs: readonly CloudInput[],
@@ -680,20 +787,15 @@ export async function generateCloud(
           )
             return null;
           const speech = bptimerSpeech(phrase, locale);
-          const voices = (cloudSession ??= await fetchCloudVoices());
-          const revision =
-            input.providerId === CLOUD_PERSONAL
-              ? voices.personal?.revision
-              : voices.presets.find((p) => p.language === speech.language)
-                  ?.revision;
-          if (!revision)
-            throw {
-              code: "missing_voice",
-              message:
-                input.providerId === CLOUD_PERSONAL
-                  ? t("voice.cloud.registerFirst")
-                  : missingPreset(voices, speech.language),
-            };
+          const { owner, revision } = await speechTarget(
+            input.providerId,
+            speech.language,
+          );
+          sessionOwner ??= owner;
+          if (sessionOwner !== owner) {
+            void cloudQueue.cancel();
+            throw changedVoice();
+          }
           if (cancelled()) return null;
           if (cloudEpoch !== voiceEpoch) throw changedVoice();
           // Keep one seed for all retries, including a resumed task.
@@ -705,7 +807,7 @@ export async function generateCloud(
           const result = await commands.voiceBptimerGenerate({
             phraseId,
             providerId: input.providerId,
-            owner: voices.owner,
+            owner,
             revision,
             priority,
             ...speech,
@@ -713,10 +815,30 @@ export async function generateCloud(
           });
           if (result.status === "error") {
             if (
+              input.providerId === CLOUD_CALM &&
+              result.error.code === "tts_disabled"
+            ) {
+              VOICE.calmDisabled = true;
+              VOICE.calmVoice = null;
+              calmSession = null;
+              throw {
+                code: "calm_unavailable",
+                message: t("voice.cloud.calmUnavailable"),
+              };
+            }
+            if (
+              result.error.code === "voice_changed" &&
+              input.providerId === CLOUD_CALM
+            ) {
+              // A service revision change says nothing about personal audio.
+              calmSession = null;
+              VOICE.calmVoice = null;
+              await fetchCalmVoice(true).catch(() => {});
+            } else if (
               result.error.code === "voice_changed" ||
               result.error.code === "unauthorized"
             ) {
-              await reloadCloudIdentity();
+              await reloadCloudIdentity(input.providerId === CLOUD_CALM);
             }
             throw result.error;
           }

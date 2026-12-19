@@ -21,7 +21,10 @@
     voiceErrorMessage,
   } from "$lib/stores/voice-store.svelte";
   import { classifyOrphanPhrases, collectVoicePhraseRefs } from "$lib/voice/gc";
-  import { isCloudGeneration } from "$lib/voice/generation-source";
+  import {
+    cloudNoticeKey,
+    isCloudGeneration,
+  } from "$lib/voice/generation-source";
   import { parseManagedPhraseName } from "$lib/voice/phrase-key";
   import { buildVoiceGcViews } from "$lib/voice/view";
   import {
@@ -48,7 +51,9 @@
   const source = $derived(savedGenerationSource());
   const blocked = $derived(defaultVoiceProblem());
   const cloudNotice = $derived(
-    isCloudGeneration(source) ? t("voice.cloud.sendNotice") : undefined,
+    isCloudGeneration(source)
+      ? t(cloudNoticeKey(source.providerId))
+      : undefined,
   );
 
   let query = $state("");

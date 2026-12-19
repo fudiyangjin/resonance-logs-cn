@@ -134,6 +134,7 @@ fn api_builder() -> Builder<tauri::Wry> {
         voice::commands::voice_update_phrase,
         voice::commands::voice_delete_phrase,
         voice::commands::voice_generate,
+        voice::bptimer::voice_bptimer_cloud_voice,
         voice::bptimer::voice_bptimer_voices,
         voice::bptimer::voice_bptimer_upload,
         voice::bptimer::voice_bptimer_delete,

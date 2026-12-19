@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** 可以在关键时刻用语音提醒你：蒂娜 CD 好了、易伤快掉了、Boss 要放大招了、匹配成功待确认……不用一直盯着浮窗。
 
-新安装的应用默认使用**云端语音**中的 **{{ui:voice.cloud.preset}}**，联网即可生成，无需下载模型或填写密钥。升级后会保留你原来选择的音色。生成和云端试听时，应用会把播报文本发送到云端。战斗中直接播放保存在本机的音频。
+新安装默认使用 **{{ui:voice.cloud.calm}}**，联网即可生成。音色由服务指定，不能手动更换。生成或试听时，文本会发送给第三方 AI 语音服务。升级会保留原来的选择。战斗中直接播放本机音频。
 
 ## 工作方式
 
@@ -14,9 +14,9 @@
 ## 快速开始
 
 1. 在 **{{ui:voice.tabs.overview}}** 中打开 **{{ui:voice.overview.enabled}}**，调整音量。
-2. 使用默认的 **{{ui:voice.cloud.preset}}** 时，直接进入下一步。若要更换音色，请在 **{{ui:voice.tabs.voices}}** 中选择。仅使用本地模型生成时，才需要在 **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** 中选择下载源并点 **{{ui:voice.model.install}}**。
+2. 使用默认的 **{{ui:voice.cloud.calm}}** 时，直接进入下一步。若要更换音色，请在 **{{ui:voice.tabs.voices}}** 中选择。仅使用本地模型生成时，才需要在 **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** 中选择下载源并点 **{{ui:voice.model.install}}**。
 3. 到功能页绑定一条播报（见下文）。
-4. 回到 **{{ui:voice.tabs.overview}}**，点 **{{ui:voice.bindings.generateMissing}}**。使用云端预置的播报会直接开始生成，无需再次确认。
+4. 回到 **{{ui:voice.tabs.overview}}**，点 **{{ui:voice.bindings.generateMissing}}** 即可开始生成。
 5. 点 **{{ui:voice.bindings.tryPlay}}** 试听，没问题就可以进游戏了。
 
 ![播报总开关与音量](../../../shared/img/voice/v0.4/overview.zh-CN.png)

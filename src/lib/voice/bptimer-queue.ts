@@ -115,6 +115,7 @@ export function createCloudQueue(hooks: {
               "rate_limited",
               "voice_changed",
               "tts_disabled",
+              "calm_unavailable",
             ].includes(code);
             if (shouldPause) {
               progress.paused = true;

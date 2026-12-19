@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** can alert you by voice at key moments: Tina's CD is ready, a vulnerability debuff is about to fall off, the Boss is about to use its big attack, a match has been found and needs confirming... so you don't have to keep staring at the overlays.
 
-New installations use **{{ui:voice.cloud.preset}}** under **Cloud speech** by default. You need an internet connection, but no model download or API key. Updates keep your existing voice selection. When you generate or preview cloud speech, the app sends the text to the cloud. Combat playback uses audio saved on your device.
+New installations use **{{ui:voice.cloud.calm}}**. The service chooses the voice. Generation and previews send text to a third-party AI speech service. Updates keep your selection. Combat playback uses local files.
 
 ## How it works
 
@@ -14,9 +14,9 @@ Voice announcements take two steps:
 ## Quick start
 
 1. In **{{ui:voice.tabs.overview}}**, turn on **{{ui:voice.overview.enabled}}** and adjust the volume.
-2. If you use **{{ui:voice.cloud.preset}}**, skip to the next step. You can switch voices in **{{ui:voice.tabs.voices}}**. Only local generation requires a model download. For that option, open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source and click **{{ui:voice.model.install}}**.
+2. If you use **{{ui:voice.cloud.calm}}**, skip to the next step. You can switch voices in **{{ui:voice.tabs.voices}}**. Only local generation requires a model download. For that option, open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source and click **{{ui:voice.model.install}}**.
 3. Bind an announcement on a feature page (see below).
-4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}**. Generation starts immediately for announcements using cloud presets, with no additional confirmation.
+4. Return to **{{ui:voice.tabs.overview}}** and click **{{ui:voice.bindings.generateMissing}}** to start.
 5. Click **{{ui:voice.bindings.tryPlay}}** to listen. If it sounds right, you're ready to play.
 
 ![Broadcast switch and volume](../../../shared/img/voice/v0.4/overview.en-US.png)

@@ -327,7 +327,7 @@ impl VoiceService {
     }
 
     pub async fn status(&self, force_refresh: bool) -> VoiceStatus {
-        let catalog = self.inner.catalog.lock().clone();
+        let catalog = self.accessible_catalog();
         let operation = self.inner.operation.state();
         let generation = operation.generation_state();
         let model_version = catalog.installed_model_version.clone();

@@ -590,6 +590,14 @@ async voiceGenerate(request: VoiceGenerateRequestDto) : Promise<Result<Generatio
     else return { status: "error", error: e  as any };
 }
 },
+async voiceBptimerCloudVoice(refresh: boolean) : Promise<Result<BptimerCloudVoice, VoiceCommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_cloud_voice", { refresh }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async voiceBptimerVoices() : Promise<Result<BptimerVoices, VoiceCommandError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("voice_bptimer_voices") };
@@ -1010,6 +1018,7 @@ maxHp: number | null;
 isDead: boolean }
 export type BossMonsterIdsResult = { ids: number[] }
 export type BossSummaryDto = { monsterId: number; maxHp: number | null; isDefeated: boolean }
+export type BptimerCloudVoice = { owner: string; revision: string; languages: BptimerLanguage[] }
 export type BptimerGenerateRequest = { phraseId: string; providerId: string; owner: string; revision: string; priority: BptimerPriority; language: BptimerLanguage; mode: BptimerMode; spokenText?: string | null; seed?: number | null }
 export type BptimerGenerated = { phrase: VoicePhraseMeta; asset: VoiceAssetMeta }
 export type BptimerLanguage = "zh" | "ja" | "en"

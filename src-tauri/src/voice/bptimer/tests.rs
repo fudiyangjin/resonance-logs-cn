@@ -59,6 +59,7 @@ fn scope_cleanup_skips_recordings_and_other_sources() {
     let f = |owner: &str, rev: &str| library::fingerprint(PERSONAL, owner, rev);
     let current = f("u1", "r1");
     assert_ne!(current, library::fingerprint(PRESET, "u1", "r1"));
+    assert_ne!(current, library::fingerprint(CLOUD, "u1", "r1"));
     for (id, provider, fp) in [
         ("current", PERSONAL, current.clone()),
         ("other", PERSONAL, f("u2", "r1")),
@@ -66,6 +67,7 @@ fn scope_cleanup_skips_recordings_and_other_sources() {
         ("preset", PRESET, current.clone()),
         ("custom", "http1", current.clone()),
         ("imported", "http1", current.clone()),
+        ("calm", CLOUD, library::fingerprint(CLOUD, "u1", "r1")),
     ] {
         let mut a = stub(id, id, provider, &fp);
         if id == "imported" {
@@ -80,7 +82,7 @@ fn scope_cleanup_skips_recordings_and_other_sources() {
     assert_eq!(library::purge(&mut c, Some(&current)).len(), 2);
     assert!(c.phrases[1..3].iter().all(|p| p.active_asset_id.is_none()));
     assert_eq!(library::purge(&mut c, None).len(), 1);
-    assert_eq!(c.assets.len(), 3);
+    assert_eq!(c.assets.len(), 4);
     let tmp = tempfile::tempdir().unwrap();
     catalog::save_catalog(tmp.path(), &c).unwrap();
     let mut c = catalog::load_catalog(tmp.path()).unwrap();
@@ -89,8 +91,77 @@ fn scope_cleanup_skips_recordings_and_other_sources() {
     let p = c.phrases[0].clone();
     c.phrases[0].text = "changed".into();
     assert!(library::stage(&mut c, &p, stub("x", &p.id, PERSONAL, &current)).is_err());
-    assert_eq!(c.assets.len(), 3);
+    assert_eq!(c.assets.len(), 4);
 }
+#[test]
+fn identity_suspension_keeps_files_and_requires_the_original_personal_fingerprint() {
+    use crate::voice::playback::catalog_audio_ref;
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let fp = library::fingerprint(PERSONAL, "owner1", "rev1");
+    let mut catalog = VoiceCatalog::default();
+    for (id, provider) in [
+        ("active", PERSONAL),
+        ("previous", PERSONAL),
+        ("preset", PRESET),
+        ("cloud", CLOUD),
+    ] {
+        catalog.assets.push(stub(id, id, provider, &fp));
+        catalog.phrases.push(phrase_stub(id, Some(id)));
+        import::write_pcm16_wav(&catalog::asset_wav_path(root, id, id), &[100; 80], 24_000)
+            .unwrap();
+    }
+    let path = catalog::asset_wav_path(root, "active", "active");
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(library::personal_access(&mut catalog, None));
+    assert!(!library::personal_access(&mut catalog, None));
+    catalog::save_catalog(root, &catalog).unwrap();
+    let mut catalog = catalog::load_catalog(root).unwrap();
+    assert!(catalog_audio_ref(&catalog, "active").is_none());
+    assert!(catalog_audio_ref(&catalog, "previous").is_none());
+    assert!(catalog_audio_ref(&catalog, "preset").is_some());
+    assert!(catalog_audio_ref(&catalog, "cloud").is_some());
+
+    // A valid worker response for the replacement account may contain no
+    // voice at all, or a personal voice with the very same revision.
+    assert!(library::purge(&mut catalog, None).is_empty());
+    for invalid in [
+        library::fingerprint(PERSONAL, "owner2", "rev1"),
+        library::fingerprint(PERSONAL, "owner1", "rev2"),
+    ] {
+        assert!(library::purge(&mut catalog, Some(&invalid)).is_empty());
+        assert!(!library::personal_access(&mut catalog, Some(&invalid)));
+    }
+    assert!(catalog_audio_ref(&catalog, "previous").is_none());
+    assert_eq!(catalog.assets.len(), 4);
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
+    assert!(library::personal_access(&mut catalog, Some(&fp)));
+    assert!(catalog_audio_ref(&catalog, "active").is_some());
+    assert!(catalog_audio_ref(&catalog, "previous").is_some());
+}
+
+#[test]
+fn retry_after_a_failed_suspension_saves_the_inactive_asset() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let fp = library::fingerprint(PERSONAL, "owner", "rev");
+    let mut catalog = VoiceCatalog::default();
+    catalog.assets.push(stub("wav", "phrase", PERSONAL, &fp));
+    catalog.phrases.push(phrase_stub("phrase", Some("wav")));
+    catalog::save_catalog(root, &catalog).unwrap();
+
+    let first = library::suspension_snapshot(&mut catalog).unwrap();
+    assert!(catalog::save_catalog(&root.join("missing"), &first).is_err());
+    assert!(catalog.phrases[0].active_asset_id.is_none());
+
+    let retry = library::suspension_snapshot(&mut catalog).unwrap();
+    catalog::save_catalog(root, &retry).unwrap();
+    let reloaded = catalog::load_catalog(root).unwrap();
+    assert!(reloaded.phrases[0].active_asset_id.is_none());
+    assert_eq!(reloaded.assets.len(), 1);
+    assert!(library::suspension_snapshot(&mut VoiceCatalog::default()).is_none());
+}
+
 #[test]
 fn references_are_length_checked_and_reencoded_to_pcm16() {
     let tmp = tempfile::tempdir().unwrap();
@@ -110,6 +181,8 @@ fn references_are_length_checked_and_reencoded_to_pcm16() {
 }
 #[test]
 fn limits_and_stable_fingerprints() {
+    assert!(reject_builtin(CLOUD).is_err());
+    assert_eq!(selector(CLOUD).unwrap(), "cloud");
     assert!(reject_builtin(PERSONAL).is_err());
     assert!(reject_builtin(PRESET).is_err());
     assert!(reject_builtin("http1").is_ok());
@@ -144,6 +217,125 @@ fn limits_and_stable_fingerprints() {
     empty.check_change("u1", "new").unwrap();
     assert!(empty.check_change("u2", "new").is_err());
 }
+#[tokio::test]
+async fn cloud_metadata_is_independent_and_checked_by_identity_revision_and_language() {
+    let doc = br#"{"owner":"u1","revision":"r1","languages":["zh","ja","en"]}"#;
+    let (base, server) = serve_sequence(vec![
+        reply("200 OK", "application/json", doc),
+        reply("404 Not Found", "application/json", b"{}"),
+    ]);
+    let api = client(&base);
+    assert_eq!(
+        api.endpoints.tts_cloud_voice(),
+        format!("{base}/v1/tts/voices/cloud")
+    );
+    let mut info = api.cloud_voice("fixture").await.unwrap();
+    assert!(api.known.lock().is_none());
+    let mut s = speech(BptimerLanguage::Ja, "テスト");
+    assert!(info.check("u1", &s).is_err());
+    s.voice = selector(CLOUD).unwrap();
+    info.check("u1", &s).unwrap();
+    assert!(info.check("other", &s).is_err());
+    info.revision = "r2".into();
+    assert!(info.check("u1", &s).is_err());
+    info.revision = "r1".into();
+    info.languages = vec![BptimerLanguage::En];
+    assert!(info.check("u1", &s).is_err());
+    info.languages.push(BptimerLanguage::En);
+    assert!(info.validate().is_err());
+    let text = "あ".repeat(161);
+    s.text = &text[..480];
+    s.validate().unwrap();
+    s.text = &text;
+    assert!(s.validate().is_err());
+    assert_eq!(
+        api.cloud_voice("fixture").await.unwrap_err().code(),
+        "tts_disabled"
+    );
+    server.join().unwrap();
+}
+
+#[tokio::test]
+async fn cloud_retries_only_confirmed_busy_responses_and_validates_the_wav() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("calm.wav");
+    import::write_pcm16_wav(&path, &vec![1000; 24_000 * 7], 24_000).unwrap();
+    let wav = std::fs::read(&path).unwrap();
+    let busy = reply(
+        "429 Too Many Requests",
+        "application/json",
+        br#"{"code":"tts_busy"}"#,
+    );
+    let good = reply("200 OK", "audio/wav\r\nx-revision: r1", &wav);
+    let mut s = speech(BptimerLanguage::Zh, "护盾");
+    s.voice = "cloud";
+    let cancel = CancellationToken::new();
+    let (base, server) = serve_sequence(vec![busy.clone(), busy.clone(), good]);
+    let bytes = client(&base).speak("fixture", &s, &cancel).await.unwrap();
+    assert_eq!(bytes, wav);
+    let info = http_tts::save_bptimer_clip(bytes, tmp.path().join("saved.wav"))
+        .await
+        .unwrap();
+    assert_eq!((info.sample_rate, info.duration_sec), (24_000, 7.0));
+    server.join().unwrap();
+    // Each fixture closes after the expected number of requests. An extra
+    // attempt would produce a transport error instead of the expected code.
+    for (replies, expected) in [
+        (vec![busy; 3], "rate_limited"),
+        (
+            vec![reply(
+                "429 Too Many Requests",
+                "application/json",
+                br#"{"code":"rate_limited"}"#,
+            )],
+            "rate_limited",
+        ),
+        (
+            vec![reply("502 Bad Gateway", "application/json", b"{}")],
+            "unavailable",
+        ),
+        (
+            vec![reply("503 Unavailable", "application/json", b"{}")],
+            "unavailable",
+        ),
+        (
+            vec![reply("504 Gateway Timeout", "application/json", b"{}")],
+            "unavailable",
+        ),
+        (
+            vec![reply(
+                "422 Unprocessable Entity",
+                "application/json",
+                br#"{"code":"tts_budget"}"#,
+            )],
+            "tts_budget",
+        ),
+    ] {
+        let (base, server) = serve_sequence(replies);
+        let err = client(&base)
+            .speak("fixture", &s, &cancel)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code(), expected);
+        server.join().unwrap();
+    }
+    let mut bad_rate = wav.clone();
+    bad_rate[24..28].copy_from_slice(&44_100u32.to_le_bytes());
+    let mut too_long = wav.clone();
+    too_long.extend_from_slice(&[0, 0]);
+    for (kind, body) in [
+        ("audio/wav", wav.as_slice()),
+        ("audio/wav\r\nx-revision: r2", &wav),
+        ("audio/wav\r\nx-revision: r1", &bad_rate),
+        ("audio/wav\r\nx-revision: r1", &wav[..wav.len() - 2]),
+        ("audio/wav\r\nx-revision: r1", &too_long),
+    ] {
+        let (base, server) = serve_sequence(vec![reply("200 OK", kind, body)]);
+        assert!(client(&base).speak("fixture", &s, &cancel).await.is_err());
+        server.join().unwrap();
+    }
+}
+
 #[tokio::test]
 async fn missing_cloud_route_stops_a_batch_on_old_servers() {
     let (base, server) = serve_sequence(vec![reply("404 Not Found", "application/json", b"{}")]);
@@ -214,6 +406,141 @@ async fn rejects_redirects_cancels_and_preserves_retry_status() {
     ));
 }
 
+fn read_loopback(socket: &mut std::net::TcpStream) -> (String, Vec<u8>) {
+    socket
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    let mut request = vec![];
+    let mut buf = [0; 8192];
+    loop {
+        let n = socket.read(&mut buf).unwrap();
+        assert!(n > 0);
+        request.extend_from_slice(&buf[..n]);
+        if let Some(i) = request.windows(4).position(|w| w == b"\r\n\r\n") {
+            let head = String::from_utf8(request[..i].to_vec())
+                .unwrap()
+                .to_ascii_lowercase();
+            let len = head
+                .lines()
+                .find_map(|l| l.strip_prefix("content-length: ")?.parse::<usize>().ok())
+                .unwrap_or(0);
+            if request.len() >= i + 4 + len {
+                return (head, request.split_off(i + 4));
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn cloud_round_trip_survives_offline_worker_and_preserves_personal_catalog() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let path = catalog::asset_wav_path(root, "personal", "old");
+    import::write_pcm16_wav(&path, &[500; 7200], 24_000).unwrap();
+    let personal = std::fs::read(&path).unwrap();
+    let mut catalog = VoiceCatalog::default();
+    catalog.phrases.push(phrase_stub("personal", Some("old")));
+    let phrase = phrase_stub("new_phrase", None);
+    catalog.phrases.push(phrase.clone());
+    catalog.assets.push(stub(
+        "old",
+        "personal",
+        PERSONAL,
+        &library::fingerprint(PERSONAL, "u1", "p1"),
+    ));
+    catalog::save_catalog(root, &catalog).unwrap();
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let audio = personal.clone();
+    let server = thread::spawn(move || {
+        for step in 0..7 {
+            let (mut socket, _) = listener.accept().unwrap();
+            let (head, body) = read_loopback(&mut socket);
+            let auth = if step == 0 { "expired" } else { "fixture" };
+            assert!(head.contains(&format!("authorization: bearer {auth}")));
+            let response = match step {
+                0 => {
+                    assert!(head.starts_with("get /v1/tts/voices/cloud "));
+                    reply("401 Unauthorized", "application/json", b"{}")
+                }
+                1..=3 => {
+                    assert!(head.starts_with("get /v1/tts/voices "));
+                    reply("503 Unavailable", "application/json", b"{}")
+                }
+                4 => {
+                    assert!(head.starts_with("get /v1/tts/voices/cloud "));
+                    reply(
+                        "200 OK",
+                        "application/json",
+                        br#"{"owner":"u1","revision":"r1","languages":["zh","ja","en"]}"#,
+                    )
+                }
+                _ => {
+                    assert!(head.starts_with("post /v1/tts "));
+                    let request: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                    assert_eq!(
+                        request,
+                        serde_json::json!({
+                            "voice": "cloud", "language": "zh", "text": "护盾",
+                            "priority": "interactive", "seed": 42, "mode": "short", "revision": "r1"
+                        })
+                    );
+                    if step == 5 {
+                        reply(
+                            "429 Too Many Requests",
+                            "application/json",
+                            br#"{"code":"tts_busy"}"#,
+                        )
+                    } else {
+                        reply("200 OK", "audio/wav\r\nx-revision: r1", &audio)
+                    }
+                }
+            };
+            socket.write_all(&response).unwrap();
+        }
+    });
+    let api = client(&base);
+    assert_eq!(
+        api.cloud_voice("expired").await.unwrap_err().code(),
+        "unauthorized"
+    );
+    assert_eq!(
+        api.voices("fixture", None).await.unwrap_err().code(),
+        "unavailable"
+    );
+    let info = api.cloud_voice("fixture").await.unwrap();
+    let mut request = speech(BptimerLanguage::Zh, "护盾");
+    request.voice = selector(CLOUD).unwrap();
+    info.check("u1", &request).unwrap();
+    let wav = api
+        .speak("fixture", &request, &CancellationToken::new())
+        .await
+        .unwrap();
+    server.join().unwrap();
+
+    let mut catalog = catalog::load_catalog(root).unwrap();
+    let fp = library::fingerprint(CLOUD, &info.owner, &info.revision);
+    let asset = stub("calm", &phrase.id, CLOUD, &fp);
+    let output = catalog::asset_wav_path(root, &phrase.id, &asset.id);
+    http_tts::save_bptimer_clip(wav, output.clone())
+        .await
+        .unwrap();
+    let (_, replaced) = library::stage(&mut catalog, &phrase, asset).unwrap();
+    assert!(replaced.is_empty());
+    catalog::save_catalog(root, &catalog).unwrap();
+    let saved = catalog::load_catalog(root).unwrap();
+    assert_eq!(saved.phrases[0].active_asset_id.as_deref(), Some("old"));
+    assert_eq!(saved.phrases[1].active_asset_id.as_deref(), Some("calm"));
+    assert_eq!(std::fs::read(path).unwrap(), personal);
+    assert_eq!(
+        crate::voice::audio::read_wav_info(&output)
+            .unwrap()
+            .sample_rate,
+        24_000
+    );
+}
+
 #[tokio::test]
 async fn upload_list_generate_and_delete_over_loopback() {
     let tmp = tempfile::tempdir().unwrap();
@@ -230,28 +557,7 @@ async fn upload_list_generate_and_delete_over_loopback() {
         let deleted = br#"{"owner":"u1","presets":[],"personal":null}"#;
         for action in 0..6 {
             let (mut socket, _) = listen.accept().unwrap();
-            socket
-                .set_read_timeout(Some(Duration::from_secs(3)))
-                .unwrap();
-            let mut data_in = vec![];
-            let mut buf = [0; 8192];
-            let (head, body) = loop {
-                let n = socket.read(&mut buf).unwrap();
-                assert!(n > 0);
-                data_in.extend_from_slice(&buf[..n]);
-                if let Some(i) = data_in.windows(4).position(|w| w == b"\r\n\r\n") {
-                    let head = String::from_utf8(data_in[..i].to_vec())
-                        .unwrap()
-                        .to_ascii_lowercase();
-                    let len = head
-                        .lines()
-                        .find_map(|l| l.strip_prefix("content-length: ")?.parse::<usize>().ok())
-                        .unwrap_or(0);
-                    if data_in.len() >= i + 4 + len {
-                        break (head, &data_in[i + 4..]);
-                    }
-                }
-            };
+            let (head, body) = read_loopback(&mut socket);
             assert!(head.contains("authorization: bearer fixture"));
             let out = match action {
                 0 => {
@@ -266,7 +572,7 @@ async fn upload_list_generate_and_delete_over_loopback() {
                 }
                 2..=4 => {
                     assert!(head.starts_with("post /v1/tts "));
-                    let v: serde_json::Value = serde_json::from_slice(body).unwrap();
+                    let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
                     assert_eq!(v["language"], ["zh", "ja", "en"][action - 2]);
                     assert_eq!(v["mode"], "short");
                     assert_eq!(v["priority"], "interactive");

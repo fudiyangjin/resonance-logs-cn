@@ -27,7 +27,10 @@
     describeOutcome,
     generateTargets,
   } from "$lib/voice/voice-actions.svelte";
-  import { isCloudGeneration } from "$lib/voice/generation-source";
+  import {
+    cloudNoticeKey,
+    isCloudGeneration,
+  } from "$lib/voice/generation-source";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
   /** Digits the preview counts, one per second like a real countdown. */
@@ -143,7 +146,7 @@
       >
       {#if isCloudGeneration(source)}
         <span class="text-muted-foreground text-xs"
-          >{t("voice.cloud.sendNotice")}</span
+          >{t(cloudNoticeKey(source.providerId))}</span
         >
       {/if}
       <span class="text-muted-foreground text-xs">

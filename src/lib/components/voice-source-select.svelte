@@ -11,6 +11,7 @@
   import type { VoiceBindingGenerationSource } from "$lib/settings-store";
   import { VOICE } from "$lib/stores/voice-store.svelte";
   import {
+    CLOUD_CALM,
     CLOUD_PERSONAL,
     CLOUD_PRESET,
     decodeBindingSource,
@@ -57,6 +58,13 @@
         {/each}
       </optgroup>
       <optgroup label={t("voice.cloud.title")}>
+        <option
+          disabled={VOICE.calmDisabled}
+          value={encodeBindingSource({
+            mode: "http",
+            providerId: CLOUD_CALM,
+          })}>{t("voice.cloud.calm")}</option
+        >
         <option
           disabled={VOICE.cloudVoices?.presets.length === 0}
           value={encodeBindingSource({

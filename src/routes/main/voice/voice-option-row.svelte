@@ -33,11 +33,13 @@
 </script>
 
 <div
-  class="flex items-center gap-3 rounded-lg border p-3 transition-colors {selected
+  class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-3 transition-colors {selected
     ? 'border-primary bg-primary/5'
     : 'border-border/60 bg-background/50'}"
 >
-  <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+  <label
+    class="flex min-w-0 flex-[1_1_16rem] cursor-pointer items-center gap-3"
+  >
     <input
       type="radio"
       name="voice-default"
@@ -59,13 +61,16 @@
           </span>
         {/if}
       </span>
-      <span class="text-muted-foreground block truncate text-xs"
+      <span
+        class="text-foreground/75 block text-xs leading-relaxed wrap-anywhere"
         >{subtitle}</span
       >
       {@render children?.()}
     </span>
   </label>
   {#if actions}
-    <div class="flex shrink-0 items-center gap-2">{@render actions()}</div>
+    <div class="ml-auto flex max-w-full flex-wrap items-center gap-2">
+      {@render actions()}
+    </div>
   {/if}
 </div>

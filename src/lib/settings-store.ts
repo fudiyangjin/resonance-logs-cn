@@ -9,7 +9,7 @@ import {
 import trackedCastPresets from "./config/tracked_casts.json";
 import dutySkillsRaw from "./config/duty_skills.json";
 import { RuneStore } from "@tauri-store/svelte";
-import { CLOUD_PRESET } from "./voice/generation-source";
+import { CLOUD_CALM } from "./voice/generation-source";
 import {
   createDefaultSkillCdRegion,
   type SkillCdLayout,
@@ -437,7 +437,7 @@ export function createDefaultVoiceSettings(): VoiceSettingsConfig {
     queuePolicy: "dropLowPriority",
     alertConfigs: {},
     selectedProfileId: null,
-    selectedHttpProviderId: CLOUD_PRESET,
+    selectedHttpProviderId: CLOUD_CALM,
     selectedSource: "http",
     generationBackend: "auto",
     modelDownloadSource: "auto",

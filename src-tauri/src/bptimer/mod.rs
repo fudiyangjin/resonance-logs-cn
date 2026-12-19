@@ -78,6 +78,10 @@ impl Endpoints {
         format!("{}/voices", self.tts())
     }
 
+    pub fn tts_cloud_voice(&self) -> String {
+        format!("{}/cloud", self.tts_voices())
+    }
+
     pub fn tts_voice(&self) -> String {
         format!("{}/voice", self.tts())
     }

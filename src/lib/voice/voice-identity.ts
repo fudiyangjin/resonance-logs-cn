@@ -21,6 +21,7 @@ import type {
   VoiceSettingsConfig,
 } from "$lib/settings-store";
 import {
+  CLOUD_CALM,
   CLOUD_PERSONAL,
   CLOUD_PRESET,
   type CloneDraft,
@@ -169,6 +170,7 @@ export type VoiceLabelKey =
   | "voice.voices.label.preset"
   | "voice.voices.label.clone"
   | "voice.voices.label.fineTuned"
+  | "voice.cloud.calm"
   | "voice.cloud.preset"
   | "voice.cloud.personal"
   | "voice.voices.label.http"
@@ -237,6 +239,8 @@ export function createVoiceLookup(
               })
             : removed();
         case "http": {
+          if (voice.providerId === CLOUD_CALM)
+            return translate("voice.cloud.calm");
           if (voice.providerId === CLOUD_PRESET)
             return translate("voice.cloud.preset");
           if (voice.providerId === CLOUD_PERSONAL)

@@ -26,6 +26,7 @@ pub(super) const PREVIEW_PRIORITY: u8 = 255;
 pub(super) enum CueAudioRef {
     CatalogAsset {
         asset_id: String,
+        personal: bool,
     },
     BundledPrompt {
         key: String,
@@ -45,6 +46,7 @@ impl CueAudioRef {
             | VoiceAssetSource::Imported { .. }
             | VoiceAssetSource::Http { .. } => Self::CatalogAsset {
                 asset_id: asset.id.clone(),
+                personal: super::bptimer::is_personal(&asset.source),
             },
         }
     }
@@ -116,6 +118,17 @@ pub(super) fn catalog_audio_ref(
     Some(CueAudioRef::from_asset(asset))
 }
 
+fn preview_audio_ref(
+    catalog: &models::VoiceCatalog,
+    phrase_id: &str,
+    asset_id: &str,
+) -> Option<CueAudioRef> {
+    catalog.phrases.iter().find(|phrase| {
+        phrase.id == phrase_id && phrase.active_asset_id.as_deref() == Some(asset_id)
+    })?;
+    catalog_audio_ref(catalog, phrase_id)
+}
+
 impl VoiceService {
     pub(super) fn cue_audio_ref(&self, phrase_id: &str) -> Option<CueAudioRef> {
         let catalog = self.inner.catalog.lock();
@@ -128,7 +141,10 @@ impl VoiceService {
         audio_ref: CueAudioRef,
     ) -> Option<PathBuf> {
         match audio_ref {
-            CueAudioRef::CatalogAsset { asset_id } => {
+            CueAudioRef::CatalogAsset { asset_id, personal } => {
+                if personal && self.inner.bptimer.previous_identity_revoked() {
+                    return None;
+                }
                 let path = catalog::asset_wav_path(&self.inner.voice_root, phrase_id, &asset_id);
                 path.is_file().then_some(path)
             }
@@ -300,16 +316,14 @@ impl VoiceService {
     }
 
     pub fn preview_asset(&self, phrase_id: &PhraseId, asset_id: &AssetId) -> VoiceResult<()> {
-        let catalog = self.inner.catalog.lock();
-        let Some(asset) = catalog
-            .assets
-            .iter()
-            .find(|asset| asset.id == asset_id.as_str() && asset.phrase_id == phrase_id.as_str())
-        else {
-            return Err(VoiceError::not_found("voice asset", asset_id.to_string()));
-        };
-        let audio_ref = CueAudioRef::from_asset(asset);
-        drop(catalog);
+        // Like cues and same-slot fallbacks, previews must only resolve the
+        // active clip. A suspended personal WAV remains on disk by design.
+        let audio_ref = preview_audio_ref(
+            &self.inner.catalog.lock(),
+            phrase_id.as_str(),
+            asset_id.as_str(),
+        )
+        .ok_or_else(|| VoiceError::not_found("voice asset", asset_id.to_string()))?;
         let Some(wav_path) = self.audio_ref_wav_path(phrase_id.as_str(), audio_ref) else {
             return Err(VoiceError::not_found("asset WAV", asset_id.to_string()));
         };
@@ -346,6 +360,29 @@ mod tests {
             updated_at_ms,
             ..phrase_stub(id, audio.then_some(asset.as_str()))
         }
+    }
+
+    #[test]
+    fn suspended_clips_cannot_be_previewed_or_used_as_same_slot_fallbacks() {
+        let mut catalog = models::VoiceCatalog {
+            phrases: vec![
+                named(
+                    "current",
+                    "custom:voice:skill:1420:ready~aaaaaaaa",
+                    false,
+                    30,
+                ),
+                named("older", "auto:voice:skill:1420:ready~bbbbbbbb", false, 10),
+            ],
+            assets: vec![asset_stub("retained", "older", 10)],
+            ..Default::default()
+        };
+        assert!(preview_audio_ref(&catalog, "older", "retained").is_none());
+        assert!(playable_candidates(&catalog, "current").is_empty());
+        assert!(tick_candidates(&catalog, &["older".into()], 1).is_empty());
+        catalog.phrases[1].active_asset_id = Some("retained".into());
+        assert!(preview_audio_ref(&catalog, "older", "retained").is_some());
+        assert_eq!(playable_candidates(&catalog, "current").len(), 1);
     }
 
     #[test]
@@ -442,6 +479,29 @@ mod tests {
     }
 
     #[test]
+    fn only_personal_refs_require_a_current_credential() {
+        let mut clip = asset_stub("saved", "phrase", 1);
+        for (provider, personal) in [
+            ("bptimer-personal", true),
+            ("bptimer-cloud", false),
+            ("bptimer-preset", false),
+            ("http_custom", false),
+        ] {
+            clip.source = VoiceAssetSource::Http {
+                provider_id: provider.into(),
+                config_fingerprint: "fingerprint".into(),
+            };
+            assert_eq!(
+                CueAudioRef::from_asset(&clip),
+                CueAudioRef::CatalogAsset {
+                    asset_id: "saved".into(),
+                    personal,
+                }
+            );
+        }
+    }
+
+    #[test]
     fn catalog_audio_ref_distinguishes_bundled_and_generated_assets() {
         let catalog = models::VoiceCatalog {
             phrases: vec![
@@ -482,6 +542,7 @@ mod tests {
             catalog_audio_ref(&catalog, "generated-phrase"),
             Some(CueAudioRef::CatalogAsset {
                 asset_id: "generated-asset".into(),
+                personal: false,
             })
         );
     }

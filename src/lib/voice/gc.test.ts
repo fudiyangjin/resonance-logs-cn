@@ -399,6 +399,20 @@ describe("silentOrphanPhrases", () => {
     ).toEqual([]);
   });
 
+  it("keeps a suspended personal clip when a binding is edited", () => {
+    const old = phrase(buffName("custom", "gained", "旧文本"));
+    old.phrase.activeAssetId = null;
+    old.asset!.source = {
+      kind: "http",
+      providerId: "bptimer-personal",
+      configFingerprint: "owner-and-revision",
+    };
+    const edited = skillView({
+      buffVoiceConfigs: { "101": { gained: bound(custom("新文本")) } },
+    });
+    expect(silentNames([old.phrase.name], [old], [edited])).toEqual([]);
+  });
+
   it("counts a phrase whose active asset is gone as silent", () => {
     const old = phrase(buffName("custom", "gained", "旧文本"));
     const dangling = { ...old, asset: null };

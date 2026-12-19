@@ -187,6 +187,8 @@ impl HttpProviderInput {
             Some(id) => HttpProviderId::parse(id)?.into_inner(),
             None => new_id("http"),
         };
+        // Applies equally to saved providers and unsaved preview drafts.
+        super::super::bptimer::reject_builtin(&id)?;
         validate_label("name", &self.name, 120)?;
         if self.secret.len() > MAX_SECRET_BYTES {
             return Err(VoiceError::validation("secret", "is too long"));
@@ -380,6 +382,12 @@ pub(super) mod tests {
         let mut existing = input("https://tts.example.com/v1");
         existing.id = Some("http_1_1".to_string());
         assert_eq!(existing.into_provider().unwrap().id, "http_1_1");
+
+        for id in ["bptimer-cloud", "bptimer-personal", "bptimer-preset"] {
+            let mut draft = input("https://tts.example.com/v1");
+            draft.id = Some(id.to_string());
+            assert!(draft.into_provider().is_err());
+        }
 
         let mut unsafe_id = input("https://tts.example.com/v1");
         unsafe_id.id = Some("../escape".to_string());

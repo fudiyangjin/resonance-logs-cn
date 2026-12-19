@@ -252,7 +252,7 @@ impl VoiceService {
     /// The active audio of `phrase_id` as stored in the catalog (normalized
     /// mono PCM16 WAV), for sharing it with another machine.
     pub fn phrase_audio(&self, phrase_id: &PhraseId) -> VoiceResult<PhraseAudio> {
-        let catalog = self.inner.catalog.lock().clone();
+        let catalog = self.accessible_catalog();
         let phrase = catalog
             .phrases
             .iter()

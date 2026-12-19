@@ -136,10 +136,9 @@ export function silentOrphanPhrases(
   refs: VoicePhraseRefs,
 ): VoicePhraseMeta[] {
   const wanted = new Set(names);
-  const assetIds = new Set(assets.map((asset) => asset.id));
+  // A suspended personal clip still owns a WAV even without an active id.
+  const recorded = new Set(assets.map((asset) => asset.phraseId));
   return classifyOrphanPhrases(phrases, assets, refs).filter(
-    (phrase) =>
-      wanted.has(phrase.name) &&
-      !(phrase.activeAssetId && assetIds.has(phrase.activeAssetId)),
+    (phrase) => wanted.has(phrase.name) && !recorded.has(phrase.id),
   );
 }

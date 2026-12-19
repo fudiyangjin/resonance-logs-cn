@@ -14,17 +14,40 @@ import type {
 export type GenerationSource = VoiceGenerateRequestDto["source"];
 
 // These reserved IDs are persisted in settings and in generated audio metadata.
+export const CLOUD_CALM = "bptimer-cloud";
 export const CLOUD_PRESET = "bptimer-preset";
 export const CLOUD_PERSONAL = "bptimer-personal";
+type CloudProvider =
+  | typeof CLOUD_CALM
+  | typeof CLOUD_PRESET
+  | typeof CLOUD_PERSONAL;
 export function isCloudProvider(
   id: string | null | undefined,
-): id is typeof CLOUD_PRESET | typeof CLOUD_PERSONAL {
-  return id === CLOUD_PRESET || id === CLOUD_PERSONAL;
+): id is CloudProvider {
+  return id === CLOUD_CALM || id === CLOUD_PRESET || id === CLOUD_PERSONAL;
+}
+
+type CloudSendNotice = "voice.cloud.calmNotice" | "voice.cloud.sendNotice";
+
+export function cloudNoticeKey(id: CloudProvider): CloudSendNotice {
+  return id === CLOUD_CALM
+    ? "voice.cloud.calmNotice"
+    : "voice.cloud.sendNotice";
+}
+
+export type CloudNotice = CloudSendNotice | "voice.cloud.batchNotice";
+
+export function mergeCloudNotice(
+  previous: CloudNotice | undefined,
+  id: CloudProvider,
+): CloudNotice {
+  const notice = cloudNoticeKey(id);
+  return previous && previous !== notice ? "voice.cloud.batchNotice" : notice;
 }
 
 export function isCloudGeneration(source: GenerationSource | null): source is {
   mode: "http";
-  providerId: typeof CLOUD_PRESET | typeof CLOUD_PERSONAL;
+  providerId: CloudProvider;
 } {
   return source?.mode === "http" && isCloudProvider(source.providerId);
 }

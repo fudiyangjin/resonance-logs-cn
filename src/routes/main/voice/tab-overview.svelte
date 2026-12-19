@@ -22,7 +22,11 @@
     overviewGroups,
     type VoiceBindingOverviewEntry,
   } from "$lib/voice/overview";
-  import { isCloudProvider } from "$lib/voice/generation-source";
+  import {
+    isCloudProvider,
+    mergeCloudNotice,
+    type CloudNotice,
+  } from "$lib/voice/generation-source";
   import { currentPhraseIndex } from "$lib/voice/sync.svelte";
   import { buildVoiceBindingView } from "$lib/voice/view";
   import {
@@ -78,12 +82,15 @@
     expected: VoiceIdentity | null;
     state: EntryVoiceState;
     ready: boolean;
-    needsCloud: boolean;
   };
 
-  const rows = $derived.by((): Row[] =>
-    listVoiceBindingOverview(buildVoiceBindingView(), currentPhraseIndex()).map(
-      (entry) => {
+  const { rows, batchNotice } = $derived.by(
+    (): { rows: Row[]; batchNotice: CloudNotice | undefined } => {
+      let batchNotice: CloudNotice | undefined;
+      const rows: Row[] = listVoiceBindingOverview(
+        buildVoiceBindingView(),
+        currentPhraseIndex(),
+      ).map((entry) => {
         // The base phrase and each per-tier row may be in a voice of
         // their own, so each part is judged against its own voice.
         const parts = entry.parts.map((part) => {
@@ -98,6 +105,14 @@
             expected,
             activeVoiceOf: lookup.activeVoiceOf,
           });
+          const voice = expected ?? defaultVoice;
+          if (
+            (state.done < state.total || state.mismatched) &&
+            voice.kind === "http" &&
+            isCloudProvider(voice.providerId)
+          ) {
+            batchNotice = mergeCloudNotice(batchNotice, voice.providerId);
+          }
           return { expected, state };
         });
         const state = mergeVoiceStates(parts.map((part) => part.state));
@@ -105,23 +120,15 @@
           parts.find((part) => part.state.mismatched)?.expected ??
           parts[0]?.expected ??
           null;
-        const needsCloud = parts.some(({ expected, state }) => {
-          const voice = expected ?? defaultVoice;
-          return (
-            (state.done < state.total || state.mismatched) &&
-            voice.kind === "http" &&
-            isCloudProvider(voice.providerId)
-          );
-        });
         return {
           entry,
           expected,
           state,
           ready: state.done >= state.total,
-          needsCloud,
         };
-      },
-    ),
+      });
+      return { rows, batchNotice };
+    },
   );
 
   const pendingRows = $derived(rows.filter((row) => !row.ready));
@@ -297,9 +304,9 @@
       </div>
     </div>
 
-    {#if rows.some((row) => row.needsCloud)}
+    {#if batchNotice}
       <p class="text-muted-foreground text-xs">
-        {t("voice.cloud.batchNotice")}
+        {t(batchNotice)}
       </p>
     {/if}
     {#if message}

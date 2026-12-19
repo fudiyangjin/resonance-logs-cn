@@ -25,7 +25,10 @@
     generateTargets,
   } from "$lib/voice/voice-actions.svelte";
   import { entryVoiceState, expectedVoice } from "$lib/voice/voice-identity";
-  import { isCloudGeneration } from "$lib/voice/generation-source";
+  import {
+    cloudNoticeKey,
+    isCloudGeneration,
+  } from "$lib/voice/generation-source";
   import VoiceSourceSelect from "./voice-source-select.svelte";
 
   interface Props {
@@ -109,7 +112,7 @@
   >
   {#if isCloudGeneration(source)}
     <span class="text-muted-foreground text-xs"
-      >{t("voice.cloud.sendNotice")}</span
+      >{t(cloudNoticeKey(source.providerId))}</span
     >
   {/if}
   {#if audio.voice !== null}

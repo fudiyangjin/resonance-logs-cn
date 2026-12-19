@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** は、大事なタイミングを音声で知らせてくれます。ティナの CD が戻った、脆弱がもうすぐ切れる、Boss が大技を撃ってくる、マッチが成立して確認待ち……といった場面で、オーバーレイをずっと見ている必要がなくなります。
 
-新規インストール時は、**クラウド音声**の **{{ui:voice.cloud.preset}}** が初期設定です。インターネットに接続すれば、モデルのダウンロードや API キーの設定なしで生成できます。アップデート時は選択済みの音色が引き継がれます。クラウド音声の生成や試聴では、読み上げるテキストをクラウドに送信します。戦闘中は端末に保存した音声を再生します。
+新規インストール時は **{{ui:voice.cloud.calm}}** が既定です。声はサービス側で決まり、手動では変更できません。生成・試聴時にテキストを外部の AI 音声サービスに送信します。アップデート時は選択済みの音声を引き継ぎ、戦闘中は端末の音声を再生します。
 
 ## 仕組み
 
@@ -14,9 +14,9 @@
 ## クイックスタート
 
 1. **{{ui:voice.tabs.overview}}** で **{{ui:voice.overview.enabled}}** をオンにし、音量を調整します。
-2. **{{ui:voice.cloud.preset}}** を使う場合はそのまま次に進みます。音色を変える場合は **{{ui:voice.tabs.voices}}** で選びます。ローカルで生成する場合のみ、**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** でダウンロード元を選び、**{{ui:voice.model.install}}** を押します。
+2. **{{ui:voice.cloud.calm}}** を使う場合はそのまま次に進みます。音色を変える場合は **{{ui:voice.tabs.voices}}** で選びます。ローカルで生成する場合のみ、**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** でダウンロード元を選び、**{{ui:voice.model.install}}** を押します。
 3. 機能ページで読み上げを 1 つ設定します（後述）。
-4. **{{ui:voice.tabs.overview}}** に戻り、**{{ui:voice.bindings.generateMissing}}** を押します。クラウドプリセットを使う読み上げは、追加の確認なしで生成が始まります。
+4. **{{ui:voice.tabs.overview}}** に戻り、**{{ui:voice.bindings.generateMissing}}** を押すと生成が始まります。
 5. **{{ui:voice.bindings.tryPlay}}** で試聴し、問題なければゲームに入りましょう。
 
 ![読み上げのスイッチと音量](../../../shared/img/voice/v0.4/overview.ja-JP.png)

@@ -2,7 +2,7 @@
 
 Related page: [Voices and phrases](../voices.md)
 
-New installations use **{{ui:voice.cloud.preset}}** by default. You can generate speech online without downloading a model. Follow steps 1 and 2 to generate audio on your device with a local preset or cloned voice. Only local generation requires a model download. To import existing sound effects or recordings as fixed phrases, skip to step 3.
+New installations use **{{ui:voice.cloud.calm}}** by default. You can generate speech online without downloading a model. Follow steps 1 and 2 to generate audio on your device with a local preset or cloned voice. Only local generation requires a model download. To import existing sound effects or recordings as fixed phrases, skip to step 3.
 
 ## Step 1: Download and install the voice model
 

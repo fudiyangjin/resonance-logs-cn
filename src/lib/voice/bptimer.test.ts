@@ -2,9 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { createDefaultVoiceSettings } from "$lib/settings-store";
 import { bptimerSpeech } from "./bptimer-speech";
 import {
+  CLOUD_CALM,
   CLOUD_PERSONAL,
   CLOUD_PRESET,
   isCloudGeneration,
+  mergeCloudNotice,
   resolveBindingGenerationSource,
   resolveSavedGenerationSource,
 } from "./generation-source";
@@ -16,6 +18,19 @@ import {
 import { createVoiceLookup } from "./voice-identity";
 
 describe("BPTimer speech", () => {
+  it("only mentions third-party processing when the API voice is used", () => {
+    const api = mergeCloudNotice(undefined, CLOUD_CALM);
+    const preset = mergeCloudNotice(undefined, CLOUD_PRESET);
+    expect(api).toBe("voice.cloud.calmNotice");
+    expect(preset).toBe("voice.cloud.sendNotice");
+    expect(mergeCloudNotice(preset, CLOUD_PERSONAL)).toBe(preset);
+    expect(mergeCloudNotice(api, CLOUD_CALM)).toBe(api);
+    const mixed = mergeCloudNotice(api, CLOUD_PRESET);
+    expect(mixed).toBe("voice.cloud.batchNotice");
+    expect(mergeCloudNotice(preset, CLOUD_CALM)).toBe(mixed);
+    expect(mergeCloudNotice(mixed, CLOUD_PERSONAL)).toBe(mixed);
+  });
+
   it("can generate on a fresh install without a local model or provider setup", () => {
     const settings = createDefaultVoiceSettings();
     expect(settings.enabled).toBe(false);
@@ -26,7 +41,7 @@ describe("BPTimer speech", () => {
       fineTunedReady: false,
     };
     const saved = resolveSavedGenerationSource(context);
-    expect(saved).toEqual({ mode: "http", providerId: CLOUD_PRESET });
+    expect(saved).toEqual({ mode: "http", providerId: CLOUD_CALM });
     const resolve = (
       binding: Parameters<typeof resolveBindingGenerationSource>[0],
     ) =>
@@ -53,12 +68,12 @@ describe("BPTimer speech", () => {
     ).toBe(false);
   });
 
-  it("offers both built-ins without a user HTTP config or a local model", () => {
+  it("offers all built-ins without a user HTTP config or a local model", () => {
     const lookup = createVoiceLookup(undefined, {
       cloneDraft: null,
       translate: (k) => k,
     });
-    for (const providerId of [CLOUD_PRESET, CLOUD_PERSONAL]) {
+    for (const providerId of [CLOUD_CALM, CLOUD_PRESET, CLOUD_PERSONAL]) {
       const source = { mode: "http" as const, providerId };
       expect(
         resolveSavedGenerationSource({

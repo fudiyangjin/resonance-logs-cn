@@ -118,7 +118,9 @@ const cloudSpeech = await moduleAt("./bptimer-speech.ts", {
   }),
 });
 const storeUrl = await moduleAt("../stores/voice-store.svelte.ts", {
-  "@tauri-apps/api/event": mock("export const listen=async()=>{};"),
+  "@tauri-apps/api/event": mock(
+    "export const listen=async(name,fn)=>{ if (name==='bptimer-voices-changed') globalThis.voiceTest.identityChanged=fn; };",
+  ),
   "$lib/voice/bptimer-speech": cloudSpeech,
   "$lib/voice/bptimer-queue": await moduleAt("./bptimer-queue.ts", {}),
   "$lib/api": mock(
@@ -464,5 +466,202 @@ assert.deepEqual(
   seen.slice(beforeManaged).map((req) => req.phraseId),
   ["id-1", "id-2"],
 );
+
+// The independent cloud voice remains usable with the worker offline. Its
+// metadata cannot overwrite a valid personal voice or a pinned preset.
+settings.voice.state.selectedHttpProviderId = "bptimer-cloud";
+await store.refreshVoiceStatus();
+assert.equal(store.savedGenerationSource().providerId, "bptimer-cloud");
+const calm = (id) => ({ ...pending(id), providerId: "bptimer-cloud" });
+const cloudApi = globalThis.voiceTest.commands;
+const worker = cloudApi.voiceBptimerVoices;
+let workerReads = 0;
+cloudApi.voiceBptimerVoices = async () => {
+  workerReads++;
+  return { status: "error", error: { code: "unavailable" } };
+};
+const calmInfo = {
+  owner: "test-1",
+  revision: "cloud1",
+  languages: ["zh", "ja", "en"],
+};
+const calmReads = [];
+const lookupCalm = async (refresh) => {
+  calmReads.push(refresh);
+  return { status: "ok", data: structuredClone(calmInfo) };
+};
+cloudApi.voiceBptimerCloudVoice = lookupCalm;
+cloudApi.voiceBptimerGenerate = generate;
+const firstCalm = await store.generateCloud(
+  [calm("a"), calm("a"), calm("b"), calm("recorded")],
+  "batch",
+);
+assert.equal(firstCalm.completed, 2);
+assert.equal(firstCalm.skipped, 1);
+assert.deepEqual(calmReads, [false]);
+assert.equal(seen.at(-1).revision, "cloud1");
+assert.equal(seen.at(-1).providerId, "bptimer-cloud");
+assert.equal(store.VOICE.cloudVoices.personal.revision, "personal1");
+
+cloudApi.voiceBptimerCloudVoice = async () => ({
+  status: "error",
+  error: { code: "tts_disabled" },
+});
+const beforeDisabled = seen.length;
+const disabled = await store.generateCloud([calm("a")], "interactive");
+assert.equal(disabled.error, "voice.cloud.calmUnavailable");
+assert.equal(seen.length, beforeDisabled);
+assert.equal(settings.voice.state.selectedHttpProviderId, "bptimer-cloud");
+assert.equal(store.VOICE.cloudVoices.personal.revision, "personal1");
+
+cloudApi.voiceBptimerCloudVoice = lookupCalm;
+let oldSeed;
+cloudApi.voiceBptimerGenerate = async (req) => {
+  if (req.revision === "cloud1") {
+    oldSeed = req.seed;
+    calmInfo.revision = "cloud2";
+    return { status: "error", error: { code: "voice_changed" } };
+  }
+  return generate(req);
+};
+const staleCalm = store.generateCloud([calm("a")], "batch");
+await settle();
+assert.equal(store.VOICE.cloudProgress.paused, true);
+assert.equal(calmReads.at(-1), true);
+assert.equal(store.VOICE.cloudVoices.personal.revision, "personal1");
+store.pauseCloudGeneration(false);
+assert.equal((await staleCalm).completed, 1);
+assert.equal(seen.at(-1).revision, "cloud2");
+assert.equal(seen.at(-1).seed, oldSeed);
+assert.equal(workerReads, 0);
+
+cloudApi.voiceBptimerVoices = worker;
+const combined = await store.generateCloud([calm("c"), pending("c")], "batch");
+assert.equal(combined.completed, 2);
+assert.deepEqual(
+  seen.slice(-2).map((req) => req.providerId),
+  ["bptimer-cloud", "bptimer-preset"],
+);
+assert.equal(settings.voice.state.selectedHttpProviderId, "bptimer-cloud");
+
+// No text from an old queue may be dispatched after the client token changes.
+const beforeExpired = seen.length;
+cloudApi.voiceCancelGeneration = async () => {};
+cloudApi.voiceBptimerCloudVoice = async (refresh) => {
+  if (!refresh) return { status: "error", error: { code: "unauthorized" } };
+  calmInfo.owner = "test-2";
+  return lookupCalm(true);
+};
+const expired = await store.generateCloud([calm("a"), calm("b")], "batch");
+assert.equal(expired.cancelled, true);
+assert.equal(seen.length, beforeExpired);
+assert.equal(store.VOICE.cloudVoices, null);
+assert.equal(store.VOICE.calmVoice.owner, "test-2");
+
+cloudApi.voiceBptimerCloudVoice = lookupCalm;
+cloudApi.voiceBptimerGenerate = async () => {
+  calmInfo.owner = "test-3";
+  return { status: "error", error: { code: "unauthorized" } };
+};
+const unauthorizedPost = await store.generateCloud(
+  [calm("a"), calm("b")],
+  "batch",
+);
+assert.equal(unauthorizedPost.cancelled, true);
+assert.equal(store.VOICE.calmVoice.owner, "test-3");
+assert.equal(seen.length, beforeExpired);
+
+// A credential import while a batch is paused re-reads only the selected
+// cloud provider. The previous batch is cancelled before it can resume.
+await store.ensureVoiceListeners();
+cloudApi.voiceBptimerGenerate = async () => ({
+  status: "error",
+  error: { code: "unavailable" },
+});
+const paused = store.generateCloud([calm("a"), calm("b")], "batch");
+await settle();
+assert.equal(store.VOICE.cloudProgress.paused, true);
+calmInfo.owner = "test-4";
+globalThis.voiceTest.identityChanged();
+await settle();
+assert.equal((await paused).cancelled, true);
+assert.equal(store.VOICE.calmVoice.owner, "test-4");
+assert.equal(seen.length, beforeExpired);
+assert.equal(settings.voice.state.selectedHttpProviderId, "bptimer-cloud");
+
+// No session owner has been established yet. Even a failed identity
+// refresh must retire a batch created under the rejected credential.
+cloudApi.voiceBptimerGenerate = generate;
+let lookups = 0;
+cloudApi.voiceBptimerCloudVoice = async (refresh) => {
+  if (++lookups === 1)
+    return { status: "error", error: { code: "unauthorized" } };
+  if (lookups === 2) {
+    assert.equal(refresh, true);
+    return { status: "error", error: { code: "unavailable" } };
+  }
+  calmInfo.owner = "test-5";
+  return lookupCalm(refresh);
+};
+const unverified = store.generateCloud([calm("a"), calm("b")], "batch");
+await settle();
+store.pauseCloudGeneration(false);
+assert.equal((await unverified).cancelled, true);
+assert.equal(lookups, 2);
+assert.equal(seen.length, beforeExpired);
+
+// The metadata endpoint holds the same Rust operation guard as generation.
+const metadata = deferred();
+cloudApi.voiceBptimerCloudVoice = () => metadata.promise;
+const refresh = store.fetchCalmVoice(true);
+assert.equal(store.generationBlocked(store.savedGenerationSource()), true);
+metadata.resolve(await lookupCalm(true));
+await refresh;
+assert.equal(store.generationBlocked(store.savedGenerationSource()), false);
+
+// Another service may already have registered a different owner.
+cloudApi.voiceBptimerVoices = async () => ({
+  status: "ok",
+  data: { ...voices, owner: "replacement-worker" },
+});
+const replaced = await store.generateCloud(
+  [pending("a"), pending("b")],
+  "batch",
+);
+assert.equal(replaced.cancelled, true);
+assert.equal(seen.length, beforeExpired);
+assert.equal(store.VOICE.calmVoice, null);
+assert.equal(store.VOICE.cloudVoices.owner, "replacement-worker");
+
+// On a cold start the preset queue has no owner metadata yet. A failed
+// replacement lookup cannot make this batch resumable under a new owner.
+store.setCloudVoices(null);
+let workerLookups = 0;
+cloudApi.voiceBptimerVoices = async () => {
+  if (++workerLookups === 1)
+    return { status: "error", error: { code: "unauthorized" } };
+  if (workerLookups === 2)
+    return { status: "error", error: { code: "unavailable" } };
+  return worker();
+};
+const rejectedWorker = store.generateCloud(
+  [pending("a"), pending("b")],
+  "batch",
+);
+await settle();
+assert.equal(workerLookups, 2);
+store.pauseCloudGeneration(false);
+assert.equal((await rejectedWorker).cancelled, true);
+assert.equal(seen.length, beforeExpired);
+assert.equal(workerLookups, 2);
+
+// A metadata-only refresh can still recover without forcing a second click.
+workerLookups = 0;
+cloudApi.voiceBptimerVoices = async () =>
+  ++workerLookups === 1
+    ? { status: "error", error: { code: "unauthorized" } }
+    : worker();
+assert.equal((await store.fetchCloudVoices()).owner, voices.owner);
+assert.equal(workerLookups, 2);
 
 console.log("Svelte client effects and catalog refresh races passed");

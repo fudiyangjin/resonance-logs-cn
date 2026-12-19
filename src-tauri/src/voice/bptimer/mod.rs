@@ -15,11 +15,16 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::path::PathBuf;
 use tauri::State;
+const CLOUD: &str = "bptimer-cloud";
 const PERSONAL: &str = "bptimer-personal";
 const PRESET: &str = "bptimer-preset";
 
+pub(super) fn is_personal(source: &super::models::VoiceAssetSource) -> bool {
+    matches!(source, super::models::VoiceAssetSource::Http { provider_id, .. } if provider_id == PERSONAL)
+}
+
 pub(super) fn is_builtin(id: &str) -> bool {
-    matches!(id, PERSONAL | PRESET)
+    matches!(id, CLOUD | PERSONAL | PRESET)
 }
 pub(super) fn reject_builtin(id: &str) -> VoiceResult<()> {
     if is_builtin(id) {
@@ -41,6 +46,43 @@ pub enum BptimerLanguage {
     Ja,
     En,
 }
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, Type)]
+pub struct BptimerCloudVoice {
+    pub owner: String,
+    pub revision: String,
+    pub languages: Vec<BptimerLanguage>,
+}
+
+impl BptimerCloudVoice {
+    fn validate(&self) -> VoiceResult<()> {
+        if self.owner.is_empty()
+            || self.owner.len() > 256
+            || !valid_revision(&self.revision)
+            || self.languages.is_empty()
+            || self.languages.len() > 3
+            || self
+                .languages
+                .iter()
+                .enumerate()
+                .any(|(i, lang)| self.languages[..i].contains(lang))
+        {
+            return Err(VoiceError::validation("response", "invalid cloud voice"));
+        }
+        Ok(())
+    }
+
+    fn check(&self, owner: &str, speech: &Speech<'_>) -> VoiceResult<()> {
+        if speech.voice != "cloud"
+            || self.owner != owner
+            || self.revision != speech.revision
+            || !self.languages.contains(&speech.language)
+        {
+            return Err(changed());
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, Type)]
 pub struct BptimerPreset {
     pub language: BptimerLanguage,
@@ -148,11 +190,13 @@ impl BptimerVoices {
     fn check(&self, owner: &str, speech: &Speech<'_>) -> VoiceResult<()> {
         let revision = if speech.voice == "personal" {
             self.personal.as_ref().map(|v| v.revision.as_str())
-        } else {
+        } else if speech.voice == "preset" {
             self.presets
                 .iter()
                 .find(|p| p.language == speech.language)
                 .map(|p| p.revision.as_str())
+        } else {
+            return Err(changed());
         };
         if self.owner != owner || revision != Some(speech.revision) {
             return Err(changed());
@@ -165,6 +209,7 @@ fn valid_revision(v: &str) -> bool {
 }
 fn selector(id: &str) -> VoiceResult<&'static str> {
     match id {
+        CLOUD => Ok("cloud"),
         PERSONAL => Ok("personal"),
         PRESET => Ok("preset"),
         _ => Err(VoiceError::validation("providerId", "unknown cloud voice")),
@@ -178,8 +223,8 @@ impl Speech<'_> {
             || self.text.chars().any(char::is_control)
             || len
                 > match self.mode {
-                    BptimerMode::Short => 32,
-                    BptimerMode::Auto => 160,
+                    BptimerMode::Short if self.voice != "cloud" => 32,
+                    _ => 160,
                 }
         {
             return Err(VoiceError::Bptimer {
@@ -192,6 +237,15 @@ impl Speech<'_> {
 }
 
 type ResultDto<T> = Result<T, VoiceCommandError>;
+#[tauri::command]
+#[specta::specta]
+pub async fn voice_bptimer_cloud_voice(
+    voice: State<'_, VoiceService>,
+    refresh: bool,
+) -> ResultDto<BptimerCloudVoice> {
+    Ok(voice.sync_cloud_voice(refresh).await?)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn voice_bptimer_voices(voice: State<'_, VoiceService>) -> ResultDto<BptimerVoices> {

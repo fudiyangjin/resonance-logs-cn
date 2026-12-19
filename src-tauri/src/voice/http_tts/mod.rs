@@ -63,7 +63,6 @@ impl VoiceService {
     pub fn save_http_provider(&self, input: HttpProviderInput) -> VoiceResult<HttpProviderMeta> {
         let is_new = input.id.is_none();
         let provider = input.into_provider()?;
-        super::bptimer::reject_builtin(&provider.id)?;
         let _guard = self
             .inner
             .operation
