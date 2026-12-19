@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_DEATH_REPLAY_COLUMN_ORDER,
   DEFAULT_HISTORY_RETENTION_LIMIT,
   MAX_HISTORY_RETENTION_LIMIT,
   MIN_HISTORY_RETENTION_LIMIT,
+  SETTINGS,
   createDefaultBuffAlertRule,
   createDefaultCustomPanelStyle,
   createDefaultTeammateCdSlotLayout,
@@ -13,8 +14,29 @@ import {
   normalizeDeathReplayColumnOrder,
   normalizeHistoryRetentionLimit,
   parseBuffAlertThresholdInput,
+  startHistoryViewStore,
   type BuffAlertMap,
 } from "./settings-store";
+
+describe("startHistoryViewStore", () => {
+  it("shares the first load and keeps details available if preferences fail", async () => {
+    const error = new Error("preferences unavailable");
+    const start = vi
+      .spyOn(SETTINGS.historyView, "start")
+      .mockRejectedValue(error);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const first = startHistoryViewStore();
+      expect(startHistoryViewStore()).toBe(first);
+      expect(start).toHaveBeenCalledOnce();
+      await expect(first).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledWith(expect.any(String), error);
+    } finally {
+      warn.mockRestore();
+      start.mockRestore();
+    }
+  });
+});
 
 describe("parseBuffAlertThresholdInput", () => {
   it("rounds typed seconds to 0.1 within the supported range", () => {

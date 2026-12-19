@@ -32,6 +32,8 @@ export type CurvePick =
   | { kind: "custom"; modes: Record<string, TeammateCurveMode> };
 
 export type HistoryViewPrefs = {
+  /** Shared by the encounter overview and player details. */
+  timelineCollapsed: boolean;
   showAverageCurve: boolean;
   /** Teammate cast lanes. */
   lanes: PlayerPick;
@@ -54,6 +56,8 @@ export type BurstPick = {
 export type BurstViewPrefs = {
   /** Whether history details open on the burst review. */
   open: boolean;
+  /** Visibility of the current round's buff coverage across burst reviews. */
+  coverageCollapsed: boolean;
   /** Keyed by {@link burstSpecKey}: sources are class specific. */
   bySpec: Record<string, BurstPick>;
   /** Round length per fantasy skill id. Shared by every spec: the length is
@@ -68,6 +72,7 @@ export type PickCandidate = { entityUuid: string; isLocalPlayer: boolean };
 
 export function createDefaultHistoryViewPrefs(): HistoryViewPrefs {
   return {
+    timelineCollapsed: false,
     showAverageCurve: true,
     lanes: { kind: "default" },
     curves: { kind: "custom", modes: {} },
@@ -86,7 +91,7 @@ export function createDefaultBurstPick(): BurstPick {
 }
 
 function createDefaultBurstViewPrefs(): BurstViewPrefs {
-  return { open: false, bySpec: {}, fantasyMs: {} };
+  return { open: false, coverageCollapsed: false, bySpec: {}, fantasyMs: {} };
 }
 
 /** A valid fantasy round length in milliseconds. */
@@ -155,6 +160,7 @@ export function parseHistoryViewPrefs(value: unknown): HistoryViewPrefs {
     ? value["buff"]
     : {};
   return {
+    timelineCollapsed: value["timelineCollapsed"] === true,
     showAverageCurve:
       typeof value["showAverageCurve"] === "boolean"
         ? value["showAverageCurve"]
@@ -218,6 +224,7 @@ function parseBurstViewPrefs(value: unknown): BurstViewPrefs {
   }
   return {
     open: value["open"] === true,
+    coverageCollapsed: value["coverageCollapsed"] === true,
     bySpec,
     fantasyMs,
   };

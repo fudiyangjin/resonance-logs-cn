@@ -210,6 +210,12 @@
       {#if round?.endMs != null}
         <BurstCoverage
           coverage={review.buffCoverage}
+          collapsed={prefs.coverageCollapsed}
+          onToggle={() =>
+            writePrefs({
+              ...prefs,
+              coverageCollapsed: !prefs.coverageCollapsed,
+            })}
           {round}
           recorded={recordedBuffs}
           {ownerLabel}

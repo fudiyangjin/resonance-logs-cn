@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "svelte/server";
 import BurstResults from "./burst-results.svelte";
 import BurstCoverage from "./burst-coverage.svelte";
-import { formatNumber } from "$lib/i18n/index.svelte";
+import { formatNumber, t } from "$lib/i18n/index.svelte";
 import type {
   BuffOwner,
   BurstBuffCoverage,
@@ -249,21 +249,25 @@ describe("historical burst review", () => {
     expect(roundSeconds({ startMs: 0, endMs: 12345 })).toBe("12.3");
     expect(roundSeconds({ startMs: 5, endMs: null })).toBeNull();
   });
+});
+
+describe("burst coverage", () => {
+  const props = {
+    round,
+    recorded: true,
+    collapsed: false,
+    onToggle: vi.fn(),
+    ownerLabel: (owner: BuffOwner) =>
+      owner === "local" ? "SELF" : `SPEC-${owner.spec}`,
+    buffName: (id: number) => `buff-${id}`,
+    settingsHref: "/settings",
+    coverage: [buffRow({ spec: 30 }, 7, 10000), buffRow("local", 2, 5240)],
+  };
+
   it("tables the round's coverage under one heading per owner", () => {
-    const props = {
-      round,
-      recorded: true,
-      ownerLabel: (owner: BuffOwner) =>
-        owner === "local" ? "SELF" : `SPEC-${owner.spec}`,
-      buffName: (id: number) => `buff-${id}`,
-      settingsHref: "/settings",
-    };
-    const { body } = render(BurstCoverage, {
-      props: {
-        ...props,
-        coverage: [buffRow({ spec: 30 }, 7, 10000), buffRow("local", 2, 5240)],
-      },
-    });
+    const { body } = render(BurstCoverage, { props });
+    expect(body).toContain('aria-expanded="true"');
+    expect(body).toContain(t("burst.coverageCount", { count: 2 }));
     const self = body.indexOf("SELF");
     const spec = body.indexOf("SPEC-30");
     expect(self).toBeGreaterThan(-1);
@@ -273,13 +277,36 @@ describe("historical burst review", () => {
     expect(body).toContain("52.4%");
     expect(body).toContain("100%");
     expect(body).toMatch(/style="width: 52\.4\d*%;"/);
-
-    const empty = (recorded: boolean) =>
-      render(BurstCoverage, { props: { ...props, recorded, coverage: [] } })
-        .body;
-    expect(empty(true)).not.toContain('href="/settings"');
-    expect(empty(false)).toContain('href="/settings"');
   });
+
+  it("counts rows across owners without rendering details when collapsed", () => {
+    const { body } = render(BurstCoverage, {
+      props: {
+        ...props,
+        collapsed: true,
+        coverage: [buffRow("local", 7, 5240), buffRow({ spec: 30 }, 7, 10000)],
+      },
+    });
+    expect(body).toContain('aria-expanded="false"');
+    expect(body).toContain(t("burst.coverageCount", { count: 2 }));
+    expect(body).not.toContain("buff-7");
+    expect(body).not.toContain("SELF");
+    expect(body).not.toContain("52.4%");
+  });
+
+  it.each([true, false])(
+    "keeps empty-state guidance visible without a toggle (recorded: %s)",
+    (recorded) => {
+      const { body } = render(BurstCoverage, {
+        props: { ...props, collapsed: true, recorded, coverage: [] },
+      });
+      expect(body).not.toContain("<button");
+      expect(body).toContain(
+        t(recorded ? "burst.noCoverage" : "burst.noBuffs"),
+      );
+      expect(body.includes('href="/settings"')).toBe(!recorded);
+    },
+  );
 });
 
 describe("createLatestRunner", () => {

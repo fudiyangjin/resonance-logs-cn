@@ -4078,11 +4078,10 @@ export const SETTINGS = {
   // Remembered history-detail choices (timeline selectors, buff section).
   // Global on purpose: kept out of `history.general`, which travels with
   // loadouts (see history-view-prefs.ts).
-  historyView: new RuneStore(
-    "historyView",
-    createDefaultHistoryViewPrefs(),
-    RUNE_STORE_OPTIONS,
-  ),
+  historyView: new RuneStore("historyView", createDefaultHistoryViewPrefs(), {
+    ...RUNE_STORE_OPTIONS,
+    autoStart: false,
+  }),
   // Only the HUD and share dialog need this machine's screen preferences.
   hudDisplayLayout: new RuneStore<HudDisplayPreferences>(
     "hudDisplayLayout",
@@ -4097,6 +4096,18 @@ export const SETTINGS = {
     RUNE_STORE_OPTIONS,
   ),
 };
+
+// A second start() can resolve while the initial load is still pending.
+// Wait for the first read before mounting the history chart or burst review.
+let historyViewStartPromise: Promise<void> | null = null;
+
+export function startHistoryViewStore(): Promise<void> {
+  historyViewStartPromise ??= SETTINGS.historyView.start().catch((error) => {
+    // The encounter is still usable with the in-memory view preferences.
+    console.warn("Failed to load history view preferences", error);
+  });
+  return historyViewStartPromise;
+}
 
 const LIVE_METER_STORES = [
   SETTINGS.live.general,

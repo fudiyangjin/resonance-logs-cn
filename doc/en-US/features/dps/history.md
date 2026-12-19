@@ -50,6 +50,10 @@ Click a player to see their skill breakdown (including max / min / average damag
 
 ## Timeline
 
+The timeline starts expanded. To focus on the tables, click **{{ui:history.timeline.collapse}}** to the right of **{{ui:burst.overview}}** and **{{ui:burst.title}}**. Click **{{ui:history.timeline.expand}}** in the same spot to bring it back.
+
+The overview and player details share this setting. The app remembers it across fights, loadout changes and restarts. You can still open **{{ui:burst.title}}** and the **{{ui:history.buffCoverage.title}}** when the timeline is collapsed.
+
 The **{{ui:history.timeline.title}}** on the details page lays out the whole fight over time:
 
 - **Curves**: **{{ui:history.timeline.series.instant}}** shows the moment-to-moment ups and downs of output, and **{{ui:history.timeline.series.average}}** shows the overall trend; you can choose which teammates' curves to display.
@@ -60,6 +64,8 @@ The **{{ui:history.timeline.title}}** on the details page lays out the whole fig
 Controls: **drag** to select a time range · **Shift + drag** to pan · **scroll wheel** to zoom · **double-click** to reset · drag the bottom edge to adjust the height.
 
 After you select a time range, the damage stats on the page are **recalculated for the selection only**; click **{{ui:history.timeline.selection.zoomToRange}}** to zoom in on it.
+
+Click **{{ui:history.timeline.collapseAndClear}}** to restore **full-fight stats** while keeping the current player, target and stats tab. Expanding the timeline again shows the whole fight.
 
 ## Burst review
 
@@ -72,6 +78,8 @@ For example, to see how the party performed during Mechanical Power, choose **Bu
 - **{{ui:burst.round}}**: the picker shows each round's start time and length. Rounds marked * are partial: no end was recorded, or the encounter ended first.
 - Your source is remembered per spec, and Imagine lengths per Imagine, across encounters and restarts; a source an encounter did not record falls back to the first one. Whether you last viewed Overview or the burst review is remembered too.
 - A teammate's buff is remembered as "the party's player of this spec", so it carries over to other parties. With several players of that spec, the buff counts while any of them has it. Only teammates on the damage board count; bystanders are ignored.
+
+**{{ui:burst.coverage}}** starts expanded. Click the heading to collapse or expand it. The heading still shows the number of buff entries for the round when collapsed. The app remembers this choice separately from the timeline and the **{{ui:history.buffCoverage.title}}** in the overview, even when you switch rounds, inspect a player's skills, open another fight or restart the app.
 
 ### What is recorded
 

@@ -24,7 +24,6 @@
   import BuffCoverageTable from "$lib/components/history/buff-coverage-table.svelte";
   import type { TimelineBuffData } from "$lib/components/encounter-timeline/timeline-types";
   import { resolveBuffDisplayName } from "$lib/config/buff-name-table";
-  import { getGlobalBuffAliases } from "$lib/settings-store";
   import {
     buildHistoryPlayerRows,
     historyBuffCoverageByKey,
@@ -41,7 +40,12 @@
   } from "$lib/history-derived";
   import { formatDateTime, t, type MessageKey } from "$lib/i18n/index.svelte";
   import getDisplayName from "$lib/name-display";
-  import { SETTINGS, settings } from "$lib/settings-store";
+  import {
+    getGlobalBuffAliases,
+    SETTINGS,
+    settings,
+    startHistoryViewStore,
+  } from "$lib/settings-store";
   import {
     recentFantasyCastsByEntity,
     resolveFantasyDisplayName,
@@ -53,6 +57,7 @@
   import { CLASS_MAP } from "$lib/utils.svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+  import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import LoaderCircleIcon from "@lucide/svelte/icons/loader-circle";
   import CheckIcon from "@lucide/svelte/icons/check";
@@ -159,14 +164,12 @@
   const localEntityId = $derived(
     encounter?.localPlayerId == null ? null : String(encounter.localPlayerId),
   );
-  /** Burst review needs a local player; the tab choice is remembered. */
-  const burstOpen = $derived(
-    localEntityId !== null &&
-      parseHistoryViewPrefs(SETTINGS.historyView.state).burst.open,
-  );
+  const viewPrefs = $derived(parseHistoryViewPrefs(SETTINGS.historyView.state));
+  const showBurstTabs = $derived(!entityUuid && localEntityId !== null);
+  const burstOpen = $derived(showBurstTabs && viewPrefs.burst.open);
+
   function setBurstOpen(open: boolean) {
-    const prefs = parseHistoryViewPrefs(SETTINGS.historyView.state);
-    SETTINGS.historyView.state.burst = { ...prefs.burst, open };
+    SETTINGS.historyView.state.burst = { ...viewPrefs.burst, open };
   }
   const localSpec = $derived(
     detail?.entities.find((entity) => entity.entityId === localEntityId)
@@ -318,13 +321,27 @@
   });
 
   // ---- Timeline chart ------------------------------------------------------
+  const timelineId = $props.id();
+  const hasTimeline = $derived(
+    !!detail?.detailAvailable && !!detail.damageHits?.length,
+  );
+  const timelineExpanded = $derived(
+    hasTimeline && !burstOpen && !viewPrefs.timelineCollapsed,
+  );
+
+  function toggleTimeline() {
+    // Only an explicit collapse clears the range. Switching to burst review
+    // also unmounts the chart, but should preserve the overview selection.
+    const collapse = !viewPrefs.timelineCollapsed;
+    if (collapse) selectedRange = null;
+    SETTINGS.historyView.state.timelineCollapsed = collapse;
+  }
+
   const chart = $derived.by<EncounterChart | null>(() => {
-    if (!detail?.detailAvailable) return null;
-    const damageHits = historyDamageHits(detail.damageHits);
-    if (damageHits.length === 0) return null;
+    if (!timelineExpanded || !detail) return null;
     return {
       durationMs: Math.max(1, detail.endMsExclusive - detail.startMs),
-      damageHits,
+      damageHits: historyDamageHits(detail.damageHits),
     };
   });
 
@@ -432,9 +449,11 @@
       return;
     }
     detailState = { kind: "loading" };
-    void commands
-      .getEncounterDetail(requestedId)
-      .then((result) => {
+    void Promise.all([
+      commands.getEncounterDetail(requestedId),
+      startHistoryViewStore(),
+    ])
+      .then(([result]) => {
         if (generation !== detailRequestGeneration) return;
         if (result.status === "ok") {
           detailState = { kind: "ready", data: result.data };
@@ -974,14 +993,16 @@
         </div>
       </section>
     {:else}
-      {#if chart || (!entityUuid && localEntityId)}
-        <section class="mb-5 min-w-0">
-          {#if !entityUuid && localEntityId}
-            <div
-              class="border-border mb-1 flex gap-1 border-b"
-              role="group"
-              aria-label={t("history.timeline.title")}
-            >
+      {#if hasTimeline || showBurstTabs}
+        <section
+          class="min-w-0 {timelineExpanded || burstOpen ? 'mb-5' : 'mb-2'}"
+        >
+          <div
+            class="border-border mb-1 flex flex-wrap items-center gap-1 border-b"
+            role="group"
+            aria-label={t("history.timeline.title")}
+          >
+            {#if showBurstTabs}
               <button
                 aria-pressed={!burstOpen}
                 class="rounded-t px-3 py-1.5 text-sm {burstOpen
@@ -1000,9 +1021,30 @@
               >
                 {t("burst.title")}
               </button>
-            </div>
-          {/if}
-          {#if burstOpen && !entityUuid}
+            {/if}
+            {#if hasTimeline && !burstOpen}
+              <button
+                type="button"
+                class="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-ring ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-2 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2"
+                aria-expanded={timelineExpanded}
+                aria-controls={timelineId}
+                onclick={toggleTimeline}
+              >
+                <ChevronRightIcon
+                  class="size-4 {timelineExpanded ? 'rotate-90' : ''}"
+                  aria-hidden="true"
+                />
+                {#if !timelineExpanded}
+                  {t("history.timeline.expand")}
+                {:else if selectedRange}
+                  {t("history.timeline.collapseAndClear")}
+                {:else}
+                  {t("history.timeline.collapse")}
+                {/if}
+              </button>
+            {/if}
+          </div>
+          {#if burstOpen}
             {#key currentDetail.encounterId}
               <BurstReviewPanel
                 encounterId={currentDetail.encounterId}
@@ -1014,19 +1056,23 @@
                 buffName={coverageBuffName}
               />
             {/key}
-          {:else if chart}
-            <EncounterTimelineChart
-              {chart}
-              events={timelineEvents}
-              players={timelinePlayers}
-              bosses={timelineBosses}
-              selectionEnabled={true}
-              selectionPending={rangePending}
-              bind:selectedRange
-              resolveEvent={resolveTimelineEvent}
-              {buffTimeline}
-              {buffRangeCoverage}
-            />
+          {:else if hasTimeline}
+            <div id={timelineId} hidden={!timelineExpanded}>
+              {#if chart}
+                <EncounterTimelineChart
+                  {chart}
+                  events={timelineEvents}
+                  players={timelinePlayers}
+                  bosses={timelineBosses}
+                  selectionEnabled={true}
+                  selectionPending={rangePending}
+                  bind:selectedRange
+                  resolveEvent={resolveTimelineEvent}
+                  {buffTimeline}
+                  {buffRangeCoverage}
+                />
+              {/if}
+            </div>
           {/if}
         </section>
       {/if}
@@ -1115,7 +1161,7 @@
               bind:open={SETTINGS.historyView.state.coverageTableOpen}
             />
           </section>
-        {:else if chart && !buffTimelineView}
+        {:else if hasTimeline && !buffTimelineView}
           <p class="text-muted-foreground mt-5 text-[11px]">
             {t("history.buffCoverage.unavailable")}
           </p>

@@ -111,15 +111,40 @@ describe("curve picks", () => {
 });
 
 describe("parseHistoryViewPrefs", () => {
+  it("keeps the timeline expanded for new and older preferences", () => {
+    expect(createDefaultHistoryViewPrefs().timelineCollapsed).toBe(false);
+    expect(parseHistoryViewPrefs({ showAverageCurve: false })).toMatchObject({
+      timelineCollapsed: false,
+      showAverageCurve: false,
+    });
+  });
+
+  it("keeps burst coverage expanded for new and older preferences", () => {
+    expect(createDefaultHistoryViewPrefs().burst.coverageCollapsed).toBe(false);
+    const prefs = parseHistoryViewPrefs({ burst: { open: true } });
+    expect(prefs.burst).toMatchObject({ open: true, coverageCollapsed: false });
+  });
+
+  it("remembers collapsed burst coverage independently of other views", () => {
+    const prefs = parseHistoryViewPrefs({ burst: { coverageCollapsed: true } });
+    expect(prefs).toMatchObject({
+      timelineCollapsed: false,
+      coverageTableOpen: false,
+      burst: { open: false, coverageCollapsed: true },
+    });
+  });
+
   it("returns defaults for missing or malformed data", () => {
     const defaults = createDefaultHistoryViewPrefs();
     expect(parseHistoryViewPrefs(undefined)).toEqual(defaults);
     expect(
       parseHistoryViewPrefs({
+        timelineCollapsed: "true",
         showAverageCurve: "yes",
         lanes: { kind: "custom", uuids: [1, "a"] },
         curves: { kind: "custom", modes: { a: "sideways", b: "instant" } },
         buff: { grouping: "nope", owners: 7 },
+        burst: { coverageCollapsed: "true" },
       }),
     ).toEqual({
       ...defaults,
@@ -130,6 +155,7 @@ describe("parseHistoryViewPrefs", () => {
 
   it("keeps valid stored choices", () => {
     const stored = {
+      timelineCollapsed: true,
       showAverageCurve: false,
       lanes: { kind: "all" },
       curves: { kind: "all" },
@@ -141,6 +167,7 @@ describe("parseHistoryViewPrefs", () => {
       coverageTableOpen: true,
       burst: {
         open: true,
+        coverageCollapsed: false,
         bySpec: {
           "12": { source: { buff: { owner: { spec: 30 }, id: 7 } } },
         },
