@@ -542,6 +542,8 @@ export function buildHistoryPlayerRows(
  */
 export type LiveHistorySnapshot = {
   encounterId: number;
+  /** Display UIDs with an encounter build, including partial snapshots. */
+  buildUids: readonly number[];
   summary: EncounterSummaryDto;
   combat: LiveDataPayload;
   displayClock: LiveDisplayClock;
@@ -586,6 +588,7 @@ export function historyDetailToLiveSnapshot(
 
   return {
     encounterId: detail.encounterId,
+    buildUids: detail.buildUids ?? [],
     summary,
     combat: {
       elapsedMs: String(source.elapsedMs),

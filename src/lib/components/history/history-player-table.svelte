@@ -18,6 +18,7 @@
   import PlayerName from "$lib/components/meter-player-name.svelte";
   import { SETTINGS } from "$lib/settings-store";
   import { getClassIcon, tooltip } from "$lib/utils.svelte";
+  import Shirt from "@lucide/svelte/icons/shirt";
 
   type MetricKey = "dps" | "heal" | "tanked";
 
@@ -28,6 +29,8 @@
     totalRow = null,
     fantasyCastsByEntity = undefined,
     onSelect,
+    buildUids,
+    onBuild,
   }: {
     rows: HistoryPlayerRow[];
     metric: MetricKey;
@@ -37,6 +40,8 @@
     totalRow?: HistoryPlayerRow | null;
     fantasyCastsByEntity?: ReadonlyMap<string, FantasyCastDisplay[]>;
     onSelect?: (row: HistoryPlayerRow) => void;
+    buildUids?: readonly number[];
+    onBuild?: (row: HistoryPlayerRow) => void;
   } = $props();
 
   const visibleColumns = $derived(
@@ -118,6 +123,8 @@
 
 {#snippet playerRow(row: HistoryPlayerRow, glow: number)}
   {@const casts = fantasyCastsFor(row)}
+  {@const classLabel =
+    row.classDisplay || t("history.detail.player.unknownClass")}
   <tr
     class="border-border/40 hover:bg-muted/60 relative border-t transition-colors"
     class:cursor-pointer={!!onSelect}
@@ -125,14 +132,35 @@
   >
     <td class="text-muted-foreground relative z-10 px-3 py-3 text-sm">
       <div class="flex h-full items-center gap-2">
-        {#if row.className}
+        {#if onBuild && buildUids?.includes(row.displayUid)}
+          {@const label = t("history.build.view", { class: classLabel })}
+          <button
+            type="button"
+            class="hover:bg-primary/15 hover:ring-primary/50 focus-visible:bg-primary/15 focus-visible:outline-ring -m-1 grid size-7 shrink-0 place-items-center rounded-md transition-colors hover:ring-1 focus-visible:outline-2"
+            aria-label={label}
+            aria-haspopup="dialog"
+            {@attach tooltip(() => label)}
+            onclick={(event) => {
+              event.stopPropagation();
+              onBuild?.(row);
+            }}
+          >
+            {#if row.className}
+              <img
+                class="size-5 object-contain"
+                src={getClassIcon(row.className)}
+                alt=""
+              />
+            {:else}
+              <Shirt class="size-5" aria-hidden="true" />
+            {/if}
+          </button>
+        {:else if row.className}
           <img
             class="size-5 object-contain"
             src={getClassIcon(row.className)}
             alt={t("history.detail.table.classIconAlt")}
-            {@attach tooltip(
-              () => row.classDisplay || t("history.detail.player.unknownClass"),
-            )}
+            {@attach tooltip(() => classLabel)}
           />
         {/if}
         <span

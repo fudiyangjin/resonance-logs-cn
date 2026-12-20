@@ -87,13 +87,11 @@ path = "./src/blueprotobuf-lib"
 tauri-plugin-global-shortcut = "2.3.1"
 tauri-plugin-updater = "2"
 
-# Caption-button guard for the main window (see src/titlebar_guard.rs).
-# `Win32_UI_Shell` provides the comctl32 subclass helpers; the other two
-# features are the ones tauri already enables, so this resolves to the very
-# same `windows` crate instance instead of pulling in a second copy.
+# Main window caption buttons and passive HUD input on Tauri's windows crate.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Shell",
 ] }

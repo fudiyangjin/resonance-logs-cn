@@ -200,7 +200,52 @@ pub enum TeamLayoutKind {
 #[serde(rename_all = "camelCase")]
 pub struct TeamLayoutPayload {
     pub kind: TeamLayoutKind,
+    /// Changes only on a scene or container reset, even if the roster survives.
+    pub reset_revision: u32,
     pub slots: Vec<TeamSlotPayload>,
+}
+
+/// Common fields for inspection and history. Never part of a HUD frame.
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct TeammateDetail {
+    pub uuid: String,
+    pub name: Option<String>,
+    pub class_id: Option<i32>,
+    pub school_id: Option<i32>,
+    pub ability_score: Option<i32>,
+    pub season_strength: Option<i32>,
+    pub equipment: Vec<TeammateEquipment>,
+    pub fantasies: Vec<EquippedFantasy>,
+    pub season_id: Option<i32>,
+    pub self_buff_ids: Vec<i32>,
+}
+
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct TeammateEquipment {
+    pub slot: i32,
+    pub equip_id: Option<i32>,
+}
+
+/// The optional lists are the local character's own synchronized data.
+/// An empty list is an observed loadout, unlike a list never received.
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerBuildSnapshot {
+    pub detail: TeammateDetail,
+    pub talent_node_ids: Option<Vec<i32>>,
+    pub template_ids: Option<Vec<i32>>,
+    pub factor_item_ids: Option<Vec<i32>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapturedPlayerBuild {
+    pub uid: i64,
+    pub distribution: Option<String>,
+    pub captured_at_ms: i64,
+    pub can_group: bool,
+    pub snapshot: PlayerBuildSnapshot,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]

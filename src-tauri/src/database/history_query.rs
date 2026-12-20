@@ -223,6 +223,9 @@ pub struct EncounterBuffTimelineData {
 #[serde(rename_all = "camelCase")]
 pub struct EncounterDetailData {
     pub encounter_id: i32,
+    /// Loaded from the snapshot table, independent of the displayed time range.
+    #[serde(default)]
+    pub build_uids: Vec<i64>,
     pub summary: EncounterSummaryDto,
     pub detail_available: bool,
     pub quality_flags: Vec<HistoryQualityFlag>,
@@ -274,6 +277,7 @@ pub struct EncodedProjectionSnapshot {
 #[derive(Debug)]
 pub struct EncounterDetailQuery {
     summary: EncounterSummaryDto,
+    build_uids: Vec<i64>,
     descriptor: EncounterHistoryDescriptor,
     projection: Option<StoredProjection>,
     chunks: Vec<StoredHistoryChunk>,
@@ -607,6 +611,7 @@ impl HistoryProjectionReducer {
 
         EncounterDetailData {
             encounter_id,
+            build_uids: Vec::new(),
             summary,
             detail_available: true,
             quality_flags: self.quality.iter().copied().collect(),
@@ -1180,6 +1185,7 @@ pub fn load_encounter_detail_query(
         Vec::new()
     };
     Ok(EncounterDetailQuery {
+        build_uids: super::player_builds::uids(conn, summary.id)?,
         summary,
         descriptor,
         projection,
@@ -1194,6 +1200,7 @@ pub fn project_encounter_detail(
 ) -> Result<EncounterDetailData, HistoryQueryError> {
     let EncounterDetailQuery {
         summary,
+        build_uids,
         descriptor,
         projection,
         chunks,
@@ -1213,7 +1220,7 @@ pub fn project_encounter_detail(
         timeline_end_ms_exclusive,
         true,
     )?;
-    Ok(detail_from_range(summary, range, buff_timeline))
+    Ok(detail_from_range(summary, range, buff_timeline, build_uids))
 }
 
 /// Replay only chunks intersecting the requested half-open range.
@@ -1396,6 +1403,7 @@ fn quality_flags_from_bits(bits: i32) -> Vec<HistoryQualityFlag> {
 fn unavailable_detail(summary: EncounterSummaryDto, quality_flags: i32) -> EncounterDetailData {
     EncounterDetailData {
         encounter_id: summary.id,
+        build_uids: Vec::new(),
         summary,
         detail_available: false,
         quality_flags: quality_flags_from_bits(quality_flags),
@@ -1413,9 +1421,11 @@ fn detail_from_range(
     summary: EncounterSummaryDto,
     range: EncounterRangeData,
     buff_timeline: Option<EncounterBuffTimelineData>,
+    build_uids: Vec<i64>,
 ) -> EncounterDetailData {
     EncounterDetailData {
         encounter_id: range.encounter_id,
+        build_uids,
         summary,
         detail_available: true,
         quality_flags: range.quality_flags,
@@ -2493,6 +2503,7 @@ mod tests {
             projection: Some(stored.clone()),
             chunks: chunks.clone(),
             timeline_end_ms_exclusive: 1_000,
+            build_uids: Vec::new(),
         })
         .expect("project clipped detail");
 
@@ -2585,6 +2596,7 @@ mod tests {
                 stored_chunk(1, HistoryStream::Timeline, 0, timeline),
             ],
             timeline_end_ms_exclusive: 125,
+            build_uids: Vec::new(),
         };
         let request = burst::BurstRequest {
             source: Some(burst::BurstSource::Cast(1241)),
@@ -2598,6 +2610,7 @@ mod tests {
             projection: query.projection.clone(),
             chunks: vec![marker_only],
             timeline_end_ms_exclusive: 125,
+            build_uids: Vec::new(),
         };
         let old = serde_json::to_value(
             burst::project(

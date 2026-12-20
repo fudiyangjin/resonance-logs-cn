@@ -59,7 +59,7 @@ it("places live icons at the editor placeholders with room for the leader's butt
   liveTeamStore.data = {
     revision: 1,
     linkOnline: true,
-    layout: { kind: "twenty", slots: members },
+    layout: { kind: "twenty", resetRevision: 0, slots: members },
     teammates: members.map(({ uuid }) => ({
       uuid,
       name: uuid,

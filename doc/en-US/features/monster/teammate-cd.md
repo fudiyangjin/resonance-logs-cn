@@ -78,6 +78,23 @@ With **{{ui:monsterMonitor.teammateCd.slots.showSpec}}** on (the default), the t
 - The spec comes from the teammate attributes the game syncs, so it is known once you have seen the teammate; after that it stays when they leave view or you change scenes.
 - Your own card shows none. Specs show even with no skills selected.
 
+## Inspect a teammate’s gear and talents
+
+1. Turn on **{{ui:hudPanel.showOnOverlay}}** and select **{{ui:monsterMonitor.teammateCd.mode.slots}}**. With the game in focus, hold **Alt** to inspect. To use a different key, open **{{ui:settings.shortcuts.inspectTeammate}}**, select **{{ui:settings.shortcuts.inspectMode.shortcut}}** and press your key combination. Switching back to Alt keeps your saved shortcut inactive.
+2. Hold the shortcut and point at a teammate in the game's team panel. The left column shows all 11 equipment slots. The right column shows the talent tree for their current spec. Move to another teammate to switch, or release the key or move away to close.
+3. The details stay fixed while you point at the same player. Move away and back to see a gear change.
+4. Open **{{ui:monsterMonitor.teammateCd.styleTitle}}** and adjust **{{ui:monsterMonitor.teammateCd.style.detailScale}}** between 70% and 150% (default 100%). The details shrink to fit the available space. The team panel and cooldown icons keep their size.
+
+![Equipment and stats on the left, the current spec tree on the right, Battle Imagines and factors below](../../../shared/img/monster/teammate-detail.en-US.png)
+
+Each item shows an icon, name and item level. The colored numbers show **maximum advanced stats** at the highest upgrade stage. For example, Haste 13500 and Crit 6750 are the two caps. The actual upgrade stage and rolls can be lower. If several stats are possible, the row shows “Random stat unknown”.
+
+The spec tree branches down from the hexagon at the top. **DPS uses red, healers use teal and tanks use blue.** Bright icons mark confirmed talents. A dim icon may mean the teammate skipped the talent, the app missed the initial sync or the talent has no identifiable buff. Small circles show the stat type only. A link lights up when both ends are confirmed active.
+
+Both Battle Imagines appear side by side at the bottom left, each with its name and tier. Identified **S4 factors** appear to their right. The X number distinguishes factors of the same type. “Insp.” means Inspiration, “Sing.” means Singularity, “Class” means Class Stasis and “Stasis” means general Stasis. Factors are sorted by type and number. The game does not report the G grade or slot order here.
+
+The game supplies these details locally for the current area. Teammates can keep sharing off and you can leave all CD skills unselected. Starting the app mid-run can leave gaps in equipment or factors. Details sync again when you change areas.
+
 ## Style
 
 **{{ui:monsterMonitor.teammateCd.styleTitle}}** (collapsed by default):

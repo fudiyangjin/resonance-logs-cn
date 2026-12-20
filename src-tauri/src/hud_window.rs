@@ -78,20 +78,69 @@ pub fn game_window_rect() -> Option<ScreenRect> {
     platform::game_window_rect()
 }
 
+/// A passive check so the game still receives its own cursor shortcut.
+#[tauri::command]
+#[specta::specta]
+pub fn is_game_alt_held(
+    window: WebviewWindow,
+    cache: tauri::State<'_, crate::live::ipc::publisher::LivePublicationCache>,
+) -> bool {
+    window.label() == crate::WINDOW_HUD_OVERLAY_LABEL
+        && cache.team_game_pid().is_some_and(platform::game_alt_held)
+}
+
 #[cfg(windows)]
 mod platform {
     use super::ScreenRect;
     use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
     use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_TAB,
+    };
     use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetWindowInfo, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
-        RemovePropW, SWP_NOACTIVATE, SWP_NOZORDER, SetPropW, SetWindowPos, WINDOWINFO,
-        WM_DISPLAYCHANGE, WM_NCDESTROY, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
+        EnumWindows, GetForegroundWindow, GetWindowInfo, GetWindowThreadProcessId, IsIconic,
+        IsWindowVisible, RemovePropW, SWP_NOACTIVATE, SWP_NOZORDER, SetPropW, SetWindowPos,
+        WINDOWINFO, WM_DISPLAYCHANGE, WM_NCDESTROY, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+        WS_EX_TRANSPARENT,
     };
     use windows::core::{BOOL, w};
 
     const SUBCLASS_ID: usize = 0x485544;
+
+    fn alt_only(state: impl Fn(VIRTUAL_KEY) -> i16) -> bool {
+        // VK_MENU includes both Alt keys. Only the high bit means held now.
+        state(VK_MENU) < 0
+            && [VK_CONTROL, VK_SHIFT, VK_LWIN, VK_RWIN, VK_TAB]
+                .into_iter()
+                .all(|key| state(key) >= 0)
+    }
+
+    pub fn game_alt_held(game_pid: u32) -> bool {
+        // SAFETY: read-only queries. The only output pointer is a local u32.
+        unsafe {
+            if !alt_only(|key| GetAsyncKeyState(i32::from(key.0))) {
+                return false;
+            }
+            let mut pid = 0;
+            GetWindowThreadProcessId(GetForegroundWindow(), Some(&raw mut pid));
+            pid != 0 && pid == game_pid
+        }
+    }
+
+    #[test]
+    fn alt_requires_current_press_and_rejects_other_modifiers_and_task_switching() {
+        assert!(!alt_only(|_| 0));
+        assert!(!alt_only(|key| i16::from(key == VK_MENU)));
+        assert!(alt_only(|key| if key == VK_MENU { i16::MIN } else { 1 }));
+        for other in [VK_CONTROL, VK_SHIFT, VK_LWIN, VK_RWIN, VK_TAB] {
+            assert!(!alt_only(|key| if key == VK_MENU || key == other {
+                -1
+            } else {
+                0
+            }));
+        }
+    }
 
     /// Called once in setup, on the thread that owns the still-hidden HWND.
     pub fn install(window: &WebviewWindow) -> Result<(), String> {
@@ -258,6 +307,10 @@ mod platform {
 mod platform {
     use super::ScreenRect;
     use tauri::{PhysicalPosition, PhysicalSize};
+
+    pub fn game_alt_held(_game_pid: u32) -> bool {
+        false
+    }
 
     pub fn set_bounds(window: &tauri::WebviewWindow, rect: ScreenRect) -> Result<(), String> {
         window

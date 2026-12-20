@@ -236,6 +236,7 @@ const slotNudgeSchema = v.optional(pointSchema, () => ({ x: 0, y: 0 }));
 const teammateCdSlotsSchema = v.optional(
   v.pipe(
     v.object({
+      detailScalePercent: v.exactOptional(finiteNumberSchema),
       iconSize: finiteNumberSchema,
       iconGap: finiteNumberSchema,
       previewKind: v.optional(

@@ -8,10 +8,10 @@ use crate::live::protocol::attrs as attr_type;
 use super::events::{
     AttributeValue, BuffCustomizeEvent, BuffEvent, BuffState, BuffTransition, BuffWireKind,
     DeathBuffCheckpoint, Distribution, DomainEnvelope, DomainEvent, DomainHit, EntityIdentity,
-    EntityIdentityPatch, EntityKind, EntityRef, EntityRoles, EntityUuid, EventMeta, FieldPatch,
-    GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId, LocalTalent, MonoTimeMs,
-    ObservationOrigin, ObservedBuff, ObservedBuffChange, PassiveSkillObservation, Position,
-    ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SegmentId, ShieldDetail,
+    EntityIdentityPatch, EntityKind, EntityRef, EntityRoles, EntityUuid, Equipment, EventMeta,
+    FieldPatch, GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId, LocalTalent,
+    MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange, PassiveSkillObservation,
+    Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SegmentId, ShieldDetail,
     SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
 };
 use super::team_diagnostics::TeamDiagnostics;
@@ -36,6 +36,10 @@ pub struct EntityState {
     pub fight_resources: HashMap<i32, i64>,
     /// Learned skills of a character (`AttrSkillLevelIdList`).
     pub skill_levels: Arc<[SkillLevel]>,
+    /// Older skill lists still resolve the source of lingering buffs.
+    pub skill_levels_current: bool,
+    pub equipment: Option<Equipment>,
+    pub has_buff_snapshot: bool,
     has_been_present: bool,
 }
 
@@ -76,6 +80,9 @@ impl EntityState {
             fight_resource_ids: Vec::new(),
             fight_resources: HashMap::new(),
             skill_levels: Arc::from([]),
+            skill_levels_current: false,
+            equipment: None,
+            has_buff_snapshot: false,
             has_been_present: false,
         }
     }
@@ -158,7 +165,9 @@ pub struct EntityContext {
     active_season_id: i32,
     active_season_template_ids: Vec<i32>,
     local_talent: LocalTalent,
+    local_talent_nodes: Option<Vec<i32>>,
     current_scene_id: Option<i32>,
+    reset_revision: u32,
     current_difficulty: Option<i32>,
     dungeon_flow_state: Option<i32>,
     progress_state: Option<i32>,
@@ -202,6 +211,7 @@ impl EntityContext {
     }
 
     fn reset_container_runtime(&mut self) {
+        self.reset_revision = self.reset_revision.wrapping_add(1);
         self.entities.clear();
         self.local_player = None;
         self.passive_skills.clear();
@@ -217,6 +227,7 @@ impl EntityContext {
         self.active_season_id = 0;
         self.active_season_template_ids.clear();
         self.local_talent = LocalTalent::default();
+        self.local_talent_nodes = None;
         self.dungeon_flow_state = None;
         self.progress_state = None;
         self.scene_line = None;
@@ -324,6 +335,10 @@ impl EntityContext {
         self.game_client
     }
 
+    pub(crate) fn game_pid(&self) -> Option<u32> {
+        self.game_pid
+    }
+
     /// The open-world line the local character is in: the server placement
     /// must name the current scene, and no dungeon flow may be running.
     #[must_use]
@@ -376,6 +391,21 @@ impl EntityContext {
         self.local_talent
     }
 
+    pub(crate) fn active_season_id(&self) -> Option<i32> {
+        (self.active_season_id > 0).then_some(self.active_season_id)
+    }
+
+    pub(crate) fn local_talent_nodes(&self) -> Option<&[i32]> {
+        self.local_talent_nodes.as_deref()
+    }
+
+    pub(crate) fn local_season_build(&self) -> Option<(Vec<i32>, Vec<i32>)> {
+        self.active_season_id()?;
+        let mut items: Vec<_> = self.active_season_items.iter().copied().collect();
+        items.sort_unstable();
+        Some((self.active_season_template_ids.clone(), items))
+    }
+
     #[must_use]
     pub(crate) fn current_attack_target(&self) -> Option<EntityRef> {
         let local = self.local_player?;
@@ -389,6 +419,12 @@ impl EntityContext {
     #[must_use]
     pub fn current_scene_id(&self) -> Option<i32> {
         self.current_scene_id
+    }
+
+    /// Re-entering the same scene also drops nearby entities, even though
+    /// `SceneChanged` is only emitted when the scene ID changes.
+    pub(crate) fn reset_revision(&self) -> u32 {
+        self.reset_revision
     }
 
     #[must_use]
@@ -643,13 +679,19 @@ impl EntityContext {
                         .local_player(meta, uid_from_uuid(id.0), &self.team);
                 }
                 self.local_talent = LocalTalent::default();
+                self.local_talent_nodes = None;
                 self.emit(
                     meta,
                     DomainEvent::LocalPlayerChanged { previous, current },
                     out,
                 );
             }
-            ProtocolObservation::LocalTalentChanged(raw) => {
+            ProtocolObservation::LocalTalentChanged {
+                talent: raw,
+                node_ids,
+            } => {
+                // Redistributing points need not change the active specialization.
+                self.local_talent_nodes = node_ids;
                 let profession_id = raw.profession_id.or_else(|| {
                     self.local_player
                         .and_then(|uuid| self.entities.get(&uuid))
@@ -976,6 +1018,17 @@ impl EntityContext {
                     out,
                 );
             }
+            ProtocolObservation::EquipmentObserved {
+                entity_uuid,
+                equipment,
+            } => {
+                if let Some(uuid) = self.resolve_observation_uuid(entity_uuid) {
+                    self.entities
+                        .entry(uuid)
+                        .or_insert_with(|| EntityState::new(uuid))
+                        .equipment = Some(equipment);
+                }
+            }
             ProtocolObservation::SkillLevelsObserved {
                 entity_uuid,
                 levels,
@@ -985,6 +1038,7 @@ impl EntityContext {
                 };
                 let entity_ref = self.ensure_ref(entity_uuid);
                 let state = self.entities.get_mut(&entity_uuid).expect("ensured above");
+                state.skill_levels_current = true;
                 if state.skill_levels == levels {
                     return;
                 }
@@ -1039,6 +1093,7 @@ impl EntityContext {
                 scene_id,
                 difficulty,
             } => {
+                self.reset_revision = self.reset_revision.wrapping_add(1);
                 self.reset_combat_lifecycles();
                 // Scene transitions never send per-entity leave packets, so
                 // the old scene is despawned explicitly.
@@ -1287,6 +1342,10 @@ impl EntityContext {
             return;
         }
         let target = self.ensure_ref(target_uuid);
+        self.entities
+            .get_mut(&target_uuid)
+            .expect("ensured above")
+            .has_buff_snapshot = true;
         for observed in buffs {
             let previous = self.entities[&target_uuid]
                 .active_buffs
@@ -1614,6 +1673,9 @@ impl EntityContext {
             entity.hate_entries.clear();
             entity.positions.clear();
             entity.active_buffs.clear();
+            entity.equipment = None;
+            entity.has_buff_snapshot = false;
+            entity.skill_levels_current = false;
             entity.skill_cooldowns.clear();
             entity.shield_details.clear();
             entity.temp_attributes.clear();
@@ -2343,11 +2405,17 @@ mod tests {
 
         let first = context.reduce_batch(batch(
             1,
-            vec![ProtocolObservation::LocalTalentChanged(talent)],
+            vec![ProtocolObservation::LocalTalentChanged {
+                talent,
+                node_ids: Some(vec![1, 2]),
+            }],
         ));
         let second = context.reduce_batch(batch(
             2,
-            vec![ProtocolObservation::LocalTalentChanged(talent)],
+            vec![ProtocolObservation::LocalTalentChanged {
+                talent,
+                node_ids: Some(vec![1, 3]),
+            }],
         ));
 
         assert_eq!(
@@ -2356,6 +2424,7 @@ mod tests {
         );
         assert!(talent_events(&second).is_empty());
         assert_eq!(context.local_talent(), talent);
+        assert_eq!(context.local_talent_nodes(), Some([1, 3].as_slice()));
     }
 
     #[test]
@@ -2385,10 +2454,13 @@ mod tests {
 
         let events = context.reduce_batch(batch(
             2,
-            vec![ProtocolObservation::LocalTalentChanged(LocalTalent {
-                profession_id: None,
-                talent_stage_cfg_id: Some(108),
-            })],
+            vec![ProtocolObservation::LocalTalentChanged {
+                talent: LocalTalent {
+                    profession_id: None,
+                    talent_stage_cfg_id: Some(108),
+                },
+                node_ids: None,
+            }],
         ));
 
         assert_eq!(
@@ -2423,7 +2495,10 @@ mod tests {
                 ProtocolObservation::LocalPlayerChanged {
                     uuid: Some(EntityUuid(10)),
                 },
-                ProtocolObservation::LocalTalentChanged(talent),
+                ProtocolObservation::LocalTalentChanged {
+                    talent,
+                    node_ids: Some(vec![17]),
+                },
             ],
         ));
 
@@ -2437,7 +2512,10 @@ mod tests {
                 ProtocolObservation::LocalPlayerChanged {
                     uuid: Some(EntityUuid(20)),
                 },
-                ProtocolObservation::LocalTalentChanged(talent),
+                ProtocolObservation::LocalTalentChanged {
+                    talent,
+                    node_ids: None,
+                },
             ],
         ));
 
@@ -2445,6 +2523,7 @@ mod tests {
             talent_events(&events),
             vec![(LocalTalent::default(), talent)]
         );
+        assert_eq!(context.local_talent_nodes(), None);
     }
 
     #[test]
@@ -2885,6 +2964,7 @@ mod tests {
         assert!(context.team_roster().member_ids().next().is_none());
         assert!(context.server_clock_offset_ms().is_none());
         assert_eq!(context.game_client(), Some(Distribution::Star));
+        assert_eq!(context.game_pid(), Some(2));
     }
 
     #[test]

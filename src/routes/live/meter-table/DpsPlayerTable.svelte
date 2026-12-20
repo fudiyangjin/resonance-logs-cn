@@ -13,7 +13,6 @@
     sortLiveRows,
   } from "$lib/live-meter-table";
   import LiveMeterTable from "./LiveMeterTable.svelte";
-  import LivePlayerIdentity from "./LivePlayerIdentity.svelte";
   import { BASE_RATE_KEYS, type LiveCellSpec } from "./cell-spec";
 
   const plain = (value: number) => formatNumber(value);
@@ -64,6 +63,8 @@
 
 <LiveMeterTable
   rows={orderedRows}
+  {isLocal}
+  {preview}
   {columns}
   firstHeader={resolveColumnLabel(
     SETTINGS.live.columnLabels.state.live.players.first,
@@ -93,12 +94,4 @@
   compactSecondary={(row) =>
     tableSettings.compactDpsKey === "tdps" ? row.tdps : row.dps}
   compactSecondaryFormat={rounded}
->
-  {#snippet identity(row, compact)}
-    <LivePlayerIdentity
-      player={row}
-      isLocalPlayer={isLocal(row.entityUuid)}
-      {compact}
-    />
-  {/snippet}
-</LiveMeterTable>
+/>

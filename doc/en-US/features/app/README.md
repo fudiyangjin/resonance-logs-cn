@@ -55,6 +55,7 @@ Bind global shortcuts to common actions; they work even while you are in the gam
 | **{{ui:settings.shortcuts.toggleBossHp}}** | Show or hide Boss HP in the DPS window |
 | **{{ui:settings.shortcuts.toggleOverlayWindow}}** | Turn the Live Monitor overlay on or off |
 | **{{ui:settings.shortcuts.toggleOverlayEdit}}** | Enter / exit the overlay's layout edit mode |
+| **{{ui:settings.shortcuts.inspectTeammate}}** | Hold Alt or your chosen shortcut and point at a teammate to view [gear and talents](../monster/teammate-cd.md) |
 | **{{ui:settings.shortcuts.toggleMinimizeAll}}** | Collapse or restore the DPS window and all overlays in one go; handy when switching screens or taking screenshots |
 
 For recommended bindings, see [Example: Adjust overlays in combat with shortcuts](./examples/combat-shortcuts.md).

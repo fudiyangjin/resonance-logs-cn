@@ -8,6 +8,7 @@ import {
   isLiveCoveragePath,
   isLiveDrillDown,
   isLiveHistoryPath,
+  isLivePlayerTable,
   liveTabRoot,
   matchNameOptions,
   neighborIndex,
@@ -178,6 +179,22 @@ describe("formatEncounterDuration", () => {
 });
 
 describe("live route helpers", () => {
+  it("limits build inspection to the three player tables", () => {
+    for (const path of ["dps", "heal/", "tanked"]) {
+      expect(isLivePlayerTable(`/live/${path}`)).toBe(true);
+    }
+    for (const path of [
+      "dps/skills",
+      "heal/skills",
+      "tanked/monsters",
+      "history",
+      "coverage",
+      "death",
+    ]) {
+      expect(isLivePlayerTable(`/live/${path}`)).toBe(false);
+    }
+  });
+
   it("finds the meter tab of a route", () => {
     expect(liveTabRoot("/live/dps")).toBe("/live/dps");
     expect(liveTabRoot("/live/dps/")).toBe("/live/dps");

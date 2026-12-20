@@ -3,6 +3,7 @@ pub mod event_journal;
 pub mod history_codec;
 pub mod history_query;
 pub mod models;
+mod player_builds;
 pub mod schema;
 
 use std::path::{Path, PathBuf};
@@ -106,6 +107,10 @@ pub struct PlayerNameEntry {
     /// it was recorded.
     #[serde(default)]
     pub uid: Option<i64>,
+    /// Only populated for a groupable snapshot. The existing name/UID search
+    /// can offer the build action without fetching or decoding any snapshots.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub build_distribution: Option<String>,
 }
 
 pub fn default_db_path() -> PathBuf {

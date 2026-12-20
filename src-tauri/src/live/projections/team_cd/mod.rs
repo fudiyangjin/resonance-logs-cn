@@ -19,9 +19,10 @@ use crate::live::duty_skills;
 use crate::live::entity_id::{canonical_player_uuid, uid_from_uuid};
 use crate::live::ipc::models::{
     LiveTeamPayload, SkillCdState, TeamLayoutKind, TeamLayoutPayload, TeamSlotPayload,
-    TeammateCdPayload, TeammateCdSource,
+    TeammateCdPayload, TeammateCdSource, TeammateDetail,
 };
 use crate::live::projections::entity_monitor::{EntityMonitorProjection, SkillCdRecord};
+use crate::live::projections::player_build;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{DomainEnvelope, EntityUuid, MonoTimeMs, TeamKind};
 use crate::live::team_link::{
@@ -79,6 +80,7 @@ pub struct TeamCdProjection {
     observed: observed::ObservedTeam,
     link_online: bool,
     revision: u64,
+    reset_revision: u32,
 }
 
 impl TeamCdProjection {
@@ -110,8 +112,10 @@ impl TeamCdProjection {
         }
 
         let roster_revision = entities.team_roster().revision();
-        let mut view_changed = roster_revision != self.seen_roster_revision;
+        let mut view_changed = roster_revision != self.seen_roster_revision
+            || (self.config.enabled && self.reset_revision != entities.reset_revision());
         self.seen_roster_revision = roster_revision;
+        self.reset_revision = entities.reset_revision();
         let identity = local_identity(entities);
         if identity != self.identity {
             let before = self.teammates.len();
@@ -410,6 +414,7 @@ impl TeamCdProjection {
         }
         let local = entities.local_player().map(|local| local.uuid.0);
         Some(TeamLayoutPayload {
+            reset_revision: self.reset_revision,
             kind: match layout.kind {
                 TeamKind::Five => TeamLayoutKind::Five,
                 TeamKind::Twenty => TeamLayoutKind::Twenty,
@@ -438,6 +443,33 @@ impl TeamCdProjection {
                 .collect(),
         })
     }
+}
+
+/// Only inspect the current appearance. The CD projection can retain a
+/// member's spec and skills after departure, so read the entity directly.
+pub(crate) fn teammate_detail(
+    entities: &EntityContext,
+    uuid: EntityUuid,
+    now: MonoTimeMs,
+) -> Option<TeammateDetail> {
+    let roles = entities.roles(uuid);
+    if roles.is_local_player || !roles.is_team_member {
+        return None;
+    }
+    let state = entities.entity(uuid).filter(|entity| entity.is_present)?;
+    let detail = player_build::read_detail(entities, state, now);
+    if detail.name.is_none()
+        && detail.class_id.is_none()
+        && detail.school_id.is_none()
+        && detail.ability_score.is_none()
+        && detail.season_strength.is_none()
+        && detail.equipment.is_empty()
+        && detail.fantasies.is_empty()
+        && detail.self_buff_ids.is_empty()
+    {
+        return None;
+    }
+    Some(detail)
 }
 
 fn is_teammate(identity: &ShareIdentity, char_id: CharId) -> bool {
@@ -834,6 +866,7 @@ mod tests {
     /// then the batch end.
     mod observed_casts {
         use super::*;
+        use crate::live::ipc::models::{EquippedFantasy, TeammateEquipment};
         use crate::live::protocol::attrs as attr_type;
         use crate::live::runtime::events::{
             AttributeValue, BatchId, BuffEvent, BuffState, BuffTransition, BuffWireKind,
@@ -1135,6 +1168,153 @@ mod tests {
                     ..EntityIdentityPatch::default()
                 },
             }
+        }
+
+        #[test]
+        fn teammate_detail_uses_current_appearance_and_replaces_equipment_as_a_list() {
+            let mut f = Fixture::new(&[]);
+            let mate = uuid(MATE);
+            let read = |f: &Fixture| teammate_detail(&f.entities, mate, MonoTimeMs(0));
+            assert!(read(&f).is_none(), "nearby but not in the team");
+            f.join();
+            assert!(teammate_detail(&f.entities, uuid(LOCAL), MonoTimeMs(0)).is_none());
+            f.learn_with_stages(&[(3925, 1, 3)]);
+            f.apply(vec![
+                set_school(111),
+                int(attr_type::ATTR_FIGHT_POINT, 123456),
+                int(attr_type::ATTR_SEASON_STRENGTH, 2400),
+                ProtocolObservation::SeasonCultivateSnapshot {
+                    season_id: 4,
+                    active_template_ids: vec![],
+                    active_item_ids: vec![],
+                },
+                ProtocolObservation::EquipmentObserved {
+                    entity_uuid: mate,
+                    equipment: Box::new([(200, Some(2_002_018)), (201, Some(2_011_940))]),
+                },
+            ]);
+            let snapshot = read(&f).unwrap();
+            assert_eq!(snapshot.uuid, mate.0.to_string());
+            assert_eq!(snapshot.name.as_deref(), Some("mate"));
+            assert_eq!(snapshot.class_id, Some(HEALER));
+            assert_eq!(snapshot.school_id, Some(111));
+            assert_eq!(snapshot.ability_score, Some(123456));
+            assert_eq!(snapshot.season_strength, Some(2400));
+            assert_eq!(snapshot.season_id, Some(4));
+            assert_eq!(
+                snapshot.fantasies,
+                vec![EquippedFantasy {
+                    skill_id: 3925,
+                    remodel_level: 3
+                }]
+            );
+
+            assert!(
+                !f.apply(vec![ProtocolObservation::EquipmentObserved {
+                    entity_uuid: mate,
+                    equipment: Box::new([(200, None)]),
+                }]),
+                "equipment changes do not republish CDs"
+            );
+            assert_eq!(
+                snapshot.equipment.len(),
+                2,
+                "a previous snapshot stays unchanged"
+            );
+            f.apply(vec![set_school(110)]);
+            assert_eq!(
+                read(&f).unwrap().equipment,
+                vec![TeammateEquipment {
+                    slot: 200,
+                    equip_id: None
+                }]
+            );
+
+            f.apply(vec![ProtocolObservation::EntityDisappeared { uuid: mate }]);
+            assert!(read(&f).is_none());
+            f.apply(vec![ProtocolObservation::EntityAppeared {
+                uuid: mate,
+                kind: EntityKind::Character,
+            }]);
+            assert!(read(&f).is_none(), "no data in this appearance yet");
+            f.apply(vec![set_school(111)]);
+            let partial = read(&f).unwrap();
+            assert!(partial.equipment.is_empty());
+            assert!(partial.fantasies.is_empty());
+            assert_eq!(partial.ability_score, None);
+            f.learn_with_stages(&[(3925, 1, 3)]);
+            assert_eq!(read(&f).unwrap().fantasies, snapshot.fantasies);
+        }
+
+        #[test]
+        fn teammate_detail_keeps_only_live_self_applied_buff_ids() {
+            use crate::live::runtime::events::ObservedBuff;
+            let mut f = Fixture::new(&[]);
+            f.join();
+            let applied = |instance_id, base_id, source, duration_ms| ObservedBuff {
+                instance_id,
+                base_id,
+                layer: 1,
+                source_uuid: Some(uuid(source)),
+                source_config_id: None,
+                duration_ms,
+                started_wall_ms: None,
+                expires_wall_ms: None,
+                started_mono_ms: None,
+                expires_mono_ms: None,
+                effect_ids: Arc::from([]),
+                energy_display_id: None,
+            };
+            f.apply(vec![ProtocolObservation::BuffSnapshot {
+                target_uuid: uuid(MATE),
+                buffs: vec![
+                    applied(1, 3100, MATE, None),
+                    applied(2, 3100, MATE, None),
+                    applied(3, 3200, LOCAL, None),
+                    applied(4, 3300, MATE, Some(500)),
+                ],
+            }]);
+            let now = meta(f.batch).mono_ms();
+            let ids = |time| {
+                teammate_detail(&f.entities, uuid(MATE), time)
+                    .unwrap()
+                    .self_buff_ids
+            };
+            assert_eq!(ids(now), vec![3100, 3300]);
+            assert_eq!(ids(now.saturating_add(500)), vec![3100]);
+        }
+
+        #[test]
+        fn layout_invalidates_inspection_on_scene_entry_and_container_reset_only() {
+            let mut f = Fixture::new(&[]);
+            f.join();
+            let revision = |f: &Fixture| {
+                f.projection
+                    .team_layout(&f.entities)
+                    .unwrap()
+                    .reset_revision
+            };
+            let start = revision(&f);
+            f.apply(vec![set_school(110)]);
+            assert_eq!(revision(&f), start);
+            let enter = ProtocolObservation::SceneChanged {
+                scene_id: 32,
+                difficulty: None,
+            };
+            assert!(f.apply(vec![enter.clone()]));
+            assert_eq!(revision(&f), start + 1);
+            assert!(teammate_detail(&f.entities, uuid(MATE), MonoTimeMs(0)).is_none());
+            f.apply(vec![ProtocolObservation::DungeonDifficultyChanged {
+                difficulty: 9,
+            }]);
+            assert_eq!(revision(&f), start + 1);
+            assert!(
+                f.apply(vec![enter]),
+                "same scene, same roster, new entities"
+            );
+            assert_eq!(revision(&f), start + 2);
+            assert!(f.apply(vec![ProtocolObservation::ContainerReset]));
+            assert_eq!(revision(&f), start + 3);
         }
 
         #[test]

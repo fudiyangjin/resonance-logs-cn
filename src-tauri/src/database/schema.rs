@@ -107,6 +107,17 @@ diesel::table! {
     }
 }
 
+diesel::table! {
+    encounter_player_builds (encounter_id, player_uid) {
+        encounter_id -> Integer,
+        player_uid -> BigInt,
+        distribution -> Nullable<Text>,
+        captured_at_ms -> BigInt,
+        can_group -> Bool,
+        snapshot -> Binary,
+    }
+}
+
 // Simple key-value config table for app settings.
 diesel::table! {
     app_config (key) {
@@ -119,11 +130,13 @@ diesel::table! {
 
 diesel::joinable!(encounter_event_chunks -> encounters (encounter_id));
 diesel::joinable!(encounter_projection -> encounters (encounter_id));
+diesel::joinable!(encounter_player_builds -> encounters (encounter_id));
 diesel::allow_tables_to_appear_in_same_query!(
     entities,
     encounters,
     encounter_event_chunks,
     encounter_projection,
+    encounter_player_builds,
     detailed_playerdata,
     app_config,
 );

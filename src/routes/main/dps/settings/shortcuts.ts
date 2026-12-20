@@ -1,5 +1,9 @@
 import { commands } from "$lib/bindings";
-import { SETTINGS } from "$lib/settings-store";
+import {
+  HUD_INSPECT_TEAMMATE_EVENT,
+  HUD_OVERLAY_LABEL,
+} from "$lib/hud-overlay";
+import { SETTINGS, type TeammateInspectionMode } from "$lib/settings-store";
 import {
   setClickthroughPreference,
   toggleClickthroughPreference,
@@ -11,13 +15,32 @@ import {
   toggleMinimizeMonitorWindows,
   toggleOverlayWindow,
 } from "$lib/overlay-window-visibility.svelte";
-import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
+import { emitTo } from "@tauri-apps/api/event";
+import {
+  register,
+  unregister,
+  unregisterAll,
+} from "@tauri-apps/plugin-global-shortcut";
 
 export async function setupShortcuts() {
   await unregisterAll();
-  for (const [cmdId, shortcutKey] of Object.entries(SETTINGS.shortcuts.state)) {
-    registerShortcut(cmdId, shortcutKey);
+  const { inspectTeammateMode, ...shortcuts } = SETTINGS.shortcuts.state;
+  for (const [cmdId, shortcutKey] of Object.entries(shortcuts)) {
+    if (cmdId === "inspectTeammate" && inspectTeammateMode === "alt") continue;
+    void registerShortcut(cmdId, shortcutKey);
   }
+}
+
+/** Alt is observed by the HUD. Keep the dormant custom binding for later. */
+export async function setInspectionMode(mode: TeammateInspectionMode) {
+  const shortcuts = SETTINGS.shortcuts.state;
+  if (mode === shortcuts.inspectTeammateMode) return;
+  const key = shortcuts.inspectTeammate;
+  if (key) {
+    if (mode === "alt") await unregister(key);
+    else await registerShortcut("inspectTeammate", key);
+  }
+  shortcuts.inspectTeammateMode = mode;
 }
 
 export async function registerShortcut(cmdId: string, shortcutKey: string) {
@@ -123,6 +146,16 @@ export async function registerShortcut(cmdId: string, shortcutKey: string) {
             await toggleHudEditing();
           }
         });
+        break;
+
+      case "inspectTeammate":
+        await register(shortcutKey, ({ state }) =>
+          emitTo(
+            HUD_OVERLAY_LABEL,
+            HUD_INSPECT_TEAMMATE_EVENT,
+            state === "Pressed",
+          ),
+        );
         break;
 
       case "toggleMinimizeAll":

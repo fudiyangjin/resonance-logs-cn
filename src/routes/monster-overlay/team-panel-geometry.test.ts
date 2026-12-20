@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultTeammateCdSlotLayout } from "$lib/settings-store";
-import type { LayoutRect } from "$lib/hud-layout/transform";
+import { gameUiScale, type LayoutRect } from "$lib/hud-layout/transform";
+import { teammateCdGridSlots } from "./monster-teammate-cd";
 import {
   relativeCardRect,
   slotIconRow,
   slotColumn,
   specLabelCentre,
+  teammateAtCursor,
+  teammateDetailPlacement,
   teamCardRect,
   teamPanelAnchor,
   teamPanelNudge,
@@ -16,6 +19,136 @@ const screen = (width: number, height: number): LayoutRect => ({
   top: 0,
   width,
   height,
+});
+
+describe("teammate inspection", () => {
+  const game = screen(1920, 1080);
+  const display = { bounds: { ...game, left: -2400, top: -300 }, scale: 1.25 };
+  const style = createDefaultTeammateCdSlotLayout();
+  const slot = (group: number, row: number) => ({
+    uuid: `${group}:${row}`,
+    group,
+    row,
+    isSelf: false,
+    schoolId: null,
+  });
+  const gridFor = (kind: "five" | "twenty", frame = game) =>
+    teammateCdGridSlots(kind).map(({ group, row }) => {
+      const card = relativeCardRect(frame, kind, group, row)!;
+      return {
+        key: `${group}:${row}`,
+        group,
+        row,
+        card,
+        iconRow: slotIconRow(
+          card,
+          slotColumn(kind, group, style),
+          32,
+          gameUiScale(frame),
+        ),
+      };
+    });
+
+  it.each(["five", "twenty"] as const)(
+    "uses %s cards at 125%% DPI on a negative-origin monitor",
+    (kind) => {
+      const grid = gridFor(kind);
+      const anchor = teamPanelAnchor(game, kind, { x: -20, y: 15 });
+      const members = grid.map(({ group, row }) => slot(group, row));
+      const hit = (left: number, top: number) =>
+        teammateAtCursor(
+          {
+            x: display.bounds.left + (anchor.x + left) * display.scale,
+            y: display.bounds.top + (anchor.y + top) * display.scale,
+          },
+          display,
+          anchor,
+          grid,
+          members,
+        );
+      for (const { card, key } of grid) {
+        expect(hit(card.left + 1, card.top + 1)).toBe(key);
+      }
+      members[0]!.isSelf = true;
+      expect(hit(1, 1)).toBeNull();
+      expect(hit(1, 37)).toBeNull(); // between rows
+      members.splice(1, 1);
+      expect(hit(1, 45)).toBeNull(); // empty slot
+    },
+  );
+
+  it.each(["five", "twenty"] as const)(
+    "scales the detail within the game UI without moving %s hit targets",
+    (kind) => {
+      const frame = screen(1280, 720);
+      const grid = gridFor(kind, frame);
+      const anchor = teamPanelAnchor(frame, kind, { x: 0, y: 0 });
+      const hit = (x: number) =>
+        teammateAtCursor(
+          { x: anchor.x + x, y: anchor.y + 1 },
+          { bounds: frame, scale: 1 },
+          anchor,
+          grid,
+          [slot(1, 1)],
+        );
+      for (const percent of [70, 100, 150]) {
+        const box = teammateDetailPlacement(
+          frame,
+          anchor,
+          grid,
+          () => 100,
+          gameUiScale(frame),
+          percent,
+        )!;
+        expect(box.scale).toBeCloseTo(((2 / 3) * percent) / 100);
+        expect(box.left + 740 * box.scale).toBeLessThan(anchor.x - 100);
+        expect(hit(129)).toBe("1:1");
+        expect(hit(130)).toBeNull();
+      }
+    },
+  );
+
+  it("keeps the detail inside its screen and clear of the longest icon row", () => {
+    const grid = gridFor("twenty");
+    const anchor = teamPanelAnchor(game, "twenty", { x: 0, y: 0 });
+    const outer = grid.find((cell) => cell.key === "3:4")!;
+    outer.iconRow = { side: "left", x: -40, top: 0 };
+    const box = teammateDetailPlacement(
+      game,
+      anchor,
+      grid,
+      (key) => (key === outer.key ? 180 : 0),
+      1,
+    )!;
+    expect(box.scale).toBe(1);
+    expect(box.left + 740).toBeLessThan(anchor.x - 220);
+    expect(box.top).toBeGreaterThan(0);
+    expect(box.top + 600).toBeLessThan(1080);
+
+    const capped = teammateDetailPlacement(
+      screen(1920, 720),
+      anchor,
+      grid,
+      () => 0,
+      1,
+      150,
+    )!;
+    expect(capped.scale).toBeCloseTo((720 - 24) / 600);
+    expect(capped.top).toBeCloseTo(12);
+
+    const shifted = teammateDetailPlacement(
+      { ...screen(820, 720), left: 1920 },
+      { x: 1930, y: 0 },
+      grid,
+      () => 0,
+      1,
+      150,
+    )!;
+    expect(shifted.scale).toBeLessThan(1);
+    expect(shifted.left).toBeGreaterThan(1930 + 400);
+    expect(shifted.left + shifted.scale * 740).toBeLessThan(1920 + 820);
+    expect(shifted.top).toBeGreaterThan(0);
+  });
 });
 
 describe("teamCardRect", () => {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
+  import { toast } from "svelte-sonner";
   import { unregister } from "@tauri-apps/plugin-global-shortcut";
 
   import AlertCircleIcon from "virtual:icons/lucide/alert-circle";
@@ -10,8 +11,12 @@
   import { Button } from "$lib/components/ui/button/index.js";
 
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
-  import { SETTINGS, type ShortcutSettingId } from "$lib/settings-store";
-  import { registerShortcut } from "./shortcuts.js";
+  import {
+    SETTINGS,
+    type ShortcutSettingId,
+    type TeammateInspectionMode,
+  } from "$lib/settings-store";
+  import { registerShortcut, setInspectionMode } from "./shortcuts.js";
 
   type ShortcutInput = {
     id: ShortcutSettingId;
@@ -19,6 +24,27 @@
   };
 
   let editingId: string | null = $state(null);
+  const inspectionMode = $derived(SETTINGS.shortcuts.state.inspectTeammateMode);
+  const inspectionModes = ["alt", "shortcut"] as const;
+
+  async function chooseInspectionMode(
+    mode: TeammateInspectionMode,
+    input: ShortcutInput,
+  ) {
+    if (mode === inspectionMode) return;
+    stopEdit();
+    try {
+      await setInspectionMode(mode);
+    } catch {
+      // A saved key may have been claimed while Alt was active.
+      toast.error(t("settings.shortcuts.unavailable"));
+      SETTINGS.shortcuts.state.inspectTeammate = "";
+      SETTINGS.shortcuts.state.inspectTeammateMode = mode;
+    }
+    if (mode === "shortcut" && !SETTINGS.shortcuts.state.inspectTeammate) {
+      startEdit(input);
+    }
+  }
 
   // Track modifiers separately from the single main key
   const modifierOrder = ["ctrl", "shift", "alt", "meta"];
@@ -103,23 +129,26 @@
     if (mainKey) {
       const shortcutKey = currentShortcutString();
 
-      // Ensure we actually have a main key (defensive)
-      const hasMain = !!mainKey;
-      if (!hasMain) return;
-
       const cmd = inputs.find((c) => c.id === editingId);
+      stopEdit();
       if (cmd) {
         const previous = SETTINGS.shortcuts.state[cmd.id];
+        if (previous === shortcutKey) return;
+        try {
+          await registerShortcut(cmd.id, shortcutKey);
+        } catch {
+          toast.error(t("settings.shortcuts.unavailable"));
+          return;
+        }
         if (previous) await unregister(previous);
         SETTINGS.shortcuts.state[cmd.id] = shortcutKey;
-        registerShortcut(cmd.id, shortcutKey);
       }
-      stopEdit();
     }
   }
 
   async function clearShortcut(shortcut: ShortcutInput, e: MouseEvent) {
     e.preventDefault();
+    stopEdit();
     const existing = SETTINGS.shortcuts.state[shortcut.id];
     if (existing) {
       SETTINGS.shortcuts.state[shortcut.id] = "";
@@ -173,6 +202,10 @@
       labelKey: "settings.shortcuts.toggleOverlayEdit",
     },
     {
+      id: "inspectTeammate",
+      labelKey: "settings.shortcuts.inspectTeammate",
+    },
+    {
       id: "toggleOverlayWindow",
       labelKey: "settings.shortcuts.toggleOverlayWindow",
     },
@@ -190,27 +223,49 @@
       <Alert.Title>{t("settings.shortcuts.clearHint")}</Alert.Title>
     </Alert.Root>
     <div
-      class="rounded-lg border bg-card/40 border-border/60 p-4 space-y-2 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
+      class="bg-card/40 border-border/60 space-y-2 rounded-lg border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
     >
       {#each inputs as input (input.id)}
-        <Item.Root>
+        <Item.Root id={input.id} class="scroll-mt-4">
           <Item.Content>
             <Item.Title>{t(input.labelKey)}</Item.Title>
           </Item.Content>
-          <Item.Actions>
-            <Button
-              variant="outline"
-              class="uppercase"
-              onclick={() => startEdit(input)}
-              oncontextmenu={(e: MouseEvent) => clearShortcut(input, e)}
-            >
-              {#if editingId === input.id}
-                {currentShortcutString() || t("settings.shortcuts.pressKey")}...
-              {:else}
-                {SETTINGS.shortcuts.state[input.id] ||
-                  t("settings.shortcuts.unbound")}
-              {/if}
-            </Button>
+          <Item.Actions class="flex-wrap">
+            {#if input.id === "inspectTeammate"}
+              <div
+                role="group"
+                aria-label={t(input.labelKey)}
+                class="bg-muted inline-flex rounded-lg p-1"
+              >
+                {#each inspectionModes as mode (mode)}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-pressed={inspectionMode === mode}
+                    class="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                    onclick={() => chooseInspectionMode(mode, input)}
+                  >
+                    {t(`settings.shortcuts.inspectMode.${mode}`)}
+                  </Button>
+                {/each}
+              </div>
+            {/if}
+            {#if input.id !== "inspectTeammate" || inspectionMode === "shortcut"}
+              <Button
+                variant="outline"
+                class="uppercase"
+                onclick={() => startEdit(input)}
+                oncontextmenu={(e: MouseEvent) => clearShortcut(input, e)}
+              >
+                {#if editingId === input.id}
+                  {currentShortcutString() ||
+                    t("settings.shortcuts.pressKey")}...
+                {:else}
+                  {SETTINGS.shortcuts.state[input.id] ||
+                    t("settings.shortcuts.unbound")}
+                {/if}
+              </Button>
+            {/if}
           </Item.Actions>
         </Item.Root>
       {/each}

@@ -12,6 +12,7 @@
   import TableRowGlow from "$lib/components/table-row-glow.svelte";
   import type { LiveSortState } from "$lib/live-meter-table";
   import { liveCellKind, type LiveCellSpec } from "./cell-spec";
+  import LivePlayerIdentity from "./LivePlayerIdentity.svelte";
   import LiveValue from "./LiveValue.svelte";
 
   type Column = {
@@ -38,8 +39,10 @@
     shorten: boolean;
     bar: (row: PlayerRow) => RowBar;
     onrowclick?: ((row: PlayerRow) => void) | undefined;
-    /** Name cell; `compact` rows get the rest of the line. */
-    identity: Snippet<[PlayerRow, boolean]>;
+    isLocal?: (entityUuid: string) => boolean;
+    preview?: boolean;
+    /** Override the player cell for the monster breakdown. */
+    identity?: Snippet<[PlayerRow, boolean]>;
     /** Compact rows: the "(per second)" figure after the total. */
     compactSecondary: (row: PlayerRow) => number;
     compactSecondaryFormat: (value: number) => string;
@@ -59,6 +62,8 @@
     shorten,
     bar,
     onrowclick,
+    isLocal = () => false,
+    preview = false,
     identity,
     compactSecondary,
     compactSecondaryFormat,
@@ -85,8 +90,7 @@
             class="px-3 py-1 text-left font-medium tracking-wide uppercase"
             style="font-size: {tableSettings.tableHeaderFontSize}px; color: {tableSettings.tableHeaderTextColor};"
             title={firstHeader}
-            ><span class="inline-block max-w-40 truncate"
-              >{firstHeader}</span
+            ><span class="inline-block max-w-40 truncate">{firstHeader}</span
             ></th
           >
           {#each columns as col (col.key)}
@@ -116,17 +120,34 @@
         >
           <td class="relative z-10 px-3 py-1">
             <div class="flex h-full items-center gap-2">
-              {#if onrowclick}
-                <button
-                  type="button"
-                  class="flex min-w-0 items-center gap-2 rounded text-left focus-visible:outline"
-                  class:flex-1={compact}
-                  onclick={(e) => {
-                    e.stopPropagation();
-                    onrowclick?.(row);
-                  }}>{@render identity(row, compact)}</button
-                >
-              {:else}{@render identity(row, compact)}{/if}
+              {#snippet rowButton(content: Snippet)}
+                {#if onrowclick}
+                  <button
+                    type="button"
+                    class="flex min-w-0 items-center gap-2 rounded text-left focus-visible:outline"
+                    class:flex-1={compact}
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      onrowclick?.(row);
+                    }}>{@render content()}</button
+                  >
+                {:else}{@render content()}{/if}
+              {/snippet}
+              {#if identity}
+                {#snippet customName()}
+                  {@render identity?.(row, compact)}
+                {/snippet}
+                {@render rowButton(customName)}
+              {:else}
+                <LivePlayerIdentity
+                  player={row}
+                  className={rowBar.className}
+                  isLocalPlayer={isLocal(row.entityUuid)}
+                  {compact}
+                  {preview}
+                  {rowButton}
+                />
+              {/if}
               {#if compact}
                 <span
                   class="inline-flex shrink-0 items-center gap-1 font-medium tabular-nums"

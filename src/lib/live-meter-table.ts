@@ -3,7 +3,11 @@
  * healing, taken, taken-by-monster): sorting, column order, how full a
  * row's bar is and which class color a row may reveal.
  */
-import { normalizeNameDisplaySetting } from "$lib/name-display";
+import type { LiveHistorySnapshot } from "$lib/history-derived";
+import {
+  hideBuildIdentity,
+  normalizeNameDisplaySetting,
+} from "$lib/name-display";
 
 export type LiveSortState = { sortKey: string; sortDesc: boolean };
 
@@ -92,4 +96,22 @@ export function revealedClassName(
   return normalizeNameDisplaySetting(showOthersName) !== "Hide Others' Name"
     ? className
     : "";
+}
+
+/** A hidden class or zero-size icon must not leave an invisible button. */
+export function liveBuildTarget(
+  history: Pick<LiveHistorySnapshot, "encounterId" | "buildUids"> | null,
+  uid: number,
+  visibleClass: string,
+  iconSize: number,
+  nameSetting: string,
+) {
+  if (!visibleClass || iconSize <= 0 || !history?.buildUids.includes(uid)) {
+    return null;
+  }
+  return {
+    encounterId: history.encounterId,
+    uid,
+    hideName: hideBuildIdentity(nameSetting),
+  };
 }

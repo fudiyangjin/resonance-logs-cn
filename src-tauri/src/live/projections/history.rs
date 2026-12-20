@@ -9,6 +9,7 @@ use crate::database::history_codec::{
 };
 use crate::database::history_query::{HistoryQualityFlag, quality_flags_to_bits};
 use crate::live::history_writer::{HistoryFinalization, HistoryWriterHandle};
+use crate::live::ipc::models::CapturedPlayerBuild;
 use crate::live::projections::combat::accumulator::{CombatAccumulator, CombatHitFact};
 use crate::live::projections::combat::stats::class::ClassSpec;
 use crate::live::projections::death::DeathReplaySnapshot;
@@ -209,6 +210,7 @@ impl HistoryProjection {
         &mut self,
         segment_id: SegmentId,
         combat: &CombatAccumulator,
+        builds: Vec<CapturedPlayerBuild>,
         mut metadata: crate::database::event_journal::FinalizeEncounterMetadata,
         summary: crate::database::commands::EncounterSummaryDto,
     ) -> Result<(), String> {
@@ -223,6 +225,7 @@ impl HistoryProjection {
         metadata.quality_flags |= quality_flags_to_bits(&projection.detail.quality_flags);
         self.writer.finalize(HistoryFinalization {
             segment_id,
+            builds,
             metadata,
             projection,
         })

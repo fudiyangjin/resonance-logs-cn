@@ -25,6 +25,7 @@ import {
   ensureTeammateCdPanelStyle,
   normalizeTeammateCdDutySkills,
   normalizeTeammateCdSkills,
+  teammateInspectionKey,
   type TeammateCdSkillMap,
 } from "$lib/settings-store";
 import { activeSkillDamageProfile } from "$lib/skill-damage-profile.svelte";
@@ -276,8 +277,8 @@ export function teammateCdClassSkills(
  * Teammates share every cooldown, and duty-skill and fantasy cooldowns of
  * teammates that do not share are derived from their casts; this selection
  * plus each teammate's equipped fantasies is what the backend publishes to
- * the teammate CD panel. The team layout alone is enough for the specs on
- * the team panel.
+ * the teammate CD panel. Both spec labels and inspection work with just
+ * the team layout, even with no cooldowns selected.
  */
 function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] {
   const state = SETTINGS.monsterMonitor.state;
@@ -291,9 +292,11 @@ function buildTeammateCdRuntimeSnapshot(): MonitorRuntimeSnapshot["teammateCd"] 
     normalizeTeammateCdSkills(state.teammateCdSkills),
   );
   const style = ensureTeammateCdPanelStyle(state.teammateCdPanelStyle);
-  const showSpecs = style.displayMode === "slots" && style.slots.showSpec;
+  const needsLayout =
+    style.displayMode === "slots" &&
+    (style.slots.showSpec || !!teammateInspectionKey());
   return {
-    enabled: classes.length > 0 || showFantasies || showSpecs,
+    enabled: classes.length > 0 || showFantasies || needsLayout,
     classes,
     showFantasies,
   };

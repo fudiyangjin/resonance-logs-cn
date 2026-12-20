@@ -344,6 +344,9 @@ pub struct SkillCooldownState {
     pub valid_time: Option<i32>,
 }
 
+/// (Slot, equipped item ID) in display order. A slot can arrive without an item.
+pub type Equipment = Box<[(i32, Option<i32>)]>;
+
 /// One `SkillLevelInfo` of a character's learned-skill list
 /// (`AttrSkillLevelIdList`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -726,6 +729,10 @@ pub enum ProtocolObservation {
         entity_uuid: EntityUuid,
         resource_ids: Vec<i32>,
     },
+    EquipmentObserved {
+        entity_uuid: EntityUuid,
+        equipment: Equipment,
+    },
     /// A character's full learned-skill list; an empty list clears it.
     SkillLevelsObserved {
         entity_uuid: EntityUuid,
@@ -768,7 +775,10 @@ pub enum ProtocolObservation {
         deactivated_item_ids: Vec<i32>,
     },
 
-    LocalTalentChanged(LocalTalent),
+    LocalTalentChanged {
+        talent: LocalTalent,
+        node_ids: Option<Vec<i32>>,
+    },
     PassiveSkillObserved(PassiveSkillObservation),
     SceneMarkSnapshot(SceneMarkSnapshot),
     BossMechanicStarted(BossMechanicObservation),

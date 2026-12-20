@@ -17,6 +17,8 @@ import {
   type LayoutPoint,
   type LayoutRect,
 } from "$lib/hud-layout/transform";
+import type { TeamSlotPayload } from "$lib/bindings";
+import type { HudDisplayLayout } from "$lib/hud-layout/displays";
 import type {
   TeammateCdSlotKind,
   TeammateCdSlotLayout,
@@ -26,6 +28,7 @@ import type {
 /** A member card, game design units. */
 export const TEAM_CARD_WIDTH = 195;
 export const TEAM_CARD_HEIGHT = 32;
+export const TEAM_DETAIL_SIZE = { width: 740, height: 600 } as const;
 /** Right edge of the PC health bar background, measured from the card's left. */
 const HEALTH_BAR_RIGHT = 38.468 + 122;
 
@@ -159,5 +162,112 @@ export function specLabelCentre(card: LayoutRect, scale: number): LayoutPoint {
   return {
     x: card.left + LEVEL_CENTRE.x * scale,
     y: card.top + LEVEL_CENTRE.y * scale,
+  };
+}
+
+type PanelCell = {
+  key: string;
+  group: number;
+  row: number;
+  card: LayoutRect;
+  iconRow: SlotIconRow;
+};
+
+/** Hit the actual game cards, including members without any displayed CD. */
+export function teammateAtCursor(
+  cursor: LayoutPoint,
+  display: Pick<HudDisplayLayout, "bounds" | "scale">,
+  anchor: LayoutPoint,
+  grid: readonly PanelCell[],
+  slots: readonly TeamSlotPayload[],
+): string | null {
+  const x = (cursor.x - display.bounds.left) / display.scale - anchor.x;
+  const y = (cursor.y - display.bounds.top) / display.scale - anchor.y;
+  const hit = grid.find(
+    ({ card }) =>
+      x >= card.left &&
+      x < card.left + card.width &&
+      y >= card.top &&
+      y < card.top + card.height,
+  );
+  if (!hit) return null;
+  return (
+    slots.find((s) => !s.isSelf && s.group === hit.group && s.row === hit.row)
+      ?.uuid ?? null
+  );
+}
+
+/** Leave the full grid and its icons clear. This position is independent of
+ * the row under the cursor, so the card stays put when changing teammates. */
+export function teammateDetailPlacement(
+  screen: LayoutRect,
+  anchor: LayoutPoint,
+  grid: readonly PanelCell[],
+  iconWidth: (key: string) => number,
+  uiScale: number,
+  detailScalePercent = 100,
+) {
+  // A saved fine-tune offset can outlive a display or game-window resize.
+  if (
+    anchor.x < screen.left ||
+    anchor.x >= screen.left + screen.width ||
+    anchor.y < screen.top ||
+    anchor.y >= screen.top + screen.height
+  )
+    return null;
+  const gap = 12 * uiScale;
+  let left = anchor.x;
+  let right = anchor.x;
+  let bottom = anchor.y;
+  for (const { card, iconRow, key } of grid) {
+    left = Math.min(left, anchor.x + card.left);
+    right = Math.max(right, anchor.x + card.left + card.width);
+    bottom = Math.max(bottom, anchor.y + card.top + card.height);
+    const width = iconWidth(key);
+    if (!width) continue;
+    if (iconRow.side === "left")
+      left = Math.min(left, anchor.x + iconRow.x - width);
+    else right = Math.max(right, anchor.x + iconRow.x + width);
+  }
+  const before = left - screen.left;
+  const after = screen.left + screen.width - right;
+  const { width, height } = TEAM_DETAIL_SIZE;
+  const scale = Math.min(
+    (uiScale * detailScalePercent) / 100,
+    (Math.max(before, after) - 2 * gap) / width,
+    (screen.height - 2 * gap) / height,
+  );
+  if (scale <= 0) return null;
+  const scaledHeight = height * scale;
+  return {
+    left: before >= after ? left - gap - width * scale : right + gap,
+    top: Math.max(
+      screen.top + gap,
+      Math.min(
+        (anchor.y + bottom - scaledHeight) / 2,
+        screen.top + screen.height - gap - scaledHeight,
+      ),
+    ),
+    scale,
+  };
+}
+
+/** The HUD can show a recorded build before it has located a game window. */
+export function centeredDetailPlacement(
+  screen: LayoutRect,
+  detailScalePercent: number,
+) {
+  const uiScale = gameUiScale(screen);
+  const { width, height } = TEAM_DETAIL_SIZE;
+  const scale = Math.min(
+    (uiScale * detailScalePercent) / 100,
+    (screen.width - 24 * uiScale) / width,
+    (screen.height - 24 * uiScale) / height,
+  );
+  if (scale <= 0) return null;
+  return {
+    left: screen.left + (screen.width - width * scale) / 2,
+    top: screen.top + (screen.height - height * scale) / 2,
+    scale,
   };
 }

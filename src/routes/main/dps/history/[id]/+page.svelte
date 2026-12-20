@@ -15,6 +15,8 @@
     EncounterTimelineEvent,
   } from "$lib/components/encounter-timeline/timeline-data";
   import HistoryPlayerTable from "$lib/components/history/history-player-table.svelte";
+  import type { EncounterBuildTarget } from "$lib/components/player-build/history";
+  import PlayerBuildViewer from "$lib/components/player-build/PlayerBuildViewer.svelte";
   import HistorySkillView from "$lib/components/history/history-skill-view.svelte";
   import {
     resolveMonsterName,
@@ -120,6 +122,7 @@
   let selectedRange = $state<[number, number] | null>(null);
   let activeTab = $state<HistoryTab>("damage");
   let overviewTargetUuid = $state<string | null>(null);
+  let buildTarget = $state.raw<EncounterBuildTarget | null>(null);
   let showDeleteModal = $state(false);
   let isDeleting = $state(false);
   let editingNote = $state(false);
@@ -700,7 +703,7 @@
   }
 
   function handleContextMenu(event: MouseEvent) {
-    if (showDeleteModal || editingNote || isTextEntryTarget(event.target)) {
+    if (buildTarget || showDeleteModal || editingNote || isTextEntryTarget(event.target)) {
       return;
     }
     navigateUp();
@@ -815,6 +818,10 @@
 </script>
 
 <svelte:window oncontextmenu={handleContextMenu} />
+
+{#if buildTarget}
+  <PlayerBuildViewer target={buildTarget} onclose={() => (buildTarget = null)} />
+{/if}
 
 <svelte:head>
   <title>{t("history.detail.skills.title")}</title>
@@ -1132,6 +1139,16 @@
         {:else}
           <HistoryPlayerTable
             rows={displayedPlayers}
+            buildUids={detail?.buildUids ?? []}
+            onBuild={(row) => {
+              if (!detail) return;
+              buildTarget = {
+                encounterId: detail.encounterId,
+                uid: row.displayUid,
+                name: row.name,
+                isLocalPlayer: row.isLocalPlayer,
+              };
+            }}
             {fantasyCastsByEntity}
             metric={activeTab === "healing"
               ? "heal"

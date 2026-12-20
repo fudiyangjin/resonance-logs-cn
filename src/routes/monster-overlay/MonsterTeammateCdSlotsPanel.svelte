@@ -1,16 +1,31 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import type { TeammateDetail } from "$lib/bindings";
   import { specShortLabel } from "$lib/class-labels";
-  import { gameUiScale, type LayoutRect } from "$lib/hud-layout/transform";
-  import type { TeammateCdSlotKind } from "$lib/settings-store";
+  import {
+    gameUiScale,
+    type LayoutPoint,
+    type LayoutRect,
+  } from "$lib/hud-layout/transform";
+  import {
+    SETTINGS,
+    teammateInspectionKey,
+    type TeammateCdSlotKind,
+  } from "$lib/settings-store";
   import { getClassConfigs } from "$lib/skill-mappings";
   import {
     liveMonsterStore,
     liveTeamStore,
   } from "$lib/stores/live-topics.svelte";
+  import { hudOverlaySession } from "$lib/stores/live-window-sessions.svelte";
   import { overlayNow } from "../game-overlay/overlay-clock.svelte.js";
   import { computeDisplay } from "../game-overlay/overlay-utils";
   import SkillCdCell from "../game-overlay/SkillCdCell.svelte";
+  import HudBuildCard from "../hud-overlay/HudBuildCard.svelte";
   import HudPanel from "../hud-overlay/HudPanel.svelte";
+  import { hudBuild } from "../hud-overlay/hud-build.svelte";
+  import { panelPlacement } from "../hud-overlay/hud-placement";
+  import { hudViewport } from "../hud-overlay/hud-viewport.svelte";
   import {
     isMonsterEditing,
     teammateCdPanelStyle,
@@ -18,17 +33,22 @@
   } from "./monster-state.svelte.js";
   import {
     buildTeammateCdSlots,
-    teammateCdGridSlots,
     teammateCdSkillInfo,
   } from "./monster-teammate-cd";
+  import {
+    registerTeamPanelDetail,
+    teamPanelGrid,
+  } from "./team-panel-detail.svelte";
   import { loadTeamPanelGame, teamPanelGame } from "./team-panel-frame.svelte";
   import {
     SPEC_LABEL_FONT,
-    relativeCardRect,
-    slotIconRow,
-    slotColumn,
-    specLabelCentre,
+    teammateAtCursor,
+    teammateDetailPlacement,
   } from "./team-panel-geometry";
+  import {
+    readTeammateDetail,
+    watchTeammateCursor,
+  } from "./teammate-inspection";
 
   /** Empty icons per editor placeholder, enough to line a row up. */
   const PLACEHOLDER_CELLS = [0, 1, 2];
@@ -47,6 +67,7 @@
   );
   const layout = $derived(team?.layout?.kind === kind ? team.layout : null);
   const game = $derived(teamPanelGame());
+  const target = $derived(teammateCdSlotsTarget(kind, () => game ?? NO_GAME));
   const scale = $derived(game ? gameUiScale(game) : 1);
   const classKeyById = $derived(
     new Map(
@@ -80,25 +101,7 @@
   const iconGap = $derived(slotLayout.iconGap * scale);
   // This geometry has no cooldown-clock dependency. Live icons and editor
   // placeholders use the same row, anchored to the same edge.
-  const gridSlots = $derived.by(() => {
-    if (!game) return [];
-    const frame = game;
-    return teammateCdGridSlots(kind).map(({ group, row, number }) => {
-      const card = relativeCardRect(frame, kind, group, row)!;
-      return {
-        number,
-        key: `${group}:${row}`,
-        card,
-        iconRow: slotIconRow(
-          card,
-          slotColumn(kind, group, slotLayout),
-          iconSize,
-          scale,
-        ),
-        centre: specLabelCentre(card, scale),
-      };
-    });
-  });
+  const gridSlots = $derived(game ? teamPanelGrid(game, kind, slotLayout) : []);
   const slotsByPosition = $derived(
     new Map(slots.map((slot) => [`${slot.group}:${slot.row}`, slot])),
   );
@@ -116,13 +119,68 @@
       ),
     ].join("|"),
   );
+
+  // Releasing the current hold on a scene reset also covers re-entering the
+  // same dungeon without any roster change. CD ticks never restart a hold.
+  const session = $derived(
+    !editing &&
+      !hudBuild.target &&
+      game &&
+      hudOverlaySession.active &&
+      layout?.slots.some((slot) => !slot.isSelf)
+      ? layout.resetRevision
+      : undefined,
+  );
+  let cursor = $state.raw<LayoutPoint | null>(null);
+  $effect(() => {
+    if (session === undefined || !teammateInspectionKey()) return;
+    return watchTeammateCursor(
+      SETTINGS.shortcuts.state.inspectTeammateMode,
+      (point) => (cursor = point),
+    );
+  });
+
+  const placement = $derived(panelPlacement(target));
+  const uuid = $derived(
+    session !== undefined && cursor && layout && hudViewport.layout
+      ? teammateAtCursor(
+          cursor,
+          hudViewport.layout,
+          placement.position,
+          gridSlots,
+          layout.slots,
+        )
+      : null,
+  );
+  let detail = $state.raw<TeammateDetail | null>();
+  $effect(() => {
+    detail = undefined;
+    if (!uuid) return;
+    return readTeammateDetail(uuid, (value) => (detail = value));
+  });
+
+  function measureDetail() {
+    if (!game || !placement.screen) return null;
+    return teammateDetailPlacement(
+      placement.screen.canvas,
+      placement.position,
+      gridSlots,
+      (key) => {
+        const count = slotsByPosition.get(key)?.cells.length ?? 0;
+        return count ? count * iconSize + (count - 1) * iconGap : 0;
+      },
+      scale,
+      slotLayout.detailScalePercent,
+    );
+  }
+  onMount(() => registerTeamPanelDetail(measureDetail));
 </script>
 
 {#if game && (slots.length > 0 || editing)}
   <!-- One panel per grid kind, so the editor tracks the grid it shows. -->
   {#key kind}
     <HudPanel
-      target={teammateCdSlotsTarget(kind, () => game ?? NO_GAME)}
+      {target}
       frame={false}
       contentKey={editing ? gridShape : undefined}
     >
@@ -184,6 +242,10 @@
       </div>
     </HudPanel>
   {/key}
+{/if}
+
+{#if uuid}
+  <HudBuildCard snapshot={detail} />
 {/if}
 
 <style>

@@ -210,6 +210,15 @@ export function isLiveDrillDown(pathname: string): boolean {
   return root !== null && trimTrailingSlash(pathname) !== root;
 }
 
+export function isLivePlayerTable(pathname: string): boolean {
+  const root = liveTabRoot(pathname);
+  return (
+    root !== null &&
+    root !== "/live/death" &&
+    trimTrailingSlash(pathname) === root
+  );
+}
+
 export function isLiveCoveragePath(pathname: string): boolean {
   return trimTrailingSlash(pathname) === LIVE_COVERAGE_PATH;
 }

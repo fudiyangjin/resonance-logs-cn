@@ -78,6 +78,8 @@ struct PublishedState {
     deaths: Option<Arc<LiveDeathsPayload>>,
     scene: Option<Arc<LiveScenePayload>>,
     team: Option<Arc<LiveTeamPayload>>,
+    /// Native-only owner of the displayed team. Never sent to the WebView.
+    team_game_pid: Option<u32>,
     skill_damage: Option<Arc<LiveSkillDamagePayload>>,
     monster_roster: Option<Arc<LiveMonsterRosterPayload>>,
     /// Monster templates seen on the roster this run; replaced only when the
@@ -99,6 +101,7 @@ impl PublishedState {
             deaths: None,
             scene: None,
             team: None,
+            team_game_pid: None,
             skill_damage: None,
             monster_roster: None,
             monster_roster_recent: Arc::new(Vec::new()),
@@ -152,6 +155,10 @@ impl LivePublicationCache {
         self.activity.slot(window).load(Ordering::Acquire)
     }
 
+    pub(crate) fn team_game_pid(&self) -> Option<u32> {
+        self.inner.read().team_game_pid
+    }
+
     /// Moves runtime publications into their latest-value slots. Scene is also
     /// returned to the caller because it remains the one low-frequency event.
     pub fn publish(
@@ -169,7 +176,10 @@ impl LivePublicationCache {
                 TopicPublication::Monster(payload) => state.monster = Some(Arc::new(payload)),
                 TopicPublication::Fantasy(payload) => state.fantasy = Some(Arc::new(payload)),
                 TopicPublication::Deaths(payload) => state.deaths = Some(Arc::new(payload)),
-                TopicPublication::Team(payload) => state.team = Some(Arc::new(payload)),
+                TopicPublication::Team(payload, pid) => {
+                    state.team_game_pid = payload.layout.as_ref().and(pid);
+                    state.team = Some(Arc::new(payload));
+                }
                 TopicPublication::SkillDamage(payload) => {
                     state.skill_damage = Some(Arc::new(payload));
                 }
@@ -467,6 +477,28 @@ mod tests {
             }),
             skill_casts: casts,
         }
+    }
+
+    #[test]
+    fn alt_inspection_follows_the_game_that_owns_the_current_layout() {
+        use crate::live::ipc::models::{TeamLayoutKind, TeamLayoutPayload};
+
+        let cache = LivePublicationCache::new();
+        assert_eq!(cache.team_game_pid(), None);
+        let team = LiveTeamPayload {
+            layout: Some(TeamLayoutPayload {
+                kind: TeamLayoutKind::Five,
+                reset_revision: 1,
+                slots: Vec::new(),
+            }),
+            ..Default::default()
+        };
+        for pid in [Some(41), Some(42), None] {
+            cache.publish([TopicPublication::Team(team.clone(), pid)]);
+            assert_eq!(cache.team_game_pid(), pid);
+        }
+        cache.publish([TopicPublication::Team(LiveTeamPayload::default(), Some(42))]);
+        assert_eq!(cache.team_game_pid(), None);
     }
 
     #[test]

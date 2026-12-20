@@ -436,6 +436,7 @@ function detail(
   const encounterSummary = partial.summary ?? summary();
   return {
     encounterId: encounterSummary.id,
+    buildUids: [],
     summary: encounterSummary,
     detailAvailable: true,
     qualityFlags: [],
@@ -548,6 +549,14 @@ describe("historyMarkerEvents", () => {
 });
 
 describe("historyDetailToLiveSnapshot", () => {
+  it("keeps the encounter build list and accepts older details without it", () => {
+    const encounter = detail({ buildUids: [1002] });
+    expect(historyDetailToLiveSnapshot(encounter).buildUids).toEqual([1002]);
+
+    delete encounter.buildUids;
+    expect(historyDetailToLiveSnapshot(encounter).buildUids).toEqual([]);
+  });
+
   it("matches the history page's player rows for every metric", () => {
     const encounter = detail();
     const snapshot = historyDetailToLiveSnapshot(encounter);

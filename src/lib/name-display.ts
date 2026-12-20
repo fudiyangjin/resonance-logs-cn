@@ -54,6 +54,19 @@ export function normalizeNameDisplaySetting(
   return CN_TO_EN_SETTING[setting] ?? setting;
 }
 
+/** A build must never fall back to the character name or UID in these modes. */
+export function hideBuildIdentity(setting: string): boolean {
+  switch (normalizeNameDisplaySetting(setting)) {
+    case "Show Your Class":
+    case "Show Others' Class":
+    case "Hide Your Name":
+    case "Hide Others' Name":
+      return true;
+    default:
+      return false;
+  }
+}
+
 /**
  * Parameters for the name display transformation function
  */

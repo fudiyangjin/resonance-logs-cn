@@ -24,6 +24,19 @@ The **{{ui:live.history.banner.coverage}}** button in the banner opens the cover
 
 ![Buff coverage of a history fight in the live window](../../../shared/img/dps/live_coverage_2.en-US.png)
 
+### View a saved build on the game overlay
+
+While reviewing a fight, click a player's class icon in the **{{ui:live.tabs.dps}}**, **{{ui:live.tabs.heal}}**, or **{{ui:live.tabs.tanked}}** table to see their build for that fight. Click another player's icon to switch. For **{{ui:history.build.recent}}**, choose **{{ui:dps.config.openReview}}** in the banner first.
+
+At least one game overlay (HUD) layer must be visible, with the layout editor closed. The player must have a visible class icon and a build recorded for this fight. Otherwise, clicking the icon opens the usual details page.
+
+The card uses the [position and scale of the teammate details beside the team panel](../monster/teammate-cd.md). You can view it while solo or with teammate cooldowns turned off. If the position is unavailable, the card appears in the center of the HUD's base display.
+
+The card stays open when you switch back to the game. Live teammate inspection with Alt or a custom shortcut is paused until you close the card.
+
+- Click the same icon again, right-click inside the live window, or press Esc while the live window has focus to close the card.
+- The card closes automatically when you leave the player table, switch fights, return to live data, open **{{ui:hudEdit.open}}**, or hide or minimize the live window or HUD.
+
 ## History list
 
 - **Filter**: filter by **{{ui:history.list.filters.favorite}}**, Boss, player, or encounter; click **{{ui:history.list.filters.favoriteOnly}}** to show only favorites.
@@ -32,6 +45,14 @@ The **{{ui:live.history.banner.coverage}}** button in the banner opens the cover
 
 > [!NOTE]
 > The default is **200 non-favorite records**. You can change it to 1–2000 under [App Settings → History](../app/README.md#history). Older records are automatically cleaned up by time on the next launch. **Add to favorites** to keep important records from being cleaned up.
+
+## Player builds
+
+Search the main window by player name or UID and select **{{ui:history.build.recent}}**. Check the distribution and UID when names match. Select a build and expand **{{ui:history.build.encounters}}** to open a fight. In a fight, select a player's name to see skills. Select their class icon to see their equipment when they first dealt damage, healed or took damage.
+
+Only you and teammates who participated are recorded. Your own build uses synced specialization nodes and equipped factors when available. Teammates show confirmed information only. Later changes never overwrite the snapshot. Fights missing sync data remain accessible individually and do not count toward recent builds. Builds are kept or removed with the local fight history. Older fights cannot be backfilled.
+
+![Recent builds with sample data](../../../shared/img/dps/player-build-history.en-US.png)
 
 ## Fight details
 

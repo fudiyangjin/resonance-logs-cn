@@ -69,7 +69,7 @@ pub enum TopicPublication {
     Minimap(MinimapUpdatePayload),
     Deaths(LiveDeathsPayload),
     Scene(LiveScenePayload),
-    Team(LiveTeamPayload),
+    Team(LiveTeamPayload, Option<u32>),
     SkillDamage(LiveSkillDamagePayload),
     MonsterRoster(MonsterRosterPublication),
 }
@@ -86,7 +86,7 @@ impl TopicPublication {
             Self::Minimap(_) => Topic::Minimap,
             Self::Deaths(_) => Topic::Deaths,
             Self::Scene(_) => Topic::Scene,
-            Self::Team(_) => Topic::Team,
+            Self::Team(..) => Topic::Team,
             Self::SkillDamage(_) => Topic::SkillDamage,
             Self::MonsterRoster(_) => Topic::MonsterRoster,
         }
@@ -814,11 +814,11 @@ impl ProjectionSet {
                     entities.current_difficulty(),
                     entities.local_talent(),
                 )),
-                Topic::Team => TopicPublication::Team(self.team_cd.payload(
-                    entities,
-                    wall_now_ms(),
-                    monotonic_now_ms(),
-                )),
+                Topic::Team => TopicPublication::Team(
+                    self.team_cd
+                        .payload(entities, wall_now_ms(), monotonic_now_ms()),
+                    entities.game_pid(),
+                ),
                 Topic::SkillDamage => TopicPublication::SkillDamage(self.skill_damage.payload()),
                 Topic::MonsterRoster => {
                     TopicPublication::MonsterRoster(self.monster_roster.payload(entities))
@@ -937,9 +937,11 @@ impl ProjectionSet {
                 .map_err(|error| error.to_string())?,
             quality_flags: 0,
         };
+        let builds = self.combat.take_builds();
         self.history.finalize(
             segment_id,
             self.combat.accumulator(),
+            builds,
             metadata,
             EncounterSummaryDto {
                 id: 0,

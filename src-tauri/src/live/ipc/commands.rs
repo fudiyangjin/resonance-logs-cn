@@ -2,9 +2,10 @@ use crate::WINDOW_LIVE_LABEL;
 use crate::live::bootstrap_snapshot::{MonitorRuntimeSnapshot, save_monitor_runtime_snapshot};
 use crate::live::ipc::models::{
     HudFrame, HudFrameRequest, LivePullWindow, LiveScenePayload, LiveStatusPayload,
-    LiveWindowFrame, LiveWindowFrameRequest, RecentRosterMonster,
+    LiveWindowFrame, LiveWindowFrameRequest, RecentRosterMonster, TeammateDetail,
 };
 use crate::live::ipc::publisher::LivePublicationCache;
+use crate::live::runtime::events::EntityUuid;
 use crate::live::runtime_handle::LiveRuntimeHandle;
 use crate::live::voice_runtime_config::save_voice_runtime_snapshot;
 use crate::voice::models::VoiceRuntimeSnapshot;
@@ -50,6 +51,16 @@ pub fn get_live_status(
     cache: tauri::State<'_, LivePublicationCache>,
 ) -> Result<LiveStatusPayload, String> {
     Ok(cache.current_status())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_teammate_detail(
+    runtime: tauri::State<'_, LiveRuntimeHandle>,
+    uuid: String,
+) -> Result<Option<TeammateDetail>, String> {
+    let uuid = uuid.parse::<i64>().map_err(|_| "invalid teammate UUID")?;
+    runtime.teammate_detail(EntityUuid(uuid)).await
 }
 
 /// Bootstrap for the `live-scene` topic. `main`-only: drives the daily-scene

@@ -8,11 +8,13 @@
   } from "$lib/overlay-custom-font.svelte";
   import DamageHudLayer from "./DamageHudLayer.svelte";
   import GameHudLayer from "./GameHudLayer.svelte";
+  import HudBuildCard from "./HudBuildCard.svelte";
   import MinimapHudLayer from "./MinimapHudLayer.svelte";
   import MonsterHudLayer from "./MonsterHudLayer.svelte";
   import HudEditToolbar from "./edit/HudEditToolbar.svelte";
   import HudGuides from "./edit/HudGuides.svelte";
   import { hudEditor } from "./edit/hud-editor.svelte";
+  import { hudBuild } from "./hud-build.svelte";
   import {
     initHudOverlay,
     onHudCanvasPointerDown,
@@ -82,6 +84,13 @@
         </div>
       {/if}
     </div>
+
+    {#if hudBuild.target && hudBuild.snapshot}
+      <HudBuildCard
+        snapshot={hudBuild.snapshot}
+        hideName={hudBuild.target.hideName}
+      />
+    {/if}
 
     {#if editing}
       <HudGuides />

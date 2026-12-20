@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { page } from "$app/state";
   import { SETTINGS } from "$lib/settings-store";
   import { t } from "$lib/i18n/index.svelte";
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -9,6 +10,8 @@
   import { initLiveDisplayClock } from "$lib/live-display-clock.svelte";
   import { liveWindowSession } from "$lib/stores/live-window-sessions.svelte";
   import { liveView } from "$lib/stores/live-view-source.svelte";
+  import { liveBuild } from "$lib/stores/live-build.svelte";
+  import { isLivePlayerTable } from "$lib/live-history-query";
   import { listenLivePullGate } from "$lib/live-pull-gate";
   import { applyLiveClickthrough } from "$lib/utils.svelte";
   import { writable } from "svelte/store";
@@ -51,7 +54,12 @@
 
   onMount(() => {
     const stopDisplayClock = initLiveDisplayClock();
-    const unlistenPullGate = listenLivePullGate("live", liveWindowSession);
+    const unlistenPullGate = listenLivePullGate("live", {
+      setActive(active) {
+        liveWindowSession.setActive(active);
+        if (!active) liveBuild.close();
+      },
+    });
     liveWindowSession.start();
 
     listen<boolean>("live-clickthrough-changed", (event) => {
@@ -77,6 +85,36 @@
       }
     };
   });
+
+  const reviewingPlayers = $derived(
+    liveView.isHistory && isLivePlayerTable(page.url.pathname),
+  );
+  $effect(() => {
+    if (!reviewingPlayers) return;
+    return liveBuild.connect(() =>
+      notificationToast?.showToast("error", t("history.build.failed")),
+    );
+  });
+
+  // The same table can show another encounter, or change its privacy rules,
+  // without navigating. Neither change may leave the old identity on the HUD.
+  const buildScope = $derived(
+    reviewingPlayers && [
+      liveView.history?.encounterId,
+      SETTINGS.live.general.state.showYourName,
+      SETTINGS.live.general.state.showOthersName,
+    ],
+  );
+  $effect(() => {
+    if (!buildScope) return;
+    return () => liveBuild.close();
+  });
+
+  function dismissBuild(event: MouseEvent | KeyboardEvent) {
+    if (!liveBuild.selected || ("key" in event && event.key !== "Escape")) return;
+    event.preventDefault();
+    liveBuild.close();
+  }
 
   $effect(() => {
     const snapshot = liveCombatStore.data;
@@ -132,6 +170,8 @@
     })();
   });
 </script>
+
+<svelte:window onkeydown={dismissBuild} oncontextmenu={dismissBuild} />
 
 <!-- flex flex-col min-h-screen ??makes the page stretch full height and stack header, body, and footer. -->
 <!-- flex-1 on <main> ??makes the body expand to fill leftover space, pushing the footer down. -->

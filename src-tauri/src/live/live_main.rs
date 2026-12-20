@@ -17,7 +17,7 @@ use crate::live::ipc::publisher::LivePublicationCache;
 use crate::live::ipc::topic::Topic;
 use crate::live::live_core::{LiveCore, LiveCoreFlow, Publications};
 use crate::live::runtime::events::{MonoTimeMs, monotonic_now_ms};
-use crate::live::runtime_handle::RuntimeCommand;
+use crate::live::runtime_handle::{RuntimeCommand, RuntimeRequest};
 use crate::live::team_link::LiveEnds;
 use crate::live::voice_runtime_config::load_voice_runtime_snapshot;
 use crate::packets;
@@ -30,7 +30,7 @@ const DECODE_CHANNEL_CAPACITY: usize = 4_096;
 /// Runs the only owner of live domain state.
 pub async fn start(
     app: AppHandle,
-    mut commands: mpsc::Receiver<RuntimeCommand>,
+    mut commands: mpsc::Receiver<RuntimeRequest>,
     publication_cache: LivePublicationCache,
     history_writer: HistoryWriterHandle,
     history_join: std::thread::JoinHandle<()>,
@@ -120,13 +120,21 @@ pub async fn start(
         tokio::select! {
             biased;
 
-            command = commands.recv(), if pending_command.is_none() => {
-                let Some(command) = command else {
-                    info!(target: "app::live", "live control channel closed");
-                    break;
-                };
-                close_capture_gate(&outstanding);
-                pending_command = Some(command);
+            request = commands.recv(), if pending_command.is_none() => {
+                match request {
+                    Some(RuntimeRequest::TeammateDetail { uuid, reply }) => {
+                        // Read the last completed batch without pausing capture or publishing a frame.
+                        let _ = reply.send(core.teammate_detail(uuid));
+                    }
+                    Some(RuntimeRequest::Command(command)) => {
+                        close_capture_gate(&outstanding);
+                        pending_command = Some(command);
+                    }
+                    None => {
+                        info!(target: "app::live", "live control channel closed");
+                        break;
+                    }
+                }
             }
             // Low-rate relay traffic goes before capture batches so a busy
             // capture queue cannot delay teammate cooldowns.

@@ -7,7 +7,11 @@ use crate::database::PlayerNameEntry;
 use crate::database::db_exec;
 use crate::database::history_query::burst::{BurstRequest, BurstReview, BurstReviewCache};
 use crate::database::history_query::{EncounterDetailData, EncounterRangeData};
+use crate::database::player_builds::{
+    self, HistoryPlayerBuild, RankedBuild, RecentPlayerBuild, StoredBuild,
+};
 use crate::database::schema as sch;
+use crate::live::entity_id::uid_from_uuid;
 use crate::live::history_writer::HistoryWriterHandle;
 
 // Keep in sync with the history detail note limit in
@@ -111,10 +115,21 @@ pub struct HistoryUidCandidateDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
+pub struct BuildPlayerCandidate {
+    pub uid: i64,
+    pub distribution: String,
+    pub name: Option<String>,
+    pub is_local_player: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
 pub struct HistoryPlayerSearchResult {
     pub names: Vec<String>,
     /// Exact match first, then the most recently seen.
     pub uids: Vec<HistoryUidCandidateDto>,
+    /// Identities with a recent build, kept separate from name-only filters.
+    pub builds: Vec<BuildPlayerCandidate>,
 }
 
 #[derive(Debug, Queryable)]
@@ -159,8 +174,7 @@ fn parse_player_entries(json: &Option<String>) -> Vec<PlayerNameEntry> {
         .into_iter()
         .map(|name| PlayerNameEntry {
             name,
-            class_id: 0,
-            uid: None,
+            ..Default::default()
         })
         .collect()
 }
@@ -468,11 +482,11 @@ pub async fn search_history_players(query: String) -> Result<HistoryPlayerSearch
         let rows = with_db(|conn| {
             use sch::encounters::dsl as e;
             e::encounters
-                .select(e::player_names)
+                .select((e::player_names, e::local_player_id))
                 .filter(e::ended_at_ms.is_not_null())
                 .filter(e::player_names.is_not_null())
                 .order((e::started_at_ms.desc(), e::id.desc()))
-                .load::<Option<String>>(conn)
+                .load::<PlayerSearchRow>(conn)
                 .map_err(|error| error.to_string())
         })?;
         Ok(search_players(&query, &rows))
@@ -486,15 +500,19 @@ struct UidMatch {
     last_row: usize,
 }
 
-/// `rows` are encounters' `player_names` JSON, newest first. Names match by
+/// Recorded names and the local character UUID for that encounter.
+type PlayerSearchRow = (Option<String>, Option<i64>);
+
+/// `rows` are ordered newest first. Names match by
 /// case-insensitive prefix; a numeric query (optionally `#`-prefixed) also
 /// matches UIDs by prefix. Nothing is truncated.
-fn search_players(query: &str, rows: &[Option<String>]) -> HistoryPlayerSearchResult {
+fn search_players(query: &str, rows: &[PlayerSearchRow]) -> HistoryPlayerSearchResult {
     let query = query.trim();
     if query.is_empty() {
         return HistoryPlayerSearchResult {
             names: Vec::new(),
             uids: Vec::new(),
+            builds: Vec::new(),
         };
     }
     let name_prefix = query.to_lowercase();
@@ -504,19 +522,41 @@ fn search_players(query: &str, rows: &[Option<String>]) -> HistoryPlayerSearchRe
     .then_some(uid_prefix);
 
     let mut names = Vec::new();
+    let mut builds = Vec::new();
+    let mut build_keys = HashSet::new();
     let mut uid_matches: Vec<UidMatch> = Vec::new();
     let mut uid_slots: HashMap<i64, usize> = HashMap::new();
-    for (row, json) in rows.iter().enumerate() {
+    for (row, (json, local_id)) in rows.iter().enumerate() {
+        let local_uid = local_id.map(uid_from_uuid);
         for entry in parse_player_entries(json) {
-            if !entry.name.is_empty() && entry.name.to_lowercase().starts_with(&name_prefix) {
+            let name_match = entry.name.to_lowercase().starts_with(&name_prefix);
+            if name_match {
                 names.push(entry.name.clone());
             }
-            let Some(uid) = entry
-                .uid
-                .filter(|uid| uid_prefix.is_some_and(|prefix| uid.to_string().starts_with(prefix)))
-            else {
+            let Some(uid) = entry.uid else {
                 continue;
             };
+            let uid_match = uid_prefix.is_some_and(|prefix| uid.to_string().starts_with(prefix));
+            // Keep separate actions for matching aliases. UID lookups only
+            // need the newest record per distribution, even after a rename.
+            if (name_match || uid_match)
+                && let Some(distribution) = entry.build_distribution
+                && build_keys.insert((
+                    uid,
+                    distribution.clone(),
+                    name_match.then(|| entry.name.to_lowercase()),
+                ))
+            {
+                builds.push(BuildPlayerCandidate {
+                    uid,
+                    distribution,
+                    name: (!entry.name.is_empty()).then(|| entry.name.clone()),
+                    is_local_player: local_uid == Some(uid),
+                });
+            }
+            if !uid_match {
+                continue;
+            }
             let slot = *uid_slots.entry(uid).or_insert_with(|| {
                 uid_matches.push(UidMatch {
                     candidate: HistoryUidCandidateDto {
@@ -545,8 +585,10 @@ fn search_players(query: &str, rows: &[Option<String>]) -> HistoryPlayerSearchRe
     // only lifts the exact UID to the top.
     let exact_uid = uid_prefix.and_then(|prefix| prefix.parse::<i64>().ok());
     uid_matches.sort_by_key(|uid_match| Some(uid_match.candidate.uid) != exact_uid);
+    builds.sort_by_key(|candidate| Some(candidate.uid) != exact_uid);
     HistoryPlayerSearchResult {
         names,
+        builds,
         uids: uid_matches
             .into_iter()
             .map(|uid_match| uid_match.candidate)
@@ -691,6 +733,47 @@ pub async fn get_encounter_detail(
     })
     .await
     .map_err(|error| format!("encounter detail worker failed: {error}"))?
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_encounter_player_build(
+    encounter_id: i32,
+    uid: i64,
+    history_writer: tauri::State<'_, HistoryWriterHandle>,
+) -> Result<Option<HistoryPlayerBuild>, String> {
+    let history_writer = history_writer.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        history_writer.fence()?;
+        with_db(move |conn| {
+            player_builds::single(conn, encounter_id, uid).map_err(|error| error.to_string())
+        })?
+        .map(StoredBuild::decode)
+        .transpose()
+    })
+    .await
+    .map_err(|error| format!("encounter player build worker failed: {error}"))?
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_player_builds(
+    distribution: String,
+    uid: i64,
+    history_writer: tauri::State<'_, HistoryWriterHandle>,
+) -> Result<Vec<RecentPlayerBuild>, String> {
+    let history_writer = history_writer.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        history_writer.fence()?;
+        let rows = with_db(move |conn| {
+            player_builds::recent(conn, &distribution, uid).map_err(|error| error.to_string())
+        })?;
+        rows.into_iter()
+            .map(RankedBuild::decode)
+            .collect::<Result<_, _>>()
+    })
+    .await
+    .map_err(|error| format!("player build history worker failed: {error}"))?
 }
 
 #[tauri::command]
@@ -963,7 +1046,7 @@ mod tests {
         ));
     }
 
-    fn player_rows() -> Vec<Option<String>> {
+    fn player_rows() -> Vec<PlayerSearchRow> {
         // Newest first, as the search query orders them.
         vec![
             Some(
@@ -975,6 +1058,9 @@ mod tests {
             Some(r#"["Alicia"]"#.into()),
             None,
         ]
+        .into_iter()
+        .map(|names| (names, None))
+        .collect()
     }
 
     #[test]
@@ -983,6 +1069,57 @@ mod tests {
 
         assert_eq!(result.names, vec!["Alice", "Alicia"]);
         assert!(result.uids.is_empty());
+    }
+
+    #[test]
+    fn build_search_keeps_renames_and_distributions_separate() {
+        use crate::live::entity_id::canonical_player_uuid;
+
+        let rows = [
+            (
+                Some(
+                    r#"[{"uid":51,"name":"5Alice","class_id":1,"build_distribution":"bpsr"},
+                     {"uid":77,"name":"5Alice","class_id":2,"build_distribution":"bpsr"},
+                     {"uid":88,"name":"5Alice","class_id":2}]"#
+                        .into(),
+                ),
+                Some(canonical_player_uuid(51)),
+            ),
+            (
+                Some(
+                    r#"[{"uid":51,"name":"5Alice","class_id":1,"build_distribution":"starsea"}]"#
+                        .into(),
+                ),
+                Some(canonical_player_uuid(77)),
+            ),
+            (
+                Some(
+                    r#"[{"uid":51,"name":"OldAlice","class_id":1,"build_distribution":"bpsr"},
+                     {"uid":59,"name":"","class_id":0,"build_distribution":"bpsr"}]"#
+                        .into(),
+                ),
+                None,
+            ),
+        ];
+        let numeric = search_players("5", &rows);
+        assert!(
+            numeric
+                .builds
+                .iter()
+                .any(|entry| entry.uid == 77 && !entry.is_local_player)
+        );
+        assert!(!numeric.builds.iter().any(|entry| entry.uid == 88));
+        assert_eq!(search_players("5ali", &rows).builds.len(), 3);
+        assert_eq!(search_players("old", &rows).builds[0].uid, 51);
+        let builds = search_players("#51", &rows).builds;
+        assert_eq!(builds.len(), 2);
+        assert_eq!(builds[0].name.as_deref(), Some("5Alice"));
+        assert_eq!(builds[0].distribution, "bpsr");
+        assert!(builds[0].is_local_player);
+        assert_eq!(builds[1].distribution, "starsea");
+        assert!(!builds[1].is_local_player);
+        assert_eq!(search_players("#59", &rows).builds[0].name, None);
+        assert!(search_players("Ali", &player_rows()).builds.is_empty());
     }
 
     #[test]

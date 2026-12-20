@@ -1,5 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { teammateCdClassSkills } from "./runtime-monitor-sync";
+import {
+  buildMonitorRuntimeSnapshot,
+  teammateCdClassSkills,
+} from "./runtime-monitor-sync";
+import { SETTINGS, createDefaultTeammateCdPanelStyle } from "./settings-store";
+
+it("publishes only the team layout for default Alt or a bound custom shortcut", () => {
+  const config = SETTINGS.monsterMonitor.state;
+  const before = { ...config };
+  const shortcuts = { ...SETTINGS.shortcuts.state };
+  const snapshot = () => buildMonitorRuntimeSnapshot().teammateCd;
+  try {
+    const style = createDefaultTeammateCdPanelStyle();
+    style.displayMode = "slots";
+    style.slots.showSpec = false;
+    Object.assign(config, {
+      enabled: true,
+      overlayVisibility: {
+        ...config.overlayVisibility,
+        showTeammateCdPanel: true,
+      },
+      teammateCdSkills: {},
+      teammateCdDutySkills: [],
+      teammateCdShowFantasies: false,
+      teammateCdPanelStyle: style,
+    });
+    SETTINGS.shortcuts.state.inspectTeammate = "";
+    expect(SETTINGS.shortcuts.state.inspectTeammateMode).toBe("alt");
+    expect(snapshot()).toEqual({
+      enabled: true,
+      classes: [],
+      showFantasies: false,
+    });
+    SETTINGS.shortcuts.state.inspectTeammateMode = "shortcut";
+    expect(snapshot().enabled).toBe(false);
+    SETTINGS.shortcuts.state.inspectTeammate = "ctrl+i";
+    expect(snapshot()).toEqual({
+      enabled: true,
+      classes: [],
+      showFantasies: false,
+    });
+    config.teammateCdPanelStyle.displayMode = "list";
+    expect(snapshot().enabled).toBe(false);
+    config.teammateCdPanelStyle.displayMode = "slots";
+    config.overlayVisibility.showTeammateCdPanel = false;
+    expect(snapshot().enabled).toBe(false);
+  } finally {
+    Object.assign(config, before);
+    Object.assign(SETTINGS.shortcuts.state, shortcuts);
+  }
+});
 
 describe("teammateCdClassSkills", () => {
   it("gives each class the duty skills it can learn, then its class skills", () => {

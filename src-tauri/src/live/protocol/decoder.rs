@@ -66,6 +66,8 @@ pub struct ProtocolDecoder {
     /// `CharSerialize.profession_list` (field 61). Kept independently so
     /// profession/talent deltas still merge when no season snapshot exists.
     profession_list: Option<blueprotobuf::ProfessionList>,
+    /// Stage-only patches also create a profession entry when capture starts mid-scene.
+    profession_snapshot_received: bool,
     /// `captured_wall_ms - server_ms`, used to project buff create times.
     server_clock_offset_ms: Option<i64>,
 }
@@ -605,6 +607,26 @@ impl ProtocolDecoder {
                         });
                     }
                 }
+                attr_type::ATTR_EQUIP_DATA => {
+                    // No data clears all slots. Ignore a malformed attribute.
+                    if kind == EntityKind::Character
+                        && let Ok(data) =
+                            decode_message::<blueprotobuf::EquipData>(raw.unwrap_or_default())
+                    {
+                        let mut equipment: Vec<_> = data
+                            .equip_infos
+                            .into_iter()
+                            .filter_map(|item| {
+                                Some((item.slot?, item.equip_id.filter(|id| *id > 0)))
+                            })
+                            .collect();
+                        equipment.sort_unstable_by_key(|(slot, _)| *slot);
+                        observations.push(ProtocolObservation::EquipmentObserved {
+                            entity_uuid: uuid,
+                            equipment: equipment.into_boxed_slice(),
+                        });
+                    }
+                }
                 attr_type::ATTR_SKILL_LEVEL_LIST => {
                     // Monsters carry the list too; only characters are read.
                     // A value-less attribute clears the list.
@@ -939,15 +961,17 @@ impl ProtocolDecoder {
         let mut observations = vec![ProtocolObservation::ContainerReset];
         self.season_data = None;
         self.profession_list = None;
+        self.profession_snapshot_received = false;
         let Some(mut data) = message.v_data else {
             observations.push(ProtocolObservation::SeasonCultivateSnapshot {
                 season_id: 0,
                 active_template_ids: Vec::new(),
                 active_item_ids: Vec::new(),
             });
-            observations.push(ProtocolObservation::LocalTalentChanged(
-                LocalTalent::default(),
-            ));
+            observations.push(ProtocolObservation::LocalTalentChanged {
+                talent: LocalTalent::default(),
+                node_ids: None,
+            });
             return observations;
         };
         if let Some(char_id) = data.char_id {
@@ -972,15 +996,14 @@ impl ProtocolDecoder {
             {
                 patch.profession_id = FieldPatch::Set(profession_id);
             }
-            let talent = profession_list
-                .as_ref()
-                .map_or_else(LocalTalent::default, local_talent);
+            self.profession_snapshot_received = profession_list.is_some();
+            let (talent, node_ids) = local_talent(profession_list.as_ref(), true);
             if let Some(school_id) = talent.talent_stage_cfg_id {
                 patch.school_id = FieldPatch::Set(school_id);
             }
             observations.push(ProtocolObservation::IdentityUpdated { uuid, patch });
             self.profession_list = profession_list;
-            observations.push(ProtocolObservation::LocalTalentChanged(talent));
+            observations.push(ProtocolObservation::LocalTalentChanged { talent, node_ids });
             if let Some(fight_point) = data.char_base.as_ref().and_then(|base| base.fight_point) {
                 observations.push(integer_attribute(
                     uuid,
@@ -1070,10 +1093,10 @@ impl ProtocolDecoder {
             });
         }
         if touched.profession {
-            let talent = self
-                .profession_list
-                .as_ref()
-                .map_or_else(LocalTalent::default, local_talent);
+            let (talent, node_ids) = local_talent(
+                self.profession_list.as_ref(),
+                self.profession_snapshot_received,
+            );
             if let Some(school_id) = talent.talent_stage_cfg_id {
                 // A respec: the local player is not in the AOI appearance
                 // list, so its talent stage stands in for `AttrCurSchoolId`.
@@ -1085,7 +1108,7 @@ impl ProtocolDecoder {
                     },
                 });
             }
-            observations.push(ProtocolObservation::LocalTalentChanged(talent));
+            observations.push(ProtocolObservation::LocalTalentChanged { talent, node_ids });
         }
         observations
     }
@@ -1437,17 +1460,25 @@ struct CharSerializeDirtyTouched {
     profession: bool,
 }
 
-/// Local talent state derived from a (possibly partially merged)
-/// `ProfessionList`: the current profession plus its active talent branch.
-fn local_talent(list: &blueprotobuf::ProfessionList) -> LocalTalent {
-    let profession_id = list.cur_profession_id;
-    let talent_stage_cfg_id = profession_id
-        .and_then(|id| list.talent_list.get(&id))
-        .and_then(|info| info.talent_stage_cfg_id);
-    LocalTalent {
+fn local_talent(
+    list: Option<&blueprotobuf::ProfessionList>,
+    has_snapshot: bool,
+) -> (LocalTalent, Option<Vec<i32>>) {
+    let profession_id = list.and_then(|list| list.cur_profession_id);
+    let info = list.and_then(|list| list.talent_list.get(&profession_id?));
+    let talent = LocalTalent {
         profession_id,
-        talent_stage_cfg_id,
-    }
+        talent_stage_cfg_id: info.and_then(|info| info.talent_stage_cfg_id),
+    };
+    let node_ids = info
+        .filter(|info| has_snapshot || !info.talent_node_ids.is_empty())
+        .map(|info| {
+            info.talent_node_ids
+                .iter()
+                .filter_map(|&id| i32::try_from(id).ok())
+                .collect()
+        });
+    (talent, node_ids)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -4528,7 +4559,7 @@ mod tests {
         let mut reader = DirtyReader::new(&char_body);
         merge_profession_list(&mut reader, &mut list).expect("valid patch");
 
-        let talent = local_talent(&list);
+        let (talent, _) = local_talent(Some(&list), false);
         assert_eq!(talent.profession_id, Some(4));
         assert_eq!(talent.talent_stage_cfg_id, Some(108));
     }
@@ -4620,10 +4651,13 @@ mod tests {
                         ..Default::default()
                     },
                 },
-                ProtocolObservation::LocalTalentChanged(LocalTalent {
-                    profession_id: Some(4),
-                    talent_stage_cfg_id: Some(108),
-                }),
+                ProtocolObservation::LocalTalentChanged {
+                    talent: LocalTalent {
+                        profession_id: Some(4),
+                        talent_stage_cfg_id: Some(108),
+                    },
+                    node_ids: None,
+                },
             ]
         );
     }
@@ -4639,6 +4673,7 @@ mod tests {
                         4,
                         blueprotobuf::ProfessionTalentInfo {
                             talent_stage_cfg_id: Some(108),
+                            talent_node_ids: vec![23, 456],
                             ..Default::default()
                         },
                     )]),
@@ -4653,10 +4688,13 @@ mod tests {
 
         assert!(batch.observations.iter().any(|observation| matches!(
             observation,
-            ProtocolObservation::LocalTalentChanged(LocalTalent {
-                profession_id: Some(4),
-                talent_stage_cfg_id: Some(108),
-            })
+            ProtocolObservation::LocalTalentChanged {
+                talent: LocalTalent {
+                    profession_id: Some(4),
+                    talent_stage_cfg_id: Some(108),
+                },
+                node_ids: Some(nodes),
+            } if nodes == &[23, 456]
         )));
         assert!(batch.observations.iter().any(|observation| matches!(
             observation,
@@ -4694,10 +4732,13 @@ mod tests {
 
         assert!(batch.observations.iter().any(|observation| matches!(
             observation,
-            ProtocolObservation::LocalTalentChanged(LocalTalent {
-                profession_id: None,
-                talent_stage_cfg_id: None,
-            })
+            ProtocolObservation::LocalTalentChanged {
+                talent: LocalTalent {
+                    profession_id: None,
+                    talent_stage_cfg_id: None,
+                },
+                node_ids: None,
+            }
         )));
     }
 
@@ -4798,6 +4839,43 @@ mod tests {
     #[test]
     fn hate_list_without_data_clears_the_list() {
         assert_eq!(decode_hate_attribute(None), vec![Vec::new()]);
+    }
+
+    #[test]
+    fn equipment_slots_are_ordered_and_only_a_valid_attribute_replaces_them() {
+        let decode = |kind, raw_data| {
+            let collection = blueprotobuf::AttrCollection {
+                attrs: vec![blueprotobuf::Attr {
+                    id: Some(200),
+                    raw_data,
+                }],
+                ..Default::default()
+            };
+            let mut observations = Vec::new();
+            ProtocolDecoder::decode_attributes(
+                EntityUuid(1),
+                kind,
+                &collection,
+                ObservationOrigin::Delta,
+                &mut observations,
+            );
+            observations.into_iter().find_map(|obs| match obs {
+                ProtocolObservation::EquipmentObserved { equipment, .. } => Some(equipment),
+                ProtocolObservation::AttributeUpdated { .. } => panic!("equipment is not a scalar"),
+                _ => None,
+            })
+        };
+        // EquipNine entries in wire order: helmet 2011940, weapon without ID.
+        let wire = vec![
+            0x0a, 0x07, 0x08, 0xc9, 0x01, 0x10, 0xa4, 0xe6, 0x7a, 0x0a, 0x03, 0x08, 0xc8, 0x01,
+        ];
+        assert_eq!(
+            &*decode(EntityKind::Character, Some(wire.clone())).unwrap(),
+            &[(200, None), (201, Some(2_011_940))]
+        );
+        assert!(decode(EntityKind::Monster, Some(wire)).is_none());
+        assert!(decode(EntityKind::Character, Some(vec![0x0a, 0x07])).is_none());
+        assert!(decode(EntityKind::Character, None).unwrap().is_empty());
     }
 
     /// The learned-skill lists decoded from one attribute of `kind`.

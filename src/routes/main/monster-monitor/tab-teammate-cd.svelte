@@ -7,11 +7,13 @@
     TEAMMATE_CD_SLOT_KINDS,
     TEAMMATE_CD_SLOT_LIMITS,
     TEAMMATE_CD_SLOT_SIDES,
+    TEAMMATE_DETAIL_SCALE,
     ensureOverlayTextStyle,
     ensureTeammateCdPanelStyle,
     isTeammateDeadRowPlacement,
     normalizeTeammateCdDutySkills,
     normalizeTeammateCdSkills,
+    teammateInspectionKey,
     type TeammateCdFiveSlots,
     type TeammateCdPanelStyle,
     type TeammateCdSkillMap,
@@ -382,9 +384,29 @@
   </p>
 
   {#if panelStyle.displayMode === "slots"}
+    {@const inspectionKey = teammateInspectionKey()}
     <p class="text-muted-foreground text-xs">
       {t("monsterMonitor.teammateCd.slots.autoHint")}
     </p>
+
+    <a
+      href="/main/app-settings?tab=shortcuts#inspectTeammate"
+      class="flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-popover/50"
+    >
+      <div class="flex-1">
+        <div class="text-sm font-medium">
+          {t("settings.shortcuts.inspectTeammate")}
+        </div>
+        <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          {inspectionKey
+            ? t("monsterMonitor.teammateCd.slots.inspectHint")
+            : t("monsterMonitor.teammateCd.slots.inspectUnbound")}
+        </p>
+      </div>
+      <span class="shrink-0 rounded-md border px-3 py-1 text-sm uppercase">
+        {inspectionKey || t("settings.shortcuts.unbound")}
+      </span>
+    </a>
 
     <SettingsSwitch
       label={t("monsterMonitor.teammateCd.slots.showSpec")}
@@ -402,6 +424,15 @@
   open={false}
 >
   {#if panelStyle.displayMode === "slots"}
+    <RangeField
+      label={t("monsterMonitor.teammateCd.style.detailScale")}
+      value={slotLayout.detailScalePercent}
+      {...TEAMMATE_DETAIL_SCALE}
+      unit="%"
+      onchange={(detailScalePercent) =>
+        updateSlots((slots) => ({ ...slots, detailScalePercent }))}
+    />
+
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-foreground text-sm font-medium">
         {t("monsterMonitor.teammateCd.slots.editKind")}

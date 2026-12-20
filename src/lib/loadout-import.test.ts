@@ -990,6 +990,20 @@ describe("parseLoadoutExport", () => {
     );
   });
 
+  it("preserves the teammate detail scale through a profile round trip", () => {
+    const data = validExport();
+    const monster = data["monsterProfile"] as ReturnType<
+      typeof createDefaultMonsterMonitorProfile
+    >;
+    monster.teammateCdPanelStyle.slots.detailScalePercent = 125;
+    const result = parseLoadoutExport(JSON.parse(JSON.stringify(data)));
+    expect(
+      result.success &&
+        result.output.monsterProfile.teammateCdPanelStyle.slots
+          .detailScalePercent,
+    ).toBe(125);
+  });
+
   it("drops the hand-placed slot grid of an older export, keeping its sides", () => {
     const data = validExport();
     const monster = data["monsterProfile"] as Record<string, unknown>;
@@ -1015,6 +1029,7 @@ describe("parseLoadoutExport", () => {
     if (!result.success) return;
     const imported = result.output.monsterProfile;
     expect(imported.teammateCdPanelStyle.slots).toEqual({
+      detailScalePercent: 100,
       iconSize: 30,
       iconGap: 3,
       previewKind: "twenty",

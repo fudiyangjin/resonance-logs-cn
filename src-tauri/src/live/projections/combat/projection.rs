@@ -4,8 +4,8 @@ use std::collections::{HashMap, HashSet};
 
 use crate::live::active_window::{ActiveWindowAdvance, active_window_advance};
 use crate::live::ipc::models::{
-    BossHealth, LiveDataPayload, LiveDisplayClock, RawEntityData, build_taken_per_source,
-    to_raw_combat_stats, to_raw_skill_stats,
+    BossHealth, CapturedPlayerBuild, LiveDataPayload, LiveDisplayClock, RawEntityData,
+    build_taken_per_source, to_raw_combat_stats, to_raw_skill_stats,
 };
 use crate::live::projections::combat::accumulator::{
     CombatAccumulator, CombatHitFact, CombatMetric, CombatantStats,
@@ -13,6 +13,7 @@ use crate::live::projections::combat::accumulator::{
 use crate::live::projections::combat::stats::class::{
     ClassSpec, get_class_id_from_spec, get_class_name, get_class_spec,
 };
+use crate::live::projections::player_build;
 use crate::live::protocol::attrs as attr_type;
 use crate::live::runtime::entity_context::{EntityContext, EntityState};
 use crate::live::runtime::events::{
@@ -26,7 +27,7 @@ pub struct ProjectionOutcome {
     pub active_window: Option<ActiveWindowAdvance>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Default)]
 struct CombatantProjection {
     uuid: i64,
     name: String,
@@ -35,6 +36,8 @@ struct CombatantProjection {
     class_spec: ClassSpec,
     ability_score: i32,
     season_strength: i32,
+    /// Only the first accepted combat fact can populate this field.
+    build: Option<Box<CapturedPlayerBuild>>,
 }
 
 impl CombatantProjection {
@@ -45,19 +48,28 @@ impl CombatantProjection {
         }
     }
 
-    fn apply_identity(&mut self, identity: &EntityIdentity) {
-        if let Some(name) = &identity.name {
+    fn apply_identity(&mut self, identity: &EntityIdentity) -> bool {
+        let mut changed = false;
+        if let Some(name) = &identity.name
+            && name != &self.name
+        {
             self.name.clone_from(name);
+            changed = true;
         }
-        if let Some(class_id) = identity.profession_id {
+        if let Some(class_id) = identity.profession_id
+            && class_id != self.class_id
+        {
             self.class_id = class_id;
+            changed = true;
         }
         let class_spec = identity
             .school_id
             .map_or(ClassSpec::Unknown, ClassSpec::from_school_id);
-        if class_spec != ClassSpec::Unknown {
+        if class_spec != ClassSpec::Unknown && class_spec != self.class_spec {
             self.class_spec = class_spec;
+            changed = true;
         }
+        changed
     }
 
     /// The server-reported spec, else the one inferred from skills used —
@@ -252,9 +264,7 @@ impl CombatProjection {
     ) -> bool {
         let mut changed = false;
         if let Some(combatant) = self.combatants.get_mut(&entity.uuid.0) {
-            let before = combatant.clone();
-            combatant.apply_identity(identity);
-            changed |= *combatant != before;
+            changed |= combatant.apply_identity(identity);
         }
         if identity.is_boss_monster() {
             changed |= self.refresh_boss(entity, entities);
@@ -356,7 +366,7 @@ impl CombatProjection {
                 CombatMetric::DamageTaken => Some(hit.target),
             }
             .expect("canonical combat fact always has an actor");
-            self.ensure_combatant(actor, entities);
+            self.ensure_combatant(actor, entities, occurred_at_ms, occurred_at_mono_ms);
             let mut fact = *fact;
             fact.target_is_boss = target_is_boss;
             self.accumulator.apply(&fact);
@@ -537,6 +547,11 @@ impl CombatProjection {
                     name: combatant.name.clone(),
                     class_id: combatant.class_id_for(combatant.spec(stats)),
                     uid,
+                    build_distribution: combatant
+                        .build
+                        .as_ref()
+                        .filter(|build| build.can_group)
+                        .and_then(|build| build.distribution.clone()),
                 })
             })
             .collect()
@@ -581,18 +596,25 @@ impl CombatProjection {
         &mut self,
         entity: EntityRef,
         entities: &EntityContext,
-    ) -> &mut CombatantProjection {
-        use std::collections::hash_map::Entry;
-        match self.combatants.entry(entity.uuid.0) {
-            Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => {
-                let mut combatant = CombatantProjection::new(entity.uuid.0);
-                if let Some(state) = entities.entity(entity.uuid) {
-                    combatant.apply_context(state);
-                }
-                entry.insert(combatant)
+        occurred_at_ms: i64,
+        now: MonoTimeMs,
+    ) {
+        self.combatants.entry(entity.uuid.0).or_insert_with(|| {
+            let mut combatant = CombatantProjection::new(entity.uuid.0);
+            if let Some(state) = entities.entity(entity.uuid) {
+                combatant.apply_context(state);
+                combatant.build =
+                    player_build::capture(entities, state, occurred_at_ms, now).map(Box::new);
             }
-        }
+            combatant
+        });
+    }
+
+    pub(crate) fn take_builds(&mut self) -> Vec<CapturedPlayerBuild> {
+        self.combatants
+            .values_mut()
+            .filter_map(|combatant| combatant.build.take().map(|build| *build))
+            .collect()
     }
 
     /// Returns whether the payload-visible boss row changed.
@@ -643,9 +665,10 @@ mod tests {
     use crate::live::active_window::HIT_GRACE_MS;
     use crate::live::projections::combat::stats::damage_type_flag;
     use crate::live::runtime::events::{
-        BatchId, EntityIdentityPatch, EntityKind, EventMeta, FieldPatch, HitChannel, ProtocolBatch,
-        ProtocolObservation,
+        BatchId, Distribution, EntityIdentityPatch, EntityKind, EventMeta, FieldPatch, HitChannel,
+        LocalTalent, ProtocolBatch, ProtocolObservation,
     };
+    use crate::live::runtime::team_roster::test_support::{joined_team, player};
 
     fn entity(uuid: i64) -> EntityRef {
         EntityRef {
@@ -708,7 +731,7 @@ mod tests {
         );
     }
 
-    fn identity_batch(sequence: u64, monster_id: i32, is_boss: FieldPatch<bool>) -> ProtocolBatch {
+    fn batch(sequence: u64, observations: Vec<ProtocolObservation>) -> ProtocolBatch {
         ProtocolBatch {
             meta: EventMeta {
                 batch_id: BatchId(sequence),
@@ -719,7 +742,14 @@ mod tests {
                 captured_mono_ns: sequence * 1_000_000,
                 source_time_ms: None,
             },
-            observations: vec![
+            observations,
+        }
+    }
+
+    fn identity_batch(sequence: u64, monster_id: i32, is_boss: FieldPatch<bool>) -> ProtocolBatch {
+        batch(
+            sequence,
+            vec![
                 ProtocolObservation::EntityAppeared {
                     uuid: EntityUuid(20),
                     kind: EntityKind::Monster,
@@ -733,7 +763,168 @@ mod tests {
                     },
                 },
             ],
+        )
+    }
+
+    fn observed_player(uuid: EntityUuid) -> Vec<ProtocolObservation> {
+        vec![
+            ProtocolObservation::EntityAppeared {
+                uuid,
+                kind: EntityKind::Character,
+            },
+            ProtocolObservation::IdentityUpdated {
+                uuid,
+                patch: EntityIdentityPatch {
+                    profession_id: FieldPatch::Set(4),
+                    school_id: FieldPatch::Set(108),
+                    ..Default::default()
+                },
+            },
+            ProtocolObservation::EquipmentObserved {
+                entity_uuid: uuid,
+                equipment: Box::default(),
+            },
+            ProtocolObservation::SkillLevelsObserved {
+                entity_uuid: uuid,
+                levels: [].into(),
+            },
+        ]
+    }
+
+    #[test]
+    fn local_build_is_frozen_once_without_a_team_and_renewed_next_segment() {
+        let mut entities = EntityContext::new();
+        let local = player(41);
+        let nodes = |id| ProtocolObservation::LocalTalentChanged {
+            talent: LocalTalent {
+                profession_id: Some(4),
+                talent_stage_cfg_id: Some(108),
+            },
+            node_ids: Some(vec![id]),
+        };
+        let equipment = |id| ProtocolObservation::EquipmentObserved {
+            entity_uuid: local,
+            equipment: Box::new([(200, Some(id))]),
+        };
+        let mut sync = observed_player(local);
+        sync.extend([
+            ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
+            ProtocolObservation::SeasonCultivateSnapshot {
+                season_id: 4,
+                active_template_ids: vec![12],
+                active_item_ids: vec![81, 30],
+            },
+            nodes(7),
+            equipment(100),
+        ]);
+        entities.apply_batch(batch(1, sync));
+        let mut combat = CombatProjection::default();
+        let outgoing = DomainHit {
+            resolved_owner: entities.entity_ref(local),
+            ..hit(true, HitKind::Damage)
+        };
+        combat.start_segment(SegmentId(1), MonoTimeMs(1), 1);
+        apply_hit(&mut combat, outgoing, 10, MonoTimeMs(10), &entities);
+        entities.apply_batch(batch(
+            2,
+            vec![
+                equipment(101),
+                nodes(8),
+                ProtocolObservation::SeasonCultivateDelta {
+                    season_id: 4,
+                    active_template_ids: vec![13],
+                    activated_item_ids: vec![90],
+                    deactivated_item_ids: vec![30],
+                },
+            ],
+        ));
+        apply_hit(&mut combat, outgoing, 20, MonoTimeMs(20), &entities);
+        let builds = combat.take_builds();
+        assert_eq!(builds.len(), 1);
+        let build = &builds[0];
+        assert_eq!(build.uid, 41);
+        assert_eq!(build.captured_at_ms, 10);
+        assert!(build.can_group);
+        assert_eq!(build.snapshot.detail.equipment[0].equip_id, Some(100));
+        assert_eq!(build.snapshot.talent_node_ids, Some(vec![7]));
+        assert_eq!(build.snapshot.template_ids, Some(vec![12]));
+        assert_eq!(build.snapshot.factor_item_ids, Some(vec![30, 81]));
+        combat.start_segment(SegmentId(2), MonoTimeMs(30), 30);
+        apply_hit(&mut combat, outgoing, 31, MonoTimeMs(31), &entities);
+        entities.apply_batch(batch(3, vec![ProtocolObservation::ContainerReset]));
+        let build = combat.take_builds().pop().unwrap();
+        assert_eq!(build.snapshot.detail.equipment[0].equip_id, Some(101));
+        assert_eq!(build.snapshot.talent_node_ids, Some(vec![8]));
+        assert_eq!(build.snapshot.template_ids, Some(vec![13]));
+        assert_eq!(build.snapshot.factor_item_ids, Some(vec![81, 90]));
+    }
+
+    #[test]
+    fn builds_include_only_participants_and_distinguish_empty_lists_from_missing_sync() {
+        let (local, healer, tank, idle, stranger) =
+            (player(40), player(41), player(42), player(43), player(44));
+        let mut entities = EntityContext::new();
+        let mut sync = vec![
+            ProtocolObservation::GameClientIdentified {
+                distribution: Distribution::Bpsr,
+                pid: 1,
+            },
+            ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
+            joined_team(9, &[local, healer, tank, idle]),
+        ];
+        for uuid in [healer, tank, idle, stranger] {
+            sync.extend(observed_player(uuid));
         }
+        let buffs = |target_uuid| ProtocolObservation::BuffSnapshot {
+            target_uuid,
+            buffs: vec![],
+        };
+        sync.push(buffs(healer));
+        entities.apply_batch(batch(1, sync));
+        let mut combat = CombatProjection::default();
+        // A mid-scene capture may have the entire teammate but no local season yet.
+        combat.start_segment(SegmentId(0), MonoTimeMs(1), 1);
+        let mut heal = hit(true, HitKind::Healing);
+        heal.source = entities.entity_ref(healer);
+        apply_hit(&mut combat, heal, 2, MonoTimeMs(2), &entities);
+        assert!(!combat.take_builds().pop().unwrap().can_group);
+        entities.apply_batch(batch(
+            2,
+            vec![ProtocolObservation::SeasonCultivateSnapshot {
+                season_id: 4,
+                active_template_ids: vec![],
+                active_item_ids: vec![],
+            }],
+        ));
+        combat.start_segment(SegmentId(1), MonoTimeMs(3), 3);
+        for uuid in [stranger, healer] {
+            let mut heal = hit(true, HitKind::Healing);
+            heal.source = entities.entity_ref(uuid);
+            apply_hit(&mut combat, heal, 10, MonoTimeMs(10), &entities);
+        }
+        let mut taken = hit(false, HitKind::Damage);
+        taken.target = entities.entity_ref(tank).unwrap();
+        apply_hit(&mut combat, taken, 20, MonoTimeMs(20), &entities);
+        entities.apply_batch(batch(3, vec![buffs(tank)]));
+        apply_hit(&mut combat, taken, 30, MonoTimeMs(30), &entities);
+        let players = combat.player_names();
+        assert_eq!(players.len(), 3);
+        assert_eq!(
+            players
+                .iter()
+                .filter(|p| p.build_distribution.is_some())
+                .count(),
+            1
+        );
+        let mut builds = combat.take_builds();
+        builds.sort_by_key(|build| build.uid);
+        assert_eq!(builds.len(), 2);
+        assert_eq!(builds[0].uid, 41);
+        assert!(builds[0].can_group);
+        assert_eq!(builds[0].snapshot.talent_node_ids, None);
+        assert_eq!(builds[1].uid, 42);
+        assert_eq!(builds[1].distribution.as_deref(), Some("bpsr"));
+        assert!(!builds[1].can_group);
     }
 
     #[test]

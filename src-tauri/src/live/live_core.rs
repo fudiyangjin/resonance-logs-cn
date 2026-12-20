@@ -11,6 +11,7 @@ use crate::live::counter::engine::CounterSource;
 use crate::live::dungeon_objectives::{classify_objective, classify_progress_state};
 use crate::live::history_writer::HistoryWriterHandle;
 use crate::live::hp_link::{HpLinkEvent, HpShare};
+use crate::live::ipc::models::TeammateDetail;
 use crate::live::ipc::topic::{Topic, TopicMask};
 use crate::live::marker_skills::KEY_SKILL_IDS;
 use crate::live::projection_set::{ProjectionSet, TopicPublication};
@@ -303,6 +304,10 @@ impl LiveCore {
         let now = self.refresh_clock();
         self.request_publications(now, true);
         self.take_due_publications(now)
+    }
+
+    pub fn teammate_detail(&self, uuid: EntityUuid) -> Option<TeammateDetail> {
+        crate::live::projections::team_cd::teammate_detail(&self.entities, uuid, monotonic_now_ms())
     }
 
     pub fn handle_command(&mut self, command: RuntimeCommand) -> Result<LiveCoreFlow, String> {

@@ -56,6 +56,7 @@
 | **{{ui:settings.shortcuts.toggleBossHp}}** | 在 DPS 窗口中显示或隐藏 Boss 血量 |
 | **{{ui:settings.shortcuts.toggleOverlayWindow}}** | 开关实时监控浮窗 |
 | **{{ui:settings.shortcuts.toggleOverlayEdit}}** | 进入 / 退出浮窗的编辑布局模式 |
+| **{{ui:settings.shortcuts.inspectTeammate}}** | 默认按住 Alt，也可改用自定义快捷键。指向游戏队伍栏中的队友，查看[装备和天赋](../monster/teammate-cd.md) |
 | **{{ui:settings.shortcuts.toggleMinimizeAll}}** | 一键收起或弹出 DPS 窗口与所有遮罩，切屏、截图时很方便 |
 
 推荐的绑定方式见 [例：用快捷键在战斗中调整浮窗](./examples/combat-shortcuts.md)。

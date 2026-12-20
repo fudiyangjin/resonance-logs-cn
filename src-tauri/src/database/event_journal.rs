@@ -10,6 +10,8 @@ use diesel::sqlite::SqliteConnection;
 
 use super::history_codec::{EncodedHistoryChunk, HistoryStream};
 use super::history_query::EncodedProjectionSnapshot;
+use super::player_builds;
+use crate::live::ipc::models::CapturedPlayerBuild;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecordingEncounter {
@@ -48,6 +50,7 @@ pub struct FinalizeEncounter {
     pub total_healing_exact: String,
     pub metadata: FinalizeEncounterMetadata,
     pub projection: EncodedProjectionSnapshot,
+    pub builds: Vec<CapturedPlayerBuild>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -256,6 +259,7 @@ pub fn finalize_encounter(
             .ok_or(EventJournalError::EncounterNotFound(finalize.encounter_id))?;
         if state.ended_at_ms.is_some() {
             verify_finalize_replay(tx, &state, finalize)?;
+            player_builds::publish(tx, finalize.encounter_id, &finalize.builds, true)?;
             return Ok(FinalizeOutcome {
                 encounter_id: finalize.encounter_id,
                 already_finalized: true,
@@ -276,6 +280,7 @@ pub fn finalize_encounter(
         .bind::<Integer, _>(finalize.projection.quality_flags)
         .bind::<Binary, _>(&finalize.projection.data)
         .execute(tx)?;
+        player_builds::publish(tx, finalize.encounter_id, &finalize.builds, false)?;
 
         let updated = diesel::sql_query(
             "UPDATE encounters
@@ -531,6 +536,7 @@ mod tests {
             include_str!("../../migrations/2026-04-29-000000_id_name_frontend_lookup/up.sql"),
             include_str!("../../migrations/2026-07-30-000000_event_journal/up.sql"),
             include_str!("../../migrations/2026-09-28-000000_add_encounter_note/up.sql"),
+            include_str!("../../migrations/2026-12-19-000000_encounter_player_builds/up.sql"),
         ] {
             conn.batch_execute(migration).expect("run migration");
         }
@@ -548,6 +554,37 @@ mod tests {
             },
         )
         .expect("begin encounter")
+    }
+
+    fn player_build(uid: i64, can_group: bool) -> CapturedPlayerBuild {
+        use crate::live::ipc::models::{PlayerBuildSnapshot, TeammateDetail, TeammateEquipment};
+
+        CapturedPlayerBuild {
+            uid,
+            distribution: Some("bpsr".into()),
+            captured_at_ms: 1_005,
+            can_group,
+            snapshot: PlayerBuildSnapshot {
+                detail: TeammateDetail {
+                    uuid: crate::live::entity_id::canonical_player_uuid(uid).to_string(),
+                    name: None,
+                    class_id: Some(1),
+                    school_id: Some(11),
+                    ability_score: None,
+                    season_strength: None,
+                    equipment: vec![TeammateEquipment {
+                        slot: 200,
+                        equip_id: Some(2_002_018),
+                    }],
+                    fantasies: Vec::new(),
+                    season_id: Some(4),
+                    self_buff_ids: Vec::new(),
+                },
+                talent_node_ids: can_group.then_some(vec![111]),
+                template_ids: can_group.then_some(vec![1]),
+                factor_item_ids: can_group.then_some(vec![20030003]),
+            },
+        }
     }
 
     #[test]
@@ -876,8 +913,9 @@ mod tests {
         let projection =
             encode_detail_projection(&reducer.finish_detail(encounter_id, summary(encounter_id)))
                 .expect("encode projection");
-        let finalize = FinalizeEncounter {
+        let mut finalize = FinalizeEncounter {
             encounter_id,
+            builds: vec![player_build(1, true), player_build(3, false)],
             total_damage_exact: "10".to_string(),
             total_healing_exact: "0".to_string(),
             metadata: FinalizeEncounterMetadata {
@@ -896,10 +934,44 @@ mod tests {
             },
             projection,
         };
+        // An invalid duplicate must roll back both the projection and builds.
+        finalize.builds.push(player_build(1, true));
+        assert!(finalize_encounter(&mut conn, &finalize).is_err());
+        assert!(load_projection(&mut conn, encounter_id).unwrap().is_none());
+        assert!(
+            player_builds::uids(&mut conn, encounter_id)
+                .unwrap()
+                .is_empty()
+        );
+        finalize.builds.pop();
         let first = finalize_encounter(&mut conn, &finalize).expect("finalize");
         assert!(!first.already_finalized);
+        finalize.builds.reverse();
         let replay = finalize_encounter(&mut conn, &finalize).expect("replay finalize");
         assert!(replay.already_finalized);
+        finalize.builds[0].can_group = true;
+        assert!(matches!(
+            finalize_encounter(&mut conn, &finalize),
+            Err(EventJournalError::FinalizeConflict(_))
+        ));
+        let single = player_builds::single(&mut conn, encounter_id, 3)
+            .unwrap()
+            .unwrap()
+            .decode()
+            .unwrap();
+        assert_eq!(single.snapshot, player_build(3, false).snapshot);
+        assert!(
+            player_builds::recent(&mut conn, "bpsr", 3)
+                .unwrap()
+                .is_empty()
+        );
+        let recent = player_builds::recent(&mut conn, "bpsr", 1).unwrap();
+        assert_eq!(recent.len(), 1);
+        let row = recent.into_iter().next().unwrap().decode().unwrap();
+        assert_eq!(row.build.snapshot, player_build(1, true).snapshot);
+        let json = serde_json::to_value(row).unwrap();
+        assert_eq!(json["encounterId"], encounter_id);
+        assert_eq!(json["displayIndex"], 1);
         assert_eq!(
             load_chunks_for_range(&mut conn, encounter_id, 0, 100)
                 .expect("range chunks")
@@ -911,6 +983,7 @@ mod tests {
             .expect("load detail query");
         let detail = project_encounter_detail(query).expect("project detail");
         assert!(detail.detail_available);
+        assert_eq!(detail.build_uids, [1, 3]);
         assert_eq!(detail.end_ms_exclusive, 100);
         assert!(detail.markers.is_empty());
         assert_eq!(
@@ -931,6 +1004,74 @@ mod tests {
     }
 
     #[test]
+    fn recent_builds_follow_retention_and_match_only_the_requested_distribution() {
+        use crate::database::schema::encounters as e;
+        let mut conn = test_connection();
+        let mut encounter_ids = Vec::new();
+        for (index, distribution) in [
+            Some("bpsr"),
+            Some("bpsr"),
+            Some("starsea"),
+            None,
+            Some("bpsr"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let id = begin(&mut conn);
+            encounter_ids.push(id);
+            let mut build = player_build(1, true);
+            build.distribution = distribution.map(String::from);
+            build.captured_at_ms += index as i64;
+            player_builds::publish(&mut conn, id, &[build], false).unwrap();
+            diesel::update(e::table.find(id))
+                .set((
+                    e::ended_at_ms.eq(1_100_i64),
+                    e::is_favorite.eq(i32::from(index == 0)),
+                ))
+                .execute(&mut conn)
+                .unwrap();
+        }
+        let recent_links = |conn: &mut SqliteConnection| {
+            player_builds::recent(conn, "bpsr", 1)
+                .unwrap()
+                .into_iter()
+                .map(|row| {
+                    let record = row.decode().unwrap();
+                    (record.build.encounter_id, record.display_index)
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            recent_links(&mut conn),
+            [
+                (encounter_ids[4], 5),
+                (encounter_ids[1], 2),
+                (encounter_ids[0], 1)
+            ]
+        );
+        crate::database::prune_encounters(&mut conn, 1).unwrap();
+        assert_eq!(
+            recent_links(&mut conn),
+            [(encounter_ids[4], 2), (encounter_ids[0], 1)]
+        );
+        assert!(
+            player_builds::single(&mut conn, encounter_ids[1], 1)
+                .unwrap()
+                .is_none()
+        );
+        diesel::delete(e::table.find(encounter_ids[0]))
+            .execute(&mut conn)
+            .unwrap();
+        assert_eq!(recent_links(&mut conn), [(encounter_ids[4], 1)]);
+        assert!(
+            player_builds::single(&mut conn, encounter_ids[0], 1)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
     fn exact_summary_totals_round_trip_beyond_i64() {
         let mut conn = test_connection();
         let encounter_id = begin(&mut conn);
@@ -938,6 +1079,7 @@ mod tests {
         let total_healing_exact = (i64::MAX as u128 + 1).to_string();
         let finalize = FinalizeEncounter {
             encounter_id,
+            builds: Vec::new(),
             total_damage_exact: total_damage_exact.clone(),
             total_healing_exact: total_healing_exact.clone(),
             metadata: FinalizeEncounterMetadata {
@@ -980,6 +1122,7 @@ mod tests {
         let query = load_encounter_detail_query(&mut conn, summary).expect("load summary");
         let detail = project_encounter_detail(query).expect("summary remains readable");
         assert!(!detail.detail_available);
+        assert!(detail.build_uids.is_empty());
         assert!(detail.entities.is_empty());
         assert!(detail.damage_hits.is_empty());
     }

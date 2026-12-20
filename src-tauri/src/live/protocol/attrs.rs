@@ -36,6 +36,8 @@ pub const ATTR_EQUIPMENT_SLOT_1: i32 = 0x76;
 pub const ATTR_EQUIPMENT_SLOT_2: i32 = 0x78;
 pub const ATTR_SKILL_REMODEL_LEVEL: i32 = 0x79;
 pub const ATTR_ELITE_STATUS: i32 = 0xb6;
+/// `AttrEquipData`: the entire list of equipped slots, even on a delta.
+pub const ATTR_EQUIP_DATA: i32 = 200;
 pub const ATTR_PROFESSION_ID: i32 = 0xdc;
 pub const ATTR_BUFF_SLOT_3: i32 = 0xe2;
 pub const ATTR_PVP_RANK: i32 = 0xf9;

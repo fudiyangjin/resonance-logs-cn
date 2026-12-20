@@ -14,7 +14,6 @@
     sortLiveRows,
   } from "$lib/live-meter-table";
   import LiveMeterTable from "../meter-table/LiveMeterTable.svelte";
-  import LivePlayerIdentity from "../meter-table/LivePlayerIdentity.svelte";
   import { BASE_RATE_KEYS, type LiveCellSpec } from "../meter-table/cell-spec";
 
   const CELL_SPEC: LiveCellSpec = {
@@ -58,6 +57,7 @@
 
 <LiveMeterTable
   rows={orderedRows}
+  {isLocal}
   {columns}
   firstHeader={t("live.table.player")}
   {sort}
@@ -83,12 +83,4 @@
   onrowclick={(row) => goto(`/live/heal/skills?entityUuid=${row.entityUuid}`)}
   compactSecondary={(row) => row.dps}
   compactSecondaryFormat={(value) => formatNumber(Math.round(value))}
->
-  {#snippet identity(row, compact)}
-    <LivePlayerIdentity
-      player={row}
-      isLocalPlayer={isLocal(row.entityUuid)}
-      {compact}
-    />
-  {/snippet}
-</LiveMeterTable>
+/>

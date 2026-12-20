@@ -134,6 +134,7 @@ function layout(
 ): TeamLayoutPayload {
   return {
     kind,
+    resetRevision: 0,
     slots: slots.map(([uuid, group, row, isSelf = false, schoolId]) => ({
       uuid,
       group,

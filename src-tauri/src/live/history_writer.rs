@@ -11,6 +11,7 @@ use crate::database::history_codec::{HistoryChunker, HistoryEnvelope};
 use crate::database::history_query::{
     DetailProjectionSnapshot, encode_detail_projection, quality_flags_to_bits,
 };
+use crate::live::ipc::models::CapturedPlayerBuild;
 use crate::live::runtime::events::SegmentId;
 
 const HISTORY_QUEUE_CAPACITY: usize = 4_096;
@@ -19,6 +20,7 @@ const CHUNK_FLUSH_INTERVAL: Duration = Duration::from_secs(2);
 #[derive(Debug)]
 pub struct HistoryFinalization {
     pub segment_id: SegmentId,
+    pub builds: Vec<CapturedPlayerBuild>,
     pub metadata: FinalizeEncounterMetadata,
     pub projection: DetailProjectionSnapshot,
 }
@@ -258,6 +260,7 @@ fn finalize_segment(
     projection.quality_flags |= finalization.metadata.quality_flags;
     crate::database::finalize_history_recording(FinalizeEncounter {
         encounter_id: history.encounter_id,
+        builds: finalization.builds,
         total_damage_exact,
         total_healing_exact,
         metadata: finalization.metadata,
@@ -453,9 +456,11 @@ mod tests {
         }
 
         let expected_damage = u128::from(BENCHMARK_HITS) * HIT_AMOUNT;
+        let builds = combat.take_builds();
         history.finalize(
             SEGMENT_ID,
             combat.accumulator(),
+            builds,
             FinalizeEncounterMetadata {
                 ended_at_ms: STARTED_AT_MS + 1,
                 local_player_id: Some(10),

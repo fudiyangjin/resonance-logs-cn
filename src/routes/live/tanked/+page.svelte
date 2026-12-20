@@ -14,7 +14,6 @@
     sortLiveRows,
   } from "$lib/live-meter-table";
   import LiveMeterTable from "../meter-table/LiveMeterTable.svelte";
-  import LivePlayerIdentity from "../meter-table/LivePlayerIdentity.svelte";
   import { TANKED_CELL_SPEC, formatTakenPerSecond } from "./tanked-cells";
 
   const liveData = $derived(liveView.combat);
@@ -48,6 +47,7 @@
 
 <LiveMeterTable
   rows={orderedRows}
+  {isLocal}
   {columns}
   firstHeader={t("live.table.player")}
   {sort}
@@ -74,12 +74,4 @@
     goto(`/live/tanked/monsters?entityUuid=${row.entityUuid}`)}
   compactSecondary={(row) => row.dps}
   compactSecondaryFormat={formatTakenPerSecond}
->
-  {#snippet identity(row, compact)}
-    <LivePlayerIdentity
-      player={row}
-      isLocalPlayer={isLocal(row.entityUuid)}
-      {compact}
-    />
-  {/snippet}
-</LiveMeterTable>
+/>

@@ -828,7 +828,28 @@ export function ensureEntityVoiceConfigs(
   return next;
 }
 
-export type ShortcutSettingId = keyof typeof DEFAULT_SETTINGS.shortcuts;
+export type TeammateInspectionMode = "alt" | "shortcut";
+export type ShortcutSettingId = Exclude<
+  keyof typeof DEFAULT_SETTINGS.shortcuts,
+  "inspectTeammateMode"
+>;
+
+/** Older profiles only stored the optional global shortcut. */
+export function normalizeInspectionMode(
+  shortcuts: Partial<typeof DEFAULT_SETTINGS.shortcuts>,
+): TeammateInspectionMode {
+  return (
+    shortcuts.inspectTeammateMode ??
+    (shortcuts.inspectTeammate ? "shortcut" : "alt")
+  );
+}
+
+export function teammateInspectionKey(): string {
+  const shortcuts = SETTINGS.shortcuts.state;
+  return shortcuts.inspectTeammateMode === "alt"
+    ? "Alt"
+    : shortcuts.inspectTeammate;
+}
 
 export type Point = {
   x: number;
@@ -1366,6 +1387,8 @@ export type TeammateCdTwentySlots = {
  * (px of a 1920×1080 game window) and scale with the game's UI.
  */
 export type TeammateCdSlotLayout = {
+  /** The inspected teammate's card, relative to the game's UI scale. */
+  detailScalePercent: number;
   iconSize: number;
   iconGap: number;
   /** The grid the editor previews while not in a team. */
@@ -2099,6 +2122,7 @@ export function createDefaultMonsterOverlayVisibility(): MonsterOverlayVisibilit
 
 export function createDefaultTeammateCdSlotLayout(): TeammateCdSlotLayout {
   return {
+    detailScalePercent: 100,
     iconSize: 50,
     iconGap: 2,
     previewKind: "five",
@@ -2144,8 +2168,9 @@ function clampRounded(
   );
 }
 
-/** Inclusive `[min, max]` of each numeric slot-layout field, in game UI
- * units. */
+export const TEAMMATE_DETAIL_SCALE = { min: 70, max: 150, step: 5 } as const;
+
+/** Inclusive `[min, max]` values for slot sizes and distances in game UI units. */
 export const TEAMMATE_CD_SLOT_LIMITS = {
   iconSize: [12, 72],
   iconGap: [0, 24],
@@ -2205,7 +2230,15 @@ export function ensureTeammateCdSlotLayout(
   const five = layout?.five;
   const twenty = layout?.twenty;
   const iconGap = clampSlotField("iconGap", layout?.iconGap, base.iconGap);
+  const { min, max, step } = TEAMMATE_DETAIL_SCALE;
+  const percent = clampRounded(
+    layout?.detailScalePercent,
+    base.detailScalePercent,
+    min,
+    max,
+  );
   return {
+    detailScalePercent: Math.round(percent / step) * step,
     iconSize: clampSlotField("iconSize", layout?.iconSize, base.iconSize),
     iconGap,
     previewKind: isTeammateCdSlotKind(layout?.previewKind)
@@ -3679,6 +3712,8 @@ const DEFAULT_SETTINGS = {
     hardReset: "",
     toggleBossHp: "",
     toggleOverlayEdit: "",
+    inspectTeammateMode: "alt" as TeammateInspectionMode,
+    inspectTeammate: "",
     toggleMinimizeAll: "",
   },
   moduleSync: {
@@ -3835,11 +3870,15 @@ function monitoringSection<
 export const SETTINGS = {
   i18n: new RuneStore("i18n", DEFAULT_SETTINGS.i18n, RUNE_STORE_OPTIONS),
   accessibility: accessibilityStore,
-  shortcuts: new RuneStore(
-    "shortcuts",
-    DEFAULT_SETTINGS.shortcuts,
-    RUNE_STORE_OPTIONS,
-  ),
+  shortcuts: new RuneStore("shortcuts", DEFAULT_SETTINGS.shortcuts, {
+    ...RUNE_STORE_OPTIONS,
+    hooks: {
+      beforeFrontendSync: (state) => ({
+        ...state,
+        inspectTeammateMode: normalizeInspectionMode(state),
+      }),
+    },
+  }),
   moduleSync: new RuneStore(
     "moduleSync",
     DEFAULT_SETTINGS.moduleSync,

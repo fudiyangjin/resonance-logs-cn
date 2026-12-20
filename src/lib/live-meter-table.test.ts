@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyLiveSort,
+  liveBuildTarget,
   maxTotal,
   nextLiveSort,
   orderVisibleColumns,
@@ -121,5 +122,38 @@ describe("revealedClassName", () => {
         "Show Others' Name",
       ),
     ).toBe("Stormblade");
+  });
+});
+
+describe("liveBuildTarget", () => {
+  const history = { encounterId: 42, buildUids: [1002] };
+
+  it("requires an encounter, a recorded UID and a visible class icon", () => {
+    const setting = "Show Others' Name";
+    expect(liveBuildTarget(null, 1002, "Stormblade", 16, setting)).toBeNull();
+    expect(
+      liveBuildTarget(history, 1001, "Stormblade", 16, setting),
+    ).toBeNull();
+    expect(liveBuildTarget(history, 1002, "Stormblade", 0, setting)).toBeNull();
+    const hidden = revealedClassName("Stormblade", false, "", "隐藏他人名称");
+    expect(
+      liveBuildTarget(history, 1002, hidden, 16, "隐藏他人名称"),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["Show Your Class", true],
+    ["Show Others' Class", true],
+    ["显示你的职业", true],
+    ["显示他人职业", true],
+    ["Show Your Name - Class", false],
+    ["Show Others' Name - Spec", false],
+    ["显示他人名称", false],
+  ] as const)("respects %s in the HUD", (setting, hideName) => {
+    expect(liveBuildTarget(history, 1002, "Stormblade", 20, setting)).toEqual({
+      encounterId: 42,
+      uid: 1002,
+      hideName,
+    });
   });
 });

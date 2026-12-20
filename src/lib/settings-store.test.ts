@@ -13,10 +13,31 @@ import {
   ensureTeammatePanelStyle,
   normalizeDeathReplayColumnOrder,
   normalizeHistoryRetentionLimit,
+  normalizeInspectionMode,
   parseBuffAlertThresholdInput,
   startHistoryViewStore,
   type BuffAlertMap,
 } from "./settings-store";
+
+it("defaults to Alt and preserves legacy bindings and explicit inspection choices", () => {
+  expect(normalizeInspectionMode({})).toBe("alt");
+  expect(normalizeInspectionMode({ inspectTeammate: "" })).toBe("alt");
+  expect(normalizeInspectionMode({ inspectTeammate: "ctrl+i" })).toBe(
+    "shortcut",
+  );
+  expect(
+    normalizeInspectionMode({
+      inspectTeammateMode: "alt",
+      inspectTeammate: "ctrl+i",
+    }),
+  ).toBe("alt");
+  expect(
+    normalizeInspectionMode({
+      inspectTeammateMode: "shortcut",
+      inspectTeammate: "",
+    }),
+  ).toBe("shortcut");
+});
 
 describe("startHistoryViewStore", () => {
   it("shares the first load and keeps details available if preferences fail", async () => {
@@ -177,6 +198,23 @@ describe("ensureTeammateCdPanelStyle", () => {
     expect(style.iconSize).toBe(40);
     expect(style.displayMode).toBe("slots");
     expect(style.slots).toEqual(createDefaultTeammateCdSlotLayout());
+    expect(style.slots.detailScalePercent).toBe(100);
+  });
+
+  it.each([
+    [10, 70],
+    [97, 95],
+    [118, 120],
+    [170, 150],
+    [Number.NaN, 100],
+  ])("normalizes detail scale %s to %s percent", (input, percent) => {
+    const { slots } = ensureTeammateCdPanelStyle({
+      slots: { detailScalePercent: input },
+    });
+    expect(slots).toEqual({
+      ...createDefaultTeammateCdSlotLayout(),
+      detailScalePercent: percent,
+    });
   });
 
   it("keeps partial grids and clamps or replaces invalid values", () => {

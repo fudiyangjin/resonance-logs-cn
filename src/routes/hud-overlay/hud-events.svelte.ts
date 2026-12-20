@@ -66,6 +66,7 @@ import {
   isHudLayerShown,
 } from "./hud-runtime.svelte.js";
 import { HudWindow } from "./hud-window";
+import { hudBuild } from "./hud-build.svelte";
 import { hudEditor } from "./edit/hud-editor.svelte";
 import { hudViewport } from "./hud-viewport.svelte";
 
@@ -185,11 +186,14 @@ export function initHudOverlay(): () => void {
     });
   });
 
+  const stopBuild = hudBuild.connect();
   const stopClockLifecycle = $effect.root(() => {
     $effect(() => {
-      setOverlayClockActive(
-        hudOverlaySession.active && (isHudEditing() || hasVisibleHudDomain()),
-      );
+      const active = hudOverlaySession.active;
+      const editing = isHudEditing();
+      const visible = hasVisibleHudDomain();
+      setOverlayClockActive(active && (editing || visible));
+      hudBuild.setAvailable(active && visible && !editing);
     });
     return () => setOverlayClockActive(false);
   });
@@ -239,6 +243,7 @@ export function initHudOverlay(): () => void {
     stopMonsterProjection();
     stopDamageProjection();
     stopClockLifecycle();
+    stopBuild();
     clearMonsterProjectionDeadlines();
     clearSkillDamageDeadline();
     if (readyRetryTimer !== null) clearInterval(readyRetryTimer);

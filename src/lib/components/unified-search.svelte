@@ -3,7 +3,9 @@
 	 * @file This component provides a unified search input for bosses, players, player UIDs and encounters.
 	 */
 	import { onMount } from 'svelte';
-	import { commands } from '$lib/bindings';
+	import { SvelteMap } from 'svelte/reactivity';
+	import { commands, type BuildPlayerCandidate } from '$lib/bindings';
+	import PlayerBuildViewer from './player-build/PlayerBuildViewer.svelte';
 	import type { NameOption } from '$lib/config/game-names';
 	import { t } from '$lib/i18n/index.svelte';
 	import { parsePlayerUid, uidCandidateDetail } from '$lib/live-history-query';
@@ -38,6 +40,8 @@
 		}>();
 
 	let showDropdown = $state(false);
+	let buildTarget = $state.raw<BuildPlayerCandidate | null>(null);
+	const builds = new SvelteMap<string | number, BuildPlayerCandidate[]>();
 	let filteredOptions = $state<SearchOption[]>([]);
 	let isLoading = $state(false);
 	let showTypeDropdown = $state(false);
@@ -79,6 +83,7 @@
 	function handleInput() {
 		const trimmedValue = value.trim();
 		cancelLookup();
+		builds.clear();
 		visibleCount = PAGE_SIZE;
 
 		if (trimmedValue === '') {
@@ -105,9 +110,17 @@
 
 	async function lookupPlayers(query: string, lookupType: SearchType, generation: number) {
 		try {
-			const res = await commands.searchHistoryPlayers(query);
+			const res = await commands.searchHistoryPlayers(lookupType === 'uid' ? '#' + parsePlayerUid(query) : query);
 			if (generation !== lookupGeneration) return;
 			if (res.status === 'ok') {
+				// One name filter may refer to multiple players. Keep its action separate.
+				for (const player of res.data.builds) {
+					const key = lookupType === 'uid' ? player.uid : player.name?.toLowerCase();
+					if (key == null) continue;
+					const matches = builds.get(key);
+					if (matches) matches.push(player);
+					else builds.set(key, [player]);
+				}
 				filteredOptions =
 					lookupType === 'uid'
 						? res.data.uids.map((candidate) => ({
@@ -146,6 +159,7 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
+			cancelLookup();
 			showDropdown = false;
 		} else if (event.key === 'Enter' && searchType === 'uid') {
 			const option = filteredOptions[0];
@@ -160,13 +174,6 @@
 		if (value.trim().length >= 1) {
 			handleInput();
 		}
-	}
-
-	function handleBlur() {
-		// Delay hiding dropdown to allow click on dropdown items
-		setTimeout(() => {
-			showDropdown = false;
-		}, 200);
 	}
 
 	function toggleTypeDropdown() {
@@ -186,6 +193,7 @@
 
 	// Close dropdown when clicking outside
 	function handleClickOutside(event: MouseEvent) {
+		if (buildTarget) return;
 		const target = event.target as HTMLElement;
 		if (!target.closest('.unified-search-container')) {
 			showDropdown = false;
@@ -204,7 +212,18 @@
 	});
 </script>
 
-<div class="unified-search-container relative flex items-stretch gap-0">
+{#if buildTarget}
+	<PlayerBuildViewer target={buildTarget} onclose={() => (buildTarget = null)} />
+{/if}
+
+<div class="unified-search-container relative flex items-stretch gap-0"
+	onfocusout={(event) => {
+		if (!buildTarget && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+			cancelLookup();
+			showDropdown = false;
+		}
+	}}
+>
 	<!-- Type Selector Dropdown -->
 	<div class="type-dropdown-container relative">
 		<button
@@ -267,7 +286,6 @@
 			bind:value={value}
 			oninput={handleInput}
 			onfocus={handleFocus}
-			onblur={handleBlur}
 			onkeydown={handleKeydown}
 			placeholder={computedPlaceholder}
 			{disabled}
@@ -284,19 +302,31 @@
 			</div>
 		{:else if showDropdown && filteredOptions.length > 0}
 			<div
-				class="absolute z-10 w-full mt-1 bg-popover/95 backdrop-blur-md border border-border rounded-md shadow-lg max-h-48 overflow-y-auto animate-in fade-in-0 zoom-in-95"
+				class="absolute z-20 w-full mt-1 bg-popover/95 backdrop-blur-md border border-border rounded-md shadow-lg max-h-48 overflow-y-auto animate-in fade-in-0 zoom-in-95"
 			>
-				{#each visibleOptions as option}
+				{#each visibleOptions as option (option)}
+					{@const players = builds.get('uid' in option ? option.uid : option.label.toLowerCase())}
 					<button
 						type="button"
 						onclick={() => selectOption(option)}
 						class="flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted/40 focus:bg-muted/50 focus:outline-none transition-colors"
 					>
-						<span class="shrink-0">{option.label}</span>
+						<span class="truncate">{option.label}</span>
 						{#if 'detail' in option}
 							<span class="truncate text-xs opacity-70">{option.detail}</span>
 						{/if}
 					</button>
+					{#each players ?? [] as player (player)}
+						<button
+							type="button"
+							aria-haspopup="dialog"
+							onclick={() => (buildTarget = player)}
+							class="flex w-full items-center gap-2 rounded px-3 py-1.5 text-left text-xs hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+						>
+							<span class="text-muted-foreground truncate">{player.distribution.toUpperCase()} · #{player.uid}</span>
+							<span class="ml-auto shrink-0 font-medium text-primary">{t('history.build.recent')} ›</span>
+						</button>
+					{/each}
 				{/each}
 				{#if remainingCount > 0}
 					<!-- mousedown keeps focus in the input so blur does not close the dropdown -->

@@ -72,6 +72,14 @@ async getLiveScene() : Promise<Result<LiveScenePayload, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async getTeammateDetail(uuid: string) : Promise<Result<TeammateDetail | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_teammate_detail", { uuid }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Monster templates seen on the monster roster during this run, most
  * recent first, for the settings page's block picker.
@@ -115,6 +123,12 @@ async setHudInputMode(editing: boolean) : Promise<Result<null, string>> {
  */
 async gameWindowRect() : Promise<ScreenRect | null> {
     return await TAURI_INVOKE("game_window_rect");
+},
+/**
+ * A passive check so the game still receives its own cursor shortcut.
+ */
+async isGameAltHeld() : Promise<boolean> {
+    return await TAURI_INVOKE("is_game_alt_held");
 },
 async enableBlur() : Promise<void> {
     await TAURI_INVOKE("enable_blur");
@@ -256,6 +270,22 @@ async getRecentEncountersFiltered(limit: number, offset: number, filters: Encoun
 async getEncounterDetail(encounterId: number) : Promise<Result<EncounterDetailData, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_encounter_detail", { encounterId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getEncounterPlayerBuild(encounterId: number, uid: number) : Promise<Result<HistoryPlayerBuild | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_encounter_player_build", { encounterId, uid }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listPlayerBuilds(distribution: string, uid: number) : Promise<Result<RecentPlayerBuild[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_player_builds", { distribution, uid }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1138,6 +1168,7 @@ export type BuffUpdateState = { baseId: number; layer: number; durationMs: numbe
  * other buff so a long local buff list does not grow.
  */
 focus?: BuffFocusState | null }
+export type BuildPlayerCandidate = { uid: number; distribution: string; name: string | null; isLocalPlayer: boolean }
 /**
  * How long one buff was present within the selected round.
  */
@@ -1330,7 +1361,11 @@ export type EncounterDamageHitsData = { entityId: string; offsetsMs: number[];
  */
 amounts: number[] }
 export type EncounterDeathData = { offsetMs: number; sourceEntityId: string | null; skillId: string | null; replay: DeathRecord | null }
-export type EncounterDetailData = { encounterId: number; summary: EncounterSummaryDto; detailAvailable: boolean; qualityFlags: HistoryQualityFlag[]; startMs: number; endMsExclusive: number; totals: EncounterTotalsData; entities: EncounterEntityData[];
+export type EncounterDetailData = { encounterId: number;
+/**
+ * Loaded from the snapshot table, independent of the displayed time range.
+ */
+buildUids?: number[]; summary: EncounterSummaryDto; detailAvailable: boolean; qualityFlags: HistoryQualityFlag[]; startMs: number; endMsExclusive: number; totals: EncounterTotalsData; entities: EncounterEntityData[];
 /**
  * Always recomputed from chunks on load; stored snapshots leave it empty.
  */
@@ -1431,11 +1466,16 @@ export type GpuSupport = { cuda_available: boolean; opencl_available: boolean }
 export type HateEntry = { entityUuid: string; hateVal: number }
 export type HistoryCastKind = "boss_skill" | "fantasy" | "key_skill"
 export type HistoryMetric = "damage" | "healing" | "damage_taken"
+export type HistoryPlayerBuild = { encounterId: number; uid: number; distribution: string | null; capturedAtMs: number; snapshot: PlayerBuildSnapshot }
 export type HistoryPlayerSearchResult = { names: string[];
 /**
  * Exact match first, then the most recently seen.
  */
-uids: HistoryUidCandidateDto[] }
+uids: HistoryUidCandidateDto[];
+/**
+ * Identities with a recent build, kept separate from name-only filters.
+ */
+builds: BuildPlayerCandidate[] }
 export type HistoryQualityFlag = "incompleteSegment" | "missingEntityContext" | "saturatedAmount"
 /**
  * What history records beyond the always-recorded combat facts ("历史记录"
@@ -2031,6 +2071,11 @@ export type PerSourceStats = {
  * Monster template id of the attacker. None when the source was unknown.
  */
 sourceMonsterId: number | null; totalValue: string; taken: RawCombatStats; skills: Partial<{ [key in number]: RawSkillStats }> }
+/**
+ * The optional lists are the local character's own synchronized data.
+ * An empty list is an observed loadout, unlike a list never received.
+ */
+export type PlayerBuildSnapshot = { detail: TeammateDetail; talentNodeIds: number[] | null; templateIds: number[] | null; factorItemIds: number[] | null }
 export type PlayerNamesResult = { names: string[] }
 export type PlayerSummaryDto = { name: string; classId: number }
 /**
@@ -2106,6 +2151,7 @@ export type RawEntityData = { entityUuid: string; displayUid: number; name: stri
 export type RawHitExtrema = { min: string; max: string }
 export type RawSkillStats = { totalValue: string; effectiveTotalValue: string; hits: string; critHits: string; critTotalValue: string; luckyHits: string; luckyTotalValue: string; property: number | null; damageMode: number | null; triggerHits: string; blockHits: string; luckyBlockHits: string; extrema?: RawHitExtrema | null }
 export type RecentEncountersResult = { rows: EncounterSummaryDto[]; totalCount: number }
+export type RecentPlayerBuild = ({ encounterId: number; uid: number; distribution: string | null; capturedAtMs: number; snapshot: PlayerBuildSnapshot }) & { displayIndex: number }
 /**
  * A monster template seen in the roster during this run, for the settings
  * page's block picker. Never persisted.
@@ -2337,7 +2383,11 @@ export type SlotUpdateState = { slotId: number; currentCount: number; threshold:
  */
 export type StunEntry = { bossEntityUuid: string; monsterId: number; current: number; max: number }
 export type TeamLayoutKind = "five" | "twenty"
-export type TeamLayoutPayload = { kind: TeamLayoutKind; slots: TeamSlotPayload[] }
+export type TeamLayoutPayload = { kind: TeamLayoutKind;
+/**
+ * Changes only on a scene or container reset, even if the roster survives.
+ */
+resetRevision: number; slots: TeamSlotPayload[] }
 export type TeamShareSettings = { enabled: boolean }
 /**
  * Relay connection state shown in the settings page.
@@ -2412,6 +2462,11 @@ export type TeammateCdSource =
  * Duty-skill casts seen in view (the teammate does not share).
  */
 "observed"
+/**
+ * Common fields for inspection and history. Never part of a HUD frame.
+ */
+export type TeammateDetail = { uuid: string; name: string | null; classId: number | null; schoolId: number | null; abilityScore: number | null; seasonStrength: number | null; equipment: TeammateEquipment[]; fantasies: EquippedFantasy[]; seasonId: number | null; selfBuffIds: number[] }
+export type TeammateEquipment = { slot: number; equipId: number | null }
 export type TeammateRuntimeSnapshot = { enabled: boolean; anySourceIds: number[]; localPlayerSourceIds: number[]; targetSelfSourceIds: number[]; monitorAll: boolean }
 export type TickAttrCondition = { attrId: number; requiredValue: number }
 export type TrainingDummyPhase = "idle" | "armed" | "running" | "finished"

@@ -55,6 +55,7 @@
 | **{{ui:settings.shortcuts.toggleBossHp}}** | DPS ウィンドウでの Boss HP の表示・非表示 |
 | **{{ui:settings.shortcuts.toggleOverlayWindow}}** | ライブモニターのオーバーレイのオン・オフ |
 | **{{ui:settings.shortcuts.toggleOverlayEdit}}** | オーバーレイのレイアウト編集モードに入る / 抜ける |
+| **{{ui:settings.shortcuts.inspectTeammate}}** | Alt または設定したキーを押しながら味方にカーソルを合わせて[装備とタレント](../monster/teammate-cd.md)を確認する |
 | **{{ui:settings.shortcuts.toggleMinimizeAll}}** | DPS ウィンドウとすべてのオーバーレイをまとめて収納・再表示。画面の切り替えやスクリーンショットのときに便利 |
 
 おすすめの割り当て方は [例：ショートカットで戦闘中にオーバーレイを調整する](./examples/combat-shortcuts.md) を参照してください。
