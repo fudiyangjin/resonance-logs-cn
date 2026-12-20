@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CounterRingPanel from "$lib/components/hud/CounterRingPanel.svelte";
   import TextBuffRow from "$lib/components/TextBuffRow.svelte";
   import TextRowPanel from "$lib/components/TextRowPanel.svelte";
   import HudPanel from "../hud-overlay/HudPanel.svelte";
@@ -22,19 +23,23 @@
 {#each groups as group (group.id)}
   {@const rows = rowsByGroup.get(group.id) ?? []}
   {@const style = resolvePanelTextStyle(group.style, baseTextStyle)}
-  {@const showIcon = rowIconsOn("customGroup", style)}
   {#if rows.length > 0 || scaffold}
     <HudPanel target={customPanelGroupTarget(group.id)}>
-      <TextRowPanel panel="customGroup" {style}>
-        {#if rows.length === 0}
-          <div class="empty-tip">
-            {t("skillMonitor.customPanel.entries.empty")}
-          </div>
-        {/if}
-        {#each rows as row (row.key)}
-          <TextBuffRow {row} {showIcon} />
-        {/each}
-      </TextRowPanel>
+      {#if group.appearance === "ring"}
+        <CounterRingPanel {rows} {style} />
+      {:else}
+        {@const showIcon = rowIconsOn("customGroup", style)}
+        <TextRowPanel panel="customGroup" {style}>
+          {#if rows.length === 0}
+            <div class="empty-tip">
+              {t("skillMonitor.customPanel.entries.empty")}
+            </div>
+          {/if}
+          {#each rows as row (row.key)}
+            <TextBuffRow {row} {showIcon} />
+          {/each}
+        </TextRowPanel>
+      {/if}
     </HudPanel>
   {/if}
 {/each}

@@ -39,6 +39,15 @@ export function ensureInlineBuffEntries(
   return ensureCustomPanelEntries(profile.inlineBuffEntries);
 }
 
+export function canShowCounterRings(
+  group: Pick<CustomPanelGroup, "kind" | "entries">,
+): boolean {
+  return (
+    group.kind === "manual" &&
+    group.entries.every((entry) => entry.sourceType === "counter")
+  );
+}
+
 export function ensureCustomPanelGroups(
   profile: SkillMonitorProfile,
 ): CustomPanelGroup[] {
@@ -56,28 +65,34 @@ export function ensureCustomPanelGroups(
     customPanelStyle: profile.customPanelStyle,
   });
   if (groups.length > 0) {
-    return groups.map((group, index) => ({
-      id: group.id ?? `custom_panel_group_${index + 1}`,
-      name: group.name ?? "",
-      kind: normalizeCustomPanelGroupKind(group.kind),
-      entries:
-        normalizeCustomPanelGroupKind(group.kind) === "manual"
-          ? ensureCustomPanelEntries(group.entries)
-          : [],
-      ...(group.hideZeroCounters === true ? { hideZeroCounters: true } : {}),
-      position: group.position ?? {
-        x: legacyPosition.x + index * 40,
-        y: legacyPosition.y + index * 40,
-      },
-      scale: clampDecimal(
-        group.scale ?? (index === 0 ? legacyScale : 1),
-        0.5,
-        2.5,
-      ),
-      style: ensureCustomPanelStyle({
-        customPanelStyle: group.style ?? fallbackStyle,
-      }),
-    }));
+    return groups.map((group, index) => {
+      const kind = normalizeCustomPanelGroupKind(group.kind);
+      const entries =
+        kind === "manual" ? ensureCustomPanelEntries(group.entries) : [];
+      return {
+        id: group.id ?? `custom_panel_group_${index + 1}`,
+        name: group.name ?? "",
+        kind,
+        entries,
+        appearance:
+          group.appearance === "ring" && canShowCounterRings({ kind, entries })
+            ? "ring"
+            : "text",
+        ...(group.hideZeroCounters === true ? { hideZeroCounters: true } : {}),
+        position: group.position ?? {
+          x: legacyPosition.x + index * 40,
+          y: legacyPosition.y + index * 40,
+        },
+        scale: clampDecimal(
+          group.scale ?? (index === 0 ? legacyScale : 1),
+          0.5,
+          2.5,
+        ),
+        style: ensureCustomPanelStyle({
+          customPanelStyle: group.style ?? fallbackStyle,
+        }),
+      };
+    });
   }
 
   const legacyEntries = ensureInlineBuffEntries(profile);
@@ -87,6 +102,7 @@ export function ensureCustomPanelGroups(
       id: "custom_panel_group_1",
       name: "",
       kind: "manual",
+      appearance: "text",
       entries: legacyEntries,
       hideZeroCounters: false,
       position: legacyPosition,

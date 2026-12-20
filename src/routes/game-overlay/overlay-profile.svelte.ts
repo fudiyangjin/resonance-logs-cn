@@ -132,11 +132,14 @@ const _monitoredPanelAttrs = $derived.by(() =>
 const _enabledPanelAttrs = $derived.by(() =>
   _monitoredPanelAttrs.filter((item) => item.enabled),
 );
-// A group following a shared style draws with the style's sizes.
+// Keep a group's shared text-row style for when it switches back to text.
 const _customPanelGroups = $derived.by(() =>
   _configuredBuffPlan.customPanelGroups.map((group) => ({
     ...group,
-    style: followSharedRowStyle(group.style),
+    style:
+      group.appearance === "ring"
+        ? group.style
+        : followSharedRowStyle(group.style),
   })),
 );
 const _resourceSections = $derived.by(() =>

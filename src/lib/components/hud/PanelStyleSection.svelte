@@ -42,10 +42,7 @@
   import type { Snippet } from "svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import type { HudPanelKey, PanelColors } from "$lib/hud-color-schemes";
-  import type {
-    CustomPanelStyle,
-    OverlayTextStyle,
-  } from "$lib/settings-store";
+  import type { CustomPanelStyle, OverlayTextStyle } from "$lib/settings-store";
   import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
   import PanelColorFields from "$lib/components/PanelColorFields.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
@@ -92,9 +89,8 @@
     /** False for panels that draw no value / no progress bar. */
     showValue?: boolean | undefined;
     showProgress?: boolean | undefined;
-    /** The text-row panel styled here: it can follow a shared style, shows
-     * a preview, and its width and bar height follow `textRowSizes`. */
-    rowPanel?: TextRowPanel | undefined;
+    /** Which rows to preview. Only text rows can follow a shared style. */
+    rowPanel?: TextRowPanel | "ring" | undefined;
     /** Shows the "icon before the bar" switch. */
     iconToggle?: boolean | undefined;
     /** Shows the bar background color. */
@@ -122,7 +118,7 @@
     groupIndex = 0,
     showValue = true,
     showProgress = true,
-    rowPanel,
+    rowPanel: preview,
     iconToggle = false,
     showTrack = false,
     extraFields,
@@ -131,13 +127,19 @@
     open = $bindable(false),
   }: Props = $props();
 
-  const LABELS: Record<SizeField, MessageKey> = {
+  const ring = $derived(preview === "ring");
+  const rowPanel = $derived(preview === "ring" ? undefined : preview);
+  const labels = $derived<Record<SizeField, MessageKey>>({
     gap: "panelStyle.gap",
-    columnGap: "panelStyle.columnGap",
-    fontSize: "panelStyle.fontSize",
+    columnGap: ring
+      ? "skillMonitor.customPanel.ringGap"
+      : "panelStyle.columnGap",
+    fontSize: ring
+      ? "skillMonitor.customPanel.ringLabelSize"
+      : "panelStyle.fontSize",
     rowWidth: "panelStyle.rowWidth",
     rowHeight: "panelStyle.rowHeight",
-  };
+  });
   const sharedStyles = $derived(rowPanel ? rowStyles() : []);
   const followed = $derived(findRowStyle(sharedStyles, style.rowStyleId));
   // What the size controls show and edit: the followed style's fields over
@@ -219,7 +221,9 @@
         </p>
       {/if}
     </div>
-    <TextRowPreview panel={rowPanel} style={previewStyle} />
+  {/if}
+  {#if preview}
+    <TextRowPreview panel={preview} style={previewStyle} />
   {/if}
 
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -229,7 +233,7 @@
           <!-- Row sizes belong to text-row panels only. -->
         {:else if field === "rowHeight"}
           <AutoRangeField
-            label={t(LABELS[field])}
+            label={t(labels[field])}
             value={shown.rowHeight === undefined ? undefined : sizes.height}
             autoValue={sizes.heightRange[0]}
             min={sizes.heightRange[0]}
@@ -239,7 +243,7 @@
           />
         {:else if typeof sizes.autoWidth === "number"}
           <RangeField
-            label={t(LABELS[field])}
+            label={t(labels[field])}
             value={sizes.width ?? sizes.autoWidth}
             min={sizes.widthRange[0]}
             max={sizes.widthRange[1]}
@@ -247,7 +251,7 @@
           />
         {:else}
           <AutoRangeField
-            label={t(LABELS[field])}
+            label={t(labels[field])}
             value={shown.rowWidth === undefined
               ? undefined
               : (sizes.width ?? undefined)}
@@ -263,7 +267,7 @@
         {/if}
       {:else}
         <RangeField
-          label={t(LABELS[field])}
+          label={t(labels[field])}
           value={shown[field] ?? 0}
           min={minOf(field)}
           max={maxOf(field)}
@@ -307,6 +311,7 @@
       {showValue}
       {showProgress}
       {showTrack}
+      {ring}
       {extraColors}
       onchange={patch}
     />

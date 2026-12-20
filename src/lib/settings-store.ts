@@ -1704,6 +1704,8 @@ export type CustomPanelGroup = {
   id: string;
   name: string;
   kind: CustomPanelGroupKind;
+  /** Only manual panels containing counters alone can use rings. */
+  appearance?: "text" | "ring";
   entries: InlineBuffEntry[];
   hideZeroCounters?: boolean;
   position: Point;
@@ -2503,6 +2505,7 @@ export function createDefaultCustomPanelGroup(
     id: `custom_panel_group_${Date.now()}_${index}`,
     name,
     kind,
+    appearance: "text",
     entries: [],
     hideZeroCounters: false,
     position: { x: 700 + (index - 1) * 40, y: 280 + (index - 1) * 40 },

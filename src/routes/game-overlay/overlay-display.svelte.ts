@@ -435,6 +435,7 @@ const _buffSnapshot = $derived.by(() => {
       }
     } else {
       const manualContext: CustomPanelRowContext = {
+        appearance: group.appearance,
         now,
         resolveName,
         resolveAlert,

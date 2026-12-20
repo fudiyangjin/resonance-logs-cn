@@ -1,11 +1,12 @@
 <!--
-  Custom panels: text panels that mix buffs and counters, and the season
-  panel (factor slots or season nodes, whichever the season uses). A buff
-  or counter slot sits in one panel at most. A buff row's ⚙ opens its name,
-  icon, alert and voice.
+  Custom panels: text rows for buffs and counters, rings for counters,
+  and the season panel (factor slots or season nodes). A buff or counter
+  slot sits in one panel at most.
 -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import ChevronDownIcon from "virtual:icons/lucide/chevron-down";
+  import CirclePlusIcon from "virtual:icons/lucide/circle-plus";
   import PencilIcon from "virtual:icons/lucide/pencil";
   import PlusIcon from "virtual:icons/lucide/plus";
   import SettingsIcon from "virtual:icons/lucide/settings-2";
@@ -21,6 +22,7 @@
   import EntryRow from "$lib/components/monitor/EntryRow.svelte";
   import NameField from "$lib/components/monitor/NameField.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
+  import * as Popover from "$lib/components/ui/popover/index.js";
   import VoiceBindingControl from "$lib/components/voice-binding-control.svelte";
   import { commands } from "$lib/bindings";
   import {
@@ -35,6 +37,7 @@
     addCustomPanelGroup,
     findPanelOf,
     hasFactorPanel,
+    moveCounterToPanel,
     moveCustomPanelEntry,
     patchCustomPanelEntry,
     patchCustomPanelGroup,
@@ -44,7 +47,10 @@
     saveUserCounterRule,
     type PanelEntrySource,
   } from "$lib/custom-panel-edits";
-  import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
+  import {
+    canShowCounterRings,
+    ensureCustomPanelGroups,
+  } from "$lib/custom-panel-utils";
   import { t } from "$lib/i18n/index.svelte";
   import {
     ensureOverlayTextStyle,
@@ -90,6 +96,14 @@
   const selectedIndex = $derived(
     selected ? groups.findIndex((group) => group.id === selected.id) : -1,
   );
+  const APPEARANCES = ["text", "ring"] as const;
+  const controlsId = $props.id();
+  const isRing = $derived(selected?.appearance === "ring");
+  const moveDestinations = $derived(
+    groups.filter(
+      (group) => group.kind === "manual" && group.id !== selected?.id,
+    ),
+  );
 
   let keyword = $state("");
   const results = $derived(searchBuffs(keyword, { composites: true }));
@@ -125,7 +139,9 @@
 
   function kindLabel(group: CustomPanelGroup): string {
     if (group.kind !== "seasonCultivateFactor") {
-      return t("skillMonitor.customPanel.kind.manual");
+      return group.appearance === "ring"
+        ? t("skillMonitor.customPanel.kind.ring")
+        : t("skillMonitor.customPanel.kind.manual");
     }
     return seasonMode === "node"
       ? t("skillMonitor.customPanel.kind.seasonNode")
@@ -175,6 +191,19 @@
         label,
       ),
     );
+  }
+
+  function moveCounter(
+    from: string,
+    entry: InlineBuffEntry,
+    to: string | null,
+  ) {
+    edit((current) => moveCounterToPanel(current, from, entry.id, to));
+    const target = findPanelOf(
+      ensureCustomPanelGroups(activeProfileOrDefault()),
+      entry,
+    );
+    if (target) selectedId = target.id;
   }
 
   function setStyle(patch: Partial<CustomPanelStyle>) {
@@ -320,51 +349,104 @@
 
 {#if selected && selected.kind === "manual"}
   {@const panel = selected}
+  {@const allowRings = canShowCounterRings(panel)}
   <SettingsCard title={panelName(panel, selectedIndex)}>
-    <label class="text-muted-foreground flex max-w-sm flex-col gap-1 text-xs">
-      {t("skillMonitor.customPanel.groupName")}
-      <NameField
-        value={panel.name}
-        placeholder={t("skillMonitor.defaults.customPanelGroupName", {
-          index: selectedIndex + 1,
-        })}
-        ariaLabel={t("skillMonitor.customPanel.groupName")}
-        onchange={(name) =>
-          edit((current) => patchCustomPanelGroup(current, panel.id, { name }))}
-      />
-    </label>
-    <div class="space-y-2">
-      <label class="text-muted-foreground flex flex-col gap-1 text-xs">
-        {t("skillMonitor.customPanel.addBuff")}
-        <input
-          type="text"
-          bind:value={keyword}
-          placeholder={t("skillMonitor.customPanel.addBuffPlaceholder")}
-          class="{inputClass} sm:w-80"
+    <div class="flex flex-wrap items-end gap-4">
+      <label
+        class="text-muted-foreground flex max-w-sm flex-[1_1_16rem] flex-col gap-1 text-xs"
+      >
+        {t("skillMonitor.customPanel.groupName")}
+        <NameField
+          value={panel.name}
+          placeholder={t("skillMonitor.defaults.customPanelGroupName", {
+            index: selectedIndex + 1,
+          })}
+          ariaLabel={t("skillMonitor.customPanel.groupName")}
+          onchange={(name) =>
+            edit((current) =>
+              patchCustomPanelGroup(current, panel.id, { name }),
+            )}
         />
       </label>
-      {#if keyword.trim().length > 0}
-        <BuffSearchResultGrid
-          items={results}
-          availableBuffMap={buffDefinitionMap()}
-          onSelect={(buffId) =>
-            edit((current) =>
-              addCustomPanelEntry(
-                current,
-                panel.id,
-                { sourceType: "buff", sourceId: buffId },
-                "",
-              ),
-            )}
-          isDisabled={(buffId) =>
-            placedLabel({ sourceType: "buff", sourceId: buffId }) !== null}
-          getStatusLabel={(buffId) =>
-            placedLabel({ sourceType: "buff", sourceId: buffId })}
-          getIconSrc={buffIconSrc}
-          emptyMessage={t("skillMonitor.customPanel.noMatchingBuff")}
-        />
-      {/if}
+      <fieldset
+        aria-describedby={!allowRings || isRing
+          ? `${controlsId}-appearance`
+          : undefined}
+      >
+        <legend class="text-muted-foreground mb-1 text-xs">
+          {t("skillMonitor.customPanel.appearance")}
+        </legend>
+        <div class="flex gap-2">
+          {#each APPEARANCES as appearance (appearance)}
+            {@const disabled = appearance === "ring" && !allowRings}
+            <label
+              class="flex items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors {disabled
+                ? 'border-border/60 text-muted-foreground cursor-not-allowed opacity-60'
+                : (panel.appearance ?? 'text') === appearance
+                  ? 'border-primary bg-primary/10 text-foreground cursor-pointer'
+                  : 'border-border/60 text-foreground hover:bg-muted/50 cursor-pointer'}"
+            >
+              <input
+                type="radio"
+                class="accent-primary"
+                name={controlsId}
+                value={appearance}
+                {disabled}
+                checked={(panel.appearance ?? "text") === appearance}
+                onchange={() =>
+                  edit((current) =>
+                    patchCustomPanelGroup(current, panel.id, { appearance }),
+                  )}
+              />
+              {t(`skillMonitor.customPanel.appearance.${appearance}`)}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
     </div>
+    {#if !allowRings || isRing}
+      <p id="{controlsId}-appearance" class="text-muted-foreground text-xs">
+        {t(
+          isRing
+            ? "skillMonitor.customPanel.appearance.ringHint"
+            : "skillMonitor.customPanel.appearance.buffHint",
+        )}
+      </p>
+    {/if}
+    {#if !isRing}
+      <div class="space-y-2">
+        <label class="text-muted-foreground flex flex-col gap-1 text-xs">
+          {t("skillMonitor.customPanel.addBuff")}
+          <input
+            type="text"
+            bind:value={keyword}
+            placeholder={t("skillMonitor.customPanel.addBuffPlaceholder")}
+            class="{inputClass} sm:w-80"
+          />
+        </label>
+        {#if keyword.trim().length > 0}
+          <BuffSearchResultGrid
+            items={results}
+            availableBuffMap={buffDefinitionMap()}
+            onSelect={(buffId) =>
+              edit((current) =>
+                addCustomPanelEntry(
+                  current,
+                  panel.id,
+                  { sourceType: "buff", sourceId: buffId },
+                  "",
+                ),
+              )}
+            isDisabled={(buffId) =>
+              placedLabel({ sourceType: "buff", sourceId: buffId }) !== null}
+            getStatusLabel={(buffId) =>
+              placedLabel({ sourceType: "buff", sourceId: buffId })}
+            getIconSrc={buffIconSrc}
+            emptyMessage={t("skillMonitor.customPanel.noMatchingBuff")}
+          />
+        {/if}
+      </div>
+    {/if}
     <EntryList
       items={panel.entries}
       key={(entry) => entry.id}
@@ -431,11 +513,15 @@
             />
             <label
               class="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-2 text-xs"
+              title={t("skillMonitor.customPanel.hideWhenZeroHint")}
             >
               <input
                 type="checkbox"
                 class="accent-primary"
                 checked={entry.hideWhenZero === true}
+                aria-describedby={entry.hideWhenZero
+                  ? `${controlsId}-zero`
+                  : undefined}
                 onchange={(event) =>
                   edit((current) =>
                     patchCustomPanelEntry(current, panel.id, entry.id, {
@@ -445,10 +531,53 @@
               />
               {t("skillMonitor.customPanel.hideWhenZero")}
             </label>
+            {#if !isRing || panel.entries.length > 1}
+              <button
+                type="button"
+                class="{smallButton} min-h-8"
+                onclick={() => moveCounter(panel.id, entry, null)}
+              >
+                <CirclePlusIcon class="size-3.5" aria-hidden="true" />
+                {t("skillMonitor.customPanel.counter.splitToRing")}
+              </button>
+            {/if}
+            {#if moveDestinations.length > 0}
+              <Popover.Root>
+                <Popover.Trigger class="{smallButton} min-h-8">
+                  {t("skillMonitor.customPanel.counter.moveTo")}
+                  <ChevronDownIcon class="size-3.5" aria-hidden="true" />
+                </Popover.Trigger>
+                <Popover.Content
+                  align="end"
+                  class="max-h-64 w-64 overflow-y-auto p-1"
+                  aria-label={t("skillMonitor.customPanel.counter.moveTo")}
+                >
+                  {#each moveDestinations as destination (destination.id)}
+                    <Popover.Close
+                      class="hover:bg-muted focus-visible:bg-muted flex w-full cursor-pointer items-center justify-between gap-3 rounded px-2 py-2 text-left text-sm"
+                      onclick={() =>
+                        moveCounter(panel.id, entry, destination.id)}
+                    >
+                      <span class="min-w-0 wrap-anywhere">
+                        {panelName(destination, groups.indexOf(destination))}
+                      </span>
+                      <span class="text-muted-foreground shrink-0 text-xs">
+                        {kindLabel(destination)}
+                      </span>
+                    </Popover.Close>
+                  {/each}
+                </Popover.Content>
+              </Popover.Root>
+            {/if}
           {/if}
         </EntryRow>
       {/snippet}
     </EntryList>
+    {#if panel.entries.some((entry) => entry.hideWhenZero)}
+      <p id="{controlsId}-zero" class="text-muted-foreground text-xs">
+        {t("skillMonitor.customPanel.hideWhenZeroHint")}
+      </p>
+    {/if}
   </SettingsCard>
 
   <SettingsCard
@@ -702,11 +831,11 @@
       style={selected.style}
       {base}
       onchange={setStyle}
-      fields={TEXT_ROW_FIELDS}
+      fields={isRing ? ["fontSize", "columnGap"] : TEXT_ROW_FIELDS}
       schemePanel="customGroup"
       groupIndex={Math.max(0, selectedIndex)}
-      rowPanel="customGroup"
-      iconToggle
+      rowPanel={isRing ? "ring" : "customGroup"}
+      iconToggle={!isRing}
       showTrack
     />
   {/key}

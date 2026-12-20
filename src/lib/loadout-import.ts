@@ -585,6 +585,7 @@ const customPanelGroupSchema = v.object({
   name: v.string(),
   // Groups created before the kind existed are manual ones.
   kind: v.optional(v.picklist(["manual", "seasonCultivateFactor"]), "manual"),
+  appearance: v.optional(v.picklist(["text", "ring"]), "text"),
   entries: v.array(inlineBuffEntrySchema),
   hideZeroCounters: v.optional(v.boolean(), false),
   position: pointSchema,

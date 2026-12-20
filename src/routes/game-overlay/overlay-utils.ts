@@ -26,6 +26,7 @@ import { ensurePanelAreaRowOrder } from "$lib/skill-monitor-normalize";
 import type { BuffComposite } from "$lib/buff-composites";
 import type {
   BuffAlertRule,
+  CustomPanelGroup,
   InlineBuffEntry,
   InlineBuffFormat,
   OverlayPositions,
@@ -33,7 +34,10 @@ import type {
   PanelAttrConfig,
   SkillMonitorProfile,
 } from "$lib/settings-store";
-import type { CounterRulePreset } from "$lib/skill-mappings";
+import type {
+  CounterRulePreset,
+  CounterSlotDisplayMode,
+} from "$lib/skill-mappings";
 import {
   DEFAULT_OVERLAY_POSITIONS,
   DEFAULT_OVERLAY_VISIBILITY,
@@ -67,6 +71,7 @@ export type BuffRowContext = {
 };
 
 export type CustomPanelRowContext = BuffRowContext & {
+  appearance?: CustomPanelGroup["appearance"];
   buffMap: ReadonlyMap<number, BuffUpdateState>;
   counterMap: ReadonlyMap<number, CounterUpdateState>;
   counterRuleMap: ReadonlyMap<number, CounterRulePreset>;
@@ -425,34 +430,30 @@ function sequenceCompositeRow(
   return format === "active" ? inactiveStateRow(key, name) : null;
 }
 
-function formatCounterCountText(
-  slotState: CounterSlotState,
-  slotConfig?: CounterRulePreset["effectSlots"][number],
-): string {
-  const threshold = slotState.effectiveThreshold ?? slotState.threshold;
-  if (
-    slotConfig?.displayMode === "percentOfThreshold" &&
-    threshold !== null &&
-    threshold > 0
-  ) {
-    const ratio = Math.min(1, Math.max(0, slotState.currentCount / threshold));
-    const percent = Math.round(ratio * 1000) / 10;
-    return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
+/** The arc tracks the displayed quantity, including charges counting down. */
+function counterReadout(
+  slot: CounterSlotState,
+  mode: CounterSlotDisplayMode | undefined,
+  ring: boolean,
+) {
+  const target = slot.effectiveThreshold ?? slot.threshold;
+  const count =
+    mode === "remainingToThreshold" && target !== null
+      ? Math.max(0, target - slot.currentCount)
+      : slot.currentCount;
+  const hasTarget = target !== null && target > 0;
+  const ratio = hasTarget ? Math.min(1, count / target) : 0;
+  let valueText = String(count);
+  if (hasTarget && mode === "percentOfThreshold") {
+    valueText = `${Math.round(ratio * 1000) / 10}%`;
+  } else if (hasTarget && mode === "rawWithThreshold") {
+    valueText = `${count}/${target}`;
   }
-  if (
-    slotConfig?.displayMode === "remainingToThreshold" &&
-    threshold !== null
-  ) {
-    return `${Math.max(0, threshold - slotState.currentCount)}`;
-  }
-  if (
-    slotConfig?.displayMode === "rawWithThreshold" &&
-    threshold !== null &&
-    threshold > 0
-  ) {
-    return `${Math.max(0, slotState.currentCount)}/${threshold}`;
-  }
-  return `${Math.max(0, slotState.currentCount)}`;
+  return {
+    valueText,
+    progressPercent: ring ? ratio * 100 : 0,
+    showProgress: ring && hasTarget,
+  };
 }
 
 export function getCustomPanelDisplayRow(
@@ -557,16 +558,18 @@ export function getCustomPanelDisplayRow(
     };
   }
   if (selectedSlot.isCounting) {
+    // The saved option refers to the raw count, even in remaining mode.
     if (entry.hideWhenZero === true && selectedSlot.currentCount === 0) {
       return null;
     }
     return {
       key: `inline_counter_${entry.id}`,
       label: entry.label,
-      valueText: formatCounterCountText(selectedSlot, slotConfig),
-      metaText: undefined,
-      progressPercent: 0,
-      showProgress: false,
+      ...counterReadout(
+        selectedSlot,
+        slotConfig?.displayMode,
+        context.appearance === "ring",
+      ),
     };
   }
   const active = selectedSlot.resetBuffActive ?? isBuffActive(linkedBuff, now);

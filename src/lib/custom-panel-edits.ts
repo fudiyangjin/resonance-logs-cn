@@ -4,7 +4,10 @@
  * rules that lose their subject go with the write
  * (`profile-associations.ts`).
  */
-import { ensureCustomPanelGroups } from "./custom-panel-utils";
+import {
+  canShowCounterRings,
+  ensureCustomPanelGroups,
+} from "./custom-panel-utils";
 import {
   getHudColorScheme,
   inferSkillSchemeId,
@@ -36,14 +39,12 @@ export type PanelEntrySource = Pick<
   "sourceType" | "sourceId" | "counterSlotId"
 >;
 
-function withGroups(
-  profile: Profile,
-  update: (groups: CustomPanelGroup[]) => CustomPanelGroup[],
-): Profile {
-  // Groups written here replace the legacy flat entry list for good.
+/** Edits work on fresh groups and entries from ensureCustomPanelGroups.
+ * Writing them replaces the legacy flat entry list for good. */
+function withGroups(profile: Profile, groups: CustomPanelGroup[]): Profile {
   return {
     ...profile,
-    customPanelGroups: update(ensureCustomPanelGroups(profile)),
+    customPanelGroups: groups,
     inlineBuffEntries: [],
   };
 }
@@ -76,16 +77,12 @@ export function hasFactorPanel(groups: readonly CustomPanelGroup[]): boolean {
   return groups.some((group) => group.kind === "seasonCultivateFactor");
 }
 
-/** A new panel, in the color scheme the other panels follow. The season
- * panel exists at most once. */
-export function addCustomPanelGroup(
+/** A new panel in the color scheme the other panels follow. */
+function newPanel(
   profile: Profile,
+  groups: CustomPanelGroup[],
   kind: CustomPanelGroupKind,
-): Profile {
-  const groups = ensureCustomPanelGroups(profile);
-  if (kind === "seasonCultivateFactor" && hasFactorPanel(groups)) {
-    return profile;
-  }
+): CustomPanelGroup {
   const group = createDefaultCustomPanelGroup("", groups.length + 1, kind);
   const scheme = getHudColorScheme(
     inferSkillSchemeId({
@@ -98,15 +95,27 @@ export function addCustomPanelGroup(
     ...group.style,
     ...schemePatch(scheme, "customGroup", groups.length),
   };
-  return withGroups(profile, (current) => [...current, group]);
+  return group;
+}
+
+export function addCustomPanelGroup(
+  profile: Profile,
+  kind: CustomPanelGroupKind,
+): Profile {
+  const groups = ensureCustomPanelGroups(profile);
+  if (kind === "seasonCultivateFactor" && hasFactorPanel(groups)) {
+    return profile;
+  }
+  return withGroups(profile, [...groups, newPanel(profile, groups, kind)]);
 }
 
 export function removeCustomPanelGroup(
   profile: Profile,
   groupId: string,
 ): Profile {
-  return withGroups(profile, (groups) =>
-    groups.filter((group) => group.id !== groupId),
+  return withGroups(
+    profile,
+    ensureCustomPanelGroups(profile).filter((group) => group.id !== groupId),
   );
 }
 
@@ -114,13 +123,16 @@ export function removeCustomPanelGroup(
 export function patchCustomPanelGroup(
   profile: Profile,
   groupId: string,
-  patch: Partial<Pick<CustomPanelGroup, "name" | "style" | "hideZeroCounters">>,
+  patch: Partial<
+    Pick<CustomPanelGroup, "name" | "style" | "hideZeroCounters" | "appearance">
+  >,
 ): Profile {
-  return withGroups(profile, (groups) =>
-    groups.map((group) =>
-      group.id === groupId ? { ...group, ...patch } : group,
-    ),
-  );
+  const groups = ensureCustomPanelGroups(profile);
+  const group = groups.find((item) => item.id === groupId);
+  if (!group || (patch.appearance === "ring" && !canShowCounterRings(group)))
+    return profile;
+  Object.assign(group, patch);
+  return withGroups(profile, groups);
 }
 
 function mapEntries(
@@ -128,13 +140,11 @@ function mapEntries(
   groupId: string,
   update: (entries: InlineBuffEntry[]) => InlineBuffEntry[],
 ): Profile {
-  return withGroups(profile, (groups) =>
-    groups.map((group) =>
-      group.id === groupId && group.kind === "manual"
-        ? { ...group, entries: update(group.entries) }
-        : group,
-    ),
-  );
+  const groups = ensureCustomPanelGroups(profile);
+  const group = groups.find((item) => item.id === groupId);
+  if (group?.kind !== "manual") return profile;
+  group.entries = update(group.entries);
+  return withGroups(profile, groups);
 }
 
 /** Adds a row for `source` unless some panel already shows it. */
@@ -144,8 +154,15 @@ export function addCustomPanelEntry(
   source: PanelEntrySource,
   label: string,
 ): Profile {
-  if (findPanelOf(ensureCustomPanelGroups(profile), source)) return profile;
-  const entry: InlineBuffEntry = {
+  const groups = ensureCustomPanelGroups(profile);
+  const group = groups.find((item) => item.id === groupId);
+  if (
+    group?.kind !== "manual" ||
+    (group.appearance === "ring" && source.sourceType === "buff") ||
+    findPanelOf(groups, source)
+  )
+    return profile;
+  group.entries.push({
     id: `inline_${crypto.randomUUID()}`,
     sourceType: source.sourceType,
     sourceId: source.sourceId,
@@ -154,8 +171,8 @@ export function addCustomPanelEntry(
       : {}),
     label,
     format: "timer",
-  };
-  return mapEntries(profile, groupId, (entries) => [...entries, entry]);
+  });
+  return withGroups(profile, groups);
 }
 
 export function removeCustomPanelEntry(
@@ -190,6 +207,35 @@ export function moveCustomPanelEntry(
   return mapEntries(profile, groupId, (entries) =>
     moveWhere(entries, (entry) => entry.id === entryId, to),
   );
+}
+
+/** Move a counter to another manual panel, or split it into its own ring
+ * panel when no destination is given. The source stays even when empty. */
+export function moveCounterToPanel(
+  profile: Profile,
+  fromGroupId: string,
+  entryId: string,
+  toGroupId: string | null,
+): Profile {
+  if (fromGroupId === toGroupId) return profile;
+  const groups = ensureCustomPanelGroups(profile);
+  const source = groups.find((group) => group.id === fromGroupId);
+  const entry = source?.entries.find((item) => item.id === entryId);
+  if (!source || entry?.sourceType !== "counter") return profile;
+
+  const target =
+    toGroupId === null
+      ? newPanel(profile, groups, "manual")
+      : groups.find((group) => group.id === toGroupId);
+  if (target?.kind !== "manual") return profile;
+  if (toGroupId === null) {
+    target.appearance = "ring";
+    target.name = entry.label;
+    groups.push(target);
+  }
+  source.entries = source.entries.filter((item) => item !== entry);
+  target.entries.push(entry);
+  return withGroups(profile, groups);
 }
 
 /**

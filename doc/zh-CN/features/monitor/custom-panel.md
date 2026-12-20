@@ -1,16 +1,17 @@
 # 自定义监控
 
-**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** 让你在浮窗中创建若干个**文字监控区**，每个区是一块独立的列表，可以单独拖动、缩放和设置样式。
+在 **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** 中，你可以把 Buff 和计数器放在同一张文字列表里，也可以用圆环单独看计数进度。每个监控区都能在浮窗中单独拖动和缩放。
 
 ![自定义监控区](../../../shared/img/monitor/buff_3.png)
 
-## 三种监控区
+## 监控区类型
 
 | 类型 | 创建方式 | 内容 | 需要配置吗 |
 | --- | --- | --- | --- |
 | **{{ui:skillMonitor.customPanel.kind.factor}}** | **{{ui:skillMonitor.customPanel.newFactor}}**（S3 及更早赛季） | 当前装配的因子能量、因子 Buff 效果 | 不需要，自动生成 |
 | **{{ui:skillMonitor.customPanel.kind.seasonNode}}** | **{{ui:skillMonitor.customPanel.newFactor}}**（S4 起） | 已激活赛季节点的 Buff 效果 | 不需要，自动生成 |
 | **{{ui:skillMonitor.customPanel.kind.manual}}** | **{{ui:skillMonitor.customPanel.new}}** | 你手动挑选的 Buff 与计数器 | 需要 |
+| **{{ui:skillMonitor.customPanel.kind.ring}}** | **{{ui:skillMonitor.customPanel.new}} → {{ui:skillMonitor.customPanel.appearance}} → {{ui:skillMonitor.customPanel.appearance.ring}}** | 仅计数器 | 需要 |
 
 点击 **{{ui:skillMonitor.customPanel.newFactor}}** 时，应用会根据当前赛季自动决定创建哪一种：S4 起显示赛季节点区，之前的赛季显示因子配置区。
 
@@ -49,13 +50,24 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 - **{{ui:skillMonitor.customPanel.addBuff}}**：从 Buff 搜索中选取，只加入当前监控区；也可以选 [组合 Buff](./buff.md#组合-buff)；
 - **{{ui:skillMonitor.customPanel.entries.stateOnly}}**：勾选后该 Buff 条目常驻显示，只标明激活 / 未激活，不显示时间；
 - **{{ui:skillMonitor.customPanel.counter.title}}**：从预设计数器和你[自己定义的计数器](#自定义计数器)中选择槽位；
-- **{{ui:skillMonitor.customPanel.hideWhenZero}}**：计数器为 0 时不占位置；
+- 勾选 **{{ui:skillMonitor.customPanel.hideWhenZero}}** 后，累计次数为 0 时隐藏该条目。冷却倒计时仍会显示。
 - **{{ui:skillMonitor.customPanel.counter.voiceConfigure}}**：计数达到目标时播报。
 
 监控区的条目列表中可以修改计数器的显示名、调整顺序或移除；Buff 条目点 ⚙ 修改名称、图标、告警和语音。
 
 > [!NOTE]
 > 同一个 Buff 或计数器槽位在**所有**自定义监控区中只能出现一次，已被其他区占用的项会显示「已在 xxx」。Buff 监控和 Buff 覆盖率不受此限制：放在这里的 Buff 仍会在那些区域照常显示。
+
+### 用圆环看计数进度
+
+在普通自定义区的 **{{ui:skillMonitor.customPanel.appearance}}** 中，默认选中 **{{ui:skillMonitor.customPanel.appearance.text}}**。区内没有 Buff 时，可选 **{{ui:skillMonitor.customPanel.appearance.ring}}**，让所有计数器横向排列，每个槽位一个圆环。
+
+点计数器旁的 **{{ui:skillMonitor.customPanel.counter.splitToRing}}**，就能把这个槽位移到新建的圆环区，Buff 和其他条目留在原区。要移回原区或移到其他已有的监控区，点 **{{ui:skillMonitor.customPanel.counter.moveTo}}** 并选择目标区。移动会保留显示名和隐藏设置。
+
+圆心沿用槽位的 **{{ui:skillMonitor.customPanel.counterEditor.slot.displayMode}}**，外环显示该数值占目标的比例。没有目标时，外环留空，圆心仍显示计数。冷却期间，圆心显示剩余时间。
+
+> [!TIP]
+> 目标为 3 且显示 **{{ui:skillMonitor.customPanel.counterEditor.display.remainingToThreshold}}** 时，圆心从 3 减到 0，外环从满变空。勾选 **{{ui:skillMonitor.customPanel.hideWhenZero}}** 后，刚开始累计 0 次、还剩 3 次时会隐藏。累计 3 次、还剩 0 次时仍显示。
 
 ### 内置预设计数器
 
@@ -76,7 +88,7 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 一个计数器由两部分组成：
 
 - **{{ui:skillMonitor.customPanel.counterEditor.sources}}**：什么事件让计数增加。任一来源触发时，按「每次增加」累加到所有槽位；也可以没有来源（例如只靠 Buff 触发的冷却）。
-- **{{ui:skillMonitor.customPanel.counterEditor.slots}}**：面板上显示的每一行，各自有目标值、清零规则和冷却。
+- 在 **{{ui:skillMonitor.customPanel.counterEditor.slots}}** 中，每个槽位对应一行文字或一个圆环，各自有目标值、清零规则和冷却。
 
 保存后，计数器和预设一起出现在列表里，同样可以添加到监控区、配置语音播报；点 ✎ 修改、点 🗑 删除。表单有缺漏时，保存会定位到需要修改的地方。
 
@@ -105,7 +117,7 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 
 | 设置 | 说明 |
 | --- | --- |
-| 目标值 | 留空表示不设目标。设置后可以选显示方式（计数、计数/目标、剩余、百分比），以及「达到目标后从 0 重新计」 |
+| 目标值 | 留空表示不设目标。设置后可以选 **{{ui:skillMonitor.customPanel.counterEditor.slot.displayMode}}**（计数、计数/目标、剩余、百分比），以及「达到目标后从 0 重新计」 |
 | 关联 Buff | 选一个 Buff，分别指定它「获得时 / 变化时 / 消失时」对计数做什么；可以选 Buff 在自己身上还是任意队友身上 |
 | 冷却 | 由「暂停计数」「清零并暂停」「清零并开始冷却」动作开始，面板显示冷却进度；「冷却结束后」决定接下来怎么做 |
 | 高级 | 关联 Buff 的来源配置 ID、带有条件 Buff 时改用另一个冷却时长、进入副本时冷却、命中指定伤害或被动技能触发时执行动作、目标值或冷却按属性缩减 |
@@ -126,7 +138,7 @@ S4 起，**{{ui:skillMonitor.customPanel.newFactor}}** 创建的是赛季节点�
 
 ## 监控区样式
 
-每个监控区都可以单独设置 **{{ui:panelStyle.title}}**，样式最上面有一块预览，用当前设置按 100% 大小画出示例行，不开游戏也能看到效果：
+每个监控区都可以单独设置 **{{ui:panelStyle.title}}**，不开游戏也能预览。圆环区可调整 **{{ui:skillMonitor.customPanel.ringLabelSize}}**、**{{ui:skillMonitor.customPanel.ringGap}}** 和配色。文字区顶部按 100% 大小预览示例行，支持以下设置。
 
 - 字体大小、行间距。名称靠左、数值靠右，两者之间会自动留出间隔。
 - **{{ui:panelStyle.rowHeight}}**：滑条最左端就是 **{{ui:panelStyle.auto}}**（刚好放下文字，随字号变化），往右拖条变粗。条不会比文字还矮。

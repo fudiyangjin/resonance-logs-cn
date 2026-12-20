@@ -1752,10 +1752,11 @@ export const enUSMessages = {
   "skillMonitor.customPanel.status.alreadyIn": "Already in {name}",
   "skillMonitor.customPanel.title": "Custom Monitor Areas",
   "skillMonitor.customPanel.description":
-    "Create multiple text monitor areas. The same buff or counter can only belong to one area.",
+    "Text areas show buffs and counters. Ring areas show counters only. Each buff or counter slot can appear in just one area.",
   "skillMonitor.customPanel.new": "New Monitor Area",
   "skillMonitor.customPanel.newFactor": "New Factor Area",
-  "skillMonitor.customPanel.kind.manual": "Manual Area",
+  "skillMonitor.customPanel.kind.manual": "Text Area",
+  "skillMonitor.customPanel.kind.ring": "Ring Area",
   "skillMonitor.customPanel.kind.factor": "Factor Config Area",
   "skillMonitor.customPanel.kind.seasonNode": "Season Node Area",
   "skillMonitor.customPanel.factorSlots.seasonNodeNotice":
@@ -1769,10 +1770,21 @@ export const enUSMessages = {
     "Custom display name",
   "skillMonitor.customPanel.entryCount": "{count} entries",
   "skillMonitor.customPanel.groupName": "Monitor Area Name",
+  "skillMonitor.customPanel.appearance": "Display mode",
+  "skillMonitor.customPanel.appearance.text": "Text",
+  "skillMonitor.customPanel.appearance.ring": "Ring",
+  "skillMonitor.customPanel.appearance.buffHint":
+    "Areas with buffs use text. To show a counter separately, choose “Move to new ring area” next to it.",
+  "skillMonitor.customPanel.appearance.ringHint":
+    "The center shows the value. The ring shows it as a fraction of the target. During cooldown, it shows the time left.",
+  "skillMonitor.customPanel.ringLabelSize": "Label font size",
+  "skillMonitor.customPanel.ringGap": "Ring spacing",
   "skillMonitor.customPanel.addBuff": "Add Buff",
   "skillMonitor.customPanel.addBuffPlaceholder": "Search and add buff",
   "skillMonitor.customPanel.noMatchingBuff": "No matching buffs",
   "skillMonitor.customPanel.counter.title": "Counters",
+  "skillMonitor.customPanel.counter.splitToRing": "Move to new ring area",
+  "skillMonitor.customPanel.counter.moveTo": "Move to",
   "skillMonitor.customPanel.counter.description":
     "Preset and custom counters are listed together; each slot can belong to only one monitor area.",
   "skillMonitor.customPanel.counterEditor.new": "New Counter",
@@ -1794,7 +1806,7 @@ export const enUSMessages = {
   "skillMonitor.customPanel.counterEditor.kindLabel": "Source type",
   "skillMonitor.customPanel.counterEditor.slots": "Display slots",
   "skillMonitor.customPanel.counterEditor.slotsHint":
-    "Each slot is one row on the panel and counts, resets and cools down on its own",
+    "Each slot appears as a text row or a ring and counts, resets and cools down independently.",
   "skillMonitor.customPanel.counterEditor.addSlot": "Add slot",
   "skillMonitor.customPanel.counterEditor.removeSlot": "Remove slot",
   "skillMonitor.customPanel.counterEditor.slotTitle": "Slot #{id}",
@@ -1896,7 +1908,7 @@ export const enUSMessages = {
   "skillMonitor.customPanel.counterEditor.flag.lucky": "Lucky hit",
   "skillMonitor.customPanel.counterEditor.flag.luckyTaken": "Lucky hit taken",
   "skillMonitor.customPanel.counterEditor.slot.threshold": "Target",
-  "skillMonitor.customPanel.counterEditor.slot.displayMode": "Display",
+  "skillMonitor.customPanel.counterEditor.slot.displayMode": "Value format",
   "skillMonitor.customPanel.counterEditor.slot.wrapAtThreshold":
     "Restart from 0 after reaching the target",
   "skillMonitor.customPanel.counterEditor.slot.resetBuff": "Linked buff",
@@ -2001,6 +2013,8 @@ export const enUSMessages = {
   "skillMonitor.customPanel.entries.stateOnly":
     "Show active state only (no timer)",
   "skillMonitor.customPanel.hideWhenZero": "Hide when count is 0",
+  "skillMonitor.customPanel.hideWhenZeroHint":
+    "“Hide when count is 0” uses the accumulated count even when the counter shows how many are left.",
   "skillMonitor.customPanel.empty":
     'No custom monitor areas yet. Click "New Monitor Area" above, then add buffs or counters.',
   "skillMonitor.shieldDetail.title": "HP/Shield Area",
@@ -3826,6 +3840,10 @@ export const enUSMessages = {
   "panelStyle.showIcon": "Icon before the bar",
   "panelStyle.showIconHint":
     "Rows without an icon keep an empty slot so the bars line up",
+  "panelStyle.ringColor": "Ring color",
+  "panelStyle.ringOpacity": "Ring opacity",
+  "panelStyle.ringTrackColor": "Ring background",
+  "panelStyle.ringTrackOpacity": "Ring background opacity",
   "panelStyle.trackColor": "Bar background",
   "panelStyle.trackOpacity": "Bar background opacity",
   "panelStyle.rowStyle.label": "Shared style",

@@ -130,9 +130,14 @@ describe("import plan", () => {
     expect(result.skill.monitoredBuffIds).not.toContain(-101);
   });
 
-  it("gives a colliding counter a new id and rewrites panel entries", () => {
+  it("rewrites a colliding counter id while keeping its ring panel", () => {
     const target = vanguard();
     const rich = richProfileSet();
+    const source = rich.skill.customPanelGroups![0]!;
+    source.entries = source.entries.filter(
+      (entry) => entry.sourceType === "counter",
+    );
+    source.appearance = "ring";
     target.skill.userCounterRules = [
       { ...rich.skill.userCounterRules![0]!, name: "别的" },
     ];
@@ -145,9 +150,10 @@ describe("import plan", () => {
     const panel = result.skill.customPanelGroups!.find(
       (group) => group.id === "panel_a",
     )!;
-    expect(
-      panel.entries.find((entry) => entry.sourceType === "counter")?.sourceId,
-    ).toBe(imported.ruleId);
+    expect(panel.appearance).toBe("ring");
+    expect(panel.entries).toEqual([
+      { ...source.entries[0], sourceId: imported.ruleId },
+    ]);
   });
 
   it("keeps where the player put containers they already have", () => {

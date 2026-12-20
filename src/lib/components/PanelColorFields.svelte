@@ -26,6 +26,7 @@
     showProgress?: boolean | undefined;
     /** The bar background, for panels whose bar has one. */
     showTrack?: boolean | undefined;
+    ring?: boolean;
     /** More color fields of this panel, placed after the name color. */
     extraColors?: Snippet | undefined;
   }
@@ -38,6 +39,7 @@
     showValue = true,
     showProgress = true,
     showTrack = false,
+    ring = false,
     extraColors,
   }: Props = $props();
 </script>
@@ -67,23 +69,33 @@
     {/if}
     {#if showProgress}
       <ColorField
-        label={t("monsterMonitor.style.progressColor")}
+        label={t(
+          ring ? "panelStyle.ringColor" : "monsterMonitor.style.progressColor",
+        )}
         value={style.progressColor}
         onchange={(progressColor) => onchange({ progressColor })}
       />
       <OpacityField
-        label={t("monsterMonitor.style.progressOpacity")}
+        label={t(
+          ring
+            ? "panelStyle.ringOpacity"
+            : "monsterMonitor.style.progressOpacity",
+        )}
         value={style.progressOpacity}
         onchange={(progressOpacity) => onchange({ progressOpacity })}
       />
       {#if showTrack}
         <ColorField
-          label={t("panelStyle.trackColor")}
+          label={t(
+            ring ? "panelStyle.ringTrackColor" : "panelStyle.trackColor",
+          )}
           value={style.trackColor}
           onchange={(trackColor) => onchange({ trackColor })}
         />
         <OpacityField
-          label={t("panelStyle.trackOpacity")}
+          label={t(
+            ring ? "panelStyle.ringTrackOpacity" : "panelStyle.trackOpacity",
+          )}
           value={style.trackOpacity}
           onchange={(trackOpacity) => onchange({ trackOpacity })}
         />

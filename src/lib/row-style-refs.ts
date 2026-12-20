@@ -61,11 +61,18 @@ export function mapSkillRowStyles<P extends SkillRowStyles>(
   const next = { ...profile };
   if (profile.customPanelGroups) {
     // Raw data may predate group styles (`customPanelStyle` fallback).
-    next.customPanelGroups = profile.customPanelGroups.map((group) =>
-      group.style
-        ? { ...group, style: map(group.style, "customGroup") }
-        : group,
-    );
+    next.customPanelGroups = profile.customPanelGroups.map((group) => {
+      if (!group.style) return group;
+      const style = map(group.style, "customGroup");
+      // A ring's label size stays local even when exporting a shared row style.
+      return {
+        ...group,
+        style:
+          group.appearance === "ring"
+            ? { ...style, fontSize: group.style.fontSize }
+            : style,
+      };
+    });
   }
   if (profile.textBuffPanelStyle) {
     next.textBuffPanelStyle = map(profile.textBuffPanelStyle, "textBuff");

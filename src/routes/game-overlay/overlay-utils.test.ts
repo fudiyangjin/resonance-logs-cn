@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { barScaleAt } from "$lib/bar-motion";
-import type { BuffUpdateState, SkillCdState } from "$lib/bindings";
+import type {
+  BuffUpdateState,
+  SkillCdState,
+  SlotUpdateState,
+} from "$lib/bindings";
 import type { BuffComposite } from "$lib/buff-composites";
 import { t } from "$lib/i18n/index.svelte";
 import type { BuffAlertRule, InlineBuffEntry } from "$lib/settings-store";
+import type {
+  CounterRulePreset,
+  CounterSlotDisplayMode,
+} from "$lib/skill-mappings";
 import {
   buildBuffTextRow,
   computeDisplay,
@@ -497,7 +505,40 @@ describe("sequence composite rows", () => {
 });
 
 describe("custom panel counter rows", () => {
-  function frozenRow(freezeDurationMs: number | null) {
+  function counterRow(
+    state: Partial<SlotUpdateState>,
+    displayMode: CounterSlotDisplayMode = "raw",
+    appearance: "ring" | "text" = "ring",
+    hideWhenZero = false,
+  ) {
+    const slot: SlotUpdateState = {
+      slotId: 1,
+      currentCount: 0,
+      threshold: null,
+      effectiveThreshold: null,
+      isCounting: true,
+      resetBuffActive: false,
+      freezeUntilMs: null,
+      freezeDurationMs: null,
+      effectiveFreezeDurationMs: null,
+      ...state,
+    };
+    const rule: CounterRulePreset = {
+      ruleId: 7,
+      name: "Counter",
+      sources: [],
+      effectSlots: [
+        {
+          slotId: 1,
+          displayMode,
+          threshold: slot.threshold,
+          resetBuffId: 100,
+          onBuffAdd: "noOp",
+          onBuffChange: "noOp",
+          onBuffRemove: "noOp",
+        },
+      ],
+    };
     const counterEntry: InlineBuffEntry = {
       id: "counter",
       sourceType: "counter",
@@ -505,36 +546,96 @@ describe("custom panel counter rows", () => {
       counterSlotId: 1,
       label: "Counter",
       format: "timer",
+      hideWhenZero,
     };
     return getCustomPanelDisplayRow(counterEntry, {
       now: 1_000,
-      buffMap: new Map(),
+      appearance,
+      buffMap: new Map([[100, buff()]]),
       iconOf,
-      counterMap: new Map([
-        [
-          7,
-          {
-            ruleId: 7,
-            slots: [
-              {
-                slotId: 1,
-                currentCount: 0,
-                threshold: null,
-                effectiveThreshold: null,
-                isCounting: false,
-                resetBuffActive: false,
-                freezeUntilMs: 4_000,
-                freezeDurationMs,
-                effectiveFreezeDurationMs: null,
-              },
-            ],
-          },
-        ],
-      ]),
-      counterRuleMap: new Map(),
+      counterMap: new Map([[7, { ruleId: 7, slots: [slot] }]]),
+      counterRuleMap: new Map([[7, rule]]),
       resolveName: () => "Buff",
     });
   }
+
+  function frozenRow(freezeDurationMs: number | null) {
+    return counterRow({
+      isCounting: false,
+      freezeUntilMs: 4_000,
+      freezeDurationMs,
+    });
+  }
+
+  it.each([0, 1, 2, 3])(
+    "drains remaining charges at raw count %i, with raw zero hiding",
+    (currentCount) => {
+      const slot = { currentCount, threshold: 3 };
+      const remaining = 3 - currentCount;
+      for (const appearance of ["text", "ring"] as const) {
+        const row = counterRow(slot, "remainingToThreshold", appearance);
+        expect(row?.valueText).toBe(String(remaining));
+        expect(row?.showProgress).toBe(appearance === "ring");
+        expect(row?.progressPercent).toBeCloseTo(
+          appearance === "ring" ? (remaining / 3) * 100 : 0,
+        );
+        expect(
+          counterRow(slot, "remainingToThreshold", appearance, true),
+        ).toEqual(currentCount === 0 ? null : row);
+      }
+    },
+  );
+
+  it("uses the effective target and caps only the arc of a raw count", () => {
+    const slot = { currentCount: 6, threshold: 10, effectiveThreshold: 8 };
+    expect(counterRow(slot)).toMatchObject({
+      valueText: "6",
+      progressPercent: 75,
+    });
+    expect(
+      counterRow({ ...slot, currentCount: 9 }, "rawWithThreshold"),
+    ).toMatchObject({
+      valueText: "9/8",
+      progressPercent: 100,
+    });
+    expect(
+      counterRow({ ...slot, currentCount: 5 }, "percentOfThreshold"),
+    ).toMatchObject({
+      valueText: "62.5%",
+      progressPercent: 62.5,
+    });
+    expect(counterRow(slot, "remainingToThreshold")).toMatchObject({
+      valueText: "2",
+      progressPercent: 25,
+    });
+    expect(counterRow({ currentCount: 12 })).toMatchObject({
+      valueText: "12",
+      showProgress: false,
+      progressPercent: 0,
+    });
+  });
+
+  it("shows an active cooldown before counting and zero hiding", () => {
+    const state = {
+      freezeUntilMs: 16_000,
+      freezeDurationMs: 60_000,
+      effectiveFreezeDurationMs: 30_000,
+    };
+    for (const appearance of ["text", "ring"] as const) {
+      expect(counterRow(state, "raw", appearance, true)).toMatchObject({
+        valueText: formatTimerText(15_000),
+        progressPercent: 50,
+        showProgress: true,
+        temporal: { deadlineMs: 16_000, durationMs: 30_000 },
+      });
+    }
+    expect(
+      counterRow({ isCounting: false, resetBuffActive: true }),
+    ).toMatchObject({
+      showProgress: true,
+      temporal: { deadlineMs: 2_000, durationMs: 1_000 },
+    });
+  });
 
   it("counts a freeze down from its deadline even without a duration", () => {
     expect(frozenRow(null)).toMatchObject({

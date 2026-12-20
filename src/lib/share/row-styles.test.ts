@@ -67,6 +67,22 @@ describe("shared row styles in a share", () => {
     expect(comparable(source)).toEqual(comparable(expandRowStyleRefs(set)));
   });
 
+  it("preserve a ring panel's own label size when expanding its text style", () => {
+    const set = linkedSet();
+    const group = set.skill.customPanelGroups![0]!;
+    group.entries = group.entries.filter(
+      (item) => item.sourceType === "counter",
+    );
+    group.appearance = "ring";
+    group.style.fontSize = 16;
+
+    const { source } = unpackBundle(wholeBundle(set));
+    const ring = source.skill.customPanelGroups![0]!;
+    expect(ring.appearance).toBe("ring");
+    expect(ring.style.fontSize).toBe(16);
+    expect(ring.style.rowStyleId).toBeUndefined();
+  });
+
   it("leave the set they were read from untouched", () => {
     const set = linkedSet();
     wholeBundle(set);

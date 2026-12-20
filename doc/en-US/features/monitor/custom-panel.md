@@ -1,16 +1,17 @@
 # Custom Monitor
 
-**{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}** lets you create several **text monitor areas** in the overlay. Each area is a separate list that can be dragged, resized and styled on its own.
+In **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.customPanel}}**, you can list Buffs and counters together or track counters as rings. You can drag and resize each monitor area independently in the overlay.
 
 ![Custom monitor areas](../../../shared/img/monitor/buff_3.png)
 
-## Three kinds of monitor areas
+## Monitor area types
 
 | Type | How to create | Content | Needs setup? |
 | --- | --- | --- | --- |
 | **{{ui:skillMonitor.customPanel.kind.factor}}** | **{{ui:skillMonitor.customPanel.newFactor}}** (S3 and earlier seasons) | Energy and Buff effects of your currently equipped factors | No, generated automatically |
 | **{{ui:skillMonitor.customPanel.kind.seasonNode}}** | **{{ui:skillMonitor.customPanel.newFactor}}** (from S4) | Buff effects of activated season nodes | No, generated automatically |
 | **{{ui:skillMonitor.customPanel.kind.manual}}** | **{{ui:skillMonitor.customPanel.new}}** | Buffs and counters you pick by hand | Yes |
+| **{{ui:skillMonitor.customPanel.kind.ring}}** | **{{ui:skillMonitor.customPanel.new}} → {{ui:skillMonitor.customPanel.appearance}} → {{ui:skillMonitor.customPanel.appearance.ring}}** | Counters only | Yes |
 
 When you click **{{ui:skillMonitor.customPanel.newFactor}}**, the app decides which kind to create based on the current season: from S4 it creates a season node zone; in earlier seasons it creates a factor zone.
 
@@ -49,13 +50,24 @@ Click **{{ui:skillMonitor.customPanel.new}}** to create one, then put things in 
 - **{{ui:skillMonitor.customPanel.addBuff}}**: pick from the Buff search; added only to the current monitor area. [Composite buffs](./buff.md#composite-buffs) can be picked too;
 - **{{ui:skillMonitor.customPanel.entries.stateOnly}}**: the Buff entry stays on screen and only shows whether it is active, without a timer;
 - **{{ui:skillMonitor.customPanel.counter.title}}**: choose a slot from the preset counters or [your own counters](#custom-counters);
-- **{{ui:skillMonitor.customPanel.hideWhenZero}}**: the counter takes no space while it is 0;
+- Enable **{{ui:skillMonitor.customPanel.hideWhenZero}}** to hide a counter while its accumulated count is 0. Cooldown timers stay visible.
 - **{{ui:skillMonitor.customPanel.counter.voiceConfigure}}**: announce when the count reaches its target.
 
 In the panel's entry list you can rename counters, reorder entries or remove them; a Buff entry's ⚙ sets its name, icon, alert and voice.
 
 > [!NOTE]
 > The same Buff or counter slot can appear only once across **all** custom monitor areas; items already used by another area are shown as "Already in xxx". Buff Monitor and Buff Coverage are not affected: a Buff placed here still shows there as usual.
+
+### Track counters as rings
+
+In a manual area, **{{ui:skillMonitor.customPanel.appearance}}** defaults to **{{ui:skillMonitor.customPanel.appearance.text}}**. If the area contains no Buffs, choose **{{ui:skillMonitor.customPanel.appearance.ring}}** to show all counters side by side, one ring per slot.
+
+To keep your Buffs in place and show just one counter as a ring, click **{{ui:skillMonitor.customPanel.counter.splitToRing}}** next to that counter. To move it back or into another existing area, click **{{ui:skillMonitor.customPanel.counter.moveTo}}** and choose the destination. The counter keeps its display name and visibility setting.
+
+The center uses the slot’s **{{ui:skillMonitor.customPanel.counterEditor.slot.displayMode}}**. The arc shows that value as a fraction of the target. With no target, the ring stays empty and the count is still visible. During a cooldown, the center shows the time left.
+
+> [!TIP]
+> With a target of 3 and **{{ui:skillMonitor.customPanel.counterEditor.display.remainingToThreshold}}** selected, the number drops from 3 to 0 as the ring empties. **{{ui:skillMonitor.customPanel.hideWhenZero}}** hides the counter at the start, when the count is 0 and 3 remain. At 3 counts and 0 remaining, the counter stays visible.
 
 ### Built-in preset counters
 
@@ -76,7 +88,7 @@ When the presets are not enough, click **{{ui:skillMonitor.customPanel.counterEd
 A counter has two parts:
 
 - **{{ui:skillMonitor.customPanel.counterEditor.sources}}**: which events increase the count. When any source fires, its increment is added to every slot. A counter can also have no source (for example a cooldown driven only by a buff).
-- **{{ui:skillMonitor.customPanel.counterEditor.slots}}**: the rows shown on the panel, each with its own target, reset rules and cooldown.
+- Each slot under **{{ui:skillMonitor.customPanel.counterEditor.slots}}** appears as a text row or a ring and has its own target, reset rules and cooldown.
 
 Once saved, the counter is listed together with the presets and can be added to monitor areas and given voice broadcasts the same way; use ✎ to edit and 🗑 to delete. If something is missing, saving jumps to the field that needs attention.
 
@@ -105,7 +117,7 @@ Skills, damages and Buffs can be searched by name; for anything the name tables 
 
 | Setting | Meaning |
 | --- | --- |
-| Target | Leave empty for no target. With a target you can pick the display (count, count/target, remaining, percent) and "Restart from 0 after reaching the target" |
+| Target | Leave empty for no target. With a target you can choose the **{{ui:skillMonitor.customPanel.counterEditor.slot.displayMode}}** (count, count/target, remaining, percent) and "Restart from 0 after reaching the target" |
 | Linked buff | Pick a Buff and choose what happens to the count when it is gained / changes / is removed; it can be on yourself or on any teammate |
 | Cooldown | Started by "Pause counting", "Reset and pause" or "Reset and start cooldown"; the panel shows its progress, and "When cooldown ends" decides what happens next |
 | Advanced | Linked buff source config ID, another cooldown while a condition buff is present, cooldown on dungeon start, actions when chosen damages hit or passive skills trigger, target or cooldown scaled down by an attribute |
@@ -126,7 +138,7 @@ This is a feature for advanced users; most users can simply use the presets or a
 
 ## Monitor area style
 
-Each monitor area can set its own **{{ui:panelStyle.title}}**. A preview at the top draws sample rows with the current settings at 100% size, so you see every change even without the game running:
+You can adjust **{{ui:panelStyle.title}}** for each area and preview changes without launching the game. For rings, you can adjust **{{ui:skillMonitor.customPanel.ringLabelSize}}**, **{{ui:skillMonitor.customPanel.ringGap}}** and colors. Text areas show sample rows at 100% size above the following settings.
 
 - Font size and row spacing. The name sits left and the values right, with a gap kept between them automatically.
 - **{{ui:panelStyle.rowHeight}}**: the left end of the slider is **{{ui:panelStyle.auto}}** (just tall enough for the text, following the font size); drag right for a thicker bar. A bar is never lower than its text.

@@ -1,5 +1,5 @@
 <!--
-  A live preview of a HUD text panel's style in the settings: sample rows
+  A live preview of a HUD panel's style in the settings: sample rows and rings
   drawn with the very components and style the HUD uses, at 100% scale, on
   a backdrop with the mixed tones of a game scene. Every slider change shows
   here at once, with or without the game running.
@@ -7,6 +7,7 @@
 <script lang="ts">
   import TextBuffRow from "$lib/components/TextBuffRow.svelte";
   import TextRowPanel from "$lib/components/TextRowPanel.svelte";
+  import CounterRingPanel from "./CounterRingPanel.svelte";
   import { getAvailableBuffDefinitions } from "$lib/config/buff-name-table";
   import { t } from "$lib/i18n/index.svelte";
   import {
@@ -21,7 +22,7 @@
   import type { MonsterRosterRow } from "../../../routes/monster-overlay/monster-types";
 
   interface Props {
-    panel: RowPanel;
+    panel: RowPanel | "ring";
     /** The style as drawn (shared style and default text style applied). */
     style: CustomPanelStyle & { displayMode?: string | undefined };
   }
@@ -51,6 +52,31 @@
       showProgress: true,
     },
   ]);
+  const rings = $derived<TextRowData[]>([
+    {
+      key: "count",
+      label: t("skillMonitor.customPanel.counterEditor.display.raw"),
+      valueText: "7/10",
+      progressPercent: 70,
+      showProgress: true,
+    },
+    {
+      key: "percent",
+      label: t(
+        "skillMonitor.customPanel.counterEditor.display.percentOfThreshold",
+      ),
+      valueText: "100%",
+      progressPercent: 100,
+      showProgress: true,
+    },
+    {
+      key: "timer",
+      label: t("gameOverlay.counter.cooling"),
+      valueText: t("gameOverlay.timer.seconds", { value: "4.5" }),
+      progressPercent: 30,
+      showProgress: true,
+    },
+  ]);
   const monster = $derived<MonsterRosterRow>({
     uuid: "preview",
     name: t("panelStyle.preview.monster"),
@@ -65,13 +91,17 @@
     skills: [],
   });
   const classic = $derived(style.displayMode === "classic");
-  const showIcon = $derived(!classic && rowIconsOn(panel, style));
+  const showIcon = $derived(
+    panel !== "ring" && !classic && rowIconsOn(panel, style),
+  );
 </script>
 
 <div class="space-y-1.5">
   <p class="text-muted-foreground text-xs">{t("panelStyle.preview.title")}</p>
   <div class="preview-scene">
-    {#if panel === "roster"}
+    {#if panel === "ring"}
+      <CounterRingPanel rows={rings} {style} />
+    {:else if panel === "roster"}
       <TextRowPanel {panel} {style} layout="custom">
         <div class="roster-sample"><RosterRow row={monster} /></div>
       </TextRowPanel>

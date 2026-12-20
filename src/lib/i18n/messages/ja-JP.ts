@@ -1725,10 +1725,11 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.status.alreadyIn": "すでに {name} に存在",
   "skillMonitor.customPanel.title": "カスタムモニターエリア",
   "skillMonitor.customPanel.description":
-    "複数のテキストモニターエリアを作成。同じ Buff またはカウンターは1つのエリアにのみ所属可能。",
+    "テキストエリアには Buff とカウンター、リングエリアにはカウンターのみ表示できます。同じ Buff やカウンターのスロットは1つのエリアにのみ配置できます。",
   "skillMonitor.customPanel.new": "新規モニターエリア",
   "skillMonitor.customPanel.newFactor": "新規ファクターエリア",
-  "skillMonitor.customPanel.kind.manual": "手動エリア",
+  "skillMonitor.customPanel.kind.manual": "テキストエリア",
+  "skillMonitor.customPanel.kind.ring": "リングエリア",
   "skillMonitor.customPanel.kind.factor": "ファクター設定エリア",
   "skillMonitor.customPanel.kind.seasonNode": "シーズンノードエリア",
   "skillMonitor.customPanel.factorSlots.seasonNodeNotice":
@@ -1743,10 +1744,21 @@ export const jaJPMessages = {
     "カスタム表示名",
   "skillMonitor.customPanel.entryCount": "{count} エントリ",
   "skillMonitor.customPanel.groupName": "モニターエリア名",
+  "skillMonitor.customPanel.appearance": "表示形式",
+  "skillMonitor.customPanel.appearance.text": "テキスト",
+  "skillMonitor.customPanel.appearance.ring": "リング",
+  "skillMonitor.customPanel.appearance.buffHint":
+    "Buff を含むエリアはテキスト表示のみです。カウンターを別に表示するには、その横の「リングエリアに分ける」を選びます。",
+  "skillMonitor.customPanel.appearance.ringHint":
+    "中央に数値、外周に目標値に対する割合を表示します。クールダウン中は残り時間を表示します。",
+  "skillMonitor.customPanel.ringLabelSize": "名前の文字サイズ",
+  "skillMonitor.customPanel.ringGap": "リングの間隔",
   "skillMonitor.customPanel.addBuff": "Buff を追加",
   "skillMonitor.customPanel.addBuffPlaceholder": "Buff を検索して追加",
   "skillMonitor.customPanel.noMatchingBuff": "一致する Buff がありません",
   "skillMonitor.customPanel.counter.title": "カウンター",
+  "skillMonitor.customPanel.counter.splitToRing": "リングエリアに分ける",
+  "skillMonitor.customPanel.counter.moveTo": "移動先",
   "skillMonitor.customPanel.counter.description":
     "プリセットとカスタムのカウンターをまとめて表示。各スロットは1つのモニターエリアにのみ配置可能。",
   "skillMonitor.customPanel.counterEditor.new": "カウンターを新規作成",
@@ -1768,7 +1780,7 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.counterEditor.kindLabel": "カウント元の種類",
   "skillMonitor.customPanel.counterEditor.slots": "表示スロット",
   "skillMonitor.customPanel.counterEditor.slotsHint":
-    "各スロットはパネルの1行で、個別にカウント・リセット・クールダウンします",
+    "各スロットはテキスト1行またはリング1個で表示され、個別にカウント・リセット・クールダウンします。",
   "skillMonitor.customPanel.counterEditor.addSlot": "スロットを追加",
   "skillMonitor.customPanel.counterEditor.removeSlot": "スロットを削除",
   "skillMonitor.customPanel.counterEditor.slotTitle": "スロット #{id}",
@@ -1868,7 +1880,7 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.counterEditor.flag.lucky": "幸運の一撃",
   "skillMonitor.customPanel.counterEditor.flag.luckyTaken": "被幸運の一撃",
   "skillMonitor.customPanel.counterEditor.slot.threshold": "目標値",
-  "skillMonitor.customPanel.counterEditor.slot.displayMode": "表示",
+  "skillMonitor.customPanel.counterEditor.slot.displayMode": "数値の形式",
   "skillMonitor.customPanel.counterEditor.slot.wrapAtThreshold":
     "目標到達後に 0 から数え直す",
   "skillMonitor.customPanel.counterEditor.slot.resetBuff": "関連バフ",
@@ -1970,6 +1982,8 @@ export const jaJPMessages = {
   "skillMonitor.customPanel.entries.stateOnly":
     "有効かどうかのみ表示（時間なし）",
   "skillMonitor.customPanel.hideWhenZero": "カウントが 0 のとき非表示",
+  "skillMonitor.customPanel.hideWhenZeroHint":
+    "「カウントが 0 のとき非表示」は、残り回数を表示している場合も累積カウントで判定します。",
   "skillMonitor.customPanel.empty":
     "カスタムモニターエリアはまだありません。上の「新規モニターエリア」をクリックし、Buff またはカウンターを追加してください。",
   "skillMonitor.shieldDetail.title": "HP/シールドエリア",
@@ -3785,6 +3799,10 @@ export const jaJPMessages = {
     "パネル全体の拡大・縮小は、レイアウト編集中にパネル右下をドラッグ",
   "panelStyle.showIcon": "バーの前にアイコンを表示",
   "panelStyle.showIconHint": "アイコンのない行は空きを残してバーをそろえます",
+  "panelStyle.ringColor": "リングの色",
+  "panelStyle.ringOpacity": "リングの不透明度",
+  "panelStyle.ringTrackColor": "リングの背景色",
+  "panelStyle.ringTrackOpacity": "リング背景の不透明度",
   "panelStyle.trackColor": "バーの背景色",
   "panelStyle.trackOpacity": "バー背景の不透明度",
   "panelStyle.rowStyle.label": "共有スタイル",

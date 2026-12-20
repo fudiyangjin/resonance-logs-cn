@@ -1615,10 +1615,11 @@ export const zhCNMessages = {
   "skillMonitor.customPanel.status.alreadyIn": "已在{name}",
   "skillMonitor.customPanel.title": "自定义监控区",
   "skillMonitor.customPanel.description":
-    "可创建多个文本监控区；同一个 Buff 或计数器在所有监控区内全局唯一。",
+    "文字区可显示 Buff 和计数器，圆环区只显示计数器。每个 Buff 或计数器槽位只能放在一个区。",
   "skillMonitor.customPanel.new": "新建监控区",
   "skillMonitor.customPanel.newFactor": "新建因子区",
-  "skillMonitor.customPanel.kind.manual": "普通自定义区",
+  "skillMonitor.customPanel.kind.manual": "文字区",
+  "skillMonitor.customPanel.kind.ring": "计数圆环区",
   "skillMonitor.customPanel.kind.factor": "因子配置区",
   "skillMonitor.customPanel.kind.seasonNode": "赛季节点区",
   "skillMonitor.customPanel.factorSlots.description":
@@ -1631,10 +1632,21 @@ export const zhCNMessages = {
     "当前赛季展示已激活节点的 buff 效果，随节点激活自动显示，无需配置显示名。",
   "skillMonitor.customPanel.entryCount": "条目 {count} 个",
   "skillMonitor.customPanel.groupName": "监控区名称",
+  "skillMonitor.customPanel.appearance": "显示方式",
+  "skillMonitor.customPanel.appearance.text": "文字",
+  "skillMonitor.customPanel.appearance.ring": "圆环",
+  "skillMonitor.customPanel.appearance.buffHint":
+    "此区含有 Buff，只能用文字显示。要单独显示计数器，可点击计数器旁的「拆到圆环区」。",
+  "skillMonitor.customPanel.appearance.ringHint":
+    "圆心显示计数值，外环按目标值显示比例。冷却时显示剩余时间。",
+  "skillMonitor.customPanel.ringLabelSize": "名称字号",
+  "skillMonitor.customPanel.ringGap": "圆环间距",
   "skillMonitor.customPanel.addBuff": "添加 Buff",
   "skillMonitor.customPanel.addBuffPlaceholder": "搜索并添加 Buff",
   "skillMonitor.customPanel.noMatchingBuff": "没有匹配的 Buff",
   "skillMonitor.customPanel.counter.title": "计数器",
+  "skillMonitor.customPanel.counter.splitToRing": "拆到圆环区",
+  "skillMonitor.customPanel.counter.moveTo": "移至",
   "skillMonitor.customPanel.counter.description":
     "预设与自定义计数器一起列出；每个槽位只能放在一个监控区。",
   "skillMonitor.customPanel.counterEditor.new": "新建计数器",
@@ -1655,7 +1667,7 @@ export const zhCNMessages = {
   "skillMonitor.customPanel.counterEditor.kindLabel": "来源类型",
   "skillMonitor.customPanel.counterEditor.slots": "显示槽位",
   "skillMonitor.customPanel.counterEditor.slotsHint":
-    "每个槽位是面板上的一行，各自计数、清零和冷却",
+    "每个槽位可显示为一行文字或一个圆环，各自计数、清零和冷却",
   "skillMonitor.customPanel.counterEditor.addSlot": "添加槽位",
   "skillMonitor.customPanel.counterEditor.removeSlot": "删除槽位",
   "skillMonitor.customPanel.counterEditor.slotTitle": "槽位 #{id}",
@@ -1751,7 +1763,7 @@ export const zhCNMessages = {
   "skillMonitor.customPanel.counterEditor.flag.lucky": "幸运一击",
   "skillMonitor.customPanel.counterEditor.flag.luckyTaken": "被幸运一击",
   "skillMonitor.customPanel.counterEditor.slot.threshold": "目标值",
-  "skillMonitor.customPanel.counterEditor.slot.displayMode": "显示方式",
+  "skillMonitor.customPanel.counterEditor.slot.displayMode": "数值格式",
   "skillMonitor.customPanel.counterEditor.slot.wrapAtThreshold":
     "达到目标后从 0 重新计",
   "skillMonitor.customPanel.counterEditor.slot.resetBuff": "关联 Buff",
@@ -1843,6 +1855,8 @@ export const zhCNMessages = {
   "skillMonitor.customPanel.entries.labelPlaceholder": "显示名称",
   "skillMonitor.customPanel.entries.stateOnly": "仅显示是否激活（不显示时间）",
   "skillMonitor.customPanel.hideWhenZero": "计数为 0 时隐藏",
+  "skillMonitor.customPanel.hideWhenZeroHint":
+    "「计数为 0 时隐藏」按实际累计次数判断，显示剩余次数时也一样。",
   "skillMonitor.customPanel.empty":
     "还没有任何自定义监控区。先点击上方“新建监控区”，再向其中添加 Buff 或计数器。",
   "skillMonitor.shieldDetail.title": "血量护盾区",
@@ -3574,6 +3588,10 @@ export const zhCNMessages = {
   "panelStyle.scaleHint": "整体放大缩小:编辑布局时拖面板右下角",
   "panelStyle.showIcon": "条前显示图标",
   "panelStyle.showIconHint": "没有图标的行留出空位,让各条对齐",
+  "panelStyle.ringColor": "圆环颜色",
+  "panelStyle.ringOpacity": "圆环不透明度",
+  "panelStyle.ringTrackColor": "底圈颜色",
+  "panelStyle.ringTrackOpacity": "底圈不透明度",
   "panelStyle.trackColor": "条底色",
   "panelStyle.trackOpacity": "条底色浓度",
   "panelStyle.rowStyle.label": "共享样式",

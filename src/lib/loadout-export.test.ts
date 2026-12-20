@@ -120,13 +120,41 @@ describe("exportLoadout normalization", () => {
     expect(parsed.output.skillProfile.textBuffPanelStyle).toMatchObject({
       textShadowEnabled: true,
     });
-    expect(
-      parsed.output.skillProfile.customPanelGroups?.[0]?.style,
-    ).toMatchObject({ textShadowEnabled: true });
+    expect(parsed.output.skillProfile.customPanelGroups?.[0]).toMatchObject({
+      appearance: "text",
+      style: { textShadowEnabled: true },
+    });
     expect(parsed.output.liveProfile.history.general.timelineCurveH).toBe(360);
     expect(parsed.output.liveProfile.columnLabels.history.players.first).toBe(
       "队伍",
     );
+  });
+
+  it("keeps the counter panel appearance through export and import", () => {
+    const { loadoutId } = resetWithLegacyLoadout();
+    const group =
+      SETTINGS.monitoring.state.skillMonitor.profiles[0]!
+        .customPanelGroups![0]!;
+    group.appearance = "ring";
+    group.entries = [
+      {
+        id: "counter",
+        sourceType: "counter",
+        sourceId: 4,
+        counterSlotId: 2,
+        label: "Cooldown",
+        format: "timer",
+        hideWhenZero: true,
+      },
+    ];
+    const data = JSON.parse(JSON.stringify(exportLoadout(loadoutId)));
+    const parsed = parseLoadoutExport(data);
+    if (!parsed.success) throw new Error(parsed.issues.join("\n"));
+    const imported = exportLoadout(importLoadout(parsed.output));
+    expect(imported?.skillProfile.customPanelGroups?.[0]).toMatchObject({
+      appearance: "ring",
+      entries: group.entries,
+    });
   });
 
   it("keeps the resource text style through export and import", () => {

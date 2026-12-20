@@ -2124,7 +2124,11 @@ impl SlotRuntime {
             reset_buff_active: self.reset_buff_target.is_some(),
             freeze_until_ms: self.freeze.map(|freeze| freeze.deadline_wall_ms),
             freeze_duration_ms: self.config.freeze_duration_ms,
-            effective_freeze_duration_ms: self.effective_freeze_duration(attrs),
+            // The duration must match the published deadline, even if modifiers change.
+            effective_freeze_duration_ms: self
+                .freeze
+                .map(|freeze| freeze.duration_ms)
+                .or_else(|| self.effective_freeze_duration(attrs)),
         }
     }
 }
@@ -2828,6 +2832,95 @@ mod tests {
             )
             .expect("layer change");
         assert_eq!(count(&engine, CounterNamespace::Normal, 2), 12);
+    }
+
+    fn freeze_engine(slot: EffectSlotConfig, scheduler: &mut DeadlineScheduler) -> CounterEngine {
+        let mut engine = CounterEngine::new();
+        engine
+            .apply_config(
+                CounterNamespace::Normal,
+                vec![CounterRule {
+                    rule_id: 1,
+                    sources: Vec::new(),
+                    effect_slots: vec![slot],
+                }],
+                scheduler,
+            )
+            .expect("valid rule");
+        engine
+            .apply_event(&local_changed(1, 10), scheduler)
+            .expect("local change");
+        engine
+    }
+
+    #[test]
+    fn dungeon_freeze_snapshot_uses_scheduled_duration() {
+        let mut scheduler = DeadlineScheduler::new();
+        let mut config = slot(1);
+        config.threshold = None;
+        config.freeze_duration_ms = Some(45_000);
+        config.dungeon_start_freeze_ms = Some(30_000);
+        config.on_freeze_expire = CounterAction::NoOp;
+        let mut engine = freeze_engine(config, &mut scheduler);
+        let start = DomainEvent::DungeonFlowChanged {
+            previous: Some(1),
+            current: DUNGEON_FLOW_PLAYING,
+        };
+        engine
+            .apply_event(&envelope(2, 100, start), &mut scheduler)
+            .expect("dungeon start");
+
+        let active = &engine.snapshot().counters[0].slots[0];
+        assert_eq!(active.freeze_duration_ms, Some(45_000));
+        assert_eq!(active.effective_freeze_duration_ms, Some(30_000));
+        assert_eq!(active.freeze_until_ms, Some(130_100));
+        let end = MonoTimeMs(30_100);
+        assert_eq!(scheduler.next_deadline(), Some(end));
+        let due = scheduler.drain_due(end);
+        engine.on_due(due[0], end, &mut scheduler);
+        let idle = &engine.snapshot().counters[0].slots[0];
+        assert_eq!(idle.freeze_until_ms, None);
+        assert_eq!(idle.effective_freeze_duration_ms, Some(45_000));
+        assert!(!idle.is_counting);
+    }
+
+    #[test]
+    fn active_freeze_keeps_duration_until_next_trigger() {
+        let mut scheduler = DeadlineScheduler::new();
+        let mut config = slot(1);
+        config.reset_buff_id = 77;
+        config.on_buff_add = CounterAction::Freeze;
+        config.freeze_duration_ms = Some(15_000);
+        config.alt_freeze = Some(AltFreezeConfig {
+            condition_buff_id: 78,
+            freeze_duration_ms: 5_000,
+        });
+        let mut engine = freeze_engine(config, &mut scheduler);
+        let trigger = || DomainEvent::BuffChanged(local_buff(BuffWireKind::Add, 1, None));
+        engine
+            .apply_event(&envelope(2, 100, trigger()), &mut scheduler)
+            .expect("start regular freeze");
+        let mut condition = local_buff(BuffWireKind::Add, 1, None);
+        condition.state.base_id = 78;
+        engine
+            .apply_event(
+                &envelope(3, 200, DomainEvent::BuffChanged(condition)),
+                &mut scheduler,
+            )
+            .expect("enable shorter freeze");
+
+        let active = &engine.snapshot().counters[0].slots[0];
+        assert_eq!(active.effective_freeze_duration_ms, Some(15_000));
+        assert_eq!(active.freeze_until_ms, Some(115_100));
+        assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(15_100)));
+
+        engine
+            .apply_event(&envelope(4, 300, trigger()), &mut scheduler)
+            .expect("restart freeze with condition");
+        let next = &engine.snapshot().counters[0].slots[0];
+        assert_eq!(next.effective_freeze_duration_ms, Some(5_000));
+        assert_eq!(next.freeze_until_ms, Some(105_300));
+        assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(5_300)));
     }
 
     #[test]
