@@ -1112,6 +1112,11 @@ impl EntityContext {
                 let previous_scene_id = self.current_scene_id.replace(scene_id);
                 self.current_difficulty = difficulty;
                 if previous_scene_id != Some(scene_id) {
+                    // A matching spawn point in another scene is a new baseline.
+                    if let Some(local) = self.local_player.and_then(|id| self.entities.get_mut(&id))
+                    {
+                        local.positions.clear();
+                    }
                     self.emit(
                         meta,
                         DomainEvent::SceneChanged {
@@ -2296,6 +2301,16 @@ mod tests {
         let mut context = EntityContext::new();
         let local = EntityUuid(10);
         let monster = EntityUuid(11);
+        let spawn = || ProtocolObservation::PositionUpdated {
+            uuid: local,
+            attr_id: attr_type::ATTR_POS,
+            position: Position {
+                x: -50.0,
+                y: 72.03,
+                z: -405.0,
+            },
+            origin: ObservationOrigin::Snapshot,
+        };
         context.reduce_batch(batch(
             1,
             vec![
@@ -2304,6 +2319,7 @@ mod tests {
                     kind: EntityKind::Character,
                 },
                 ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
+                spawn(),
                 ProtocolObservation::EntityAppeared {
                     uuid: monster,
                     kind: EntityKind::Monster,
@@ -2325,6 +2341,16 @@ mod tests {
         assert!(matches!(events[1].event, DomainEvent::SceneChanged { .. }));
         assert!(!context.entity(monster).unwrap().is_present);
         assert!(context.entity(local).unwrap().is_present);
+        let events = context.reduce_batch(batch(3, vec![spawn(), spawn()]));
+        assert_eq!(events.len(), 1);
+        assert!(matches!(
+            events[0].event,
+            DomainEvent::PositionChanged {
+                previous: None,
+                is_baseline: true,
+                ..
+            }
+        ));
     }
 
     #[test]

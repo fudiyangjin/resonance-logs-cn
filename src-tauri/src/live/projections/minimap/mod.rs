@@ -114,6 +114,10 @@ pub struct MinimapProjection {
 impl MinimapProjection {
     pub fn reset_runtime(&mut self) {
         self.local_player = None;
+        self.clear_scene();
+    }
+
+    fn clear_scene(&mut self) {
         self.entities.clear();
         self.visible_entities.clear();
         self.buffs.clear();
@@ -382,11 +386,20 @@ impl MinimapProjection {
             }
             DomainEvent::SceneChanged { scene_id, .. } => {
                 self.scene_id = Some(*scene_id);
-                self.entities.clear();
-                self.visible_entities.clear();
-                self.buffs.clear();
-                self.markers = MarkerState::default();
-                self.pending_skill_casts.clear();
+                // The container can announce the player before EnterScene. The
+                // runtime keeps that identity and may only emit a new position.
+                let local_name = self
+                    .local_player
+                    .and_then(|player| self.entities.remove(&player.uuid))
+                    .and_then(|state| state.name);
+                self.clear_scene();
+                if let Some(player) = self.local_player {
+                    let mut state = MinimapEntityState::new(player, EntityKind::Character);
+                    state.name = local_name;
+                    self.entities.insert(player.uuid, state);
+                    self.refresh_kind(player.uuid);
+                    self.refresh_visibility(player.uuid);
+                }
                 true
             }
             _ => false,
@@ -1115,6 +1128,38 @@ mod tests {
             .find(|entity| entity.entity_uuid == "1")
             .expect("local player should be visible");
         assert_eq!(local.current_hp, None);
+    }
+
+    #[test]
+    fn first_position_after_scene_change_shows_the_already_known_player() {
+        let mut projection = MinimapProjection::default();
+        projection.apply(&appeared(1, LOCAL, EntityKind::Character));
+        projection.apply(&envelope(
+            2,
+            10_002,
+            DomainEvent::LocalPlayerChanged {
+                previous: None,
+                current: Some(LOCAL),
+            },
+        ));
+        projection.apply(&identity(3, LOCAL, EntityKind::Character, None, false));
+        projection.apply(&position(4, LOCAL, 1.0, 2.0));
+        projection.apply(&integer_attribute(5, LOCAL, attr_type::ATTR_FACING, 9000));
+
+        projection.apply(&scene(6, 1723));
+        let before_spawn = projection.take_payload().snapshot.unwrap();
+        assert!(before_spawn.entities.is_empty());
+
+        assert!(projection.apply(&position(7, LOCAL, -50.0, -405.0)));
+        let snapshot = projection.take_payload().snapshot.unwrap();
+        assert_eq!(snapshot.entities.len(), 1);
+        let player = &snapshot.entities[0];
+        assert_eq!(player.entity_uuid, snapshot.local_player_uuid);
+        assert_eq!(player.kind, MinimapEntityKind::Local);
+        assert_eq!(player.entity_type, MinimapEntityType::Char);
+        assert_eq!(player.name.as_deref(), Some("entity-1"));
+        assert_eq!((player.x, player.z), (-50.0, -405.0));
+        assert_eq!(player.facing, None);
     }
 
     #[test]

@@ -49,6 +49,8 @@ export const nappoScene: SceneDefinition = {
       ...emptySceneView(),
       worldHalfX: HALF,
       worldHalfZ: HALF,
+      // The canvas projects (-z, -x), so 3 quarter turns give 90° clockwise on screen.
+      rotationQuarters: 3,
       rows,
       entityColorSlots,
       icons: roomPins(snapshot)

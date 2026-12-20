@@ -148,6 +148,18 @@ describe("Courage Ring", () => {
 });
 
 describe("Nappo room markers and boss targets", () => {
+  it("shares a 90° clockwise rotation across players, doors and party markers", () => {
+    const s = snapshot([
+      entity("me", null, -46, -403, "local"),
+      entity("door", 5022, -50, -380),
+    ]);
+    s.markers = [{ marker: 1, x: -50, z: -380 }];
+    const view = nappoScene.resolveView(s, name);
+    expect(view.rotationQuarters).toBe(3);
+    expect(view.entities[0]).toMatchObject({ x: 4, z: -3 });
+    expect(view.icons?.[0]).toMatchObject({ x: 0, z: 20 });
+    expect(view.markers[0]).toMatchObject({ x: 0, z: 20 });
+  });
   it.each([
     [-296.89, -219.02],
     [-262.15, -234.79],
