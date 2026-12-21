@@ -130,6 +130,32 @@ describe("import plan", () => {
     expect(result.skill.monitoredBuffIds).not.toContain(-101);
   });
 
+  it("places the icon under the remapped composite id when importing a layout", () => {
+    const target = vanguard();
+    target.skill.overlayPositions.iconBuffPositions[-101] = { x: 18, y: 23 };
+    target.skill.overlaySizes.iconBuffSizes[-101] = 48;
+    target.globals.composites = [
+      { id: -101, name: "Local", memberIds: [1, 2] },
+    ];
+    const source = richProfileSet();
+    source.skill.overlayPositions.iconBuffPositions[-101] = { x: 233, y: 678 };
+    source.skill.overlaySizes.iconBuffSizes[-101] = 32;
+    const p = plan(wholeBundle(source), target);
+    const result = importOrigins(p, ["buff.monitor|-101", "layout.skill|"]);
+    const id = Number(p.byOrigin.get("buff.monitor|-101")!.ref.key);
+    expect(id).not.toBe(-101);
+    expect(result.skill.overlayPositions.iconBuffPositions[id]).toEqual({
+      x: 233,
+      y: 678,
+    });
+    expect(result.skill.overlaySizes.iconBuffSizes[id]).toBe(32);
+    expect(result.skill.overlayPositions.iconBuffPositions[-101]).toEqual({
+      x: 18,
+      y: 23,
+    });
+    expect(result.skill.overlaySizes.iconBuffSizes[-101]).toBe(48);
+  });
+
   it("rewrites a colliding counter id while keeping its ring panel", () => {
     const target = vanguard();
     const rich = richProfileSet();

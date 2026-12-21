@@ -3,11 +3,11 @@
  * hubs: one row per buff, labelled with the places it appears. A buff picked
  * through a category is not listed one by one (the category is).
  */
-import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
+import { ensureCustomPanelContent } from "$lib/custom-panel-utils";
 import type {
-  MonsterMonitorConfig,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
+  MonsterDataContent,
+  SkillProfileContent,
+} from "$lib/profile-content";
 import {
   getResourceCountdownBuffIds,
   getResourceStackRingBuffIds,
@@ -28,7 +28,7 @@ export type BuffUsage =
 /** Every buff `profile` shows by id, with the places it shows in. A usage
  * is `active` when it belongs to the buff display mode in use. */
 export function skillBuffUsages(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): Map<number, BuffUsage[]> {
   const usages = new Map<number, BuffUsage[]>();
   const add = (buffId: number, usage: BuffUsage) => {
@@ -46,7 +46,7 @@ export function skillBuffUsages(
       add(buffId, { kind: "group", name: group.name, index, active: grouped });
     }
   });
-  ensureCustomPanelGroups(profile)
+  ensureCustomPanelContent(profile)
     .filter((group) => group.kind === "manual")
     .forEach((group, index) => {
       for (const entry of group.entries) {
@@ -74,7 +74,7 @@ export type MonsterBuffUsage = "self" | "global" | "teammate" | "pinned";
 /** Every buff the monster monitor lists, with the lists it is in. */
 export function monsterBuffUsages(
   monster: Pick<
-    MonsterMonitorConfig,
+    MonsterDataContent,
     "monsterBuffPanels" | "teammateBuffIds" | "buffPriorityIds"
   >,
 ): Map<number, MonsterBuffUsage[]> {

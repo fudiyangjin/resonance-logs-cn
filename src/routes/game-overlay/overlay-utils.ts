@@ -1,3 +1,4 @@
+import type { SkillProfileContent } from "$lib/profile-content";
 import type {
   BuffUpdateState,
   CounterSlotState,
@@ -5,23 +6,6 @@ import type {
   SkillCdState,
 } from "$lib/api";
 import { formatNumber, t } from "$lib/i18n/index.svelte";
-export {
-  ensureCustomPanelEntries,
-  ensureCustomPanelGroups,
-  ensureInlineBuffEntries,
-} from "$lib/custom-panel-utils";
-export {
-  DEFAULT_OVERLAY_SIZES,
-  ensureBuffGroup,
-  ensureBuffGroups,
-  ensureCustomPanelStyle,
-  ensureIndividualMonitorAllGroup,
-  ensureOverlaySizes,
-  ensurePanelAreaRowOrder,
-  ensurePanelAttrs,
-  ensureShieldDetailStyle,
-  ensureTextBuffPanelStyle,
-} from "$lib/skill-monitor-normalize";
 import { ensurePanelAreaRowOrder } from "$lib/skill-monitor-normalize";
 import type { BuffComposite } from "$lib/buff-composites";
 import type {
@@ -29,19 +13,14 @@ import type {
   CustomPanelGroup,
   InlineBuffEntry,
   InlineBuffFormat,
-  OverlayPositions,
   OverlayVisibility,
   PanelAttrConfig,
-  SkillMonitorProfile,
 } from "$lib/settings-store";
 import type {
   CounterRulePreset,
   CounterSlotDisplayMode,
 } from "$lib/skill-mappings";
-import {
-  DEFAULT_OVERLAY_POSITIONS,
-  DEFAULT_OVERLAY_VISIBILITY,
-} from "./overlay-constants";
+import { DEFAULT_OVERLAY_VISIBILITY } from "./overlay-constants";
 import type {
   BuffAlertState,
   CustomPanelDisplayRow,
@@ -87,34 +66,8 @@ export function withRowIcon<T extends CustomPanelDisplayRow | null>(
   return row;
 }
 
-export function ensureOverlayPositions(
-  profile: SkillMonitorProfile,
-): OverlayPositions {
-  const current = profile.overlayPositions;
-  return {
-    skillCdGroup:
-      current?.skillCdGroup ?? DEFAULT_OVERLAY_POSITIONS.skillCdGroup,
-    resourceGroup:
-      current?.resourceGroup ?? DEFAULT_OVERLAY_POSITIONS.resourceGroup,
-    textBuffPanel:
-      current?.textBuffPanel ?? DEFAULT_OVERLAY_POSITIONS.textBuffPanel,
-    specialBuffGroup:
-      current?.specialBuffGroup ?? DEFAULT_OVERLAY_POSITIONS.specialBuffGroup,
-    panelAttrGroup:
-      current?.panelAttrGroup ?? DEFAULT_OVERLAY_POSITIONS.panelAttrGroup,
-    customPanelGroup:
-      current?.customPanelGroup ?? DEFAULT_OVERLAY_POSITIONS.customPanelGroup,
-    shieldDetailGroup:
-      current?.shieldDetailGroup ?? DEFAULT_OVERLAY_POSITIONS.shieldDetailGroup,
-    buffCoverageGroup:
-      current?.buffCoverageGroup ?? DEFAULT_OVERLAY_POSITIONS.buffCoverageGroup,
-    iconBuffPositions: current?.iconBuffPositions ?? {},
-    categoryIconPositions: current?.categoryIconPositions ?? {},
-  };
-}
-
 export function ensureOverlayVisibility(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): OverlayVisibility {
   const current = profile.overlayVisibility;
   return {
@@ -593,7 +546,7 @@ export function getCustomPanelDisplayRow(
 }
 
 export function buildPanelAreaRows(
-  activeProfile: SkillMonitorProfile | null,
+  activeProfile: SkillProfileContent | null,
   enabledPanelAttrs: PanelAttrConfig[],
 ): PanelAreaDisplayRow[] {
   if (!activeProfile) return [];

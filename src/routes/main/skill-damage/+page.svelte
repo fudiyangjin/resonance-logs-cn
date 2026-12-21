@@ -2,9 +2,10 @@
   import { t } from "$lib/i18n/index.svelte";
   import {
     activeSkillDamageProfile,
+    addDamageGroup,
+    removeDamageGroup,
     pruneUnusedSkillDamageFonts,
   } from "$lib/skill-damage-profile.svelte";
-  import { createSkillDamageGroup } from "$lib/skill-damage-settings";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import SkillDamageGroupEditor from "./skill-damage-group-editor.svelte";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
@@ -19,17 +20,14 @@
 
   function addGroup() {
     if (!profile) return;
-    const group = createSkillDamageGroup(
+    selectedId = addDamageGroup(
       `${t("skillDamage.group")} ${groups.length + 1}`,
-      groups.length,
     );
-    profile.groups = [...groups, group];
-    selectedId = group.id;
   }
 
   function deleteSelectedGroup() {
     if (!profile || !selected) return;
-    profile.groups = groups.filter((group) => group.id !== selected.id);
+    removeDamageGroup(selected.id);
     selectedId = profile.groups[0]?.id ?? "";
     pruneUnusedSkillDamageFonts();
   }
@@ -61,7 +59,11 @@
         {t("skillDamage.addGroup")}
       </Button>
       {#if selected}
-        <Button variant="outline" class="text-destructive" onclick={deleteSelectedGroup}>
+        <Button
+          variant="outline"
+          class="text-destructive"
+          onclick={deleteSelectedGroup}
+        >
           {t("skillDamage.deleteGroup")}
         </Button>
       {/if}

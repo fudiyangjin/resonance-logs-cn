@@ -18,12 +18,14 @@ import type {
   GameAlertKind,
   GameAlertVoiceConfigMap,
   MechanicVoiceConfigMap,
-  MonsterMonitorConfig,
-  SkillMonitorProfile,
   VoiceEventConfig,
   VoiceExpiringEventConfig,
   VoiceStacksEventConfig,
 } from "$lib/settings-store";
+import type {
+  MonsterDataContent,
+  SkillProfileContent,
+} from "$lib/profile-content";
 import type { MinimapVoiceCueDef } from "../../routes/minimap-overlay/scene-types";
 
 export type VoiceBindingSubject =
@@ -118,7 +120,7 @@ export type OverviewGroupMeta = {
 
 /** The skill profile fields that say which buffs its page shows. */
 export type SkillBuffDisplaySlice = Pick<
-  SkillMonitorProfile,
+  SkillProfileContent,
   | "selectedClass"
   | "monitoredBuffIds"
   | "monitoredBuffCategories"
@@ -130,7 +132,7 @@ export type SkillBuffDisplaySlice = Pick<
 
 export type SkillProfileVoiceSlice = SkillBuffDisplaySlice &
   Pick<
-    SkillMonitorProfile,
+    SkillProfileContent,
     | "buffVoiceConfigs"
     | "skillVoiceConfigs"
     | "userCounterRules"
@@ -138,7 +140,7 @@ export type SkillProfileVoiceSlice = SkillBuffDisplaySlice &
   >;
 
 export type MonsterVoiceSlice = Pick<
-  MonsterMonitorConfig,
+  MonsterDataContent,
   | "monsterBuffVoiceConfigs"
   | "dbmVoiceConfigs"
   | "dbmAliases"
@@ -153,7 +155,7 @@ export type MonsterVoiceSlice = Pick<
   | "teammateFantasyVoiceConfigs"
 > &
   /** Only names teammate fantasies, as their panel does. */
-  Partial<Pick<MonsterMonitorConfig, "fantasyAliases">>;
+  Partial<Pick<MonsterDataContent, "fantasyAliases">>;
 
 /**
  * Snapshot of everything the adapters need to enumerate, label and read
@@ -177,7 +179,7 @@ export type VoiceBindingView = {
 /** The only side-effecting seam: how adapters commit a binding edit. */
 export type VoiceBindingWriter = {
   updateSkillProfile(
-    update: (profile: SkillMonitorProfile) => SkillMonitorProfile,
+    update: (profile: SkillProfileContent) => SkillProfileContent,
   ): void;
   patchMonster(
     patch: (

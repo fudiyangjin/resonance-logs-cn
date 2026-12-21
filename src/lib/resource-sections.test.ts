@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   RESOURCE_SECTION_STACK_OFFSET,
   ensureResourceSections,
-  resetResourceSectionLayouts,
   shownResourceOwnedBuffIds,
-  updateResourceSectionLayout,
+  setResourceSectionVisible,
 } from "./resource-sections";
 import type { SkillMonitorProfile } from "./settings-store";
 
@@ -115,6 +114,26 @@ describe("ensureResourceSections", () => {
     });
   });
 
+  it("stacks unpositioned sections on the loadout root without storing defaults", () => {
+    const skill = setResourceSectionVisible(
+      profile(),
+      "flowerRotation:2202716",
+      false,
+    );
+    const sections = ensureResourceSections(skill, undefined, {
+      position: { x: 400, y: 500 },
+      scale: 1.4,
+    });
+    expect(sections[2]?.layout).toEqual({
+      position: { x: 400, y: 500 + 2 * RESOURCE_SECTION_STACK_OFFSET },
+      scale: 1.4,
+      visible: false,
+    });
+    expect(skill.resourceSectionLayouts).toEqual({
+      "flowerRotation:2202716": { visible: false },
+    });
+  });
+
   it("prefers stored layouts and ignores unknown keys", () => {
     const sections = ensureResourceSections(
       profile({
@@ -146,35 +165,22 @@ describe("ensureResourceSections", () => {
   });
 });
 
-describe("updateResourceSectionLayout", () => {
-  it("materialises the current layout before patching", () => {
-    const next = updateResourceSectionLayout(
+describe("setResourceSectionVisible", () => {
+  it("stores visibility without materialising the resolved geometry", () => {
+    const next = setResourceSectionVisible(
       profile(),
       "flowerRotation:2202716",
-      { visible: false },
+      false,
     );
     expect(next.resourceSectionLayouts?.["flowerRotation:2202716"]).toEqual({
-      position: { x: 100, y: 200 + 2 * RESOURCE_SECTION_STACK_OFFSET },
-      scale: 1.2,
       visible: false,
     });
+    expect(shownResourceOwnedBuffIds(next)).toEqual([]);
   });
 
   it("ignores keys that do not belong to the class", () => {
     const base = profile();
-    expect(updateResourceSectionLayout(base, "bar:1:2", { scale: 2 })).toBe(
-      base,
-    );
-  });
-});
-
-describe("resetResourceSectionLayouts", () => {
-  it("drops only the requested fields", () => {
-    const result = resetResourceSectionLayouts(
-      { a: { position: { x: 1, y: 2 }, scale: 2, visible: false } },
-      ["position"],
-    );
-    expect(result).toEqual({ a: { scale: 2, visible: false } });
+    expect(setResourceSectionVisible(base, "bar:1:2", false)).toBe(base);
   });
 });
 

@@ -1,13 +1,13 @@
 import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
+import type { Panels } from "$lib/hud-layout/model";
 import {
-  rememberLayoutFrame,
-  storedLayoutFrame,
-} from "$lib/hud-layout/local-frame";
-import { offsetTransform, scaleFrame } from "$lib/hud-layout/transform";
-import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
+  applySavedMigration,
+  saveMigrationSnapshot,
+} from "$lib/hud-layout/persistence";
+import { scaleFrame } from "$lib/hud-layout/transform";
 import { translateHudPanelRect } from "$lib/hud-layout-migration";
-import { SETTINGS } from "$lib/settings-store";
+import { SETTINGS, deepCloneSettings } from "$lib/settings-store";
 import { roundPoint } from "./hud-geometry";
 
 const LOCAL_MIGRATION_MARKER = "hud-overlay-layout-migration-v1";
@@ -24,12 +24,51 @@ function pixelRatio(): number {
   return window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
 }
 
-async function migrateSeparateOverlayWindows(): Promise<void> {
-  if (localStorage.getItem(LOCAL_MIGRATION_MARKER) === "complete") {
-    await completeBackendMigration();
-    return;
-  }
+function completed(key: string): boolean {
+  return localStorage.getItem(key) === "complete";
+}
 
+/** Save the unit with the translated positions. A failed save leaves the
+ * source intact, and a missing local marker cannot repeat a saved offset. */
+async function saveCoordinates(
+  unit: "window" | "monitor",
+  translate?: (panels: Panels) => void,
+): Promise<void> {
+  const loadouts = deepCloneSettings(SETTINGS.loadouts.state);
+  if (translate) {
+    for (const { panels } of Object.values(loadouts.layoutsById)) {
+      translate(panels);
+    }
+    for (const pending of Object.values(loadouts.pendingLayouts ?? {}))
+      translate(pending);
+  }
+  loadouts.layoutCoordinates = unit;
+  await saveMigrationSnapshot("monitoring", { loadouts });
+  await applySavedMigration(() => {
+    SETTINGS.loadouts.state.layoutsById = loadouts.layoutsById;
+    if (loadouts.pendingLayouts)
+      SETTINGS.loadouts.state.pendingLayouts = loadouts.pendingLayouts;
+    SETTINGS.loadouts.state.layoutCoordinates = unit;
+  });
+}
+
+async function migrateSeparateOverlayWindows(): Promise<void> {
+  if (!completed(LOCAL_MIGRATION_MARKER)) {
+    if (
+      !SETTINGS.loadouts.state.layoutCoordinates &&
+      !completed(MONITOR_MIGRATION_MARKER)
+    ) {
+      await translateLegacyMinimap();
+    }
+    localStorage.setItem(LOCAL_MIGRATION_MARKER, "complete");
+  }
+  const result = await commands.migrateHudLayout(true);
+  if (result.status === "error") {
+    throw new Error(String(result.error));
+  }
+}
+
+async function translateLegacyMinimap(): Promise<void> {
   const prepared = await commands.migrateHudLayout(false);
   if (prepared.status === "error") {
     throw new Error(String(prepared.error));
@@ -43,21 +82,18 @@ async function migrateSeparateOverlayWindows(): Promise<void> {
       y: migration.minimapOffsetY / divisor,
     };
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    const minimap = SETTINGS.minimap.state;
-    Object.assign(minimap, {
-      mapPanel: translateHudPanelRect(minimap.mapPanel, offset, viewport),
-      infoPanel: translateHudPanelRect(minimap.infoPanel, offset, viewport),
+    await saveCoordinates("window", (panels) => {
+      for (const key of ["minimap:mapPanel", "minimap:infoPanel"]) {
+        const panel = panels[key];
+        if (!panel?.position) continue;
+        const { x, y } = translateHudPanelRect(
+          { ...panel.position, width: panel.width ?? 0 },
+          offset,
+          viewport,
+        );
+        panel.position = { x, y };
+      }
     });
-  }
-
-  localStorage.setItem(LOCAL_MIGRATION_MARKER, "complete");
-  await completeBackendMigration();
-}
-
-async function completeBackendMigration(): Promise<void> {
-  const completed = await commands.migrateHudLayout(true);
-  if (completed.status === "error") {
-    throw new Error(String(completed.error));
   }
 }
 
@@ -67,7 +103,18 @@ async function completeBackendMigration(): Promise<void> {
  * The restored window must stay in place until we can recover this offset.
  */
 async function migrateToMonitorCoordinates(): Promise<void> {
-  if (localStorage.getItem(MONITOR_MIGRATION_MARKER) === "complete") return;
+  const unit = SETTINGS.loadouts.state.layoutCoordinates;
+  if (unit === "monitor") {
+    if (!completed(MONITOR_MIGRATION_MARKER)) {
+      localStorage.setItem(MONITOR_MIGRATION_MARKER, "complete");
+    }
+    return;
+  }
+  if (!unit && completed(MONITOR_MIGRATION_MARKER)) {
+    // Existing installations may only have the older local marker.
+    await saveCoordinates("monitor");
+    return;
+  }
   const [monitor, position] = await Promise.all([
     currentMonitor(),
     getCurrentWindow().outerPosition(),
@@ -79,9 +126,13 @@ async function migrateToMonitorCoordinates(): Promise<void> {
     x: (position.x - monitor.position.x) / scale,
     y: (position.y - monitor.position.y) / scale,
   });
-  if (offset.x !== 0 || offset.y !== 0) {
-    applyHudLayoutTransform(offsetTransform(offset));
-  }
+  await saveCoordinates("monitor", (panels) => {
+    if (offset.x === 0 && offset.y === 0) return;
+    for (const panel of Object.values(panels)) {
+      const p = panel.position;
+      if (p) panel.position = { x: p.x + offset.x, y: p.y + offset.y };
+    }
+  });
   localStorage.setItem(MONITOR_MIGRATION_MARKER, "complete");
 }
 
@@ -94,9 +145,22 @@ async function migrateToMonitorCoordinates(): Promise<void> {
  * a restored older frame is converted too and a converted one never twice.
  */
 async function migrateFrameToPagePixels(): Promise<void> {
-  const frame = storedLayoutFrame();
-  if (!frame || frame.unit === "page") return;
+  const devices = SETTINGS.hudDisplayLayout.state;
+  if (
+    !Object.values(devices.byLoadout).some(
+      ({ frame }) => frame && frame.unit !== "page",
+    )
+  )
+    return;
   const scaleFactor = await getCurrentWindow().scaleFactor();
   const factor = (scaleFactor > 0 ? scaleFactor : 1) / pixelRatio();
-  rememberLayoutFrame({ ...scaleFrame(frame, factor), unit: "page" });
+  const byLoadout = deepCloneSettings(devices.byLoadout);
+  for (const local of Object.values(byLoadout)) {
+    if (local.frame && local.frame.unit !== "page")
+      local.frame = { ...scaleFrame(local.frame, factor), unit: "page" };
+  }
+  await saveMigrationSnapshot("hudDisplayLayout", { byLoadout });
+  await applySavedMigration(() => {
+    devices.byLoadout = byLoadout;
+  });
 }

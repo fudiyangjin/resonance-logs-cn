@@ -2,11 +2,7 @@
   import { onMount } from "svelte";
   import type { TeammateDetail } from "$lib/bindings";
   import { specShortLabel } from "$lib/class-labels";
-  import {
-    gameUiScale,
-    type LayoutPoint,
-    type LayoutRect,
-  } from "$lib/hud-layout/transform";
+  import { gameUiScale, type LayoutPoint } from "$lib/hud-layout/transform";
   import {
     SETTINGS,
     teammateInspectionKey,
@@ -52,8 +48,6 @@
 
   /** Empty icons per editor placeholder, enough to line a row up. */
   const PLACEHOLDER_CELLS = [0, 1, 2];
-  /** Stands in while the panel unmounts after the game window is lost. */
-  const NO_GAME: LayoutRect = { left: 0, top: 0, width: 1920, height: 1080 };
 
   const editing = $derived(isMonsterEditing());
   const slotLayout = $derived(teammateCdPanelStyle().slots);
@@ -67,7 +61,7 @@
   );
   const layout = $derived(team?.layout?.kind === kind ? team.layout : null);
   const game = $derived(teamPanelGame());
-  const target = $derived(teammateCdSlotsTarget(kind, () => game ?? NO_GAME));
+  const target = $derived(teammateCdSlotsTarget(kind));
   const scale = $derived(game ? gameUiScale(game) : 1);
   const classKeyById = $derived(
     new Map(

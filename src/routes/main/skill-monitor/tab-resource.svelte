@@ -11,7 +11,7 @@
   import RangeField from "$lib/components/monitor/RangeField.svelte";
   import {
     ensureResourceSections,
-    updateResourceSectionLayout,
+    setResourceSectionVisible,
   } from "$lib/resource-sections";
   import { ensureResourceTextStyle } from "$lib/skill-monitor-normalize";
   import {
@@ -29,7 +29,7 @@
   }
 
   function setSectionVisible(key: string, visible: boolean) {
-    update((current) => updateResourceSectionLayout(current, key, { visible }));
+    update((current) => setResourceSectionVisible(current, key, visible));
   }
 
   function setTextStyle(patch: Partial<ResourceTextStyle>) {
@@ -54,7 +54,8 @@
         {#each sections as section (section.key)}
           <SettingsSwitch
             checked={section.layout.visible}
-            onCheckedChange={(visible) => setSectionVisible(section.key, visible)}
+            onCheckedChange={(visible) =>
+              setSectionVisible(section.key, visible)}
             label={section.label}
           />
         {/each}

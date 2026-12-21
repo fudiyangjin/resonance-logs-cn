@@ -1,18 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   DEFAULT_SKILL_CD_GAP,
   DEFAULT_SKILL_CD_REGION_ID,
   MAX_SKILL_CD_REGIONS,
   changeSkillCdSelection,
   createDefaultSkillCdRegion,
+  createSkillCdContent,
+  normalizeSkillCdContent,
   normalizeSkillCdRegions,
-  resetSkillCdRegionPositions,
-  resetSkillCdRegionScales,
-  setSkillCdRegionLayout,
   skillCdAt,
   skillCdBounds,
   skillCdEntries,
   type SkillCdAction,
+  type SkillCdContent,
   type SkillCdGridAction,
   type SkillCdPosition,
   type SkillCdRegion,
@@ -31,7 +31,7 @@ function region(
 
 type Selection = {
   monitoredSkillIds: number[];
-  skillCdRegions: SkillCdRegion[];
+  skillCdRegions: SkillCdContent[];
 };
 
 function change(selection: SkillCdSelection, action: SkillCdAction): Selection {
@@ -414,7 +414,7 @@ describe("skill CD regions: grid actions", () => {
     );
     expect(change(removed, grid({ kind: "clear" }))).toEqual({
       monitoredSkillIds: [],
-      skillCdRegions: [region(R1)],
+      skillCdRegions: [createSkillCdContent(R1)],
     });
   });
 
@@ -575,7 +575,7 @@ describe("skill CD regions: grid actions", () => {
 
   it("trims only trailing space and keeps leading and internal gaps", () => {
     const first = (selection: SkillCdSelection) =>
-      normalizeSkillCdRegions(selection)[0]!;
+      normalizeSkillCdContent(selection)[0]!;
     expect(skillCdBounds(first({ monitoredSkillIds: [] }))).toEqual({
       rows: 0,
       columns: 0,
@@ -685,7 +685,9 @@ describe("skill CD regions: cross-region actions", () => {
       columns: 1,
       positions: { 30: { row: 0, column: 0 } },
     });
-    expect(compacted.skillCdRegions[0]).toEqual(twoRegions().skillCdRegions[0]);
+    expect(compacted.skillCdRegions[0]).toEqual(
+      normalizeSkillCdContent(twoRegions())[0],
+    );
   });
 
   it("sets the icon gap of one region and rejects values outside 0..24", () => {
@@ -717,12 +719,16 @@ describe("skill CD regions: cross-region actions", () => {
     ).toMatchObject({ ok: false, reason: "stale" });
   });
 
-  it("adds a region with the given id offset from the last region", () => {
+  it("adds a grid without copying a loadout's geometry into any region", () => {
     const added = change(twoRegions(), { kind: "addRegion", id: " c " });
-    expect(added.skillCdRegions[2]).toEqual({
-      ...createDefaultSkillCdRegion("c"),
-      position: { x: 340, y: 120 },
-    });
+    expect(added.skillCdRegions[2]).toEqual(createSkillCdContent("c"));
+    expectTypeOf(added.skillCdRegions[0]!).not.toHaveProperty("position");
+    expectTypeOf(added.skillCdRegions[0]!).not.toHaveProperty("scale");
+    for (const grid of added.skillCdRegions) {
+      expect(grid).not.toHaveProperty("position");
+      expect(grid).not.toHaveProperty("scale");
+    }
+    expect(normalizeSkillCdContent(added)).toEqual(added.skillCdRegions);
     expect(added.monitoredSkillIds).toEqual([20, 10, 30]);
     for (const id of ["b", "  "])
       expect(
@@ -779,28 +785,5 @@ describe("skill CD regions: cross-region actions", () => {
       expectEachSkillInOneRegion(selection);
     }
     expect(selection.monitoredSkillIds).toEqual([40]);
-  });
-});
-
-describe("skill CD regions: overlay layout helpers", () => {
-  it("moves and scales one region and leaves the others alone", () => {
-    const regions = setSkillCdRegionLayout(twoRegions(), "b", {
-      position: { x: 5, y: 6 },
-      scale: 9,
-    });
-    expect(regions[1]).toMatchObject({ position: { x: 5, y: 6 }, scale: 2.5 });
-    expect(regions[0]).toEqual(twoRegions().skillCdRegions[0]);
-  });
-
-  it("staggers reset positions by 40 and resets scales to 1", () => {
-    expect(
-      resetSkillCdRegionPositions(twoRegions()).map((r) => r.position),
-    ).toEqual([
-      { x: 40, y: 40 },
-      { x: 80, y: 80 },
-    ]);
-    expect(resetSkillCdRegionScales(twoRegions()).map((r) => r.scale)).toEqual([
-      1, 1,
-    ]);
   });
 });

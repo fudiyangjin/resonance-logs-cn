@@ -11,7 +11,12 @@ export const DEFAULT_SKILL_CD_GAP = 2;
 // Mirrors DEFAULT_OVERLAY_POSITIONS.skillCdGroup; settings-store imports this
 // module at runtime, so it cannot import the overlay constants back.
 const DEFAULT_REGION_POSITION: SkillCdPoint = { x: 40, y: 40 };
-const REGION_OFFSET = 40;
+export function initialRegionPosition(
+  index: number,
+  base = DEFAULT_REGION_POSITION,
+): SkillCdPoint {
+  return { x: base.x + index * 40, y: base.y + index * 40 };
+}
 
 export type SkillCdPosition = { row: number; column: number };
 export type SkillCdLayout = {
@@ -22,17 +27,26 @@ export type SkillCdLayout = {
 export type SkillCdPoint = { x: number; y: number };
 /** One overlay grid of the skill CD HUD. A monitored skill sits in exactly
  * one region; `name` "" displays as the region's ordinal. */
-export type SkillCdRegion = SkillCdLayout & {
+export type SkillCdContent = SkillCdLayout & {
   id: string;
   name: string;
+  /** Space between icons in px, before scaling. */
+  gap: number;
+};
+/** Portable files and pre-v15 profiles also contain the panel geometry. */
+export type SkillCdRegion = SkillCdContent & {
   position: SkillCdPoint;
   scale: number;
-  /** Space between icons in px, before `scale`. */
-  gap: number;
 };
 export type SkillCdSelection = {
   monitoredSkillIds: readonly number[];
-  skillCdRegions?: readonly SkillCdRegion[] | undefined;
+  skillCdRegions?: readonly SkillCdContent[] | undefined;
+};
+type PortableSelection = {
+  monitoredSkillIds: readonly number[];
+  skillCdRegions?:
+    | readonly (SkillCdLayout & Partial<SkillCdRegion>)[]
+    | undefined;
   /** @deprecated Single-grid layout, read only to build region 1. */
   skillCdLayout?: SkillCdLayout | undefined;
   /** Legacy single-grid overlay placement, the fallback for region 1. */
@@ -49,14 +63,18 @@ export function createDefaultSkillCdRegion(
   id = DEFAULT_SKILL_CD_REGION_ID,
   position: SkillCdPoint = DEFAULT_REGION_POSITION,
 ): SkillCdRegion {
+  return { ...createSkillCdContent(id), position: { ...position }, scale: 1 };
+}
+
+export function createSkillCdContent(
+  id = DEFAULT_SKILL_CD_REGION_ID,
+): SkillCdContent {
   return {
     id,
     name: "",
     rows: 2,
     columns: 5,
     positions: {},
-    position: { ...position },
-    scale: 1,
     gap: DEFAULT_SKILL_CD_GAP,
   };
 }
@@ -156,19 +174,20 @@ function freeCell(
     : firstEmptyCell(layout);
 }
 
-function rawRegions(selection: SkillCdSelection): Partial<SkillCdRegion>[] {
-  const regions = Array.isArray(selection.skillCdRegions)
-    ? selection.skillCdRegions
-    : [];
+function rawRegions(
+  input: PortableSelection["skillCdRegions"],
+  legacy?: SkillCdLayout,
+): Partial<SkillCdRegion>[] {
+  const regions = Array.isArray(input) ? input : [];
   const source: unknown[] =
     regions.length > 0
       ? regions
       : [
           {
             id: DEFAULT_SKILL_CD_REGION_ID,
-            rows: selection.skillCdLayout?.rows,
-            columns: selection.skillCdLayout?.columns,
-            positions: selection.skillCdLayout?.positions,
+            rows: legacy?.rows,
+            columns: legacy?.columns,
+            positions: legacy?.positions,
           },
         ];
   return source
@@ -183,7 +202,7 @@ function rawRegions(selection: SkillCdSelection): Partial<SkillCdRegion>[] {
 /** Explicit unique ids keep their value; blank or repeated ones get the
  * first free `skill_cd_region_<n>` from their ordinal, so repeated
  * normalization is stable across windows. */
-function regionIds(raw: readonly Partial<SkillCdRegion>[]): string[] {
+function regionIds(raw: readonly Partial<SkillCdContent>[]): string[] {
   const explicit = raw.map((region) =>
     typeof region.id === "string" ? region.id.trim() : "",
   );
@@ -204,7 +223,7 @@ function regionIds(raw: readonly Partial<SkillCdRegion>[]): string[] {
 }
 
 function rawCell(
-  region: Partial<SkillCdRegion>,
+  region: Partial<SkillCdContent>,
   skillId: number,
 ): SkillCdPosition | undefined {
   const positions = region.positions;
@@ -221,30 +240,21 @@ function rawCell(
  * for it), then each remaining monitored skill fills its home region: the
  * first region that referenced it, else region 1. Only a home region grows.
  */
-export function normalizeSkillCdRegions(
-  selection: SkillCdSelection,
-): SkillCdRegion[] {
-  const raw = rawRegions(selection);
+function normalizeGrids(
+  selected: readonly number[],
+  raw: readonly Partial<SkillCdContent>[],
+): SkillCdContent[] {
   const ids = regionIds(raw);
-  const basePosition =
-    finitePoint(selection.overlayPositions?.skillCdGroup) ??
-    DEFAULT_REGION_POSITION;
-  const baseScale = finiteScale(selection.overlaySizes?.skillCdGroupScale) ?? 1;
-  const regions: SkillCdRegion[] = raw.map((region, index) => ({
+  const regions: SkillCdContent[] = raw.map((region, index) => ({
     id: ids[index]!,
     name: typeof region.name === "string" ? region.name : "",
     rows: gridSize(region.rows, 2),
     columns: gridSize(region.columns, 5),
     positions: {},
-    position: finitePoint(region.position) ?? {
-      x: basePosition.x + index * REGION_OFFSET,
-      y: basePosition.y + index * REGION_OFFSET,
-    },
-    scale: finiteScale(region.scale) ?? (index === 0 ? baseScale : 1),
     gap: gapSize(region.gap),
   }));
 
-  const monitored = skillCdIds(selection.monitoredSkillIds);
+  const monitored = skillCdIds(selected);
   const homes = new Map<number, number>();
   for (const skillId of monitored) {
     for (const [index, region] of regions.entries()) {
@@ -280,8 +290,37 @@ export function normalizeSkillCdRegions(
   return regions;
 }
 
+export function normalizeSkillCdContent(
+  selection: SkillCdSelection,
+): SkillCdContent[] {
+  return normalizeGrids(
+    selection.monitoredSkillIds,
+    rawRegions(selection.skillCdRegions),
+  );
+}
+
+/** Only migrations and portable profiles read historical positions. */
+export function normalizeSkillCdRegions(
+  selection: PortableSelection,
+): SkillCdRegion[] {
+  const raw = rawRegions(selection.skillCdRegions, selection.skillCdLayout);
+  const basePosition =
+    finitePoint(selection.overlayPositions?.skillCdGroup) ??
+    DEFAULT_REGION_POSITION;
+  const baseScale = finiteScale(selection.overlaySizes?.skillCdGroupScale) ?? 1;
+  return normalizeGrids(selection.monitoredSkillIds, raw).map(
+    (grid, index) => ({
+      ...grid,
+      position:
+        finitePoint(raw[index]!.position) ??
+        initialRegionPosition(index, basePosition),
+      scale: finiteScale(raw[index]!.scale) ?? (index === 0 ? baseScale : 1),
+    }),
+  );
+}
+
 export function skillCdRegionIndexOf(
-  regions: readonly SkillCdRegion[],
+  regions: readonly SkillCdLayout[],
   skillId: number,
 ): number {
   return regions.findIndex((region) => region.positions[skillId] !== undefined);
@@ -341,7 +380,7 @@ export type SkillCdChange =
   | {
       ok: true;
       monitoredSkillIds: number[];
-      skillCdRegions: SkillCdRegion[];
+      skillCdRegions: SkillCdContent[];
     }
   | {
       ok: false;
@@ -362,7 +401,7 @@ export function changeSkillCdSelection(
   action: SkillCdAction,
 ): SkillCdChange {
   let ids = skillCdIds(selection.monitoredSkillIds);
-  let regions = normalizeSkillCdRegions(selection);
+  let regions = normalizeSkillCdContent(selection);
   const error = (
     reason: Extract<SkillCdChange, { ok: false }>["reason"],
     skillIds: number[] = [],
@@ -381,13 +420,7 @@ export function changeSkillCdSelection(
       regions.some((region) => region.id === id)
     )
       return error("stale");
-    const last = regions[regions.length - 1]!;
-    regions.push(
-      createDefaultSkillCdRegion(id, {
-        x: last.position.x + REGION_OFFSET,
-        y: last.position.y + REGION_OFFSET,
-      }),
-    );
+    regions.push(createSkillCdContent(id));
     return done();
   }
 
@@ -499,45 +532,4 @@ export function changeSkillCdSelection(
     }
   }
   return done();
-}
-
-/** Overlay drag / resize of one region; the other regions are untouched. */
-export function setSkillCdRegionLayout(
-  selection: SkillCdSelection,
-  regionId: string,
-  patch: { position?: SkillCdPoint; scale?: number },
-): SkillCdRegion[] {
-  return normalizeSkillCdRegions(selection).map((region) =>
-    region.id !== regionId
-      ? region
-      : {
-          ...region,
-          position: patch.position ? { ...patch.position } : region.position,
-          scale:
-            patch.scale === undefined
-              ? region.scale
-              : clampSkillCdRegionScale(patch.scale),
-        },
-  );
-}
-
-export function resetSkillCdRegionPositions(
-  selection: SkillCdSelection,
-): SkillCdRegion[] {
-  return normalizeSkillCdRegions(selection).map((region, index) => ({
-    ...region,
-    position: {
-      x: DEFAULT_REGION_POSITION.x + index * REGION_OFFSET,
-      y: DEFAULT_REGION_POSITION.y + index * REGION_OFFSET,
-    },
-  }));
-}
-
-export function resetSkillCdRegionScales(
-  selection: SkillCdSelection,
-): SkillCdRegion[] {
-  return normalizeSkillCdRegions(selection).map((region) => ({
-    ...region,
-    scale: 1,
-  }));
 }

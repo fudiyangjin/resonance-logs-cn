@@ -11,12 +11,12 @@ import { LOADOUT_PROFILE_FIELDS } from "$lib/loadout-lifecycle";
 import { kindOf } from "./registry";
 import type { ImportReceipt } from "./import-history";
 import { keyIndex } from "./kind";
-import type { ProfileSet } from "./types";
 import { authorLabel } from "./market";
 import type { PlanRow } from "./plan";
 import { readProfileSet } from "./profile-set";
 import {
   buildImportRecord,
+  tracksProfile,
   upsertRecord,
   type ShareImportRecord,
 } from "./imports";
@@ -59,23 +59,18 @@ function presenceIndex(loadout: Loadout) {
     (p) => p.id === loadout.damageProfileId,
   );
   if (!skillProfile || !monsterProfile || !liveProfile || !damage) return null;
-  const set: ProfileSet = {
-    name: loadout.name,
-    linkedTalentStageCfgId: loadout.linkedTalentStageCfgId,
+  return keyIndex({
     skill: skillProfile,
     monster: monsterProfile,
     damage,
     live:
       live.mirroredProfileId === loadout.liveProfileId
-        ? { ...liveProfile, challengeWatch: SETTINGS.challengeWatch.state }
+        ? { challengeWatch: SETTINGS.challengeWatch.state }
         : liveProfile,
     globals: {
       composites: skill.buffComposites ?? [],
-      buffAliases: skill.buffAliases,
-      fontNames: {},
     },
-  };
-  return keyIndex(set);
+  });
 }
 
 const activeRecords = $derived.by(() => {
@@ -97,6 +92,7 @@ const activeRecords = $derived.by(() => {
         return (
           kind &&
           (!item.profileId ||
+            !tracksProfile(kind.id) ||
             item.profileId === target[LOADOUT_PROFILE_FIELDS[kind.domain]]) &&
           keys(kind).has(item.ref.slice(split + 1))
         );
@@ -127,8 +123,7 @@ export function receiptContentPresent(receipt: ImportReceipt) {
       const kind = kindOf(e.ref.kind)!;
       const field = LOADOUT_PROFILE_FIELDS[kind.domain];
       return (
-        (kind.id === "buff.composite" ||
-          receipt.target[field] === loadout[field]) &&
+        (!tracksProfile(kind.id) || receipt.target[field] === loadout[field]) &&
         keys(kind).has(e.ref.key)
       );
     })
@@ -196,7 +191,7 @@ export function recordShareImport(input: {
   });
   for (const row of input.rows) {
     const item = record.items[row.origin];
-    if (item && row.kind !== "buff.composite")
+    if (item && tracksProfile(row.kind))
       item.profileId = loadout[LOADOUT_PROFILE_FIELDS[row.domain]];
   }
   replaceShareImport(record);

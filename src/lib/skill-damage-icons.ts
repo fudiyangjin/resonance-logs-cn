@@ -3,7 +3,7 @@ import talentGroupsRaw from "./config/talent-icon-groups.json";
 import talentNamesZhCN from "./config/talent_icon_names.json";
 import type { AppLocale } from "./i18n/locales";
 import { getClassConfigs } from "./skill-mappings";
-import type { SkillDamageGroup } from "./skill-damage-settings";
+import type { DamageGroupContent } from "./skill-damage-settings";
 
 /** One talent tree section of a class; `stageId` null is the class-wide part. */
 export type TalentIconSection = {
@@ -171,7 +171,7 @@ export function presetIconTitle(path: string, locale: AppLocale): string {
 
 /** Icon plate background with the group's opacity applied to every stop. */
 export function skillDamageIconBackground(
-  group: Pick<SkillDamageGroup, "iconBackground" | "iconBackgroundOpacity">,
+  group: Pick<DamageGroupContent, "iconBackground" | "iconBackgroundOpacity">,
 ): string {
   const paint = group.iconBackground;
   const rgba = (color: string) =>

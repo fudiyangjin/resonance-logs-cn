@@ -11,8 +11,8 @@
   import HudPanel from "../hud-overlay/HudPanel.svelte";
   import { monsterBuffPanelTarget } from "./monster-layout.svelte.js";
 
-  import type { MonsterBuffPanel } from "$lib/monster-buff-panels";
-  let { panel }: { panel: MonsterBuffPanel } = $props();
+  import type { MonsterBuffContent } from "$lib/profile-content";
+  let { panel }: { panel: MonsterBuffContent } = $props();
   const scaffold = $derived(isMonsterLayoutScaffold());
   const sections = $derived(monsterBossSections().get(panel.id) ?? []);
   const style = $derived(monsterPanelStyle(panel));

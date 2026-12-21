@@ -11,11 +11,10 @@
 import type { MessageKey } from "$lib/i18n/index.svelte";
 import type {
   BuffCoverageStyle,
-  CustomPanelGroup,
   CustomPanelStyle,
-  MonsterMonitorConfig,
   TextBuffPanelStyle,
 } from "./settings-store";
+import type { CustomPanelContent, MonsterDataContent } from "./profile-content";
 import { DEFAULT_TEXT_ROW_TRACK, hasBarTrack } from "./hud-text-row";
 
 export type PanelColors = {
@@ -73,7 +72,7 @@ export const MONSTER_PANEL_STYLE_KEYS = {
   entityDuration: "entityDurationPanelStyle",
   monsterSkill: "monsterSkillPanelStyle",
   roster: "rosterPanelStyle",
-} as const satisfies Record<MonsterHudPanel, keyof MonsterMonitorConfig>;
+} as const satisfies Record<MonsterHudPanel, keyof MonsterDataContent>;
 
 export type MonsterPanelStyleKey =
   (typeof MONSTER_PANEL_STYLE_KEYS)[MonsterHudPanel];
@@ -306,19 +305,21 @@ export function matchesPatch(
   );
 }
 
-export type SkillSchemeStyles = {
+export type SkillSchemeStyles<
+  Group extends CustomPanelContent = CustomPanelContent,
+> = {
   textBuffPanelStyle: TextBuffPanelStyle;
   buffCoverageStyle: BuffCoverageStyle;
-  customPanelGroups: CustomPanelGroup[];
+  customPanelGroups: Group[];
   /** Fallback style of groups without their own; only patched if present. */
   customPanelStyle?: CustomPanelStyle | undefined;
 };
 
-export function applySchemeToSkillStyles(
-  styles: SkillSchemeStyles,
+export function applySchemeToSkillStyles<Group extends CustomPanelContent>(
+  styles: SkillSchemeStyles<Group>,
   scheme: HudColorScheme,
-): SkillSchemeStyles {
-  const result: SkillSchemeStyles = {
+): SkillSchemeStyles<Group> {
+  const result: SkillSchemeStyles<Group> = {
     textBuffPanelStyle: {
       ...styles.textBuffPanelStyle,
       ...schemePatch(scheme, "textBuff"),
@@ -342,15 +343,15 @@ export function applySchemeToSkillStyles(
 }
 
 export type MonsterSchemeStyles = Pick<
-  MonsterMonitorConfig,
+  MonsterDataContent,
   MonsterPanelStyleKey
 > &
-  Partial<Pick<MonsterMonitorConfig, "monsterBuffPanels">>;
+  Partial<Pick<MonsterDataContent, "monsterBuffPanels">>;
 
-export function applySchemeToMonsterStyles(
-  styles: MonsterSchemeStyles,
+export function applySchemeToMonsterStyles<T extends MonsterSchemeStyles>(
+  styles: T,
   scheme: HudColorScheme,
-): MonsterSchemeStyles {
+): T {
   const result = { ...styles };
   if (styles.monsterBuffPanels)
     result.monsterBuffPanels = styles.monsterBuffPanels.map((p) => ({

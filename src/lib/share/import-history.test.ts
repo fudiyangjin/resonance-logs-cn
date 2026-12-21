@@ -13,7 +13,8 @@ import { differences, reverseChange } from "./undo-diff";
 import { planImport, resolveSelection } from "./plan";
 import { emptyProfileSet, normalizeProfileSet } from "./profile-set";
 import { richProfileSet, wholeBundle } from "./test-fixtures";
-import { KINDS } from "./registry";
+import { KINDS, kindOf } from "./registry";
+import { itemHash } from "./market";
 import { unpackBundle } from "./unpack";
 import type { ProfileSet } from "./types";
 import type { Loadout } from "$lib/settings-store";
@@ -132,6 +133,67 @@ describe("undoing imports", () => {
     ]);
     expect(undo(two.receipt, two.after).draft).toEqual(one.after);
   });
+  it("scopes placement conflicts to the loadout while content remains shared", () => {
+    const source = richProfileSet();
+    source.skill.overlayPositions.textBuffPanel = { x: 240, y: 618 };
+    const one = install(richProfileSet(), ["layout.skill|"], source);
+    source.skill.overlayPositions.textBuffPanel.x += 25;
+    const two = install(one.after, ["layout.skill|"], source);
+    expect(blockingImports(one.receipt, [two.receipt])).toHaveLength(1);
+    const other = { ...target, id: "other" };
+    expect(
+      blockingImports(one.receipt, [{ ...two.receipt, target: other }]),
+    ).toEqual([]);
+    const rebound = { ...target, skillProfileId: "replacement" };
+    expect(
+      blockingImports(one.receipt, [{ ...two.receipt, target: rebound }]),
+    ).toHaveLength(1);
+    const detached = planUndo(
+      one.receipt,
+      one.after,
+      available,
+      new Set(),
+      false,
+      null,
+    );
+    expect(detached.draft.skill.overlayPositions.textBuffPanel).toEqual({
+      x: 240,
+      y: 618,
+    });
+    const content = install(empty(), ["dbm.skill|3310021"]);
+    source.monster.dbmAliases["3310021"] = "v2";
+    const newer = install(content.after, ["dbm.skill|3310021"], source);
+    expect(
+      blockingImports(content.receipt, [{ ...newer.receipt, target: other }]),
+    ).toHaveLength(1);
+  });
+  it("splits legacy first resource overrides before undoing untouched fields", () => {
+    const before = richProfileSet();
+    const key = "bar:14011:14017";
+    const position = { x: 30, y: 50 };
+    const source = richProfileSet();
+    source.skill.resourceSectionLayouts = { [key]: { position, scale: 1.6 } };
+    const { after, receipt } = install(before, ["layout.skill|"], source);
+    delete receipt.fingerprintVersion;
+    receipt.writes = [
+      {
+        path: ["skill", "resourceSectionLayouts", key],
+        after: { position, scale: 1.6 },
+        owners: ["layout.skill|"],
+      },
+    ];
+    after.skill.resourceSectionLayouts![key] = {
+      position: { x: 32, y: 50 },
+      scale: 1.6,
+      visible: false,
+    };
+    const restored = undo(receipt, after);
+    expect(restored.draft.skill.resourceSectionLayouts![key]).toEqual({
+      position: { x: 32, y: 50 },
+      visible: false,
+    });
+    expect(restored.keptChanges).toBe(1);
+  });
   it("keeps a moved new panel with its dependencies unless removal is selected", () => {
     const original = empty();
     const { receipt, after } = install(original, [
@@ -154,6 +216,60 @@ describe("undoing imports", () => {
       original.monster.dbmAliases,
     );
     expect(undo(receipt, after, true).draft).toEqual(original);
+  });
+  it("keeps a composite buff and its monitor when the imported icon was resized", () => {
+    const { receipt, after } = install(empty(), ["buff.monitor|-101"]);
+    after.skill.overlaySizes.iconBuffSizes[-101] = 56;
+    const retained = undo(receipt, after);
+    expect(retained.moved).toHaveLength(1);
+    expect(retained.draft.skill.monitoredBuffIds).toContain(-101);
+    expect(retained.draft.globals.composites).toEqual(after.globals.composites);
+  });
+  it("undoes pre-split receipts where the panel width was hashed as content", () => {
+    const original = empty();
+    const source = richProfileSet();
+    source.monster.monsterBuffPanels.find(
+      (p) => p.id === "burst",
+    )!.style.rowWidth = 388;
+    const { receipt, after } = install(
+      original,
+      ["panel.custom|panel_a", "monster.buffPanel|burst"],
+      source,
+    );
+    // Reproduce the stored content and placement hashes of an old install.
+    delete receipt.fingerprintVersion;
+    for (const entry of receipt.entries) {
+      const { kind, key } = entry.ref;
+      if (kind !== "panel.custom" && kind !== "monster.buffPanel") continue;
+      const data = kindOf(kind)!.extract(after, key);
+      const content = { ...data };
+      delete content.index;
+      if (kind === "panel.custom") {
+        delete content.position;
+        delete content.scale;
+        expect(content.style.rowWidth).toBe(320);
+        entry.content = itemHash(content);
+        entry.placement = itemHash([data.position, data.scale]);
+      } else {
+        const style = kindOf("monster.buffPanelStyle")!.extract(after, key);
+        expect(style.rowWidth).toBe(388);
+        entry.content = itemHash([content, style]);
+        entry.placement = itemHash([
+          kindOf("layout.monsterBuffPanel")!.extract(after, key),
+        ]);
+      }
+    }
+    expect(undo(receipt, after).draft).toEqual(original);
+    const custom = after.skill.customPanelGroups!.find(
+      (p) => p.id === "panel_a",
+    )!;
+    custom.position = { x: 120, y: 245 };
+    expect(undo(receipt, after).moved).toHaveLength(1);
+    expect(undo(receipt, after, true).draft).toEqual(original);
+    custom.name = "locally renamed";
+    expect(
+      undo(receipt, after, true).draft.skill.customPanelGroups,
+    ).toContainEqual(custom);
   });
   it("preserves an existing panel's edited position while restoring its scale", () => {
     const before = richProfileSet();

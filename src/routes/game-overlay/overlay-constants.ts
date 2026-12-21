@@ -1,5 +1,4 @@
 import type { OverlayPositions, OverlayVisibility } from "$lib/settings-store";
-export { DEFAULT_OVERLAY_SIZES } from "$lib/skill-monitor-normalize";
 
 export const DEFAULT_OVERLAY_POSITIONS: OverlayPositions = {
   skillCdGroup: { x: 40, y: 40 },

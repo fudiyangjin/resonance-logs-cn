@@ -1,11 +1,21 @@
 import {
+  buffCompositeIds,
+  pruneUnknownCompositeRefs,
+  type BuffComposite,
+} from "./buff-composites";
+import {
   SETTINGS,
   createDefaultSkillMonitorProfile,
   createReferenceSkillMonitorProfile,
   generateProfileId,
-  type SkillMonitorProfile,
 } from "$lib/settings-store";
 import { activeLoadout, setLoadoutSkillProfile } from "$lib/loadouts.svelte.js";
+import { skillContent, type SkillProfileContent } from "$lib/profile-content";
+import {
+  copyLayer,
+  pruneCompositeLayouts,
+} from "$lib/hud-layout/layouts.svelte";
+import { reconcileGroups, skillGroups } from "./hud-layout/groups";
 import { pruneSkillProfileAssociations } from "$lib/profile-associations";
 import { getClassConfigs } from "$lib/skill-mappings";
 import {
@@ -18,8 +28,8 @@ import { profileDisplayName } from "$lib/profile-switcher-utils";
 
 /** Name offered for a private copy of `profile` ("… (copy)"). */
 export function skillProfileCopyName(
-  profile: SkillMonitorProfile,
-  profiles: readonly SkillMonitorProfile[],
+  profile: SkillProfileContent,
+  profiles: readonly SkillProfileContent[],
 ): string {
   return t("skillMonitor.profile.copyName", {
     name: profileDisplayName(
@@ -30,17 +40,12 @@ export function skillProfileCopyName(
   });
 }
 
-function resolveActiveIndex(profiles: SkillMonitorProfile[]): number {
+function resolveActiveIndex(profiles: SkillProfileContent[]): number {
   if (profiles.length === 0) return -1;
   const targetId = activeLoadout()?.skillProfileId;
   const index = profiles.findIndex((profile) => profile.id === targetId);
   return index !== -1 ? index : 0;
 }
-
-const _activeProfileIndex = $derived.by(() => {
-  const profiles = SETTINGS.skillMonitor.state.profiles;
-  return Math.max(0, resolveActiveIndex(profiles));
-});
 
 const _activeProfile = $derived.by(() => {
   const profiles = SETTINGS.skillMonitor.state.profiles;
@@ -48,16 +53,7 @@ const _activeProfile = $derived.by(() => {
   return index === -1 ? null : (profiles[index] ?? null);
 });
 
-/**
- * @deprecated Kept only so existing `{#key}` blocks keyed off the active
- * profile keep re-rendering when it changes. Prefer `activeProfile()?.id`
- * for new code.
- */
-export function clampedProfileIndex(): number {
-  return _activeProfileIndex;
-}
-
-export function activeProfile(): SkillMonitorProfile | null {
+export function activeProfile(): SkillProfileContent | null {
   return _activeProfile;
 }
 
@@ -70,8 +66,8 @@ export function renameSkillProfile(id: string, name: string): void {
   );
 }
 
-export function activeProfileOrDefault(): SkillMonitorProfile {
-  return _activeProfile ?? createDefaultSkillMonitorProfile();
+export function activeProfileOrDefault(): SkillProfileContent {
+  return _activeProfile ?? skillContent(createDefaultSkillMonitorProfile());
 }
 
 /** Shared write path for a confirmed class change or a private copy. */
@@ -83,10 +79,11 @@ export function editSkillProfileClass(
   if (!getClassConfigs().some((config) => config.classKey === classKey))
     return false;
   const profiles = SETTINGS.skillMonitor.state.profiles;
+  const source = activeLoadout();
   const next = prepareSkillProfileEdit(
     profiles,
     SETTINGS.loadouts.state.items,
-    activeLoadout()?.id ?? "",
+    source?.id ?? "",
     context,
     classKey,
     SETTINGS.skillMonitor.state.buffComposites,
@@ -101,8 +98,10 @@ export function editSkillProfileClass(
   SETTINGS.skillMonitor.state.profiles = next.profiles;
   if (copyName !== undefined) {
     const linked = next.loadouts.find((item) => item.id === context.loadoutId);
-    if (linked)
+    if (source && linked) {
+      copyLayer(source, linked, "game");
       setLoadoutSkillProfile(context.loadoutId, linked.skillProfileId);
+    }
   }
   return true;
 }
@@ -113,30 +112,53 @@ export function editSkillProfileClass(
  * in the same write — only this profile's, never another loadout's.
  */
 export function updateActiveProfile(
-  updater: (profile: SkillMonitorProfile) => SkillMonitorProfile,
+  updater: (profile: SkillProfileContent) => SkillProfileContent,
   options?: { createDefaultIfEmpty?: boolean },
 ): void {
   const state = SETTINGS.skillMonitor.state;
   const profiles = state.profiles;
   if (profiles.length === 0) {
     if (options?.createDefaultIfEmpty) {
-      state.profiles = [createReferenceSkillMonitorProfile()];
+      state.profiles = [skillContent(createReferenceSkillMonitorProfile())];
     }
     return;
   }
   const index = resolveActiveIndex(profiles);
-  const resolvedIndex = index === -1 ? 0 : index;
-  state.profiles = profiles.map((profile, i) =>
-    i === resolvedIndex
-      ? pruneSkillProfileAssociations(updater(profile), state.buffComposites)
-      : profile,
+  const profile = profiles[index];
+  if (!profile) return;
+  const next = pruneSkillProfileAssociations(
+    updater(profile),
+    state.buffComposites,
   );
+  const owner = activeLoadout();
+  if (owner) reconcileGroups(owner, skillGroups(profile), skillGroups(next));
+  if (profile !== next) state.profiles[index] = next;
 }
 
 /** `updateActiveProfile` for settings pages: an install without any
  * profile gets one to hold the edit. */
 export function editActiveSkillProfile(
-  updater: (profile: SkillMonitorProfile) => SkillMonitorProfile,
+  updater: (profile: SkillProfileContent) => SkillProfileContent,
 ): void {
   updateActiveProfile(updater, { createDefaultIfEmpty: true });
+}
+
+/** Stores `next` and drops from every profile what it no longer
+ * supports: references to removed composites, the voice bindings of
+ * members that left. Profiles are written only when one changed. */
+export function commitComposites(next: BuffComposite[]) {
+  const state = SETTINGS.skillMonitor.state;
+  const ids = buffCompositeIds(next);
+  if (state.buffComposites.some((item) => !ids.has(item.id)))
+    pruneCompositeLayouts(ids);
+  state.buffComposites = next;
+  const profiles = state.profiles.map((profile) =>
+    pruneSkillProfileAssociations(
+      pruneUnknownCompositeRefs(profile, ids),
+      next,
+    ),
+  );
+  if (profiles.some((profile, index) => profile !== state.profiles[index])) {
+    state.profiles = profiles;
+  }
 }

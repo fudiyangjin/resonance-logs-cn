@@ -12,6 +12,8 @@
   } from "$lib/settings-migrations";
   import { commands } from "$lib/bindings";
   import { liveDebugError, liveDebugLog } from "$lib/live-debug";
+  import { getStoreCollectionPath } from "@tauri-store/svelte";
+  import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
   import { onMount } from "svelte";
   import AlertTriangleIcon from "virtual:icons/lucide/triangle-alert";
@@ -70,8 +72,12 @@
     window.location.reload();
   }
 
-  async function openLogDirectory() {
+  async function showDirectory(directory: "logs" | "settings") {
     try {
+      if (directory === "settings") {
+        await revealItemInDir(await getStoreCollectionPath());
+        return;
+      }
       const result = await commands.openLogDir();
       if (result.status === "error") throw new Error(String(result.error));
     } catch (error) {
@@ -229,11 +235,21 @@
         <button
           type="button"
           class="border-border hover:bg-muted/40 flex items-center gap-2 rounded border px-3 py-2 text-sm"
-          onclick={() => void openLogDirectory()}
+          onclick={() => void showDirectory("logs")}
         >
           <FolderOpenIcon class="h-4 w-4" />
           {t("monitoring.recovery.openLogs")}
         </button>
+        {#if windowLabel === "main"}
+          <button
+            type="button"
+            class="border-border hover:bg-muted/40 flex items-center gap-2 rounded border px-3 py-2 text-sm"
+            onclick={() => void showDirectory("settings")}
+          >
+            <FolderOpenIcon class="h-4 w-4" />
+            {t("monitoring.recovery.showSettings")}
+          </button>
+        {/if}
       </div>
     </div>
   </main>

@@ -1,9 +1,6 @@
-import {
-  deepCloneSettings,
-  type Loadout,
-  type SkillMonitorProfile,
-} from "$lib/settings-store";
-import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
+import type { SkillProfileContent } from "$lib/profile-content";
+import { deepCloneSettings, type Loadout } from "$lib/settings-store";
+import { normalizeSkillCdContent } from "$lib/skill-cd-layout";
 import { pruneSkillProfileAssociations } from "$lib/profile-associations";
 import type { CompositeMembers } from "$lib/voice/association";
 
@@ -17,7 +14,7 @@ export type SkillProfileEditContext = {
 };
 
 export function skillProfileClassImpact(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
   loadouts: readonly Loadout[],
 ) {
   return {
@@ -30,7 +27,7 @@ export function skillProfileClassImpact(
 export function matchesSkillProfileEdit(
   context: SkillProfileEditContext,
   loadout: Loadout | null | undefined,
-  profile: SkillMonitorProfile | null | undefined,
+  profile: SkillProfileContent | null | undefined,
 ): boolean {
   return (
     loadout?.id === context.loadoutId &&
@@ -40,17 +37,17 @@ export function matchesSkillProfileEdit(
 }
 
 export function changeSkillProfileClass(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
   classKey: string,
   composites: CompositeMembers,
-): SkillMonitorProfile {
+): SkillProfileContent {
   if (profile.selectedClass === classKey) return profile;
   return pruneSkillProfileAssociations(
     {
       ...profile,
       selectedClass: classKey,
       monitoredSkillIds: [],
-      skillCdRegions: normalizeSkillCdRegions({
+      skillCdRegions: normalizeSkillCdContent({
         ...profile,
         monitoredSkillIds: [],
       }),
@@ -62,7 +59,7 @@ export function changeSkillProfileClass(
 
 export function uniqueSkillProfileCopyName(
   baseName: string,
-  profiles: readonly SkillMonitorProfile[],
+  profiles: readonly SkillProfileContent[],
 ): string {
   const names = new Set(profiles.map((profile) => profile.name));
   let name = baseName;
@@ -73,14 +70,14 @@ export function uniqueSkillProfileCopyName(
 
 /** Prepare both collections before publishing either; stale dialogs do nothing. */
 export function prepareSkillProfileEdit(
-  profiles: readonly SkillMonitorProfile[],
+  profiles: readonly SkillProfileContent[],
   loadouts: readonly Loadout[],
   activeLoadoutId: string,
   context: SkillProfileEditContext,
   classKey: string,
   composites: CompositeMembers,
   copy?: { id: string; name: string },
-): { profiles: SkillMonitorProfile[]; loadouts: Loadout[] } | null {
+): { profiles: SkillProfileContent[]; loadouts: Loadout[] } | null {
   const loadout = loadouts.find((item) => item.id === activeLoadoutId);
   const profile =
     profiles.find((item) => item.id === loadout?.skillProfileId) ?? profiles[0];

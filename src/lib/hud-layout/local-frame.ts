@@ -23,6 +23,7 @@ import {
 import { commands } from "$lib/bindings";
 import { HUD_OVERLAY_LABEL } from "$lib/hud-overlay";
 import { SETTINGS } from "$lib/settings-store";
+import { localLayout, saveLocalLayout } from "./layouts.svelte";
 import { displayId } from "./displays";
 import {
   centreOnCanvas,
@@ -35,13 +36,21 @@ import {
   type StoredLayoutFrame,
 } from "./transform";
 
-export function storedLayoutFrame(): StoredLayoutFrame | null {
-  return SETTINGS.hudLayoutFrame.state.frame ?? null;
+export function storedLayoutFrame(
+  loadoutId?: string,
+): StoredLayoutFrame | null {
+  return localLayout(loadoutId).frame ?? null;
 }
 
 /** `null` forgets it, as before the layout was first lined up. */
-export function rememberLayoutFrame(frame: StoredLayoutFrame | null): void {
-  SETTINGS.hudLayoutFrame.state.frame = frame && { ...frame };
+export function rememberLayoutFrame(
+  frame: StoredLayoutFrame | null,
+  loadoutId?: string,
+): void {
+  saveLocalLayout(
+    { ...localLayout(loadoutId), frame: frame && { ...frame } },
+    loadoutId,
+  );
 }
 
 /** A monitor in physical px, as the HUD viewport keeps it. `scale`: physical
@@ -94,12 +103,16 @@ export function frameOn(
  * another window (sharing, importing); `null` while the game window is not
  * found there. The HUD itself uses its viewport's monitor.
  */
-export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
+export async function currentLayoutFrame(
+  loadoutId = SETTINGS.loadouts.state.activeId,
+): Promise<StoredLayoutFrame | null> {
+  // The visible HUD can only supply a fallback for its own loadout.
+  if (loadoutId !== SETTINGS.loadouts.state.activeId) return null;
   try {
     const hud = await WebviewWindow.getByLabel(HUD_OVERLAY_LABEL);
     if (!hud) return null;
     await SETTINGS.hudDisplayLayout.start();
-    const { multiScreen, baseDisplayId } = SETTINGS.hudDisplayLayout.state;
+    const { multiScreen, baseDisplayId } = localLayout(loadoutId);
     let found: Monitor | null;
     if (multiScreen && baseDisplayId) {
       // The top-left of the spanning window can even lie between screens.
@@ -118,6 +131,7 @@ export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
     const added = window.devicePixelRatio / (scaleFactor > 0 ? scaleFactor : 1);
     const monitor = pageMonitor(found, found.scaleFactor * added);
     const rect = await commands.gameWindowRect();
+    if (loadoutId !== SETTINGS.loadouts.state.activeId) return null;
     return frameOn(monitor, rect ? gameRectOnMonitor(rect, monitor) : null);
   } catch (error) {
     console.error("[hud-layout] failed to read the layout frame", error);
@@ -127,8 +141,10 @@ export async function currentLayoutFrame(): Promise<StoredLayoutFrame | null> {
 
 /** The frame this machine's layout is lined up with, else the current one;
  * `null` when no game window is known. */
-export async function localLayoutFrame(): Promise<StoredLayoutFrame | null> {
-  return storedLayoutFrame() ?? (await currentLayoutFrame());
+export async function localLayoutFrame(
+  loadoutId?: string,
+): Promise<StoredLayoutFrame | null> {
+  return storedLayoutFrame(loadoutId) ?? (await currentLayoutFrame(loadoutId));
 }
 
 /** Moving a share's layout onto this machine: both frames, and the

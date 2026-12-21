@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { frameTransform } from "$lib/hud-layout/transform";
-import {
-  transformDamageProfile,
-  transformMonsterProfile,
-  transformSkillProfile,
-} from "$lib/hud-layout/walk";
-import { normalizeProfileSet } from "./profile-set";
+import { extractPanels } from "$lib/hud-layout/legacy-geometry";
 import { KINDS, kindOf } from "./registry";
-import type { ProfileSet } from "./types";
 import { comparable, richProfileSet, wholeBundle } from "./test-fixtures";
 import { unpackBundle } from "./unpack";
 
@@ -26,29 +20,28 @@ const transform = frameTransform(
   },
 )!;
 
-function walk(set: ProfileSet): ProfileSet {
-  return normalizeProfileSet({
-    ...set,
-    skill: transformSkillProfile(set.skill, transform),
-    monster: transformMonsterProfile(set.monster, transform),
-    damage: transformDamageProfile(set.damage, transform),
-  });
-}
-
 describe("share relayout", () => {
-  it("moves a shared loadout as the local walker moves the profile", () => {
+  it("transforms every portable position and size exactly once", () => {
     const set = richProfileSet();
-    const walked = walk(set);
     const unpacked = unpackBundle(wholeBundle(set), transform);
     expect(unpacked.items.filter((item) => item.status !== "ok")).toEqual([]);
-    expect(comparable(unpacked.source)).toEqual(comparable(walked));
+    const actual = extractPanels(unpacked.source);
+    for (const [id, panel] of Object.entries(extractPanels(set))) {
+      if (panel.position)
+        expect(actual[id]?.position, id).toEqual(
+          transform.point(panel.position),
+        );
+      if (panel.scale)
+        expect(actual[id]?.scale, id).toBe(transform.scale(panel.scale));
+      if (panel.iconSize)
+        expect(actual[id]?.iconSize, id).toBe(transform.icon(panel.iconSize));
+      if (panel.nudge) expect(actual[id]?.nudge, id).toEqual(panel.nudge);
+    }
   });
 
-  // Without the layout items, new containers and icons take their place
-  // from their own item: each must move as the walker moves it.
-  it("moves each item on its own as the walker moves it", () => {
+  it("transforms each item the same way with and without its layout row", () => {
     const set = richProfileSet();
-    const walked = walk(set);
+    const complete = unpackBundle(wholeBundle(set), transform).source;
     const bundle = wholeBundle(set);
     const items = bundle.items.filter(
       (item) => kindOf(item.kind)?.category !== "layout",
@@ -60,7 +53,7 @@ describe("share relayout", () => {
       expect(
         kind.extract(unpacked.source, item.key),
         `${item.kind}|${item.key}`,
-      ).toEqual(kind.extract(walked, item.key));
+      ).toEqual(kind.extract(complete, item.key));
     }
   });
 

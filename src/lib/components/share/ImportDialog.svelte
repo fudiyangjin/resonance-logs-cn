@@ -18,26 +18,52 @@
   import UndoImport from "./UndoImport.svelte";
   import { importHistory } from "$lib/share/history";
   import { commands, type MarketListing } from "$lib/bindings";
-  import { frameLabel, localLayoutFrame } from "$lib/hud-layout/local-frame";
+  import { currentLayoutFrame, frameLabel } from "$lib/hud-layout/local-frame";
   import { getLocale, t } from "$lib/i18n/index.svelte";
   import { loadoutsSharingProfiles } from "$lib/loadout-lifecycle";
-  import { activeLoadout, findLoadout, listLoadouts } from "$lib/loadouts.svelte.js";
-  import { isHudEditActive, toggleHudEditing } from "$lib/overlay-window-visibility.svelte";
-  import { isMonsterPanelPresentation } from "$lib/share/types";
-  import { applyPlan, countVoiceBindings, unappliedRows, writesMovedPlacement } from "$lib/share/apply";
-  import type { ImportTarget } from "$lib/share/commit";
-  import { monsterPanelConflicts, defaultSelectionOf, resolveSelection, type ImportPlan } from "$lib/share/plan";
   import {
+    activeLoadout,
+    findLoadout,
+    listLoadouts,
+  } from "$lib/loadouts.svelte.js";
+  import {
+    isHudEditActive,
+    toggleHudEditing,
+  } from "$lib/overlay-window-visibility.svelte";
+  import { isMonsterPanelPresentation } from "$lib/share/types";
+  import {
+    applyPlan,
+    countVoiceBindings,
+    unappliedRows,
+    writesMovedPlacement,
+  } from "$lib/share/apply";
+  import { changedParts, type ImportTarget } from "$lib/share/commit";
+  import {
+    monsterPanelConflicts,
+    defaultSelectionOf,
+    resolveSelection,
+    type ImportPlan,
+  } from "$lib/share/plan";
+  import {
+    forTargetFrame,
     openBundle,
     planFor,
     runImport,
+    targetIdentity,
     type ImportOutcome,
     type OpenedBundle,
     type OpenedShare,
   } from "$lib/share/session";
   import { buildTree, planItems } from "$lib/share/tree";
-  import { localEdits, updateSelection, type ShareImportRecord } from "$lib/share/imports";
-  import { findShareImport, recordShareImport } from "$lib/share/imports.svelte";
+  import {
+    localEdits,
+    updateSelection,
+    type ShareImportRecord,
+  } from "$lib/share/imports";
+  import {
+    findShareImport,
+    recordShareImport,
+  } from "$lib/share/imports.svelte";
 
   let {
     open = $bindable(false),
@@ -59,12 +85,15 @@
   type Stage = "source" | "plan" | "done";
   let stage = $state<Stage>("source");
   let pasted = $state("");
-  let opened = $state.raw<OpenedBundle | null>(null);
+  let source = $state.raw<OpenedBundle | null>(null);
   let targetMode = $state<"current" | "other" | "new">("current");
   let otherId = $state("");
   let useAuthorAudio = $state(true);
   let outcome = $state.raw<ImportOutcome | null>(null);
-  const undone = $derived(outcome && importHistory().some((r) => r.id === outcome?.historyId && r.undone));
+  const undone = $derived(
+    outcome &&
+      importHistory().some((r) => r.id === outcome?.historyId && r.undone),
+  );
   /** Voice bindings the import wrote, counted before the plan changes. */
   let doneVoice = $state(0);
   /** The import wrote positions moved onto this machine's game window. */
@@ -82,78 +111,124 @@
     return id ? { mode: "merge", loadoutId: id } : null;
   });
   /** Which loadout the import goes into (`new` for a new one). */
-  const targetKey = $derived(target ? (target.mode === "new" ? "new" : target.loadoutId) : null);
+  const targetKey = $derived(target ? targetIdentity(target) : null);
+  const opened = $derived(
+    source && target ? forTargetFrame(source, target) : source,
+  );
   /** The earlier import of this share into the target loadout. */
   const updating = $derived(
-    fromShare && target?.mode === "merge" ? findShareImport(fromShare.id, target.loadoutId) : null,
+    fromShare && target?.mode === "merge"
+      ? findShareImport(fromShare.id, target.loadoutId)
+      : null,
   );
-  const plan = $derived.by<ImportPlan | null>(() => (opened && target ? planFor(opened, target, updating) : null));
+  const plan = $derived.by<ImportPlan | null>(() =>
+    opened && target ? planFor(opened, target, updating) : null,
+  );
   /** Each bundle and target starts from its own defaults: they differ between
    * merging and a new loadout, and per loadout once a share went into it.
    * Picking items overrides it until the bundle or the target changes. */
   let selected = $derived.by<Set<string>>(() => {
-    void opened;
+    void source;
     void targetKey;
     return untrack(() => {
       if (!plan || !opened) return new Set();
-      return updating ? updateSelection(plan, opened.read.bundle, updating) : defaultSelectionOf(plan);
+      return updating
+        ? updateSelection(plan, opened.read.bundle, updating)
+        : defaultSelectionOf(plan);
     });
   });
   const resolved = $derived(plan ? resolveSelection(plan, selected) : null);
   let adoptedMonsterBuffs = $derived.by<Set<string>>(() => {
-    void opened;
+    void source;
     void targetKey;
     return new Set();
   });
   function chooseAuthorGroup(key: string, checked: boolean) {
     adoptedMonsterBuffs = checked
       ? new Set([...adoptedMonsterBuffs, key])
-      : new Set([...adoptedMonsterBuffs].filter(item => item !== key));
+      : new Set([...adoptedMonsterBuffs].filter((item) => item !== key));
   }
-  const panelConflicts = $derived(plan && resolved ? monsterPanelConflicts(plan, resolved.rows) : []);
+  const panelConflicts = $derived(
+    plan && resolved ? monsterPanelConflicts(plan, resolved.rows) : [],
+  );
   /** Dry-run the same choices as the commit to explain skipped items. */
-  const unfit = $derived.by(() => {
-    if (!plan || !resolved) return new Set<string>();
-    const draft = applyPlan(plan, resolved.rows, {
+  const draft = $derived.by(() => {
+    if (!plan || !resolved) return null;
+    return applyPlan(plan, resolved.rows, {
       adoptedMonsterBuffs,
       useAuthorAudio: false,
       clipPhraseIds: null,
       resolveFontId: (id) => id,
     });
-    return new Set(unappliedRows(plan, resolved.rows, draft).map((row) => row.origin));
   });
-  const missingPanels = $derived((resolved?.rows ?? []).filter(row => unfit.has(row.origin) && isMonsterPanelPresentation(row.kind)).length);
-  const edited = $derived(plan && updating ? localEdits(plan, updating) : new Set<string>());
-  const restoreRows = $derived(resolved?.rows.filter((r) => resolved.auto.has(r.origin) && edited.has(r.origin)) ?? []);
+  const unfit = $derived.by(() => {
+    if (!plan || !resolved || !draft) return new Set<string>();
+    return new Set(
+      unappliedRows(plan, resolved.rows, draft).map((row) => row.origin),
+    );
+  });
+  const missingPanels = $derived(
+    (resolved?.rows ?? []).filter(
+      (row) => unfit.has(row.origin) && isMonsterPanelPresentation(row.kind),
+    ).length,
+  );
+  const edited = $derived(
+    plan && updating ? localEdits(plan, updating) : new Set<string>(),
+  );
+  const restoreRows = $derived(
+    resolved?.rows.filter(
+      (r) => resolved.auto.has(r.origin) && edited.has(r.origin),
+    ) ?? [],
+  );
   let restoreDeps = $derived.by<string[]>(() => {
     void targetKey;
     void selected;
     return [];
   });
   function confirmRestore(origin: string, checked: boolean) {
-    restoreDeps = checked ? [...restoreDeps, origin] : restoreDeps.filter((id) => id !== origin);
+    restoreDeps = checked
+      ? [...restoreDeps, origin]
+      : restoreDeps.filter((id) => id !== origin);
   }
   /** Loadouts sharing a profile the selected items change: merging changes them too. */
   const sharedWith = $derived.by(() => {
-    const loadout = target?.mode === "merge" ? findLoadout(target.loadoutId) : undefined;
-    if (!loadout || !resolved) return "";
-    const parts = resolved.rows.map((row) => row.domain);
-    const names = loadoutsSharingProfiles(loadout, parts, loadouts).map((item) => item.name);
-    return names.length > 0 ? new Intl.ListFormat(getLocale()).format(names) : "";
+    const loadout =
+      target?.mode === "merge" ? findLoadout(target.loadoutId) : undefined;
+    if (!loadout || !plan || !draft) return "";
+    const parts = changedParts(plan.target, draft);
+    const names = loadoutsSharingProfiles(loadout, parts, loadouts).map(
+      (item) => item.name,
+    );
+    return names.length > 0
+      ? new Intl.ListFormat(getLocale()).format(names)
+      : "";
   });
   const sections = $derived(
     plan
       ? buildTree(
           planItems(plan.rows).map((item) => {
             if (unfit.has(item.id)) {
-              const reason = isMonsterPanelPresentation(item.kind) ? "monsterBuffPanel.missingTarget" : "share.import.unfit";
+              const reason = isMonsterPanelPresentation(item.kind)
+                ? "monsterBuffPanel.missingTarget"
+                : "share.import.unfit";
               return { ...item, warning: t(reason) };
             }
-            if (edited.has(item.id) && item.kind === "monster.buffPanel" && !selected.has(item.id)) {
+            if (
+              edited.has(item.id) &&
+              item.kind === "monster.buffPanel" &&
+              !selected.has(item.id)
+            ) {
               return { ...item, warning: t("monsterBuffPanel.localEdit") };
             }
             if (edited.has(item.id)) {
-              return { ...item, warning: t(selected.has(item.id) || resolved?.auto.has(item.id) ? "share.market.imported.localEdit" : "share.history.localKept") };
+              return {
+                ...item,
+                warning: t(
+                  selected.has(item.id) || resolved?.auto.has(item.id)
+                    ? "share.market.imported.localEdit"
+                    : "share.history.localKept",
+                ),
+              };
             }
             return item;
           }),
@@ -166,7 +241,8 @@
       added: rows.filter((row) => row.state === "new").length,
       replaced: rows.filter((row) => row.state === "differs").length,
       voice: plan ? countVoiceBindings(plan, rows) : 0,
-      unsupported: plan?.rows.filter((row) => row.state === "unsupported").length ?? 0,
+      unsupported:
+        plan?.rows.filter((row) => row.state === "unsupported").length ?? 0,
       invalid: plan?.rows.filter((row) => row.state === "invalid").length ?? 0,
     };
   });
@@ -174,7 +250,10 @@
   /** The author's layout was moved onto this machine's game window, and the
    * selection writes some of it (a layout item, or panels the target lacks). */
   const relayout = $derived(
-    opened?.relayout && plan && resolved && writesMovedPlacement(plan, opened.unpacked.moved, resolved.rows)
+    opened?.relayout &&
+      plan &&
+      resolved &&
+      writesMovedPlacement(plan, opened.unpacked.moved, resolved.rows)
       ? opened.relayout
       : null,
   );
@@ -182,7 +261,7 @@
   function reset() {
     stage = "source";
     pasted = "";
-    opened = null;
+    source = null;
     outcome = null;
     doneRelayout = false;
     busy = false;
@@ -199,7 +278,7 @@
   async function read(text: string) {
     busy = true;
     try {
-      const result = openBundle(text, "inline", await localLayoutFrame());
+      const result = openBundle(text, "inline", await currentLayoutFrame());
       if (!("unpacked" in result)) {
         toast.error(t(`share.import.error.${result.error}`), {
           description: result.issues.slice(0, 3).join("\n"),
@@ -213,7 +292,7 @@
   }
 
   function accept(result: OpenedBundle, listing: MarketListing | null) {
-    opened = result;
+    source = result;
     fromShare = listing;
     targetMode = result.read.bundle.meta.whole ? "new" : "current";
     otherId = loadouts.find((item) => item.id !== current?.id)?.id ?? "";
@@ -245,19 +324,31 @@
    * "update available" stops showing; the loadout and its items stay. */
   function skipVersion() {
     if (!fromShare || !opened || target?.mode !== "merge") return;
-    recordShareImport({ listing: fromShare, rows: [], bundle: opened.read.bundle, loadoutId: target.loadoutId });
+    recordShareImport({
+      listing: fromShare,
+      rows: [],
+      bundle: opened.read.bundle,
+      loadoutId: target.loadoutId,
+    });
     toast.success(t("share.import.skipped", { rev: fromShare.rev }));
     open = false;
   }
 
   async function doImport() {
     if (!plan || !target || !opened) return;
+    const bundle = opened;
     busy = true;
     try {
       doneVoice = counts.voice;
       const result = await runImport({
-        opened, target, selected, adoptedMonsterBuffs, useAuthorAudio,
-        record: updating, listing: fromShare, restoreDeps: new Set(restoreDeps),
+        opened: bundle,
+        target,
+        selected,
+        adoptedMonsterBuffs,
+        useAuthorAudio,
+        record: updating,
+        listing: fromShare,
+        restoreDeps: new Set(restoreDeps),
       });
       if (!result) {
         toast.error(t("share.import.failed"));
@@ -265,11 +356,15 @@
       }
       outcome = result;
       if (!result.saved) toast.warning(t("share.history.saveFailed"));
-      doneRelayout = opened.relayout !== null && writesMovedPlacement(result.plan, opened.unpacked.moved, result.rows);
+      doneRelayout =
+        bundle.relayout !== null &&
+        writesMovedPlacement(result.plan, bundle.unpacked.moved, result.rows);
       stage = "done";
       if (fromShare) {
         // Best effort: a failed count must not look like a failed import.
-        void commands.marketRecordImport(fromShare.id, fromShare.rev).catch(() => {});
+        void commands
+          .marketRecordImport(fromShare.id, fromShare.rev)
+          .catch(() => {});
       }
     } catch (error) {
       console.error("[share] import failed", error);
@@ -306,13 +401,17 @@
           : t("share.import.title")}
       </Dialog.Title>
       {#if opened && stage === "plan" && opened.read.bundle.meta.description}
-        <Dialog.Description>{opened.read.bundle.meta.description}</Dialog.Description>
+        <Dialog.Description
+          >{opened.read.bundle.meta.description}</Dialog.Description
+        >
       {/if}
     </Dialog.Header>
 
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
       {#if stage === "source" && share}
-        <p class="text-muted-foreground text-sm">{t("share.market.detail.loading")}</p>
+        <p class="text-muted-foreground text-sm">
+          {t("share.market.detail.loading")}
+        </p>
       {:else if stage === "source"}
         <input
           bind:this={fileInput}
@@ -321,7 +420,11 @@
           class="hidden"
           onchange={pickFile}
         />
-        <Button variant="outline" disabled={busy} onclick={() => fileInput?.click()}>
+        <Button
+          variant="outline"
+          disabled={busy}
+          onclick={() => fileInput?.click()}
+        >
           {t("share.import.pickFile")}
         </Button>
         <label class="text-muted-foreground flex flex-col gap-1 text-xs">
@@ -334,10 +437,14 @@
         </label>
       {:else if stage === "plan" && opened}
         {#if opened.read.legacy}
-          <p class="text-muted-foreground text-xs">{t("share.import.legacy")}</p>
+          <p class="text-muted-foreground text-xs">
+            {t("share.import.legacy")}
+          </p>
         {/if}
         <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <legend class="text-muted-foreground mb-1 text-xs">{t("share.import.target")}</legend>
+          <legend class="text-muted-foreground mb-1 text-xs"
+            >{t("share.import.target")}</legend
+          >
           <label class="flex items-center gap-1.5">
             <input
               type="radio"
@@ -377,6 +484,11 @@
             </label>
           {/if}
         </fieldset>
+        {#if target?.mode === "merge" && plan?.rows.some((row) => row.category === "layout" && row.selectable)}
+          <p class="text-muted-foreground text-xs">
+            {t("share.import.keepLayout")}
+          </p>
+        {/if}
         {#if sharedWith}
           <p class="text-xs text-amber-400">
             {t("share.import.sharedWith", { names: sharedWith })}
@@ -384,24 +496,44 @@
         {/if}
         {#if relayout}
           <p class="text-muted-foreground flex items-start gap-1.5 text-xs">
-            <MonitorIcon class="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <MonitorIcon
+              class="mt-px h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            />
             <span>
-              {t("share.import.relayout", { from: frameLabel(relayout.from), to: frameLabel(relayout.to) })}
+              {t("share.import.relayout", {
+                from: frameLabel(relayout.from),
+                to: frameLabel(relayout.to),
+              })}
             </span>
           </p>
         {/if}
 
         {#if hasAudio}
-          <fieldset class="border-border/60 flex flex-wrap gap-x-4 gap-y-1 rounded border p-2.5 text-sm">
+          <fieldset
+            class="border-border/60 flex flex-wrap gap-x-4 gap-y-1 rounded border p-2.5 text-sm"
+          >
             <legend class="text-muted-foreground px-1 text-xs">
-              {t("share.import.audio", { count: opened.read.bundle.assets.length })}
+              {t("share.import.audio", {
+                count: opened.read.bundle.assets.length,
+              })}
             </legend>
             <label class="flex items-center gap-1.5">
-              <input type="radio" class="accent-primary" checked={useAuthorAudio} onchange={() => (useAuthorAudio = true)} />
+              <input
+                type="radio"
+                class="accent-primary"
+                checked={useAuthorAudio}
+                onchange={() => (useAuthorAudio = true)}
+              />
               {t("share.import.audioAuthor")}
             </label>
             <label class="flex items-center gap-1.5">
-              <input type="radio" class="accent-primary" checked={!useAuthorAudio} onchange={() => (useAuthorAudio = false)} />
+              <input
+                type="radio"
+                class="accent-primary"
+                checked={!useAuthorAudio}
+                onchange={() => (useAuthorAudio = false)}
+              />
               {t("share.import.audioMine")}
             </label>
           </fieldset>
@@ -411,55 +543,94 @@
           {#if panelConflicts.length}
             <fieldset class="border-border rounded-md border p-3 text-sm">
               <legend>{t("monsterBuffPanel.adopt")}</legend>
-              <p class="text-muted-foreground mb-2">{t("monsterBuffPanel.conflicts")}</p>
+              <p class="text-muted-foreground mb-2">
+                {t("monsterBuffPanel.conflicts")}
+              </p>
               {#each panelConflicts as conflict (conflict.key)}
                 <label class="flex items-center gap-2 py-1">
-                  <input type="checkbox" checked={adoptedMonsterBuffs.has(conflict.key)} onchange={(event) => chooseAuthorGroup(conflict.key, event.currentTarget.checked)} />
-                  {conflict.name} · {conflict.from || t("monsterBuffPanel.default")} → {conflict.to}
+                  <input
+                    type="checkbox"
+                    checked={adoptedMonsterBuffs.has(conflict.key)}
+                    onchange={(event) =>
+                      chooseAuthorGroup(
+                        conflict.key,
+                        event.currentTarget.checked,
+                      )}
+                  />
+                  {conflict.name} · {conflict.from ||
+                    t("monsterBuffPanel.default")} → {conflict.to}
                 </label>
               {/each}
             </fieldset>
           {/if}
-          <ItemTree {sections} {selected} auto={resolved?.auto ?? new Set()} onchange={changeSelection} />
+          <ItemTree
+            {sections}
+            {selected}
+            auto={resolved?.auto ?? new Set()}
+            onchange={changeSelection}
+          />
           {#each restoreRows as row (row.origin)}
             <label class="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={restoreDeps.includes(row.origin)}
-                onchange={(e) => confirmRestore(row.origin, e.currentTarget.checked)} />
+              <input
+                type="checkbox"
+                checked={restoreDeps.includes(row.origin)}
+                onchange={(e) =>
+                  confirmRestore(row.origin, e.currentTarget.checked)}
+              />
               {t("share.history.restoreDep", { name: row.title })}
             </label>
           {/each}
         {/if}
         {#if counts.unsupported > 0}
-          <p class="text-xs text-amber-400">{t("share.import.unsupported", { count: counts.unsupported })}</p>
+          <p class="text-xs text-amber-400">
+            {t("share.import.unsupported", { count: counts.unsupported })}
+          </p>
         {/if}
         {#if counts.invalid > 0}
-          <p class="text-xs text-amber-400">{t("share.import.invalid", { count: counts.invalid })}</p>
+          <p class="text-xs text-amber-400">
+            {t("share.import.invalid", { count: counts.invalid })}
+          </p>
         {/if}
         {#if missingPanels > 0}
-          <p class="text-xs text-amber-400">{t("monsterBuffPanel.missingTarget")}</p>
+          <p class="text-xs text-amber-400">
+            {t("monsterBuffPanel.missingTarget")}
+          </p>
         {/if}
         {#if unfit.size > missingPanels}
-          <p class="text-xs text-amber-400">{t("share.import.unfitCount", { count: unfit.size - missingPanels })}</p>
+          <p class="text-xs text-amber-400">
+            {t("share.import.unfitCount", {
+              count: unfit.size - missingPanels,
+            })}
+          </p>
         {/if}
       {:else if stage === "done" && outcome}
         {#if !undone}
-        <div class="space-y-2 text-sm">
-          <p class="text-foreground">
-            {t("share.done.summary", { added: outcome.added, replaced: outcome.replaced })}
-          </p>
-          {#if doneRelayout}
-            <p class="text-muted-foreground">{t("share.done.relayout")}</p>
-          {/if}
-          {#if doneVoice > 0}
-            <p class="text-muted-foreground">{t("share.done.voice", { count: doneVoice })}</p>
-          {/if}
-          {#if outcome.skipped > 0}
-            <p class="text-amber-400">{t("share.done.skipped", { count: outcome.skipped })}</p>
-          {/if}
-          {#if outcome.failedClips > 0}
-            <p class="text-amber-400">{t("share.done.failedClips", { count: outcome.failedClips })}</p>
-          {/if}
-        </div>
+          <div class="space-y-2 text-sm">
+            <p class="text-foreground">
+              {t("share.done.summary", {
+                added: outcome.added,
+                replaced: outcome.replaced,
+              })}
+            </p>
+            {#if doneRelayout}
+              <p class="text-muted-foreground">{t("share.done.relayout")}</p>
+            {/if}
+            {#if doneVoice > 0}
+              <p class="text-muted-foreground">
+                {t("share.done.voice", { count: doneVoice })}
+              </p>
+            {/if}
+            {#if outcome.skipped > 0}
+              <p class="text-amber-400">
+                {t("share.done.skipped", { count: outcome.skipped })}
+              </p>
+            {/if}
+            {#if outcome.failedClips > 0}
+              <p class="text-amber-400">
+                {t("share.done.failedClips", { count: outcome.failedClips })}
+              </p>
+            {/if}
+          </div>
         {/if}
         <UndoImport id={outcome.historyId} />
       {/if}
@@ -472,20 +643,32 @@
         </Button>
       {:else if stage === "plan"}
         <span class="text-muted-foreground mr-auto self-center text-xs">
-          {t("share.import.counts", { added: counts.added, replaced: counts.replaced, voice: counts.voice })}
+          {t("share.import.counts", {
+            added: counts.added,
+            replaced: counts.replaced,
+            voice: counts.voice,
+          })}
         </span>
         {#if updating && fromShare && (resolved?.rows.length ?? 0) === 0}
           <Button disabled={busy} onclick={skipVersion}>
             {t("share.import.skipVersion", { rev: fromShare.rev })}
           </Button>
         {:else}
-          <Button disabled={busy || !plan || (resolved?.rows.length ?? 0) === 0 || restoreRows.some((r) => !restoreDeps.includes(r.origin))} onclick={doImport}>
+          <Button
+            disabled={busy ||
+              !plan ||
+              (resolved?.rows.length ?? 0) === 0 ||
+              restoreRows.some((r) => !restoreDeps.includes(r.origin))}
+            onclick={doImport}
+          >
             {t("share.import.confirm")}
           </Button>
         {/if}
       {:else if stage === "done"}
         {#if !undone && doneRelayout && outcome?.loadoutId === current?.id}
-          <Button variant="outline" onclick={viewLayout}>{t("share.done.viewLayout")}</Button>
+          <Button variant="outline" onclick={viewLayout}
+            >{t("share.done.viewLayout")}</Button
+          >
         {/if}
         {#if !undone && doneVoice > 0}
           <Button

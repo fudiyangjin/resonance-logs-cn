@@ -4,6 +4,11 @@
   slot sits in one panel at most.
 -->
 <script lang="ts">
+  import type {
+    CustomPanelContent,
+    SkillProfileContent,
+  } from "$lib/profile-content";
+
   import { onMount } from "svelte";
   import ChevronDownIcon from "virtual:icons/lucide/chevron-down";
   import CirclePlusIcon from "virtual:icons/lucide/circle-plus";
@@ -49,15 +54,12 @@
   } from "$lib/custom-panel-edits";
   import {
     canShowCounterRings,
-    ensureCustomPanelGroups,
+    ensureCustomPanelContent,
   } from "$lib/custom-panel-utils";
   import { t } from "$lib/i18n/index.svelte";
   import {
     ensureOverlayTextStyle,
-    type CustomPanelGroup,
-    type CustomPanelStyle,
     type InlineBuffEntry,
-    type SkillMonitorProfile,
     type UserCounterRule,
   } from "$lib/settings-store";
   import {
@@ -79,7 +81,7 @@
   import CounterRuleEditor from "./counter-rule-editor.svelte";
 
   const profile = $derived(activeProfileOrDefault());
-  const groups = $derived(ensureCustomPanelGroups(profile));
+  const groups = $derived(ensureCustomPanelContent(profile));
   const presetRules = $derived(getCounterRules());
   const userRules = $derived(ensureUserCounterRules(profile.userCounterRules));
   const allRules = $derived([
@@ -112,7 +114,7 @@
   let editingRuleId = $state<number | "new" | null>(null);
   let pendingRuleDelete = $state<UserCounterRule | null>(null);
   let confirmRuleDelete = $state(false);
-  let pendingGroupDelete = $state<CustomPanelGroup | null>(null);
+  let pendingGroupDelete = $state<CustomPanelContent | null>(null);
   let confirmGroupDelete = $state(false);
   let voiceOpen = $state<string[]>([]);
   let factorSlotSearch = $state("");
@@ -126,18 +128,18 @@
     });
   });
 
-  function edit(update: (profile: SkillMonitorProfile) => SkillMonitorProfile) {
+  function edit(update: (profile: SkillProfileContent) => SkillProfileContent) {
     editActiveSkillProfile(update);
   }
 
-  function panelName(group: CustomPanelGroup, index: number): string {
+  function panelName(group: CustomPanelContent, index: number): string {
     return (
       group.name.trim() ||
       t("skillMonitor.defaults.customPanelGroupName", { index: index + 1 })
     );
   }
 
-  function kindLabel(group: CustomPanelGroup): string {
+  function kindLabel(group: CustomPanelContent): string {
     if (group.kind !== "seasonCultivateFactor") {
       return group.appearance === "ring"
         ? t("skillMonitor.customPanel.kind.ring")
@@ -148,10 +150,10 @@
       : t("skillMonitor.customPanel.kind.factor");
   }
 
-  function addGroup(kind: CustomPanelGroup["kind"]) {
+  function addGroup(kind: CustomPanelContent["kind"]) {
     const before = new Set(groups.map((group) => group.id));
     edit((current) => addCustomPanelGroup(current, kind));
-    const added = ensureCustomPanelGroups(activeProfileOrDefault()).find(
+    const added = ensureCustomPanelContent(activeProfileOrDefault()).find(
       (group) => !before.has(group.id),
     );
     if (added) selectedId = added.id;
@@ -200,13 +202,13 @@
   ) {
     edit((current) => moveCounterToPanel(current, from, entry.id, to));
     const target = findPanelOf(
-      ensureCustomPanelGroups(activeProfileOrDefault()),
+      ensureCustomPanelContent(activeProfileOrDefault()),
       entry,
     );
     if (target) selectedId = target.id;
   }
 
-  function setStyle(patch: Partial<CustomPanelStyle>) {
+  function setStyle(patch: Partial<CustomPanelContent["style"]>) {
     if (!selected) return;
     const { id, style } = selected;
     edit((current) =>
@@ -829,6 +831,7 @@
   {#key selected.id}
     <PanelStyleSection
       style={selected.style}
+      layoutId={isRing ? undefined : `game:customPanel:${selected.id}`}
       {base}
       onchange={setStyle}
       fields={isRing ? ["fontSize", "columnGap"] : TEXT_ROW_FIELDS}

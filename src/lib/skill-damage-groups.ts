@@ -14,7 +14,7 @@ import {
   sumSimultaneousSkillHits,
   withSkillDamageTargetCounts,
 } from "./skill-damage-display";
-import type { SkillDamageGroup } from "./skill-damage-settings";
+import type { DamageGroupContent } from "./skill-damage-settings";
 
 export type SkillDamageRow = {
   /** Unique per group and hit; stable for keyed rendering. */
@@ -40,7 +40,7 @@ export type SkillDamageRow = {
 /** Rows for hits not seen before, in arrival order, across enabled groups. */
 export function buildSkillDamageRows(
   hits: readonly SkillDamageHitState[],
-  groups: readonly SkillDamageGroup[],
+  groups: readonly DamageGroupContent[],
 ): SkillDamageRow[] {
   return groups.flatMap((group) => {
     if (!group.enabled || group.displayMode === "continuous") return [];
@@ -91,7 +91,7 @@ export function buildSkillDamageRows(
 export function mergeSkillDamageRows(
   existing: readonly SkillDamageRow[],
   added: readonly SkillDamageRow[],
-  groups: readonly SkillDamageGroup[],
+  groups: readonly DamageGroupContent[],
   nowMs: number,
 ): SkillDamageRow[] {
   const groupById = new Map(groups.map((group) => [group.id, group]));

@@ -4,6 +4,7 @@
  */
 import { clone, keyIndex, pickFields } from "./kind";
 import { OrderBook } from "./order-book";
+import { mergePlacement } from "./placement";
 import {
   monsterPanelConflicts,
   rowData,
@@ -27,6 +28,25 @@ export type ApplyOptions = {
    * restored here) keeps it; any other phrase binding reads the name. */
   localPhrases?: ReadonlySet<string>;
 };
+
+/** Categories are monitored by skill.options but placed by layout.skill.
+ * Only a first addition can take the author's icon without selecting layout. */
+function newCategoryIcons(plan: ImportPlan) {
+  if (plan.mode !== "merge" || !plan.bundleData.has("layout.skill|")) return [];
+  const local = plan.target.skill;
+  const source = plan.source.skill;
+  return (source.monitoredBuffCategories ?? []).flatMap((key) => {
+    if (
+      local.monitoredBuffCategories?.includes(key) ||
+      local.overlayPositions.categoryIconPositions?.[key] ||
+      local.overlaySizes.categoryIconSizes?.[key] !== undefined
+    )
+      return [];
+    const position = source.overlayPositions.categoryIconPositions?.[key];
+    const size = source.overlaySizes.categoryIconSizes?.[key];
+    return position || size !== undefined ? [{ key, position, size }] : [];
+  });
+}
 
 export function applyPlan(
   plan: ImportPlan,
@@ -71,11 +91,24 @@ export function applyPlan(
         ...pickFields(kind.extract(draft, key), kind.placement),
       };
     }
-    const apply = (set: ProfileSet) => kind.apply(set, key, data, ctx);
+    const apply = (set: ProfileSet) => {
+      kind.apply(set, key, data, ctx);
+      if (row.kind === "skill.options" && !ctx.importing.has("layout.skill|")) {
+        const { overlayPositions, overlaySizes } = set.skill;
+        for (const { key, position, size } of newCategoryIcons(plan)) {
+          if (position)
+            (overlayPositions.categoryIconPositions ??= {})[key] = {
+              ...position,
+            };
+          if (size !== undefined)
+            (overlaySizes.categoryIconSizes ??= {})[key] = size;
+        }
+      }
+    };
     if (options.trace) options.trace.apply(draft, row, apply);
     else apply(draft);
   }
-  return normalizeProfileSet(draft);
+  return mergePlacement(plan, rows, normalizeProfileSet(draft));
 }
 
 /** Rows `result` did not take (in full): their list was full, e.g. monitored
@@ -109,9 +142,32 @@ export function writesMovedPlacement(
 ): boolean {
   if (moved.size === 0) return false;
   const had = keyIndex(plan.target);
+  const selected = new Set(
+    rows.filter((row) => row.selectable).map((row) => row.origin),
+  );
+  if (
+    selected.has("skill.options|") &&
+    moved.has("layout.skill|") &&
+    newCategoryIcons(plan).length
+  )
+    return true;
+  if (
+    plan.placement.some(
+      ({ item, layout, differs }) =>
+        differs && selected.has(layout) && moved.has(item),
+    )
+  )
+    return true;
   return rows.some((row) => {
     const kind = kindOf(row.kind);
     if (!kind || !row.selectable || !moved.has(row.origin)) return false;
+    if (
+      plan.mode === "merge" &&
+      (row.kind === "skill.options" || row.kind === "skill.resources")
+    )
+      return plan.placement.some(
+        ({ item, local, author }) => item === row.origin && !local && author,
+      );
     return !kind.placement || !had(kind).has(row.ref.key);
   });
 }

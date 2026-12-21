@@ -358,14 +358,18 @@ describe("monitoring settings reconciliation", () => {
       columnGap: 30,
     };
     const repaired = reconcileMonitoringState(state);
-    expect(repaired.skillMonitor.profiles[0]!.textBuffPanelStyle).toMatchObject(
-      { rowWidth: 360, columnGap: 12 },
-    );
-    expect(repaired.monsterMonitor.bossDbmPanelStyle).toMatchObject({
-      rowWidth: 360,
-      columnGap: 12,
-    });
-    expect(repaired.monsterMonitor.hatePanelStyle.rowWidth).toBeUndefined();
+    const panels =
+      repaired.loadouts.layoutsById[repaired.loadouts.activeId]!.panels;
+    expect(panels["game:textBuffPanel"]?.width).toBe(360);
+    expect(panels["monster:bossDbmPanel"]?.width).toBe(360);
+    expect(panels["monster:hatePanel"]?.width).toBeUndefined();
+    for (const style of [
+      repaired.skillMonitor.profiles[0]!.textBuffPanelStyle,
+      repaired.monsterMonitor.bossDbmPanelStyle,
+    ]) {
+      expect(style?.columnGap).toBe(12);
+      expect(style).not.toHaveProperty("rowWidth");
+    }
     expect(reconcileMonitoringState(repaired)).toEqual(repaired);
 
     // Once on schema thirteen, a wide gap is no longer read as a width.
@@ -374,7 +378,9 @@ describe("monitoring settings reconciliation", () => {
       columnGap: 160,
     };
     expect(
-      reconcileMonitoringState(repaired).monsterMonitor.hatePanelStyle.rowWidth,
+      reconcileMonitoringState(repaired).loadouts.layoutsById[
+        repaired.loadouts.activeId
+      ]?.panels["monster:hatePanel"]?.width,
     ).toBeUndefined();
   });
 
@@ -563,9 +569,10 @@ describe("monitoring settings reconciliation", () => {
         wind_knight: [1420],
       });
     }
-    expect(storedMigrated.overlayPositions).not.toHaveProperty(
-      "teammateCdSlotsFive",
-    );
+    expect(storedMigrated).not.toHaveProperty("overlayPositions");
+    expect(
+      migrated.loadouts.layoutsById[migrated.loadouts.activeId]?.panels,
+    ).not.toHaveProperty("monster:teammateCdSlotsFive");
     expect(reconcileMonitoringState(migrated)).toEqual(migrated);
   });
 
@@ -620,6 +627,44 @@ describe("monitoring settings reconciliation", () => {
 });
 
 describe("legacy monitoring migration", () => {
+  it("converts pre-id profiles, duration skills, group priorities and monster aliases on a direct upgrade", () => {
+    const { skillMonitor, monsterMonitor, loadouts } =
+      createDefaultMonitoringSettingsState();
+    const skill = skillMonitor.profiles[0]!;
+    Reflect.deleteProperty(skill, "id");
+    Object.assign(skill, {
+      monitoredSkillDurationIds: [1719],
+      buffGroups: [
+        {
+          ...createDefaultBuffGroup(),
+          buffIds: [4, 7],
+          priorityBuffIds: [7, 4],
+        },
+      ],
+    });
+    Object.assign(monsterMonitor, { buffAliases: { "7": "破甲" } });
+
+    const migrated = migrateLegacyMonitoringState(
+      {
+        skillMonitor: { ...skillMonitor, activeProfileIndex: 0 },
+        monsterMonitor,
+        loadouts,
+      },
+      defaultLiveProfileData(),
+    );
+    const profile = migrated.skillMonitor.profiles[0]!;
+    expect(migrated.loadouts.items[0]?.skillProfileId).toBe(profile.id);
+    expect(migrated.monsterMonitor.entityDurationEntries).toMatchObject([
+      { monsterId: 179903 },
+    ]);
+    expect(profile).not.toHaveProperty("monitoredSkillDurationIds");
+    expect(profile.buffPriorityIds).toEqual([7, 4]);
+    expect(profile.buffGroups[0]).not.toHaveProperty("priorityBuffIds");
+    expect(migrated.skillMonitor.buffAliases).toEqual({ "7": "破甲" });
+    expect(migrated.monsterMonitor).not.toHaveProperty("buffAliases");
+    expect(reconcileMonitoringState(migrated)).toEqual(migrated);
+  });
+
   it("creates one loadout per legacy skill profile and preserves active index", () => {
     const base = createDefaultMonitoringSettingsState();
     const second = createDefaultSkillMonitorProfile("Second");
@@ -754,6 +799,12 @@ describe("legacy monitoring migration", () => {
       "skill layout",
       (base: ReturnType<typeof createDefaultMonitoringSettingsState>) => {
         base.skillMonitor.profiles[0]!.overlayPositions.skillCdGroup.x = 999;
+      },
+    ],
+    [
+      "monster buff mirror",
+      (base: ReturnType<typeof createDefaultMonitoringSettingsState>) => {
+        Object.assign(base.monsterMonitor, { monitoredBuffIds: [101] });
       },
     ],
     [
@@ -938,6 +989,72 @@ describe("legacy monitoring migration", () => {
 });
 
 describe("incremental monitoring migration", () => {
+  it("finishes a split-store upgrade stamped v14 by 0.4.0 without overwriting later edits", () => {
+    const state = createDefaultMonitoringSettingsState();
+    state.schemaVersion = 14;
+    const skill = state.skillMonitor.profiles[0]!;
+    Object.assign(state.skillMonitor, { activeProfileIndex: 0 });
+    Object.assign(skill, { monitoredSkillDurationIds: [1719] });
+    Object.assign(skill.overlayVisibility, { showSkillDurationGroup: true });
+    state.skillMonitor.buffAliases = { "1": "新名称" };
+    Object.assign(state.monsterMonitor, {
+      buffAliases: { "1": "旧名称", "7": "破甲" },
+    });
+    // Both loadouts use the same legacy skill profile. The current monster
+    // mirror has newer edits than its slot, the other has a custom timer.
+    const active = state.monsterMonitor.profiles[0]!;
+    const other = createDefaultMonsterMonitorProfile("Other");
+    state.monsterMonitor.profiles.push(other);
+    state.monsterMonitor.mirroredProfileId = active.id;
+    state.monsterMonitor.entityDurationEntries = [
+      { id: "latest", monsterId: 123, label: "latest", scope: "self" },
+    ];
+    other.entityDurationEntries = [
+      { id: "custom", monsterId: 179903, label: "custom", scope: "any" },
+    ];
+    state.loadouts.activeId = "A";
+    state.loadouts.items = [active, other].map((monster, index) => ({
+      id: index === 0 ? "A" : "B",
+      name: monster.name,
+      skillProfileId: skill.id,
+      monsterProfileId: monster.id,
+      liveProfileId: state.liveMeter.profiles[0]!.id,
+      damageProfileId: state.skillDamage.profiles[0]!.id,
+      starterPlaceholder: false,
+      linkedTalentStageCfgId: null,
+    }));
+
+    const next = migrateMonitoringStateIncrementally(
+      state,
+      defaultLiveProfileData(),
+    );
+    expect(next.skillMonitor.buffAliases).toEqual({
+      "1": "新名称",
+      "7": "破甲",
+    });
+    expect(next.monsterMonitor).not.toHaveProperty("buffAliases");
+    expect(next.skillMonitor).not.toHaveProperty("activeProfileIndex");
+    expect(next.skillMonitor.profiles[0]).not.toHaveProperty(
+      "monitoredSkillDurationIds",
+    );
+    expect(next.skillMonitor.profiles[0]!.overlayVisibility).not.toHaveProperty(
+      "showSkillDurationGroup",
+    );
+    expect(next.monsterMonitor.entityDurationEntries).toMatchObject([
+      { id: "latest", monsterId: 123 },
+      { monsterId: 179903, durationMs: 35000 },
+    ]);
+    expect(next.monsterMonitor.profiles[0]!.entityDurationEntries).toEqual(
+      next.monsterMonitor.entityDurationEntries,
+    );
+    expect(
+      next.monsterMonitor.profiles[1]!.entityDurationEntries,
+    ).toMatchObject([{ id: "custom", monsterId: 179903 }]);
+    expect(reconcileMonitoringState(JSON.parse(JSON.stringify(next)))).toEqual(
+      next,
+    );
+  });
+
   it("uses the legacy live stores and preserves schema one resources", () => {
     const state = createDefaultMonitoringSettingsState();
     state.schemaVersion = 1;

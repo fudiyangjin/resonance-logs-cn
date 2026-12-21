@@ -2,10 +2,8 @@ import {
   projectMonsterBuffs,
   indexBuffPriority,
 } from "./monster-buff-projection";
-import {
-  indexMonsterBuffs,
-  type MonsterBuffPanel,
-} from "$lib/monster-buff-panels";
+import { indexMonsterBuffs } from "$lib/monster-buff-panels";
+import type { MonsterBuffContent } from "$lib/profile-content";
 import {
   getBuffCategoryLabel,
   getBuffIdsByCategory,
@@ -247,7 +245,7 @@ const iconPanels = $derived(
 
 function buildPlaceholderRows(
   now: number,
-  panel: MonsterBuffPanel,
+  panel: MonsterBuffContent,
 ): TextBuffDisplay[] {
   const aliases = getGlobalBuffAliases();
   const iconOf = iconPanels.has(panel.id) ? buffIcon : undefined;

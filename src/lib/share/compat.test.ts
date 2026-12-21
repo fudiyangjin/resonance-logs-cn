@@ -1,3 +1,4 @@
+import { skillContent } from "../profile-content";
 /**
  * @file What other versions wrote keeps importing, and what this one writes
  * reads back.
@@ -12,7 +13,6 @@ import { parseLoadoutExport } from "$lib/loadout-import";
 import { describe, expect, it } from "vitest";
 import { buildLoadoutPresets } from "$lib/config/loadout-presets";
 import type { LoadoutExport } from "$lib/loadout-import";
-import { resetResourceSectionLayouts } from "$lib/resource-sections";
 import {
   createDefaultCustomPanelGroup,
   deepCloneSettings,
@@ -20,10 +20,7 @@ import {
   type ResourceSectionOverride,
 } from "$lib/settings-store";
 import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
-import {
-  pickSkillProfileLayout,
-  restoreSkillProfileLayout,
-} from "../../routes/hud-overlay/hud-edit-session";
+import { extractPanels, withPanels } from "$lib/hud-layout/legacy-geometry";
 import { assembleBundle, buildItems, listRefs, readBundle } from "./bundle";
 import { skillProfileOf } from "./profile-set";
 import { richProfileSet, wholeBundle } from "./test-fixtures";
@@ -172,23 +169,34 @@ describe("layouts the HUD editor writes", () => {
   it.each([["scale"], ["position"]] as const)(
     "exports and imports after resetting %s",
     (field) => {
-      const reset = resetResourceSectionLayouts(stored, [field]);
+      const reset: Record<string, ResourceSectionOverride> =
+        deepCloneSettings(stored);
+      for (const section of Object.values(reset)) delete section[field];
       expect(roundTrip(reset)).toEqual(reset);
     },
   );
 
   it("exports and imports after reverting an edit that added a section", () => {
     const set = richProfileSet();
-    const before = skillProfileOf(set);
-    const saved = pickSkillProfileLayout(before);
+    const saved = extractPanels(set);
     const edited = {
-      ...before,
+      ...set.skill,
       resourceSectionLayouts: {
-        ...before.resourceSectionLayouts,
+        ...set.skill.resourceSectionLayouts,
         professionCount: stored.professionCount,
       },
     };
-    const reverted = restoreSkillProfileLayout(edited, saved);
+    const { skill: reverted } = withPanels(
+      {
+        ...set,
+        skill: {
+          ...edited,
+          resourceSectionLayouts:
+            skillContent(edited).resourceSectionLayouts ?? {},
+        },
+      },
+      saved,
+    );
     expect(reverted.resourceSectionLayouts?.["professionCount"]).toEqual({
       visible: false,
     });

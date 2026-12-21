@@ -1,7 +1,7 @@
 /**
  * @file The game window the teammate CD grid lines up with.
  *
- * It is the one the HUD layout is lined up with (`hudLayoutFrame`, recorded
+ * It is the one the current loadout's HUD layout is lined up with (recorded
  * by edit mode), so the grid follows a resized game window exactly when the
  * other panels do: the editor's "game window changed" prompt. Nothing polls
  * the game window. Before edit mode has ever recorded a frame, the game
@@ -10,17 +10,33 @@
  */
 
 import { commands } from "$lib/bindings";
-import { frameOn, storedLayoutFrame } from "$lib/hud-layout/local-frame";
+import {
+  frameOn,
+  storedLayoutFrame,
+  type FrameMonitor,
+} from "$lib/hud-layout/local-frame";
 import { gameRectOnMonitor, type LayoutRect } from "$lib/hud-layout/transform";
+import { SETTINGS } from "$lib/settings-store";
 import { hudViewport } from "../hud-overlay/hud-viewport.svelte";
 
-/** The game window found while no frame is stored. */
-let fallback = $state.raw<LayoutRect | null>(null);
-let loading = false;
+type Context = { monitor: FrameMonitor; loadoutId: string };
+/** A fallback is only valid for the loadout and monitor that requested it. */
+let fallback = $state.raw<(Context & { game: LayoutRect }) | null>(null);
+let loading: Context | null = null;
+
+function current(context: Context) {
+  return (
+    context.monitor === hudViewport.monitor &&
+    context.loadoutId === SETTINGS.loadouts.state.activeId
+  );
+}
 
 /** The game window the grid is drawn against; `null` when unknown. */
 export function teamPanelGame(): LayoutRect | null {
-  return storedLayoutFrame()?.game ?? fallback;
+  return (
+    storedLayoutFrame()?.game ??
+    (fallback && current(fallback) ? fallback.game : null)
+  );
 }
 
 /**
@@ -32,14 +48,21 @@ export function teamPanelGame(): LayoutRect | null {
  */
 export async function loadTeamPanelGame(): Promise<void> {
   const monitor = hudViewport.monitor;
-  if (!monitor || storedLayoutFrame() || fallback || loading) return;
-  loading = true;
+  if (!monitor || teamPanelGame() || (loading && current(loading))) return;
+  const request = { monitor, loadoutId: SETTINGS.loadouts.state.activeId };
+  loading = request;
   try {
     const rect = await commands.gameWindowRect();
-    fallback = rect
-      ? (frameOn(monitor, gameRectOnMonitor(rect, monitor))?.game ?? null)
-      : null;
+    if (
+      !rect ||
+      loading !== request ||
+      !current(request) ||
+      storedLayoutFrame()
+    )
+      return;
+    const game = frameOn(monitor, gameRectOnMonitor(rect, monitor))?.game;
+    if (game) fallback = { ...request, game };
   } finally {
-    loading = false;
+    if (loading === request) loading = null;
   }
 }

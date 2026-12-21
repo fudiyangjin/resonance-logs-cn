@@ -60,7 +60,8 @@ export type SkillDamageEntry = { skillId: number; alias: string };
 /** Top-left position and scale of a group's panel on the HUD. */
 export type SkillDamageLayout = { x: number; y: number; scale: number };
 
-export type SkillDamageGroup = {
+/** Shared group settings. Each loadout supplies the panel's geometry. */
+export type DamageGroupContent = {
   id: string;
   name: string;
   enabled: boolean;
@@ -89,7 +90,6 @@ export type SkillDamageGroup = {
   fontSize: number;
   fontWeight: number;
   numberStyle: SkillDamageNumberStyle;
-  layout: SkillDamageLayout;
 
   // Continuous mode.
   continuousWindowMode: SkillDamageWindowMode;
@@ -117,17 +117,40 @@ export type SkillDamageGroup = {
   comboSpacing: number;
 };
 
-export type SkillDamageProfile = {
+export type DamageProfileContent = {
   id: string;
   name: string;
   enabled: boolean;
   autoHideInDailyScenes: boolean;
-  groups: SkillDamageGroup[];
+  groups: DamageGroupContent[];
 };
 
+export type DamageProfileDataContent = Omit<DamageProfileContent, "id">;
+export type DamageStateContent = { profiles: DamageProfileContent[] };
+
+/** Portable groups and pre-v15 profiles contain their own layout. */
+export type SkillDamageGroup = DamageGroupContent & {
+  layout: SkillDamageLayout;
+};
+export type SkillDamageProfile = Omit<DamageProfileContent, "groups"> & {
+  groups: SkillDamageGroup[];
+};
 export type SkillDamageProfileData = Omit<SkillDamageProfile, "id">;
 
 export type SkillDamageState = { profiles: SkillDamageProfile[] };
+
+/** Drop portable coordinates at the boundary of a shared profile slot. */
+export function damageContent<T extends DamageProfileDataContent>(
+  source: T,
+): Omit<T, "groups"> & Pick<DamageProfileContent, "groups"> {
+  const groups = source.groups.map((group) => {
+    if (!("layout" in group)) return group;
+    const { layout, ...content } = group;
+    void layout;
+    return content;
+  });
+  return { ...source, groups };
+}
 
 export type SkillDamageFont = { id: string; name: string; dataUrl: string };
 
@@ -213,6 +236,13 @@ export function createSkillDamageGroup(
   index = 0,
 ): SkillDamageGroup {
   return {
+    ...createDamageGroupContent(name),
+    layout: defaultSkillDamageLayout(index),
+  };
+}
+
+export function createDamageGroupContent(name: string): DamageGroupContent {
+  return {
     id: generateSkillDamageId("group"),
     name,
     enabled: true,
@@ -236,7 +266,6 @@ export function createSkillDamageGroup(
     fontSize: SKILL_DAMAGE_FONT_SIZE.default,
     fontWeight: 700,
     numberStyle: createDefaultDamageNumberStyle(),
-    layout: defaultSkillDamageLayout(index),
     continuousWindowMode: "rolling",
     continuousWindowMs: 1_500,
     continuousStartSkillIds: [],
@@ -277,6 +306,26 @@ export function createDefaultSkillDamageState(): SkillDamageState {
   return { profiles: [createSkillDamageProfile("")] };
 }
 
+export function createDamageProfileContent(
+  name: string,
+  source?: DamageProfileDataContent,
+): DamageProfileContent {
+  const data = source
+    ? (JSON.parse(
+        JSON.stringify(damageContent(source)),
+      ) as DamageProfileDataContent)
+    : {
+        enabled: false,
+        autoHideInDailyScenes: false,
+        groups: [createDamageGroupContent("")],
+      };
+  return { ...data, id: generateSkillDamageId("damage"), name };
+}
+
+export function createDamageStateContent(): DamageStateContent {
+  return { profiles: [createDamageProfileContent("")] };
+}
+
 export function clampSkillDamageDuration(value: unknown): number {
   return clampNumber(
     value,
@@ -291,7 +340,9 @@ export function clampSkillDamageScale(value: unknown): number {
 }
 
 /** Base skill id of the cast a `cast` window follows. */
-export function skillDamageCastPresetSkillId(group: SkillDamageGroup): number {
+export function skillDamageCastPresetSkillId(
+  group: DamageGroupContent,
+): number {
   return SKILL_DAMAGE_CAST_PRESETS[group.continuousCastPreset];
 }
 
@@ -301,7 +352,7 @@ export function skillDamageCastPresetSkillId(group: SkillDamageGroup): number {
  * some group needs every own hit.
  */
 export function skillDamageRuntimeSnapshot(
-  profile: SkillDamageProfile | null | undefined,
+  profile: DamageProfileContent | null | undefined,
 ): SkillDamageRuntimeSnapshot {
   const skillKeys = new Set<number>();
   const castIds = new Set<number>();
@@ -331,7 +382,7 @@ export function skillDamageRuntimeSnapshot(
  * Whether anything can open the group's window. A window nothing opens
  * counts no damage, so it is no reason to collect every hit.
  */
-function windowCanOpen(group: SkillDamageGroup): boolean {
+function windowCanOpen(group: DamageGroupContent): boolean {
   switch (group.continuousWindowMode) {
     case "cast":
       return true;
@@ -345,7 +396,7 @@ function windowCanOpen(group: SkillDamageGroup): boolean {
 }
 
 export function referencedSkillDamageFontIds(
-  profiles: readonly SkillDamageProfile[],
+  profiles: readonly DamageProfileDataContent[],
 ): Set<string> {
   const ids = new Set<string>();
   for (const profile of profiles) {

@@ -8,12 +8,11 @@ import {
   resolveMonsterPanelStyle,
   type MonsterTextPanel,
 } from "./monster-panel-styles";
-import {
-  SETTINGS,
-  ensureTeammateCdPanelStyle,
-  type MonsterMonitorState,
-  type SkillMonitorProfile,
-} from "./settings-store";
+import { SETTINGS, ensureTeammateCdPanelStyle } from "./settings-store";
+import type {
+  MonsterStateContent,
+  SkillProfileContent,
+} from "./profile-content";
 import {
   ensureBuffCoverageStyle,
   ensureTextBuffPanelStyle,
@@ -37,7 +36,7 @@ import { updateMonsterMonitor } from "./monster-monitor-profile.svelte";
 export type HudSchemeTargets = { skill: boolean; monster: boolean };
 
 export function skillSchemeStyles(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): SkillSchemeStyles {
   const fallback = profile.customPanelStyle;
   return {
@@ -55,7 +54,7 @@ export function skillSchemeStyles(
 
 /** The monster panel styles as the settings page and HUD resolve them. */
 export function monsterSchemeStyles(
-  state: MonsterMonitorState,
+  state: MonsterStateContent,
 ): MonsterSchemeStyles {
   const resolve = <P extends MonsterTextPanel>(panel: P) =>
     resolveMonsterPanelStyle(state, panel);
@@ -92,7 +91,7 @@ export function applyHudSchemeToActive(
         skillSchemeStyles(profile),
         scheme,
       );
-      const next: SkillMonitorProfile = {
+      const next: SkillProfileContent = {
         ...profile,
         textBuffPanelStyle: applied.textBuffPanelStyle,
         buffCoverageStyle: applied.buffCoverageStyle,

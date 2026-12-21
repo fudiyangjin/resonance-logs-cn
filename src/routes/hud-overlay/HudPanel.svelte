@@ -19,8 +19,7 @@
     /**
      * `transform` scales the panel, `width` scales only its width (the content
      * reflows), `none` leaves sizing to the content (icon sizes in px); while
-     * such a panel is resized, its content redraws at the previewed size
-     * (`panelIconSize`) instead of being scaled.
+     * such a panel is resized, its content redraws at the previewed size.
      */
     scaleMode?: "transform" | "width" | "none";
     /** Unscaled width; required for `scaleMode="width"`. */
@@ -72,8 +71,8 @@
     scaleMode === "none" ? 1 : (preview?.ratio ?? 1),
   );
   setHudPanelContext({
-    get previewSize() {
-      return scaleMode === "none" ? (preview?.size ?? null) : null;
+    get iconSize() {
+      return preview?.size ?? sizeValue;
     },
   });
   const transform = $derived(

@@ -7,7 +7,9 @@ import {
   detachRowStyle,
   ensureRowStyles,
   followRowStyle,
+  legacyRowWidth,
   ownRowStylePatch,
+  rowStyleValues,
   splitRowStylePatch,
   type RowStyle,
   ROW_HEIGHT_MAX,
@@ -188,16 +190,29 @@ function panel(id?: string) {
 }
 
 describe("shared row styles", () => {
+  it("recovers old widths for migration, including an automatic shared width", () => {
+    const old = { ...panel("a"), rowWidth: 333 };
+    expect(legacyRowWidth(old, [STYLE_A])).toBe(280);
+    expect(
+      legacyRowWidth(old, [{ ...STYLE_A, rowWidth: undefined }]),
+    ).toBeUndefined();
+    expect(legacyRowWidth(old, [])).toBe(333);
+  });
+
   it("draw a following panel with the style's fields only", () => {
-    const drawn = followRowStyle(panel("a"), [STYLE_A]);
+    const drawn = followRowStyle({ ...panel("a"), rowWidth: 333 }, [STYLE_A]);
     expect(drawn).toMatchObject({
       fontSize: 20,
       gap: 3,
-      rowWidth: 280,
+      rowWidth: 333,
       showIcon: true,
       nameColor: "#123456",
       rowStyleId: "a",
     });
+    expect(followRowStyle(panel("a"), [STYLE_A])).not.toHaveProperty(
+      "rowWidth",
+    );
+    expect(rowStyleValues(drawn)).not.toHaveProperty("rowWidth");
     // The style leaves the bar height automatic: the panel's own one goes.
     expect(drawn).not.toHaveProperty("rowHeight");
   });
@@ -218,14 +233,13 @@ describe("shared row styles", () => {
     expect(ownRowStylePatch(followRowStyle(panel("a"), [STYLE_A]))).toEqual({
       fontSize: 20,
       gap: 3,
-      rowWidth: 280,
       rowHeight: undefined,
       showIcon: true,
       rowStyleId: undefined,
     });
   });
 
-  it("send the six fields of a patch to the style, the rest to the panel", () => {
+  it("leaves width out of shared style edits", () => {
     expect(
       splitRowStylePatch({
         fontSize: 16,
@@ -233,8 +247,8 @@ describe("shared row styles", () => {
         nameColor: "#f",
       }),
     ).toEqual({
-      shared: { fontSize: 16, rowWidth: undefined },
-      own: { nameColor: "#f" },
+      shared: { fontSize: 16 },
+      own: { nameColor: "#f", rowWidth: undefined },
     });
   });
 

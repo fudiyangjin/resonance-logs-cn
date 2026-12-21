@@ -14,14 +14,14 @@
   } from "$lib/components/hud/PanelStyleSection.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import {
-    createMonsterBuffPanel,
+    createMonsterBuffContent,
     DEFAULT_MONSTER_BUFF_PANEL,
     indexMonsterBuffs,
     removeMonsterBuffPanel,
     setMonsterBuffEntry,
-    type MonsterBuffPanel,
     type MonsterBuffScope,
   } from "$lib/monster-buff-panels";
+  import type { MonsterBuffContent } from "$lib/profile-content";
   import SettingsCard from "$lib/components/page/SettingsCard.svelte";
   import {
     buffDefinitionMap,
@@ -56,25 +56,26 @@
     }));
   }
   let confirmDelete = $state(false);
-  let deleting = $state<{ profileId: string; panel: MonsterBuffPanel } | null>(
-    null,
-  );
-  const panelName = (p: MonsterBuffPanel) =>
+  let deleting = $state<{
+    profileId: string;
+    panel: MonsterBuffContent;
+  } | null>(null);
+  const panelName = (p: MonsterBuffContent) =>
     p.name || t("monsterBuffPanel.default");
   function addPanel() {
     const id = crypto.randomUUID();
     const name = t("skillMonitor.defaults.customPanelGroupName", {
       index: panels.length + 1,
     });
-    const next = createMonsterBuffPanel(panel.style, panels.length, id, name);
+    const next = createMonsterBuffContent(panel.style, id, name);
     updateMonsterMonitor((state) => ({
       monsterBuffPanels: [...state.monsterBuffPanels, next],
     }));
     selectedId = id;
   }
-  function patchPanel(
+  function patchBuffPanel(
     id: string,
-    patch: Partial<Pick<MonsterBuffPanel, "name" | "style">>,
+    patch: Partial<Pick<MonsterBuffContent, "name" | "style">>,
   ) {
     updateMonsterMonitor((state) => ({
       monsterBuffPanels: state.monsterBuffPanels.map((p) =>
@@ -215,7 +216,7 @@
         onchange={(e) => {
           const name = e.currentTarget.value.trim() || panel.name;
           e.currentTarget.value = name;
-          patchPanel(panel.id, { name });
+          patchBuffPanel(panel.id, { name });
         }}
       />
       <button
@@ -259,10 +260,11 @@
 
   {#key panel.id}
     <PanelStyleSection
+      layoutId={`monster:buff:${panel.id}`}
       style={panel.style}
       base={monster.hudTextStyle}
       onchange={(patch) =>
-        patchPanel(panel.id, { style: { ...panel.style, ...patch } })}
+        patchBuffPanel(panel.id, { style: { ...panel.style, ...patch } })}
       rowPanel="monsterBuff"
       schemePanel="monsterBuff"
       fields={TEXT_ROW_FIELDS}

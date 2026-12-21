@@ -7,7 +7,6 @@
     individualAllGroupTarget,
   } from "./game-layout-targets";
   import {
-    getDisplayIconSize,
     individualAllGroupBuffs,
     individualModeIconBuffs,
     individualMonitorAllGroup,
@@ -30,7 +29,7 @@
     )}
     scaleMode="none"
   >
-    <IconBuffCell {buff} iconSize={getDisplayIconSize(buff)} />
+    <IconBuffCell {buff} />
   </HudPanel>
 {/each}
 

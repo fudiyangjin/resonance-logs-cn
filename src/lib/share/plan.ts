@@ -16,7 +16,15 @@ import {
 import type { SkillDamageFont } from "$lib/skill-damage-settings";
 import { getCounterRules } from "$lib/skill-mappings";
 import { nextUserCounterRuleId } from "$lib/user-counter-rules";
-import { clone, keyIndex, kindTitle, withoutPlacement } from "./kind";
+import {
+  clone,
+  keyIndex,
+  kindTitle,
+  pickFields,
+  withoutPlacement,
+} from "./kind";
+import { PANEL_ATTR_STYLE_FIELDS } from "./ownership";
+import { planPlacement, retainOmittedLayout } from "./placement";
 import { buffName, className, skillClassKey } from "./names";
 import { kindOf, kindOrder } from "./registry";
 import {
@@ -72,6 +80,9 @@ export type ImportPlan = {
   source: ProfileSet;
   /** Validated data of the bundle's items, by origin (see `rowData`). */
   bundleData: ReadonlyMap<string, unknown>;
+  /** Geometry from companion items or standalone layout rows. */
+  placement: ReturnType<typeof planPlacement>;
+  pinned: PlanOptions["pinned"];
   target: ProfileSet;
   assets: ReadonlyMap<string, ShareAsset>;
   fonts: readonly SkillDamageFont[];
@@ -81,7 +92,7 @@ export type ImportPlan = {
 /**
  * The data a row imports. Layout items as the bundle holds them: they name
  * containers by id, which the bundle may not carry (a layout shared alone),
- * so the source set cannot keep them, and no id remapping touches them.
+ * so the source set cannot keep them. Composite icons use remapped ids.
  * Everything else from the remapped source.
  */
 export function rowData(
@@ -313,6 +324,29 @@ export function planImport(
     composites: remapComposites(source, target, pinned),
     counters: remapCounters(source, target, pinned),
   };
+  const bundleData = new Map(unpacked.data);
+  const style = bundleData.get("skill.style|");
+  if (style && typeof style === "object" && !("overlaySizes" in style)) {
+    // A style-only export from an older app has no attribute text settings.
+    Object.assign(
+      source.skill.overlaySizes,
+      pickFields(target.skill.overlaySizes, PANEL_ATTR_STYLE_FIELDS),
+    );
+  }
+  const layout = bundleData.get("layout.skill|");
+  if (maps.composites.size && layout) {
+    bundleData.set("layout.skill|", {
+      ...layout,
+      overlayPositions: source.skill.overlayPositions,
+      overlaySizes: source.skill.overlaySizes,
+    });
+  }
+  if (options.mode === "merge")
+    retainOmittedLayout(target, bundleData, unpacked.bundle, maps.composites);
+  const placement = planPlacement(source, target, unpacked);
+  const changedLayouts = new Set(
+    placement.filter((item) => item.differs).map((item) => item.layout),
+  );
   const sourceKeys = keyIndex(source);
   const targetKeys = keyIndex(target);
   // Compared as drawn: a panel following a shared style is the same as an
@@ -358,7 +392,7 @@ export function planImport(
       };
     }
     const data = rowData(
-      { source, bundleData: unpacked.data },
+      { source, bundleData },
       { kind: kind.id, origin: item.origin, ref },
     );
     const detached =
@@ -375,7 +409,11 @@ export function planImport(
       // Where the player put it is not a difference: the layout items own that.
       const current = withoutPlacement(kind, kind.extract(drawnTarget, key));
       const incoming = withoutPlacement(kind, data);
-      if (canonical(current) === canonical(incoming)) state = "same";
+      if (
+        !changedLayouts.has(item.origin) &&
+        canonical(current) === canonical(incoming)
+      )
+        state = "same";
       else {
         state = "differs";
         changes = changedFields(current, incoming);
@@ -410,7 +448,9 @@ export function planImport(
     rows,
     byOrigin: new Map(rows.map((row) => [row.origin, row])),
     source,
-    bundleData: unpacked.data,
+    bundleData,
+    placement,
+    pinned: options.pinned,
     target,
     assets: new Map(unpacked.bundle.assets.map((asset) => [asset.id, asset])),
     fonts: unpacked.bundle.fonts,

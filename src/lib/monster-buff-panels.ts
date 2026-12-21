@@ -3,6 +3,7 @@ import type {
   MonsterMonitorConfig,
   Point,
 } from "./settings-store";
+import type { MonsterBuffContent } from "./profile-content";
 
 export const DEFAULT_MONSTER_BUFF_PANEL = "default";
 export type MonsterBuffScope = "global" | "self";
@@ -20,6 +21,14 @@ export function initialBuffPanelPosition(index: number): Point {
   return { x: 40 + index * 24, y: 40 + index * 40 };
 }
 
+export function createMonsterBuffContent(
+  style: MonsterBuffContent["style"],
+  id: string,
+  name: string,
+): MonsterBuffContent {
+  return { id, name, style: { ...style }, entries: [] };
+}
+
 export function createMonsterBuffPanel(
   style: CustomPanelStyle,
   index = 0,
@@ -27,12 +36,9 @@ export function createMonsterBuffPanel(
   name = "",
 ): MonsterBuffPanel {
   return {
-    id,
-    name,
-    style: { ...style },
+    ...createMonsterBuffContent(style, id, name),
     position: initialBuffPanelPosition(index),
     scale: 1,
-    entries: [],
   };
 }
 
@@ -84,11 +90,10 @@ export function migrateMonsterBuffPanels<T extends LegacyBuffSettings>(
   };
 }
 
-export function indexMonsterBuffs(panels: readonly MonsterBuffPanel[]) {
-  const members = new Map<
-    number,
-    { panel: MonsterBuffPanel; scope: MonsterBuffScope }
-  >();
+export function indexMonsterBuffs<T extends MonsterBuffContent>(
+  panels: readonly T[],
+) {
+  const members = new Map<number, { panel: T; scope: MonsterBuffScope }>();
   for (const panel of panels) {
     for (const entry of panel.entries)
       members.set(entry.buffId, { panel, scope: entry.scope });
@@ -97,12 +102,12 @@ export function indexMonsterBuffs(panels: readonly MonsterBuffPanel[]) {
 }
 
 /** One immutable edit keeps the member's source and panel assignment atomic. */
-export function setMonsterBuffEntry(
-  panels: MonsterBuffPanel[],
+export function setMonsterBuffEntry<T extends MonsterBuffContent>(
+  panels: T[],
   buffId: number,
   panelId: string,
   scope: MonsterBuffScope | null,
-): MonsterBuffPanel[] {
+): T[] {
   if (!panels.some((p) => p.id === panelId)) return panels;
   return panels.map((panel) => {
     const existing = panel.entries.find((entry) => entry.buffId === buffId);
@@ -122,10 +127,10 @@ export function setMonsterBuffEntry(
   });
 }
 
-export function removeMonsterBuffPanel(
-  panels: MonsterBuffPanel[],
+export function removeMonsterBuffPanel<T extends MonsterBuffContent>(
+  panels: T[],
   id: string,
-): MonsterBuffPanel[] {
+): T[] {
   const removed = panels.find((p) => p.id === id);
   if (!removed || id === DEFAULT_MONSTER_BUFF_PANEL) return panels;
   return panels

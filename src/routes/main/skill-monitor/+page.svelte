@@ -21,7 +21,7 @@
   } from "$lib/settings-store";
   import {
     changeSkillCdSelection,
-    normalizeSkillCdRegions,
+    normalizeSkillCdContent,
     type SkillCdAction,
   } from "$lib/skill-cd-layout";
   import { findAnySkillByBaseId, getSkillsByClass } from "$lib/skill-mappings";
@@ -233,12 +233,12 @@
     />
   {/if}
 
-  {#key activeProfile.id}
+  {#key `${loadout?.id}:${activeProfile.id}`}
     {#if activeTab === "skill-cd"}
       {#key activeProfile.selectedClass}
         <TabSkillCd
           profileId={activeProfile.id}
-          skillCdRegions={normalizeSkillCdRegions(activeProfile)}
+          skillCdRegions={normalizeSkillCdContent(activeProfile)}
           onSkillCdAction={changeSkillCd}
           selectedClassKey={activeProfile.selectedClass}
           classSkills={getSkillsByClass(activeProfile.selectedClass)}

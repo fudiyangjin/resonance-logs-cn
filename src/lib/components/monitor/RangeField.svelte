@@ -36,13 +36,17 @@
   let draft = $state<number | null>(null);
   const shown = $derived(draft ?? value);
 
-  const throttle = createThrottledCommit((next: number) => {
-    if (next !== value) onchange(next);
-  });
+  // Capture the callback with the value. A keyed parent may switch owners
+  // before onDestroy flushes the final input from the previous slider.
+  const throttle = createThrottledCommit(
+    ({ next, commit }: { next: number; commit: Props["onchange"] }) =>
+      commit(next),
+  );
 
   function preview(next: number) {
+    if (next === shown) return;
     draft = next;
-    throttle.push(next);
+    throttle.push({ next, commit: onchange });
   }
 
   function release() {

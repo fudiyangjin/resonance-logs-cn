@@ -1,7 +1,11 @@
-/** Original profile positions stay portable. Only this device knows about secondary screens. */
-import { SETTINGS } from "$lib/settings-store";
-import { activeProfile } from "$lib/skill-monitor-profile.svelte";
-import { activeSkillDamageProfile } from "$lib/skill-damage-profile.svelte";
+/** Local screen assignments never replace the portable coordinates. */
+import {
+  localLayout,
+  panelStorageKey,
+  layoutOwner,
+  saveLocalLayout,
+} from "$lib/hud-layout/layouts.svelte";
+import { panelId } from "$lib/hud-layout/model";
 import type { HudDomain } from "$lib/hud-domain";
 import { onScreen, toCanvas, type HudScreen } from "$lib/hud-layout/displays";
 import {
@@ -13,23 +17,6 @@ import {
 } from "./hud-geometry";
 import type { HudLayoutTarget } from "./layout-target";
 import { hudViewport } from "./hud-viewport.svelte";
-
-function scope(layer: HudDomain): string {
-  switch (layer) {
-    case "game":
-      return `game:${activeProfile()?.id}/`;
-    case "damage":
-      return `damage:${activeSkillDamageProfile()?.id}/`;
-    case "monster":
-      return `monster:${SETTINGS.monsterMonitor.state.mirroredProfileId}/`;
-    case "minimap":
-      return "minimap/";
-  }
-}
-
-function key(target: HudLayoutTarget): string {
-  return scope(target.layer) + target.id;
-}
 
 // A resolution or DPI change can leave the saved anchor outside its screen.
 // Only check the anchor so long panels can still extend past the edge.
@@ -54,7 +41,7 @@ export function panelPlacement(target: HudLayoutTarget) {
       secondary: false,
     };
   }
-  const stored = SETTINGS.hudDisplayLayout.state.placements[key(target)];
+  const stored = localLayout().placements[panelStorageKey(target.id)];
   const screen =
     stored && layout.screens.find((s) => s.id === stored.displayId);
   if (
@@ -101,12 +88,18 @@ export function movePanel(
   screen: HudScreen,
 ): void {
   const local = roundPoint(onScreen(screen, position));
-  const placements = SETTINGS.hudDisplayLayout.state.placements;
-  const id = key(target);
+  const device = localLayout();
+  const placements = device.placements;
+  const id = panelStorageKey(target.id);
   if (screen.id !== hudViewport.layout?.baseScreen.id) {
     const saved = placements[id];
     if (saved?.displayId !== screen.id || !samePoint(saved, local)) {
-      placements[id] = { displayId: screen.id, ...local };
+      saveLocalLayout({
+        ...device,
+        placements: { ...placements, [id]: { displayId: screen.id, ...local } },
+      });
+      const owner = layoutOwner();
+      if (owner?.starterPlaceholder) owner.starterPlaceholder = false;
     }
     return;
   }
@@ -115,14 +108,15 @@ export function movePanel(
 }
 
 export function resetPanel(target: HudLayoutTarget): void {
-  delete SETTINGS.hudDisplayLayout.state.placements[key(target)];
+  delete localLayout().placements[panelStorageKey(target.id)];
   target.reset();
 }
 
 export function clearLayerPlacements(layer: HudDomain): void {
-  const prefix = scope(layer);
-  const placements = SETTINGS.hudDisplayLayout.state.placements;
+  const owner = layoutOwner();
+  if (!owner) return;
+  const placements = localLayout().placements;
   for (const id of Object.keys(placements)) {
-    if (id.startsWith(prefix)) delete placements[id];
+    if (panelId(owner, id)?.startsWith(layer + ":")) delete placements[id];
   }
 }

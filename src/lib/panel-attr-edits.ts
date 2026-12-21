@@ -1,17 +1,19 @@
+import type { SkillProfileContent } from "$lib/profile-content";
 /**
  * @file Edits of the character panel (attribute rows) of a skill-monitor
  * profile: which attributes show, in which order and color, and the panel's
  * text style. Pure `profile -> profile` functions.
  */
 import { moveWhere } from "./list-ops";
-import type { PanelTextStyle, SkillMonitorProfile } from "./settings-store";
+import type { PanelTextStyle } from "./settings-store";
 import {
-  ensureOverlaySizes,
+  DEFAULT_OVERLAY_SIZES,
+  ensureAttributeStyle,
   ensurePanelAreaRowOrder,
   ensurePanelAttrs,
 } from "./skill-monitor-normalize";
 
-type Profile = SkillMonitorProfile;
+type Profile = SkillProfileContent;
 
 /** The panel's style as one object: sizes plus text style. */
 export type PanelAttrStyle = PanelTextStyle & {
@@ -20,8 +22,10 @@ export type PanelAttrStyle = PanelTextStyle & {
   columnGap: number;
 };
 
-export function panelAttrStyle(profile: Profile): PanelAttrStyle {
-  const sizes = ensureOverlaySizes(profile);
+export function panelAttrStyle(profile: Profile | null): PanelAttrStyle {
+  const sizes = profile
+    ? ensureAttributeStyle(profile.overlaySizes)
+    : DEFAULT_OVERLAY_SIZES;
   return {
     ...sizes.panelAttrTextStyle,
     gap: sizes.panelAttrGap,
@@ -34,12 +38,12 @@ export function patchPanelAttrStyle(
   profile: Profile,
   patch: Partial<PanelAttrStyle>,
 ): Profile {
-  const sizes = ensureOverlaySizes(profile);
+  const sizes = ensureAttributeStyle(profile.overlaySizes);
   const { gap, fontSize, columnGap, ...textStyle } = patch;
   return {
     ...profile,
     overlaySizes: {
-      ...sizes,
+      ...profile.overlaySizes,
       ...(gap !== undefined ? { panelAttrGap: gap } : {}),
       ...(fontSize !== undefined ? { panelAttrFontSize: fontSize } : {}),
       ...(columnGap !== undefined ? { panelAttrColumnGap: columnGap } : {}),

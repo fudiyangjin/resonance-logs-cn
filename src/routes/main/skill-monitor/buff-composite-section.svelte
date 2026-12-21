@@ -11,7 +11,6 @@
     isSequenceComposite,
     MAX_BUFF_COMPOSITE_MEMBERS,
     MAX_BUFF_COMPOSITES,
-    pruneUnknownCompositeRefs,
     type BuffComposite,
   } from "$lib/buff-composites";
   import { moveItem } from "$lib/list-ops";
@@ -23,7 +22,7 @@
     searchBuffs,
   } from "$lib/buff-lookup.svelte";
   import { t } from "$lib/i18n/index.svelte";
-  import { pruneSkillProfileAssociations } from "$lib/profile-associations";
+  import { commitComposites } from "$lib/skill-monitor-profile.svelte";
   import { SETTINGS } from "$lib/settings-store";
 
   const availableBuffMap = $derived(buffDefinitionMap());
@@ -142,24 +141,6 @@
     memberSearch = "";
   }
 
-  /** Stores `next` and drops from every profile what it no longer
-   * supports: references to removed composites, the voice bindings of
-   * members that left. Profiles are written only when one changed. */
-  function commitComposites(next: BuffComposite[]) {
-    const state = SETTINGS.skillMonitor.state;
-    const ids = new Set(next.map((composite) => composite.id));
-    state.buffComposites = next;
-    const profiles = state.profiles.map((profile) =>
-      pruneSkillProfileAssociations(
-        pruneUnknownCompositeRefs(profile, ids),
-        next,
-      ),
-    );
-    if (profiles.some((profile, index) => profile !== state.profiles[index])) {
-      state.profiles = profiles;
-    }
-  }
-
   function closeDraft() {
     draft = null;
     memberSearch = "";
@@ -194,21 +175,21 @@
       draft.mode === "mostUrgent"
         ? { ...base, mode: "mostUrgent" }
         : draft.mode === "sequence"
-        ? {
-            ...base,
-            mode: "sequence",
-            ...(draft.showReady ? { showReady: true } : {}),
-          }
-        : {
-            ...base,
-            ...(draft.minActive !== undefined &&
-            draft.minActive < draft.memberIds.length
-              ? { minActive: draft.minActive }
-              : {}),
-            ...(draft.iconBuffId !== undefined
-              ? { iconBuffId: draft.iconBuffId }
-              : {}),
-          };
+          ? {
+              ...base,
+              mode: "sequence",
+              ...(draft.showReady ? { showReady: true } : {}),
+            }
+          : {
+              ...base,
+              ...(draft.minActive !== undefined &&
+              draft.minActive < draft.memberIds.length
+                ? { minActive: draft.minActive }
+                : {}),
+              ...(draft.iconBuffId !== undefined
+                ? { iconBuffId: draft.iconBuffId }
+                : {}),
+            };
     commitComposites(
       editingId === null
         ? [...composites, saved]
@@ -502,8 +483,8 @@
             {draft.mode === "mostUrgent"
               ? t("skillMonitor.buff.composite.hintMostUrgent")
               : draft.mode === "sequence"
-              ? t("skillMonitor.buff.composite.hintSequence")
-              : t("skillMonitor.buff.composite.hint")}
+                ? t("skillMonitor.buff.composite.hintSequence")
+                : t("skillMonitor.buff.composite.hint")}
           </p>
 
           <div class="flex justify-end gap-2">

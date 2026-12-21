@@ -243,7 +243,8 @@ function clampSize(value: unknown, min: number, max: number) {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
-/** What a shared row style sets: the sizes and the icon, never a color. */
+/** Legacy data can include a width. Live styles share typography, row
+ * height and icon visibility, with the panel's width in its loadout. */
 export type RowStyleValues = {
   fontSize: number;
   gap: number;
@@ -259,22 +260,23 @@ export type RowStyleRef = { rowStyleId?: string | undefined };
 export const ROW_STYLE_FIELDS = [
   "fontSize",
   "gap",
-  "rowWidth",
   "rowHeight",
   "showIcon",
 ] as const satisfies readonly (keyof RowStyleValues)[];
 
-const OPTIONAL_LAYOUT_FIELDS = ["rowWidth", "rowHeight", "showIcon"] as const;
+const OPTIONAL_LAYOUT_FIELDS = ["rowHeight", "showIcon"] as const;
 
 /** The text panels' default sizes, for a stored style missing one. */
 const DEFAULT_ROW_STYLE_SIZES = { fontSize: 14, gap: 6 };
 
 /** The shared fields of `style`. */
 export function rowStyleValues(style: RowStyleValues): RowStyleValues {
+  const layout = ensureTextRowLayout(style);
+  delete layout.rowWidth;
   return {
     fontSize: style.fontSize,
     gap: style.gap,
-    ...ensureTextRowLayout(style),
+    ...layout,
   };
 }
 
@@ -317,6 +319,15 @@ export function findRowStyle(
   return id ? styles.find((style) => style.id === id) : undefined;
 }
 
+/** Before loadout layouts, a followed style also owned the panel width.
+ * An automatic width on that style hid any fixed width on the panel. */
+export function legacyRowWidth(
+  style: RowStyleRef & Pick<TextRowLayout, "rowWidth">,
+  styles: readonly RowStyle[],
+): number | undefined {
+  return (findRowStyle(styles, style.rowStyleId) ?? style).rowWidth;
+}
+
 /** What a panel draws with: the shared style's fields over its own
  * while it follows one that exists, its own otherwise. */
 export function followRowStyle<T extends RowStyleValues & RowStyleRef>(
@@ -351,7 +362,6 @@ export function ownRowStylePatch(
   return {
     fontSize: shown.fontSize,
     gap: shown.gap,
-    rowWidth: shown.rowWidth,
     rowHeight: shown.rowHeight,
     showIcon: shown.showIcon,
     rowStyleId: undefined,

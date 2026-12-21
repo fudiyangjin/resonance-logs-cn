@@ -142,7 +142,8 @@ export const zhCNMessages = {
   "loadout.names.filled": "已填写 {count} 项，已跳过共用项和本次手动编辑的项。",
   "loadout.names.shared": "也用于「{names}」。改名后，这些方案会显示新名称。",
   "loadout.names.required": "请输入名称。",
-  "loadout.names.stale": "方案已发生变化。请关闭后重新打开，查看最新名称和共享关系。",
+  "loadout.names.stale":
+    "方案已发生变化。请关闭后重新打开，查看最新名称和共享关系。",
   "loadout.page.duplicate": "复制",
   "loadout.page.delete": "删除",
   "loadout.page.deleteConfirm": "确定要删除该总方案吗？",
@@ -239,8 +240,9 @@ export const zhCNMessages = {
   "monitoring.recovery.recovering": "监控配置已恢复，正在重新加载…",
   "monitoring.recovery.errorTitle": "监控配置加载失败",
   "monitoring.recovery.errorDescription":
-    "自动恢复未能完成。你可以重新加载应用；如果问题仍然存在，请打开日志目录查看详细信息。",
+    "请重新加载应用。如果问题仍然存在，可以查看日志，或在设置目录中查找配置和备份。",
   "monitoring.recovery.reload": "重新加载",
+  "monitoring.recovery.showSettings": "定位设置目录",
   "monitoring.recovery.openLogs": "打开日志目录",
   "monitoring.recovery.noticeTitle": "监控配置已自动恢复",
   "monitoring.recovery.noticeDescription":
@@ -256,7 +258,8 @@ export const zhCNMessages = {
   "routes.dps.history": "历史",
   "routes.dps.challenge": "挑战监控",
   "routes.dps.themes": "主题",
-  "dps.config.rulesHint": "排除目标和打桩规则会影响后续统计，已保存的战斗记录保持不变。",
+  "dps.config.rulesHint":
+    "排除目标和打桩规则会影响后续统计，已保存的战斗记录保持不变。",
   "dps.config.rules": "统计规则",
   "dps.config.live": "实时浮窗",
   "dps.config.history": "主窗口复盘",
@@ -1355,9 +1358,11 @@ export const zhCNMessages = {
   "themes.presets.sizeDescription": "根据显示器调整表格和标题的大小",
   "themes.presets.reference.title": "推荐样式",
   "themes.presets.reference.name": "默认样式",
-  "themes.presets.reference.description": "应用推荐的配色、表格外观和标题栏布局，保留统计规则和显示字段。",
+  "themes.presets.reference.description":
+    "应用推荐的配色、表格外观和标题栏布局，保留统计规则和显示字段。",
   "themes.presets.reference.confirmTitle": "套用推荐样式?",
-  "themes.presets.reference.confirmDescription": "应用推荐的配色、表格外观和标题栏布局，保留统计规则和显示字段。",
+  "themes.presets.reference.confirmDescription":
+    "应用推荐的配色、表格外观和标题栏布局，保留统计规则和显示字段。",
   "themes.presets.reference.shared":
     "该 DPS 方案被以下配装共用,会一起改变:{names}",
   "components.deathReplay.empty.default":
@@ -1479,7 +1484,10 @@ export const zhCNMessages = {
   "skillMonitor.profile.classLabel": "配置职业",
   "skillMonitor.profile.classHelp":
     "用于技能列表、职业资源显示及相关默认监控。",
-  "skillMonitor.profile.shared": "此配置由“{names}”共用，修改将同时生效。",
+  "skillMonitor.profile.shared":
+    "「{names}」共用内容和样式，面板布局各自保存。",
+  "profile.sharedLayoutHint":
+    "与「{names}」共用内容和样式。位置、缩放、面板尺寸和所在屏幕只影响当前配装。",
   "skillMonitor.profile.copy": "复制",
   "skillMonitor.profile.copyName": "{name}（副本）",
   "skillMonitor.profile.changeClass": "更改配置职业",
@@ -2278,10 +2286,6 @@ export const zhCNMessages = {
   "monsterOverlay.ghost.buff": "Buff {id}",
   "monsterOverlay.ghost.category": "分类 {key}",
   "hudEdit.title": "编辑布局",
-  "hudEdit.scope.skill": "技能方案：{name}",
-  "hudEdit.scope.monster": "怪物方案：{name}",
-  "hudEdit.scope.damage": "伤害数字方案：{name}",
-  "hudEdit.scope.minimap": "小地图：所有方案通用",
   "hudEdit.layers": "显示的图层",
   "hudEdit.layer.game": "实时监控",
   "hudEdit.layer.monster": "怪物监控",
@@ -2308,7 +2312,7 @@ export const zhCNMessages = {
   "hudEdit.screenNumber": "显示器 {number}",
   "hudEdit.multiScreenHint": "允许将面板拖到其他显示器。副屏位置仅保存在本机。",
   "hudEdit.crossScreenDrag":
-    "可将面板拖到其他屏幕。拖动空白处仅移动本屏可见面板，方向键微调，Esc 退出。",
+    "可单独拖动面板换屏。拖动空白处会移动起拖屏幕上的所有图层，包括临时隐藏的图层。",
   "hudEdit.spanFailed": "无法覆盖所有显示器，已保留副屏布局。请检查显示设置。",
   "hudEdit.dockBottom": "工具栏移到底部",
   "hudEdit.dockTop": "工具栏移到顶部",
@@ -2320,7 +2324,7 @@ export const zhCNMessages = {
   "hudEdit.confirmReset": "再点一次确认",
   "hudEdit.done": "完成编辑",
   "hudEdit.keyboardHint":
-    "拖动空白处整体移动所有面板；点选面板后可用方向键微调（Shift 加速），Tab 切换面板，Esc 退出",
+    "拖动空白处移动当前配装的所有图层，包括临时隐藏的图层。方向键微调，Shift 加速，Tab 切换面板，Esc 退出。",
   "hudEdit.resizeHandle": "调整「{name}」的大小",
   "hudEdit.gameWindow": "游戏窗口",
   "hudEdit.panelRole": "可移动的面板",
@@ -2820,16 +2824,20 @@ export const zhCNMessages = {
   "voice.cloud.budget": "云端播报最长 7 秒，请缩短文本后重试。",
   "voice.cloud.invalid": "服务器无法处理此内容，请检查文本或录音。",
   "voice.cloud.title": "云端语音",
-  "voice.cloud.hint": "无需下载模型或填写密钥。生成时会上传文本，试听已生成的播报时直接播放本机音频。",
+  "voice.cloud.hint":
+    "无需下载模型或填写密钥。生成时会上传文本，试听已生成的播报时直接播放本机音频。",
   "voice.cloud.sendNotice": "文本将发送到云端。",
-  "voice.cloud.batchNotice": "云端播报会上传文本，只有「云端女声API」会转交第三方语音服务。",
+  "voice.cloud.batchNotice":
+    "云端播报会上传文本，只有「云端女声API」会转交第三方语音服务。",
   "voice.cloud.calmHint": "音色由服务指定，无法手动更换。",
   "voice.cloud.calm": "云端女声API",
   "voice.cloud.calmNotice": "文本将发送给第三方 AI 语音服务。",
-  "voice.cloud.calmUnavailable": "「云端女声API」暂不可用，请刷新或选择其他音色。",
+  "voice.cloud.calmUnavailable":
+    "「云端女声API」暂不可用，请刷新或选择其他音色。",
   "voice.cloud.preset": "云端预置",
   "voice.cloud.noPresets": "暂无云端预置音色，请刷新音色或选择其他音色。",
-  "voice.cloud.presetMissing": "暂时没有{language}云端预置音色，请刷新音色或选择其他音色。",
+  "voice.cloud.presetMissing":
+    "暂时没有{language}云端预置音色，请刷新音色或选择其他音色。",
   "voice.cloud.presetHint": "按语言自动匹配中、日、英预置音色。",
   "voice.cloud.personal": "我的云端音色",
   "voice.cloud.registered": "每个作者凭证可保留一个音色",
@@ -2840,13 +2848,15 @@ export const zhCNMessages = {
   "voice.cloud.replace": "替换录音",
   "voice.cloud.upload": "上传录音",
   "voice.cloud.delete": "删除云端音色",
-  "voice.cloud.deleteConfirm": "删除后，本机用该音色生成的旧播报将失效，需选择其他音色重新生成。导入的录音不受影响。",
+  "voice.cloud.deleteConfirm":
+    "删除后，本机用该音色生成的旧播报将失效，需选择其他音色重新生成。导入的录音不受影响。",
   "voice.cloud.consent":
     "请确认这是你本人的录音，或你已获得说话人同意用于声音克隆。云端语音服务将接收 5～12 秒的录音，并保存与当前凭证关联的声纹。替换后，本机用旧音色生成的播报需重新生成。",
   "voice.cloud.agree": "已获授权，选择文件",
   "voice.cloud.deleted": "音色已删除。",
   "voice.cloud.saved": "音色已保存，可设为默认或用于单条播报。",
-  "voice.cloud.progress": "云端生成 · 成功 {done} · 失败 {failed} · 剩余 {pending}",
+  "voice.cloud.progress":
+    "云端生成 · 成功 {done} · 失败 {failed} · 剩余 {pending}",
   "voice.cloud.pause": "暂停批量",
   "voice.cloud.paused": "批量已暂停",
   "voice.cloud.resume": "继续批量",
@@ -2882,7 +2892,8 @@ export const zhCNMessages = {
   "voice.voices.addClone": "克隆音色",
   "voice.voices.addHttp": "HTTP 服务",
   "voice.voices.addFineTuned": "导入微调音色",
-  "voice.voices.model.needed": "本地预置、克隆和微调音色需要下载语音模型。使用云端音色或 HTTP 服务无需下载。",
+  "voice.voices.model.needed":
+    "本地预置、克隆和微调音色需要下载语音模型。使用云端音色或 HTTP 服务无需下载。",
   "voice.voices.model.corrupt": "语音模型已损坏：{reason}",
   "voice.voices.model.openAdvanced": "前往「高级」处理",
   "voice.voices.problem.unavailable": "默认音色当前不可用",
@@ -3280,7 +3291,8 @@ export const zhCNMessages = {
   "share.publish.summaryRejected":
     "{count} 项数据异常，不会打包：{names}（这是程序问题，请反馈）",
   "share.publish.exportLegacy": "导出旧版总方案（v2）",
-  "share.publish.exportLegacyHint": "供 0.3.1 读取。旧版不支持的分享资源不会随文件导出。",
+  "share.publish.exportLegacyHint":
+    "供 0.3.1 读取。旧版不支持的分享资源不会随文件导出。",
   "share.publish.exportFile": "导出为文件",
   "share.publish.copyText": "复制为文本",
   "share.publish.exported": "已导出",
@@ -3298,7 +3310,9 @@ export const zhCNMessages = {
   "share.import.legacy": "这是整套配装文件（旧格式），默认导入为新配装",
   "share.import.target": "导入到",
   "share.import.targetCurrent": "当前配装「{name}」",
-  "share.import.sharedWith": "以下配装共用这些方案，会一起改变：{names}",
+  "share.import.sharedWith": "以下配装共用内容和样式，各自保留布局。{names}",
+  "share.import.keepLayout":
+    "默认保留已有面板的本地布局。勾选对应的布局项即可覆盖。",
   "share.import.relayout":
     "面板位置会按你的游戏窗口自动调整（作者 {from} → 你 {to}）",
   "share.import.targetNew": "新建配装",
@@ -3347,6 +3361,8 @@ export const zhCNMessages = {
   "share.undo.changed": "配置已变化，请重新检查。",
   "share.undo.blocked": "请先撤销后续导入「{names}」。",
   "share.undo.keep": "将保留本地修改或仍在使用的内容：{names}",
+  "share.undo.sharedWith":
+    "以下配装共用本次撤销涉及的内容或样式。移除共享面板也会删除这些配装中该面板的布局。{names}",
   "share.undo.removeMoved": "连同调整过布局的面板一起移除：{names}",
   "share.undo.deleteTarget": "将删除本次导入新建的配装「{name}」。",
   "share.done.close": "完成",
@@ -3577,7 +3593,7 @@ export const zhCNMessages = {
   "panelStyle.gap": "行间距",
   "panelStyle.columnGap": "名称与数值间距",
   "panelStyle.fontSize": "字号",
-  "panelStyle.rowWidth": "宽度",
+  "panelStyle.rowWidth": "当前配装宽度",
   "panelStyle.rowHeight": "条高",
   "panelStyle.auto": "自动",
   "panelStyle.autoWidthHint": "自动(随内容 {min}–{max})",
@@ -3608,7 +3624,7 @@ export const zhCNMessages = {
   "panelStyle.rowStyle.deleteConfirm":
     "跟随它的 {count} 个面板会保持现在的外观,改为单独设置。",
   "panelStyle.rowStyle.editingHint":
-    "正在编辑共享样式「{name}」,共 {count} 个面板使用,这里改的尺寸和图标会同步到这些面板。",
+    "共 {count} 个面板使用「{name}」。行高、间距和图标等样式会同步，面板宽度只影响当前配装。",
   "buffSettings.tabGroup": "设置",
   "buffSettings.tab": "Buff 设置",
   "buffSettings.title": "Buff 设置",

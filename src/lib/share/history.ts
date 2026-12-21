@@ -12,13 +12,25 @@ import {
   loadoutsSharingProfiles,
   type LoadoutPart,
 } from "$lib/loadout-lifecycle";
-import { SETTINGS, type Loadout } from "$lib/settings-store";
+import {
+  createDefaultMinimapConfig,
+  SETTINGS,
+  type Loadout,
+} from "$lib/settings-store";
+import { layoutRecords, localLayout } from "$lib/hud-layout/layouts.svelte";
+import {
+  compositePanelId,
+  panelId,
+  panelKey,
+  samePanel,
+} from "$lib/hud-layout/model";
 import { pruneUnusedSkillDamageFonts } from "$lib/skill-damage-profile.svelte.js";
 import { collectProfileBuffIds } from "$lib/buff-composites";
 import { changedParts, writeGlobals, writeSet } from "./commit";
 import {
   HISTORY_LIMIT,
   blockingImports,
+  panelTarget,
   planUndo,
   referencedAdditions,
   type ImportReceipt,
@@ -32,9 +44,9 @@ import {
 } from "./imports.svelte";
 import { itemHash } from "./market";
 import { readProfileSet } from "./profile-set";
-import { KINDS } from "./registry";
-import { clone } from "./kind";
-import type { ProfileSet } from "./types";
+import { KINDS, kindOf } from "./registry";
+import { clone, keyIndex } from "./kind";
+import { refId, type ItemRef, type ProfileSet } from "./types";
 import { reverseChange } from "./undo-diff";
 
 const store = new RuneStore(
@@ -60,6 +72,7 @@ export function importHistory(): readonly ImportReceipt[] {
 const parts = Object.keys(LOADOUT_PROFILE_FIELDS) as LoadoutPart[];
 
 function restoredHash(set: ProfileSet, loadout: Loadout) {
+  // Include parkedCatchAll: hiding the grid doesn't discard local edits.
   const { globals, ...profiles } = set;
   void globals;
   // These profile names are intentionally excluded from share payloads, but
@@ -73,11 +86,87 @@ function restoredHash(set: ProfileSet, loadout: Loadout) {
   return itemHash({ profiles, monsterName, liveName });
 }
 
+/** New imports start with default device and minimap settings. Window
+ * measurements are automatic and never count as edits. Older installations
+ * also materialized the two default minimap rectangles during migration. */
+function hasLocalLayoutEdits(loadout: Loadout) {
+  const local = localLayout(loadout.id);
+  if (
+    local.multiScreen ||
+    local.baseDisplayId ||
+    Object.values(local.placements).some((p) => p.displayId)
+  )
+    return true;
+  const panels = SETTINGS.loadouts.state.layoutsById[loadout.id]?.panels ?? {};
+  const defaults = createDefaultMinimapConfig();
+  for (const name of ["mapPanel", "infoPanel"] as const) {
+    const panel = panels["minimap:" + name];
+    if (!panel) continue;
+    const { x, y, scale, width } = defaults[name];
+    if (
+      (panel.position && (panel.position.x !== x || panel.position.y !== y)) ||
+      (panel.scale ?? scale) !== scale ||
+      (panel.width ?? width) !== width
+    )
+      return true;
+  }
+  // A temporary profile switch can leave another profile's layout parked
+  // here. It is absent from the currently bound portable profile set.
+  return Object.entries(panels).some(
+    ([key, panel]) => !panelId(loadout, key) && !samePanel(panel, {}),
+  );
+}
+
+/** A monitor owns the icon in its skill profile. Deleting the underlying
+ * composite can also retire icons parked under other profile bindings. */
+function* otherPanelLayouts(receipt: ImportReceipt) {
+  const panelRefs = new Map<string, ItemRef>();
+  const composites = new Map<number, ItemRef>();
+  for (const { added, ref } of receipt.entries) {
+    if (!added) continue;
+    const id = panelTarget(ref);
+    if (id) panelRefs.set(panelKey(receipt.target, id), ref);
+    if (ref.kind === "buff.composite") composites.set(Number(ref.key), ref);
+  }
+  if (!panelRefs.size && !composites.size) return;
+  const original =
+    SETTINGS.loadouts.state.layoutsById[receipt.target.id]?.panels;
+  for (const { owner, panels, placements } of layoutRecords()) {
+    const loadoutId = owner?.id ?? null;
+    const keys = composites.size
+      ? new Set([...Object.keys(panels), ...Object.keys(placements)])
+      : panelRefs.keys();
+    for (const key of keys) {
+      const panelRef = panelRefs.get(key);
+      const composite = panelRef ? undefined : compositePanelId(key);
+      const ref =
+        composite === undefined ? panelRef : composites.get(composite);
+      if (!ref) continue;
+      const panel = panels[key];
+      const placement = placements[key];
+      if (!placement?.displayId) {
+        if (!panel || samePanel(panel, {})) continue;
+        // Target geometry is already fingerprinted. Before the split
+        // all consumers of a profile inherited its placement.
+        if (
+          panelRef &&
+          (loadoutId === receipt.target.id ||
+            (!receipt.fingerprintVersion &&
+              samePanel(panel, original?.[key] ?? {})))
+        )
+          continue;
+      }
+      yield { ref, loadoutId, key, panel, placement };
+    }
+  }
+}
+
 /** Flush the related stores before the UI reports a completed operation. */
 export async function persistImport() {
   await tick();
   await saveNow(
     "monitoring",
+    "hudDisplayLayout",
     "skillDamageFonts",
     "shareImports",
     "shareImportHistory",
@@ -140,16 +229,21 @@ export function previewUndo(id: string, removeMoved = false) {
   const current = readProfileSet(view);
   if (!current) return null;
   const targets = listLoadouts();
+  const layouts = [...otherPanelLayouts(receipt)];
+  const movedElsewhere = new Set(layouts.map(({ ref }) => refId(ref)));
   const needsReferences =
     receipt.entries.some((e) => e.added) ||
     receipt.writes.some((w) => w.path[0] === "globals");
   const sets = (needsReferences ? targets : []).flatMap((loadout) => {
-    const set = parts.every(
-      (p) =>
-        loadout[LOADOUT_PROFILE_FIELDS[p]] === view[LOADOUT_PROFILE_FIELDS[p]],
-    )
-      ? current
-      : readProfileSet(loadout);
+    const set =
+      loadout.id === view.id &&
+      parts.every(
+        (p) =>
+          loadout[LOADOUT_PROFILE_FIELDS[p]] ===
+          view[LOADOUT_PROFILE_FIELDS[p]],
+      )
+        ? current
+        : readProfileSet(loadout);
     return set ? [{ loadout, set }] : [];
   });
   const protectedRefs = new Set<string>();
@@ -159,13 +253,23 @@ export function previewUndo(id: string, removeMoved = false) {
     for (const id of collectProfileBuffIds(profile))
       if (id < 0) protectedRefs.add("buff.composite|" + id);
   }
-  let plan = planUndo(receipt, current, available, protectedRefs, removeMoved);
+  const makePlan = () =>
+    planUndo(
+      receipt,
+      current,
+      available,
+      protectedRefs,
+      removeMoved,
+      original ?? null,
+      movedElsewhere,
+    );
+  let plan = makePlan();
   while (needsReferences && receipt.entries.some((e) => e.added)) {
     const refs = referencedAdditions(receipt, sets, KINDS, plan.draft);
     const previous = protectedRefs.size;
     for (const ref of refs) protectedRefs.add(ref);
     if (previous === protectedRefs.size) break;
-    plan = planUndo(receipt, current, available, protectedRefs, removeMoved);
+    plan = makePlan();
   }
   const changed = changedParts(current, plan.draft).filter((p) =>
     available.has(p),
@@ -187,9 +291,20 @@ export function previewUndo(id: string, removeMoved = false) {
   const shared = loadoutsSharingProfiles(view, changed, targets).map(
     (l) => l.name,
   );
+  // A loadout may have unbound the profile since editing its panels.
+  const remaining = keyIndex(plan.draft);
+  const retiredOwners = new Set(
+    layouts
+      .filter(({ ref }) => !remaining(kindOf(ref.kind)!).has(ref.key))
+      .map(({ loadoutId }) => loadoutId),
+  );
   for (const { loadout, set } of sets) {
     if (loadout.id === receipt.target.id || shared.includes(loadout.name))
       continue;
+    if (retiredOwners.has(loadout.id)) {
+      shared.push(loadout.name);
+      continue;
+    }
     if (!globalAliases.length && !changedComposites.size) continue;
     const buffIds = collectProfileBuffIds({
       ...set.skill,
@@ -223,8 +338,12 @@ export function previewUndo(id: string, removeMoved = false) {
         original[LOADOUT_PROFILE_FIELDS[p]] === view[LOADOUT_PROFILE_FIELDS[p]],
     ) &&
     loadoutsSharingProfiles(view, parts, targets).length === 0 &&
+    !hasLocalLayoutEdits(original) &&
     restoredHash(plan.draft, view) === receipt.createdHash &&
     !plan.keptChanges
+  );
+  const touched = parts.filter(
+    (part) => itemHash(current[part]) !== itemHash(plan.draft[part]),
   );
   const token = itemHash({
     writes: receipt.id,
@@ -233,14 +352,15 @@ export function previewUndo(id: string, removeMoved = false) {
     removeTarget,
     kept: plan.kept,
     moved: plan.moved,
+    layouts,
     keptChanges: plan.keptChanges,
     // Reconfirm if the scope of any changes has changed since preview.
-    changed: changed.map((p) => [p, itemHash(current[p])]),
+    changed: touched.map((p) => [p, itemHash(current[p])]),
     globals: itemHash(current.globals),
   });
   const keepCurrent =
     !removeTarget &&
-    !changed.length &&
+    !touched.length &&
     itemHash(current.globals) === itemHash(plan.draft.globals);
   return {
     ...plan,
@@ -309,9 +429,9 @@ export function undoImport(id: string, removeMoved: boolean, expected: string) {
   const preview = previewUndo(id, removeMoved);
   if (!preview || preview.blocked.length || preview.token !== expected)
     return false;
-  const { draft, receipt, view, changed, removeTarget } = preview;
+  const { draft, receipt, view, removeTarget } = preview;
   if (removeTarget) removeLoadout(receipt.target.id);
-  else writeSet(view, draft, changed);
+  else writeSet(view, draft);
   writeGlobals(draft.globals);
   restoreTracking(receipt);
   storeRecords(

@@ -55,7 +55,9 @@
   const base = $derived(ensureOverlayTextStyle(monster.hudTextStyle));
 
   const setStyle: Setter = (patch) =>
-    updateMonsterMonitor((state) => patchMonsterPanelStyle(state, panel, patch));
+    updateMonsterMonitor((state) =>
+      patchMonsterPanelStyle(state, panel, patch),
+    );
 
   // Panels drawn with text rows get the row layout (and the icon switch
   // when their rows have icons), every bar with a track its background.
@@ -77,6 +79,7 @@
   {columnGapMax}
   {showProgress}
   fields={rowPanel ? TEXT_ROW_FIELDS : undefined}
+  layoutId={rowPanel ? `monster:${panel}Panel` : undefined}
   {rowPanel}
   iconToggle={rowPanel ? TEXT_ROW_PANELS[rowPanel].icons : false}
   showTrack={showProgress && hasBarTrack(panel)}

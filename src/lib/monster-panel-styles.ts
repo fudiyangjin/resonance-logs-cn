@@ -11,10 +11,10 @@ import {
 import {
   ensureTeammatePanelStyle,
   type CustomPanelStyle,
-  type MonsterMonitorConfig,
   type RosterPanelStyle,
   type TeammatePanelStyle,
 } from "./settings-store";
+import type { MonsterDataContent } from "./profile-content";
 import {
   normalizeCustomPanelStyle,
   normalizeRosterPanelStyle,
@@ -32,7 +32,7 @@ export type MonsterPanelStyleOf<P extends MonsterTextPanel> = P extends "roster"
 
 /** The part of the monster monitor state panel styles are read from. */
 export type MonsterStyleSource = Pick<
-  MonsterMonitorConfig,
+  MonsterDataContent,
   (typeof MONSTER_PANEL_STYLE_KEYS)[MonsterTextPanel]
 >;
 
@@ -71,7 +71,7 @@ export function patchMonsterPanelStyle<P extends MonsterTextPanel>(
   state: MonsterStyleSource,
   panel: P,
   patch: Partial<MonsterPanelStyleOf<P>>,
-): Partial<MonsterMonitorConfig> {
+): Partial<MonsterDataContent> {
   const next = normalizerOf(panel)({
     ...resolveMonsterPanelStyle(state, panel),
     ...patch,

@@ -12,11 +12,11 @@
     type SkillCdGridAction,
     type SkillCdLayout,
     type SkillCdPosition,
-    type SkillCdRegion,
+    type SkillCdContent,
   } from "$lib/skill-cd-layout";
 
   interface Props {
-    layout: SkillCdLayout & Pick<SkillCdRegion, "gap">;
+    layout: SkillCdLayout & Pick<SkillCdContent, "gap">;
     skills: readonly SkillDisplayInfo[];
     selectedCell: SkillCdPosition | null;
     onSelect: (cell: SkillCdPosition | null) => void;

@@ -1,24 +1,19 @@
-import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
+import type {
+  SkillProfileContent,
+  BuffGroupContent,
+  CustomPanelContent,
+} from "$lib/profile-content";
+import { ensureCustomPanelContent } from "$lib/custom-panel-utils";
 import { expandBuffSelection } from "$lib/config/buff-name-table";
 import { getResourceBarBuffIds } from "$lib/resource-bar";
 import { shownResourceOwnedBuffIds } from "$lib/resource-sections";
-import {
-  ensureBuffCoverageEntries,
-  ensureBuffGroups,
-  ensureIndividualMonitorAllGroup,
-} from "$lib/skill-monitor-normalize";
+import { ensureBuffCoverageEntries } from "$lib/skill-monitor-normalize";
 import {
   getDefaultMonitoredBuffIds,
   getSeasonCultivateFactorConfiguredEffectBuffIds,
   getSeasonNodeBuffIds,
 } from "$lib/skill-mappings";
-import type {
-  BuffCoverageEntry,
-  BuffGroup,
-  CustomPanelGroup,
-  InlineBuffEntry,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
+import type { BuffCoverageEntry, InlineBuffEntry } from "$lib/settings-store";
 
 const EMPTY_IDS: ReadonlySet<number> = new Set<number>();
 /** Every buff the factor / season-node panel can render. Resolved statically
@@ -51,14 +46,14 @@ export type ConfiguredBuffPlan = {
   timelineIds: readonly number[];
   hasFactorPanel: boolean;
   coverageEntries: readonly BuffCoverageEntry[];
-  customPanelGroups: readonly CustomPanelGroup[];
+  customPanelGroups: readonly CustomPanelContent[];
   manualEntries: readonly InlineBuffEntry[];
-  buffGroups: readonly BuffGroup[];
-  individualMonitorAllGroup: BuffGroup | null;
+  buffGroups: readonly BuffGroupContent[];
+  individualMonitorAllGroup: BuffGroupContent | null;
 };
 
 export function buildConfiguredBuffPlan(
-  profile: SkillMonitorProfile | null | undefined,
+  profile: SkillProfileContent | null | undefined,
 ): ConfiguredBuffPlan {
   if (!profile) {
     return {
@@ -77,9 +72,9 @@ export function buildConfiguredBuffPlan(
     };
   }
 
-  const buffGroups = ensureBuffGroups(profile);
-  const individualMonitorAllGroup = ensureIndividualMonitorAllGroup(profile);
-  const customPanelGroups = ensureCustomPanelGroups(profile);
+  const buffGroups = profile.buffGroups ?? [];
+  const individualMonitorAllGroup = profile.individualMonitorAllGroup ?? null;
+  const customPanelGroups = ensureCustomPanelContent(profile);
   const manualEntries = customPanelGroups
     .filter((group) => group.kind === "manual")
     .flatMap((group) => group.entries);

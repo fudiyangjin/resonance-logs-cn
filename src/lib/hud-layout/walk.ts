@@ -1,38 +1,15 @@
-/**
- * @file Applies one layout transform to every stored HUD position and size.
- *
- * Used wherever the whole layout changes at once, in every profile and
- * layer, shown or not: the one-time migration from window- to
- * monitor-relative positions and dragging empty canvas in edit mode (plain
- * moves), and following the game window after it moved or was resized.
- * Defaults that a profile never stored are filled in first, so later default
- * changes cannot move existing layouts. Shared items transform the same
- * fields through `ItemKind.relayout` (`share/relayout.test.ts` checks both
- * agree).
- */
+/** Pure coordinate transforms for the portable share format. */
 import {
-  SETTINGS,
   type BuffGroup,
   type CustomPanelGroup,
-  type MinimapPanelRect,
-  type MonsterMonitorProfile,
-  type MonsterMonitorProfileData,
   type MonsterOverlayPositions,
   type MonsterOverlaySizes,
   type OverlayPositions,
   type OverlaySizes,
   type ResourceSectionOverride,
-  type SkillMonitorProfile,
 } from "$lib/settings-store";
 import type { SkillCdRegion } from "$lib/skill-cd-layout";
-import type {
-  SkillDamageLayout,
-  SkillDamageProfile,
-} from "$lib/skill-damage-settings";
-import {
-  defaultBuffGroupPosition,
-  ensureOverlaySizes,
-} from "$lib/skill-monitor-normalize";
+import type { SkillDamageLayout } from "$lib/skill-damage-settings";
 import { DEFAULT_OVERLAY_POSITIONS } from "../../routes/game-overlay/overlay-constants";
 import {
   DEFAULT_MONSTER_OVERLAY_POSITIONS,
@@ -43,8 +20,6 @@ import {
   type LayoutPoint,
   type LayoutTransform,
 } from "./transform";
-
-type SkillProfileData = Omit<SkillMonitorProfile, "id">;
 
 function pointMap<K extends string | number>(
   points: Partial<Record<K, LayoutPoint>> | undefined,
@@ -191,52 +166,6 @@ export function transformResourceSections(
 
 export const INDIVIDUAL_ALL_GROUP_POSITION = { x: 40, y: 310 };
 
-export function transformSkillProfile<P extends SkillProfileData>(
-  profile: P,
-  t: LayoutTransform,
-): P {
-  const next: P = {
-    ...profile,
-    overlayPositions: transformOverlayPositions(profile.overlayPositions, t),
-    // Unstored group positions default per index, not from overlayPositions.
-    buffGroups: (profile.buffGroups ?? []).map(
-      (group, index): BuffGroup =>
-        transformBuffGroup(group, defaultBuffGroupPosition(index), t),
-    ),
-  };
-  if (t.resizes) {
-    next.overlaySizes = transformOverlaySizes(
-      ensureOverlaySizes(profile),
-      profile.overlayPositions,
-      t,
-    );
-  }
-  if (profile.skillCdRegions) {
-    next.skillCdRegions = profile.skillCdRegions.map((region) =>
-      transformSkillCdRegion(region, t),
-    );
-  }
-  if (profile.customPanelGroups) {
-    next.customPanelGroups = profile.customPanelGroups.map((group) =>
-      transformCustomPanelGroup(group, t),
-    );
-  }
-  if (profile.individualMonitorAllGroup) {
-    next.individualMonitorAllGroup = transformBuffGroup(
-      profile.individualMonitorAllGroup,
-      INDIVIDUAL_ALL_GROUP_POSITION,
-      t,
-    );
-  }
-  if (profile.resourceSectionLayouts) {
-    next.resourceSectionLayouts = transformResourceSections(
-      profile.resourceSectionLayouts,
-      t,
-    );
-  }
-  return next;
-}
-
 export function transformMonsterPositions(
   positions: Partial<MonsterOverlayPositions> | undefined,
   t: LayoutTransform,
@@ -258,120 +187,10 @@ export function transformMonsterSizes(
   ) as MonsterOverlaySizes;
 }
 
-// The teammate CD grid on the game's team panel is placed from the game
-// window itself, so no layout change moves it.
-type MonsterLayoutFields = Pick<
-  MonsterMonitorProfileData,
-  "overlayPositions" | "overlaySizes" | "monsterBuffPanels"
->;
-
-/** A monster profile, or the store's mirror of the active one. */
-export function transformMonsterProfile<P extends MonsterLayoutFields>(
-  profile: P,
-  t: LayoutTransform,
-): P {
-  const next: P = {
-    ...profile,
-    overlayPositions: transformMonsterPositions(profile.overlayPositions, t),
-    monsterBuffPanels: profile.monsterBuffPanels.map((panel) =>
-      transformCustomPanelGroup(panel, t),
-    ),
-  };
-  if (t.resizes) {
-    next.overlaySizes = transformMonsterSizes(profile.overlaySizes, t);
-  }
-  return next;
-}
-
 export function transformDamageLayout(
   layout: SkillDamageLayout,
   t: LayoutTransform,
 ): SkillDamageLayout {
   const { x, y } = t.point(layout);
   return { ...layout, x, y, scale: t.scale(layout.scale) };
-}
-
-export function transformDamageProfile<
-  P extends Pick<SkillDamageProfile, "groups">,
->(profile: P, t: LayoutTransform): P {
-  return {
-    ...profile,
-    groups: profile.groups.map((group) => ({
-      ...group,
-      layout: transformDamageLayout(group.layout, t),
-    })),
-  };
-}
-
-export function transformMinimapPanel(
-  panel: MinimapPanelRect,
-  t: LayoutTransform,
-): MinimapPanelRect {
-  const { x, y } = t.point(panel);
-  return { ...panel, x, y, scale: t.scale(panel.scale) };
-}
-
-/** Every stored HUD layout, across all profiles of every layer. */
-export type HudLayouts = {
-  skillProfiles: SkillMonitorProfile[];
-  /** The store's mirror of the active monster profile; its slot in
-   * `profiles` may lag. */
-  monsterMirror: MonsterLayoutFields;
-  monsterProfiles: MonsterMonitorProfile[];
-  damageProfiles: SkillDamageProfile[];
-  mapPanel: MinimapPanelRect;
-  infoPanel: MinimapPanelRect;
-};
-
-export function transformHudLayouts(
-  layouts: HudLayouts,
-  t: LayoutTransform,
-): HudLayouts {
-  return {
-    skillProfiles: layouts.skillProfiles.map((profile) =>
-      transformSkillProfile(profile, t),
-    ),
-    monsterMirror: transformMonsterProfile(layouts.monsterMirror, t),
-    monsterProfiles: layouts.monsterProfiles.map((profile) =>
-      transformMonsterProfile(profile, t),
-    ),
-    damageProfiles: layouts.damageProfiles.map((profile) =>
-      transformDamageProfile(profile, t),
-    ),
-    mapPanel: transformMinimapPanel(layouts.mapPanel, t),
-    infoPanel: transformMinimapPanel(layouts.infoPanel, t),
-  };
-}
-
-/** Moves (and for a resize, scales) the whole HUD layout, in every profile. */
-export function applyHudLayoutTransform(t: LayoutTransform): void {
-  const skill = SETTINGS.skillMonitor.state;
-  const monster = SETTINGS.monsterMonitor.state;
-  const damage = SETTINGS.monitoring.state.skillDamage;
-  const minimap = SETTINGS.minimap.state;
-  const next = transformHudLayouts(
-    {
-      skillProfiles: skill.profiles,
-      monsterMirror: {
-        monsterBuffPanels: monster.monsterBuffPanels,
-        overlayPositions: monster.overlayPositions,
-        overlaySizes: monster.overlaySizes,
-      },
-      monsterProfiles: monster.profiles,
-      damageProfiles: damage.profiles,
-      mapPanel: minimap.mapPanel,
-      infoPanel: minimap.infoPanel,
-    },
-    t,
-  );
-  skill.profiles = next.skillProfiles;
-  Object.assign(monster, {
-    ...next.monsterMirror,
-    profiles: next.monsterProfiles,
-  });
-  damage.profiles = next.damageProfiles;
-  Object.assign(minimap, {
-    mapPanel: next.mapPanel,
-    infoPanel: next.infoPanel,
-  });
 }

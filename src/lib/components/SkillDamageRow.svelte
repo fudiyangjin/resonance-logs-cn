@@ -8,7 +8,7 @@
     skillDamageIconBackground,
   } from "$lib/skill-damage-icons";
   import { formatSkillDamage } from "$lib/skill-damage-display";
-  import type { SkillDamageGroup } from "$lib/skill-damage-settings";
+  import type { DamageGroupContent } from "$lib/skill-damage-settings";
 
   let {
     group,
@@ -20,7 +20,7 @@
     phase,
     comboCount,
   }: {
-    group: SkillDamageGroup;
+    group: DamageGroupContent;
     label: string;
     amount: string;
     hitCount?: number;

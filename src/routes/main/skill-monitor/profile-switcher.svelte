@@ -10,6 +10,7 @@
     SETTINGS,
     createReferenceSkillMonitorProfile,
   } from "$lib/settings-store";
+  import { skillContent } from "$lib/profile-content";
   import {
     activeLoadout,
     removeSkillProfileEverywhere,
@@ -50,11 +51,10 @@
   }
 
   function createProfile(): string {
-    const nextProfile = createReferenceSkillMonitorProfile("");
+    const nextProfile = skillContent(createReferenceSkillMonitorProfile(""));
     SETTINGS.skillMonitor.state.profiles = [...profiles, nextProfile];
     return nextProfile.id;
   }
-
 </script>
 
 <ProfilePicker

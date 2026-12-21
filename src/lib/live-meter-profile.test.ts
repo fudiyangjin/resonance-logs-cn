@@ -13,7 +13,6 @@ import {
   createReferenceLiveMeterProfileData,
   deepCloneSettings,
   type LiveMeterProfileData,
-  type MonitoringSettingsState,
 } from "./settings-store";
 import {
   applyActiveLiveProfileToMirror,
@@ -28,7 +27,7 @@ import {
 } from "./live-meter-profile.svelte";
 import type { ChallengeGroup, ChallengeWatchState } from "./challenge-watch";
 
-let originalMonitoring: MonitoringSettingsState;
+let originalMonitoring: typeof SETTINGS.monitoring.state;
 let originalEventUpdateRateMs: number;
 let originalShowFantasyCastIcons: boolean;
 let originalPlayerRowHeight: number;
@@ -44,7 +43,7 @@ function watch(...ids: number[]): ChallengeWatchState {
   return { groups: [{ id: "g", name: "", presetId: null, damageIds: ids }] };
 }
 
-function replaceMonitoringState(state: MonitoringSettingsState): void {
+function replaceMonitoringState(state: typeof SETTINGS.monitoring.state): void {
   const target = SETTINGS.monitoring.state;
   target.schemaVersion = state.schemaVersion;
   target.skillMonitor = deepCloneSettings(state.skillMonitor);
@@ -96,6 +95,7 @@ function configureTwoLiveProfiles(): void {
     profiles: [first, second],
   };
   SETTINGS.monitoring.state.loadouts = {
+    layoutsById: {},
     activeId: "loadout-a",
     firstRunPromptDismissed: true,
     autoSwitchBySpec: true,

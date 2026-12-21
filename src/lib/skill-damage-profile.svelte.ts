@@ -7,44 +7,68 @@
  * proxy directly.
  */
 import { SETTINGS } from "./settings-store";
+import { reconcileGroups } from "./hud-layout/groups";
 import { activeLoadout } from "./loadouts.svelte.js";
 import {
-  createDefaultSkillDamageProfileData,
-  createSkillDamageProfile,
+  createDamageGroupContent,
+  createDamageProfileContent,
+  damageContent,
   mergeSkillDamageFonts,
   referencedSkillDamageFontIds,
   skillDamageFontId,
   type SkillDamageFont,
-  type SkillDamageProfile,
-  type SkillDamageProfileData,
+  type DamageGroupContent,
+  type DamageProfileContent,
+  type DamageProfileDataContent,
 } from "./skill-damage-settings";
 
-function profiles(): SkillDamageProfile[] {
+function profiles(): DamageProfileContent[] {
   return SETTINGS.monitoring.state.skillDamage.profiles;
 }
 
-const _activeProfile = $derived.by<SkillDamageProfile | null>(() => {
+const _activeProfile = $derived.by<DamageProfileContent | null>(() => {
   const items = profiles();
   const targetId = activeLoadout()?.damageProfileId;
   return items.find((profile) => profile.id === targetId) ?? items[0] ?? null;
 });
 
-export function activeSkillDamageProfile(): SkillDamageProfile | null {
+export function activeSkillDamageProfile(): DamageProfileContent | null {
   return _activeProfile;
+}
+
+function editDamageGroups(
+  edit: (groups: DamageGroupContent[]) => DamageGroupContent[],
+) {
+  const owner = activeLoadout();
+  const profile = activeSkillDamageProfile();
+  if (!owner || !profile) return;
+  const groups = edit(profile.groups);
+  reconcileGroups(owner, { damage: profile.groups }, { damage: groups });
+  profile.groups = groups;
+}
+
+export function addDamageGroup(name: string) {
+  const group = createDamageGroupContent(name);
+  editDamageGroups((groups) => [...groups, group]);
+  return group.id;
+}
+
+export function removeDamageGroup(id: string) {
+  editDamageGroups((groups) => groups.filter((group) => group.id !== id));
 }
 
 export function findSkillDamageProfile(
   id: string,
-): SkillDamageProfile | undefined {
+): DamageProfileContent | undefined {
   return profiles().find((profile) => profile.id === id);
 }
 
 /** Appends a profile (a deep copy of `source` when given) and returns its id. */
 export function createSkillDamageProfileSlot(
   name: string,
-  source?: SkillDamageProfileData,
+  source?: DamageProfileDataContent,
 ): string {
-  const profile = createSkillDamageProfile(name, source);
+  const profile = createDamageProfileContent(name, source);
   const state = SETTINGS.monitoring.state.skillDamage;
   state.profiles = [...state.profiles, profile];
   return profile.id;
@@ -53,13 +77,13 @@ export function createSkillDamageProfileSlot(
 /** Replaces a profile's data wholesale (loadout import / undo). */
 export function replaceSkillDamageProfileData(
   id: string,
-  data: SkillDamageProfileData,
+  data: DamageProfileDataContent,
 ): void {
   const state = SETTINGS.monitoring.state.skillDamage;
   state.profiles = state.profiles.map((profile) =>
     profile.id === id
       ? {
-          ...JSON.parse(JSON.stringify(data)),
+          ...JSON.parse(JSON.stringify(damageContent(data))),
           id: profile.id,
           name: profile.name,
         }
@@ -86,12 +110,11 @@ export function removeSkillDamageProfileById(id: string): string | null {
 /** Deep copy without the id, for duplication and export. */
 export function getSkillDamageProfileSnapshot(
   id: string,
-): SkillDamageProfileData {
-  const profile = findSkillDamageProfile(id);
-  if (!profile) return createDefaultSkillDamageProfileData();
+): DamageProfileDataContent {
+  const profile = findSkillDamageProfile(id) ?? createDamageProfileContent("");
   const { id: _id, ...data } = JSON.parse(
     JSON.stringify(profile),
-  ) as SkillDamageProfile;
+  ) as DamageProfileContent;
   void _id;
   return data;
 }
@@ -133,11 +156,9 @@ export function pruneUnusedSkillDamageFonts(
 
 /** Fonts referenced by one profile, for loadout export. */
 export function skillDamageFontsFor(
-  profile: SkillDamageProfileData,
+  profile: DamageProfileDataContent,
 ): SkillDamageFont[] {
-  const ids = new Set(
-    profile.groups.flatMap((group) => (group.fontId ? [group.fontId] : [])),
-  );
+  const ids = referencedSkillDamageFontIds([profile]);
   return skillDamageFonts()
     .filter((font) => ids.has(font.id))
     .map((font) => ({ ...font }));

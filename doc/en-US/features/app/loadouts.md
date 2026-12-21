@@ -4,14 +4,16 @@ A **loadout** bundles together all the configuration you've prepared for a class
 
 ## What a loadout is made of
 
-| Profile | Contents |
-| --- | --- |
-| **{{ui:loadout.page.skillProfileLabel}}** | Skill CDs, buffs, custom panels and the attribute panel of the [Live Monitor](../monitor/README.md), plus their voice |
-| **{{ui:loadout.page.monsterProfileLabel}}** | Buffs, Boss DBM and entity timers of the [Monster Monitor](../monster/README.md), plus their voice |
-| **{{ui:loadout.page.liveProfileLabel}}** | Columns, name display, refresh rate and so on for the [DPS window](../dps/settings.md) |
-| **{{ui:loadout.page.damageProfileLabel}}** | Skill groups, number styles and placement for the [damage display](../skill-damage/README.md) |
+| Profile                                     | Contents                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **{{ui:loadout.page.skillProfileLabel}}**   | Skill CDs, buffs, custom panels and the attribute panel of the [Live Monitor](../monitor/README.md), plus their voice |
+| **{{ui:loadout.page.monsterProfileLabel}}** | Buffs, Boss DBM and entity timers of the [Monster Monitor](../monster/README.md), plus their voice                    |
+| **{{ui:loadout.page.liveProfileLabel}}**    | Columns, name display, refresh rate and so on for the [DPS window](../dps/settings.md)                                |
+| **{{ui:loadout.page.damageProfileLabel}}**  | Skill groups and number styles for the [damage display](../skill-damage/README.md)                                    |
 
-Profiles can be shared between loadouts. For example, two DPS classes may use different skill monitoring but the same monster monitoring: just select the same **{{ui:loadout.page.monsterProfileLabel}}** in both loadouts, and a change in one place takes effect in both.
+Loadouts can share profiles. If A and B use the same **{{ui:loadout.page.monsterProfileLabel}}**, adding a boss alert or changing a voice binding or text style in A also updates B. Deleting a group from a shared profile removes it from every loadout using that profile.
+
+**Each loadout saves its own [overlay layout](../monitor/overlay.md)**, including panel positions and scales, icon sizes for individual Buffs and groups, text row widths, the minimap layout and offsets for the teammate CD grid. Changing the width of a panel that follows a shared style affects only that panel in this loadout. Font size and row height still follow the style. When you change profiles, fixed panels keep their positions in this loadout. Groups created in each profile return to their saved positions when you switch back.
 
 Appearance, shortcuts, packet capture and other settings in [App Settings](./README.md) are not part of a loadout and don't change when you switch loadouts.
 
@@ -21,7 +23,7 @@ Open **{{ui:routes.tools.loadouts}}**, or click **{{ui:loadout.sidebar.manage}}*
 
 - **{{ui:loadout.page.new}}**: create a new, empty loadout.
 - **{{ui:loadout.page.activate}}**: switch to this loadout. You can also switch directly from **{{ui:loadout.sidebar.label}}** in the left sidebar.
-- **{{ui:loadout.page.duplicate}}** creates independent copies of the loadout and all four profiles. Your active loadout stays the same. Choose **{{ui:loadout.names.renameCopy}}** in the notification to name the copy.
+- **{{ui:loadout.page.duplicate}}** creates independent copies of the loadout, its overlay layout and all four profiles. Your active loadout stays the same. Choose **{{ui:loadout.names.renameCopy}}** in the notification to name the copy.
 - Choose **{{ui:loadout.page.rename}}** on any card to edit the loadout name and its four profile names together. Enter a loadout name, choose **{{ui:loadout.names.fill}}**, then **{{ui:common.save}}**. Filling skips shared profiles and fields you edited by hand in this dialog. Each shared field lists the other loadouts that will show its name if you change it manually.
 - The four dropdowns select which profiles a loadout uses. After **{{ui:loadout.page.delete}}**, at least one loadout must remain.
 
@@ -40,14 +42,15 @@ After that, when you change spec in the game, the app automatically switches to 
 
 You can share a whole loadout or only some of it, such as one dungeon's boss timers and their voice lines.
 
-Sharing one monster buff includes its source, alias, alert and voice settings. A new buff goes into the recipient’s default panel. Sharing a panel includes its members, style and placement. When merging, existing panels keep their local appearance and placement. Select a buff under **{{ui:monsterBuffPanel.adopt}}** to move it from its local panel. Importing a style or layout alone requires the corresponding panel.
+Sharing one monster buff includes its source, alias, alert and voice settings. A new buff goes into the recipient’s default panel. Sharing a panel includes its members, style and placement. Existing panels keep their local appearance and placement by default. Select a buff under **{{ui:monsterBuffPanel.adopt}}** to move it from its local panel. Importing a style or layout alone requires the corresponding panel.
 
 - **{{ui:share.entry.share}}**: the share icon on the right of each loadout. Pick what to share (everything by default) → add a title, description and language → confirm, then **{{ui:share.market.publish.button}}**, **{{ui:share.publish.exportFile}}** or **{{ui:share.publish.copyText}}**. Composite buffs, groups and counters that the picked items use are packed along automatically.
 - **{{ui:loadout.page.importButton}}**: choose a file or paste text (share codes open on the **{{ui:routes.tools.market}}** page, see [Share details page](#share-details-page)), then:
-  1. choose whether to import into the current loadout, another loadout or a **{{ui:share.import.targetNew}}**;
-  2. tick the items to import; each is marked {{ui:share.state.new}}, {{ui:share.state.differs}} or {{ui:share.state.same}}. When merging into an existing loadout only monitored content is ticked by default, and panel looks and positions stay as they are: groups, regions and panels you already have keep their position and size, only their content is updated. When the target loadout shares a sub-profile with other loadouts, the wizard lists the loadouts that change along with it; when a list is full (e.g. at most 10 monitored skills), the items with no room are marked and not imported;
-  3. click **{{ui:share.import.confirm}}**.
-- A share carries the game window the author placed the panels for. Importing adapts the author's positions to your game window: panels against an edge or the middle of the window stay there, sizes scale with the window the way the game's own interface does (it is designed for 1920×1080 and follows the height of windows wider than 16:9 and the width of narrower ones), panels the author packed together (edit frames touching or overlapping) move as one group and keep their arrangement, and groups the author put outside the game window stay on your screen whole. The confirmation step shows the author's window size and yours; after importing, click **{{ui:share.done.viewLayout}}** to check them in layout editing. "Your game window" is the one remembered when you last finished editing the layout with the game running; before that it is the current game window. When neither is known (the game is not running and no window was ever remembered), nothing is adapted and positions import as the author placed them; the same goes for a share whose author had no game window remembered. Panels you already have keep their own positions, and exporting and importing on the same computer leaves positions as they are.
+  1. Choose whether to import into the current loadout, another loadout or a **{{ui:share.import.targetNew}}**.
+  2. Pick the items to import. Each is marked {{ui:share.state.new}}, {{ui:share.state.differs}} or {{ui:share.state.same}}. The first merge into an existing loadout selects only monitored content by default. New panels include the author’s layout. To replace an existing panel’s position or size, select its layout item. This affects only the target loadout’s layout. If you import content or styles into a shared profile, the wizard lists other affected loadouts. It marks and skips items that exceed a limit, such as the maximum of 10 monitored skills.
+  3. Click **{{ui:share.import.confirm}}**.
+- A share includes the chosen loadout’s single-display positions and the game window dimensions recorded when the author arranged the panels. Spanning settings and secondary positions stay on the device. When importing into an existing loadout, the app first checks the game window recorded for that loadout. It uses the current game window for a new loadout or for the active loadout if it has no record. An inactive loadout without a record keeps the author’s coordinates. The same applies when the author’s window size is unknown.
+- Panels aligned to the edges or centre of the game window stay aligned and scale with the game UI. Panels whose edit frames touch or overlap move as a group to preserve their arrangement. The confirmation screen shows both window sizes. After importing, choose **{{ui:share.done.viewLayout}}** to check the layout.
 - Whole-loadout `.json` files exported by older versions still import.
 - When exporting, an item whose data is broken and would not read back on import is left out, and the confirmation step lists it (that is an app bug, please report it).
 
@@ -56,6 +59,8 @@ Sharing one monster buff includes its source, alias, alert and voice settings. A
 
 > [!TIP]
 > Open **{{ui:share.history.title}}** to undo any of the last 20 imports. Undoing a supplementary import restores only the changes accepted in that operation. New panels you moved or resized are kept by default. You can include them in the removal when confirming.
+>
+> A new panel is also kept if you moved it, resized it or changed its display in another loadout that shares it. Choosing to remove the panel deletes its layout in every loadout that shares it. Undoing an import that created a loadout keeps the loadout if you changed the minimap layout or display settings.
 
 ### Share codes
 
@@ -81,7 +86,7 @@ Once the public market is open, the **{{ui:routes.tools.market}}** page gets a *
 - **List your own**: tick **{{ui:share.market.publish.public}}** and add tags when creating a share code, or click **{{ui:share.market.mine.makePublic}}** under **{{ui:share.market.tabs.mine}}**. The first time is reviewed; meanwhile it shows “{{ui:share.market.status.pending}}” and the share code works. Once approved, new titles, tags and versions apply right away. If it isn't approved you see why and can ask again; **{{ui:share.market.mine.makeUnlisted}}** takes it off the market.
 - **Screenshots**: a public share can carry up to 4 screenshots under “{{ui:share.market.images.label}}” (pick files, drop them, or paste with Ctrl+V). Hide character names, UIDs and chat first. You can change them when editing under **{{ui:share.market.tabs.mine}}**, and the change shows at once. Shares that use a code only carry none.
 - **Author name**: set it at the top of **{{ui:share.market.tabs.mine}}**; public shares show it instead of “Player#xxxxxx”.
-- **Updates** appear under **{{ui:share.market.tabs.imported}}**, grouped by loadout. Choose **{{ui:share.market.imported.viewUpdate}}** to review a release. Items you edited or deleted start unchecked. Removing all of a share’s items from a loadout stops its update notifications for that loadout. You can reopen the share from import history.
+- **Updates** appear under **{{ui:share.market.tabs.imported}}**, grouped by loadout. Choose **{{ui:share.market.imported.viewUpdate}}** to review a release. Updates can preselect new or changed content and some appearance settings if you have left them untouched. Items you edited or deleted and existing panels’ layouts start unchecked. Removing all of a share’s items from a loadout stops its update notifications for that loadout. You can reopen the share from import history.
 
 For the sharing workflow, see [Example: Share a loadout with teammates](./examples/share-loadout.md); to find shares, see [Example: Find a loadout in the public market](./examples/find-loadout.md).
 

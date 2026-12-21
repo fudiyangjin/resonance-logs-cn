@@ -1,14 +1,28 @@
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { emit, listen } from "@tauri-apps/api/event";
-import { RuneStore } from "@tauri-store/svelte";
+import { RuneStore, getStoreState } from "@tauri-store/svelte";
 import { tick } from "svelte";
 import { commands } from "./bindings";
+import { jsonSettingsEqual } from "./settings-equality";
+import type { MonitoringContent } from "./profile-content";
 import {
+  buffCompositeIds,
   ensureBuffComposites,
   pruneUnknownCompositeRefs,
 } from "./buff-composites";
 import { ensureBuffIconOverrides } from "./buff-icons";
-import { ensureRowStyles } from "./hud-text-row";
+import {
+  separateLayouts,
+  migrateDeviceLayouts,
+  type LegacyMapPanels,
+} from "./hud-layout/migrate";
+import {
+  finishLayoutMigration,
+  saveMigrationSnapshot,
+} from "./hud-layout/persistence";
+import type { HudDisplayPreferences } from "./hud-layout/displays";
+import type { StoredLayoutFrame } from "./hud-layout/transform";
+import { ensureRowStyles, rowStyleValues } from "./hud-text-row";
 import {
   adoptRowWidthsFromGaps,
   mapMonsterRowStyles,
@@ -19,6 +33,7 @@ import {
   SETTINGS,
   adoptTeammateDutySkills,
   createDefaultLoadoutsState,
+  createDefaultMonitoringSettingsState,
   createDefaultLiveAppearance,
   createDefaultLiveMeterProfileData,
   createDefaultLiveMeterState,
@@ -30,6 +45,7 @@ import {
   normalizeHealSkillColumnOrder,
   normalizeTankedSkillColumnOrder,
   createDefaultMonsterMonitorState,
+  createDefaultMonsterMonitorProfile,
   createDefaultCustomPanelStyle,
   createDefaultSkillMonitorProfile,
   createReferenceSkillMonitorProfile,
@@ -66,7 +82,6 @@ import { normalizeChallengeWatch } from "./challenge-watch";
 import { ensureExcludedDamageMonsterIds } from "./damage-exclusion";
 import { extractSkillDamageFromMonster } from "./skill-damage-migration";
 import {
-  createDefaultSkillDamageState,
   mergeSkillDamageFonts,
   normalizeSkillDamageState,
   type SkillDamageFont,
@@ -97,11 +112,10 @@ import {
 } from "./profile-associations";
 import type { MonsterVoiceSlice } from "./voice/subject-types";
 
-export const CURRENT_MONITORING_SCHEMA_VERSION = 14;
+export const CURRENT_MONITORING_SCHEMA_VERSION = 15;
 
-const READY_EVENT = "monitoring-settings-ready";
-const ERROR_EVENT = "monitoring-settings-error";
-const RECOVERY_EVENT = "monitoring-settings-recovery-reload";
+const STATUS_REQUEST = "monitoring-settings-request";
+const STATUS_EVENT = "monitoring-settings-status";
 const RECOVERY_ATTEMPTED_SESSION_KEY = "monitoring-recovery-attempted";
 const REMOTE_INITIALIZATION_TIMEOUT_MS = 15_000;
 export const RECOVERY_NOTICE_STORAGE_KEY = "monitoring-recovery-notice";
@@ -110,7 +124,9 @@ export type MonitoringInitializationResult =
   | { status: "ready" }
   | { status: "reload-required"; recoveryPath: string };
 
-type RecoveryEventPayload = { recoveryPath: string };
+type StartupStatus =
+  | MonitoringInitializationResult
+  | { status: "error"; message: string };
 
 export function isMonitoringRecoveryAuthority(windowLabel: string): boolean {
   return windowLabel === "main";
@@ -122,28 +138,47 @@ export function canAttemptMonitoringRecovery(
   return recoveryAttempted !== "1";
 }
 
-function waitForRemoteInitialization(
-  remoteResult: Promise<MonitoringSettingsState | RecoveryEventPayload>,
-): Promise<MonitoringSettingsState | RecoveryEventPayload> {
-  return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(
-      () =>
-        reject(
-          new Error("timed out waiting for main-window monitoring recovery"),
-        ),
-      REMOTE_INITIALIZATION_TIMEOUT_MS,
-    );
-    remoteResult.then(
-      (result) => {
-        window.clearTimeout(timeout);
-        resolve(result);
-      },
-      (error) => {
-        window.clearTimeout(timeout);
-        reject(error);
-      },
-    );
+/** READY is a barrier, never a settings snapshot. Late or reloaded windows
+ * can request the status again and load the latest committed data directly. */
+async function announceStartup(status: StartupStatus) {
+  const publish = () => emit(STATUS_EVENT, status);
+  await listen(STATUS_REQUEST, () => void publish());
+  await publish();
+}
+
+async function waitForRemoteInitialization(): Promise<MonitoringInitializationResult> {
+  const response = Promise.withResolvers<StartupStatus>();
+  let retry = false;
+  const unsubscribe = await listen<StartupStatus>(STATUS_EVENT, (event) => {
+    if (!retry) {
+      response.resolve(event.payload);
+    } else if (event.payload.status === "ready") {
+      // The user retried only the main WebView. A failed overlay must
+      // leave its error page as soon as the main window recovers.
+      unsubscribe();
+      window.location.reload();
+    }
   });
+  const timeout = globalThis.setTimeout(
+    () =>
+      response.resolve({
+        status: "error",
+        message: "timed out waiting for main-window monitoring settings",
+      }),
+    REMOTE_INITIALIZATION_TIMEOUT_MS,
+  );
+  try {
+    await emit(STATUS_REQUEST);
+    const result = await response.promise;
+    if (result.status === "error") {
+      retry = true;
+      throw new Error(result.message);
+    }
+    return result;
+  } finally {
+    globalThis.clearTimeout(timeout);
+    if (!retry) unsubscribe();
+  }
 }
 
 type LegacySkillMonitorState = SkillMonitorState & {
@@ -220,6 +255,7 @@ function normalizeSkillProfiles(
     // — and anything exported from it — converges on the current schema
     // instead of carrying stale gaps forever.
     const normalized = normalizeSkillProfile(profile);
+    normalized.inlineBuffEntries = [];
     return {
       ...normalized,
       enabled: profile.enabled ?? false,
@@ -253,23 +289,6 @@ function normalizeMonsterProfiles(
       id: nextUniqueId(profile.id, "monster", seen),
     };
   });
-}
-
-function materializeLegacyMonsterMirror(
-  state: MonsterMonitorState,
-): MonsterMonitorProfile[] {
-  const profiles = normalizeMonsterProfiles(state);
-  const mirroredIndex = profiles.findIndex(
-    (profile) => profile.id === state.mirroredProfileId,
-  );
-  const targetIndex = mirroredIndex === -1 ? 0 : mirroredIndex;
-  const target = profiles[targetIndex]!;
-  profiles[targetIndex] = {
-    ...target,
-    ...extractMonsterProfileData(state),
-  };
-  state.mirroredProfileId = target.id;
-  return profiles;
 }
 
 function defaultLoadoutName(
@@ -362,6 +381,11 @@ function normalizeLoadouts(
     );
   }
   return {
+    layoutsById: state.layoutsById ?? {},
+    ...(state.pendingLayouts ? { pendingLayouts: state.pendingLayouts } : {}),
+    ...(state.layoutCoordinates
+      ? { layoutCoordinates: state.layoutCoordinates }
+      : {}),
     activeId: items.some((item) => item.id === state.activeId)
       ? state.activeId
       : items[0]!.id,
@@ -578,10 +602,30 @@ function adoptSingleBuffPriorityAndNames(state: MonitoringSettingsState): void {
   delete monster.buffAliases;
 }
 
+type LegacyMonitoringState = MonitoringSettingsState & LegacyMonitoringSources;
+
+function prepareMonitoringState(
+  input: MonitoringSettingsState | MonitoringContent,
+): LegacyMonitoringState {
+  const state = deepCloneSettings(input) as LegacyMonitoringState;
+  // The split-store starter check and style migrations both need the old
+  // mirror's buff list represented as a panel before inspecting the profile.
+  if (state.schemaVersion < 15)
+    state.monsterMonitor = migrateBuffPanelState(state.monsterMonitor);
+  return state;
+}
+
 export function reconcileMonitoringState(
-  input: MonitoringSettingsState,
-): MonitoringSettingsState {
-  const state = deepCloneSettings(input);
+  input: MonitoringSettingsState | MonitoringContent,
+  maps?: LegacyMapPanels,
+): MonitoringContent {
+  return reconcileProfiles(prepareMonitoringState(input), maps);
+}
+
+function reconcileProfiles(
+  state: LegacyMonitoringState,
+  maps?: LegacyMapPanels,
+): MonitoringContent {
   if (state.schemaVersion < 6) {
     state.monsterMonitor = migrateMonsterPanelState(state.monsterMonitor);
   }
@@ -607,9 +651,13 @@ export function reconcileMonitoringState(
   if (state.schemaVersion < 11) {
     adoptAllTeammateCdChanges(state.monsterMonitor);
   }
-  if (state.schemaVersion < 12) {
-    // Before normalization, which no longer knows a group's priorities.
-    adoptSingleBuffPriorityAndNames(state);
+  if (state.schemaVersion < 15) {
+    // 0.4.0 stamped split stores v14 without converting duration skills or
+    // monster aliases. Finish those steps before stripping legacy fields.
+    delete state.skillMonitor.activeProfileIndex;
+    if (state.schemaVersion < 12 || "buffAliases" in state.monsterMonitor)
+      adoptSingleBuffPriorityAndNames(state);
+    migrateSkillDurationIdsToEntityDuration(state);
   }
   if (state.schemaVersion < 13) {
     // Text rows lost their name–value gap; a panel it used to widen keeps
@@ -628,7 +676,6 @@ export function reconcileMonitoringState(
       ),
     );
   }
-  state.monsterMonitor = migrateBuffPanelState(state.monsterMonitor);
   state.skillMonitor.buffIconOverrides = ensureBuffIconOverrides(
     state.skillMonitor.buffIconOverrides,
   );
@@ -636,9 +683,7 @@ export function reconcileMonitoringState(
     state.skillMonitor.buffComposites,
   );
   state.skillMonitor.rowStyles = ensureRowStyles(state.skillMonitor.rowStyles);
-  const compositeIds = new Set(
-    state.skillMonitor.buffComposites.map((composite) => composite.id),
-  );
+  const compositeIds = buffCompositeIds(state.skillMonitor.buffComposites);
   // Voice bindings and buff alert rules live exactly as long as their
   // subject in the profile that holds them: prune each profile (and the
   // monster mirror) on its own. This also re-keys entity bindings written
@@ -674,99 +719,77 @@ export function reconcileMonitoringState(
   );
   reconcileMonsterMirror(state);
   reconcileLiveMirror(state);
-  state.schemaVersion = CURRENT_MONITORING_SCHEMA_VERSION;
-  return state;
+  const next = separateLayouts(
+    state,
+    state.schemaVersion < 15,
+    state.skillMonitor.rowStyles,
+    maps,
+  );
+  next.skillMonitor.rowStyles = state.skillMonitor.rowStyles.map(
+    ({ id, name, ...style }) => ({ id, name, ...rowStyleValues(style) }),
+  );
+  next.schemaVersion = CURRENT_MONITORING_SCHEMA_VERSION;
+  return next;
 }
 
+/** Split stores predate the first consolidated schema. Keep their raw
+ * profile fields until every applicable version step has run. */
 export function migrateLegacyMonitoringState(
   sources: LegacyMonitoringSources,
   liveProfileData: LiveMeterProfileData,
-): MonitoringSettingsState {
-  const skillMonitor = deepCloneSettings(sources.skillMonitor);
-  let monsterMonitor = deepCloneSettings(sources.monsterMonitor);
-  const legacySkillEnabled = skillMonitor.enabled ?? false;
-  const legacySkillAutoHide = skillMonitor.autoHideInDailyScenes ?? false;
-  delete skillMonitor.enabled;
-  delete skillMonitor.autoHideInDailyScenes;
-  const legacySkillProfiles =
-    skillMonitor.profiles.length > 0
-      ? skillMonitor.profiles
-      : [createDefaultSkillMonitorProfile()];
-  skillMonitor.profiles = normalizeSkillProfiles(
-    legacySkillProfiles.map((profile) => ({
-      ...profile,
-      enabled: profile.enabled ?? legacySkillEnabled,
-      autoHideInDailyScenes:
-        profile.autoHideInDailyScenes ?? legacySkillAutoHide,
-    })),
+  maps?: LegacyMapPanels,
+  skillDamageFonts: SkillDamageFont[] = [],
+): MonitoringContent {
+  return migrateMonitoringStateIncrementally(
+    {
+      ...sources,
+      schemaVersion: 0,
+      liveMeter: { mirroredProfileId: "", profiles: [] },
+      skillDamage: { profiles: [] },
+    },
+    isDefaultLiveMeterProfileData(liveProfileData)
+      ? createReferenceLiveMeterProfileData()
+      : liveProfileData,
+    skillDamageFonts,
+    maps,
   );
+}
 
-  monsterMonitor = migrateBuffPanelState(monsterMonitor);
-  const hasExistingLoadouts = sources.loadouts.items.length > 0;
-  const pristineLegacyMonitoring =
-    !hasExistingLoadouts &&
-    isPristineLegacyMonitoring(skillMonitor, monsterMonitor);
-  monsterMonitor = adoptAllDbmVoiceEntries(
-    migrateMonsterPanelState(monsterMonitor),
-  );
-  adoptAllLegacyFantasyFields(monsterMonitor);
-  // A fresh install reaches here with untouched legacy defaults: nothing to
-  // preserve, so its HUD panels start on the default color scheme. Done
-  // before materializing so the monster profile slot gets it too.
-  if (pristineLegacyMonitoring) {
-    skillMonitor.profiles = skillMonitor.profiles.map(withReferenceHudColors);
-    monsterMonitor = withReferenceMonsterHudColors(monsterMonitor);
-  }
-  if (!hasExistingLoadouts) {
-    monsterMonitor.profiles = materializeLegacyMonsterMirror(monsterMonitor);
-  } else {
-    monsterMonitor.profiles = normalizeMonsterProfiles(monsterMonitor);
-  }
+/** Give profiles that predate ids their final references before the v5
+ * duration and v8 damage migrations walk the loadouts. */
+function linkSplitProfiles(state: LegacyMonitoringState) {
+  const { skillMonitor, monsterMonitor, loadouts } = state;
+  const active = skillMonitor.activeProfileIndex;
+  delete loadouts.schemaVersion;
+  if (loadouts.items.length) return;
 
-  const activeMonsterProfileId =
+  if (!skillMonitor.profiles.length)
+    skillMonitor.profiles = [createDefaultSkillMonitorProfile()];
+  const seen = new Set<string>();
+  for (const profile of skillMonitor.profiles)
+    profile.id = nextUniqueId(profile.id, "skill", seen);
+  if (!monsterMonitor.profiles.length)
+    monsterMonitor.profiles = [createDefaultMonsterMonitorProfile()];
+  const mirrored =
     monsterMonitor.profiles.find(
       (profile) => profile.id === monsterMonitor.mirroredProfileId,
-    )?.id ?? monsterMonitor.profiles[0]!.id;
+    ) ?? monsterMonitor.profiles[0]!;
+  monsterMonitor.mirroredProfileId = mirrored.id;
 
-  // A fresh install reaches here too, with legacy live stores that only hold
-  // the neutral defaults; nothing to preserve, so start from the reference.
-  const liveProfile: LiveMeterProfile = {
-    ...(isDefaultLiveMeterProfileData(liveProfileData)
-      ? createReferenceLiveMeterProfileData()
-      : deepCloneSettings(liveProfileData)),
-    id: generateProfileId("live"),
-    name: "",
-  };
-
-  const skillDamage = createDefaultSkillDamageState();
-  const loadouts = hasExistingLoadouts
-    ? deepCloneSettings(sources.loadouts)
-    : buildDefaultLoadouts(
-        skillMonitor.profiles,
-        activeMonsterProfileId,
-        liveProfile.id,
-        skillDamage.profiles[0]!.id,
-        sources.skillMonitor.activeProfileIndex ?? 0,
-        pristineLegacyMonitoring,
-      );
-  // Legacy loadouts predate liveProfileId; point them all at the new profile.
-  loadouts.items = loadouts.items.map((item) => ({
-    ...item,
-    liveProfileId: item.liveProfileId ?? liveProfile.id,
-  }));
-  if (!hasExistingLoadouts && !pristineLegacyMonitoring) {
-    loadouts.firstRunPromptDismissed = true;
+  const pristine = isPristineLegacyMonitoring(skillMonitor, monsterMonitor);
+  if (pristine) {
+    skillMonitor.profiles = skillMonitor.profiles.map(withReferenceHudColors);
+    state.monsterMonitor = withReferenceMonsterHudColors(monsterMonitor);
   }
-  delete (loadouts as LegacyLoadoutsState).schemaVersion;
-
-  return reconcileMonitoringState({
-    schemaVersion: CURRENT_MONITORING_SCHEMA_VERSION,
-    skillMonitor,
-    monsterMonitor,
-    loadouts,
-    liveMeter: { mirroredProfileId: liveProfile.id, profiles: [liveProfile] },
-    skillDamage,
-  });
+  state.loadouts = buildDefaultLoadouts(
+    skillMonitor.profiles,
+    mirrored.id,
+    state.liveMeter.mirroredProfileId,
+    "", // v8 assigns a damage profile to every loadout.
+    active,
+    pristine,
+  );
+  state.loadouts.firstRunPromptDismissed = !pristine;
 }
 
 /** Convert raw mirrors and slots before extraction can discard legacy flags. */
@@ -808,26 +831,9 @@ function createLegacyMonsterMonitorState(): MonsterMonitorState {
   return state;
 }
 
-function applyMonitoringState(next: MonitoringSettingsState): void {
-  const target = SETTINGS.monitoring.state;
-  target.schemaVersion = next.schemaVersion;
-  target.skillMonitor = deepCloneSettings(next.skillMonitor);
-  target.monsterMonitor = deepCloneSettings(next.monsterMonitor);
-  target.loadouts = deepCloneSettings(next.loadouts);
-  target.liveMeter = deepCloneSettings(next.liveMeter);
-  target.skillDamage = deepCloneSettings(next.skillDamage);
-}
-
-type V1MonitoringState = MonitoringSettingsState & {
-  skillMonitor: SkillMonitorState & {
-    enabled?: boolean;
-    autoHideInDailyScenes?: boolean;
-  };
-};
-
 /**
- * In-place migration from monitoring schema v1 (or v2) up to the current
- * schema. v1 kept the skill/monster on/off switches and daily-scene
+ * Upgrade the split stores and all consolidated versions in order.
+ * v1 kept the skill/monster on/off switches and daily-scene
  * auto-hide as global fields and had no live-meter profile; v2 moves those
  * flags onto each profile and introduces a live-meter profile that every
  * existing loadout shares. v3 moves the (until then still global)
@@ -840,12 +846,13 @@ type V1MonitoringState = MonitoringSettingsState & {
  * uploaded fonts are pushed to `skillDamageFonts` for the font store.
  */
 export function migrateMonitoringStateIncrementally(
-  input: MonitoringSettingsState,
+  input: MonitoringSettingsState | MonitoringContent,
   liveProfileData: LiveMeterProfileData,
   skillDamageFonts: SkillDamageFont[] = [],
-): MonitoringSettingsState {
-  const state = deepCloneSettings(input) as V1MonitoringState;
-  const fromSchemaVersion = state.schemaVersion || 1;
+  maps?: LegacyMapPanels,
+): MonitoringContent {
+  const state = prepareMonitoringState(input);
+  const fromSchemaVersion = state.schemaVersion;
   const legacySkillEnabled = state.skillMonitor.enabled ?? false;
   const legacySkillAutoHide = state.skillMonitor.autoHideInDailyScenes ?? false;
   delete state.skillMonitor.enabled;
@@ -886,8 +893,9 @@ export function migrateMonitoringStateIncrementally(
     };
     state.loadouts.items = state.loadouts.items.map((item) => ({
       ...item,
-      liveProfileId: item.liveProfileId ?? liveProfile.id,
+      liveProfileId: liveProfile.id,
     }));
+    if (fromSchemaVersion < 1) linkSplitProfiles(state);
   }
 
   if (fromSchemaVersion < 3) {
@@ -919,85 +927,55 @@ export function migrateMonitoringStateIncrementally(
     }));
   }
 
-  if (fromSchemaVersion < 5) {
-    migrateSkillDurationIdsToEntityDuration(state);
-  }
-
   if (fromSchemaVersion < 8) {
     skillDamageFonts.push(...extractSkillDamageFromMonster(state));
   }
 
-  return reconcileMonitoringState(state);
+  return reconcileProfiles(state, maps);
 }
 
-type LegacySkillDurationProfile = Omit<
-  SkillMonitorProfile,
-  | "monitoredSkillDurationIds"
-  | "overlayPositions"
-  | "overlaySizes"
-  | "overlayVisibility"
-> & {
+type LegacySkillDurationProfile = SkillMonitorProfile & {
   monitoredSkillDurationIds?: number[];
-  overlayPositions?: Record<string, unknown> & {
-    skillDurationPositions?: unknown;
-  };
-  overlaySizes?: Record<string, unknown> & { skillDurationSizes?: unknown };
-  overlayVisibility?: Record<string, unknown> & {
-    showSkillDurationGroup?: unknown;
-  };
+  overlayVisibility: { showSkillDurationGroup?: boolean };
 };
 
-/**
- * Schema v5: every loadout whose skill profile still lists legacy duration
- * skills gets matching entity-duration entries on its monster profile. The
- * mirror is updated alongside the slot because `reconcileMonsterMirror`
- * flushes mirror over slot before re-copying. Legacy fields are removed from
- * every skill profile afterwards.
- */
+/** Schema v5 moved duration skills to the monster profile of each loadout. */
 function migrateSkillDurationIdsToEntityDuration(
   state: MonitoringSettingsState,
 ): void {
-  const skillProfiles = state.skillMonitor
-    .profiles as unknown as LegacySkillDurationProfile[];
-  const skillById = new Map(
-    skillProfiles.map((profile) => [profile.id, profile]),
-  );
-
-  for (const loadout of state.loadouts.items) {
-    const skillIds = skillById.get(
-      loadout.skillProfileId,
-    )?.monitoredSkillDurationIds;
-    if (!skillIds?.length) continue;
-    const index = state.monsterMonitor.profiles.findIndex(
-      (profile) => profile.id === loadout.monsterProfileId,
-    );
-    if (index === -1) continue;
-    const profile = state.monsterMonitor.profiles[index]!;
-    const existing = ensureEntityDurationEntries(profile.entityDurationEntries);
-    const added = entriesFromLegacySkillDurationIds(skillIds, existing);
-    if (added.length === 0) continue;
-    state.monsterMonitor.profiles[index] = {
-      ...profile,
-      entityDurationEntries: [...existing, ...added],
-    };
-  }
-
-  // v4 mirrors never carried this field (or carry an injected empty default);
-  // re-seed it from the mirrored slot so reconciliation does not wipe the slot.
-  const mirrored = state.monsterMonitor.profiles.find(
-    (profile) => profile.id === state.monsterMonitor.mirroredProfileId,
-  );
-  if (mirrored) {
-    state.monsterMonitor.entityDurationEntries = deepCloneSettings(
-      ensureEntityDurationEntries(mirrored.entityDurationEntries),
-    );
-  }
-
-  for (const profile of skillProfiles) {
+  const idsBySkill = new Map<string, number[]>();
+  for (const profile of state.skillMonitor
+    .profiles as LegacySkillDurationProfile[]) {
+    const ids = profile.monitoredSkillDurationIds;
+    if (ids?.length) idsBySkill.set(profile.id, ids);
     delete profile.monitoredSkillDurationIds;
-    delete profile.overlayPositions?.skillDurationPositions;
-    delete profile.overlaySizes?.skillDurationSizes;
     delete profile.overlayVisibility?.showSkillDurationGroup;
+  }
+  if (!idsBySkill.size) return;
+
+  const monster = state.monsterMonitor;
+  const targets = new Map<
+    string,
+    Pick<MonsterMonitorProfile, "entityDurationEntries">
+  >(monster.profiles.map((profile) => [profile.id, profile]));
+  // Only pre-v5 mirrors lacked this field. For later versions the mirror
+  // already has the player's latest edits and reconciliation saves it to the slot.
+  const slot = targets.get(monster.mirroredProfileId);
+  if (slot) {
+    if (state.schemaVersion < 5)
+      monster.entityDurationEntries = ensureEntityDurationEntries(
+        slot.entityDurationEntries,
+      );
+    targets.set(monster.mirroredProfileId, monster);
+  }
+
+  for (const { skillProfileId, monsterProfileId } of state.loadouts.items) {
+    const ids = idsBySkill.get(skillProfileId);
+    const target = targets.get(monsterProfileId);
+    if (!ids || !target) continue;
+    const existing = ensureEntityDurationEntries(target.entityDurationEntries);
+    const added = entriesFromLegacySkillDurationIds(ids, existing);
+    if (added.length) target.entityDurationEntries = [...existing, ...added];
   }
 }
 
@@ -1026,6 +1004,11 @@ async function startLivePersistence(): Promise<void> {
 
 function createLegacyStores() {
   const options = {
+    hooks: {
+      error: (error: unknown) => {
+        throw error;
+      },
+    },
     autoStart: false,
     save: false,
     saveOnChange: false,
@@ -1060,16 +1043,28 @@ function createLegacyStores() {
   };
 }
 
-async function migrateAsMainWindow(
-  liveProfileData: LiveMeterProfileData,
-): Promise<void> {
-  try {
-    const result = await commands.backupSettingsStores();
-    if (result.status === "error") throw new Error(String(result.error));
-  } catch (error) {
-    console.error("[monitoring-settings] backup failed, continuing", error);
-  }
+async function persistLayoutMigration(migrated: MonitoringContent) {
+  const [legacy, oldFrame] = await Promise.all([
+    getStoreState<Partial<HudDisplayPreferences>>("hudDisplayLayout"),
+    getStoreState<{ frame?: StoredLayoutFrame }>("hudLayoutFrame"),
+  ]);
+  const next = migrateDeviceLayouts(migrated, legacy, oldFrame.frame ?? null);
+  // Until the monitoring version is durable, retain every legacy source.
+  // A retry replaces any partial index with a fresh copy from those sources.
+  await saveMigrationSnapshot("hudDisplayLayout", {
+    ...next,
+    pendingPlacements: next.pendingPlacements ?? {},
+    cleanupPending: true,
+  });
+  await saveMigrationSnapshot("monitoring", migrated);
+  await finishLayoutMigration();
+}
 
+async function migrateSplitStores(
+  liveProfileData: LiveMeterProfileData,
+  skillDamageFonts: SkillDamageFont[],
+  maps: LegacyMapPanels,
+): Promise<MonitoringContent> {
   const legacy = createLegacyStores();
   try {
     await Promise.all([
@@ -1077,17 +1072,16 @@ async function migrateAsMainWindow(
       legacy.monsterMonitor.start(),
       legacy.loadouts.start(),
     ]);
-    const migrated = migrateLegacyMonitoringState(
+    return migrateLegacyMonitoringState(
       {
         skillMonitor: legacy.skillMonitor.state,
         monsterMonitor: legacy.monsterMonitor.state,
         loadouts: legacy.loadouts.state,
       },
       liveProfileData,
+      maps,
+      skillDamageFonts,
     );
-    applyMonitoringState(migrated);
-    await tick();
-    await SETTINGS.monitoring.saveNow();
   } finally {
     await Promise.allSettled([
       legacy.skillMonitor.stop(),
@@ -1140,7 +1134,6 @@ async function recoverAsMainWindow(
     )
   ) {
     const message = errorMessage(originalError);
-    await emit(ERROR_EVENT, message).catch(() => {});
     throw new Error(message);
   }
   sessionStorage.setItem(RECOVERY_ATTEMPTED_SESSION_KEY, "1");
@@ -1153,18 +1146,102 @@ async function recoverAsMainWindow(
     const recoveryPath = backupResult.data;
     await destroyMonitoringStores();
     localStorage.setItem(RECOVERY_NOTICE_STORAGE_KEY, recoveryPath);
-    await emit(RECOVERY_EVENT, { recoveryPath }).catch((error) => {
-      console.error(
-        "[monitoring-settings] failed to broadcast recovery",
-        error,
-      );
-    });
     return { status: "reload-required", recoveryPath };
   } catch (recoveryError) {
     const message = `initialization failed: ${errorMessage(originalError)}; recovery failed: ${errorMessage(recoveryError)}`;
-    await emit(ERROR_EVENT, message).catch(() => {});
     throw new Error(message);
   }
+}
+
+/** Read raw stores before starting any migration writer. Migrations hold
+ * the backend store lock through the atomic replacement. No RuneStore
+ * watcher can publish an old copy of an intermediate result. */
+async function initializeMainStores(): Promise<MonitoringInitializationResult> {
+  const stored =
+    await getStoreState<Partial<MonitoringSettingsState>>("monitoring");
+  const input = { ...createDefaultMonitoringSettingsState(), ...stored };
+  if (input.schemaVersion > CURRENT_MONITORING_SCHEMA_VERSION)
+    throw new Error("Monitoring settings require a newer version of the app");
+  if (input.schemaVersion === CURRENT_MONITORING_SCHEMA_VERSION) {
+    await finishLayoutMigration();
+    let next: MonitoringContent;
+    try {
+      next = reconcileMonitoringState(input);
+    } catch (error) {
+      // Recovery is only for structurally invalid settings. A transient
+      // I/O failure must never destroy the last readable copy.
+      return recoverAsMainWindow(error);
+    }
+    if (!jsonSettingsEqual(stored, deepCloneSettings(next)))
+      await saveMigrationSnapshot("monitoring", next);
+    return { status: "ready" };
+  }
+
+  const snapshot = await commands.backupFailedMonitoringStores();
+  if (snapshot.status === "error") throw new Error(String(snapshot.error));
+  try {
+    const legacyLiveProfileData = await readLiveMirrorSnapshot();
+    legacyLiveProfileData.appearance =
+      extractLegacyAppearanceFromAccessibility();
+    const skillDamageFonts: SkillDamageFont[] = [];
+    const maps = await getStoreState<LegacyMapPanels>("minimap");
+    const migrated =
+      input.schemaVersion < 1
+        ? await migrateSplitStores(
+            legacyLiveProfileData,
+            skillDamageFonts,
+            maps,
+          )
+        : migrateMonitoringStateIncrementally(
+            input,
+            legacyLiveProfileData,
+            skillDamageFonts,
+            maps,
+          );
+    if (skillDamageFonts.length) {
+      const current = await getStoreState<{ fonts?: SkillDamageFont[] }>(
+        "skillDamageFonts",
+      );
+      const fonts = mergeSkillDamageFonts(
+        current.fonts ?? [],
+        skillDamageFonts,
+      );
+      await saveMigrationSnapshot("skillDamageFonts", { fonts });
+    }
+    await persistLayoutMigration(migrated);
+    return { status: "ready" };
+  } catch (error) {
+    throw new Error(`${errorMessage(error)} (backup: ${snapshot.data})`);
+  }
+}
+
+async function initializeWindow(
+  isMain: boolean,
+): Promise<MonitoringInitializationResult> {
+  if (!isMain) {
+    const result = await waitForRemoteInitialization();
+    if (result.status === "reload-required") return result;
+  }
+  await Promise.all([
+    startAccessibilityStore(),
+    startLiveMeterStores(),
+    startHistoryRecordingStore(),
+  ]);
+  if (isMain) {
+    const result = await initializeMainStores();
+    if (result.status === "reload-required") return result;
+  }
+  await Promise.all([
+    SETTINGS.minimap.start(),
+    SETTINGS.hudDisplayLayout.start(),
+    SETTINGS.monitoring.start(),
+    startSkillDamageFontsStore(),
+  ]);
+  await syncLiveMirrorToActiveLoadout();
+  await tick();
+  if (isMain) await startLivePersistence();
+  sessionStorage.removeItem(RECOVERY_ATTEMPTED_SESSION_KEY);
+  return { status: "ready" };
 }
 
 let initializationPromise: Promise<MonitoringInitializationResult> | null =
@@ -1172,130 +1249,22 @@ let initializationPromise: Promise<MonitoringInitializationResult> | null =
 
 export function initializeMonitoringSettings(): Promise<MonitoringInitializationResult> {
   initializationPromise ??= (async () => {
-    const isMainWindow = isMonitoringRecoveryAuthority(
+    const isMain = isMonitoringRecoveryAuthority(
       getCurrentWebviewWindow().label,
     );
-    let resolveRemote:
-      | ((result: MonitoringSettingsState | RecoveryEventPayload) => void)
-      | undefined;
-    let rejectReady: ((error: Error) => void) | undefined;
-    const remoteResult = new Promise<
-      MonitoringSettingsState | RecoveryEventPayload
-    >((resolve, reject) => {
-      resolveRemote = resolve;
-      rejectReady = reject;
-    });
-    const unlistenReady = await listen<MonitoringSettingsState>(
-      READY_EVENT,
-      (event) => resolveRemote?.(event.payload),
-    );
-    const unlistenRecovery = await listen<RecoveryEventPayload>(
-      RECOVERY_EVENT,
-      (event) => resolveRemote?.(event.payload),
-    );
-    const unlistenError = await listen<string>(ERROR_EVENT, (event) =>
-      rejectReady?.(new Error(event.payload)),
-    );
-
+    if (!isMain) return initializeWindow(false);
+    let result: MonitoringInitializationResult;
     try {
-      await Promise.all([
-        startAccessibilityStore(),
-        startLiveMeterStores(),
-        startSkillDamageFontsStore(),
-        startHistoryRecordingStore(),
-      ]);
-      const legacyLiveProfileData = await readLiveMirrorSnapshot();
-      // `appearance` is a brand-new store (unlike `challengeWatch`, which
-      // reuses the pre-existing global store id), so its snapshot only has
-      // built-in defaults — override with whatever the user had already
-      // customized on the old global `accessibility` fields.
-      legacyLiveProfileData.appearance =
-        extractLegacyAppearanceFromAccessibility();
-      try {
-        await SETTINGS.monitoring.start();
-        if (
-          SETTINGS.monitoring.state.schemaVersion >=
-          CURRENT_MONITORING_SCHEMA_VERSION
-        ) {
-          const reconciled = reconcileMonitoringState(
-            SETTINGS.monitoring.state,
-          );
-          applyMonitoringState(reconciled);
-          await syncLiveMirrorToActiveLoadout();
-          await tick();
-          await SETTINGS.monitoring.saveNow();
-          if (isMainWindow) {
-            await startLivePersistence();
-            await emit(READY_EVENT, deepCloneSettings(reconciled));
-          }
-          sessionStorage.removeItem(RECOVERY_ATTEMPTED_SESSION_KEY);
-          return { status: "ready" };
-        }
-
-        // Already a consolidated monitoring store (schemaVersion >= 1) but
-        // behind the current schema: run incremental migrations in place
-        // rather than re-reading the pre-consolidation legacy stores.
-        if (SETTINGS.monitoring.state.schemaVersion >= 1) {
-          if (isMainWindow) {
-            const skillDamageFonts: SkillDamageFont[] = [];
-            const migrated = migrateMonitoringStateIncrementally(
-              SETTINGS.monitoring.state,
-              legacyLiveProfileData,
-              skillDamageFonts,
-            );
-            applyMonitoringState(migrated);
-            if (skillDamageFonts.length > 0) {
-              const fontStore = SETTINGS.skillDamageFonts;
-              fontStore.state.fonts = mergeSkillDamageFonts(
-                fontStore.state.fonts,
-                skillDamageFonts,
-              );
-              await fontStore.saveNow();
-            }
-            await syncLiveMirrorToActiveLoadout();
-            await tick();
-            await SETTINGS.monitoring.saveNow();
-            await startLivePersistence();
-            await emit(
-              READY_EVENT,
-              deepCloneSettings(SETTINGS.monitoring.state),
-            );
-            sessionStorage.removeItem(RECOVERY_ATTEMPTED_SESSION_KEY);
-            return { status: "ready" };
-          }
-        } else if (isMainWindow) {
-          await migrateAsMainWindow(legacyLiveProfileData);
-          await syncLiveMirrorToActiveLoadout();
-          await startLivePersistence();
-          await emit(READY_EVENT, deepCloneSettings(SETTINGS.monitoring.state));
-          sessionStorage.removeItem(RECOVERY_ATTEMPTED_SESSION_KEY);
-          return { status: "ready" };
-        }
-      } catch (error) {
-        if (isMainWindow) return await recoverAsMainWindow(error);
-        console.error(
-          "[monitoring-settings] waiting for main-window recovery",
-          error,
-        );
-      }
-
-      const remote = await waitForRemoteInitialization(remoteResult);
-      if ("recoveryPath" in remote) {
-        return {
-          status: "reload-required",
-          recoveryPath: remote.recoveryPath,
-        };
-      }
-      applyMonitoringState(remote);
-      await syncLiveMirrorToActiveLoadout();
-      await tick();
-      sessionStorage.removeItem(RECOVERY_ATTEMPTED_SESSION_KEY);
-      return { status: "ready" };
-    } finally {
-      unlistenReady();
-      unlistenRecovery();
-      unlistenError();
+      result = await initializeWindow(true);
+    } catch (error) {
+      await announceStartup({
+        status: "error",
+        message: errorMessage(error),
+      }).catch(() => {});
+      throw error;
     }
+    await announceStartup(result);
+    return result;
   })();
   return initializationPromise;
 }

@@ -146,10 +146,13 @@ export const enUSMessages = {
   "loadout.names.damage": "Damage display",
   "loadout.names.fill": "Fill from loadout name",
   "loadout.names.pattern": "{name} · {kind}",
-  "loadout.names.filled": "Filled {count}. Shared profiles and names you edited were skipped.",
-  "loadout.names.shared": "Also used by {names}. The new name will appear there too.",
+  "loadout.names.filled":
+    "Filled {count}. Shared profiles and names you edited were skipped.",
+  "loadout.names.shared":
+    "Also used by {names}. The new name will appear there too.",
   "loadout.names.required": "Enter a name.",
-  "loadout.names.stale": "This loadout has changed. Reopen the editor to review the current names and shared profiles.",
+  "loadout.names.stale":
+    "This loadout has changed. Reopen the editor to review the current names and shared profiles.",
   "loadout.page.duplicate": "Duplicate",
   "loadout.page.delete": "Delete",
   "loadout.page.deleteConfirm": "Delete this loadout?",
@@ -247,8 +250,9 @@ export const enUSMessages = {
     "Monitoring settings recovered. Reloading...",
   "monitoring.recovery.errorTitle": "Monitoring settings could not be loaded",
   "monitoring.recovery.errorDescription":
-    "Automatic recovery could not finish. Reload the app, or open the log directory for details if the problem continues.",
+    "Reload the app. If the problem continues, check the logs or locate your configuration and backups in the settings folder.",
   "monitoring.recovery.reload": "Reload",
+  "monitoring.recovery.showSettings": "Show settings folder",
   "monitoring.recovery.openLogs": "Open log directory",
   "monitoring.recovery.noticeTitle": "Monitoring settings were recovered",
   "monitoring.recovery.noticeDescription":
@@ -264,7 +268,8 @@ export const enUSMessages = {
   "routes.dps.history": "History",
   "routes.dps.challenge": "Challenge Watch",
   "routes.dps.themes": "Themes",
-  "dps.config.rulesHint": "Target exclusions and dummy rules affect subsequent combat. Saved encounters keep their recorded values.",
+  "dps.config.rulesHint":
+    "Target exclusions and dummy rules affect subsequent combat. Saved encounters keep their recorded values.",
   "dps.config.rules": "Statistics rules",
   "dps.config.live": "Live window",
   "dps.config.history": "Main window review",
@@ -382,7 +387,8 @@ export const enUSMessages = {
   "appSettings.about.qqGroup": "QQ group",
   "appSettings.about.copyGroup": "Copy group number",
   "appSettings.about.copied": "QQ group number copied",
-  "appSettings.about.copyFailed": "Copy failed. Select the group number to copy it manually.",
+  "appSettings.about.copyFailed":
+    "Copy failed. Select the group number to copy it manually.",
   "appSettings.about.discordChannel": "Discord · General",
   "appSettings.about.joinDiscord": "Join Discord",
   "appSettings.language.title": "Language",
@@ -391,7 +397,8 @@ export const enUSMessages = {
   "appSettings.behavior.autoUpdate": "Automatic updates",
   "appSettings.behavior.autoUpdateDescription":
     "Download and install new versions automatically. The app restarts immediately after installation, which may interrupt the current combat record.",
-  "appSettings.behavior.autoUpdateSaveFailed": "Could not save the automatic update setting: {error}",
+  "appSettings.behavior.autoUpdateSaveFailed":
+    "Could not save the automatic update setting: {error}",
   "appSettings.behavior.exitOnClose": "Exit when the close button is clicked",
   "appSettings.behavior.exitOnCloseDescription":
     "When enabled, clicking the main window's close button exits the entire app instead of hiding it to the system tray. This setting takes effect after the next launch.",
@@ -1183,7 +1190,8 @@ export const enUSMessages = {
   "themes.preset.color.rainbow.name": "Rainbow Gradient",
   "themes.preset.color.rainbow.description": "Colorful gradient background",
   "themes.preset.size.compact.name": "Minimal",
-  "themes.preset.size.compact.description": "Minimal dimensions with reduced padding",
+  "themes.preset.size.compact.description":
+    "Minimal dimensions with reduced padding",
   "themes.preset.size.small.name": "Small",
   "themes.preset.size.small.description": "Compact layout that shows more rows",
   "themes.preset.size.medium.name": "Medium",
@@ -1478,9 +1486,11 @@ export const enUSMessages = {
     "Adjust table and header sizes for your display",
   "themes.presets.reference.title": "Recommended Style",
   "themes.presets.reference.name": "Default Style",
-  "themes.presets.reference.description": "Apply the recommended colors, table appearance and header layout. Keep statistics rules and column choices.",
+  "themes.presets.reference.description":
+    "Apply the recommended colors, table appearance and header layout. Keep statistics rules and column choices.",
   "themes.presets.reference.confirmTitle": "Apply the recommended style?",
-  "themes.presets.reference.confirmDescription": "Apply the recommended colors, table appearance and header layout. Keep statistics rules and column choices.",
+  "themes.presets.reference.confirmDescription":
+    "Apply the recommended colors, table appearance and header layout. Keep statistics rules and column choices.",
   "themes.presets.reference.shared":
     "This DPS profile is shared by these loadouts, which change too: {names}",
   "components.deathReplay.empty.default":
@@ -1608,7 +1618,9 @@ export const enUSMessages = {
   "skillMonitor.profile.classHelp":
     "Used for the skill list, class resources, and related default monitoring.",
   "skillMonitor.profile.shared":
-    "Shared by {names}. Changes apply to all of these loadouts.",
+    "Shared by {names}. Content and styles change together. Each loadout keeps its layout.",
+  "profile.sharedLayoutHint":
+    "Content and styles are shared with {names}. Panel position, scale, size and display apply only to this loadout.",
   "skillMonitor.profile.copy": "Copy",
   "skillMonitor.profile.copyName": "{name} (copy)",
   "skillMonitor.profile.changeClass": "Change profile class",
@@ -2460,10 +2472,6 @@ export const enUSMessages = {
   "monsterOverlay.ghost.buff": "Buff {id}",
   "monsterOverlay.ghost.category": "Category {key}",
   "hudEdit.title": "Edit Layout",
-  "hudEdit.scope.skill": "Skill profile: {name}",
-  "hudEdit.scope.monster": "Monster profile: {name}",
-  "hudEdit.scope.damage": "Damage number profile: {name}",
-  "hudEdit.scope.minimap": "Minimap: shared by all profiles",
   "hudEdit.layers": "Shown layers",
   "hudEdit.layer.game": "Live Monitor",
   "hudEdit.layer.monster": "Monster Monitor",
@@ -2493,7 +2501,7 @@ export const enUSMessages = {
   "hudEdit.multiScreenHint":
     "Drag panels between displays. Secondary positions are saved only on this device.",
   "hudEdit.crossScreenDrag":
-    "Drag panels across displays. Drag empty space to move visible panels on this display. Use arrows to nudge and Esc to exit.",
+    "Drag a panel to another display, or drag empty space to move all layers on the starting display, including hidden layers.",
   "hudEdit.spanFailed":
     "Could not span all displays. Your panel positions are saved. Check your display settings.",
   "hudEdit.dockBottom": "Move toolbar to the bottom",
@@ -2507,7 +2515,7 @@ export const enUSMessages = {
   "hudEdit.confirmReset": "Click again to confirm",
   "hudEdit.done": "Done",
   "hudEdit.keyboardHint":
-    "Drag empty space to move all panels; select a panel to nudge it with the arrow keys (Shift for bigger steps), Tab to switch panels, Esc to exit",
+    "Drag empty space to move all layers in this loadout, including hidden layers. Arrow keys nudge, Shift speeds up, Tab switches panels, Esc exits.",
   "hudEdit.resizeHandle": "Resize “{name}”",
   "hudEdit.gameWindow": "Game window",
   "hudEdit.panelRole": "movable panel",
@@ -3007,42 +3015,57 @@ export const enUSMessages = {
   "voice.overview.filter.mismatched": "Other voice",
   "voice.bindings.column.voice": "Voice",
   "voice.voices.title": "Default voice",
-  "voice.voices.description": "Announcements use this voice unless you choose another for a specific line.",
+  "voice.voices.description":
+    "Announcements use this voice unless you choose another for a specific line.",
   "voice.voices.label.preset": "Local preset · {language}",
   "voice.voices.label.clone": "Clone · {name}",
   "voice.voices.label.fineTuned": "Fine-tuned · {name}",
   "voice.cloud.wait": "The service is busy. Resume in {seconds} seconds.",
   "voice.cloud.disabled": "Cloud speech is disabled on this server.",
-  "voice.cloud.budget": "Cloud clips are limited to 7 seconds. Shorten the text and try again.",
-  "voice.cloud.invalid": "The service could not process this request. Check your text or recording.",
+  "voice.cloud.budget":
+    "Cloud clips are limited to 7 seconds. Shorten the text and try again.",
+  "voice.cloud.invalid":
+    "The service could not process this request. Check your text or recording.",
   "voice.cloud.title": "Cloud speech",
-  "voice.cloud.hint": "No model or API key needed. Generating speech sends text to the cloud. Previews play the saved audio locally.",
+  "voice.cloud.hint":
+    "No model or API key needed. Generating speech sends text to the cloud. Previews play the saved audio locally.",
   "voice.cloud.sendNotice": "Text is sent to the cloud.",
-  "voice.cloud.batchNotice": "Cloud voices send text to the cloud. The female voice API uses a third-party AI speech service.",
-  "voice.cloud.calmHint": "The service chooses the voice. You can’t change it manually.",
+  "voice.cloud.batchNotice":
+    "Cloud voices send text to the cloud. The female voice API uses a third-party AI speech service.",
+  "voice.cloud.calmHint":
+    "The service chooses the voice. You can’t change it manually.",
   "voice.cloud.calm": "Cloud female voice API",
   "voice.cloud.calmNotice": "Text is sent to a third-party AI speech service.",
-  "voice.cloud.calmUnavailable": "The cloud female voice API is unavailable. Refresh or choose another voice.",
+  "voice.cloud.calmUnavailable":
+    "The cloud female voice API is unavailable. Refresh or choose another voice.",
   "voice.cloud.preset": "Cloud preset",
-  "voice.cloud.noPresets": "No cloud presets are available. Refresh voices or select another voice.",
-  "voice.cloud.presetMissing": "No cloud preset is available for {language}. Refresh voices or select another voice.",
-  "voice.cloud.presetHint": "Uses the Chinese, Japanese or English preset for each line.",
+  "voice.cloud.noPresets":
+    "No cloud presets are available. Refresh voices or select another voice.",
+  "voice.cloud.presetMissing":
+    "No cloud preset is available for {language}. Refresh voices or select another voice.",
+  "voice.cloud.presetHint":
+    "Uses the Chinese, Japanese or English preset for each line.",
   "voice.cloud.personal": "My cloud voice",
   "voice.cloud.registered": "One voice per author credential",
-  "voice.cloud.registerFirst": "Upload 5–12 seconds of clear speech from one speaker to clone a voice.",
-  "voice.cloud.changed": "The voice or identity changed. Check your voice before generating again.",
+  "voice.cloud.registerFirst":
+    "Upload 5–12 seconds of clear speech from one speaker to clone a voice.",
+  "voice.cloud.changed":
+    "The voice or identity changed. Check your voice before generating again.",
   "voice.cloud.working": "Working…",
   "voice.cloud.refresh": "Refresh voices",
   "voice.cloud.replace": "Replace recording",
   "voice.cloud.upload": "Upload recording",
   "voice.cloud.delete": "Delete cloud voice",
-  "voice.cloud.deleteConfirm": "Deleting this voice invalidates announcements generated with it on this device. Choose another voice and regenerate them. Imported recordings are unaffected.",
+  "voice.cloud.deleteConfirm":
+    "Deleting this voice invalidates announcements generated with it on this device. Choose another voice and regenerate them. Imported recordings are unaffected.",
   "voice.cloud.consent":
     "Confirm you own this recording or have the speaker’s permission to clone their voice. The cloud service receives 5–12 seconds of audio and stores a voice embedding linked to this credential. Replacing the voice invalidates announcements generated with its previous version on this device.",
   "voice.cloud.agree": "I have permission. Choose file",
   "voice.cloud.deleted": "Cloud voice deleted.",
-  "voice.cloud.saved": "Voice saved. Set it as your default or use it for one announcement.",
-  "voice.cloud.progress": "Cloud · {done} generated · {failed} failed · {pending} remaining",
+  "voice.cloud.saved":
+    "Voice saved. Set it as your default or use it for one announcement.",
+  "voice.cloud.progress":
+    "Cloud · {done} generated · {failed} failed · {pending} remaining",
   "voice.cloud.pause": "Pause batch",
   "voice.cloud.paused": "Batch paused",
   "voice.cloud.resume": "Resume batch",
@@ -3506,7 +3529,8 @@ export const enUSMessages = {
   "share.publish.summaryRejected":
     "{count} items have broken data and are left out: {names} (an app bug, please report it)",
   "share.publish.exportLegacy": "Export legacy loadout (v2)",
-  "share.publish.exportLegacyHint": "For version 0.3.1. Share assets unsupported by that version are excluded.",
+  "share.publish.exportLegacyHint":
+    "For version 0.3.1. Share assets unsupported by that version are excluded.",
   "share.publish.exportFile": "Export file",
   "share.publish.copyText": "Copy as text",
   "share.publish.exported": "Exported",
@@ -3526,7 +3550,9 @@ export const enUSMessages = {
   "share.import.target": "Import into",
   "share.import.targetCurrent": "Current loadout “{name}”",
   "share.import.sharedWith":
-    "These loadouts share the same profiles and change too: {names}",
+    "These loadouts share content and styles. Each keeps its layout. {names}",
+  "share.import.keepLayout":
+    "Existing panels keep their local layout by default. Select layout items to override them.",
   "share.import.relayout":
     "Panel positions will be adjusted to your game window (author {from} → you {to})",
   "share.import.targetNew": "New loadout",
@@ -3565,14 +3591,16 @@ export const enUSMessages = {
   "share.done.viewLayout": "Check layout",
   "share.history.title": "Import history",
   "share.history.localKept": "Edited or removed locally. Left unchecked.",
-  "share.history.saveFailed": "Changes were applied, but saving to disk could not be confirmed.",
+  "share.history.saveFailed":
+    "Changes were applied, but saving to disk could not be confirmed.",
   "share.history.limit": "You can undo the latest 20 imports.",
   "share.history.empty": "No imports yet",
   "share.history.removed": "Content removed",
   "share.history.reopen": "Import again",
   "share.history.sources": "{count} shares",
   "share.history.updates": "{count} updates available",
-  "share.history.restoreDep": "Restore the required item “{name}” that you edited or removed",
+  "share.history.restoreDep":
+    "Restore the required item “{name}” that you edited or removed",
   "share.undo.title": "Undo this import",
   "share.undo.confirm": "Confirm undo",
   "share.undo.finishKept": "Keep current settings and finish undo",
@@ -3581,8 +3609,12 @@ export const enUSMessages = {
   "share.undo.changed": "Settings changed. Review the updated preview.",
   "share.undo.blocked": "Undo these later imports first: {names}.",
   "share.undo.keep": "Local edits or items still in use will be kept: {names}",
-  "share.undo.removeMoved": "Also remove panels whose layout you adjusted: {names}",
-  "share.undo.deleteTarget": "This will delete the loadout “{name}” created by this import.",
+  "share.undo.sharedWith":
+    "These loadouts share content or styles affected by this undo. Removing a shared panel also deletes its layout in these loadouts. {names}",
+  "share.undo.removeMoved":
+    "Also remove panels whose layout you adjusted: {names}",
+  "share.undo.deleteTarget":
+    "This will delete the loadout “{name}” created by this import.",
   "share.done.close": "Done",
   "routes.tools.market": "Share Codes",
   "share.market.page.title": "Share Codes",
@@ -3827,7 +3859,7 @@ export const enUSMessages = {
   "panelStyle.gap": "Row gap",
   "panelStyle.columnGap": "Name–value gap",
   "panelStyle.fontSize": "Font size",
-  "panelStyle.rowWidth": "Width",
+  "panelStyle.rowWidth": "Loadout width",
   "panelStyle.rowHeight": "Bar height",
   "panelStyle.auto": "Auto",
   "panelStyle.autoWidthHint": "Auto (follows content, {min}–{max})",
@@ -3860,7 +3892,7 @@ export const enUSMessages = {
   "panelStyle.rowStyle.deleteConfirm":
     "The {count} panel(s) following it keep their current look and switch to their own settings.",
   "panelStyle.rowStyle.editingHint":
-    'Editing shared style "{name}", used by {count} panel(s): size and icon changes here apply to all of them.',
+    "{count} panels use “{name}”. Row height, spacing and icons are shared. Panel width applies only to this loadout.",
   "buffSettings.tabGroup": "Settings",
   "buffSettings.tab": "Buff settings",
   "buffSettings.title": "Buff settings",

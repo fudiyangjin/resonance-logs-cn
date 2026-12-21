@@ -30,9 +30,6 @@ import {
   type InlineBuffFormat,
   type MonsterSkillWatchEntry,
   type RosterSkillEntry,
-  type LiveMeterProfile,
-  type MonsterMonitorProfile,
-  type SkillMonitorProfile,
   adoptTeammateDutySkills,
 } from "./settings-store";
 import { normalizeDpsColumnLabels } from "./column-labels";
@@ -45,8 +42,8 @@ import {
   SKILL_DAMAGE_FONT_DATA_URL,
   SKILL_DAMAGE_FONT_MAX_LENGTH,
   type SkillDamageFont,
-  type SkillDamageProfileData,
 } from "./skill-damage-settings";
+import type { PortableProfiles } from "./share/profile-contract";
 import { ensureEntityDurationEntries } from "./entity-duration-entries";
 import { ensureMonsterSkillEntries } from "./monster-skill-entries";
 import { ensureRosterSkillEntries } from "./roster-skill-entries";
@@ -74,11 +71,11 @@ export type LoadoutExport = {
   name: string;
   /** Talent branch this loadout is bound to; absent/`null` means unbound. */
   linkedTalentStageCfgId?: number | null;
-  skillProfile: Omit<SkillMonitorProfile, "id">;
-  monsterProfile: Omit<MonsterMonitorProfile, "id">;
-  liveProfile: Omit<LiveMeterProfile, "id">;
+  skillProfile: PortableProfiles["skill"];
+  monsterProfile: PortableProfiles["monster"] & { name: string };
+  liveProfile: PortableProfiles["live"] & { name: string };
   /** Absent in exports and presets that predate the damage HUD. */
-  damageProfile?: SkillDamageProfileData;
+  damageProfile?: PortableProfiles["damage"];
   /** Fonts the damage profile references by id. */
   damageFonts?: SkillDamageFont[];
 };
@@ -1358,7 +1355,7 @@ const liveProfileSchema = v.object({
 // values fall back to defaults), so only its outer shape is checked here.
 const damageProfileSchema = v.pipe(
   v.looseObject({ groups: v.optional(v.array(v.looseObject({}))) }),
-  v.transform((value): SkillDamageProfileData => {
+  v.transform((value): PortableProfiles["damage"] => {
     const { id: _id, ...data } = normalizeSkillDamageProfile(value);
     void _id;
     return data;
@@ -1392,7 +1389,7 @@ const currentLoadoutExportSchema = v.object({
       deepCloneSettings({
         ...createReferenceLiveMeterProfileData(),
         name: "",
-      }) as Omit<LiveMeterProfile, "id">,
+      }) as LoadoutExport["liveProfile"],
   ),
   damageProfile: v.optional(damageProfileSchema),
   damageFonts: v.optional(v.array(damageFontSchema)),

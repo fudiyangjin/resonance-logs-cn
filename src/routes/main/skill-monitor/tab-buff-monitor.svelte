@@ -5,6 +5,11 @@
   buff settings (the ⚙ on a buff opens them here).
 -->
 <script lang="ts">
+  import type {
+    SkillProfileContent,
+    BuffGroupContent,
+  } from "$lib/profile-content";
+
   import BuffSearchResultGrid from "$lib/components/BuffSearchResultGrid.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
   import BuffChip from "$lib/components/buff-settings/BuffChip.svelte";
@@ -25,7 +30,12 @@
     searchBuffs,
   } from "$lib/buff-lookup.svelte";
   import { skillBuffSettings } from "$lib/buff-settings.svelte";
-  import { ICON_SIZE_MAX, ICON_SIZE_MIN } from "$lib/hud-layout/transform";
+  import {
+    DEFAULT_ICON_SIZE,
+    ICON_SIZE_MAX,
+    ICON_SIZE_MIN,
+  } from "$lib/hud-layout/transform";
+  import { readPanel, panelFieldControl } from "$lib/hud-layout/layouts.svelte";
   import {
     getBuffCategoryDefinitions,
     normalizeBuffCategoryKeys,
@@ -35,8 +45,6 @@
   import {
     ensureOverlayTextStyle,
     type BuffDisplayMode,
-    type BuffGroup,
-    type SkillMonitorProfile,
     type TextBuffPanelDisplayMode,
     type TextBuffPanelStyle,
   } from "$lib/settings-store";
@@ -55,11 +63,7 @@
     togglePinnedBuff,
     type BuffGroupLayout,
   } from "$lib/skill-buff-display";
-  import {
-    ensureBuffGroups,
-    ensureIndividualMonitorAllGroup,
-    ensureTextBuffPanelStyle,
-  } from "$lib/skill-monitor-normalize";
+  import { ensureTextBuffPanelStyle } from "$lib/skill-monitor-normalize";
   import {
     activeProfileOrDefault,
     editActiveSkillProfile,
@@ -74,8 +78,8 @@
   const categories = $derived(
     normalizeBuffCategoryKeys(profile.monitoredBuffCategories),
   );
-  const groups = $derived(ensureBuffGroups(profile));
-  const catchAll = $derived(ensureIndividualMonitorAllGroup(profile));
+  const groups = $derived(profile.buffGroups);
+  const catchAll = $derived(profile.individualMonitorAllGroup ?? null);
   const pins = $derived(unique(profile.buffPriorityIds ?? []));
   const textStyle = $derived(ensureTextBuffPanelStyle(profile));
   // The classic rows draw a thin bar under the text: no bar height, icon or
@@ -104,12 +108,12 @@
   let groupKeywords = $state<Record<string, string>>({});
   let settingsBuffId = $state<number | null>(null);
   let confirmClear = $state(false);
-  let pendingGroupDelete = $state<BuffGroup | null>(null);
+  let pendingGroupDelete = $state<BuffGroupContent | null>(null);
   let confirmGroupDelete = $state(false);
 
   const results = $derived(searchBuffs(keyword, { composites: true }));
 
-  function edit(update: (profile: SkillMonitorProfile) => SkillMonitorProfile) {
+  function edit(update: (profile: SkillProfileContent) => SkillProfileContent) {
     editActiveSkillProfile(update);
   }
 
@@ -120,7 +124,7 @@
     }));
   }
 
-  function groupName(group: BuffGroup, index: number): string {
+  function groupName(group: BuffGroupContent, index: number): string {
     return (
       group.name.trim() ||
       t("skillMonitor.defaults.buffGroupName", { index: index + 1 })
@@ -139,16 +143,17 @@
 {/snippet}
 
 {#snippet layoutFields(
+  layoutId: string,
   layout: BuffGroupLayout,
   onchange: (patch: Partial<BuffGroupLayout>) => void,
 )}
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
     <RangeField
       label={t("skillBuff.layout.iconSize")}
-      value={layout.iconSize}
+      value={readPanel(layoutId).iconSize ?? DEFAULT_ICON_SIZE}
       min={ICON_SIZE_MIN}
       max={ICON_SIZE_MAX}
-      onchange={(iconSize) => onchange({ iconSize })}
+      onchange={panelFieldControl(layoutId, "iconSize").onchange}
     />
     <RangeField
       label={t("skillBuff.layout.columns")}
@@ -295,7 +300,7 @@
       onCheckedChange={(on) => edit((current) => setIconCatchAll(current, on))}
     />
     {#if catchAll}
-      {@render layoutFields(catchAll, (patch) =>
+      {@render layoutFields("game:individualAllGroup", catchAll, (patch) =>
         edit((current) => patchIconCatchAll(current, patch)),
       )}
     {/if}
@@ -407,7 +412,7 @@
             {/if}
           </div>
         </MonitorAllSwitch>
-        {@render layoutFields(group, (patch) =>
+        {@render layoutFields(`game:buffGroup:${group.id}`, group, (patch) =>
           edit((current) => patchBuffGroup(current, group.id, patch)),
         )}
       </div>
@@ -458,6 +463,7 @@
 
 <PanelStyleSection
   style={textStyle}
+  layoutId="game:textBuffPanel"
   {base}
   onchange={setTextStyle}
   fields={modernText ? TEXT_ROW_FIELDS : ["fontSize", "gap", "rowWidth"]}

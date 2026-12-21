@@ -84,7 +84,7 @@
             {t("share.undo.noChanges")}
           </p>{/if}
         {#if preview.shared.length}<p>
-            {t("share.import.sharedWith", {
+            {t("share.undo.sharedWith", {
               names: names.format(preview.shared),
             })}
           </p>{/if}

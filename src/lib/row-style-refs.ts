@@ -14,11 +14,11 @@ import {
   type RowStyle,
   type TextRowPanel,
 } from "./hud-text-row";
+import type { CustomPanelStyle } from "./settings-store";
 import type {
-  CustomPanelStyle,
-  MonsterMonitorConfig,
-  SkillMonitorProfile,
-} from "./settings-store";
+  MonsterDataContent,
+  SkillProfileContent,
+} from "./profile-content";
 
 /** A change of one panel style that keeps its exact type. */
 export type RowStyleMap = <T extends CustomPanelStyle>(
@@ -42,12 +42,12 @@ const MONSTER_ROW_STYLE_KEYS = MONSTER_ROW_PANELS.map(
 );
 
 type SkillRowStyles = Pick<
-  SkillMonitorProfile,
+  SkillProfileContent,
   "customPanelGroups" | "textBuffPanelStyle"
 >;
 type MonsterRowStyles = Partial<
   Pick<
-    MonsterMonitorConfig,
+    MonsterDataContent,
     | "monsterBuffPanels"
     | (typeof MONSTER_PANEL_STYLE_KEYS)[(typeof MONSTER_ROW_PANELS)[number]]
   >

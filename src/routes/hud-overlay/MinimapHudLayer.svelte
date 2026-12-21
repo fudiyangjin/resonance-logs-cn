@@ -15,21 +15,13 @@
 
 <div class="hud-layer">
   {#if minimapSettings.showMapPanel}
-    <HudPanel
-      target={mapTarget}
-      scaleMode="width"
-      width={minimapSettings.mapPanel.width}
-    >
+    <HudPanel target={mapTarget} scaleMode="width" width={mapTarget.width}>
       <MinimapCanvas {snapshot} pixelRatio={hudViewport.layout?.scale ?? 1} />
     </HudPanel>
   {/if}
 
   {#if minimapSettings.showInfoPanel}
-    <HudPanel
-      target={infoTarget}
-      width={minimapSettings.infoPanel.width}
-      class="info-panel"
-    >
+    <HudPanel target={infoTarget} width={infoTarget.width} class="info-panel">
       <MinimapInfobar {snapshot} />
     </HudPanel>
   {/if}

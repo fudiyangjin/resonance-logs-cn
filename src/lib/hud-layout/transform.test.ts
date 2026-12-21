@@ -6,7 +6,6 @@ import {
   frameTransform,
   framesMatch,
   groupPanels,
-  offsetTransform,
   scaleFrame,
   type FramePanel,
   type LayoutFrame,
@@ -277,15 +276,6 @@ describe("panel groups", () => {
     for (const { at } of panels) {
       expect(grouped.point(at)).toEqual(alone.point(at));
     }
-  });
-});
-
-describe("offsetTransform", () => {
-  it("only moves points", () => {
-    const t = offsetTransform({ x: 5, y: -3 });
-    expect(t.point({ x: 1, y: 1 })).toEqual({ x: 6, y: -2 });
-    expect(t.scale(1.3)).toBe(1.3);
-    expect(t.icon(50)).toBe(50);
   });
 });
 

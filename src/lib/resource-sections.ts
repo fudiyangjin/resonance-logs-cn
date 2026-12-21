@@ -1,7 +1,7 @@
+import type { SkillProfileContent } from "./profile-content";
 import type {
   Point,
   ResourceSectionLayout,
-  ResourceSectionOverride,
   SkillMonitorProfile,
 } from "$lib/settings-store";
 import { t } from "$lib/i18n/index.svelte";
@@ -135,9 +135,7 @@ type ProfileLayoutSource = Pick<
   overlayPositions?: Partial<
     Pick<SkillMonitorProfile["overlayPositions"], "resourceGroup">
   >;
-  overlaySizes?: Partial<
-    Pick<SkillMonitorProfile["overlaySizes"], "resourceGroupScale">
-  >;
+  overlaySizes?: Partial<SkillMonitorProfile["overlaySizes"]>;
 };
 
 function clampScale(value: number): number {
@@ -163,12 +161,16 @@ function isPoint(value: unknown): value is Point {
 export function ensureResourceSections(
   profile: ProfileLayoutSource | null | undefined,
   classKey = profile?.selectedClass ?? "",
+  root?: { position?: Point | undefined; scale?: number | undefined },
 ): ResourceSection[] {
   const basePosition =
+    root?.position ??
     profile?.overlayPositions?.resourceGroup ??
     DEFAULT_RESOURCE_SECTION_POSITION;
   const baseScale = clampScale(
-    profile?.overlaySizes?.resourceGroupScale ?? DEFAULT_RESOURCE_SECTION_SCALE,
+    root?.scale ??
+      profile?.overlaySizes?.resourceGroupScale ??
+      DEFAULT_RESOURCE_SECTION_SCALE,
   );
   const stored = profile?.resourceSectionLayouts ?? {};
 
@@ -193,38 +195,21 @@ export function ensureResourceSections(
   });
 }
 
-export function updateResourceSectionLayout(
-  profile: SkillMonitorProfile,
+/** Visibility belongs to the skill profile. The HUD resolves geometry separately. */
+export function setResourceSectionVisible(
+  profile: SkillProfileContent,
   key: string,
-  patch: Partial<ResourceSectionLayout>,
-): SkillMonitorProfile {
-  const sections = ensureResourceSections(profile);
-  const current =
-    sections.find((section) => section.key === key)?.layout ??
-    profile.resourceSectionLayouts?.[key];
-  if (!current) return profile;
+  visible: boolean,
+): SkillProfileContent {
+  if (!sectionEntries(profile.selectedClass).some((entry) => entry.key === key))
+    return profile;
   return {
     ...profile,
     resourceSectionLayouts: {
       ...(profile.resourceSectionLayouts ?? {}),
-      [key]: { ...current, ...patch },
+      [key]: { visible },
     },
   };
-}
-
-/** Drops stored position/scale (keeps `visible`) so defaults apply again. */
-export function resetResourceSectionLayouts(
-  layouts: Record<string, ResourceSectionOverride> | undefined,
-  fields: ("position" | "scale")[],
-): Record<string, ResourceSectionOverride> {
-  if (!layouts) return {};
-  const result: Record<string, ResourceSectionOverride> = {};
-  for (const [key, layout] of Object.entries(layouts)) {
-    const next = { ...layout };
-    for (const field of fields) delete next[field];
-    result[key] = next;
-  }
-  return result;
 }
 
 /**

@@ -1,8 +1,7 @@
 /**
  * @file The global library of shared text-panel styles ("共享样式") and its
- * actions. A panel follows a style by `rowStyleId`; the six shared fields
- * then come from the style, everything else (colors, track, text shadow)
- * stays the panel's own.
+ * actions. A panel follows a style by `rowStyleId`. Its outer width is
+ * always supplied by its loadout, including when the width is automatic.
  *
  * Everything lives in the monitoring store, so deleting a style and making
  * every panel that followed it keep its look is a single write, seen by
@@ -25,6 +24,7 @@ import {
 } from "./row-style-refs";
 import { SETTINGS, generateProfileId } from "./settings-store";
 import { updateMonsterMonitor } from "./monster-monitor-profile.svelte";
+import { panelFieldControl, readPanel } from "./hud-layout/layouts.svelte";
 
 const _rowStyles = $derived(
   ensureRowStyles(SETTINGS.skillMonitor.state.rowStyles ?? []),
@@ -34,15 +34,25 @@ export function rowStyles(): readonly RowStyle[] {
   return _rowStyles;
 }
 
-/** `style` as drawn: the shared style's sizes while it follows one. */
-export function followSharedRowStyle<T extends RowStyleValues & RowStyleRef>(
+/** The HUD and the settings preview resolve the same effective width. */
+export function panelRowStyle<T extends RowStyleValues & RowStyleRef>(
   style: T,
-): T {
-  return followRowStyle(style, _rowStyles);
+  layoutId: string,
+): T & { rowWidth?: number | undefined } {
+  const shown = followRowStyle(style, _rowStyles);
+  const width = readPanel(layoutId).width;
+  return width === shown.rowWidth ? shown : { ...shown, rowWidth: width };
+}
+
+export function panelWidthControl(layoutId: string) {
+  return panelFieldControl(layoutId, "width");
 }
 
 function write(next: RowStyle[]): void {
-  SETTINGS.skillMonitor.state.rowStyles = ensureRowStyles(next);
+  // The normalizer retains old widths for migration only.
+  const cleaned = ensureRowStyles(next);
+  for (const style of cleaned) delete style.rowWidth;
+  SETTINGS.skillMonitor.state.rowStyles = cleaned;
 }
 
 /** A new style starting from `values`; returns its id. */

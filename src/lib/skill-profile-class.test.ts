@@ -14,6 +14,7 @@ import {
   type Loadout,
 } from "./settings-store";
 import { buildConfiguredBuffPlan } from "./buff-monitor-plan";
+import { skillContent } from "./profile-content";
 import {
   axeBallView,
   getFightResTemplate,
@@ -73,7 +74,8 @@ function fixture() {
     profileId: profile.id,
     classKey: profile.selectedClass,
   };
-  return { profile, profiles: [profile], loadouts, context };
+  const content = skillContent(profile);
+  return { profile: content, profiles: [content], loadouts, context };
 }
 
 describe("profile class changes", () => {
@@ -105,13 +107,20 @@ describe("profile class changes", () => {
     ).toBeNull();
   });
 
-  it("clears skills and voices while preserving grid geometry and unrelated settings", () => {
+  it("clears skills and voices while preserving grid dimensions and unrelated settings", () => {
     const { profile } = fixture();
     const next = changeSkillProfileClass(profile, "flame_berserker", []);
     expect(next.monitoredSkillIds).toEqual([]);
     expect(next.skillVoiceConfigs).toEqual({});
     expect(next.skillCdRegions).toEqual([
-      { ...profile.skillCdRegions![0], positions: {} },
+      {
+        id: "skills",
+        name: "my grid",
+        rows: 3,
+        columns: 4,
+        gap: 6,
+        positions: {},
+      },
     ]);
     expect(next.monitoredBuffIds).toEqual(profile.monitoredBuffIds);
     expect(next.resourceSectionLayouts).toEqual(profile.resourceSectionLayouts);
@@ -199,11 +208,11 @@ describe("profile class changes", () => {
     expect(copy.selectedClass).toBe("flame_berserker");
     expect(copy.monitoredSkillIds).toEqual([]);
     copy.monitoredBuffIds.push(999);
-    copy.resourceSectionLayouts!["bar:15001:15007"]!.position!.x = 999;
+    copy.resourceSectionLayouts!["bar:15001:15007"]!.visible = true;
     expect(profile.monitoredBuffIds).toEqual([2202716]);
-    expect(
-      profile.resourceSectionLayouts!["bar:15001:15007"]!.position!.x,
-    ).toBe(100);
+    expect(profile.resourceSectionLayouts!["bar:15001:15007"]!.visible).toBe(
+      false,
+    );
     expect(loadouts[0]!.skillProfileId).toBe("healer");
   });
 

@@ -21,10 +21,18 @@ import {
   generateProfileId,
   normalizeTeammateCdDutySkills,
   normalizeTeammateCdSkills,
-  type MonsterMonitorProfile,
   type MonsterMonitorProfileData,
-  type MonsterMonitorState,
 } from "./settings-store";
+import {
+  initialBuffPanelPosition,
+  type MonsterBuffPanel,
+} from "./monster-buff-panels";
+import {
+  monsterContent,
+  type MonsterDataContent,
+  type MonsterProfileContent,
+  type MonsterStateContent,
+} from "./profile-content";
 import { ensureEntityDurationEntries } from "./entity-duration-entries";
 import { ensureMonsterSkillEntries } from "./monster-skill-entries";
 import { normalizeMonsterRosterOptions } from "./monster-roster-settings";
@@ -37,11 +45,9 @@ import {
   ensureTeammateBuffColumnStyles,
   syncTeammateColumnOrder,
 } from "./teammate-buff-columns";
+import { layoutOwner } from "./hud-layout/layouts.svelte";
+import { reconcileGroups } from "./hud-layout/groups";
 import { pruneMonsterAssociations } from "./profile-associations";
-
-export function listMonsterProfiles(): MonsterMonitorProfile[] {
-  return SETTINGS.monsterMonitor.state.profiles;
-}
 
 /**
  * The write path for edits of the live mirror (the active profile): merges
@@ -51,25 +57,20 @@ export function listMonsterProfiles(): MonsterMonitorProfile[] {
  * instead and prune nothing.
  */
 export function updateMonsterMonitor(
-  update: (state: MonsterMonitorState) => Partial<MonsterMonitorState>,
+  update: (state: MonsterStateContent) => Partial<MonsterStateContent>,
 ): void {
   const state = SETTINGS.monsterMonitor.state;
-  Object.assign(
-    state,
-    pruneMonsterAssociations({ ...state, ...update(state) }),
-  );
-}
-
-export function activeMonsterProfileId(): string {
-  return SETTINGS.monsterMonitor.state.mirroredProfileId;
-}
-
-export function findMonsterProfile(
-  id: string,
-): MonsterMonitorProfile | undefined {
-  return SETTINGS.monsterMonitor.state.profiles.find(
-    (profile) => profile.id === id,
-  );
+  const patch = monsterContent(update(state));
+  if (patch.monsterBuffPanels) {
+    const owner = layoutOwner();
+    if (owner)
+      reconcileGroups(
+        owner,
+        { "monster:buff": state.monsterBuffPanels },
+        { "monster:buff": patch.monsterBuffPanels },
+      );
+  }
+  Object.assign(state, pruneMonsterAssociations({ ...state, ...patch }));
 }
 
 /**
@@ -79,22 +80,22 @@ export function findMonsterProfile(
  */
 export function getMonsterProfileSnapshot(
   id: string,
-): MonsterMonitorProfile | undefined {
+): MonsterProfileContent | undefined {
   const state = SETTINGS.monsterMonitor.state;
-  const record = findMonsterProfile(id);
+  const record = state.profiles.find((profile) => profile.id === id);
   if (!record) return undefined;
   if (state.mirroredProfileId === id) {
     // extractMonsterProfileData already returns a deep clone.
-    return { ...record, ...extractMonsterProfileData(state) };
+    return { id, name: record.name, ...extractMonsterProfileData(state) };
   }
   return deepCloneSettings(record);
 }
 
-function applyProfileData(data: MonsterMonitorProfileData): void {
+function applyProfileData(data: MonsterDataContent): void {
   // Deep-clone so the mirror never aliases the profile slot's nested
   // arrays/objects — otherwise in-place edits would silently leak into the
   // stored profile without going through flushMirrorToProfile.
-  Object.assign(SETTINGS.monsterMonitor.state, deepCloneSettings(data));
+  Object.assign(SETTINGS.monsterMonitor.state, extractMonsterProfileData(data));
 }
 
 /** Flushes the current mirror fields into their profile slot (if it still exists). */
@@ -105,7 +106,7 @@ function flushMirrorToProfile(): void {
   if (index === -1) return;
   const data = extractMonsterProfileData(state);
   state.profiles = state.profiles.map((profile, i) =>
-    i === index ? { ...profile, ...data } : profile,
+    i === index ? { ...data, id: currentId, name: profile.name } : profile,
   );
 }
 
@@ -118,7 +119,7 @@ function flushMirrorToProfile(): void {
 export function switchMonsterProfile(nextId: string): void {
   const state = SETTINGS.monsterMonitor.state;
   if (state.profiles.length === 0) {
-    const fallback = createReferenceMonsterMonitorProfile();
+    const fallback = monsterContent(createReferenceMonsterMonitorProfile());
     state.profiles = [fallback];
   }
 
@@ -145,29 +146,19 @@ export function switchMonsterProfile(nextId: string): void {
  */
 export function createMonsterProfile(
   name: string,
-  sourceData?: MonsterMonitorProfileData,
+  sourceData?: MonsterDataContent,
 ): string {
   const state = SETTINGS.monsterMonitor.state;
+  // Duplicates and imported presets must own their nested data. At this
+  // boundary a preset may still have the portable geometry fields.
   const base = sourceData
-    ? // Deep-clone: the source may be a store record or a shared preset
-      // object; the new profile must own its nested data.
-      deepCloneSettings(sourceData)
-    : (() => {
-        const {
-          id,
-          name: _name,
-          ...rest
-        } = createReferenceMonsterMonitorProfile();
-        void id;
-        void _name;
-        return rest;
-      })();
-  // Imported / preset data may carry bindings without a subject.
-  const profile: MonsterMonitorProfile = pruneMonsterAssociations({
-    ...base,
-    id: generateProfileId("monster"),
-    name,
-  });
+    ? {
+        ...deepCloneSettings(sourceData),
+        id: generateProfileId("monster"),
+        name,
+      }
+    : createReferenceMonsterMonitorProfile(name);
+  const profile = pruneMonsterAssociations(monsterContent(base));
   state.profiles = [...state.profiles, profile];
   return profile.id;
 }
@@ -178,17 +169,22 @@ export function createMonsterProfile(
  */
 export function replaceMonsterProfileData(
   id: string,
-  data: MonsterMonitorProfileData,
+  data: MonsterDataContent,
 ): void {
   const state = SETTINGS.monsterMonitor.state;
+  const content = monsterContent(data);
   if (state.mirroredProfileId === id) {
-    applyProfileData(data);
+    applyProfileData(content);
     flushMirrorToProfile();
     return;
   }
   state.profiles = state.profiles.map((profile) =>
     profile.id === id
-      ? { ...deepCloneSettings(data), id: profile.id, name: profile.name }
+      ? {
+          ...deepCloneSettings(content),
+          id: profile.id,
+          name: profile.name,
+        }
       : profile,
   );
 }
@@ -227,12 +223,16 @@ export function removeMonsterProfileById(id: string): string | null {
   return state.mirroredProfileId;
 }
 
-/** Extracts the profile-shaped data currently materialized in the mirror. */
-export function currentMirroredProfileData(): MonsterMonitorProfileData {
-  return extractMonsterProfileData(SETTINGS.monsterMonitor.state);
-}
+type MonsterInput = Omit<MonsterDataContent, "monsterBuffPanels"> &
+  Partial<
+    Pick<MonsterMonitorProfileData, "overlayPositions" | "overlaySizes">
+  > & {
+    monsterBuffPanels: (Omit<MonsterBuffPanel, "position" | "scale"> &
+      Partial<Pick<MonsterBuffPanel, "position" | "scale">>)[];
+  };
 
 /**
+ * Builds a complete portable profile before reading its per-loadout layout.
  * Backfills the text-style fields (text shadow, background) on every panel
  * style of a monster-monitor profile, and keeps only the teammate column
  * styles of configured columns. Only the currently-mirrored profile
@@ -240,10 +240,14 @@ export function currentMirroredProfileData(): MonsterMonitorProfileData {
  * profiles restored from an old export) can still be missing fields added
  * after they were created. Pure/idempotent, like `normalizeSkillProfile`.
  */
-export function normalizeMonsterProfileStyles<
-  T extends MonsterMonitorProfileData,
->(profile: T): T {
+export function normalizeMonsterProfileStyles<T extends MonsterInput>(
+  profile: T,
+): T & MonsterMonitorProfileData {
   const defaults = createDefaultMonsterMonitorProfile();
+  // Legacy single-panel geometry has already moved to monsterBuffPanels.
+  // The remaining style is a template for new panels, with no width of its own.
+  const panelStyle = normalizeCustomPanelStyle(profile.panelStyle);
+  delete panelStyle.rowWidth;
   return {
     ...profile,
     overlayPositions: {
@@ -255,11 +259,23 @@ export function normalizeMonsterProfileStyles<
       ...defaults.overlayVisibility,
       ...profile.overlayVisibility,
     },
-    monsterBuffPanels: profile.monsterBuffPanels.map((p) => ({
+    monsterBuffPanels: profile.monsterBuffPanels.map((p, index) => ({
       ...p,
+      position:
+        p.position ??
+        (index === 0
+          ? profile.overlayPositions?.monsterBuffPanel
+          : undefined) ??
+        initialBuffPanelPosition(index),
+      scale:
+        p.scale ??
+        (index === 0
+          ? profile.overlaySizes?.monsterBuffPanelScale
+          : undefined) ??
+        1,
       style: normalizeCustomPanelStyle(p.style),
     })),
-    panelStyle: normalizeCustomPanelStyle(profile.panelStyle),
+    panelStyle,
     teammatePanelStyle: ensureTeammatePanelStyle(profile.teammatePanelStyle),
     teammateCdSkills: normalizeTeammateCdSkills(profile.teammateCdSkills),
     teammateCdDutySkills: normalizeTeammateCdDutySkills(

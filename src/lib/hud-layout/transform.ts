@@ -89,15 +89,6 @@ export function roundScale(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function offsetTransform(offset: LayoutPoint): LayoutTransform {
-  return {
-    resizes: false,
-    point: (point) => ({ x: point.x + offset.x, y: point.y + offset.y }),
-    scale: (value) => value,
-    icon: (value) => value,
-  };
-}
-
 /** The game's design resolution: its UI is laid out for this size. */
 export const GAME_UI_WIDTH = 1920;
 export const GAME_UI_HEIGHT = 1080;

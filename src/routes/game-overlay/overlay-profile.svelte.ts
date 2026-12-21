@@ -9,22 +9,21 @@ import {
 } from "$lib/settings-store";
 import { buildConfiguredBuffPlan } from "$lib/buff-monitor-plan";
 import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
-import { followSharedRowStyle } from "$lib/row-styles.svelte";
-import { normalizeSkillCdRegions } from "$lib/skill-cd-layout";
+import { panelRowStyle } from "$lib/row-styles.svelte";
+import { readPanel } from "$lib/hud-layout/layouts.svelte";
+import { normalizeSkillCdContent } from "$lib/skill-cd-layout";
 import { ensureBuffComposites } from "$lib/buff-composites";
 import { ensureResourceSections } from "$lib/resource-sections";
 import { ensureBuffIconOverrides } from "$lib/buff-icons";
 import { unique } from "$lib/list-ops";
-import {
-  activeProfile as sharedActiveProfile,
-  clampedProfileIndex,
-  updateActiveProfile,
-} from "$lib/skill-monitor-profile.svelte.js";
+import { activeProfile as sharedActiveProfile } from "$lib/skill-monitor-profile.svelte.js";
 import {
   ensureBuffCoverageStyle,
   ensureFactorSlotLabels,
   ensurePanelAttrs,
   ensureResourceTextStyle,
+  ensureShieldDetailStyle,
+  ensureTextBuffPanelStyle,
 } from "$lib/skill-monitor-normalize";
 import {
   expandBuffSelection,
@@ -36,15 +35,7 @@ import {
   type CounterRulePreset,
 } from "$lib/skill-mappings";
 import { DEFAULT_OVERLAY_VISIBILITY } from "./overlay-constants";
-import {
-  ensureOverlayVisibility,
-  ensureShieldDetailStyle,
-  ensureTextBuffPanelStyle,
-} from "./overlay-utils";
-
-const _activeProfileIndex = $derived.by(() => {
-  return clampedProfileIndex();
-});
+import { ensureOverlayVisibility } from "./overlay-utils";
 
 const _activeProfile = $derived.by(() => {
   return sharedActiveProfile();
@@ -67,7 +58,7 @@ const _monitoredSkillIds = $derived.by(
   () => _activeProfile?.monitoredSkillIds ?? [],
 );
 const _skillCdRegions = $derived(
-  normalizeSkillCdRegions(_activeProfile ?? { monitoredSkillIds: [] }),
+  normalizeSkillCdContent(_activeProfile ?? { monitoredSkillIds: [] }),
 );
 
 export function skillCdRegions() {
@@ -101,7 +92,10 @@ const _overlayVisibility = $derived.by(() =>
 // Text panels draw the profile's default text style while they follow it.
 const _textBuffPanelStyle = $derived.by<TextBuffPanelStyle>(() =>
   resolvePanelTextStyle(
-    followSharedRowStyle(ensureTextBuffPanelStyle(_activeProfile)),
+    panelRowStyle(
+      ensureTextBuffPanelStyle(_activeProfile),
+      "game:textBuffPanel",
+    ),
     _overlayTextStyle,
   ),
 );
@@ -139,11 +133,15 @@ const _customPanelGroups = $derived.by(() =>
     style:
       group.appearance === "ring"
         ? group.style
-        : followSharedRowStyle(group.style),
+        : panelRowStyle(group.style, `game:customPanel:${group.id}`),
   })),
 );
 const _resourceSections = $derived.by(() =>
-  ensureResourceSections(_activeProfile),
+  ensureResourceSections(
+    _activeProfile,
+    undefined,
+    readPanel("game:resourceGroup"),
+  ),
 );
 const _resolvedUserCounterRules = $derived.by<CounterRulePreset[]>(() =>
   resolveUserCounterRulesToPresets(_activeProfile?.userCounterRules),
@@ -151,10 +149,6 @@ const _resolvedUserCounterRules = $derived.by<CounterRulePreset[]>(() =>
 const _factorSlotLabels = $derived.by<Record<string, string>>(() =>
   ensureFactorSlotLabels(_activeProfile?.factorSlotLabels),
 );
-
-export function activeProfileIndex() {
-  return _activeProfileIndex;
-}
 
 export function activeProfile() {
   return _activeProfile;
@@ -259,5 +253,3 @@ export function resolvedUserCounterRules() {
 export function factorSlotLabels() {
   return _factorSlotLabels;
 }
-
-export { updateActiveProfile };

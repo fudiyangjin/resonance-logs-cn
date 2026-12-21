@@ -52,14 +52,7 @@
       ? undefined
       : `scale(${hudViewport.zoom})`}
   >
-    <!-- Every layer moves together while the whole layout is dragged; the
-         guides and the game window outline stay put. -->
-    <div
-      class="hud-layers"
-      style:translate={groupOffset && !hudViewport.multiScreen
-        ? `${groupOffset.x}px ${groupOffset.y}px`
-        : undefined}
-    >
+    <div class="hud-layers">
       {#if isHudLayerShown("game")}
         <div class="domain-layer game-layer">
           <GameHudLayer />

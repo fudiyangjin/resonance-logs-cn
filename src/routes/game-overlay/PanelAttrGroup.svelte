@@ -8,8 +8,9 @@
   } from "$lib/overlay-text-style";
   import { formatAttrValue } from "./overlay-utils";
   import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
+  import { panelAttrStyle } from "$lib/panel-attr-edits";
   import {
-    getOverlaySizes,
+    activeProfile,
     overlayTextStyle,
     panelAreaRows,
     panelAttrMap,
@@ -17,15 +18,19 @@
 
   const panelTarget = fixedGroupTarget("panelAttrGroup");
   const rows = $derived(panelAreaRows());
-  const sizes = $derived(getOverlaySizes());
   const attrs = $derived(panelAttrMap());
 
   const textStyle = $derived(
-    resolvePanelTextStyle(sizes.panelAttrTextStyle, overlayTextStyle()),
+    resolvePanelTextStyle(panelAttrStyle(activeProfile()), overlayTextStyle()),
   );
-  const textShadowVar = $derived(overlayTextShadow(textStyle.textShadowEnabled));
+  const textShadowVar = $derived(
+    overlayTextShadow(textStyle.textShadowEnabled),
+  );
   const backgroundVar = $derived(
-    overlayPanelBackground(textStyle.backgroundEnabled, textStyle.backgroundOpacity),
+    overlayPanelBackground(
+      textStyle.backgroundEnabled,
+      textStyle.backgroundOpacity,
+    ),
   );
 </script>
 
@@ -37,22 +42,25 @@
       style:--overlay-text-shadow={textShadowVar}
       style:background={backgroundVar}
     >
-      <div class="panel-attr-list" style:gap={`${sizes.panelAttrGap}px`}>
+      <div class="panel-attr-list" style:gap={`${textStyle.gap}px`}>
         {#each rows as row (row.key)}
-          <div class="panel-attr-row" style:gap={`${sizes.panelAttrColumnGap}px`}>
+          <div class="panel-attr-row" style:gap={`${textStyle.columnGap}px`}>
             <span
               class="panel-attr-label"
               style:color={row.attr.color}
-              style:font-size={`${sizes.panelAttrFontSize}px`}
+              style:font-size={`${textStyle.fontSize}px`}
             >
               {resolvePanelAttrLabel(row.attr)}
             </span>
             <span
               class="panel-attr-value"
               style:color={row.attr.color}
-              style:font-size={`${Math.max(10, sizes.panelAttrFontSize + 2)}px`}
+              style:font-size={`${Math.max(10, textStyle.fontSize + 2)}px`}
             >
-              {formatAttrValue(attrs.get(row.attr.attrId) ?? 0, row.attr.format)}
+              {formatAttrValue(
+                attrs.get(row.attr.attrId) ?? 0,
+                row.attr.format,
+              )}
             </span>
           </div>
         {/each}

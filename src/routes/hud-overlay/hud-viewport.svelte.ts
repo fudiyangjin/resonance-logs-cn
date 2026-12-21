@@ -7,6 +7,11 @@ import {
   type Window as HudWindow,
 } from "@tauri-apps/api/window";
 import { commands } from "$lib/bindings";
+import {
+  layoutOwner,
+  localLayout,
+  saveLocalLayout,
+} from "$lib/hud-layout/layouts.svelte";
 import { SETTINGS } from "$lib/settings-store";
 import { pageMonitor, type FrameMonitor } from "$lib/hud-layout/local-frame";
 import {
@@ -20,7 +25,7 @@ import {
 } from "$lib/hud-layout/displays";
 import type { Rect } from "./hud-geometry";
 
-type Destination = "current" | "primary" | "toggle" | { id: string };
+type Destination = "current" | "primary" | "toggle" | { restore: string };
 const EMPTY: Rect = { left: 0, top: 0, width: 0, height: 0 };
 
 async function matchesBounds(win: HudWindow, rect: Rect): Promise<boolean> {
@@ -60,6 +65,7 @@ export class HudViewport {
   #window: HudWindow | null = null;
   #queue = Promise.resolve();
   #preferred: string | null = null;
+  #owner = "";
 
   get monitor(): FrameMonitor | null {
     return this.layout?.monitor ?? null;
@@ -124,16 +130,22 @@ export class HudViewport {
     if (target !== this.#window) return;
     const list = extendedDisplays(await availableMonitors());
     if (!list.length) throw new Error("No monitor available for the HUD");
-    const prefs = SETTINGS.hudDisplayLayout.state;
+    const owner = SETTINGS.loadouts.state.activeId;
+    const prefs = localLayout(owner);
+    if (this.#owner !== owner) {
+      this.#preferred = prefs.baseDisplayId;
+      this.#owner = owner;
+    }
     const reset = destination === "primary";
     const toggle = destination === "toggle";
     let multi = !reset && (toggle ? !prefs.multiScreen : prefs.multiScreen);
-    let preferred =
-      typeof destination === "object"
-        ? destination.id
-        : reset
-          ? null
-          : (multi && prefs.baseDisplayId) || this.#preferred;
+    // Restore the session viewport without turning its fallback screen into a preference.
+    const restoring = typeof destination === "object";
+    let preferred = restoring
+      ? (prefs.baseDisplayId ?? destination.restore)
+      : reset
+        ? null
+        : (multi && prefs.baseDisplayId) || this.#preferred;
     // Consult the game only on startup or first opt-in, never on a DPR refresh.
     if (!reset && (!preferred || (toggle && multi && !prefs.baseDisplayId))) {
       const game =
@@ -174,8 +186,28 @@ export class HudViewport {
       windowScale,
     );
     this.#preferred = preferred ?? displayId(base);
-    if (multi && !prefs.baseDisplayId) prefs.baseDisplayId = this.#preferred;
-    if (prefs.multiScreen !== multi) prefs.multiScreen = multi;
+    if (owner !== SETTINGS.loadouts.state.activeId) return;
+    if (
+      !restoring &&
+      ((multi && !prefs.baseDisplayId) || prefs.multiScreen !== multi || reset)
+    ) {
+      saveLocalLayout(
+        {
+          ...localLayout(owner),
+          multiScreen: multi,
+          baseDisplayId: this.#preferred,
+        },
+        owner,
+      );
+    }
+    if (
+      (toggle || reset) &&
+      !failed &&
+      (prefs.multiScreen !== multi || prefs.baseDisplayId !== this.#preferred)
+    ) {
+      const loadout = layoutOwner(owner);
+      if (loadout?.starterPlaceholder) loadout.starterPlaceholder = false;
+    }
     if (failed || toggle || reset || multi) this.failedToSpan = failed;
     this.monitorCount = list.length;
     if (sameDisplayLayout(this.layout, layout)) return;

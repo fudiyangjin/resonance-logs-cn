@@ -133,7 +133,8 @@ export const jaJPMessages = {
   "loadout.page.activate": "このロードアウトに切替",
   "loadout.page.rename": "名前を変更",
   "loadout.names.title": "ロードアウトとプロファイルの名前を変更",
-  "loadout.names.copied": "「{name}」を複製しました。使用中のロードアウトは変わりません。",
+  "loadout.names.copied":
+    "「{name}」を複製しました。使用中のロードアウトは変わりません。",
   "loadout.names.renameCopy": "複製した名前を編集",
   "loadout.names.loadout": "ロードアウト名",
   "loadout.names.profiles": "プロファイル名",
@@ -143,10 +144,13 @@ export const jaJPMessages = {
   "loadout.names.damage": "ダメージ表示",
   "loadout.names.fill": "ロードアウト名から入力",
   "loadout.names.pattern": "{name} · {kind}",
-  "loadout.names.filled": "{count} 件入力しました。共有中の項目と手動で編集した項目はそのままです。",
-  "loadout.names.shared": "「{names}」でも使用中です。変更した名前はそちらにも反映されます。",
+  "loadout.names.filled":
+    "{count} 件入力しました。共有中の項目と手動で編集した項目はそのままです。",
+  "loadout.names.shared":
+    "「{names}」でも使用中です。変更した名前はそちらにも反映されます。",
   "loadout.names.required": "名前を入力してください。",
-  "loadout.names.stale": "ロードアウトが更新されました。いったん閉じて開き直し、現在の名前と共有先を確認してください。",
+  "loadout.names.stale":
+    "ロードアウトが更新されました。いったん閉じて開き直し、現在の名前と共有先を確認してください。",
   "loadout.page.duplicate": "複製",
   "loadout.page.delete": "削除",
   "loadout.page.deleteConfirm": "このロードアウトを削除しますか？",
@@ -244,8 +248,9 @@ export const jaJPMessages = {
     "監視設定を復元しました。再読み込みしています…",
   "monitoring.recovery.errorTitle": "監視設定を読み込めませんでした",
   "monitoring.recovery.errorDescription":
-    "自動復元を完了できませんでした。アプリを再読み込みし、問題が続く場合はログフォルダーを確認してください。",
+    "アプリを再読み込みしてください。問題が続く場合は、ログを確認するか、設定フォルダーで設定ファイルとバックアップを確認してください。",
   "monitoring.recovery.reload": "再読み込み",
+  "monitoring.recovery.showSettings": "設定フォルダーを表示",
   "monitoring.recovery.openLogs": "ログフォルダーを開く",
   "monitoring.recovery.noticeTitle": "監視設定を自動復元しました",
   "monitoring.recovery.noticeDescription":
@@ -261,7 +266,8 @@ export const jaJPMessages = {
   "routes.dps.history": "履歴",
   "routes.dps.challenge": "チャレンジ監視",
   "routes.dps.themes": "テーマ",
-  "dps.config.rulesHint": "除外対象と訓練のルールは以降の戦闘に適用されます。保存済みの記録は変更されません。",
+  "dps.config.rulesHint":
+    "除外対象と訓練のルールは以降の戦闘に適用されます。保存済みの記録は変更されません。",
   "dps.config.rules": "集計ルール",
   "dps.config.live": "ライブウィンドウ",
   "dps.config.history": "メインの履歴詳細",
@@ -379,7 +385,8 @@ export const jaJPMessages = {
   "appSettings.about.qqGroup": "QQグループ",
   "appSettings.about.copyGroup": "グループ番号をコピー",
   "appSettings.about.copied": "QQグループ番号をコピーしました",
-  "appSettings.about.copyFailed": "コピーできませんでした。グループ番号を選択してコピーしてください。",
+  "appSettings.about.copyFailed":
+    "コピーできませんでした。グループ番号を選択してコピーしてください。",
   "appSettings.about.discordChannel": "Discord · 一般",
   "appSettings.about.joinDiscord": "Discord に参加",
   "appSettings.language.title": "言語",
@@ -389,7 +396,8 @@ export const jaJPMessages = {
   "appSettings.behavior.autoUpdate": "自動更新",
   "appSettings.behavior.autoUpdateDescription":
     "新しいバージョンを自動でダウンロードしてインストールします。インストール後すぐにアプリが再起動するため、進行中の戦闘記録が中断されることがあります。",
-  "appSettings.behavior.autoUpdateSaveFailed": "自動更新の設定を保存できませんでした：{error}",
+  "appSettings.behavior.autoUpdateSaveFailed":
+    "自動更新の設定を保存できませんでした：{error}",
   "appSettings.behavior.exitOnClose": "閉じるボタンでアプリを終了する",
   "appSettings.behavior.exitOnCloseDescription":
     "有効にすると、メインウィンドウの閉じるボタンをクリックした際に、システムトレイへ隠さずアプリ全体を終了します。この設定は次回起動後に反映されます。",
@@ -1449,9 +1457,11 @@ export const jaJPMessages = {
     "ディスプレイに合わせてテーブルとヘッダーのサイズを調整",
   "themes.presets.reference.title": "おすすめスタイル",
   "themes.presets.reference.name": "デフォルトスタイル",
-  "themes.presets.reference.description": "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
+  "themes.presets.reference.description":
+    "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
   "themes.presets.reference.confirmTitle": "おすすめスタイルを適用しますか?",
-  "themes.presets.reference.confirmDescription": "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
+  "themes.presets.reference.confirmDescription":
+    "推奨の配色、表の外観とヘッダー配置を適用します。集計ルールと表示列は保持されます。",
   "themes.presets.reference.shared":
     "この DPS プロファイルは次の構成で共有されており、一緒に変更されます:{names}",
   "components.deathReplay.empty.default":
@@ -1579,7 +1589,9 @@ export const jaJPMessages = {
   "skillMonitor.profile.classHelp":
     "スキル一覧、クラスリソース表示、関連する既定の監視に使用します。",
   "skillMonitor.profile.shared":
-    "この設定は「{names}」で共有されています。変更はすべてに適用されます。",
+    "「{names}」で内容とスタイルを共有します。配置は個別に保存されます。",
+  "profile.sharedLayoutHint":
+    "「{names}」と内容とスタイルを共有します。位置、倍率、パネルサイズ、表示先の画面は現在のロードアウトにのみ適用されます。",
   "skillMonitor.profile.copy": "複製",
   "skillMonitor.profile.copyName": "{name}（コピー）",
   "skillMonitor.profile.changeClass": "設定のクラスを変更",
@@ -2368,7 +2380,8 @@ export const jaJPMessages = {
   "history.build.openEncounter": "戦闘 #{id} を開く",
   "history.build.none": "集計できるビルドはありません",
   "history.build.unavailable": "この戦闘のビルド記録はありません",
-  "history.build.failed": "ビルドの読み込みに失敗しました。もう一度開いてください。",
+  "history.build.failed":
+    "ビルドの読み込みに失敗しました。もう一度開いてください。",
   "teammateDetail.unconfirmed": "未確認",
   "teammateDetail.attribute": "能力値",
   "monsterOverlay.teammateCd.slotKind.five": "5 人チームパネル",
@@ -2426,10 +2439,6 @@ export const jaJPMessages = {
   "monsterOverlay.ghost.buff": "Buff {id}",
   "monsterOverlay.ghost.category": "カテゴリ {key}",
   "hudEdit.title": "レイアウト編集",
-  "hudEdit.scope.skill": "スキルプロファイル：{name}",
-  "hudEdit.scope.monster": "モンスタープロファイル：{name}",
-  "hudEdit.scope.damage": "ダメージ数値プロファイル：{name}",
-  "hudEdit.scope.minimap": "ミニマップ：全プロファイル共通",
   "hudEdit.layers": "表示するレイヤー",
   "hudEdit.layer.game": "ライブモニター",
   "hudEdit.layer.monster": "モンスター監視",
@@ -2459,7 +2468,7 @@ export const jaJPMessages = {
   "hudEdit.multiScreenHint":
     "モニター間でパネルを移動できます。サブモニターの位置はこの端末にのみ保存されます。",
   "hudEdit.crossScreenDrag":
-    "パネルは別の画面にドラッグできます。空白のドラッグでこの画面に表示中のパネルを移動。矢印キーで微調整、Esc で終了します。",
+    "パネルは別の画面にドラッグできます。空白をドラッグすると、開始した画面の全レイヤーが一時非表示のものも含めて移動します。",
   "hudEdit.spanFailed":
     "すべての画面に表示できません。パネルの位置は保持されています。ディスプレイ設定を確認してください。",
   "hudEdit.dockBottom": "ツールバーを下に移動",
@@ -2472,7 +2481,7 @@ export const jaJPMessages = {
   "hudEdit.confirmReset": "もう一度クリックで確定",
   "hudEdit.done": "完了",
   "hudEdit.keyboardHint":
-    "空白部分をドラッグするとすべてのパネルをまとめて移動。パネルを選ぶと矢印キーで微調整（Shift で大きく）、Tab で切り替え、Esc で終了",
+    "空白をドラッグすると、現在のロードアウトの全レイヤーが一時非表示のものも含めて移動します。矢印キーで微調整、Shift で加速、Tab で切り替え、Esc で終了。",
   "hudEdit.resizeHandle": "「{name}」のサイズを変更",
   "hudEdit.gameWindow": "ゲームウィンドウ",
   "hudEdit.panelRole": "移動できるパネル",
@@ -2948,7 +2957,8 @@ export const jaJPMessages = {
   "routes.tools.voice": "音声読み上げ",
 
   "voice.title": "音声読み上げ",
-  "voice.description": "クラウドまたはローカルの音声で読み上げを生成し、オフラインで再生できます。",
+  "voice.description":
+    "クラウドまたはローカルの音声で読み上げを生成し、オフラインで再生できます。",
 
   "voice.tabs.overview": "読み上げ",
   "voice.tabs.voices": "音声",
@@ -2973,43 +2983,60 @@ export const jaJPMessages = {
   "voice.voices.label.preset": "ローカルプリセット · {language}",
   "voice.voices.label.clone": "クローン · {name}",
   "voice.voices.label.fineTuned": "微調整 · {name}",
-  "voice.cloud.wait": "サービスが混み合っています。{seconds} 秒後に再開してください。",
+  "voice.cloud.wait":
+    "サービスが混み合っています。{seconds} 秒後に再開してください。",
   "voice.cloud.disabled": "サーバーでクラウド音声が無効になっています。",
-  "voice.cloud.budget": "クラウド音声は最長 7 秒です。文章を短くして再度お試しください。",
-  "voice.cloud.invalid": "内容を処理できません。テキストや録音を確認してください。",
+  "voice.cloud.budget":
+    "クラウド音声は最長 7 秒です。文章を短くして再度お試しください。",
+  "voice.cloud.invalid":
+    "内容を処理できません。テキストや録音を確認してください。",
   "voice.cloud.title": "クラウド音声",
-  "voice.cloud.hint": "モデルや API キーの設定は不要です。生成時にテキストをクラウドに送信します。試聴時は端末に保存した音声を再生します。",
+  "voice.cloud.hint":
+    "モデルや API キーの設定は不要です。生成時にテキストをクラウドに送信します。試聴時は端末に保存した音声を再生します。",
   "voice.cloud.sendNotice": "テキストをクラウドに送信します。",
-  "voice.cloud.batchNotice": "クラウド音声はテキストを送信します。女性音声 API は外部の AI 音声サービスを利用します。",
-  "voice.cloud.calmHint": "声はサービス側で決まります。手動では変更できません。",
+  "voice.cloud.batchNotice":
+    "クラウド音声はテキストを送信します。女性音声 API は外部の AI 音声サービスを利用します。",
+  "voice.cloud.calmHint":
+    "声はサービス側で決まります。手動では変更できません。",
   "voice.cloud.calm": "クラウド女性音声 API",
   "voice.cloud.calmNotice": "テキストを外部の AI 音声サービスに送信します。",
-  "voice.cloud.calmUnavailable": "クラウド女性音声 API は現在利用できません。更新するか、別の音声を選んでください。",
+  "voice.cloud.calmUnavailable":
+    "クラウド女性音声 API は現在利用できません。更新するか、別の音声を選んでください。",
   "voice.cloud.preset": "クラウドプリセット",
-  "voice.cloud.noPresets": "利用できるクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
-  "voice.cloud.presetMissing": "{language}のクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
-  "voice.cloud.presetHint": "読み上げ言語に合わせて日本語・中国語・英語のプリセットを自動選択します。",
+  "voice.cloud.noPresets":
+    "利用できるクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
+  "voice.cloud.presetMissing":
+    "{language}のクラウドプリセットがありません。音色を更新するか、別の音色を選んでください。",
+  "voice.cloud.presetHint":
+    "読み上げ言語に合わせて日本語・中国語・英語のプリセットを自動選択します。",
   "voice.cloud.personal": "マイボイス（クラウド）",
   "voice.cloud.registered": "認証情報ごとに 1 件まで",
-  "voice.cloud.registerFirst": "1 人の声が明瞭に聞こえる 5～12 秒の録音を登録すると、その声を再現できます。",
-  "voice.cloud.changed": "音色または認証情報が変更されました。音色を確認してから生成してください。",
+  "voice.cloud.registerFirst":
+    "1 人の声が明瞭に聞こえる 5～12 秒の録音を登録すると、その声を再現できます。",
+  "voice.cloud.changed":
+    "音色または認証情報が変更されました。音色を確認してから生成してください。",
   "voice.cloud.working": "処理中…",
   "voice.cloud.refresh": "音色を更新",
   "voice.cloud.replace": "録音を差し替え",
   "voice.cloud.upload": "録音をアップロード",
   "voice.cloud.delete": "クラウド音色を削除",
-  "voice.cloud.deleteConfirm": "削除すると、この端末でこの音色から生成した音声が無効になります。別の音色で再生成してください。インポートした録音は残ります。",
+  "voice.cloud.deleteConfirm":
+    "削除すると、この端末でこの音色から生成した音声が無効になります。別の音色で再生成してください。インポートした録音は残ります。",
   "voice.cloud.consent":
     "ご自身の録音、または話者から音声のクローン作成の許可を得た録音のみを使用してください。クラウド音声サービスは 5～12 秒の録音を受け取り、声の特徴量を現在の認証情報に紐づけて保存します。差し替え後は古い音色で生成した音声を再生成してください。",
   "voice.cloud.agree": "許可を確認してファイルを選ぶ",
   "voice.cloud.deleted": "音色を削除しました。",
-  "voice.cloud.saved": "音色を保存しました。デフォルトに設定するか、個別の読み上げに使用できます。",
-  "voice.cloud.progress": "クラウド生成 · 完了 {done} · 失敗 {failed} · 残り {pending}",
+  "voice.cloud.saved":
+    "音色を保存しました。デフォルトに設定するか、個別の読み上げに使用できます。",
+  "voice.cloud.progress":
+    "クラウド生成 · 完了 {done} · 失敗 {failed} · 残り {pending}",
   "voice.cloud.pause": "一括生成を一時停止",
   "voice.cloud.paused": "一括生成を一時停止中",
   "voice.cloud.resume": "一括生成を再開",
-  "voice.cloud.offline": "クラウドサービスが一時的に利用できません。しばらくしてから再試行してください。",
-  "voice.cloud.limited": "リクエストが多すぎます。しばらくしてから再試行してください。",
+  "voice.cloud.offline":
+    "クラウドサービスが一時的に利用できません。しばらくしてから再試行してください。",
+  "voice.cloud.limited":
+    "リクエストが多すぎます。しばらくしてから再試行してください。",
   "voice.cloud.unauthorized": "アプリ設定で認証情報を確認してください。",
   "voice.voices.label.http": "HTTP · {name}",
   "voice.voices.label.bundled": "内蔵の録音",
@@ -3463,7 +3490,8 @@ export const jaJPMessages = {
   "share.publish.summaryRejected":
     "{count} 件はデータに異常があるため含めません：{names}（アプリの不具合です。報告してください）",
   "share.publish.exportLegacy": "旧形式のロードアウトを出力（v2）",
-  "share.publish.exportLegacyHint": "0.3.1 用です。旧版が対応していない共有リソースは含まれません。",
+  "share.publish.exportLegacyHint":
+    "0.3.1 用です。旧版が対応していない共有リソースは含まれません。",
   "share.publish.exportFile": "ファイルに書き出し",
   "share.publish.copyText": "テキストでコピー",
   "share.publish.exported": "書き出しました",
@@ -3483,7 +3511,9 @@ export const jaJPMessages = {
   "share.import.target": "取り込み先",
   "share.import.targetCurrent": "現在の構成「{name}」",
   "share.import.sharedWith":
-    "次のロードアウトも同じ設定を共有しているため、一緒に変わります：{names}",
+    "次のロードアウトでは内容とスタイルを共有し、レイアウトは個別に保持します。{names}",
+  "share.import.keepLayout":
+    "既存パネルの配置は既定で保持されます。上書きするレイアウト項目にチェックを入れてください。",
   "share.import.relayout":
     "パネルの位置はあなたのゲームウィンドウに合わせて自動で調整されます（作者 {from} → あなた {to}）",
   "share.import.targetNew": "新しい構成",
@@ -3521,23 +3551,30 @@ export const jaJPMessages = {
     "パネルの位置をあなたのゲームウィンドウに合わせて調整しました",
   "share.done.viewLayout": "レイアウトを確認",
   "share.history.title": "インポート履歴",
-  "share.history.localKept": "ローカルで変更または削除済み。初期選択から外れています。",
-  "share.history.saveFailed": "変更は適用されましたが、ディスクへの保存を確認できませんでした。",
+  "share.history.localKept":
+    "ローカルで変更または削除済み。初期選択から外れています。",
+  "share.history.saveFailed":
+    "変更は適用されましたが、ディスクへの保存を確認できませんでした。",
   "share.history.limit": "直近20回のインポートを取り消せます。",
   "share.history.empty": "インポート履歴はありません",
   "share.history.removed": "内容は削除済み",
   "share.history.reopen": "再インポート",
   "share.history.sources": "共有 {count} 件",
   "share.history.updates": "更新あり {count} 件",
-  "share.history.restoreDep": "変更または削除した依存項目「{name}」の復元を許可する",
+  "share.history.restoreDep":
+    "変更または削除した依存項目「{name}」の復元を許可する",
   "share.undo.title": "このインポートを取り消す",
   "share.undo.confirm": "取り消しを確定",
   "share.undo.finishKept": "現在の設定を保持して取り消す",
   "share.undo.noChanges": "元に戻す必要のある設定はありません。",
   "share.undo.done": "取り消しました",
-  "share.undo.changed": "設定が変更されました。内容をもう一度確認してください。",
-  "share.undo.blocked": "後からインポートした「{names}」を先に取り消してください。",
+  "share.undo.changed":
+    "設定が変更されました。内容をもう一度確認してください。",
+  "share.undo.blocked":
+    "後からインポートした「{names}」を先に取り消してください。",
   "share.undo.keep": "変更済みまたは使用中の内容は保持されます：{names}",
+  "share.undo.sharedWith":
+    "次のセットは取り消し対象の内容やスタイルを共有しています。共有パネルを削除すると、各セットでの配置も削除されます。{names}",
   "share.undo.removeMoved": "配置を調整したパネルも削除する：{names}",
   "share.undo.deleteTarget": "今回作成した構成「{name}」を削除します。",
   "share.done.close": "完了",
@@ -3596,7 +3633,8 @@ export const jaJPMessages = {
   "share.market.mine.credentialHint":
     "共有はこの環境の匿名認証情報に紐づきます。再インストールや PC の移行前にエクスポートしてください：",
   "share.market.mine.credentialLink": "アプリ設定 → 作成者認証情報",
-  "share.market.error.offline": "共有サービスに接続できません。ネットワークを確認して再試行してください",
+  "share.market.error.offline":
+    "共有サービスに接続できません。ネットワークを確認して再試行してください",
   "share.market.error.bad_response":
     "サーバーの応答を読み取れませんでした。しばらくして再試行してください",
   "share.market.error.invalid_bundle":
@@ -3787,7 +3825,7 @@ export const jaJPMessages = {
   "panelStyle.gap": "行間隔",
   "panelStyle.columnGap": "名前と数値の間隔",
   "panelStyle.fontSize": "文字サイズ",
-  "panelStyle.rowWidth": "幅",
+  "panelStyle.rowWidth": "このロードアウトの幅",
   "panelStyle.rowHeight": "バーの高さ",
   "panelStyle.auto": "自動",
   "panelStyle.autoWidthHint": "自動（内容に合わせる {min}–{max}）",
@@ -3819,7 +3857,7 @@ export const jaJPMessages = {
   "panelStyle.rowStyle.deleteConfirm":
     "従っている {count} 個のパネルは今の見た目のまま個別設定に切り替わります。",
   "panelStyle.rowStyle.editingHint":
-    "共有スタイル「{name}」を編集中（{count} 個のパネルが使用）。ここでのサイズとアイコンの変更はそれらすべてに反映されます。",
+    "「{name}」を {count} 個のパネルで使用中。行の高さ、間隔、アイコンは共有されます。パネル幅は現在のロードアウトにのみ適用されます。",
   "buffSettings.tabGroup": "設定",
   "buffSettings.tab": "バフ設定",
   "buffSettings.title": "バフ設定",

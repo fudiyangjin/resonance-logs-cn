@@ -15,6 +15,12 @@ import type { LayoutTransform } from "$lib/hud-layout/transform";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
 import { deepCloneSettings } from "$lib/settings-store";
 import type {
+  MonsterDataContent,
+  SkillProfileContent,
+} from "$lib/profile-content";
+import type { DamageProfileDataContent } from "$lib/skill-damage-settings";
+import { withoutMixedPlacement } from "./placement";
+import type {
   ApplyCtx,
   Category,
   Domain,
@@ -23,6 +29,15 @@ import type {
   KindId,
   ProfileSet,
 } from "./types";
+
+/** Listing an item's keys never requires materializing its portable layout. */
+export type ItemMembership = {
+  skill: Omit<SkillProfileContent, "id">;
+  monster: MonsterDataContent;
+  damage: Pick<DamageProfileDataContent, "groups">;
+  live: Pick<ProfileSet["live"], "challengeWatch">;
+  globals: Pick<ProfileSet["globals"], "composites">;
+};
 
 export interface ItemKind<D = unknown> {
   readonly id: KindId;
@@ -53,7 +68,7 @@ export interface ItemKind<D = unknown> {
   /** Maps a key an older version wrote onto the key it has now; read once
    * when a bundle is unpacked, so everything after sees the current key. */
   readonly upgradeKey?: (key: string) => string;
-  list(set: ProfileSet): string[];
+  list(set: ItemMembership): string[];
   extract(set: ProfileSet, key: string): D;
   /** Writes the item into `set`, replacing whatever the set held for it. */
   apply(set: ProfileSet, key: string, data: D, ctx: ApplyCtx): void;
@@ -77,7 +92,7 @@ export function defineKind<D>(kind: ItemKind<D>): ItemKind<D> {
 /** Each kind's keys in `set`, listed once per kind (`list` may walk a whole
  * table, so callers going row by row look keys up here). */
 export function keyIndex(
-  set: ProfileSet,
+  set: ItemMembership,
 ): (kind: AnyItemKind) => ReadonlySet<string> {
   const listed = new Map<string, ReadonlySet<string>>();
   return (kind) => {
@@ -90,12 +105,22 @@ export function keyIndex(
   };
 }
 
-/** `data` without the kind's placement fields: what versions are compared by. */
-export function withoutPlacement(kind: AnyItemKind, data: unknown): unknown {
+/** Older tracking records omitted the item's top-level placement only. */
+export function withoutTopLevelPlacement(
+  kind: AnyItemKind,
+  data: unknown,
+): unknown {
   if (!kind.placement || !data || typeof data !== "object") return data;
   const rest = { ...(data as Record<string, unknown>) };
   for (const field of kind.placement) delete rest[field];
   return rest;
+}
+
+/** `data` without the kind's placement fields: what versions are compared by. */
+export function withoutPlacement(kind: AnyItemKind, data: unknown): unknown {
+  const rest = withoutTopLevelPlacement(kind, data);
+  if (!rest || typeof rest !== "object" || Array.isArray(rest)) return rest;
+  return withoutMixedPlacement(kind.id, rest as Record<string, unknown>);
 }
 
 export function clone<T>(value: T): T {

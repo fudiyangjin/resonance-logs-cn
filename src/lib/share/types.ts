@@ -8,20 +8,14 @@
  */
 import type { VoiceLanguage } from "$lib/bindings";
 import type { LayoutFrame } from "$lib/hud-layout/transform";
+import type { PanelLayout } from "$lib/hud-layout/model";
 import type { LoadoutPart } from "$lib/loadout-lifecycle";
 import type { OrderBook } from "./order-book";
 import type { BuffComposite } from "$lib/buff-composites";
 import type { RowStyle } from "$lib/hud-text-row";
-import type {
-  BuffAliasMap,
-  LiveMeterProfileData,
-  MonsterMonitorProfileData,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
-import type {
-  SkillDamageFont,
-  SkillDamageProfileData,
-} from "$lib/skill-damage-settings";
+import type { BuffAliasMap } from "$lib/settings-store";
+import type { SkillDamageFont } from "$lib/skill-damage-settings";
+import type { PortableProfiles } from "./profile-contract";
 
 export const SHARE_KIND = "resonance-logs-share";
 export const SHARE_FORMAT = 1;
@@ -101,13 +95,11 @@ export function refId(ref: { kind: string; key: string }): string {
  * Everything one loadout holds, plus the global data its items reference.
  * Item kinds read and write this shape; it is a deep copy, never the store.
  */
-export type ProfileSet = {
+export type ProfileSet = PortableProfiles & {
+  /** A disabled catch-all grid has no portable group to carry its local layout. */
+  parkedCatchAll?: PanelLayout;
   name: string;
   linkedTalentStageCfgId: number | null;
-  skill: Omit<SkillMonitorProfile, "id">;
-  monster: MonsterMonitorProfileData;
-  live: LiveMeterProfileData;
-  damage: SkillDamageProfileData;
   globals: {
     composites: BuffComposite[];
     /** Buff names, shared by both monitor pages. */

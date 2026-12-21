@@ -16,6 +16,7 @@
   import {
     isOverlayWindowVisible,
     refreshOverlayWindowVisibility,
+    isHudEditActive,
     setOverlayWindowVisible,
   } from "$lib/overlay-window-visibility.svelte";
   import {
@@ -25,7 +26,10 @@
   } from "$lib/runtime-monitor-sync";
   import { startVoiceRuntimeSync } from "$lib/voice/sync.svelte";
   import { onMount, untrack } from "svelte";
-  import { archiveRemovedImports, startShareImports } from "$lib/share/imports.svelte";
+  import {
+    archiveRemovedImports,
+    startShareImports,
+  } from "$lib/share/imports.svelte";
   import { initBuffIconDir } from "$lib/buff-icon-dir.svelte";
   import {
     VOICE,
@@ -54,7 +58,9 @@
   onMount(observeUpdates);
 
   onMount(() => {
-    void startShareImports().catch((error) => console.error("[share] could not load import records", error));
+    void startShareImports().catch((error) =>
+      console.error("[share] could not load import records", error),
+    );
   });
   $effect(archiveRemovedImports);
 
@@ -268,15 +274,24 @@
     liveSceneStore.data?.localTalentStageCfgId ?? null,
   );
 
+  // Defer a spec change while editing. Closing the HUD alone must never
+  // switch a loadout the player picked manually.
+  let handledStage: number | null = null;
   $effect(() => {
     const stageId = localTalentStageCfgId;
+    if (isHudEditActive() || stageId === handledStage) return;
+    handledStage = stageId;
     if (stageId === null) return;
     // Settings are read untracked: a manual loadout switch must not be
     // reverted by this effect — only an actual spec change may trigger it.
     untrack(() => {
       const state = SETTINGS.loadouts.state;
       if (!state.autoSwitchBySpec) return;
-      const targetId = resolveAutoSwitchTarget(state.items, state.activeId, stageId);
+      const targetId = resolveAutoSwitchTarget(
+        state.items,
+        state.activeId,
+        stageId,
+      );
       if (!targetId) return;
       switchLoadout(targetId);
       toast.info(
@@ -318,7 +333,9 @@
     opacity={SETTINGS.accessibility.state.backgroundImageOpacity ?? 100}
   />
   <div
-    class="pointer-events-none absolute inset-0 z-10" style:background={SETTINGS.accessibility.state.customThemeColors.backgroundMain}
+    class="pointer-events-none absolute inset-0 z-10"
+    style:background={SETTINGS.accessibility.state.customThemeColors
+      .backgroundMain}
   ></div>
   <div class="relative z-20 flex h-full">
     <!-- Left Sidebar - Tool List -->

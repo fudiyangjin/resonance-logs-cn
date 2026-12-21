@@ -1,200 +1,154 @@
-/**
- * @file The game (skill monitor) layer's movable panels as HUD layout targets.
- *
- * Every target captures only an id and reads the active profile through the
- * existing getters, so it stays valid when the profile or the panel list is
- * re-derived. Writes go through the existing setters in `overlay-layout`.
- */
+/** Rendering and editing share targets keyed by stable panel ids. */
 import {
   getBuffCategoryLabel,
   resolveBuffDisplayName,
   type BuffCategoryKey,
 } from "$lib/config/buff-name-table";
+import {
+  clearPanel,
+  localLayout,
+  panelStorageKey,
+  patchPanel,
+  readPanel,
+} from "$lib/hud-layout/layouts.svelte";
+import {
+  DEFAULT_ICON_SIZE,
+  ICON_SIZE_MAX,
+  ICON_SIZE_MIN,
+  SCALE_MAX,
+  SCALE_MIN,
+} from "$lib/hud-layout/transform";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
-import type { Point } from "../hud-overlay/hud-geometry";
+import { defaultBuffGroupPosition } from "$lib/skill-monitor-normalize";
+import { clampValue, type Point } from "../hud-overlay/hud-geometry";
 import {
   iconSize,
   scaleSize,
   type HudLayoutTarget,
 } from "../hud-overlay/layout-target";
+import { DEFAULT_OVERLAY_POSITIONS } from "./overlay-constants";
 import {
   individualModeIconBuffs,
   individualMonitorAllGroup,
   normalizedBuffGroups,
-} from "./overlay-display.svelte.js";
+} from "./overlay-display.svelte";
 import {
-  getCategoryIconPosition,
-  getCategoryIconSize,
-  getGroupPosition,
-  getGroupScale,
-  getIconBuffPosition,
-  getIconBuffSize,
-  getOverlayPositions,
-  resetBuffGroupLayout,
-  resetCustomPanelGroupLayout,
-  resetGroupLayout,
-  resetIconLayout,
-  resetIndividualAllGroupLayout,
-  resetResourceSectionLayout,
-  resetSkillCdRegionLayout,
-  setBuffGroupIconSize,
-  setBuffGroupPosition,
-  setCategoryIconPosition,
-  setCategoryIconSize,
-  setCustomPanelGroupPosition,
-  setCustomPanelGroupScale,
-  setGroupPosition,
-  setGroupScale,
-  setIconBuffPosition,
-  setIconBuffSize,
-  setIndividualAllGroupIconSize,
-  setIndividualAllGroupPosition,
-  setResourceSectionPosition,
-  setResourceSectionScale,
-  setSkillCdRegionPosition,
-  setSkillCdRegionScale,
-} from "./overlay-layout.svelte.js";
+  defaultGroupPosition,
+  defaultIconPosition,
+} from "./overlay-layout.svelte";
 import {
+  activeProfile,
   buffAliases,
   customPanelGroups,
+  monitoredBuffCategories,
+  monitoredBuffIds,
   resourceSections,
   skillCdRegions,
-  updateActiveProfile,
-} from "./overlay-profile.svelte.js";
-import type { OverlayScaleKey } from "./overlay-types";
-import { ensureOverlayPositions } from "./overlay-utils";
+} from "./overlay-profile.svelte";
 
-const FALLBACK_POINT = { x: 0, y: 0 };
+const FIXED_GROUPS = {
+  textBuffPanel: "gameOverlay.group.textBuff",
+  panelAttrGroup: "skillMonitor.overlay.panelAttrGroupTag",
+  shieldDetailGroup: "gameOverlay.group.shieldDetail",
+  buffCoverageGroup: "gameOverlay.group.buffCoverage",
+  // Virtual parent of all sections that still follow the resource stack.
+  resourceGroup: "gameOverlay.group.resource",
+} as const satisfies Record<string, MessageKey>;
 
-export type FixedGroupKey =
-  | "textBuffPanel"
-  | "panelAttrGroup"
-  | "shieldDetailGroup"
-  | "buffCoverageGroup";
+export type FixedGroupKey = keyof typeof FIXED_GROUPS;
 
-/** Panels with a fixed key in `overlayPositions` / `overlaySizes`. */
-const FIXED_GROUPS: Record<
-  FixedGroupKey,
-  { scaleKey: OverlayScaleKey; label: MessageKey }
-> = {
-  textBuffPanel: {
-    scaleKey: "textBuffPanelScale",
-    label: "gameOverlay.group.textBuff",
-  },
-  panelAttrGroup: {
-    scaleKey: "panelAttrGroupScale",
-    label: "skillMonitor.overlay.panelAttrGroupTag",
-  },
-  shieldDetailGroup: {
-    scaleKey: "shieldDetailGroupScale",
-    label: "gameOverlay.group.shieldDetail",
-  },
-  buffCoverageGroup: {
-    scaleKey: "buffCoverageGroupScale",
-    label: "gameOverlay.group.buffCoverage",
-  },
-};
-
-export function fixedGroupTarget(key: FixedGroupKey): HudLayoutTarget {
-  const { scaleKey, label } = FIXED_GROUPS[key];
+// Targets can outlive a loadout switch, including one between two loadouts
+// referencing the same skill profile. Resolve the owner on every access.
+function gameTarget(
+  id: string,
+  label: () => string,
+  fallback: (id: string) => Point = defaultGroupPosition,
+  kind: "scale" | "px" = "scale",
+): HudLayoutTarget {
   return {
-    id: `game:${key}`,
+    id,
     layer: "game",
     get label() {
-      return t(label);
+      return label();
     },
     get position() {
-      return getGroupPosition(key);
+      return readPanel(id).position ?? fallback(id);
     },
     get size() {
-      return scaleSize(getGroupScale(scaleKey));
+      const layout = readPanel(id);
+      return kind === "px"
+        ? iconSize(layout.iconSize ?? DEFAULT_ICON_SIZE)
+        : scaleSize(
+            layout.scale ??
+              (id.startsWith("game:resource:")
+                ? (readPanel("game:resourceGroup").scale ?? 1)
+                : 1),
+          );
     },
-    move: (position) => setGroupPosition(key, position),
-    resize: (value) => setGroupScale(scaleKey, value),
-    reset: () => resetGroupLayout(key, scaleKey),
+    move: (position) => patchPanel(id, { position }),
+    resize: (value) =>
+      patchPanel(
+        id,
+        kind === "px"
+          ? {
+              iconSize: clampValue(
+                Math.round(value),
+                ICON_SIZE_MIN,
+                ICON_SIZE_MAX,
+              ),
+            }
+          : { scale: clampValue(value, SCALE_MIN, SCALE_MAX) },
+      ),
+    reset: () => clearPanel(id),
   };
+}
+
+export function fixedGroupTarget(key: FixedGroupKey): HudLayoutTarget {
+  return gameTarget(
+    `game:${key}`,
+    () => t(FIXED_GROUPS[key]),
+    () => DEFAULT_OVERLAY_POSITIONS[key],
+  );
 }
 
 export function skillCdRegionTarget(regionId: string): HudLayoutTarget {
-  const region = () => skillCdRegions().find((r) => r.id === regionId);
-  return {
-    id: `game:skillCd:${regionId}`,
-    layer: "game",
-    get label() {
-      const regions = skillCdRegions();
-      const group = t("gameOverlay.group.skillCd");
-      if (regions.length <= 1) return group;
-      const index = regions.findIndex((r) => r.id === regionId);
-      const name =
-        regions[index]?.name.trim() ||
-        t("skillMonitor.defaults.skillCdRegionName", { index: index + 1 });
-      return `${group} · ${name}`;
-    },
-    get position() {
-      return region()?.position ?? FALLBACK_POINT;
-    },
-    get size() {
-      return scaleSize(region()?.scale ?? 1);
-    },
-    move: (position) => setSkillCdRegionPosition(regionId, position),
-    resize: (value) => setSkillCdRegionScale(regionId, value),
-    reset: () => resetSkillCdRegionLayout(regionId),
-  };
+  return gameTarget(`game:skillCd:${regionId}`, () => {
+    const regions = skillCdRegions();
+    const group = t("gameOverlay.group.skillCd");
+    if (regions.length <= 1) return group;
+    const index = regions.findIndex((r) => r.id === regionId);
+    const name =
+      regions[index]?.name.trim() ||
+      t("skillMonitor.defaults.skillCdRegionName", { index: index + 1 });
+    return `${group} · ${name}`;
+  });
 }
 
 export function customPanelGroupTarget(groupId: string): HudLayoutTarget {
-  const group = () => customPanelGroups().find((g) => g.id === groupId);
-  return {
-    id: `game:customPanel:${groupId}`,
-    layer: "game",
-    get label() {
-      const groups = customPanelGroups();
-      const index = groups.findIndex((g) => g.id === groupId);
-      return (
-        groups[index]?.name.trim() ||
-        t("skillMonitor.defaults.customPanelGroupName", { index: index + 1 })
-      );
-    },
-    get position() {
-      return group()?.position ?? FALLBACK_POINT;
-    },
-    get size() {
-      return scaleSize(group()?.scale ?? 1);
-    },
-    move: (position) => setCustomPanelGroupPosition(groupId, position),
-    resize: (value) => setCustomPanelGroupScale(groupId, value),
-    reset: () => resetCustomPanelGroupLayout(groupId),
-  };
+  return gameTarget(`game:customPanel:${groupId}`, () => {
+    const groups = customPanelGroups();
+    const index = groups.findIndex((g) => g.id === groupId);
+    return (
+      groups[index]?.name.trim() ||
+      t("skillMonitor.defaults.customPanelGroupName", { index: index + 1 })
+    );
+  });
 }
 
 export function resourceSectionTarget(sectionKey: string): HudLayoutTarget {
-  const section = () => resourceSections().find((s) => s.key === sectionKey);
-  return {
-    id: `game:resource:${sectionKey}`,
-    layer: "game",
-    get label() {
-      const name = section()?.label;
-      const group = t("gameOverlay.group.resource");
-      return name ? `${group} · ${name}` : group;
-    },
-    get position() {
-      return section()?.layout.position ?? FALLBACK_POINT;
-    },
-    get size() {
-      return scaleSize(section()?.layout.scale ?? 1);
-    },
-    move: (position) => setResourceSectionPosition(sectionKey, position),
-    resize: (value) => setResourceSectionScale(sectionKey, value),
-    reset: () => resetResourceSectionLayout(sectionKey),
-  };
+  return gameTarget(`game:resource:${sectionKey}`, () => {
+    const name = resourceSections().find(
+      (section) => section.key === sectionKey,
+    )?.label;
+    const group = t("gameOverlay.group.resource");
+    return name ? `${group} · ${name}` : group;
+  });
 }
 
 export function buffGroupTarget(groupId: string): HudLayoutTarget {
-  const group = () => normalizedBuffGroups().find((g) => g.id === groupId);
-  return {
-    id: `game:buffGroup:${groupId}`,
-    layer: "game",
-    get label() {
+  return gameTarget(
+    `game:buffGroup:${groupId}`,
+    () => {
       const groups = normalizedBuffGroups();
       const index = groups.findIndex((g) => g.id === groupId);
       const current = groups[index];
@@ -209,127 +163,76 @@ export function buffGroupTarget(groupId: string): HudLayoutTarget {
         ? `${name}${t("skillMonitor.buff.group.allSuffix")}`
         : name;
     },
-    get position() {
-      return group()?.position ?? FALLBACK_POINT;
-    },
-    get size() {
-      return iconSize(group()?.iconSize ?? 44);
-    },
-    move: (position) => setBuffGroupPosition(groupId, position),
-    resize: (value) => setBuffGroupIconSize(groupId, value),
-    reset: () => resetBuffGroupLayout(groupId),
-  };
+    defaultGroupPosition,
+    "px",
+  );
 }
 
 export function individualAllGroupTarget(): HudLayoutTarget {
-  return {
-    id: "game:individualAllGroup",
-    layer: "game",
-    get label() {
+  return gameTarget(
+    "game:individualAllGroup",
+    () => {
       const name =
         individualMonitorAllGroup()?.name.trim() ||
         t("skillMonitor.defaults.allBuffGroupName");
       return `${name}${t("skillMonitor.buff.group.allSuffix")}`;
     },
-    get position() {
-      return individualMonitorAllGroup()?.position ?? FALLBACK_POINT;
-    },
-    get size() {
-      return iconSize(individualMonitorAllGroup()?.iconSize ?? 44);
-    },
-    move: setIndividualAllGroupPosition,
-    resize: setIndividualAllGroupIconSize,
-    reset: resetIndividualAllGroupLayout,
-  };
+    () => defaultBuffGroupPosition(0),
+    "px",
+  );
 }
 
-/**
- * One standalone icon in individual mode. Unplaced icons line up in a grid by
- * their place in the current icon list.
- */
 export function iconBuffTarget(
   icon: { baseId: number } | { categoryKey: BuffCategoryKey },
 ): HudLayoutTarget {
   if ("categoryKey" in icon) {
     const { categoryKey } = icon;
-    return {
-      id: `game:category:${categoryKey}`,
-      layer: "game",
-      get label() {
-        return getBuffCategoryLabel(categoryKey);
-      },
-      get position() {
-        const index = individualModeIconBuffs().findIndex(
-          (buff) => buff.categoryKey === categoryKey,
-        );
-        return getCategoryIconPosition(categoryKey, Math.max(0, index));
-      },
-      get size() {
-        return iconSize(getCategoryIconSize(categoryKey));
-      },
-      move: (position) => setCategoryIconPosition(categoryKey, position),
-      resize: (value) => setCategoryIconSize(categoryKey, value),
-      reset: () => resetIconLayout({ categoryKey }),
-    };
+    return gameTarget(
+      `game:category:${categoryKey}`,
+      () => getBuffCategoryLabel(categoryKey),
+      defaultIconPosition,
+      "px",
+    );
   }
   const { baseId } = icon;
-  return {
-    id: `game:buff:${baseId}`,
-    layer: "game",
-    get label() {
-      return resolveBuffDisplayName(baseId, buffAliases());
-    },
-    get position() {
-      return getIconBuffPosition(baseId);
-    },
-    get size() {
-      return iconSize(getIconBuffSize(baseId));
-    },
-    move: (position) => setIconBuffPosition(baseId, position),
-    resize: (value) => setIconBuffSize(baseId, value),
-    reset: () => resetIconLayout({ baseId }),
-  };
+  return gameTarget(
+    `game:buff:${baseId}`,
+    () => resolveBuffDisplayName(baseId, buffAliases()),
+    defaultIconPosition,
+    "px",
+  );
 }
 
-/**
- * Stores where each individual-mode icon is shown now, for icons that still
- * follow the default grid (it is laid out by which buffs are up, so it has no
- * stored place), so that moving the whole layout takes them along. In edit
- * mode the list includes the placeholders, so this is what the user sees.
- */
-export function pinUnplacedIcons(): void {
-  const positions = getOverlayPositions();
-  const iconPins: Record<number, Point> = {};
-  const categoryPins: Partial<Record<BuffCategoryKey, Point>> = {};
-  individualModeIconBuffs().forEach((buff, index) => {
-    if (buff.categoryKey) {
-      if (positions.categoryIconPositions?.[buff.categoryKey]) return;
-      categoryPins[buff.categoryKey] = getCategoryIconPosition(
-        buff.categoryKey,
-        index,
-      );
-    } else if (!positions.iconBuffPositions[buff.baseId]) {
-      iconPins[buff.baseId] = getIconBuffPosition(buff.baseId);
-    }
-  });
-  if (
-    Object.keys(iconPins).length === 0 &&
-    Object.keys(categoryPins).length === 0
-  ) {
-    return;
+/** All configured panels, including temporarily hidden and empty ones. */
+export function gameLayoutTargets(): HudLayoutTarget[] {
+  if (!activeProfile()) return [];
+  const targets = [
+    ...(Object.keys(FIXED_GROUPS) as FixedGroupKey[]).map(fixedGroupTarget),
+    ...skillCdRegions().map((region) => skillCdRegionTarget(region.id)),
+    ...customPanelGroups().map((group) => customPanelGroupTarget(group.id)),
+    ...resourceSections().map((section) => resourceSectionTarget(section.key)),
+    ...normalizedBuffGroups().map((group) => buffGroupTarget(group.id)),
+  ];
+  if (individualMonitorAllGroup()) targets.push(individualAllGroupTarget());
+
+  // Edit-mode placeholders also exist when the layer is unmounted. The editor
+  // snapshots their grid positions before committing any of the moves.
+  const icons = new Map<string, HudLayoutTarget>();
+  for (const { baseId, categoryKey } of individualModeIconBuffs()) {
+    const target = iconBuffTarget(categoryKey ? { categoryKey } : { baseId });
+    icons.set(target.id, target);
   }
-  updateActiveProfile((profile) => {
-    const current = ensureOverlayPositions(profile);
-    return {
-      ...profile,
-      overlayPositions: {
-        ...current,
-        iconBuffPositions: { ...current.iconBuffPositions, ...iconPins },
-        categoryIconPositions: {
-          ...(current.categoryIconPositions ?? {}),
-          ...categoryPins,
-        },
-      },
-    };
-  });
+  // A previously positioned individual icon can be hidden by grouped mode.
+  // Moving directly to a second display only records a local placement.
+  const { placements } = localLayout();
+  function includePlaced(target: HudLayoutTarget) {
+    if (icons.has(target.id)) return;
+    if (readPanel(target.id).position || placements[panelStorageKey(target.id)])
+      icons.set(target.id, target);
+  }
+  for (const baseId of monitoredBuffIds())
+    includePlaced(iconBuffTarget({ baseId }));
+  for (const categoryKey of monitoredBuffCategories())
+    includePlaced(iconBuffTarget({ categoryKey }));
+  return [...targets, ...icons.values()];
 }

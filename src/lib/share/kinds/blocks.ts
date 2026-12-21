@@ -46,6 +46,7 @@ import {
   fieldsOwnedBy,
   LIVE_FIELD_OWNER,
   MONSTER_FIELD_OWNER,
+  PANEL_ATTR_STYLE_FIELDS,
   SKILL_FIELD_OWNER,
 } from "../ownership";
 import type { Category, KindId, ProfileSet } from "../types";
@@ -206,7 +207,27 @@ export const skillOptionsKind = skillBlock(
       : data;
   },
 );
-export const skillStyleKind = skillBlock("skill.style", "appearance");
+const skillStyle = skillBlock("skill.style", "appearance");
+export const skillStyleKind = defineKind<Block>({
+  ...skillStyle,
+  schema: v.object({
+    ...pickEntries(
+      skillObject,
+      fieldsOwnedBy(SKILL_FIELD_OWNER, "skill.style"),
+    ),
+    overlaySizes: v.optional(
+      v.pick(skillProfileSchema.entries.overlaySizes, PANEL_ATTR_STYLE_FIELDS),
+    ),
+  }),
+  extract: (set, key) => ({
+    ...skillStyle.extract(set, key),
+    overlaySizes: pickFields(set.skill.overlaySizes, PANEL_ATTR_STYLE_FIELDS),
+  }),
+  apply: (set, key, data, ctx) => {
+    skillStyle.apply(set, key, data, ctx);
+    Object.assign(set.skill.overlaySizes, clone(data["overlaySizes"] ?? {}));
+  },
+});
 export const skillResourcesKind = skillBlock(
   "skill.resources",
   "appearance",
@@ -362,7 +383,9 @@ export const skillLayoutKind = defineKind<SkillLayout>({
     },
   }),
   apply: (set, _key, data) => {
+    const style = pickFields(set.skill.overlaySizes, PANEL_ATTR_STYLE_FIELDS);
     assignFields(set.skill, data, skillLayoutFields);
+    Object.assign(set.skill.overlaySizes, style);
     const containers = data.containers;
     for (const group of set.skill.buffGroups ?? []) {
       const layout = containers.buffGroups[group.id];

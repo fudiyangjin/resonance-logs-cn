@@ -1,3 +1,4 @@
+import { patchPanel, readPanel } from "./hud-layout/layouts.svelte";
 import { describe, expect, it } from "vitest";
 import {
   SETTINGS,
@@ -90,6 +91,7 @@ function resetWithLegacyLoadout(): { loadoutId: string } {
     linkedTalentStageCfgId: null,
   };
   state.loadouts = {
+    layoutsById: {},
     activeId: loadout.id,
     items: [loadout],
     firstRunPromptDismissed: true,
@@ -176,8 +178,7 @@ describe("exportLoadout normalization", () => {
 
   it("keeps the roster panel width through export and import", () => {
     const { loadoutId } = resetWithLegacyLoadout();
-    const mirror = SETTINGS.monitoring.state.monsterMonitor;
-    mirror.rosterPanelStyle = { ...mirror.rosterPanelStyle, rowWidth: 168 };
+    patchPanel("monster:rosterPanel", { width: 168 }, loadoutId);
 
     const data = exportLoadout(loadoutId);
     const parsed = parseLoadoutExport(JSON.parse(JSON.stringify(data)));
@@ -186,11 +187,11 @@ describe("exportLoadout normalization", () => {
 
     const importedId = importLoadout(parsed.output);
     switchLoadout(loadoutId);
-    SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth = 320;
+    patchPanel("monster:rosterPanel", { width: 320 });
     switchLoadout(importedId);
-    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth).toBe(168);
+    expect(readPanel("monster:rosterPanel").width).toBe(168);
     switchLoadout(loadoutId);
-    expect(SETTINGS.monsterMonitor.state.rosterPanelStyle.rowWidth).toBe(320);
+    expect(readPanel("monster:rosterPanel").width).toBe(320);
   });
 
   it("round-trips the roster sort direction and restores it on loadout switches", () => {

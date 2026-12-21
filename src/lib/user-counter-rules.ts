@@ -1,3 +1,4 @@
+import type { SkillProfileContent } from "$lib/profile-content";
 /**
  * @file User-defined counter rules: the form model behind the counter editor,
  * the strict schema every stored rule must pass before it reaches the
@@ -14,11 +15,7 @@ import type {
   CounterSource,
   ResetBuffTarget,
 } from "$lib/bindings";
-import type {
-  InlineBuffEntry,
-  SkillMonitorProfile,
-  UserCounterRule,
-} from "$lib/settings-store";
+import type { InlineBuffEntry, UserCounterRule } from "$lib/settings-store";
 import type {
   CounterEffectSlotPreset,
   CounterSlotDisplayMode,
@@ -572,7 +569,7 @@ export function isCurrentUserCounterRule(rule: unknown): boolean {
 }
 
 type CounterEntryHolder = Pick<
-  SkillMonitorProfile,
+  SkillProfileContent,
   "userCounterRules" | "customPanelGroups" | "inlineBuffEntries"
 >;
 

@@ -1,3 +1,4 @@
+import { commitComposites } from "../skill-monitor-profile.svelte";
 /**
  * @file Writing an applied plan into the settings.
  *
@@ -6,6 +7,10 @@
  * only the profiles the import changed are written.
  */
 import { createLoadout, findLoadout } from "$lib/loadouts.svelte.js";
+import { reconcileGroups, skillGroups } from "../hud-layout/groups";
+import { writeProfileLayout } from "./profile-layout";
+import { skillContent, monsterContent } from "../profile-content";
+import { damageContent } from "../skill-damage-settings";
 import {
   createLiveProfile,
   replaceLiveProfileData,
@@ -86,7 +91,7 @@ export function fontResolver(bundleFonts: readonly SkillDamageFont[]) {
 export function writeGlobals(globals: ProfileSet["globals"]): void {
   const skill = SETTINGS.skillMonitor.state;
   if (canonical(skill.buffComposites ?? []) !== canonical(globals.composites)) {
-    skill.buffComposites = deepCloneSettings(globals.composites);
+    commitComposites(deepCloneSettings(globals.composites));
   }
   if (canonical(skill.buffAliases) !== canonical(globals.buffAliases)) {
     skill.buffAliases = deepCloneSettings(globals.buffAliases);
@@ -95,29 +100,51 @@ export function writeGlobals(globals: ProfileSet["globals"]): void {
 
 const PARTS: readonly LoadoutPart[] = ["skill", "monster", "live", "damage"];
 
-/** The parts of a loadout whose profile differs between `before` and `after`. */
+/** Shared profile changes only. Geometry is stored with the loadout. */
 export function changedParts(
   before: ProfileSet | null,
   after: ProfileSet,
 ): LoadoutPart[] {
   if (!before) return [...PARTS];
+  function content(set: ProfileSet, part: LoadoutPart) {
+    switch (part) {
+      case "skill":
+        return skillContent(set.skill);
+      case "monster":
+        return monsterContent(set.monster);
+      case "damage":
+        return damageContent(set.damage);
+      case "live":
+        return set.live;
+    }
+  }
   return PARTS.filter(
-    (part) => canonical(before[part]) !== canonical(after[part]),
+    (part) =>
+      canonical(content(before, part)) !== canonical(content(after, part)),
   );
 }
 
 export function writeSet(
   loadout: Loadout,
   set: ProfileSet,
-  parts = changedParts(readProfileSet(loadout), set),
+  before = readProfileSet(loadout),
 ): void {
-  const changed = new Set(parts);
+  const changed = new Set(changedParts(before, set));
+  if (before) {
+    const groups = (profiles: ProfileSet) => ({
+      ...skillGroups(profiles.skill),
+      "monster:buff": profiles.monster.monsterBuffPanels,
+      damage: profiles.damage.groups,
+    });
+    reconcileGroups(loadout, groups(before), groups(set));
+  }
+  writeProfileLayout(loadout, set, before);
   if (changed.has("skill")) {
     const skillState = SETTINGS.skillMonitor.state;
     skillState.profiles = skillState.profiles.map((profile) =>
       profile.id === loadout.skillProfileId
         ? {
-            ...deepCloneSettings(set.skill),
+            ...deepCloneSettings(skillContent(set.skill)),
             id: profile.id,
             name: profile.name,
           }
@@ -171,7 +198,7 @@ function createLoadoutFromSet(
   options: NewLoadoutOptions = {},
 ): string {
   const skillProfile = {
-    ...deepCloneSettings(set.skill),
+    ...deepCloneSettings(skillContent(set.skill)),
     id: generateProfileId("skill"),
     name: "",
   };
@@ -179,7 +206,7 @@ function createLoadoutFromSet(
     ...SETTINGS.skillMonitor.state.profiles,
     skillProfile,
   ];
-  return createLoadout({
+  const id = createLoadout({
     name: set.name.trim() || t("loadout.defaults.new"),
     skillProfileId: skillProfile.id,
     monsterProfileId: createMonsterProfile("", set.monster),
@@ -198,4 +225,6 @@ function createLoadoutFromSet(
     linkedTalentStageCfgId: options.linkedTalentStageCfgId ?? null,
     activate: options.activate ?? false,
   });
+  writeProfileLayout(findLoadout(id)!, set);
+  return id;
 }

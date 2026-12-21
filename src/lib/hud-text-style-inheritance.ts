@@ -8,12 +8,11 @@
  * own values already equal the default, so adopting never changes what the
  * HUD draws. At runtime a missing flag means "keeps its own style".
  */
+import type { OverlayTextStyle, PanelTextStyle } from "$lib/settings-store";
 import type {
-  MonsterMonitorProfileData,
-  OverlayTextStyle,
-  PanelTextStyle,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
+  MonsterDataContent,
+  SkillProfileContent,
+} from "./profile-content";
 
 const DEFAULT_TEXT_STYLE: OverlayTextStyle = {
   textShadowEnabled: true,
@@ -84,7 +83,7 @@ export function mostCommonTextStyle(
 }
 
 type SkillTextPanels = Pick<
-  SkillMonitorProfile,
+  SkillProfileContent,
   | "overlayTextStyle"
   | "textBuffPanelStyle"
   | "buffCoverageStyle"
@@ -134,15 +133,15 @@ export const MONSTER_TEXT_PANEL_KEYS = [
   "entityDurationPanelStyle",
   "monsterSkillPanelStyle",
   "rosterPanelStyle",
-] as const satisfies readonly (keyof MonsterMonitorProfileData)[];
+] as const satisfies readonly (keyof MonsterDataContent)[];
 
 /**
  * Gives a monster profile its default text style (the most common one among
  * its panels when it has none) and writes `followBase` where missing.
  */
-export function adoptMonsterTextStyles<
-  T extends Partial<MonsterMonitorProfileData>,
->(profile: T): T {
+export function adoptMonsterTextStyles<T extends Partial<MonsterDataContent>>(
+  profile: T,
+): T {
   const panels = MONSTER_TEXT_PANEL_KEYS.map(
     (key) => profile[key] as TextStyleLike,
   );

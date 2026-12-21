@@ -4,11 +4,12 @@
  * compared or written.
  */
 import {
+  buffCompositeIds,
   collectProfileBuffIds,
   pruneUnknownCompositeRefs,
   type BuffComposite,
 } from "$lib/buff-composites";
-import { ensureCustomPanelGroups } from "$lib/custom-panel-utils";
+import { composeProfiles } from "./profile-layout";
 import {
   adoptMonsterTextStyles,
   adoptSkillTextStyles,
@@ -36,7 +37,7 @@ import {
   createDefaultSkillDamageProfileData,
   normalizeSkillDamageProfile,
   type SkillDamageFont,
-  type SkillDamageProfileData,
+  type DamageProfileDataContent,
 } from "$lib/skill-damage-settings";
 import { normalizeSkillProfile } from "$lib/skill-monitor-normalize";
 import {
@@ -49,6 +50,16 @@ import {
   pruneSkillProfileAssociations,
 } from "$lib/profile-associations";
 import type { ProfileSet } from "./types";
+import type {
+  SkillProfileContent,
+  MonsterDataContent,
+} from "../profile-content";
+
+type ProfileInput = Omit<ProfileSet, "skill" | "monster" | "damage"> & {
+  skill: Omit<SkillProfileContent, "id">;
+  monster: MonsterDataContent;
+  damage: DamageProfileDataContent;
+};
 
 function withoutId<T extends { id: string }>(value: T): Omit<T, "id"> {
   const { id, ...rest } = value;
@@ -56,9 +67,9 @@ function withoutId<T extends { id: string }>(value: T): Omit<T, "id"> {
   return rest;
 }
 
-function monsterData(
-  profile: MonsterMonitorProfileData & { id?: string; name?: string },
-): MonsterMonitorProfileData {
+function monsterData<T extends MonsterDataContent>(
+  profile: T & { id?: string; name?: string },
+) {
   const { id, name, ...rest } = profile;
   void id;
   void name;
@@ -93,17 +104,25 @@ export function readProfileSet(loadout: Loadout): ProfileSet | null {
   const { id: _liveId, name: _liveName, ...liveData } = live;
   void _liveId;
   void _liveName;
-  return normalizeProfileSet({
+  const set = normalizeProfileSet({
     name: loadout.name,
     linkedTalentStageCfgId: loadout.linkedTalentStageCfgId,
     skill: withoutId(deepCloneSettings(skill)),
-    monster: monsterData(deepCloneSettings(monster)),
+    monster: monsterData(monster),
     live: deepCloneSettings(liveData),
     damage: damage
       ? withoutId(deepCloneSettings(damage))
       : createDefaultSkillDamageProfileData(),
     globals: readGlobals(),
   });
+  if (!skill.individualMonitorAllGroup) {
+    const parked =
+      SETTINGS.loadouts.state.layoutsById[loadout.id]?.panels[
+        "game:individualAllGroup"
+      ];
+    if (parked) set.parkedCatchAll = deepCloneSettings(parked);
+  }
+  return composeProfiles(loadout, set);
 }
 
 /**
@@ -141,22 +160,19 @@ export function skillProfileOf(set: ProfileSet): SkillMonitorProfile {
  * Normalizes every profile of `set` the way the settings pages do, and drops
  * voice bindings and composite references nothing in the set supports.
  */
-export function normalizeProfileSet(set: ProfileSet): ProfileSet {
-  const knownComposites = new Set(
-    set.globals.composites.map((composite: BuffComposite) => composite.id),
-  );
+export function normalizeProfileSet(set: ProfileInput): ProfileSet {
+  const knownComposites = buffCompositeIds(set.globals.composites);
   // Imported text panels get their `followBase` before normalization would
   // read a missing flag as "own style", and the width a large name–value
   // gap gave them before panels had a width.
   const skillProfile = normalizeSkillProfile(
     mapSkillRowStyles(
-      adoptSkillTextStyles(skillProfileOf(set)),
+      adoptSkillTextStyles({ ...set.skill, id: "share" }),
       adoptRowWidthsFromGaps,
     ),
   );
   const withGroups: SkillMonitorProfile = {
     ...skillProfile,
-    customPanelGroups: ensureCustomPanelGroups(skillProfile),
     inlineBuffEntries: [],
   };
   const skill = pruneSkillProfileAssociations(
@@ -172,11 +188,12 @@ export function normalizeProfileSet(set: ProfileSet): ProfileSet {
       ),
     }),
   );
-  const damage = normalizeSkillDamageProfile({
-    ...set.damage,
-    id: "share",
-  }) as SkillDamageProfileData & { id?: string };
-  delete damage.id;
+  const damage = withoutId(
+    normalizeSkillDamageProfile({
+      ...set.damage,
+      id: "share",
+    }),
+  );
   return {
     ...set,
     skill: withoutId(skill),

@@ -8,11 +8,11 @@
  * `profile-associations.ts`), so it must stay cheap: it only looks at the
  * buffs that carry a rule, and returns the input itself when nothing goes.
  */
+import type { BuffAlertMap } from "$lib/settings-store";
 import type {
-  BuffAlertMap,
-  MonsterMonitorConfig,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
+  MonsterDataContent,
+  SkillProfileContent,
+} from "$lib/profile-content";
 import {
   resolveMonsterBuffSourceScope,
   skillBuffKeeper,
@@ -20,10 +20,10 @@ import {
 import type { SkillBuffDisplaySlice } from "$lib/voice/subject-types";
 
 export type SkillAlertSlice = SkillBuffDisplaySlice &
-  Pick<SkillMonitorProfile, "buffAlerts">;
+  Pick<SkillProfileContent, "buffAlerts">;
 
 export type MonsterAlertSlice = Pick<
-  MonsterMonitorConfig,
+  MonsterDataContent,
   "monsterBuffPanels" | "selfAppliedMonitorAll" | "buffAlerts"
 >;
 

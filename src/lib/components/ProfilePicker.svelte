@@ -10,7 +10,9 @@
   import * as Popover from "$lib/components/ui/popover/index.js";
   import NameInputDialog from "$lib/components/NameInputDialog.svelte";
   import ConfirmDialog from "$lib/components/ConfirmDialog.svelte";
-  import { t, type MessageKey } from "$lib/i18n/index.svelte";
+  import { getLocale, t, type MessageKey } from "$lib/i18n/index.svelte";
+  import { activeLoadout, listLoadouts } from "$lib/loadouts.svelte";
+  import { loadoutsSharingProfiles } from "$lib/loadout-lifecycle";
   import {
     profileDisplayName,
     type MonitorProfileKind,
@@ -62,6 +64,15 @@
     ),
   );
   const activeProfile = $derived(profiles[activeIndex]);
+  const sharedWith = $derived.by(() => {
+    const owner = activeLoadout();
+    if (!owner || kind === "live") return "";
+    return new Intl.ListFormat(getLocale()).format(
+      loadoutsSharingProfiles(owner, [kind], listLoadouts()).map(
+        (item) => item.name,
+      ),
+    );
+  });
 
   function textOf(profile: ProfileEntry, index: number): string {
     return optionLabel
@@ -138,7 +149,18 @@
     <p class="text-muted-foreground px-2 pt-1.5 pb-2 text-xs leading-relaxed">
       {label("pickerDescription")}
     </p>
-    <div class="max-h-64 overflow-y-auto" role="listbox" aria-label={label("title")}>
+    {#if sharedWith}
+      <p
+        class="bg-muted text-foreground mx-1 mb-1 rounded px-2 py-1.5 text-xs leading-relaxed wrap-anywhere"
+      >
+        {t("profile.sharedLayoutHint", { names: sharedWith })}
+      </p>
+    {/if}
+    <div
+      class="max-h-64 overflow-y-auto"
+      role="listbox"
+      aria-label={label("title")}
+    >
       {#each profiles as profile, index (profile.id)}
         {@const current = profile.id === activeProfile?.id}
         <button

@@ -8,11 +8,12 @@ import {
 import { transformCustomPanelGroup } from "$lib/hud-layout/walk";
 import { t } from "$lib/i18n/index.svelte";
 import type { CustomPanelStyle, Point } from "$lib/settings-store";
-import { clone, defineKind } from "../kind";
+import { clone, defineKind, type ItemMembership } from "../kind";
 import type { ApplyCtx, ProfileSet, ItemRef } from "../types";
 
 const panelsOf = (set: ProfileSet) => set.monster.monsterBuffPanels;
-const keys = (set: ProfileSet) => panelsOf(set).map((p) => p.id);
+const keys = (set: ItemMembership) =>
+  set.monster.monsterBuffPanels.map((p) => p.id);
 const find = (set: ProfileSet, id: string) =>
   panelsOf(set).find((p) => p.id === id);
 const label = (set: ProfileSet, id: string) => ({

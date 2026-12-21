@@ -1,3 +1,9 @@
+import type {
+  SkillProfileContent,
+  BuffGroupContent,
+  AttributeStyle,
+} from "./profile-content";
+import { ensureCustomPanelGroups } from "./custom-panel-utils";
 import {
   AVAILABLE_PANEL_ATTRS,
   type BuffCoverageEntry,
@@ -60,14 +66,15 @@ export function defaultBuffGroupPosition(index: number): BuffGroup["position"] {
   return { x: 40 + index * 40, y: 310 + index * 40 };
 }
 
-export function ensureBuffGroup(group: BuffGroup, index: number): BuffGroup {
+export function buffGroupContent(
+  group: BuffGroupContent,
+  index: number,
+): BuffGroupContent {
   return {
     id: group.id ?? `group_${index + 1}`,
     name: group.name ?? "",
     buffIds: group.buffIds ?? [],
     monitorAll: group.monitorAll ?? false,
-    position: group.position ?? defaultBuffGroupPosition(index),
-    iconSize: clampRounded(group.iconSize ?? 44, 24, 120),
     columns: clampRounded(group.columns ?? 6, 1, 12),
     rows: clampRounded(group.rows ?? 3, 1, 12),
     gap: clampRounded(group.gap ?? 6, 0, 16),
@@ -77,7 +84,18 @@ export function ensureBuffGroup(group: BuffGroup, index: number): BuffGroup {
   };
 }
 
-export function ensureBuffGroups(profile: SkillMonitorProfile): BuffGroup[] {
+export function ensureBuffGroup(
+  group: BuffGroupContent & Partial<BuffGroup>,
+  index: number,
+): BuffGroup {
+  return {
+    ...buffGroupContent(group, index),
+    position: group.position ?? defaultBuffGroupPosition(index),
+    iconSize: clampRounded(group.iconSize ?? 44, 24, 120),
+  };
+}
+
+export function ensureBuffGroups(profile: SkillProfileContent): BuffGroup[] {
   const groups = profile.buffGroups ?? [];
   return groups.map((group, index) => ensureBuffGroup(group, index));
 }
@@ -148,28 +166,21 @@ export function foldGroupBuffPriorities<P extends WithoutGroupPriorities>(
 }
 
 export function ensureIndividualMonitorAllGroup(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): BuffGroup | null {
-  const group = profile.individualMonitorAllGroup;
+  const group: (BuffGroupContent & Partial<BuffGroup>) | null | undefined =
+    profile.individualMonitorAllGroup;
   if (!group) return null;
   return {
+    ...ensureBuffGroup(group, 0),
     id: group.id ?? "individual_all_group",
-    name: group.name ?? "",
     buffIds: [],
     monitorAll: true,
-    position: group.position ?? { x: 40, y: 310 },
-    iconSize: clampRounded(group.iconSize ?? 44, 24, 120),
-    columns: clampRounded(group.columns ?? 6, 1, 12),
-    rows: clampRounded(group.rows ?? 3, 1, 12),
-    gap: clampRounded(group.gap ?? 6, 0, 16),
-    showName: group.showName ?? true,
-    showTime: group.showTime ?? true,
-    showLayer: group.showLayer ?? true,
   };
 }
 
 export function ensurePanelAttrs(
-  profile: SkillMonitorProfile | null,
+  profile: SkillProfileContent | null,
 ): PanelAttrConfig[] {
   const current = profile?.monitoredPanelAttrs ?? [];
   const currentMap = new Map(current.map((item) => [item.attrId, item]));
@@ -191,7 +202,7 @@ function samePanelRowRef(a: PanelAreaRowRef, b: PanelAreaRowRef): boolean {
 }
 
 export function ensurePanelAreaRowOrder(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
   monitoredPanelAttrs?: PanelAttrConfig[],
 ): PanelAreaRowRef[] {
   const attrs = monitoredPanelAttrs ?? ensurePanelAttrs(profile);
@@ -215,9 +226,9 @@ export function ensurePanelAreaRowOrder(
   return rows;
 }
 
-export function ensureOverlaySizes(
-  profile: Pick<SkillMonitorProfile, "overlaySizes">,
-): OverlaySizes {
+export function ensureOverlaySizes(profile: {
+  overlaySizes: Partial<OverlaySizes>;
+}): OverlaySizes {
   const current = profile.overlaySizes;
   return {
     skillCdGroupScale:
@@ -237,6 +248,16 @@ export function ensureOverlaySizes(
     buffCoverageGroupScale:
       current?.buffCoverageGroupScale ??
       DEFAULT_OVERLAY_SIZES.buffCoverageGroupScale,
+    ...ensureAttributeStyle(current),
+    iconBuffSizes: current?.iconBuffSizes ?? {},
+    categoryIconSizes: current?.categoryIconSizes ?? {},
+  };
+}
+
+export function ensureAttributeStyle(
+  current?: Partial<AttributeStyle>,
+): AttributeStyle {
+  return {
     panelAttrGap: clampRounded(
       current?.panelAttrGap ?? DEFAULT_OVERLAY_SIZES.panelAttrGap,
       0,
@@ -253,8 +274,6 @@ export function ensureOverlaySizes(
       240,
     ),
     panelAttrTextStyle: ensurePanelTextStyle(current?.panelAttrTextStyle),
-    iconBuffSizes: current?.iconBuffSizes ?? {},
-    categoryIconSizes: current?.categoryIconSizes ?? {},
   };
 }
 
@@ -333,7 +352,7 @@ export function ensureFactorSlotLabels(
 }
 
 export function ensureTextBuffPanelStyle(
-  profile: SkillMonitorProfile | null,
+  profile: Pick<SkillProfileContent, "textBuffPanelStyle"> | null,
 ): TextBuffPanelStyle {
   const current = profile?.textBuffPanelStyle;
   return {
@@ -343,7 +362,7 @@ export function ensureTextBuffPanelStyle(
 }
 
 export function ensureBuffCoverageEntries(
-  profile: SkillMonitorProfile | null,
+  profile: SkillProfileContent | null,
 ): BuffCoverageEntry[] {
   const result: BuffCoverageEntry[] = [];
   const seenBuffIds = new Set<number>();
@@ -376,7 +395,7 @@ export function ensureBuffCoverageEntries(
 }
 
 export function ensureBuffCoverageStyle(
-  profile: SkillMonitorProfile | null,
+  profile: SkillProfileContent | null,
 ): BuffCoverageStyle {
   const current = profile?.buffCoverageStyle;
   const base = createDefaultBuffCoverageStyle();
@@ -401,7 +420,7 @@ export function ensureBuffCoverageStyle(
 }
 
 export function ensureShieldDetailStyle(
-  profile: SkillMonitorProfile | null,
+  profile: SkillProfileContent | null,
 ): ShieldDetailStyle {
   const current = profile?.shieldDetailStyle;
   return {
@@ -448,7 +467,10 @@ export function ensureResourceTextStyle(
  * already-normalized profile returns an equivalent value.
  */
 export function normalizeSkillProfile(
-  input: SkillMonitorProfile,
+  input: SkillProfileContent & {
+    overlayPositions?: SkillMonitorProfile["overlayPositions"];
+    overlaySizes: Partial<OverlaySizes>;
+  },
 ): SkillMonitorProfile {
   // Rules from the retired template picker go, with their panel entries.
   const profile = dropLegacyUserCounterRules(input);
@@ -479,11 +501,7 @@ export function normalizeSkillProfile(
     buffCoverageStyle: ensureBuffCoverageStyle(profile),
     buffGroups: ensureBuffGroups(profile),
     individualMonitorAllGroup: ensureIndividualMonitorAllGroup(profile),
-    customPanelGroups: (profile.customPanelGroups ?? []).map((group) => ({
-      ...group,
-      kind: normalizeCustomPanelGroupKind(group.kind),
-      style: normalizeCustomPanelStyle(group.style),
-    })),
+    customPanelGroups: ensureCustomPanelGroups(profile),
   };
   // `customPanelStyle` and `shieldDetailStyle` are optional/legacy fields
   // that a brand-new profile never sets (see the `@deprecated` note on

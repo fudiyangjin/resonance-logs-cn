@@ -1,5 +1,5 @@
 <!--
-  Edit-mode toolbar: which loadout profiles are being edited, which layers
+  Edit-mode toolbar: the loadout being edited, which layers
   show, the panel list, snapping, reset/undo and done. Docks at the top or the
   bottom of the monitor and gets out of the way while a panel is dragged.
 -->
@@ -19,13 +19,11 @@
   import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
   import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
-  import { SETTINGS } from "$lib/settings-store";
-  import { activeSkillDamageProfile } from "$lib/skill-damage-profile.svelte";
+  import { activeLoadout } from "$lib/loadouts.svelte";
   import {
     resetOverlayPositions,
     resetOverlaySizes,
   } from "../../game-overlay/overlay-layout.svelte.js";
-  import { activeProfile } from "../../game-overlay/overlay-profile.svelte.js";
   import {
     resetMonsterOverlayPositions,
     resetMonsterOverlaySizes,
@@ -92,30 +90,7 @@
       : `${Math.round(size.value * 100)}%`;
   });
 
-  const scope = $derived.by(() => {
-    const parts: string[] = [];
-    if (layers.game) {
-      parts.push(
-        t("hudEdit.scope.skill", { name: activeProfile()?.name ?? "" }),
-      );
-    }
-    if (layers.monster) {
-      const monster = SETTINGS.monsterMonitor.state;
-      const name =
-        monster.profiles.find((p) => p.id === monster.mirroredProfileId)
-          ?.name ?? "";
-      parts.push(t("hudEdit.scope.monster", { name }));
-    }
-    if (layers.damage) {
-      parts.push(
-        t("hudEdit.scope.damage", {
-          name: activeSkillDamageProfile()?.name ?? "",
-        }),
-      );
-    }
-    if (layers.minimap) parts.push(t("hudEdit.scope.minimap"));
-    return parts.join(" · ");
-  });
+  const scope = $derived(activeLoadout()?.name);
 
   let panelListOpen = $state(false);
   let confirming = $state<"positions" | "sizes" | null>(null);
@@ -167,7 +142,7 @@
       hudEditor.prepareDisplayChange();
       if (revert) {
         const id = revertHudEditSession();
-        if (id) await hudViewport.refresh({ id });
+        if (id) await hudViewport.refresh({ restore: id });
       } else {
         await hudViewport.refresh("toggle");
       }
@@ -200,7 +175,7 @@
   <div class="row">
     <div class="title">
       <strong>{t("hudEdit.title")}</strong>
-      {#if scope}<span class="scope">{scope}</span>{/if}
+      {#if scope}<span class="scope" title={scope}>· {scope}</span>{/if}
     </div>
     <div class="spacer"></div>
     <button

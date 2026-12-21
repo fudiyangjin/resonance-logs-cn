@@ -14,7 +14,7 @@
     SKILL_DAMAGE_DURATION_MS,
     SKILL_DAMAGE_MAX_VISIBLE,
     isValidSkillDamageFontDataUrl,
-    type SkillDamageGroup,
+    type DamageGroupContent,
     type SkillDamageLabelMode,
   } from "$lib/skill-damage-settings";
   import {
@@ -38,7 +38,7 @@
   import SettingsFilePicker from "$lib/components/settings/settings-file-picker.svelte";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
 
-  let { group }: { group: SkillDamageGroup } = $props();
+  let { group }: { group: DamageGroupContent } = $props();
 
   const fonts = $derived(skillDamageFonts());
   const fontFamily = $derived(skillDamageFontFamily(group));
@@ -162,10 +162,7 @@
   />
   <label class="flex items-center gap-2 text-sm"
     >{t("skillDamage.displayMode")}
-    <select
-      class="p-2"
-      bind:value={group.displayMode}
-    >
+    <select class="p-2" bind:value={group.displayMode}>
       <option value="merge">{t("skillDamage.mergeMode")}</option><option
         value="continuous">{t("skillDamage.continuousMode")}</option
       >
@@ -230,10 +227,7 @@
     {#if group.displayMode === "merge"}
       <label class="flex items-center gap-2 text-sm"
         >{t("skillDamage.scrollDirection")}
-        <select
-          class="p-2"
-          bind:value={group.scrollDirection}
-        >
+        <select class="p-2" bind:value={group.scrollDirection}>
           <option value="up">{t("skillDamage.scrollUp")}</option><option
             value="down">{t("skillDamage.scrollDown")}</option
           >
@@ -264,10 +258,7 @@
   {#if group.displayMode === "merge"}
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.maxVisible")}
-      <select
-        class="p-2"
-        bind:value={group.maxVisible}
-      >
+      <select class="p-2" bind:value={group.maxVisible}>
         {#each Array.from({ length: SKILL_DAMAGE_MAX_VISIBLE }, (_, index) => index + 1) as count (count)}<option
             value={count}>{count}</option
           >{/each}
@@ -282,10 +273,7 @@
   <div class="flex flex-wrap gap-4">
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.format")}
-      <select
-        class="p-2"
-        bind:value={group.format}
-      >
+      <select class="p-2" bind:value={group.format}>
         <option value="integer">{t("skillDamage.integer")}</option>
         <option value="grouped">{t("skillDamage.grouped")}</option>
         <option value="cn">{t("skillDamage.cn")}</option>
@@ -295,10 +283,7 @@
     {#if group.displayMode === "merge"}
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.animation")}
-        <select
-          class="p-2"
-          bind:value={group.animation}
-        >
+        <select class="p-2" bind:value={group.animation}>
           {#each SKILL_DAMAGE_ANIMATIONS as animation (animation)}
             <option value={animation}>{t(`skillDamage.${animation}`)}</option>
           {/each}
@@ -397,10 +382,7 @@
       </label>
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.fontWeight")}
-        <select
-          class="p-2"
-          bind:value={group.fontWeight}
-        >
+        <select class="p-2" bind:value={group.fontWeight}>
           {#each SKILL_DAMAGE_FONT_WEIGHTS as weight (weight)}<option
               value={weight}>{weight}</option
             >{/each}

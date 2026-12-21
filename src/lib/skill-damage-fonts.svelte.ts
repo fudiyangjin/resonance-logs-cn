@@ -3,14 +3,16 @@
  * font id. Ids are content hashes, so a loaded family never goes stale.
  */
 import { findSkillDamageFont } from "./skill-damage-profile.svelte";
-import type { SkillDamageGroup } from "./skill-damage-settings";
+import type { DamageGroupContent } from "./skill-damage-settings";
 
 const families = $state<Record<string, string>>({});
+// Pending requests must not invalidate the effect and retry a failed font.
+// eslint-disable-next-line svelte/prefer-svelte-reactivity
 const pending = new Set<string>();
 
 /** Starts loading every font the groups reference (call from an effect). */
 export function ensureSkillDamageFonts(
-  groups: readonly Pick<SkillDamageGroup, "fontId">[],
+  groups: readonly Pick<DamageGroupContent, "fontId">[],
 ): void {
   for (const { fontId } of groups) {
     if (!fontId || fontId in families || pending.has(fontId)) continue;
@@ -33,7 +35,7 @@ export function ensureSkillDamageFonts(
 
 /** CSS `font-family` for a group: its uploaded font once loaded, else its family name. */
 export function skillDamageFontFamily(
-  group: Pick<SkillDamageGroup, "fontId" | "fontFamily">,
+  group: Pick<DamageGroupContent, "fontId" | "fontFamily">,
 ): string | undefined {
   const loaded = group.fontId ? families[group.fontId] : undefined;
   const name = loaded ?? group.fontFamily.trim();

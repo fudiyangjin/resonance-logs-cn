@@ -1,8 +1,8 @@
+import type { SkillProfileContent } from "$lib/profile-content";
 import {
   ensureCounterVoiceConfigs,
   ensurePresetCounterVoiceConfigs,
   type CounterVoiceConfigMap,
-  type SkillMonitorProfile,
 } from "$lib/settings-store";
 import {
   ensureUserCounterRules,
@@ -18,7 +18,7 @@ export type ResolvedCounterVoiceRule = CounterRulePreset & {
 };
 
 export function resolveCounterVoiceRules(
-  profile: SkillMonitorProfile | null | undefined,
+  profile: SkillProfileContent | null | undefined,
 ): ResolvedCounterVoiceRule[] {
   if (!profile) return [];
 
@@ -49,7 +49,7 @@ export function resolveCounterVoiceRules(
 }
 
 export function findCounterVoiceRule(
-  profile: SkillMonitorProfile | null | undefined,
+  profile: SkillProfileContent | null | undefined,
   ruleId: number,
 ): ResolvedCounterVoiceRule | undefined {
   return resolveCounterVoiceRules(profile).find(
@@ -89,7 +89,7 @@ export function counterSlotLabel(
 }
 
 export function getEnabledCounterVoiceRuleIds(
-  profile: SkillMonitorProfile | null | undefined,
+  profile: SkillProfileContent | null | undefined,
 ): number[] {
   return resolveCounterVoiceRules(profile)
     .filter((rule) =>

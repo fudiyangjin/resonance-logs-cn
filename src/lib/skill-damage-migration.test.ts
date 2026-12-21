@@ -1,3 +1,4 @@
+import { panelKey } from "./hud-layout/model";
 import { describe, expect, it } from "vitest";
 import {
   createDefaultLiveMeterProfileData,
@@ -99,6 +100,14 @@ describe("schema v8 skill damage migration", () => {
     expect(items[1]!.damageProfileId).toBe(items[2]!.damageProfileId);
     expect(new Set(items.map((item) => item.damageProfileId)).size).toBe(3);
 
+    const layoutOf = (index: number) => {
+      const owner = items[index]!;
+      const group = profileOf(index).groups[0]!;
+      expect(group).not.toHaveProperty("layout");
+      return migrated.loadouts.layoutsById[owner.id]!.panels[
+        panelKey(owner, "damage:" + group.id)
+      ];
+    };
     const burst = profileOf(0);
     expect(burst.enabled).toBe(true);
     expect(burst.groups[0]).toMatchObject({
@@ -107,8 +116,8 @@ describe("schema v8 skill damage migration", () => {
       labelMode: "none",
       fontId: skillDamageFontId(FONT_URL),
       fontFamily: "",
-      layout: { x: 10, y: 20, scale: 2.5 },
     });
+    expect(layoutOf(0)).toEqual({ position: { x: 10, y: 20 }, scale: 2.5 });
     expect(fonts).toEqual([
       { id: skillDamageFontId(FONT_URL), name: "Damage", dataUrl: FONT_URL },
     ]);
@@ -119,8 +128,10 @@ describe("schema v8 skill damage migration", () => {
     expect(flat.groups[0]).toMatchObject({
       entries: [{ skillId: 5, alias: "Five" }],
       numberStyle: { fill: { color: "#123456" } },
-      layout: { x: 70, y: 80, scale: 1 },
     });
+    expect(layoutOf(1)).toEqual({ position: { x: 70, y: 80 }, scale: 1 });
+    expect(layoutOf(2)).toEqual(layoutOf(1));
+    expect(layoutOf(2)).not.toBe(layoutOf(1));
 
     expect(profileOf(3).groups[0]!.entries).toEqual([]);
   });

@@ -1,21 +1,25 @@
-import {
-  initialBuffPanelPosition,
-  type MonsterBuffPanel,
-} from "$lib/monster-buff-panels";
+import { initialBuffPanelPosition } from "$lib/monster-buff-panels";
+import type { MonsterBuffContent } from "$lib/profile-content";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
 import {
   resolveMonsterPanelStyle,
   type MonsterTextPanel,
 } from "$lib/monster-panel-styles";
 import type { TextRowPanel } from "$lib/hud-text-row";
-import { followSharedRowStyle } from "$lib/row-styles.svelte";
+import { panelRowStyle } from "$lib/row-styles.svelte";
+import {
+  clearPanel,
+  patchPanel,
+  readPanel,
+  resetLayer,
+} from "$lib/hud-layout/layouts.svelte";
 import { resolvePanelTextStyle } from "$lib/hud-text-style-inheritance";
 import {
   SETTINGS,
   ensureOverlayTextStyle,
   ensureTeammateCdPanelStyle,
   ensureSlotNudge,
-  type MonsterOverlayPositions,
+  TEAMMATE_CD_SLOT_KINDS,
   type MonsterOverlaySizes,
   type TeammateCdSlotKind,
 } from "$lib/settings-store";
@@ -27,10 +31,14 @@ import {
   MIN_MONSTER_PANEL_SCALE,
 } from "./monster-constants";
 import { scaleSize, type HudLayoutTarget } from "../hud-overlay/layout-target";
-import { gameUiScale, type LayoutRect } from "$lib/hud-layout/transform";
+import {
+  GAME_UI_HEIGHT,
+  GAME_UI_WIDTH,
+  gameUiScale,
+  type LayoutRect,
+} from "$lib/hud-layout/transform";
+import { teamPanelGame } from "./team-panel-frame.svelte";
 import { teamPanelAnchor, teamPanelNudge } from "./team-panel-geometry";
-
-type Point = { x: number; y: number };
 
 /**
  * Every scalable monster panel: where it is placed, how it is scaled and
@@ -88,20 +96,6 @@ function clampPanelScale(value: number) {
   );
 }
 
-export function getMonsterOverlayPositions(): MonsterOverlayPositions {
-  return {
-    ...DEFAULT_MONSTER_OVERLAY_POSITIONS,
-    ...(SETTINGS.monsterMonitor.state.overlayPositions ?? {}),
-  };
-}
-
-export function getMonsterOverlaySizes(): MonsterOverlaySizes {
-  return {
-    ...DEFAULT_MONSTER_OVERLAY_SIZES,
-    ...(SETTINGS.monsterMonitor.state.overlaySizes ?? {}),
-  };
-}
-
 export function getMonsterOverlayVisibility() {
   return {
     ...DEFAULT_MONSTER_OVERLAY_VISIBILITY,
@@ -109,97 +103,59 @@ export function getMonsterOverlayVisibility() {
   };
 }
 
-function setMonsterPosition(key: keyof MonsterOverlayPositions, next: Point) {
-  SETTINGS.monsterMonitor.state.overlayPositions = {
-    ...getMonsterOverlayPositions(),
-    [key]: next,
-  };
-}
-
-function setMonsterScale(key: keyof MonsterOverlaySizes, value: number) {
-  SETTINGS.monsterMonitor.state.overlaySizes = {
-    ...getMonsterOverlaySizes(),
-    [key]: clampPanelScale(value),
-  };
-}
-
 export function monsterPanelTarget(key: MonsterPanelKey): HudLayoutTarget {
   const { sizeKey, label } = MONSTER_PANELS[key];
+  const id = `monster:${key}`;
   return {
-    id: `monster:${key}`,
+    id,
     layer: "monster",
     get label() {
       return t(label);
     },
     get position() {
-      return getMonsterOverlayPositions()[key];
+      return readPanel(id).position ?? DEFAULT_MONSTER_OVERLAY_POSITIONS[key];
     },
     get size() {
-      return scaleSize(getMonsterOverlaySizes()[sizeKey]);
+      return scaleSize(
+        readPanel(id).scale ?? DEFAULT_MONSTER_OVERLAY_SIZES[sizeKey],
+      );
     },
-    move: (position) => setMonsterPosition(key, position),
-    resize: (value) => setMonsterScale(sizeKey, value),
-    reset: () => {
-      setMonsterPosition(key, { ...DEFAULT_MONSTER_OVERLAY_POSITIONS[key] });
-      setMonsterScale(sizeKey, DEFAULT_MONSTER_OVERLAY_SIZES[sizeKey]);
-    },
+    move: (position) => patchPanel(id, { position }),
+    resize: (value) => patchPanel(id, { scale: clampPanelScale(value) }),
+    reset: () => clearPanel(id),
   };
 }
 
-export function monsterBuffPanelTarget(id: string): HudLayoutTarget {
+export function monsterBuffPanelTarget(panelId: string): HudLayoutTarget {
+  const id = `monster:buff:${panelId}`;
   const panels = () => SETTINGS.monsterMonitor.state.monsterBuffPanels;
-  const panel = () => panels().find((p) => p.id === id);
-  const patch = (
-    changes: Partial<Pick<MonsterBuffPanel, "position" | "scale">>,
-  ) => {
-    SETTINGS.monsterMonitor.state.monsterBuffPanels = panels().map((p) =>
-      p.id === id ? { ...p, ...changes } : p,
-    );
-  };
+  const index = () => panels().findIndex((p) => p.id === panelId);
   return {
-    id: `monster:buff:${id}`,
+    id,
     layer: "monster",
     get label() {
-      return panel()?.name || t("monsterBuffPanel.default");
+      return panels()[index()]?.name || t("monsterBuffPanel.default");
     },
     get position() {
-      return panel()?.position ?? initialBuffPanelPosition(0);
+      return (
+        readPanel(id).position ?? initialBuffPanelPosition(Math.max(0, index()))
+      );
     },
     get size() {
-      return scaleSize(panel()?.scale ?? 1);
+      return scaleSize(readPanel(id).scale ?? 1);
     },
-    move: (position) => patch({ position }),
-    resize: (value) => patch({ scale: clampPanelScale(value) }),
-    reset: () =>
-      patch({
-        position: initialBuffPanelPosition(
-          panels().findIndex((p) => p.id === id),
-        ),
-        scale: 1,
-      }),
+    move: (position) => patchPanel(id, { position }),
+    resize: (value) => patchPanel(id, { scale: clampPanelScale(value) }),
+    reset: () => clearPanel(id),
   };
 }
 
-function teammateCdSlotLayout() {
-  return ensureTeammateCdPanelStyle(
-    SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
-  ).slots;
-}
-
-/** Sets one grid's fine-tune offset (game UI units). */
-function setTeammateCdSlotNudge(kind: TeammateCdSlotKind, nudge: Point) {
-  const style = ensureTeammateCdPanelStyle(
-    SETTINGS.monsterMonitor.state.teammateCdPanelStyle,
-  );
-  SETTINGS.monsterMonitor.state.teammateCdPanelStyle =
-    ensureTeammateCdPanelStyle({
-      ...style,
-      slots: {
-        ...style.slots,
-        [kind]: { ...style.slots[kind], nudge: ensureSlotNudge(nudge) },
-      },
-    });
-}
+const NO_GAME: LayoutRect = {
+  left: 0,
+  top: 0,
+  width: GAME_UI_WIDTH,
+  height: GAME_UI_HEIGHT,
+};
 
 /**
  * The teammate CD grid on the in-game team panel, against `game` (the game
@@ -208,10 +164,12 @@ function setTeammateCdSlotNudge(kind: TeammateCdSlotKind, nudge: Point) {
  */
 export function teammateCdSlotsTarget(
   kind: TeammateCdSlotKind,
-  game: () => LayoutRect,
+  game: () => LayoutRect = () => teamPanelGame() ?? NO_GAME,
 ): HudLayoutTarget {
+  const id = `monster:teammateCdSlots:${kind}`;
+  const nudge = () => ensureSlotNudge(readPanel(id).nudge);
   return {
-    id: `monster:teammateCdSlots:${kind}`,
+    id,
     layer: "monster",
     get label() {
       return `${t("monsterOverlay.teammateCdGroupTag")} · ${t(
@@ -219,19 +177,21 @@ export function teammateCdSlotsTarget(
       )}`;
     },
     get position() {
-      return teamPanelAnchor(game(), kind, teammateCdSlotLayout()[kind].nudge);
+      return teamPanelAnchor(game(), kind, nudge());
     },
     get offset() {
-      const { nudge } = teammateCdSlotLayout()[kind];
+      const { x, y } = nudge();
       const s = gameUiScale(game());
-      return { x: nudge.x * s, y: nudge.y * s };
+      return { x: x * s, y: y * s };
     },
     size: null,
     attached: true,
     move: (position) =>
-      setTeammateCdSlotNudge(kind, teamPanelNudge(game(), kind, position)),
+      patchPanel(id, {
+        nudge: ensureSlotNudge(teamPanelNudge(game(), kind, position)),
+      }),
     resize: () => {},
-    reset: () => setTeammateCdSlotNudge(kind, { x: 0, y: 0 }),
+    reset: () => clearPanel(id),
   };
 }
 
@@ -245,8 +205,9 @@ export function monsterHudTextStyle() {
  * style while it follows that. */
 function textRowPanelStyle(panel: TextRowPanel & MonsterTextPanel) {
   return resolvePanelTextStyle(
-    followSharedRowStyle(
+    panelRowStyle(
       resolveMonsterPanelStyle(SETTINGS.monsterMonitor.state, panel),
+      `monster:${panel}Panel`,
     ),
     monsterHudTextStyle(),
   );
@@ -269,9 +230,9 @@ export function entityDurationPanelStyle() {
   return textRowPanelStyle("entityDuration");
 }
 
-export function monsterPanelStyle(panel: MonsterBuffPanel) {
+export function monsterPanelStyle(panel: MonsterBuffContent) {
   return resolvePanelTextStyle(
-    followSharedRowStyle(panel.style),
+    panelRowStyle(panel.style, `monster:buff:${panel.id}`),
     monsterHudTextStyle(),
   );
 }
@@ -315,26 +276,23 @@ export function fantasyPanelStyle() {
   );
 }
 
+/** Include disabled panels so they stay aligned when enabled again. */
+export function monsterLayoutTargets(): HudLayoutTarget[] {
+  return [
+    ...(Object.keys(MONSTER_PANELS) as MonsterPanelKey[]).map(
+      monsterPanelTarget,
+    ),
+    ...SETTINGS.monsterMonitor.state.monsterBuffPanels.map((panel) =>
+      monsterBuffPanelTarget(panel.id),
+    ),
+    ...TEAMMATE_CD_SLOT_KINDS.map((kind) => teammateCdSlotsTarget(kind)),
+  ];
+}
+
 export function resetMonsterOverlayPositions() {
-  const state = SETTINGS.monsterMonitor.state;
-  state.monsterBuffPanels = state.monsterBuffPanels.map((p, i) => ({
-    ...p,
-    position: initialBuffPanelPosition(i),
-  }));
-  SETTINGS.monsterMonitor.state.overlayPositions = {
-    ...DEFAULT_MONSTER_OVERLAY_POSITIONS,
-  };
-  setTeammateCdSlotNudge("five", { x: 0, y: 0 });
-  setTeammateCdSlotNudge("twenty", { x: 0, y: 0 });
+  resetLayer("monster", "position");
 }
 
 export function resetMonsterOverlaySizes() {
-  const state = SETTINGS.monsterMonitor.state;
-  state.monsterBuffPanels = state.monsterBuffPanels.map((p) => ({
-    ...p,
-    scale: 1,
-  }));
-  SETTINGS.monsterMonitor.state.overlaySizes = {
-    ...DEFAULT_MONSTER_OVERLAY_SIZES,
-  };
+  resetLayer("monster", "size");
 }

@@ -6,9 +6,12 @@
  * this machine's screen here, once, so everything after sees them as local.
  */
 import * as v from "valibot";
+import type { Panels } from "$lib/hud-layout/model";
 import type { LayoutTransform } from "$lib/hud-layout/transform";
 import { kindOf, kindOrder } from "./registry";
 import { OrderBook } from "./order-book";
+import { withLegacyPanelStyle } from "./ownership";
+import { detachedPanelsSchema, readDetachedPanels } from "./placement";
 import { emptyProfileSet, normalizeProfileSet } from "./profile-set";
 import {
   refId,
@@ -40,6 +43,8 @@ export type Unpacked = {
   /** Validated (and migrated) data of the `ok` items, by origin, moved
    * onto this machine's screen. */
   data: Map<string, unknown>;
+  /** Geometry from standalone layout items, including panels absent in source. */
+  panels: Panels;
   /** Origins whose positions or sizes the move changed. */
   moved: ReadonlySet<string>;
 };
@@ -54,6 +59,7 @@ const utf8 = new TextEncoder();
 export function readItem(item: ShareItem): {
   status: UnpackedStatus;
   data?: unknown;
+  panels?: Panels;
   issue?: string;
 } {
   const kind = kindOf(item.kind);
@@ -77,6 +83,17 @@ export function readItem(item: ShareItem): {
       issue: issue ? (path ? `${path}: ${issue.message}` : issue.message) : "",
     };
   }
+  if (
+    kind.category === "layout" &&
+    kind.id !== "layout.damage" &&
+    data &&
+    typeof data === "object" &&
+    "panels" in data
+  ) {
+    const panels = v.safeParse(detachedPanelsSchema, data.panels);
+    if (!panels.success) return { status: "invalid", issue: "panels" };
+    return { status: "ok", data: result.output, panels: panels.output };
+  }
   return { status: "ok", data: result.output };
 }
 
@@ -90,6 +107,7 @@ export function unpackBundle(
 ): Unpacked {
   const items: UnpackedItem[] = [];
   const data = new Map<string, unknown>();
+  const panels: Panels = {};
   const moved = new Set<string>();
   for (const item of bundle.items) {
     const origin = refId(item);
@@ -104,6 +122,12 @@ export function unpackBundle(
       clips: read.status === "ok" ? collectClipIds(read.data) : [],
     });
     if (read.status === "ok") {
+      if (read.panels) {
+        const extra = readDetachedPanels(origin, read.panels, relayout);
+        Object.assign(panels, extra);
+        if (relayout && JSON.stringify(extra) !== JSON.stringify(read.panels))
+          moved.add(origin);
+      }
       const local =
         relayout && kind?.relayout
           ? kind.relayout(read.data, relayout)
@@ -118,6 +142,11 @@ export function unpackBundle(
     }
   }
 
+  if (data.has("skill.style|") && data.has("layout.skill|"))
+    data.set(
+      "skill.style|",
+      withLegacyPanelStyle(data.get("skill.style|"), data.get("layout.skill|")),
+    );
   const source = emptyProfileSet();
   source.name = bundle.meta.loadoutName ?? bundle.meta.title;
   source.linkedTalentStageCfgId = bundle.meta.specCfgId;
@@ -142,5 +171,12 @@ export function unpackBundle(
       ctx,
     );
   }
-  return { bundle, items, source: normalizeProfileSet(source), data, moved };
+  return {
+    bundle,
+    items,
+    source: normalizeProfileSet(source),
+    data,
+    panels,
+    moved,
+  };
 }

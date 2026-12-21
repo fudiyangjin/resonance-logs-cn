@@ -33,6 +33,7 @@ function resetWithStarterLoadout(): void {
     linkedTalentStageCfgId: null,
   };
   state.loadouts = {
+    layoutsById: {},
     activeId: starter.id,
     items: [starter],
     firstRunPromptDismissed: false,

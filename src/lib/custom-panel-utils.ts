@@ -1,4 +1,8 @@
 import type {
+  CustomPanelContent,
+  SkillProfileContent,
+} from "./profile-content";
+import type {
   CustomPanelGroup,
   InlineBuffEntry,
   SkillMonitorProfile,
@@ -8,7 +12,12 @@ import {
   normalizeCustomPanelGroupKind,
 } from "$lib/skill-monitor-normalize";
 
-const DEFAULT_CUSTOM_PANEL_GROUP_POSITION = { x: 700, y: 280 };
+export function initialCustomPanelPosition(
+  index: number,
+  base = { x: 700, y: 280 },
+) {
+  return { x: base.x + index * 40, y: base.y + index * 40 };
+}
 const DEFAULT_CUSTOM_PANEL_GROUP_SCALE = 1;
 
 export function ensureCustomPanelEntries(
@@ -33,14 +42,8 @@ export function ensureCustomPanelEntries(
   }));
 }
 
-export function ensureInlineBuffEntries(
-  profile: SkillMonitorProfile,
-): InlineBuffEntry[] {
-  return ensureCustomPanelEntries(profile.inlineBuffEntries);
-}
-
 export function canShowCounterRings(
-  group: Pick<CustomPanelGroup, "kind" | "entries">,
+  group: Pick<CustomPanelContent, "kind" | "entries">,
 ): boolean {
   return (
     group.kind === "manual" &&
@@ -48,22 +51,25 @@ export function canShowCounterRings(
   );
 }
 
-export function ensureCustomPanelGroups(
-  profile: SkillMonitorProfile,
-): CustomPanelGroup[] {
+type PanelSource = Pick<
+  SkillProfileContent,
+  "customPanelGroups" | "inlineBuffEntries" | "customPanelStyle"
+>;
+
+/** Build fresh content for the editor and HUD. Only the interchange
+ * format keeps embedded widths, including those on old inline entries. */
+function groupsOf(
+  profile: PanelSource,
+  portable: boolean,
+): Omit<CustomPanelGroup, "position" | "scale">[] {
+  function styleOf(group?: CustomPanelContent) {
+    const style = ensureCustomPanelStyle({
+      customPanelStyle: group?.style ?? profile.customPanelStyle,
+    });
+    if (!portable) delete style.rowWidth;
+    return style;
+  }
   const groups = profile.customPanelGroups ?? [];
-  const legacyPosition =
-    profile.overlayPositions?.customPanelGroup ??
-    DEFAULT_CUSTOM_PANEL_GROUP_POSITION;
-  const legacyScale = clampDecimal(
-    profile.overlaySizes?.customPanelGroupScale ??
-      DEFAULT_CUSTOM_PANEL_GROUP_SCALE,
-    0.5,
-    2.5,
-  );
-  const fallbackStyle = ensureCustomPanelStyle({
-    customPanelStyle: profile.customPanelStyle,
-  });
   if (groups.length > 0) {
     return groups.map((group, index) => {
       const kind = normalizeCustomPanelGroupKind(group.kind);
@@ -79,23 +85,12 @@ export function ensureCustomPanelGroups(
             ? "ring"
             : "text",
         ...(group.hideZeroCounters === true ? { hideZeroCounters: true } : {}),
-        position: group.position ?? {
-          x: legacyPosition.x + index * 40,
-          y: legacyPosition.y + index * 40,
-        },
-        scale: clampDecimal(
-          group.scale ?? (index === 0 ? legacyScale : 1),
-          0.5,
-          2.5,
-        ),
-        style: ensureCustomPanelStyle({
-          customPanelStyle: group.style ?? fallbackStyle,
-        }),
+        style: styleOf(group),
       };
     });
   }
 
-  const legacyEntries = ensureInlineBuffEntries(profile);
+  const legacyEntries = ensureCustomPanelEntries(profile.inlineBuffEntries);
   if (legacyEntries.length === 0) return [];
   return [
     {
@@ -104,12 +99,45 @@ export function ensureCustomPanelGroups(
       kind: "manual",
       appearance: "text",
       entries: legacyEntries,
-      hideZeroCounters: false,
-      position: legacyPosition,
-      scale: legacyScale,
-      style: fallbackStyle,
+      style: styleOf(),
     },
   ];
+}
+
+export function ensureCustomPanelContent(
+  profile: PanelSource,
+): CustomPanelContent[] {
+  return groupsOf(profile, false);
+}
+
+/** Restore the portable shape only at the migration and export boundaries. */
+export function ensureCustomPanelGroups(
+  profile: PanelSource & {
+    overlayPositions?: SkillMonitorProfile["overlayPositions"];
+    overlaySizes?: Partial<SkillMonitorProfile["overlaySizes"]>;
+  },
+): CustomPanelGroup[] {
+  const legacyScale =
+    profile.overlaySizes?.customPanelGroupScale ??
+    DEFAULT_CUSTOM_PANEL_GROUP_SCALE;
+  return groupsOf(profile, true).map((group, index) => {
+    const source: Partial<CustomPanelGroup> | undefined =
+      profile.customPanelGroups?.[index];
+    return {
+      ...group,
+      position:
+        source?.position ??
+        initialCustomPanelPosition(
+          index,
+          profile.overlayPositions?.customPanelGroup,
+        ),
+      scale: clampDecimal(
+        source?.scale ?? (index === 0 ? legacyScale : 1),
+        0.5,
+        2.5,
+      ),
+    };
+  });
 }
 
 function clampDecimal(value: number, min: number, max: number): number {

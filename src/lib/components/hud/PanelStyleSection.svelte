@@ -1,7 +1,8 @@
 <!--
   The style section of a HUD text panel, folded by default: size sliders,
   the panel's colors (with its scheme row) and the text style switches.
-  Every change reaches the parent as one patch of the panel's style.
+  The outer width edits the current loadout. Other style changes go to
+  the selected panel or its explicitly shared row style.
   Panel-specific fields come in through snippets.
   A text-row panel (`rowPanel`) also gets its shared style, a live preview,
   and size ranges from `textRowSizes`, so every slider position shows.
@@ -50,7 +51,6 @@
   import RangeField from "$lib/components/monitor/RangeField.svelte";
   import {
     findRowStyle,
-    followRowStyle,
     ownRowStylePatch,
     rowStyleValues,
     splitRowStylePatch,
@@ -60,6 +60,8 @@
   } from "$lib/hud-text-row";
   import {
     createRowStyle,
+    panelRowStyle,
+    panelWidthControl,
     removeRowStyle,
     renameRowStyle,
     rowStyleUseCount,
@@ -91,6 +93,8 @@
     showProgress?: boolean | undefined;
     /** Which rows to preview. Only text rows can follow a shared style. */
     rowPanel?: TextRowPanel | "ring" | undefined;
+    /** The HUD target whose loadout owns this panel's outer width. */
+    layoutId?: string | undefined;
     /** Shows the "icon before the bar" switch. */
     iconToggle?: boolean | undefined;
     /** Shows the bar background color. */
@@ -119,6 +123,7 @@
     showValue = true,
     showProgress = true,
     rowPanel: preview,
+    layoutId,
     iconToggle = false,
     showTrack = false,
     extraFields,
@@ -142,12 +147,8 @@
   });
   const sharedStyles = $derived(rowPanel ? rowStyles() : []);
   const followed = $derived(findRowStyle(sharedStyles, style.rowStyleId));
-  // What the size controls show and edit: the followed style's fields over
-  // the panel's own.
   const shown = $derived(
-    followed
-      ? (followRowStyle(style as T & RowStyleValues, sharedStyles) as T)
-      : style,
+    rowPanel && layoutId ? panelRowStyle(style, layoutId) : style,
   );
   const followedUses = $derived(followed ? rowStyleUseCount(followed.id) : 0);
   // What the HUD draws and the ranges in which every position shows.
@@ -164,8 +165,22 @@
     fields.includes("rowWidth") || fields.includes("rowHeight"),
   );
 
-  /** Sizes and the icon of a followed style change the style itself (and
-   * every panel following it); the rest is the panel's own. */
+  // Keep the displayed width and its callback together. A throttled slider
+  // can still compare and commit the previous value on component teardown.
+  const controls = $derived(
+    fields.map((field) =>
+      field === "rowWidth" && layoutId && sizes
+        ? {
+            field,
+            ...panelWidthControl(layoutId),
+            sizes,
+            width: shown.rowWidth,
+          }
+        : { field, key: field },
+    ),
+  );
+
+  /** Typography, row height and the icon may follow a shared style. */
   function patch(value: Partial<PanelStyleBase & PanelColors>) {
     if (!followed) {
       // Only fields the shown controls edit, which `T` has.
@@ -227,7 +242,8 @@
   {/if}
 
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-    {#each fields as field (field)}
+    {#each controls as control (control.key)}
+      {@const field = control.field}
       {#if field === "rowWidth" || field === "rowHeight"}
         {#if !sizes}
           <!-- Row sizes belong to text-row panels only. -->
@@ -241,28 +257,28 @@
             autoAtMin
             onchange={(rowHeight) => patch({ rowHeight })}
           />
-        {:else if typeof sizes.autoWidth === "number"}
+        {:else if "onchange" in control && typeof control.sizes.autoWidth === "number"}
           <RangeField
             label={t(labels[field])}
-            value={sizes.width ?? sizes.autoWidth}
-            min={sizes.widthRange[0]}
-            max={sizes.widthRange[1]}
-            onchange={(rowWidth) => patch({ rowWidth })}
+            value={control.sizes.width ?? control.sizes.autoWidth}
+            min={control.sizes.widthRange[0]}
+            max={control.sizes.widthRange[1]}
+            onchange={control.onchange}
           />
-        {:else}
+        {:else if "onchange" in control && typeof control.sizes.autoWidth !== "number"}
           <AutoRangeField
             label={t(labels[field])}
-            value={shown.rowWidth === undefined
+            value={control.width === undefined
               ? undefined
-              : (sizes.width ?? undefined)}
-            autoValue={sizes.autoWidth[0]}
-            min={sizes.widthRange[0]}
-            max={sizes.widthRange[1]}
+              : (control.sizes.width ?? undefined)}
+            autoValue={control.sizes.autoWidth[0]}
+            min={control.sizes.widthRange[0]}
+            max={control.sizes.widthRange[1]}
             autoLabel={t("panelStyle.autoWidthHint", {
-              min: sizes.autoWidth[0],
-              max: sizes.autoWidth[1],
+              min: control.sizes.autoWidth[0],
+              max: control.sizes.autoWidth[1],
             })}
-            onchange={(rowWidth) => patch({ rowWidth })}
+            onchange={control.onchange}
           />
         {/if}
       {:else}

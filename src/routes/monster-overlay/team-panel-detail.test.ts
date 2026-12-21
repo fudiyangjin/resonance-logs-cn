@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { commands } from "$lib/bindings";
+import { patchPanel, removeLayout } from "$lib/hud-layout/layouts.svelte";
 import { frameOn, rememberLayoutFrame } from "$lib/hud-layout/local-frame";
+import { createLoadout } from "$lib/loadouts.svelte";
 import {
   SETTINGS,
   createDefaultTeammateCdPanelStyle,
 } from "$lib/settings-store";
 import { liveTeamStore } from "$lib/stores/live-topics.svelte";
 import { hudViewport } from "../hud-overlay/hud-viewport.svelte";
+import { loadTeamPanelGame, teamPanelGame } from "./team-panel-frame.svelte";
 import {
   hudBuildPlacement,
   registerTeamPanelDetail,
@@ -23,8 +27,16 @@ const monitor = {
 };
 const config = SETTINGS.monsterMonitor.state;
 const originalStyle = config.teammateCdPanelStyle;
+const loadouts = SETTINGS.loadouts.state;
+const originalLoadouts = { ...loadouts };
 
 beforeEach(() => {
+  createLoadout({
+    skillProfileId: SETTINGS.skillMonitor.state.profiles[0]!.id,
+    monsterProfileId: config.mirroredProfileId,
+    liveProfileId: SETTINGS.liveMeter.state.mirroredProfileId,
+    damageProfileId: SETTINGS.monitoring.state.skillDamage.profiles[0]!.id,
+  });
   hudViewport.layout = {
     baseScreen: screen,
     screens: [{ ...screen, id: "left" }, screen],
@@ -37,10 +49,33 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   config.teammateCdPanelStyle = originalStyle;
   hudViewport.layout = null;
   rememberLayoutFrame(null);
+  removeLayout(loadouts.activeId);
+  Object.assign(loadouts, originalLoadouts);
   liveTeamStore.data = null;
+});
+
+it("ignores a late game-window lookup after switching loadouts", async () => {
+  const first = loadouts.activeId;
+  const rect = { x: 32, y: 60, width: 1280, height: 720 };
+  vi.spyOn(commands, "gameWindowRect")
+    .mockResolvedValueOnce(rect)
+    .mockResolvedValueOnce({ ...rect, x: 84 });
+  const pending = loadTeamPanelGame();
+  const other = createLoadout({ ...loadouts.items[0]!, name: "Other" });
+  try {
+    await pending;
+    expect(teamPanelGame()).toBeNull();
+    await loadTeamPanelGame();
+    expect(teamPanelGame()?.left).toBe(84);
+  } finally {
+    removeLayout(other);
+    loadouts.activeId = first;
+  }
+  expect(teamPanelGame()).toBeNull();
 });
 
 it("uses the current slot grid lazily and releases it when the panel unmounts", () => {
@@ -58,7 +93,7 @@ it("uses the preview grid, fine-tune and detail size even when team CDs are off"
   rememberLayoutFrame(frameOn(monitor, { ...base, left: 0, top: 0 }));
   const slots = config.teammateCdPanelStyle.slots;
   slots.previewKind = "twenty";
-  slots.twenty.nudge.x = -40;
+  patchPanel("monster:teammateCdSlots:twenty", { nudge: { x: -40, y: 0 } });
   slots.detailScalePercent = 125;
   const preview = hudBuildPlacement()!;
   expect(preview.scale).toBe(1.25);

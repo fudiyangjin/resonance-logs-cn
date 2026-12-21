@@ -7,7 +7,7 @@ import {
   shareRelayout,
   storedLayoutFrame,
 } from "$lib/hud-layout/local-frame";
-import { groupPanels, type LayoutTransform } from "$lib/hud-layout/transform";
+import { groupPanels } from "$lib/hud-layout/transform";
 import {
   HUD_EDIT_REQUEST_EVENT,
   HUD_READY_EVENT,
@@ -30,11 +30,20 @@ import {
 const mock = vi.hoisted(() => ({
   runtime: { editing: false },
   profile: "first",
-  prefs: {
-    multiScreen: false,
-    baseDisplayId: null,
-    placements: {},
-  } as HudDisplayPreferences,
+  layoutCoordinates: undefined as "window" | "monitor" | undefined,
+  pending: {} as Record<
+    string,
+    Record<string, { position: { x: number; y: number } }>
+  >,
+  device: { byLoadout: {} as Record<string, HudDisplayPreferences> },
+  get prefs() {
+    return this.device.byLoadout[this.profile]!;
+  },
+  layouts: {} as Record<
+    string,
+    { panels: Record<string, { position: { x: number; y: number } }> }
+  >,
+  targets: [] as HudLayoutTarget[],
   session: {
     active: false,
     setActive(active: boolean) {
@@ -45,7 +54,8 @@ const mock = vi.hoisted(() => ({
   setHudBounds: vi.fn(),
   migrateHudLayout: vi.fn(),
   gameWindowRect: vi.fn(),
-  transform: vi.fn<(t: LayoutTransform) => void>(),
+  saveMonitoring: vi.fn(),
+  saveDevice: vi.fn(),
   emit: vi.fn(),
   emitTo: vi.fn(),
   listen: vi.fn(),
@@ -61,21 +71,49 @@ vi.mock("@tauri-apps/api/window", () => mock);
 vi.mock("@tauri-apps/api/event", () => mock);
 vi.mock("@tauri-apps/api/webviewWindow", () => ({ WebviewWindow: mock }));
 vi.mock("$lib/bindings", () => ({ commands: mock }));
-vi.mock("$lib/settings-store", () => ({
-  SETTINGS: {
-    hudLayoutFrame: { state: {} },
-    hudDisplayLayout: { state: mock.prefs, start: vi.fn() },
-    monsterMonitor: { state: { mirroredProfileId: "monster" } },
+vi.mock("$lib/hud-layout/persistence", () => ({
+  applySavedMigration: (update: () => void) => update(),
+  saveMigrationSnapshot: (id: string, snapshot: unknown) => {
+    if (id === "monitoring") return mock.saveMonitoring(snapshot);
+    if (id === "hudDisplayLayout") return mock.saveDevice(snapshot);
+    throw new Error(`Unexpected migration store ${id}`);
   },
 }));
-vi.mock("$lib/skill-monitor-profile.svelte", () => ({
-  activeProfile: () => ({ id: mock.profile }),
-}));
-vi.mock("$lib/skill-damage-profile.svelte", () => ({
-  activeSkillDamageProfile: () => ({ id: mock.profile }),
-}));
-vi.mock("$lib/hud-layout/walk", () => ({
-  applyHudLayoutTransform: mock.transform,
+vi.mock("$lib/settings-store", () => ({
+  deepCloneSettings: (state: unknown) => JSON.parse(JSON.stringify(state)),
+  SETTINGS: {
+    loadouts: {
+      state: {
+        get activeId() {
+          return mock.profile;
+        },
+        get layoutsById() {
+          return mock.layouts;
+        },
+        set layoutsById(next: typeof mock.layouts) {
+          mock.layouts = next;
+        },
+        get pendingLayouts() {
+          return mock.pending;
+        },
+        set pendingLayouts(next: typeof mock.pending) {
+          mock.pending = next;
+        },
+        get layoutCoordinates() {
+          return mock.layoutCoordinates;
+        },
+        set layoutCoordinates(next: typeof mock.layoutCoordinates) {
+          mock.layoutCoordinates = next;
+        },
+        items: ["first", "other"].map((id) => ({
+          id,
+          skillProfileId: "shared",
+        })),
+      },
+    },
+    hudDisplayLayout: { state: mock.device, start: vi.fn(), saveNow: vi.fn() },
+    monsterMonitor: { state: { mirroredProfileId: "monster" } },
+  },
 }));
 vi.mock("$lib/hud-domain-rules.svelte", () => ({
   isHudDomainEnabled: () => true,
@@ -88,7 +126,16 @@ vi.mock("$lib/stores/live-window-sessions.svelte", () => ({
   hudOverlaySession: mock.session,
 }));
 vi.mock("../game-overlay/game-layout-targets", () => ({
-  pinUnplacedIcons: vi.fn(),
+  gameLayoutTargets: () => mock.targets,
+}));
+vi.mock("../monster-overlay/monster-layout.svelte", () => ({
+  monsterLayoutTargets: () => [],
+}));
+vi.mock("../minimap-overlay/minimap-state.svelte", () => ({
+  minimapLayoutTargets: () => [],
+}));
+vi.mock("../damage-overlay/damage-layout", () => ({
+  damageLayoutTargets: () => [],
 }));
 vi.mock("./hud-runtime.svelte", () => ({
   hudRuntime: mock.runtime,
@@ -226,6 +273,7 @@ function editorDom() {
         };
       },
     } as unknown as HTMLElement;
+    mock.targets.push(target);
     const remove = registerHudPanel(() => target)(element);
     return { element, remove };
   }
@@ -234,11 +282,18 @@ function editorDom() {
 beforeEach(async () => {
   vi.resetAllMocks();
   mock.profile = "first";
-  Object.assign(mock.prefs, {
-    multiScreen: false,
-    baseDisplayId: null,
-    placements: {},
-  });
+  mock.layoutCoordinates = undefined;
+  mock.targets = [];
+  mock.layouts = {
+    first: { panels: { "game:test": { position: { x: 2, y: 3 } } } },
+    other: { panels: {} },
+  };
+  mock.device.byLoadout = Object.fromEntries(
+    ["first", "other"].map((id) => [
+      id,
+      { multiScreen: false, baseDisplayId: null, placements: {} },
+    ]),
+  );
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key),
@@ -246,6 +301,8 @@ beforeEach(async () => {
   });
   vi.stubGlobal("window", {
     devicePixelRatio: 1.25,
+    innerWidth: 800,
+    innerHeight: 600,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   });
@@ -288,17 +345,91 @@ afterEach(() => {
 });
 
 describe("fixed HUD", () => {
+  it.each([null, "unplugged"])(
+    "preserves a restored display preference of %s when showing a fallback",
+    async (preferred) => {
+      mock.prefs.baseDisplayId = preferred;
+      mock.prefs.multiScreen = preferred !== null;
+      await hudViewport.refresh();
+      const original = structuredClone(mock.prefs);
+      const restore = hudViewport.layout!.baseScreen.id;
+      await hudViewport.refresh("toggle");
+      Object.assign(mock.prefs, original);
+      await hudViewport.refresh({ restore });
+      expect(mock.prefs).toEqual(original);
+      expect(hudViewport.layout!.baseScreen.id).toBe(restore);
+    },
+  );
+
+  it("previews hidden layers without writes and commits one loadout once, even with no mounted panels", async () => {
+    await hud.sync(edit);
+    const { event, listeners } = editorDom();
+    mock.targets.push(
+      testPanel(),
+      {
+        ...testPanel("monster:hpPanel"),
+        layer: "monster",
+        position: { x: 70, y: 30 },
+      },
+      {
+        ...testPanel("monster:teammateCdSlots:five"),
+        layer: "monster",
+        attached: true,
+      },
+    );
+    const writes = vi.fn();
+    const other = mock.layouts["other"];
+    mock.layouts = new Proxy(mock.layouts, {
+      set(target, id, value) {
+        writes(id);
+        return Reflect.set(target, id, value);
+      },
+    });
+    const disconnected = { displayId: "offline", x: 51, y: 12 };
+    mock.prefs.placements["monster:hpPanel"] = disconnected;
+    hudEditor.canvasPointerDown(event(40, 40));
+    listeners.get("pointermove")!(event(70, 60));
+    listeners.get("pointercancel")!(event(70, 60));
+    expect(writes).not.toHaveBeenCalled();
+    hudEditor.canvasPointerDown(event(40, 40));
+    listeners.get("pointerup")!(event(40, 40));
+    expect(writes).not.toHaveBeenCalled();
+    hudEditor.canvasPointerDown(event(40, 40));
+    for (let i = 1; i <= 40; i++)
+      listeners.get("pointermove")!(event(40 + i, 60));
+    expect(writes).not.toHaveBeenCalled();
+    expect(hudEditor.previewFor("monster:hpPanel")).toMatchObject({
+      dx: 40,
+      dy: 20,
+    });
+    expect(hudEditor.previewFor("monster:teammateCdSlots:five")).toBeNull();
+    listeners.get("pointerup")!(event(80, 60));
+    expect(writes.mock.calls).toEqual([["first"]]);
+    expect(mock.layouts["first"]!.panels).toEqual({
+      "game:test": { position: { x: 140, y: 100 } },
+      "monster:hpPanel": { position: { x: 110, y: 50 } },
+    });
+    expect(mock.prefs.placements["monster:hpPanel"]).toBe(disconnected);
+    expect(mock.layouts["other"]).toBe(other);
+  });
+
   it("migrates the restored offset and old frame once before placing the window", async () => {
     expect(mock.migrateHudLayout).toHaveBeenNthCalledWith(1, false);
-    expect(mock.transform).toHaveBeenCalledBefore(mock.setHudBounds);
-    expect(mock.transform.mock.calls[0]![0].point({ x: 2, y: 3 })).toEqual({
+    expect(mock.saveMonitoring).toHaveBeenCalledBefore(mock.setHudBounds);
+    expect(mock.saveDevice).toHaveBeenCalledBefore(mock.setHudBounds);
+    expect(mock.saveMonitoring.mock.calls[0]![0].loadouts).toMatchObject({
+      layoutCoordinates: "monitor",
+      layoutsById: mock.layouts,
+    });
+    expect(mock.layouts["first"]!.panels["game:test"]!.position).toEqual({
       x: 102,
       y: 203,
     });
     const frame = storedLayoutFrame()!;
     expect(frame).toMatchObject({ unit: "page", width: 1536, height: 864 });
     await migrateLegacyHudLayout();
-    expect(mock.transform).toHaveBeenCalledTimes(1);
+    expect(mock.saveMonitoring).toHaveBeenCalledTimes(1);
+    expect(mock.saveDevice).toHaveBeenCalledTimes(1);
     expect(storedLayoutFrame()).toEqual(frame);
     const legacy = {
       width: 1920,
@@ -310,6 +441,122 @@ describe("fixed HUD", () => {
     ).toEqual({ x: 768, y: 432 });
     expect(shareRelayout(shareFrame(frame), frame)).toBeNull();
     expect(shareFrame(frame)).not.toHaveProperty("monitorKey");
+  });
+
+  it("resumes both coordinate stages without repeating an offset after a local marker write fails", async () => {
+    const v1 = "hud-overlay-layout-migration-v1";
+    const v2 = "hud-overlay-layout-migration-v2";
+    localStorage.setItem(v1, "");
+    localStorage.setItem(v2, "");
+    mock.layoutCoordinates = undefined;
+    mock.layouts = {
+      first: { panels: { "minimap:mapPanel": { position: { x: 10, y: 20 } } } },
+      other: { panels: { "game:test": { position: { x: 14, y: 32 } } } },
+    };
+    mock.pending = {
+      "game:unused": { "unused/game:buff:1": { position: { x: 3, y: 7 } } },
+    };
+    mock.saveMonitoring.mockClear();
+    mock.migrateHudLayout.mockClear().mockResolvedValue({
+      status: "ok",
+      data: { translateMinimap: true, minimapOffsetX: 25, minimapOffsetY: 50 },
+    });
+    vi.spyOn(win, "outerPosition").mockResolvedValue({ x: 125, y: 250 });
+    const saveMarker = localStorage.setItem;
+    const interrupted = new Set([v1, v2]);
+    vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+      if (interrupted.delete(key)) throw new Error("Interrupted " + key);
+      saveMarker(key, value);
+    });
+    await expect(migrateLegacyHudLayout()).rejects.toThrow(v1);
+    expect(mock.saveMonitoring.mock.calls[0]![0].loadouts).toMatchObject({
+      layoutCoordinates: "window",
+      layoutsById: {
+        first: {
+          panels: { "minimap:mapPanel": { position: { x: 30, y: 60 } } },
+        },
+        other: { panels: { "game:test": { position: { x: 14, y: 32 } } } },
+      },
+    });
+    await expect(migrateLegacyHudLayout()).rejects.toThrow(v2);
+    expect(mock.saveMonitoring.mock.calls[1]![0].loadouts).toMatchObject({
+      layoutCoordinates: "monitor",
+      layoutsById: {
+        first: {
+          panels: { "minimap:mapPanel": { position: { x: 130, y: 260 } } },
+        },
+        other: { panels: { "game:test": { position: { x: 114, y: 232 } } } },
+      },
+    });
+    await migrateLegacyHudLayout();
+    expect(
+      mock.pending["game:unused"]!["unused/game:buff:1"]!.position,
+    ).toEqual({ x: 103, y: 207 });
+    mock.pending = {};
+    expect(localStorage.getItem(v1)).toBe("complete");
+    expect(localStorage.getItem(v2)).toBe("complete");
+    expect(
+      mock.migrateHudLayout.mock.calls.filter(([complete]) => !complete),
+    ).toHaveLength(1);
+    expect(mock.saveMonitoring).toHaveBeenCalledTimes(2);
+    expect(mock.layouts["first"]!.panels["minimap:mapPanel"]!.position).toEqual(
+      { x: 130, y: 260 },
+    );
+  });
+
+  it("leaves the input unchanged after a failed snapshot and retries before updating the marker", async () => {
+    const v2 = "hud-overlay-layout-migration-v2";
+    localStorage.setItem(v2, "");
+    mock.layoutCoordinates = "window";
+    vi.spyOn(win, "outerPosition").mockResolvedValue({ x: 125, y: 250 });
+    const source = structuredClone(mock.layouts);
+    mock.saveMonitoring.mockRejectedValueOnce(new Error("save failed"));
+    await expect(migrateLegacyHudLayout()).rejects.toThrow("save failed");
+    expect(mock.layouts).toEqual(source);
+    expect(mock.layoutCoordinates).toBe("window");
+    expect(localStorage.getItem(v2)).not.toBe("complete");
+    await migrateLegacyHudLayout();
+    expect(mock.layoutCoordinates).toBe("monitor");
+    expect(localStorage.getItem(v2)).toBe("complete");
+    expect(mock.layouts["first"]!.panels["game:test"]!.position).toEqual({
+      x: 202,
+      y: 403,
+    });
+  });
+
+  it("adopts an older local completion marker without consulting the current screen", async () => {
+    mock.layoutCoordinates = undefined;
+    mock.currentMonitor.mockClear().mockResolvedValue(null);
+    const source = structuredClone(mock.layouts);
+    await migrateLegacyHudLayout();
+    expect(mock.currentMonitor).not.toHaveBeenCalled();
+    expect(mock.layoutCoordinates).toBe("monitor");
+    expect(mock.layouts).toEqual(source);
+  });
+
+  it("retries an old frame independently without scaling a converted frame twice", async () => {
+    const converted = storedLayoutFrame()!;
+    const old = {
+      monitorKey: "0,0",
+      width: 1920,
+      height: 1080,
+      game: { left: 0, top: 0, width: 1280, height: 720 },
+    };
+    rememberLayoutFrame(old, "other");
+    mock.saveDevice.mockRejectedValueOnce(new Error("device save failed"));
+    await expect(migrateLegacyHudLayout()).rejects.toThrow(
+      "device save failed",
+    );
+    expect(storedLayoutFrame("other")).toEqual(old);
+    await migrateLegacyHudLayout();
+    expect(storedLayoutFrame("other")).toMatchObject({
+      unit: "page",
+      width: 1536,
+      height: 864,
+      game: { width: 1024, height: 576 },
+    });
+    expect(storedLayoutFrame()).toEqual(converted);
+    expect(mock.saveMonitoring).toHaveBeenCalledTimes(1);
   });
 
   it("keeps placement fixed across 100 edits, content changes and layer switches", async () => {
@@ -525,7 +772,7 @@ describe("fixed HUD", () => {
     view.detach();
   });
 
-  it("keeps side placements local to a profile and restores them after unplug or toggling", async () => {
+  it("keeps side placements local to a loadout and restores them after unplug or toggling", async () => {
     const target = testPanel();
     await hudViewport.refresh("toggle");
     const side = hudViewport.layout!.screens[1]!;
@@ -603,7 +850,7 @@ describe("fixed HUD", () => {
     }
   });
 
-  it("drags under mixed DPI, nudges and moves only the visible group on the starting screen", async () => {
+  it("drags under mixed DPI, nudges and moves only the group on the starting screen", async () => {
     win.scaleFactor.mockResolvedValue(1.25);
     await hudViewport.refresh("toggle");
     await hud.sync(edit);
@@ -625,6 +872,17 @@ describe("fixed HUD", () => {
       hudEditor.nudge(10, 1);
       hudEditor.flushNudge();
       expect(panelPlacement(target).position).toEqual({ x: 310, y: 201 });
+      const hidden = {
+        ...testPanel("minimap:mapPanel"),
+        layer: "minimap" as const,
+      };
+      mock.targets.push(hidden);
+      mock.prefs.placements[hidden.id] = {
+        ...mock.prefs.placements[target.id]!,
+        x: 90,
+        y: 100,
+      };
+      const portable = mock.layouts["first"];
       hudEditor.canvasPointerDown(event(40, 40));
       listeners.get("pointermove")!(event(80, 120));
       expect(hudEditor.previewFor(target.id)).toMatchObject({
@@ -632,11 +890,21 @@ describe("fixed HUD", () => {
         dy: 100,
       });
       expect(hudEditor.previewFor(other.id)).toBeNull();
+      expect(hudEditor.previewFor(hidden.id)).toMatchObject({
+        dx: 50,
+        dy: 100,
+      });
+      expect(mock.prefs.placements[hidden.id]).toMatchObject({ x: 90, y: 100 });
       listeners.get("pointerup")!(event(80, 120));
+      expect(mock.layouts["first"]).toBe(portable);
+      expect(mock.prefs.placements[hidden.id]).toMatchObject({
+        x: 140,
+        y: 200,
+      });
       expect(panelPlacement(target).position).toEqual({ x: 360, y: 301 });
       expect(other.move).not.toHaveBeenCalled();
       expect(target.move).not.toHaveBeenCalled();
-      expect(mock.transform).toHaveBeenCalledTimes(1);
+      expect(mock.saveMonitoring).toHaveBeenCalledTimes(1);
       await hud.finish();
       expect(storedLayoutFrame()?.panels?.[0]).toEqual({
         at: target.position,

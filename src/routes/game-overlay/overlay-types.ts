@@ -7,14 +7,6 @@ import type {
   HudTemporalValue,
 } from "$lib/hud-temporal.svelte.js";
 
-export type OverlayScaleKey =
-  | "resourceGroupScale"
-  | "textBuffPanelScale"
-  | "panelAttrGroupScale"
-  | "customPanelGroupScale"
-  | "shieldDetailGroupScale"
-  | "buffCoverageGroupScale";
-
 export type SkillDisplay = {
   isActive: boolean;
   percent: number;

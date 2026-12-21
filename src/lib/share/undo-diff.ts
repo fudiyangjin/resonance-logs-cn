@@ -35,6 +35,12 @@ function identity(a: unknown[], b: unknown[]): string | undefined {
   );
 }
 
+/** One resource override mixes shared visibility and loadout geometry.
+ * Keep its fields independent even on the first or last edit. */
+export function resourceContainer(path: Path) {
+  return path[1] === "resourceSectionLayouts" && path.length <= 3;
+}
+
 export function differences(
   before: unknown,
   after: unknown,
@@ -46,12 +52,17 @@ export function differences(
   // members independently so another import can safely use the same table.
   if (
     before === undefined &&
-    path.length === 2 &&
+    (path.length === 2 || resourceContainer(path)) &&
     (Array.isArray(after) || object(after))
   ) {
     const empty = Array.isArray(after) ? [] : {};
     out.push({ path, after: empty, emptyContainer: true });
     return differences(empty, after, path, out);
+  }
+  if (after === undefined && object(before) && resourceContainer(path)) {
+    differences(before, {}, path, out);
+    out.push({ path, before: {}, emptyContainer: true });
+    return out;
   }
   if (Array.isArray(before) && Array.isArray(after)) {
     const by = identity(before, after);
@@ -164,8 +175,10 @@ export function reverseChange(
       return false;
     const layoutFields = ["position", "scale", "layout", "iconSize"];
     if (
-      !differences(after, current).every((d) =>
-        layoutFields.includes(String(d.path[0])),
+      !differences(after, current).every(
+        (d) =>
+          layoutFields.includes(String(d.path[0])) ||
+          (d.path[0] === "style" && d.path[1] === "rowWidth"),
       )
     )
       return false;

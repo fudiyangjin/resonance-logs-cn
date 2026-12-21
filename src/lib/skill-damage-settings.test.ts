@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  createDamageProfileContent,
+  createDamageStateContent,
   createSkillDamageGroup,
   createSkillDamageProfile,
+  damageContent,
   isValidSkillDamageFontDataUrl,
   mergeSkillDamageFonts,
   normalizeSkillDamageGroup,
@@ -11,6 +14,27 @@ import {
 } from "./skill-damage-settings";
 
 describe("skill damage settings normalization", () => {
+  it("keeps portable geometry out of shared profiles and their copies", () => {
+    const original = createSkillDamageProfile("Original");
+    original.groups[0]!.layout = { x: 17, y: 35, scale: 1.6 };
+    original.groups[0]!.entries = [{ skillId: 42, alias: "A" }];
+    const content = damageContent(original);
+    expectTypeOf(content.groups[0]!).not.toHaveProperty("layout");
+    expect(content.id).toBe(original.id);
+    expect(content.groups[0]).not.toHaveProperty("layout");
+    expect(
+      createDamageStateContent().profiles[0]!.groups[0],
+    ).not.toHaveProperty("layout");
+    const copy = createDamageProfileContent("Copy", original);
+    expect(copy.id).not.toBe(original.id);
+    expect(copy.groups).toEqual(content.groups);
+    copy.groups[0]!.entries[0]!.alias = "B";
+    expect(original.groups[0]).toMatchObject({
+      entries: [{ alias: "A" }],
+      layout: { x: 17, y: 35, scale: 1.6 },
+    });
+  });
+
   it("always keeps one profile, each starting with an editable group", () => {
     for (const input of [undefined, null, {}, { profiles: [] }]) {
       const state = normalizeSkillDamageState(input);

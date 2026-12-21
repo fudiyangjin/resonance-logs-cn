@@ -1,3 +1,4 @@
+import type { SkillProfileContent, BuffGroupContent } from "./profile-content";
 /**
  * Composite buffs: a named set of member buffs that counts as present only
  * while every member (or a threshold of them) is. A most-urgent composite
@@ -16,11 +17,7 @@
  */
 import type { BuffCompositeSpec } from "$lib/bindings";
 import type { BuffAliasMap } from "$lib/config/buff-name-table";
-import type {
-  BuffGroup,
-  InlineBuffEntry,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
+import type { InlineBuffEntry, SkillMonitorProfile } from "$lib/settings-store";
 
 /** Mirrors `MAX_BUFF_COMPOSITES` in `bootstrap_snapshot.rs`. */
 export const MAX_BUFF_COMPOSITES = 64;
@@ -52,6 +49,12 @@ export type BuffComposite = {
    * display only, like `iconBuffId`. Set only on a sequence composite. */
   showReady?: true;
 };
+
+export function buffCompositeIds(
+  items: readonly BuffComposite[],
+): ReadonlySet<number> {
+  return new Set(items.map((item) => item.id));
+}
 
 export function isMostUrgentComposite(composite: BuffComposite): boolean {
   return composite.mode === "mostUrgent";
@@ -238,7 +241,7 @@ function mapEntries(
   return result;
 }
 
-function mapGroup(group: BuffGroup, map: BuffIdMapper): BuffGroup {
+function mapGroup<G extends BuffGroupContent>(group: G, map: BuffIdMapper): G {
   return {
     ...group,
     buffIds: mapIds(group.buffIds ?? [], map),
@@ -249,10 +252,14 @@ function mapGroup(group: BuffGroup, map: BuffIdMapper): BuffGroup {
  * Rewrites every buff id a skill-monitor profile references; `null` drops
  * the reference. The one place that knows where buff ids live in a profile.
  */
-export function mapProfileBuffIds(
-  profile: SkillMonitorProfile,
+type BuffReferences = SkillProfileContent & {
+  overlayPositions?: SkillMonitorProfile["overlayPositions"];
+  overlaySizes: Partial<SkillMonitorProfile["overlaySizes"]>;
+};
+export function mapProfileBuffIds<T extends BuffReferences>(
+  profile: T,
   map: BuffIdMapper,
-): SkillMonitorProfile {
+): T {
   return {
     ...profile,
     monitoredBuffIds: mapIds(profile.monitoredBuffIds ?? [], map),
@@ -302,7 +309,7 @@ export function mapProfileBuffIds(
           },
         }
       : {}),
-    ...(profile.overlaySizes
+    ...(profile.overlaySizes?.iconBuffSizes
       ? {
           overlaySizes: {
             ...profile.overlaySizes,
@@ -318,7 +325,7 @@ export function mapProfileBuffIds(
 
 /** Every buff id `profile` references. */
 export function collectProfileBuffIds(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): Set<number> {
   const ids = new Set<number>();
   mapProfileBuffIds(profile, (id) => {
@@ -330,10 +337,10 @@ export function collectProfileBuffIds(
 
 /** Drops references to composites outside `knownIds`; returns `profile`
  * itself when there is nothing to drop. */
-export function pruneUnknownCompositeRefs(
-  profile: SkillMonitorProfile,
+export function pruneUnknownCompositeRefs<T extends BuffReferences>(
+  profile: T,
   knownIds: ReadonlySet<number>,
-): SkillMonitorProfile {
+): T {
   const isUnknown = (id: number) => isBuffCompositeId(id) && !knownIds.has(id);
   for (const id of collectProfileBuffIds(profile)) {
     if (isUnknown(id)) {

@@ -9,14 +9,18 @@
  * leave placement out: moving a panel is not an edit. Pure functions;
  * `imports.svelte.ts` stores the records.
  */
-import { keyIndex, withoutPlacement } from "./kind";
+import { LOADOUT_PROFILE_FIELDS } from "$lib/loadout-lifecycle";
+import type { Loadout } from "$lib/settings-store";
+import { keyIndex, withoutPlacement, withoutTopLevelPlacement } from "./kind";
 import { itemHash } from "./market";
+import { withLegacyPanelStyle } from "./ownership";
 import { resolveSelection, type ImportPlan, type PlanRow } from "./plan";
 import { expandRowStyleRefs } from "./row-styles";
 import { kindOf } from "./registry";
 import {
   isMonsterPanelPresentation,
   refId,
+  type KindId,
   type ProfileSet,
   type ShareBundle,
 } from "./types";
@@ -67,17 +71,35 @@ export function groupShareImports(records: readonly ShareImportRecord[]) {
 
 /** Hash of each bundle item, by origin: its data and the recordings it plays
  * (an author can replace a clip's audio without touching the item). */
-function sourceHashes(bundle: ShareBundle): Map<string, string> {
+function sourceHashes(
+  bundle: ShareBundle,
+  rows: readonly PlanRow[],
+): Map<string, string> {
   const audio = new Map(bundle.assets.map((asset) => [asset.id, asset.sha256]));
+  const valid = new Set(
+    rows.filter((row) => row.selectable).map((row) => row.origin),
+  );
+  const layout = bundle.items.find(
+    (item) => item.kind === "layout.skill" && item.key === "",
+  )?.data;
   return new Map(
-    bundle.items.map((item) => {
-      const kind = kindOf(item.kind);
-      const data = kind ? withoutPlacement(kind, item.data) : item.data;
-      const clips = collectClipIds(item.data)
-        .sort()
-        .map((id) => audio.get(id) ?? null);
-      return [refId(item), itemHash(clips.length > 0 ? { data, clips } : data)];
-    }),
+    bundle.items
+      .filter((item) => valid.has(refId(item)))
+      .map((item) => {
+        const kind = kindOf(item.kind);
+        const raw =
+          item.kind === "skill.style"
+            ? withLegacyPanelStyle(item.data, layout)
+            : item.data;
+        const data = kind ? withoutPlacement(kind, raw) : raw;
+        const clips = collectClipIds(item.data)
+          .sort()
+          .map((id) => audio.get(id) ?? null);
+        return [
+          refId(item),
+          itemHash(clips.length > 0 ? { data, clips } : data),
+        ];
+      }),
   );
 }
 
@@ -92,14 +114,36 @@ function localHash(
   return itemHash(withoutPlacement(kind, kind.extract(set, row.ref.key)));
 }
 
-/** Origin -> key in the loadout, of every item the record holds. */
-export function pinnedKeys(record: ShareImportRecord): Map<string, string> {
-  return new Map(
-    Object.entries(record.items).map(([origin, item]) => [
-      origin,
-      item.ref.slice(item.ref.indexOf("|") + 1),
-    ]),
+/** Composites are global. Layout singletons include fixed panels that survive
+ * a profile switch. Individual groups still track their original profile. */
+export function tracksProfile(kind: KindId) {
+  return (
+    kind !== "buff.composite" &&
+    kind !== "layout.skill" &&
+    kind !== "layout.monster"
   );
+}
+
+/** Origin -> key in the loadout, of every item the record holds. */
+export function pinnedKeys(
+  record: ShareImportRecord,
+  target?: Loadout,
+): Map<string, string> {
+  const pins = new Map<string, string>();
+  for (const [origin, item] of Object.entries(record.items)) {
+    const split = item.ref.indexOf("|");
+    const kind = kindOf(item.ref.slice(0, split));
+    if (
+      target &&
+      item.profileId &&
+      kind &&
+      tracksProfile(kind.id) &&
+      item.profileId !== target[LOADOUT_PROFILE_FIELDS[kind.domain]]
+    )
+      continue;
+    pins.set(origin, item.ref.slice(split + 1));
+  }
+  return pins;
 }
 
 /**
@@ -122,7 +166,7 @@ export function buildImportRecord(input: {
   target: ProfileSet;
   now: number;
 }): ShareImportRecord {
-  const sources = sourceHashes(input.bundle);
+  const sources = sourceHashes(input.bundle, input.rows);
   // Hashed as drawn, like the import compared it (`planImport`).
   const target = expandRowStyleRefs(input.target);
   const keys = keyIndex(target);
@@ -135,7 +179,10 @@ export function buildImportRecord(input: {
     if (source === undefined || local === null) continue;
     items[row.origin] = { ref: refId(row.ref), source, local };
   }
-  const seen = new Set([...(input.previous?.seen ?? []), ...sources.keys()]);
+  const seen = new Set([
+    ...(input.previous?.seen ?? []),
+    ...input.bundle.items.map(refId),
+  ]);
   return {
     ...input.listing,
     roots: [
@@ -165,7 +212,7 @@ export function updateSelection(
   bundle: ShareBundle,
   record: ShareImportRecord,
 ): Set<string> {
-  const sources = sourceHashes(bundle);
+  const sources = sourceHashes(bundle, plan.rows);
   const seen = new Set(record.seen);
   const edited = localEdits(plan, record);
   return new Set(
@@ -173,6 +220,9 @@ export function updateSelection(
       .filter((row) => {
         if (
           !row.selectable ||
+          // Only an explicit choice may replace a layout. A newly added
+          // panel still brings its own placement via resolveSelection.
+          row.category === "layout" ||
           edited.has(row.origin) ||
           (row.state !== "new" &&
             plan.mode === "merge" &&
@@ -204,9 +254,16 @@ export function localEdits(
         if (row.kind === "layout.monsterBuffPanel" && row.state !== "new")
           return false;
         const imported = record.items[row.origin];
+        if (!imported) return false;
+        if (plan.pinned && !plan.pinned.has(row.origin)) return true;
+        if (localHash(target, keys, row) === imported.local) return false;
+        // A record from before per-loadout layouts hashed nested placement.
+        // Do not treat the format change itself as a local edit.
+        const kind = kindOf(row.kind);
+        if (!kind || !keys(kind).has(row.ref.key)) return true;
+        const data = kind.extract(target, row.ref.key);
         return (
-          imported !== undefined &&
-          localHash(target, keys, row) !== imported.local
+          itemHash(withoutTopLevelPlacement(kind, data)) !== imported.local
         );
       })
       .map((row) => row.origin),

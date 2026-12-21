@@ -1,3 +1,12 @@
+import {
+  skillContent,
+  monsterContent,
+  type MonitoringContent,
+  type MonsterDataContent,
+  type CustomPanelContent,
+  type BuffGroupContent,
+} from "./profile-content";
+import { createDamageStateContent } from "./skill-damage-settings";
 /**
  * @file This file contains the settings store for the application.
  * It uses `@tauri-store/svelte` to create persistent stores for user settings.
@@ -35,8 +44,8 @@ import {
 } from "./monster-roster-settings";
 import { COLOR_PRESETS } from "./theme-color-presets";
 import { createDefaultHistoryViewPrefs } from "./history-view-prefs";
-import type { StoredLayoutFrame } from "./hud-layout/transform";
-import type { HudDisplayPreferences } from "./hud-layout/displays";
+import { isApplyingSavedMigration } from "./hud-layout/persistence";
+import type { DeviceLayouts, LoadoutLayout, Panels } from "./hud-layout/model";
 import type { HistoryRecordingState } from "./history-recording";
 import {
   DEFAULT_TEXT_ROW_TRACK,
@@ -2479,14 +2488,15 @@ function createDefaultTextBuffPanelStyle(): TextBuffPanelStyle {
   };
 }
 
-export function createDefaultBuffGroup(name = "", index = 1): BuffGroup {
+export function createDefaultBuffContent(
+  name = "",
+  index = 1,
+): BuffGroupContent {
   return {
     id: `group_${Date.now()}_${index}`,
     name,
     buffIds: [],
     monitorAll: false,
-    position: { x: 40 + (index - 1) * 40, y: 310 + (index - 1) * 40 },
-    iconSize: 44,
     columns: 6,
     rows: 3,
     gap: 6,
@@ -2496,11 +2506,19 @@ export function createDefaultBuffGroup(name = "", index = 1): BuffGroup {
   };
 }
 
-export function createDefaultCustomPanelGroup(
+export function createDefaultBuffGroup(name = "", index = 1): BuffGroup {
+  return {
+    ...createDefaultBuffContent(name, index),
+    position: { x: 40 + (index - 1) * 40, y: 310 + (index - 1) * 40 },
+    iconSize: 44,
+  };
+}
+
+export function createDefaultCustomPanelContent(
   name = "",
   index = 1,
   kind: CustomPanelGroupKind = "manual",
-): CustomPanelGroup {
+): CustomPanelContent {
   return {
     id: `custom_panel_group_${Date.now()}_${index}`,
     name,
@@ -2508,9 +2526,19 @@ export function createDefaultCustomPanelGroup(
     appearance: "text",
     entries: [],
     hideZeroCounters: false,
+    style: createDefaultCustomPanelStyle(),
+  };
+}
+
+export function createDefaultCustomPanelGroup(
+  name = "",
+  index = 1,
+  kind: CustomPanelGroupKind = "manual",
+): CustomPanelGroup {
+  return {
+    ...createDefaultCustomPanelContent(name, index, kind),
     position: { x: 700 + (index - 1) * 40, y: 280 + (index - 1) * 40 },
     scale: 1,
-    style: createDefaultCustomPanelStyle(),
   };
 }
 
@@ -2789,10 +2817,17 @@ export function createDefaultMonsterMonitorProfile(
 
 export function extractMonsterProfileData(
   state: MonsterMonitorProfileData,
-): MonsterMonitorProfileData {
-  const result = {} as MonsterMonitorProfileData;
+): MonsterMonitorProfileData;
+export function extractMonsterProfileData(
+  state: MonsterDataContent,
+): MonsterDataContent;
+export function extractMonsterProfileData(
+  state: MonsterDataContent,
+): MonsterDataContent {
+  const result = {} as MonsterDataContent;
   for (const key of MONSTER_PROFILE_FIELD_KEYS) {
-    (result as Record<string, unknown>)[key] = state[key];
+    if (Object.hasOwn(state, key))
+      Reflect.set(result, key, Reflect.get(state, key));
   }
   // Deep-clone so the mirror and the profile slots never share nested
   // arrays/objects (JSON-safe: settings are persisted as JSON anyway, and
@@ -2832,6 +2867,11 @@ export type Loadout = {
 };
 
 export type LoadoutsState = {
+  /** Persisted together with the one-time HUD coordinate conversion. */
+  layoutCoordinates?: "window" | "monitor";
+  layoutsById: Record<string, LoadoutLayout>;
+  /** Unassigned v14 dynamic panels, consumed on first binding. */
+  pendingLayouts?: Record<string, Panels>;
   activeId: string;
   items: Loadout[];
   /** Whether the new-user "pick a starter preset" prompt has been shown/dismissed. */
@@ -2842,6 +2882,7 @@ export type LoadoutsState = {
 
 export function createDefaultLoadoutsState(): LoadoutsState {
   return {
+    layoutsById: {},
     activeId: "",
     items: [],
     firstRunPromptDismissed: false,
@@ -3194,6 +3235,28 @@ export function createDefaultLiveMeterState(): LiveMeterState {
   };
 }
 
+function createMonitoringContent(): MonitoringContent {
+  const monster = createDefaultMonsterMonitorState();
+  return {
+    schemaVersion: 0,
+    skillMonitor: {
+      buffAliases: {},
+      buffIconOverrides: {},
+      buffComposites: [],
+      rowStyles: [],
+      profiles: [skillContent(createDefaultSkillMonitorProfile())],
+    },
+    monsterMonitor: {
+      ...monsterContent(monster),
+      profiles: monster.profiles.map((p) => monsterContent(p)),
+    },
+    loadouts: createDefaultLoadoutsState(),
+    liveMeter: createDefaultLiveMeterState(),
+    skillDamage: createDamageStateContent(),
+  };
+}
+
+/** Input to the legacy settings migration. The live store uses MonitoringContent. */
 export type MonitoringSettingsState = {
   schemaVersion: number;
   skillMonitor: SkillMonitorState;
@@ -3727,8 +3790,8 @@ const DEFAULT_SETTINGS = {
     autoUpload: true,
     marketUpload: true,
   },
-  monitoring: createDefaultMonitoringSettingsState(),
-  minimap: createDefaultMinimapConfig(),
+  monitoring: createMonitoringContent(),
+  minimap: minimapContent(createDefaultMinimapConfig()),
   voice: createDefaultVoiceSettings(),
   challengeWatch: createDefaultChallengeWatchState(),
   /** The user's own challenge presets — global, not tied to a loadout. */
@@ -3789,11 +3852,26 @@ const DEFAULT_SETTINGS = {
 };
 
 // We need flattened settings for every update to be able to auto-detect new changes
+function minimapContent<T extends object>(
+  config: T,
+): Omit<T, "mapPanel" | "infoPanel"> {
+  const content = { ...config };
+  Reflect.deleteProperty(content, "mapPanel");
+  Reflect.deleteProperty(content, "infoPanel");
+  return content;
+}
+
+// The plugin otherwise logs a failed load and resolves start() with defaults.
+function storeReadError(error: unknown) {
+  if (typeof window !== "undefined") throw error;
+}
+
 const RUNE_STORE_OPTIONS = { autoStart: true, saveOnChange: true };
 const LIVE_RUNE_STORE_OPTIONS = {
   autoStart: false,
   saveOnChange: false,
   saveOnExit: false,
+  hooks: { error: storeReadError },
 } as const;
 // Settings pages write this store while sliders move and names are typed.
 // Every write still reaches the other windows at once (the HUD previews
@@ -3807,12 +3885,16 @@ const monitoringStore = new RuneStore(
     autoStart: false,
     saveStrategy: "debounce",
     saveInterval: 500,
+    hooks: {
+      error: storeReadError,
+      beforeBackendSync: (state) => (isApplyingSavedMigration() ? null : state),
+    },
   },
 );
 const accessibilityStore = new RuneStore(
   "accessibility",
   DEFAULT_SETTINGS.accessibility,
-  { ...RUNE_STORE_OPTIONS, autoStart: false },
+  { ...RUNE_STORE_OPTIONS, autoStart: false, hooks: { error: storeReadError } },
 );
 let accessibilityStartPromise: Promise<void> | null = null;
 
@@ -3829,7 +3911,7 @@ export function startAccessibilityStore(): Promise<void> {
 const skillDamageFontsStore = new RuneStore(
   "skillDamageFonts",
   { fonts: [] } as SkillDamageFontsState,
-  { ...RUNE_STORE_OPTIONS, autoStart: false },
+  { ...RUNE_STORE_OPTIONS, autoStart: false, hooks: { error: storeReadError } },
 );
 let skillDamageFontsStartPromise: Promise<void> | null = null;
 
@@ -3861,8 +3943,8 @@ export function startHistoryRecordingStore(): Promise<void> {
 }
 
 function monitoringSection<
-  K extends keyof Omit<MonitoringSettingsState, "schemaVersion">,
->(key: K): { readonly state: MonitoringSettingsState[K] } {
+  K extends keyof Omit<MonitoringContent, "schemaVersion">,
+>(key: K): { readonly state: MonitoringContent[K] } {
   return {
     get state() {
       return monitoringStore.state[key];
@@ -3900,9 +3982,11 @@ export const SETTINGS = {
   historyRecording: historyRecordingStore,
   minimap: new RuneStore("minimap", DEFAULT_SETTINGS.minimap, {
     ...RUNE_STORE_OPTIONS,
+    autoStart: false,
     hooks: {
+      error: storeReadError,
       beforeFrontendSync: (state) => ({
-        ...state,
+        ...minimapContent(state),
         ...normalizeMinimapMarkerSettings(state),
       }),
     },
@@ -4124,18 +4208,22 @@ export const SETTINGS = {
     ...RUNE_STORE_OPTIONS,
     autoStart: false,
   }),
-  // Only the HUD and share dialog need this machine's screen preferences.
-  hudDisplayLayout: new RuneStore<HudDisplayPreferences>(
+  hudDisplayLayout: new RuneStore<DeviceLayouts>(
     "hudDisplayLayout",
-    { multiScreen: false, baseDisplayId: null, placements: {} },
-    { ...RUNE_STORE_OPTIONS, autoStart: false },
-  ),
-  // The game window the HUD layout is lined up with (hud-layout/local-frame).
-  // Machine state: never in a loadout; shares carry a copy to adapt from.
-  hudLayoutFrame: new RuneStore(
-    "hudLayoutFrame",
-    { frame: null as StoredLayoutFrame | null },
-    RUNE_STORE_OPTIONS,
+    { byLoadout: {} },
+    {
+      ...RUNE_STORE_OPTIONS,
+      autoStart: false,
+      hooks: {
+        error: storeReadError,
+        beforeFrontendSync: (state) => ({
+          byLoadout: state.byLoadout ?? {},
+          pendingPlacements: state.pendingPlacements ?? {},
+        }),
+        beforeBackendSync: (state) =>
+          isApplyingSavedMigration() ? null : state,
+      },
+    },
   ),
 };
 

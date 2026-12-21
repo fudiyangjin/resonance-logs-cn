@@ -25,7 +25,7 @@
   import * as Dialog from "$lib/components/ui/dialog";
   import { Input } from "$lib/components/ui/input";
   import { Skeleton } from "$lib/components/ui/skeleton";
-  import { localLayoutFrame } from "$lib/hud-layout/local-frame";
+  import { currentLayoutFrame } from "$lib/hud-layout/local-frame";
   import { formatDateTime, getLocale, t } from "$lib/i18n/index.svelte";
   import { LOCALE_NATIVE_NAMES } from "$lib/i18n/locales";
   import { activeLoadout, findLoadout } from "$lib/loadouts.svelte.js";
@@ -43,7 +43,13 @@
   import { likeOf, toggleLike } from "$lib/share/likes.svelte";
   import { marketBlobBase } from "$lib/share/market-info.svelte";
   import { specLabel } from "$lib/share/names";
-  import { openBundle, planFor, type OpenedBundle, type OpenedShare } from "$lib/share/session";
+  import {
+    forTargetFrame,
+    openBundle,
+    planFor,
+    type OpenedBundle,
+    type OpenedShare,
+  } from "$lib/share/session";
   import { buildTree, planItems } from "$lib/share/tree";
   import { shareVoiceLines } from "$lib/share/voice-lines";
   import { localeForVoiceLanguage } from "$lib/voice/voice-language";
@@ -83,7 +89,9 @@
   let reporting = $state(false);
   let reportReason = $state<(typeof REPORT_REASONS)[number]>("abuse");
   let reportDetail = $state("");
-  const likes = $derived(listing ? likeOf(listing.id, { likes: listing.likes, liked: false }) : null);
+  const likes = $derived(
+    listing ? likeOf(listing.id, { likes: listing.likes, liked: false }) : null,
+  );
   let showAllVoice = $state(false);
   /** The author's clip playing. */
   let playing = $state<string | null>(null);
@@ -91,33 +99,53 @@
 
   const blobBase = $derived(marketBlobBase());
   /** The earlier import as it is now: an update or a skip moves it on. */
-  const record = $derived(update ? findShareImport(update.listingId, update.loadoutId) : null);
-  const destinations = $derived(shareImports()
-    .filter((r) => r.listingId === listing?.id)
-    .flatMap((r) => {
-      const loadout = findLoadout(r.loadoutId);
-      return loadout ? [loadout.name] : [];
-    }));
+  const record = $derived(
+    update ? findShareImport(update.listingId, update.loadoutId) : null,
+  );
+  const destinations = $derived(
+    shareImports()
+      .filter((r) => r.listingId === listing?.id)
+      .flatMap((r) => {
+        const loadout = findLoadout(r.loadoutId);
+        return loadout ? [loadout.name] : [];
+      }),
+  );
   /** The contents are compared with the loadout an import would go into by default. */
   const target = $derived.by<ImportTarget | null>(() => {
-    if (record && findLoadout(record.loadoutId)) return { mode: "merge", loadoutId: record.loadoutId };
+    if (record && findLoadout(record.loadoutId))
+      return { mode: "merge", loadoutId: record.loadoutId };
     const current = activeLoadout();
     return current ? { mode: "merge", loadoutId: current.id } : { mode: "new" };
   });
   const plan = $derived.by(() => {
     if (!opened || !target) return null;
-    const record = listing && target.mode === "merge" ? findShareImport(listing.id, target.loadoutId) : null;
-    return planFor(opened, target, record);
+    const record =
+      listing && target.mode === "merge"
+        ? findShareImport(listing.id, target.loadoutId)
+        : null;
+    return planFor(forTargetFrame(opened, target), target, record);
   });
   const sections = $derived(plan ? buildTree(planItems(plan.rows)) : []);
   const voiceLines = $derived(
-    opened ? shareVoiceLines(opened.unpacked.source, buildVoiceBindingView(), opened.read.bundle.assets) : [],
+    opened
+      ? shareVoiceLines(
+          opened.unpacked.source,
+          buildVoiceBindingView(),
+          opened.read.bundle.assets,
+        )
+      : [],
   );
-  const shownVoice = $derived(showAllVoice ? voiceLines : voiceLines.slice(0, VOICE_PREVIEW_COUNT));
+  const shownVoice = $derived(
+    showAllVoice ? voiceLines : voiceLines.slice(0, VOICE_PREVIEW_COUNT),
+  );
   const clips = $derived(opened?.read.bundle.assets ?? []);
   const images = $derived(listing?.images ?? []);
-  const main = $derived(images[Math.min(imageIndex, images.length - 1)] ?? null);
-  const zoomedImage = $derived(zoomed === null ? null : (images[zoomed] ?? null));
+  const main = $derived(
+    images[Math.min(imageIndex, images.length - 1)] ?? null,
+  );
+  const zoomedImage = $derived(
+    zoomed === null ? null : (images[zoomed] ?? null),
+  );
   const needsUpdate = $derived.by(() => {
     const app = SETTINGS.appVersion.state.value;
     return !!listing && !!app && compareAppVersions(listing.minApp, app) > 0;
@@ -161,7 +189,7 @@
       loadError = marketErrorText(text.error);
       return;
     }
-    const result = openBundle(text.data, "market", await localLayoutFrame());
+    const result = openBundle(text.data, "market", await currentLayoutFrame());
     if (wanted !== code) return;
     if (!("unpacked" in result)) {
       loadError = t(`share.import.error.${result.error}`);
@@ -180,7 +208,11 @@
     if (!listing) return;
     busy = true;
     try {
-      const result = await commands.marketReport(listing.id, reportReason, reportDetail.trim());
+      const result = await commands.marketReport(
+        listing.id,
+        reportReason,
+        reportDetail.trim(),
+      );
       if (result.status === "error") {
         toast.error(marketErrorText(result.error));
         return;
@@ -229,14 +261,18 @@
       {t("share.market.detail.back")}
     </Button>
     {#if listing}
-      <span class="text-muted-foreground font-mono text-xs">{listing.displayCode}</span>
+      <span class="text-muted-foreground font-mono text-xs"
+        >{listing.displayCode}</span
+      >
     {/if}
   </div>
 
   {#if loadError}
     <div class="flex items-center gap-2 text-sm" role="alert">
       <span class="text-destructive">{loadError}</span>
-      <Button size="sm" variant="outline" onclick={() => void load(code)}>{t("share.market.discover.retry")}</Button>
+      <Button size="sm" variant="outline" onclick={() => void load(code)}
+        >{t("share.market.discover.retry")}</Button
+      >
     </div>
   {:else if !listing}
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]" aria-busy="true">
@@ -263,43 +299,77 @@
         </div>
       {/if}
       {#if needsUpdate}
-        <p class="text-xs text-amber-400">{t("share.market.discover.needsUpdate")}</p>
+        <p class="text-xs text-amber-400">
+          {t("share.market.discover.needsUpdate")}
+        </p>
       {/if}
     </header>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <aside class="space-y-3 lg:sticky lg:top-4 lg:order-2 lg:self-start">
-        <div class="border-border/60 bg-card/40 space-y-3 rounded-lg border p-3">
+        <div
+          class="border-border/60 bg-card/40 space-y-3 rounded-lg border p-3"
+        >
           {#if newer && record}
             <p class="text-sm text-amber-400">
-              {t("share.market.imported.updateFrom", { from: record.rev, to: listing.rev })}
+              {t("share.market.imported.updateFrom", {
+                from: record.rev,
+                to: listing.rev,
+              })}
             </p>
           {/if}
-          <Button class="w-full" disabled={!opened} onclick={() => listing && opened && onimport({ listing, opened }, record)}>
-            {newer ? t("share.market.detail.importUpdate") : t("share.market.detail.import")}
+          <Button
+            class="w-full"
+            disabled={!opened}
+            onclick={() =>
+              listing && opened && onimport({ listing, opened }, record)}
+          >
+            {newer
+              ? t("share.market.detail.importUpdate")
+              : t("share.market.detail.import")}
           </Button>
-          <p class="text-muted-foreground text-xs">{t("share.market.detail.importHint")}</p>
+          <p class="text-muted-foreground text-xs">
+            {t("share.market.detail.importHint")}
+          </p>
           {#if destinations.length}
             <p class="text-muted-foreground break-words text-xs">
-              {t("share.market.imported.loadout", { name: new Intl.ListFormat(getLocale()).format(destinations) })}
+              {t("share.market.imported.loadout", {
+                name: new Intl.ListFormat(getLocale()).format(destinations),
+              })}
             </p>
           {/if}
         </div>
 
-        <dl class="border-border/60 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-lg border p-3 text-xs">
-          <dt class="text-muted-foreground">{t("share.market.detail.author")}</dt>
+        <dl
+          class="border-border/60 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-lg border p-3 text-xs"
+        >
+          <dt class="text-muted-foreground">
+            {t("share.market.detail.author")}
+          </dt>
           <dd class="text-foreground truncate">{authorLabel(listing)}</dd>
-          <dt class="text-muted-foreground">{t("share.market.detail.version")}</dt>
+          <dt class="text-muted-foreground">
+            {t("share.market.detail.version")}
+          </dt>
           <dd class="text-foreground tabular-nums">
-            v{listing.rev} · {formatDateTime(listing.updatedAt * 1000, { dateStyle: "medium" })}
+            v{listing.rev} · {formatDateTime(listing.updatedAt * 1000, {
+              dateStyle: "medium",
+            })}
           </dd>
           <dt class="text-muted-foreground">{t("share.market.spec.label")}</dt>
           <dd class="text-foreground">
-            {listing.specCfgId != null ? specLabel(listing.specCfgId) : t("share.market.spec.general")}
+            {listing.specCfgId != null
+              ? specLabel(listing.specCfgId)
+              : t("share.market.spec.general")}
           </dd>
-          <dt class="text-muted-foreground">{t("share.market.language.label")}</dt>
-          <dd class="text-foreground">{LOCALE_NATIVE_NAMES[listing.language]}</dd>
-          <dt class="text-muted-foreground">{t("share.market.detail.importCount")}</dt>
+          <dt class="text-muted-foreground">
+            {t("share.market.language.label")}
+          </dt>
+          <dd class="text-foreground">
+            {LOCALE_NATIVE_NAMES[listing.language]}
+          </dd>
+          <dt class="text-muted-foreground">
+            {t("share.market.detail.importCount")}
+          </dt>
           <dd class="text-foreground tabular-nums">{listing.imports}</dd>
         </dl>
 
@@ -317,7 +387,12 @@
               <span class="tabular-nums">{likes.likes}</span>
             </Button>
           {/if}
-          <Button size="sm" variant="ghost" aria-expanded={reporting} onclick={() => (reporting = !reporting)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={reporting}
+            onclick={() => (reporting = !reporting)}
+          >
             <FlagIcon class="h-3.5 w-3.5" aria-hidden="true" />
             {t("share.market.report.button")}
           </Button>
@@ -330,7 +405,9 @@
               bind:value={reportReason}
             >
               {#each REPORT_REASONS as reason (reason)}
-                <option value={reason}>{t(`share.market.report.reason.${reason}`)}</option>
+                <option value={reason}
+                  >{t(`share.market.report.reason.${reason}`)}</option
+                >
               {/each}
             </select>
             <Input
@@ -340,7 +417,12 @@
               placeholder={t("share.market.report.detail")}
               aria-label={t("share.market.report.detail")}
             />
-            <Button size="sm" variant="destructive" disabled={busy} onclick={report}>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={busy}
+              onclick={report}
+            >
               {t("share.market.report.submit")}
             </Button>
           </div>
@@ -373,11 +455,19 @@
                     imageIndex
                       ? 'border-primary'
                       : 'border-border/60 opacity-70 hover:opacity-100'}"
-                    aria-label={t("share.market.detail.imageOf", { index: index + 1, total: images.length })}
+                    aria-label={t("share.market.detail.imageOf", {
+                      index: index + 1,
+                      total: images.length,
+                    })}
                     aria-current={index === imageIndex}
                     onclick={() => (imageIndex = index)}
                   >
-                    <img src={blobUrl(blobBase, image.thumb)} alt="" class="h-14 w-auto" loading="lazy" />
+                    <img
+                      src={blobUrl(blobBase, image.thumb)}
+                      alt=""
+                      class="h-14 w-auto"
+                      loading="lazy"
+                    />
                   </button>
                 {/each}
               </div>
@@ -386,10 +476,14 @@
         {/if}
 
         {#if listing.summary}
-          <p class="text-foreground max-w-prose text-sm whitespace-pre-line">{listing.summary}</p>
+          <p class="text-foreground max-w-prose text-sm whitespace-pre-line">
+            {listing.summary}
+          </p>
         {/if}
         {#if listing.changelog}
-          <p class="text-muted-foreground text-xs">{t("share.market.lookup.changelog", { text: listing.changelog })}</p>
+          <p class="text-muted-foreground text-xs">
+            {t("share.market.lookup.changelog", { text: listing.changelog })}
+          </p>
         {/if}
 
         {#if voiceLines.length > 0 || clips.length > 0}
@@ -397,17 +491,31 @@
             <h3 id="share-voice" class="text-foreground text-sm font-semibold">
               {t("share.market.detail.voice", { count: voiceLines.length })}
             </h3>
-            <p class="text-muted-foreground text-xs">{t("share.market.detail.voiceHint")}</p>
+            <p class="text-muted-foreground text-xs">
+              {t("share.market.detail.voiceHint")}
+            </p>
             {#if voiceLines.length > 0}
-              <ul class="divide-border/40 border-border/60 divide-y rounded-lg border">
+              <ul
+                class="divide-border/40 border-border/60 divide-y rounded-lg border"
+              >
                 {#each shownVoice as line (line.id)}
                   <li class="flex items-baseline gap-3 px-3 py-1.5 text-sm">
-                    <span class="text-muted-foreground w-44 shrink-0 truncate text-xs" title={line.subjectLabel}>
+                    <span
+                      class="text-muted-foreground w-44 shrink-0 truncate text-xs"
+                      title={line.subjectLabel}
+                    >
                       {line.subjectLabel} · {t(line.eventLabelKey)}
                     </span>
-                    <span class="text-foreground min-w-0 flex-1" style:overflow-wrap="anywhere">
+                    <span
+                      class="text-foreground min-w-0 flex-1"
+                      style:overflow-wrap="anywhere"
+                    >
                       {#if line.language}
-                        <span class="text-muted-foreground mr-1 text-xs">{LOCALE_NATIVE_NAMES[localeForVoiceLanguage(line.language)]}</span>
+                        <span class="text-muted-foreground mr-1 text-xs"
+                          >{LOCALE_NATIVE_NAMES[
+                            localeForVoiceLanguage(line.language)
+                          ]}</span
+                        >
                       {/if}
                       {line.text || "—"}
                     </span>
@@ -415,10 +523,16 @@
                 {/each}
               </ul>
               {#if voiceLines.length > VOICE_PREVIEW_COUNT}
-                <Button size="sm" variant="ghost" onclick={() => (showAllVoice = !showAllVoice)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onclick={() => (showAllVoice = !showAllVoice)}
+                >
                   {showAllVoice
                     ? t("share.market.detail.showLessVoice")
-                    : t("share.market.detail.showAllVoice", { count: voiceLines.length })}
+                    : t("share.market.detail.showAllVoice", {
+                        count: voiceLines.length,
+                      })}
                 </Button>
               {/if}
             {/if}
@@ -426,16 +540,24 @@
               <h4 class="text-foreground pt-1 text-xs font-semibold">
                 {t("share.market.detail.clips", { count: clips.length })}
               </h4>
-              <ul class="divide-border/40 border-border/60 divide-y rounded-lg border">
+              <ul
+                class="divide-border/40 border-border/60 divide-y rounded-lg border"
+              >
                 {#each clips as clip (clip.id)}
                   <li class="flex items-center gap-3 px-3 py-1.5 text-sm">
-                    <span class="text-foreground min-w-0 flex-1 truncate">{clip.name || clip.fileName}</span>
-                    <span class="text-muted-foreground text-xs tabular-nums">{formatBytes(clip.bytes)}</span>
+                    <span class="text-foreground min-w-0 flex-1 truncate"
+                      >{clip.name || clip.fileName}</span
+                    >
+                    <span class="text-muted-foreground text-xs tabular-nums"
+                      >{formatBytes(clip.bytes)}</span
+                    >
                     <Button
                       size="icon"
                       variant="ghost"
                       class="h-7 w-7"
-                      aria-label={playing === clip.sha256 ? t("share.market.detail.stop") : t("share.market.detail.play")}
+                      aria-label={playing === clip.sha256
+                        ? t("share.market.detail.stop")
+                        : t("share.market.detail.play")}
                       aria-pressed={playing === clip.sha256}
                       disabled={!blobBase}
                       onclick={() => toggleClip(clip.sha256)}
@@ -471,7 +593,10 @@
   {/if}
 </section>
 
-<Dialog.Root open={zoomed !== null} onOpenChange={(next) => !next && (zoomed = null)}>
+<Dialog.Root
+  open={zoomed !== null}
+  onOpenChange={(next) => !next && (zoomed = null)}
+>
   <Dialog.Content
     class="max-w-[min(96vw,1400px)] sm:max-w-[min(96vw,1400px)]"
     onkeydown={(event) => {
@@ -483,8 +608,13 @@
       <Dialog.Title>
         {listing?.title ?? ""}
         {#if images.length > 1 && zoomed !== null}
-          <span class="text-muted-foreground ml-2 text-sm font-normal tabular-nums">
-            {t("share.market.detail.imageOf", { index: zoomed + 1, total: images.length })}
+          <span
+            class="text-muted-foreground ml-2 text-sm font-normal tabular-nums"
+          >
+            {t("share.market.detail.imageOf", {
+              index: zoomed + 1,
+              total: images.length,
+            })}
           </span>
         {/if}
       </Dialog.Title>

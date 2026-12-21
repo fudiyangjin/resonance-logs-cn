@@ -20,19 +20,7 @@ import {
   setHudProjectionDeadline,
   setOverlayClockActive,
 } from "$lib/hud-temporal.svelte.js";
-import {
-  ensureBuffGroups,
-  ensureCustomPanelGroups,
-  ensureIndividualMonitorAllGroup,
-  ensureOverlayPositions,
-  ensureOverlaySizes,
-  ensureOverlayVisibility,
-  ensureTextBuffPanelStyle,
-} from "../game-overlay/overlay-utils";
-import {
-  activeProfile,
-  updateActiveProfile,
-} from "../game-overlay/overlay-profile.svelte.js";
+import { SETTINGS } from "$lib/settings-store";
 import { overlayRuntime } from "../game-overlay/overlay-runtime.svelte.js";
 import {
   GAME_PROJECTION_DEADLINE_SOURCE,
@@ -93,7 +81,6 @@ export function initHudOverlay(): () => void {
   );
   document.body.style.setProperty("background", "transparent", "important");
 
-  ensureActiveProfileDefaults();
   loadAvailableBuffs();
   applyHudEditingState(false);
   const controller = new HudWindow(currentWindow);
@@ -128,9 +115,12 @@ export function initHudOverlay(): () => void {
   }
   const stopPixelRatio = $effect.root(() => {
     let seen = devicePixelRatio.current;
+    let loadoutId = SETTINGS.loadouts.state.activeId;
     $effect(() => {
       const ratio = devicePixelRatio.current;
-      if (seen === ratio) return;
+      const active = SETTINGS.loadouts.state.activeId;
+      if (seen === ratio && active === loadoutId) return;
+      loadoutId = active;
       seen = ratio;
       scheduleRefresh();
     });
@@ -292,41 +282,6 @@ function loadAvailableBuffs(): void {
   overlayRuntime.buffDefinitions = new Map(
     getAvailableBuffDefinitions().map((buff) => [buff.baseId, buff]),
   );
-}
-
-function ensureActiveProfileDefaults(): void {
-  const profile = activeProfile();
-  if (
-    !profile ||
-    (profile.overlayPositions &&
-      profile.overlaySizes &&
-      profile.overlayVisibility &&
-      profile.buffDisplayMode &&
-      profile.buffGroups &&
-      profile.customPanelGroups &&
-      !profile.customPanelGroups.some((group) => !group.style || !group.kind) &&
-      profile.textBuffPanelStyle &&
-      profile.textBuffMaxVisible)
-  ) {
-    return;
-  }
-
-  updateActiveProfile((current) => ({
-    ...current,
-    overlayPositions: ensureOverlayPositions(current),
-    overlaySizes: ensureOverlaySizes(current),
-    overlayVisibility: ensureOverlayVisibility(current),
-    buffDisplayMode: current.buffDisplayMode ?? "individual",
-    buffGroups: ensureBuffGroups(current),
-    individualMonitorAllGroup: ensureIndividualMonitorAllGroup(current),
-    customPanelGroups: ensureCustomPanelGroups(current),
-    inlineBuffEntries: [],
-    textBuffPanelStyle: ensureTextBuffPanelStyle(current),
-    textBuffMaxVisible: Math.max(
-      1,
-      Math.min(20, current.textBuffMaxVisible ?? 10),
-    ),
-  }));
 }
 
 function clearMonsterDisplay(): void {

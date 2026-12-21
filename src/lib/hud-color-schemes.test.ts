@@ -213,7 +213,7 @@ describe("applying a scheme", () => {
       monsterSchemeStyles(state),
       getHudColorScheme("violet"),
     );
-    expect(result.rosterPanelStyle.rowWidth).toBe(168);
+    expect(result.rosterPanelStyle).toMatchObject({ rowWidth: 168 });
   });
 });
 

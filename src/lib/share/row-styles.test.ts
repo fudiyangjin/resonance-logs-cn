@@ -23,7 +23,7 @@ function linkedSet(): ProfileSet {
   const set = richProfileSet();
   set.globals.rowStyles = [STYLE_A];
   const group = set.skill.customPanelGroups![0]!;
-  group.style = { ...group.style, rowStyleId: STYLE_A.id };
+  group.style = { ...group.style, rowStyleId: STYLE_A.id, rowWidth: 310 };
   set.monster.hatePanelStyle = {
     ...set.monster.hatePanelStyle,
     rowStyleId: STYLE_A.id,
@@ -58,7 +58,7 @@ describe("shared row styles in a share", () => {
     expect(panel).toMatchObject({
       fontSize: 20,
       gap: 3,
-      rowWidth: 280,
+      rowWidth: 310,
       showIcon: true,
     });
     // Style A sets no bar height: the panel's own one is not drawn either.

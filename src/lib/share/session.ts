@@ -21,11 +21,12 @@ import {
   requestVoiceCatalogRefresh,
   VOICE,
 } from "$lib/stores/voice-store.svelte";
-import { applyPlan, unappliedRows } from "./apply";
+import { applyPlan, unappliedRows, writesMovedPlacement } from "./apply";
 import { ImportWrites, receiptData } from "./import-history";
 import { persistImport, saveReceipt, startHistory } from "./history";
 import { findShareImport, recordShareImport } from "./imports.svelte";
 import { findLoadout } from "$lib/loadouts.svelte.js";
+import { LOADOUT_PROFILE_FIELDS } from "$lib/loadout-lifecycle";
 import { clone, kindTitle } from "./kind";
 import {
   buildItems,
@@ -139,7 +140,10 @@ export async function exportBundle(
       return result.data;
     },
     fonts: skillDamageFontsFor(set.damage),
-    meta: { ...request.meta, frame: shareFrame(await localLayoutFrame()) },
+    meta: {
+      ...request.meta,
+      frame: shareFrame(await localLayoutFrame(request.loadout.id)),
+    },
     appVersion: SETTINGS.appVersion.state.value,
     locale: getLocale(),
   });
@@ -156,6 +160,9 @@ export type ClipSource = "inline" | "market";
 
 export type OpenedBundle = {
   read: BundleReadResult & { success: true };
+  /** Current game frame and the loadout whose HUD supplied it. */
+  frame: StoredLayoutFrame | null;
+  frameOwner: string;
   /** Positions and sizes already moved onto this machine's layout frame. */
   unpacked: Unpacked;
   clips: ClipSource;
@@ -167,8 +174,7 @@ export type OpenedBundle = {
 /** A market share and its bundle, as its details page opened it. */
 export type OpenedShare = { listing: MarketListing; opened: OpenedBundle };
 
-/** `frame`: this machine's layout frame (`localLayoutFrame()`), which the
- * author's positions are moved onto. */
+/** Open against the current game window until an import target is chosen. */
 export function openBundle(
   text: string,
   clips: ClipSource,
@@ -182,10 +188,45 @@ export function openBundle(
   const relayout = shareRelayout(read.bundle.meta.frame, frame);
   return {
     read,
+    frame,
+    frameOwner: SETTINGS.loadouts.state.activeId,
     unpacked: unpackBundle(read.bundle, relayout?.transform ?? null),
     clips,
     relayout,
   };
+}
+
+/** Always adapt the original bundle. Changing the target must never reuse
+ * coordinates that were already scaled for a different loadout. */
+export function forTargetFrame(
+  opened: OpenedBundle,
+  target: ImportTarget,
+): OpenedBundle {
+  const frame =
+    target.mode === "new"
+      ? opened.frame
+      : (storedLayoutFrame(target.loadoutId) ??
+        (target.loadoutId === opened.frameOwner ? opened.frame : null));
+  if (frame === opened.relayout?.to) return opened;
+  const relayout = shareRelayout(opened.read.bundle.meta.frame, frame);
+  if (!relayout && !opened.relayout) return opened;
+  return {
+    ...opened,
+    relayout,
+    unpacked: unpackBundle(opened.read.bundle, relayout?.transform ?? null),
+  };
+}
+
+/** A profile switch can reuse all the same panel ids under a different owner. */
+export function targetIdentity(target: ImportTarget): string | null {
+  if (target.mode === "new") return "new";
+  const loadout = findLoadout(target.loadoutId);
+  return loadout
+    ? JSON.stringify([
+        loadout.id,
+        ...Object.values(LOADOUT_PROFILE_FIELDS).map((key) => loadout[key]),
+      ])
+    : null;
 }
 
 /** `record`: the earlier import of this share into the target loadout, so
@@ -198,9 +239,11 @@ export function planFor(
   const set = readTargetSet(target);
   if (!set) return null;
   const mode: ImportMode = target.mode;
+  const loadout =
+    target.mode === "merge" ? findLoadout(target.loadoutId) : undefined;
   return planImport(opened.unpacked, set, {
     mode,
-    ...(record ? { pinned: pinnedKeys(record) } : {}),
+    ...(record ? { pinned: pinnedKeys(record, loadout) } : {}),
   });
 }
 
@@ -268,6 +311,7 @@ export async function runImport(
   request: ImportRequest,
 ): Promise<ImportOutcome | null> {
   const { opened, target, selected, useAuthorAudio, record } = request;
+  const identity = targetIdentity(target);
   await startHistory();
   await ensureVoiceCatalog();
   const clipPhraseIds = new Map<string, string>();
@@ -293,6 +337,7 @@ export async function runImport(
     if (clips.size > 0) requestVoiceCatalogRefresh();
   }
 
+  if (!identity || targetIdentity(target) !== identity) return null;
   const plan = planFor(opened, target, record);
   if (!plan) return null;
   if (
@@ -376,8 +421,12 @@ export async function runImport(
     after,
   );
   // Positions now follow this frame; edit mode compares against it.
-  if (opened.relayout && !storedLayoutFrame()) {
-    rememberLayoutFrame(opened.relayout.to);
+  if (
+    opened.relayout &&
+    !storedLayoutFrame(loadout.id) &&
+    writesMovedPlacement(plan, opened.unpacked.moved, taken)
+  ) {
+    rememberLayoutFrame(opened.relayout.to, loadout.id);
   }
   const saved = await persistImport().then(
     () => true,

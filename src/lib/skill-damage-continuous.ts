@@ -10,7 +10,7 @@ import type { SkillDamageCastState, SkillDamageHitState } from "./bindings";
 import type { SkillDamageRow } from "./skill-damage-groups";
 import {
   skillDamageCastPresetSkillId,
-  type SkillDamageGroup,
+  type DamageGroupContent,
 } from "./skill-damage-settings";
 
 export type ContinuousDamageChain = {
@@ -45,7 +45,7 @@ export function advanceContinuousDamage(
   existing: readonly ContinuousDamageChain[],
   hits: readonly SkillDamageHitState[],
   casts: readonly SkillDamageCastState[],
-  groups: readonly SkillDamageGroup[],
+  groups: readonly DamageGroupContent[],
   nowMs: number,
 ): readonly ContinuousDamageChain[] {
   const events = arrivalOrder(hits, casts);
@@ -69,7 +69,7 @@ export function advanceContinuousDamage(
 /** The single row each counted chain shows: its running or settled total. */
 export function continuousDamageRows(
   chains: readonly ContinuousDamageChain[],
-  groups: readonly SkillDamageGroup[],
+  groups: readonly DamageGroupContent[],
   nowMs: number,
 ): SkillDamageRow[] {
   return chains.flatMap((chain): SkillDamageRow[] => {
@@ -105,7 +105,7 @@ export function continuousDamageRows(
 function advanceGroup(
   previous: ContinuousDamageChain | undefined,
   arrivals: readonly WindowEvent[],
-  group: SkillDamageGroup,
+  group: DamageGroupContent,
   nowMs: number,
 ): ContinuousDamageChain | undefined {
   const mode = group.continuousWindowMode;

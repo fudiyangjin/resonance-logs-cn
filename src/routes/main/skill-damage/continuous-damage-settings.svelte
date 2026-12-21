@@ -6,13 +6,13 @@
     SKILL_DAMAGE_DURATION_MS,
     SKILL_DAMAGE_LABEL_SPACING_MAX,
     SKILL_DAMAGE_WINDOW_TIMEOUT_MS,
-    type SkillDamageGroup,
+    type DamageGroupContent,
   } from "$lib/skill-damage-settings";
   import SettingsSwitch from "$lib/components/settings/settings-switch.svelte";
   import SecondsInput from "./seconds-input.svelte";
   import WindowSkillPicker from "./window-skill-picker.svelte";
 
-  let { group }: { group: SkillDamageGroup } = $props();
+  let { group }: { group: DamageGroupContent } = $props();
 
   const animations = [
     { key: "continuousAnimation", label: "skillDamage.continuousAnimation" },
@@ -27,10 +27,7 @@
   <p class="text-muted-foreground text-sm">{t("skillDamage.continuousHint")}</p>
   <label class="flex items-center gap-2 text-sm">
     {t("skillDamage.windowMode")}
-    <select
-      class="p-2"
-      bind:value={group.continuousWindowMode}
-    >
+    <select class="p-2" bind:value={group.continuousWindowMode}>
       <option value="rolling">{t("skillDamage.windowRolling")}</option>
       <option value="skills">{t("skillDamage.windowSkills")}</option>
       <option value="cast">{t("skillDamage.windowCast")}</option>
@@ -64,10 +61,7 @@
   {:else}
     <label class="flex items-center gap-2 text-sm">
       {t("skillDamage.windowPreset")}
-      <select
-        class="p-2"
-        bind:value={group.continuousCastPreset}
-      >
+      <select class="p-2" bind:value={group.continuousCastPreset}>
         <option value="ray">{t("skillDamage.castRay")}</option>
         <option value="infusion">{t("skillDamage.castInfusion")}</option>
       </select>
@@ -93,10 +87,7 @@
     {#each animations as item (item.key)}
       <label class="flex items-center gap-2 text-sm">
         {t(item.label)}
-        <select
-          class="p-2"
-          bind:value={group[item.key]}
-        >
+        <select class="p-2" bind:value={group[item.key]}>
           {#each SKILL_DAMAGE_ANIMATIONS as animation (animation)}
             <option value={animation}>{t(`skillDamage.${animation}`)}</option>
           {/each}
@@ -112,10 +103,7 @@
     <div class="flex flex-wrap gap-4">
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.comboFormat")}
-        <select
-          class="p-2"
-          bind:value={group.comboFormat}
-        >
+        <select class="p-2" bind:value={group.comboFormat}>
           <option value="hit">{t("skillDamage.comboFormatHit")}</option>
           <option value="multiplier">
             {t("skillDamage.comboFormatMultiplier")}
@@ -124,10 +112,7 @@
       </label>
       <label class="flex items-center gap-2 text-sm">
         {t("skillDamage.comboPosition")}
-        <select
-          class="p-2"
-          bind:value={group.comboPosition}
-        >
+        <select class="p-2" bind:value={group.comboPosition}>
           <option value="bottom">{t("skillDamage.comboBottom")}</option>
           <option value="top">{t("skillDamage.comboTop")}</option>
           <option value="right">{t("skillDamage.comboRight")}</option>

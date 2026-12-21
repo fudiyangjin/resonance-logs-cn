@@ -11,7 +11,7 @@
     ensureSkillDamageFonts,
     skillDamageFontFamily,
   } from "$lib/skill-damage-fonts.svelte";
-  import type { SkillDamageGroup } from "$lib/skill-damage-settings";
+  import type { DamageGroupContent } from "$lib/skill-damage-settings";
   import HudPanel from "./HudPanel.svelte";
   import { skillDamageGroupTarget } from "../damage-overlay/damage-layout";
   import { visibleSkillDamageRows } from "../damage-overlay/damage-feed.svelte.js";
@@ -22,6 +22,8 @@
     (activeSkillDamageProfile()?.groups ?? []).filter((group) => group.enabled),
   );
   const rowsByGroup = $derived.by(() => {
+    // A fresh index for this snapshot, never mutated after the derivation.
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity
     const byGroup = new Map<string, DamageRow[]>();
     for (const row of visibleSkillDamageRows()) {
       const rows = byGroup.get(row.groupId);
@@ -35,11 +37,11 @@
   // resolves are reactive, so rows re-render once a font is ready.
   $effect(() => ensureSkillDamageFonts(groups));
 
-  function groupName(group: SkillDamageGroup): string {
+  function groupName(group: DamageGroupContent): string {
     return group.name || t("skillDamage.defaultGroup");
   }
 
-  function rowLabel(group: SkillDamageGroup, row: DamageRow): string {
+  function rowLabel(group: DamageGroupContent, row: DamageRow): string {
     if (row.merged) return groupName(group);
     return (
       group.entries

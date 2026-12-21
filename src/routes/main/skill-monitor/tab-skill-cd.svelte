@@ -14,7 +14,7 @@
     type SkillCdAction,
     type SkillCdGridAction,
     type SkillCdPosition,
-    type SkillCdRegion,
+    type SkillCdContent,
   } from "$lib/skill-cd-layout";
   import SkillCdLayoutEditor from "./skill-cd-layout-editor.svelte";
   import SkillPicker, { type SkillTileState } from "./skill-picker.svelte";
@@ -25,7 +25,7 @@
 
   interface Props {
     profileId: string;
-    skillCdRegions: SkillCdRegion[];
+    skillCdRegions: SkillCdContent[];
     onSkillCdAction: (
       action: SkillCdAction,
       profileId: string,
@@ -81,7 +81,7 @@
     monitoredSkillIds.filter((id) => findResonanceSkill(id) !== undefined),
   );
 
-  function regionLabel(region: SkillCdRegion, index: number): string {
+  function regionLabel(region: SkillCdContent, index: number): string {
     return (
       region.name.trim() ||
       t("skillMonitor.defaults.skillCdRegionName", { index: index + 1 })

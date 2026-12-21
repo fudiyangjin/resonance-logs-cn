@@ -12,12 +12,14 @@ import {
   SKILL_CD_GAP_MAX,
   changeSkillCdSelection,
   createDefaultSkillCdRegion,
-  setSkillCdRegionLayout,
   type SkillCdAction,
   type SkillCdGridAction,
   type SkillCdRegion,
 } from "./skill-cd-layout";
 import { normalizeSkillProfile } from "./skill-monitor-normalize";
+import { skillContent } from "./profile-content";
+import { patchPanel, readPanel } from "./hud-layout/layouts.svelte";
+import { panelKey } from "./hud-layout/model";
 import { isDefaultSkillMonitorProfile } from "./starter-loadout";
 import { parseLoadoutExport } from "./loadout-import";
 import {
@@ -31,7 +33,10 @@ import {
   updateActiveProfile,
 } from "./skill-monitor-profile.svelte.js";
 import { buildMonitorRuntimeSnapshot } from "./runtime-monitor-sync";
-import { reconcileMonitoringState } from "./settings-migrations";
+import {
+  CURRENT_MONITORING_SCHEMA_VERSION,
+  reconcileMonitoringState,
+} from "./settings-migrations";
 
 const R1 = DEFAULT_SKILL_CD_REGION_ID;
 
@@ -58,6 +63,7 @@ vi.mock("./skill-monitor-profile.svelte.js", async (importOriginal) => {
 
 function setup() {
   const state = createDefaultMonitoringSettingsState();
+  state.schemaVersion = CURRENT_MONITORING_SCHEMA_VERSION;
   const skill = state.skillMonitor.profiles[0]!;
   skill.enabled = true;
   skill.monitoredSkillIds = [1420, 1421];
@@ -72,6 +78,7 @@ function setup() {
       },
     },
   ];
+
   state.loadouts = {
     ...state.loadouts,
     activeId: "layout-test",
@@ -90,6 +97,7 @@ function setup() {
     ],
   };
   Object.assign(SETTINGS.monitoring.state, state);
+  SETTINGS.skillMonitor.state.profiles = [skillContent(skill)];
 }
 
 function edit(action: SkillCdAction) {
@@ -119,13 +127,10 @@ function splitIntoTwoRegions() {
   edit({ kind: "renameRegion", regionId: "fantasy", name: "幻想" });
   editGrid({ kind: "toggle", skillId: 1421 }, "fantasy");
   editGrid({ kind: "gap", gap: 0 }, "fantasy");
-  updateActiveProfile((profile) => ({
-    ...profile,
-    skillCdRegions: setSkillCdRegionLayout(profile, "fantasy", {
-      position: { x: 320, y: 180 },
-      scale: 1.3,
-    }),
-  }));
+  patchPanel("game:skillCd:fantasy", {
+    position: { x: 320, y: 180 },
+    scale: 1.3,
+  });
 }
 
 describe("skill CD profile integration", () => {
@@ -161,10 +166,15 @@ describe("skill CD profile integration", () => {
     splitIntoTwoRegions();
     const expected = regions();
     expect(expected.map((region) => region.id)).toEqual([R1, "fantasy"]);
-    expect(expected[1]).toMatchObject({
-      name: "幻想",
+    const layout = {
       position: { x: 320, y: 180 },
       scale: 1.3,
+    };
+    expect(readPanel("game:skillCd:fantasy")).toEqual(layout);
+    expect(expected[1]).not.toHaveProperty("position");
+    expect(expected[1]).not.toHaveProperty("scale");
+    expect(expected[1]).toMatchObject({
+      name: "幻想",
       gap: 0,
       positions: { 1421: { row: 0, column: 0 } },
     });
@@ -172,21 +182,31 @@ describe("skill CD profile integration", () => {
       JSON.parse(JSON.stringify(SETTINGS.monitoring.state)),
     );
     expect(reloaded.skillMonitor.profiles[0]!.skillCdRegions).toEqual(expected);
+    const owner = reloaded.loadouts.items[0]!;
+    const key = panelKey(owner, "game:skillCd:fantasy");
+    expect(reloaded.loadouts.layoutsById[owner.id]?.panels[key]).toEqual(
+      layout,
+    );
     const exported = exportLoadout("layout-test")!;
     const parsed = parseLoadoutExport(JSON.parse(JSON.stringify(exported)));
     expect(parsed.success).toBe(true);
     if (!parsed.success) throw new Error(parsed.issues.join("\n"));
-    expect(parsed.output.skillProfile.skillCdRegions).toEqual(expected);
+    expect(parsed.output.skillProfile.skillCdRegions).toEqual([
+      { ...expected[0], position: { x: 40, y: 40 }, scale: 1 },
+      { ...expected[1], ...layout },
+    ]);
     expect(parsed.output.skillProfile).not.toHaveProperty("skillCdLayout");
     const id = importLoadout(parsed.output);
     switchLoadout(id);
     expect(regions()).toEqual(expected);
+    expect(readPanel("game:skillCd:fantasy")).toEqual(layout);
     expect(activeProfile()!.monitoredSkillIds).toEqual([1420, 1421]);
     switchLoadout("layout-test");
     expect(regions()).toEqual(expected);
   });
 
   it("converts and drops a legacy layout identically across repeated reconciles", () => {
+    SETTINGS.monitoring.state.schemaVersion = 14;
     const profile = SETTINGS.monitoring.state.skillMonitor.profiles[0]!;
     delete profile.skillCdRegions;
     profile.skillCdLayout = {
@@ -202,7 +222,9 @@ describe("skill CD profile integration", () => {
     expect(converted).not.toHaveProperty("skillCdLayout");
     expect(converted!.skillCdRegions).toEqual([
       {
-        ...createDefaultSkillCdRegion(),
+        id: R1,
+        name: "",
+        gap: DEFAULT_SKILL_CD_GAP,
         rows: 3,
         columns: 4,
         positions: {
@@ -212,6 +234,25 @@ describe("skill CD profile integration", () => {
       },
     ]);
     expect(twice.skillMonitor.profiles).toEqual(once.skillMonitor.profiles);
+  });
+
+  it("removes a region from linked layouts but keeps its independent copy", () => {
+    splitIntoTwoRegions();
+    const panel = "game:skillCd:fantasy";
+    const owner = SETTINGS.loadouts.state.items[0]!;
+    const copy = duplicateLoadout(owner.id)!;
+    SETTINGS.loadouts.state.items.push({ ...owner, id: "linked" });
+    patchPanel(panel, { scale: 2 }, "linked");
+    expect(readPanel(panel, "linked")).toEqual({ scale: 2 });
+    expect(readPanel(panel, copy)).toEqual(readPanel(panel, owner.id));
+
+    edit({ kind: "removeRegion", regionId: "fantasy" });
+    expect(readPanel(panel, owner.id)).toEqual({});
+    expect(readPanel(panel, "linked")).toEqual({});
+    expect(readPanel(panel, copy)).toEqual({
+      position: { x: 320, y: 180 },
+      scale: 1.3,
+    });
   });
 
   it("copies regions without sharing nested coordinates", () => {
@@ -281,14 +322,17 @@ describe("skill CD profile integration", () => {
     );
   });
 
-  it("does not treat a moved region as an untouched starter", () => {
-    const profile = createDefaultSkillMonitorProfile();
-    profile.skillCdRegions = setSkillCdRegionLayout(profile, R1, {
+  it("protects a starter after moving a region without editing its shared grid", () => {
+    const owner = SETTINGS.loadouts.state.items[0]!;
+    owner.starterPlaceholder = true;
+    const regions = activeProfile()!.skillCdRegions;
+    patchPanel("game:skillCd:" + R1, { position: { x: 999, y: 40 }, scale: 2 });
+    expect(readPanel("game:skillCd:" + R1)).toEqual({
       position: { x: 999, y: 40 },
+      scale: 2,
     });
-    expect(isDefaultSkillMonitorProfile(normalizeSkillProfile(profile))).toBe(
-      false,
-    );
+    expect(activeProfile()!.skillCdRegions).toBe(regions);
+    expect(owner.starterPlaceholder).toBe(false);
   });
 
   it("keeps backend snapshots identical for layout-only and cross-region edits", () => {
@@ -323,6 +367,7 @@ describe("skill CD profile integration", () => {
     editGrid({ kind: "toggle", skillId: 1421 });
     expect(buildMonitorRuntimeSnapshot()).toEqual(before);
     edit({ kind: "removeRegion", regionId: "fantasy" });
+    expect(readPanel("game:skillCd:fantasy")).toEqual({});
     expect(buildMonitorRuntimeSnapshot()).toEqual(before);
   });
 

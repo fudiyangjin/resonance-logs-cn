@@ -4,9 +4,13 @@
  * rules that lose their subject go with the write
  * (`profile-associations.ts`).
  */
+import type {
+  CustomPanelContent,
+  SkillProfileContent,
+} from "$lib/profile-content";
 import {
   canShowCounterRings,
-  ensureCustomPanelGroups,
+  ensureCustomPanelContent,
 } from "./custom-panel-utils";
 import {
   getHudColorScheme,
@@ -15,11 +19,9 @@ import {
 } from "./hud-color-schemes";
 import { moveWhere } from "./list-ops";
 import {
-  createDefaultCustomPanelGroup,
-  type CustomPanelGroup,
+  createDefaultCustomPanelContent,
   type CustomPanelGroupKind,
   type InlineBuffEntry,
-  type SkillMonitorProfile,
 } from "./settings-store";
 import { ensureUserCounterRules } from "./skill-mappings";
 import {
@@ -33,15 +35,15 @@ import {
   type CounterRuleDefinition,
 } from "./user-counter-rules";
 
-type Profile = SkillMonitorProfile;
+type Profile = SkillProfileContent;
 export type PanelEntrySource = Pick<
   InlineBuffEntry,
   "sourceType" | "sourceId" | "counterSlotId"
 >;
 
-/** Edits work on fresh groups and entries from ensureCustomPanelGroups.
+/** Edits work on fresh groups and entries from ensureCustomPanelContent.
  * Writing them replaces the legacy flat entry list for good. */
-function withGroups(profile: Profile, groups: CustomPanelGroup[]): Profile {
+function withGroups(profile: Profile, groups: CustomPanelContent[]): Profile {
   return {
     ...profile,
     customPanelGroups: groups,
@@ -61,9 +63,9 @@ function sameSource(entry: InlineBuffEntry, source: PanelEntrySource) {
 /** The panel already showing `source`: a buff or counter slot sits in at
  * most one panel. */
 export function findPanelOf(
-  groups: readonly CustomPanelGroup[],
+  groups: readonly CustomPanelContent[],
   source: PanelEntrySource,
-): CustomPanelGroup | null {
+): CustomPanelContent | null {
   return (
     groups.find(
       (group) =>
@@ -73,17 +75,17 @@ export function findPanelOf(
   );
 }
 
-export function hasFactorPanel(groups: readonly CustomPanelGroup[]): boolean {
+export function hasFactorPanel(groups: readonly CustomPanelContent[]): boolean {
   return groups.some((group) => group.kind === "seasonCultivateFactor");
 }
 
 /** A new panel in the color scheme the other panels follow. */
 function newPanel(
   profile: Profile,
-  groups: CustomPanelGroup[],
+  groups: CustomPanelContent[],
   kind: CustomPanelGroupKind,
-): CustomPanelGroup {
-  const group = createDefaultCustomPanelGroup("", groups.length + 1, kind);
+): CustomPanelContent {
+  const group = createDefaultCustomPanelContent("", groups.length + 1, kind);
   const scheme = getHudColorScheme(
     inferSkillSchemeId({
       textBuffPanelStyle: ensureTextBuffPanelStyle(profile),
@@ -102,7 +104,7 @@ export function addCustomPanelGroup(
   profile: Profile,
   kind: CustomPanelGroupKind,
 ): Profile {
-  const groups = ensureCustomPanelGroups(profile);
+  const groups = ensureCustomPanelContent(profile);
   if (kind === "seasonCultivateFactor" && hasFactorPanel(groups)) {
     return profile;
   }
@@ -115,7 +117,7 @@ export function removeCustomPanelGroup(
 ): Profile {
   return withGroups(
     profile,
-    ensureCustomPanelGroups(profile).filter((group) => group.id !== groupId),
+    ensureCustomPanelContent(profile).filter((group) => group.id !== groupId),
   );
 }
 
@@ -124,10 +126,13 @@ export function patchCustomPanelGroup(
   profile: Profile,
   groupId: string,
   patch: Partial<
-    Pick<CustomPanelGroup, "name" | "style" | "hideZeroCounters" | "appearance">
+    Pick<
+      CustomPanelContent,
+      "name" | "style" | "hideZeroCounters" | "appearance"
+    >
   >,
 ): Profile {
-  const groups = ensureCustomPanelGroups(profile);
+  const groups = ensureCustomPanelContent(profile);
   const group = groups.find((item) => item.id === groupId);
   if (!group || (patch.appearance === "ring" && !canShowCounterRings(group)))
     return profile;
@@ -140,7 +145,7 @@ function mapEntries(
   groupId: string,
   update: (entries: InlineBuffEntry[]) => InlineBuffEntry[],
 ): Profile {
-  const groups = ensureCustomPanelGroups(profile);
+  const groups = ensureCustomPanelContent(profile);
   const group = groups.find((item) => item.id === groupId);
   if (group?.kind !== "manual") return profile;
   group.entries = update(group.entries);
@@ -154,7 +159,7 @@ export function addCustomPanelEntry(
   source: PanelEntrySource,
   label: string,
 ): Profile {
-  const groups = ensureCustomPanelGroups(profile);
+  const groups = ensureCustomPanelContent(profile);
   const group = groups.find((item) => item.id === groupId);
   if (
     group?.kind !== "manual" ||
@@ -218,7 +223,7 @@ export function moveCounterToPanel(
   toGroupId: string | null,
 ): Profile {
   if (fromGroupId === toGroupId) return profile;
-  const groups = ensureCustomPanelGroups(profile);
+  const groups = ensureCustomPanelContent(profile);
   const source = groups.find((group) => group.id === fromGroupId);
   const entry = source?.entries.find((item) => item.id === entryId);
   if (!source || entry?.sourceType !== "counter") return profile;

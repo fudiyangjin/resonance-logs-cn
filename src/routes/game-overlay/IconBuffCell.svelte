@@ -4,7 +4,7 @@
     hudTemporalAlert,
     hudTemporalRemainingMs,
   } from "$lib/hud-temporal.svelte.js";
-  import { panelIconSize } from "../hud-overlay/hud-panel-context";
+  import { hudPanelContext } from "../hud-overlay/hud-panel-context";
   import { iconBuffCellWidth, iconBuffTimeFontSize } from "./icon-buff-metrics";
   import type { IconBuffDisplay } from "./overlay-types";
   import { overlayNow } from "./overlay-clock.svelte.js";
@@ -12,13 +12,11 @@
 
   let {
     buff,
-    iconSize,
     showName = true,
     showTime = true,
     showLayer = true,
   }: {
     buff: IconBuffDisplay;
-    iconSize: number;
     showName?: boolean;
     showTime?: boolean;
     showLayer?: boolean;
@@ -26,9 +24,7 @@
 
   const temporalNow = $derived(buff.temporal ? overlayNow() : 0);
   const alert = $derived(
-    buff.temporal
-      ? hudTemporalAlert(buff.temporal, temporalNow)
-      : buff.alert,
+    buff.temporal ? hudTemporalAlert(buff.temporal, temporalNow) : buff.alert,
   );
   const timeText = $derived(
     buff.temporal
@@ -37,9 +33,8 @@
   );
 
   const icon = $derived({ src: buff.iconSrc, fallbackSrc: buff.fallbackSrc });
-  // A single icon panel being resized in the layout editor previews here.
-  const size = panelIconSize(() => iconSize);
-  const cellWidth = $derived(iconBuffCellWidth(size.value));
+  const panel = hudPanelContext();
+  const cellWidth = $derived(iconBuffCellWidth(panel.iconSize));
 </script>
 
 <div
@@ -65,8 +60,8 @@
 
   <div
     class="buff-icon-wrap"
-    style:width={`${size.value}px`}
-    style:height={`${size.value}px`}
+    style:width={`${panel.iconSize}px`}
+    style:height={`${panel.iconSize}px`}
   >
     <HudIconImage {icon} alt={buff.name} />
 
@@ -78,7 +73,7 @@
   {#if showTime}
     <div
       class="buff-time"
-      style:font-size={`${iconBuffTimeFontSize(size.value)}px`}
+      style:font-size={`${iconBuffTimeFontSize(panel.iconSize)}px`}
       style:color={alert?.highlightColor}
     >
       {timeText}

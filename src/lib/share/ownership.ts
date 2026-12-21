@@ -6,16 +6,42 @@
  * fall out of exports. Singleton kinds (styles, switches, layout) take their
  * field list from these tables.
  */
-import type {
-  LiveMeterProfileData,
-  MonsterMonitorProfileData,
-  SkillMonitorProfile,
-} from "$lib/settings-store";
-import type { SkillDamageProfileData } from "$lib/skill-damage-settings";
+import type { PortableProfiles } from "./profile-contract";
 import type { KindId } from "./types";
 
 /** `meta`: carried by the bundle itself; `legacy`: normalized away. */
 export type FieldOwner = KindId | "meta" | "legacy";
+
+/** Format 1 also carries these appearance fields inside layout.skill.
+ * Retain that copy for older readers. Only skill.style applies them. */
+export const PANEL_ATTR_STYLE_FIELDS = [
+  "panelAttrFontSize",
+  "panelAttrGap",
+  "panelAttrColumnGap",
+  "panelAttrTextStyle",
+] as const;
+
+export function withLegacyPanelStyle(style: unknown, layout: unknown) {
+  if (
+    !style ||
+    typeof style !== "object" ||
+    "overlaySizes" in style ||
+    !layout ||
+    typeof layout !== "object" ||
+    !("overlaySizes" in layout)
+  )
+    return style;
+  const sizes = layout.overlaySizes;
+  if (!sizes || typeof sizes !== "object") return style;
+  return {
+    ...style,
+    overlaySizes: Object.fromEntries(
+      PANEL_ATTR_STYLE_FIELDS.filter((key) => Object.hasOwn(sizes, key)).map(
+        (key) => [key, (sizes as Record<string, unknown>)[key]],
+      ),
+    ),
+  };
+}
 
 export const SKILL_FIELD_OWNER = {
   name: "meta",
@@ -53,7 +79,7 @@ export const SKILL_FIELD_OWNER = {
   overlayTextStyle: "skill.style",
   overlayPositions: "layout.skill",
   overlaySizes: "layout.skill",
-} as const satisfies Record<keyof Omit<SkillMonitorProfile, "id">, FieldOwner>;
+} as const satisfies Record<keyof PortableProfiles["skill"], FieldOwner>;
 
 export const MONSTER_FIELD_OWNER = {
   enabled: "monster.options",
@@ -101,7 +127,7 @@ export const MONSTER_FIELD_OWNER = {
   hudTextStyle: "monster.style",
   overlayPositions: "layout.monster",
   overlaySizes: "layout.monster",
-} as const satisfies Record<keyof MonsterMonitorProfileData, FieldOwner>;
+} as const satisfies Record<keyof PortableProfiles["monster"], FieldOwner>;
 
 export const LIVE_FIELD_OWNER = {
   challengeWatch: "challenge.group",
@@ -120,14 +146,14 @@ export const LIVE_FIELD_OWNER = {
   headerCustomization: "dps.appearance",
   general: "dps.general",
   history: "dps.general",
-} as const satisfies Record<keyof LiveMeterProfileData, FieldOwner>;
+} as const satisfies Record<keyof PortableProfiles["live"], FieldOwner>;
 
 export const DAMAGE_FIELD_OWNER = {
   name: "meta",
   enabled: "damage.options",
   autoHideInDailyScenes: "damage.options",
   groups: "damage.group",
-} as const satisfies Record<keyof SkillDamageProfileData, FieldOwner>;
+} as const satisfies Record<keyof PortableProfiles["damage"], FieldOwner>;
 
 export function fieldsOwnedBy(
   table: Readonly<Record<string, FieldOwner>>,

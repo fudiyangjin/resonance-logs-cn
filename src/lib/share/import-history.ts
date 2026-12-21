@@ -1,10 +1,18 @@
 /** Import receipts and the pure undo planner. Only real stored differences are
  * persisted. Item refs add the user-facing names and dependency information. */
-import { clone, keyIndex, withoutPlacement, type AnyItemKind } from "./kind";
+import {
+  clone,
+  keyIndex,
+  withoutPlacement,
+  withoutTopLevelPlacement,
+  type AnyItemKind,
+} from "./kind";
 import { itemHash } from "./market";
 import { kindOf } from "./registry";
+import { PANEL_ATTR_STYLE_FIELDS } from "./ownership";
 import {
   differences,
+  resourceContainer,
   reverseChange,
   type Change,
   type Path,
@@ -32,6 +40,8 @@ type Entry = {
 };
 
 export type ImportReceipt = {
+  /** Older receipts hashed panel width as part of the shared content. */
+  fingerprintVersion?: 2;
   id: string;
   time: number;
   title: string;
@@ -120,16 +130,29 @@ class PathIndex {
   }
 }
 
-const panelKinds = new Set([
-  "skill.cdRegion",
-  "buff.group",
-  "panel.custom",
-  "monster.buffPanel",
-  "damage.group",
-]);
-function fingerprints(kind: AnyItemKind, set: ProfileSet, key: string) {
+const panelPrefixes: Partial<Record<ItemRef["kind"], string>> = {
+  "skill.cdRegion": "game:skillCd:",
+  "buff.monitor": "game:buff:",
+  "buff.group": "game:buffGroup:",
+  "panel.custom": "game:customPanel:",
+  "monster.buffPanel": "monster:buff:",
+  "damage.group": "damage:",
+};
+
+export function panelTarget(ref: ItemRef) {
+  const prefix = panelPrefixes[ref.kind];
+  return prefix && prefix + ref.key;
+}
+
+function fingerprints(
+  kind: AnyItemKind,
+  set: ProfileSet,
+  key: string,
+  legacy = false,
+) {
   const data = kind.extract(set, key);
-  let content = withoutPlacement(kind, data);
+  const strip = legacy ? withoutTopLevelPlacement : withoutPlacement;
+  let content = strip(kind, data);
   // Rank changes caused by adding a neighbour do not edit a monitor.
   if (content && typeof content === "object" && !Array.isArray(content)) {
     const fields = { ...(content as Record<string, unknown>) };
@@ -142,8 +165,18 @@ function fingerprints(kind: AnyItemKind, set: ProfileSet, key: string) {
     .map((k) => data[k]);
   if (kind.id === "monster.buffPanel") {
     placement = [kindOf("layout.monsterBuffPanel")!.extract(set, key)];
-    content = [content, kindOf("monster.buffPanelStyle")!.extract(set, key)];
+    const style = kindOf("monster.buffPanelStyle")!;
+    const values = style.extract(set, key);
+    if (!legacy && values.rowWidth !== undefined)
+      placement.push(values.rowWidth);
+    content = [content, strip(style, values)];
   }
+  if (
+    !legacy &&
+    kind.id === "panel.custom" &&
+    data.style.rowWidth !== undefined
+  )
+    placement.push(data.style.rowWidth);
   return { content: itemHash(content), placement: itemHash(placement) };
 }
 
@@ -192,16 +225,67 @@ export function receiptData(
       if (member.deps.includes(refId(entry.ref)))
         entry.deps.push(refId(member.ref));
   }
-  return { entries, writes };
+  return { entries, writes, fingerprintVersion: 2 as const };
 }
 
 function scope(target: Loadout, part: Part) {
   return part === "globals" ? "globals" : target[LOADOUT_PROFILE_FIELDS[part]];
 }
+
+/** Pre-split receipts recorded a resource's first override as one object. */
+function receiptWrites(receipt: ImportReceipt): Write[] {
+  if (receipt.fingerprintVersion) return receipt.writes;
+  return receipt.writes.flatMap((write) =>
+    !write.emptyContainer && resourceContainer(write.path)
+      ? differences(write.before, write.after, write.path).map((change) => ({
+          ...change,
+          owners: write.owners,
+        }))
+      : [write],
+  );
+}
+
+/** A single layout row can contain both fixed panels and groups whose keys
+ * belong to a particular profile binding. Use the same scope for undo and
+ * for deciding which newer imports conflict. */
+function writeScope({ path }: Change): "profile" | "loadout" | "binding" {
+  const [domain, key, entry, field] = path;
+  if (domain === "damage")
+    return key === "groups" && field === "layout" ? "binding" : "profile";
+  if (domain !== "skill" && domain !== "monster") return "profile";
+  if (key === "overlayPositions" || key === "overlaySizes") {
+    if (PANEL_ATTR_STYLE_FIELDS.some((name) => name === entry))
+      return "profile";
+    return entry === "iconBuffPositions" ||
+      entry === "categoryIconPositions" ||
+      entry === "iconBuffSizes" ||
+      entry === "categoryIconSizes"
+      ? "binding"
+      : "loadout";
+  }
+  if (path.at(-1) === "rowWidth")
+    return typeof entry === "object" ? "binding" : "loadout";
+  if (path.includes("nudge")) return "loadout";
+  if (key === "individualMonitorAllGroup")
+    return entry === "position" || entry === "iconSize" ? "loadout" : "profile";
+  if (field !== "position" && field !== "scale" && field !== "iconSize")
+    return "profile";
+  return [
+    "resourceSectionLayouts",
+    "customPanelGroups",
+    "skillCdRegions",
+    "buffGroups",
+    "monsterBuffPanels",
+  ].includes(String(key))
+    ? "binding"
+    : "profile";
+}
+
 export function itemAddress(target: Loadout, ref: ItemRef) {
   const part =
     ref.kind === "buff.composite" ? "globals" : kindOf(ref.kind)!.domain;
-  return JSON.stringify([scope(target, part), refId(ref)]);
+  const owner = kindOf(ref.kind)?.category === "layout" ? target.id : null;
+  return JSON.stringify([scope(target, part), owner, refId(ref)]);
 }
 
 export function blockingImports(
@@ -209,12 +293,18 @@ export function blockingImports(
   newer: readonly ImportReceipt[],
 ) {
   const index = new PathIndex();
-  const address = (target: Loadout, change: Write): Path => [
-    scope(target, change.path[0] as Part),
-    ...change.path,
-    ...(change.point ? ["$point"] : []),
-  ];
-  for (const change of receipt.writes)
+  const address = (target: Loadout, change: Write): Path => {
+    const owner = writeScope(change);
+    return [
+      JSON.stringify([
+        owner === "loadout" ? null : scope(target, change.path[0] as Part),
+        owner === "profile" ? null : target.id,
+      ]),
+      ...change.path,
+      ...(change.point ? ["$point"] : []),
+    ];
+  };
+  for (const change of receiptWrites(receipt))
     if (!change.emptyContainer)
       index.add(address(receipt.target, change), "write");
   const made = new Set(
@@ -233,7 +323,7 @@ export function blockingImports(
       )
         return true;
       return (
-        other.writes.some(
+        receiptWrites(other).some(
           (change) =>
             !change.emptyContainer &&
             index.owners(address(other.target, change)).length > 0,
@@ -310,6 +400,8 @@ export function planUndo(
   available: Set<Part>,
   external: Set<string>,
   removeMoved: boolean,
+  loadout: Loadout | null = receipt.target,
+  movedElsewhere: ReadonlySet<string> = new Set(),
 ) {
   const draft = clone(current);
   const keys = keyIndex(current);
@@ -325,12 +417,17 @@ export function planUndo(
       keep.add(id);
       continue;
     }
-    const now = fingerprints(kind, current, entry.ref.key);
+    const now = fingerprints(
+      kind,
+      current,
+      entry.ref.key,
+      !receipt.fingerprintVersion,
+    );
     if (
       entry.added &&
-      panelKinds.has(kind.id) &&
       now.content === entry.content &&
-      now.placement !== entry.placement
+      (movedElsewhere.has(id) ||
+        (panelTarget(entry.ref) && now.placement !== entry.placement))
     ) {
       moved.add(id);
       if (removeMoved) forced.add(id);
@@ -346,8 +443,17 @@ export function planUndo(
       if (keep.has(refId(e.ref))) for (const dep of e.deps) keep.add(dep);
   } while (count !== keep.size);
   const keptChanges: Write[] = [];
-  for (const change of [...receipt.writes].reverse()) {
-    if (!available.has(change.path[0] as Part)) continue;
+  for (const change of [...receiptWrites(receipt)].reverse()) {
+    const part = change.path[0] as Part;
+    const owner = writeScope(change);
+    if (owner !== "loadout" && !available.has(part)) continue;
+    if (owner !== "profile" && !loadout) continue;
+    if (
+      owner === "binding" &&
+      loadout &&
+      scope(loadout, part) !== scope(receipt.target, part)
+    )
+      continue;
     if (
       change.owners.some((k) => keep.has(k)) ||
       !reverseChange(

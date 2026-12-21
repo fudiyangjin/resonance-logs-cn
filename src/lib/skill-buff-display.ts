@@ -1,3 +1,7 @@
+import type {
+  SkillProfileContent,
+  BuffGroupContent,
+} from "$lib/profile-content";
 /**
  * @file Edits of how a skill-monitor profile shows buffs as icons: the
  * individual picks and categories, the catch-all grid, the buff groups and
@@ -10,21 +14,13 @@ import {
   type BuffCategoryKey,
 } from "$lib/config/buff-name-table";
 import { toggle, unique } from "$lib/list-ops";
-import {
-  createDefaultBuffGroup,
-  type BuffGroup,
-  type SkillMonitorProfile,
-} from "$lib/settings-store";
-import {
-  ensureBuffGroup,
-  ensureBuffGroups,
-  ensureIndividualMonitorAllGroup,
-} from "$lib/skill-monitor-normalize";
+import { createDefaultBuffContent } from "$lib/settings-store";
+import { buffGroupContent } from "$lib/skill-monitor-normalize";
 
-type Profile = SkillMonitorProfile;
+type Profile = SkillProfileContent;
 export type BuffGroupLayout = Omit<
-  BuffGroup,
-  "id" | "name" | "buffIds" | "monitorAll" | "position"
+  BuffGroupContent,
+  "id" | "name" | "buffIds" | "monitorAll"
 >;
 
 export function toggleIconBuff(profile: Profile, buffId: number): Profile {
@@ -60,15 +56,14 @@ export function togglePinnedBuff(profile: Profile, buffId: number): Profile {
   };
 }
 
-/** Turns the grid of "every other buff" (individual mode) on or off. Off
- * forgets its layout. */
+/** Turns the grid of "every other buff" (individual mode) on or off. The fixed panel keeps its placement in each loadout. */
 export function setIconCatchAll(profile: Profile, on: boolean): Profile {
   if (!on) return { ...profile, individualMonitorAllGroup: null };
-  if (ensureIndividualMonitorAllGroup(profile)) return profile;
+  if (profile.individualMonitorAllGroup) return profile;
   return {
     ...profile,
     individualMonitorAllGroup: {
-      ...createDefaultBuffGroup("", 1),
+      ...createDefaultBuffContent("", 1),
       monitorAll: true,
     },
   };
@@ -78,12 +73,12 @@ export function patchIconCatchAll(
   profile: Profile,
   patch: Partial<BuffGroupLayout>,
 ): Profile {
-  const group = ensureIndividualMonitorAllGroup(profile);
+  const group = profile.individualMonitorAllGroup;
   if (!group) return profile;
   return {
     ...profile,
     individualMonitorAllGroup: {
-      ...ensureBuffGroup({ ...group, ...patch }, 0),
+      ...buffGroupContent({ ...group, ...patch }, 0),
       monitorAll: true,
     },
   };
@@ -92,37 +87,35 @@ export function patchIconCatchAll(
 function mapGroup(
   profile: Profile,
   groupId: string,
-  update: (group: BuffGroup) => BuffGroup,
+  update: (group: BuffGroupContent) => BuffGroupContent,
 ): Profile {
   return {
     ...profile,
-    buffGroups: ensureBuffGroups(profile).map((group, index) =>
-      group.id === groupId ? ensureBuffGroup(update(group), index) : group,
+    buffGroups: profile.buffGroups.map((group, index) =>
+      group.id === groupId ? buffGroupContent(update(group), index) : group,
     ),
   };
 }
 
 export function addBuffGroup(profile: Profile): Profile {
-  const groups = ensureBuffGroups(profile);
+  const groups = profile.buffGroups;
   return {
     ...profile,
-    buffGroups: [...groups, createDefaultBuffGroup("", groups.length + 1)],
+    buffGroups: [...groups, createDefaultBuffContent("", groups.length + 1)],
   };
 }
 
 export function removeBuffGroup(profile: Profile, groupId: string): Profile {
   return {
     ...profile,
-    buffGroups: ensureBuffGroups(profile).filter(
-      (group) => group.id !== groupId,
-    ),
+    buffGroups: profile.buffGroups.filter((group) => group.id !== groupId),
   };
 }
 
 export function patchBuffGroup(
   profile: Profile,
   groupId: string,
-  patch: Partial<Omit<BuffGroup, "id">>,
+  patch: Partial<Omit<BuffGroupContent, "id">>,
 ): Profile {
   return mapGroup(profile, groupId, (group) => ({ ...group, ...patch }));
 }
@@ -140,7 +133,7 @@ export function toggleBuffInGroup(
 
 /** Whether every buff of `category` sits in `group`. */
 export function groupHasCategory(
-  group: BuffGroup,
+  group: BuffGroupContent,
   category: BuffCategoryKey,
 ): boolean {
   const ids = getBuffIdsByCategory(category);

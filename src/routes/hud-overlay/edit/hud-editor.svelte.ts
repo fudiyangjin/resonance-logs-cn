@@ -6,7 +6,7 @@
  * written once when a gesture ends, and only when the rounded value actually
  * changed. Panels snap and are picked by what they draw (their ink) and stay
  * on the monitor by their box, since tightly packed boxes overlap.
- * In single-screen mode moving the whole layout offsets all profiles.
+ * A background drag moves this loadout's panels on the starting screen.
  * Following the game window moves and scales
  * it with the same transform an imported share's layout goes through.
  * Keyboard nudges are merged and written after a short pause. The geometry and
@@ -14,7 +14,7 @@
  * unit tested; this class only holds the state between pointer events.
  */
 import { tick } from "svelte";
-import { SvelteMap } from "svelte/reactivity";
+import { layoutOwner } from "$lib/hud-layout/layouts.svelte";
 import { commands } from "$lib/bindings";
 import { HUD_DOMAINS, type HudDomain } from "$lib/hud-domain";
 import { isHudDomainEnabled } from "$lib/hud-domain-rules.svelte";
@@ -26,25 +26,27 @@ import {
 import {
   frameTransform,
   gameRectOnMonitor,
-  offsetTransform,
   type FramePanel,
-  type LayoutTransform,
 } from "$lib/hud-layout/transform";
-import { applyHudLayoutTransform } from "$lib/hud-layout/walk";
+import {
+  membersOnScreen,
+  moveMembers,
+  followWindow,
+  type MoveMember,
+} from "../panel-list";
 import {
   clampValue,
   intersectRects,
   isMostlyOutside,
   panelGrip,
   resizeRatio,
-  roundPoint,
   shiftIntoArea,
   translateRect,
   unionRects,
   type Point,
   type Rect,
 } from "../hud-geometry";
-import { pinUnplacedIcons } from "../../game-overlay/game-layout-targets";
+
 import {
   hudPanelUnder,
   hudPanels,
@@ -165,7 +167,8 @@ type MoveAllGesture = {
    * them showed stays on the monitor. */
   start: DragStart;
   screen: HudScreen;
-  members: Map<string, { target: HudLayoutTarget; position: Point }> | null;
+  members: ReadonlyMap<string, MoveMember>;
+  loadoutId: string;
   lines: SnapLine[];
   started: boolean;
 };
@@ -217,7 +220,7 @@ class HudEditor {
 
   previewFor(id: string): HudPanelPreview | null {
     const offset = this.groupOffset;
-    if (offset && this.#moveAll?.members?.has(id)) {
+    if (offset && this.#moveAll?.members.has(id)) {
       return { dx: offset.x, dy: offset.y, ratio: 1, size: null };
     }
     const preview = this.#preview;
@@ -327,24 +330,44 @@ class HudEditor {
     this.flushNudge();
     const screen = pointerScreen(event);
     if (!screen) return;
-    const members = hudViewport.multiScreen
-      ? new SvelteMap<string, { target: HudLayoutTarget; position: Point }>()
-      : null;
-    const entries = members
-      ? [...hudPanels().values()].filter(({ target }) => {
-          const placement = panelPlacement(target);
-          if (
-            placement.screen !== screen ||
-            (target.attached && !placement.secondary)
-          )
-            return false;
-          members.set(target.id, { target, position: placement.position });
-          return true;
-        })
-      : this.#movablePanels();
-    const box = unionRects(entries.map((entry) => panelBox(entry.element)));
-    const ink = unionRects(entries.map((entry) => inkBox(entry.element)));
-    if (!box || !ink) return;
+    const owner = layoutOwner();
+    if (!owner) return;
+    const members = membersOnScreen(screen);
+    const keep: Rect[] = [];
+    const inkBoxes: Rect[] = [];
+    for (const [id, member] of members) {
+      // The resource root drives inherited positions but has no visible box.
+      if (id === "game:resourceGroup") continue;
+      const mounted = hudPanels().get(id);
+      if (mounted) {
+        const visible = intersectRects(
+          panelBox(mounted.element),
+          screen.canvas,
+        );
+        if (visible) keep.push(visible);
+        inkBoxes.push(inkBox(mounted.element));
+      } else {
+        const { x, y } = member.position;
+        const anchor = {
+          left: x,
+          top: y - (member.anchor === "bottom" ? 1 : 0),
+          width: 1,
+          height: 1,
+        };
+        const visible = intersectRects(anchor, screen.canvas);
+        if (visible) keep.push(visible);
+      }
+    }
+    if (!members.size) return;
+    // With every anchor off screen there is no visible area to protect.
+    // Let the pointer pull the group back into view.
+    const box = unionRects(keep) ?? {
+      left: event.clientX / hudViewport.zoom,
+      top: event.clientY / hudViewport.zoom,
+      width: 1,
+      height: 1,
+    };
+    const ink = unionRects(inkBoxes) ?? box;
     event.preventDefault();
     const element = document.documentElement;
     element.setPointerCapture(event.pointerId);
@@ -356,11 +379,12 @@ class HudEditor {
       element,
       screen,
       members,
+      loadoutId: owner.id,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       start: {
-        keep: intersectRects(box, screen.canvas) ?? panelGrip(box),
+        keep: box,
         ink,
       },
       lines,
@@ -379,7 +403,9 @@ class HudEditor {
     this.gameChanged = null;
     const transform = frameTransform(change.from, change.to);
     if (transform) {
-      this.#transformEverything(transform);
+      this.flushNudge();
+      followWindow(transform);
+      this.scheduleMeasure();
       // The reference keeps the panels' boxes as they are now drawn.
       await tick();
     }
@@ -574,14 +600,7 @@ class HudEditor {
     const offset = this.groupOffset;
     this.#endMoveAll();
     if (!gesture.started || !offset) return;
-    if (!gesture.members) return this.#moveEverything(offset);
-    for (const { target, position } of gesture.members.values()) {
-      movePanel(
-        target,
-        { x: position.x + offset.x, y: position.y + offset.y },
-        gesture.screen,
-      );
-    }
+    moveMembers(gesture.loadoutId, gesture.screen, gesture.members, offset);
     this.scheduleMeasure();
   };
 
@@ -602,23 +621,6 @@ class HudEditor {
     }
     this.groupOffset = null;
     this.#clearPreview();
-  }
-
-  /**
-   * Offsets the whole layout: every profile of every layer, shown or not.
-   * Icons still on the default grid are pinned first so they come along.
-   */
-  #moveEverything(offset: Point): void {
-    const rounded = roundPoint(offset);
-    if (rounded.x === 0 && rounded.y === 0) return;
-    this.#transformEverything(offsetTransform(rounded));
-  }
-
-  #transformEverything(transform: LayoutTransform): void {
-    this.flushNudge();
-    pinUnplacedIcons();
-    applyHudLayoutTransform(transform);
-    this.scheduleMeasure();
   }
 
   /**

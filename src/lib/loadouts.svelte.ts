@@ -19,7 +19,6 @@ import {
   generateProfileId,
   omitProfileId,
   type Loadout,
-  type SkillMonitorProfile,
 } from "./settings-store";
 import {
   detachRowStyles,
@@ -49,6 +48,16 @@ import type { LoadoutPreset } from "./config/loadout-presets";
 import type { LoadoutExport } from "./loadout-import";
 import { importLegacyLoadout } from "./share/legacy-import";
 import { profilesToCollectAfterLoadoutRemoval } from "./loadout-lifecycle";
+import { composeProfiles } from "./share/profile-layout";
+import {
+  initializeLayout,
+  localLayout,
+  saveLocalLayout,
+  removeLayout,
+  forgetProfileLayouts,
+} from "./hud-layout/layouts.svelte";
+import { skillContent } from "./profile-content";
+import { normalizeSkillDamageProfile } from "./skill-damage-settings";
 import { normalizeSkillProfile } from "./skill-monitor-normalize";
 import { isReplaceableStarterLoadout } from "./starter-loadout";
 import { t } from "$lib/i18n/index.svelte";
@@ -108,12 +117,13 @@ export function createLoadout(options?: {
   damageProfileId?: string;
   linkedTalentStageCfgId?: number | null;
   activate?: boolean;
+  copyLayoutFrom?: Loadout;
 }): string {
   const skillState = SETTINGS.skillMonitor.state;
   const skillProfileId =
     options?.skillProfileId ??
     (() => {
-      const profile = createReferenceSkillMonitorProfile();
+      const profile = skillContent(createReferenceSkillMonitorProfile());
       skillState.profiles = [...skillState.profiles, profile];
       return profile.id;
     })();
@@ -137,6 +147,8 @@ export function createLoadout(options?: {
     starterPlaceholder: false,
     linkedTalentStageCfgId: options?.linkedTalentStageCfgId ?? null,
   };
+  initializeLayout(loadout, options?.copyLayoutFrom);
+  claimLegacyLayouts(loadout);
   SETTINGS.loadouts.state.items = [...SETTINGS.loadouts.state.items, loadout];
 
   if (options?.activate ?? true) {
@@ -164,14 +176,14 @@ export function duplicateLoadout(id: string): string | null {
   const sourceSkillProfile = skillState.profiles.find(
     (profile) => profile.id === source.skillProfileId,
   );
-  const newSkillProfile: SkillMonitorProfile = sourceSkillProfile
+  const newSkillProfile = sourceSkillProfile
     ? // Deep-clone so the copy owns its nested arrays/objects instead of
       // aliasing the source profile's.
       {
-        ...normalizeSkillProfile(deepCloneSettings(sourceSkillProfile)),
+        ...deepCloneSettings(sourceSkillProfile),
         id: generateProfileId("skill"),
       }
-    : createReferenceSkillMonitorProfile();
+    : skillContent(createReferenceSkillMonitorProfile());
   skillState.profiles = [...skillState.profiles, newSkillProfile];
 
   const newMonsterProfileId = duplicateMonsterProfileFor(
@@ -184,6 +196,7 @@ export function duplicateLoadout(id: string): string | null {
   );
 
   return createLoadout({
+    copyLayoutFrom: source,
     name: t("loadout.defaults.copyName", { name: source.name }),
     skillProfileId: newSkillProfile.id,
     monsterProfileId: newMonsterProfileId,
@@ -209,6 +222,7 @@ export function removeLoadout(id: string): void {
   if (!removed) return;
   const wasActive = state.activeId === id;
   state.items = state.items.filter((item) => item.id !== id);
+  removeLayout(id);
   if (wasActive && state.items[0]) {
     switchLoadout(state.items[0].id);
   }
@@ -227,7 +241,10 @@ export function removeLoadout(id: string): void {
       );
   }
 
+  if (profilesToCollect.skillProfileId)
+    forgetProfileLayouts("game", profilesToCollect.skillProfileId);
   if (profilesToCollect.monsterProfileId) {
+    forgetProfileLayouts("monster", profilesToCollect.monsterProfileId);
     removeMonsterProfileById(profilesToCollect.monsterProfileId);
   }
 
@@ -236,32 +253,74 @@ export function removeLoadout(id: string): void {
   }
 
   if (profilesToCollect.damageProfileId) {
+    forgetProfileLayouts("damage", profilesToCollect.damageProfileId);
     removeSkillDamageProfileById(profilesToCollect.damageProfileId);
   }
+}
+
+/** Claim a v14 profile's unbound dynamic panels exactly once. Subsequent
+ * owners share the content only. Never replace an existing local edit. */
+function claimLegacyLayouts(loadout: Loadout) {
+  const state = SETTINGS.loadouts.state;
+  const pending = state.pendingLayouts;
+  const devices = SETTINGS.hudDisplayLayout.state.pendingPlacements;
+  if (!pending && !devices) return;
+  for (const key of [
+    "game:" + loadout.skillProfileId,
+    "monster:" + loadout.monsterProfileId,
+    "damage:" + loadout.damageProfileId,
+  ]) {
+    if (pending?.[key]) {
+      const layout = (state.layoutsById[loadout.id] ??= { panels: {} });
+      layout.panels = { ...pending[key], ...layout.panels };
+      delete pending[key];
+    }
+    if (devices?.[key]) {
+      const local = localLayout(loadout.id);
+      saveLocalLayout(
+        {
+          ...local,
+          placements: { ...devices[key], ...local.placements },
+        },
+        loadout.id,
+      );
+      delete devices[key];
+    }
+  }
+}
+
+/** Rebinding after deletion follows the same rules as the picker. If several
+ * loadouts need the fallback, the active one gets first claim on its old layout. */
+function bindLayoutProfile(
+  matches: (loadout: Loadout) => boolean,
+  binding: Partial<
+    Pick<Loadout, "skillProfileId" | "monsterProfileId" | "damageProfileId">
+  >,
+) {
+  const state = SETTINGS.loadouts.state;
+  let first: Loadout | undefined;
+  state.items = state.items.map((item) => {
+    if (!matches(item)) return item;
+    const next = { ...item, ...binding, starterPlaceholder: false };
+    if (!first || item.id === state.activeId) first = next;
+    return next;
+  });
+  if (first) claimLegacyLayouts(first);
 }
 
 export function setLoadoutSkillProfile(
   loadoutId: string,
   skillProfileId: string,
 ): void {
-  SETTINGS.loadouts.state.items = SETTINGS.loadouts.state.items.map((item) =>
-    item.id === loadoutId
-      ? { ...item, skillProfileId, starterPlaceholder: false }
-      : item,
-  );
+  bindLayoutProfile((item) => item.id === loadoutId, { skillProfileId });
 }
 
 export function setLoadoutMonsterProfile(
   loadoutId: string,
   monsterProfileId: string,
 ): void {
-  const state = SETTINGS.loadouts.state;
-  state.items = state.items.map((item) =>
-    item.id === loadoutId
-      ? { ...item, monsterProfileId, starterPlaceholder: false }
-      : item,
-  );
-  if (state.activeId === loadoutId) {
+  bindLayoutProfile((item) => item.id === loadoutId, { monsterProfileId });
+  if (SETTINGS.loadouts.state.activeId === loadoutId) {
     switchMonsterProfile(monsterProfileId);
   }
 }
@@ -285,11 +344,7 @@ export function setLoadoutDamageProfile(
   loadoutId: string,
   damageProfileId: string,
 ): void {
-  SETTINGS.loadouts.state.items = SETTINGS.loadouts.state.items.map((item) =>
-    item.id === loadoutId
-      ? { ...item, damageProfileId, starterPlaceholder: false }
-      : item,
-  );
+  bindLayoutProfile((item) => item.id === loadoutId, { damageProfileId });
 }
 
 /**
@@ -315,16 +370,11 @@ export function setLoadoutLinkedTalentStage(
 export function removeMonsterProfileEverywhere(monsterProfileId: string): void {
   const fallbackId = removeMonsterProfileById(monsterProfileId);
   if (!fallbackId) return;
+  forgetProfileLayouts("monster", monsterProfileId);
   const state = SETTINGS.loadouts.state;
-  state.items = state.items.map((item) =>
-    item.monsterProfileId === monsterProfileId
-      ? {
-          ...item,
-          monsterProfileId: fallbackId,
-          starterPlaceholder: false,
-        }
-      : item,
-  );
+  bindLayoutProfile((item) => item.monsterProfileId === monsterProfileId, {
+    monsterProfileId: fallbackId,
+  });
   if (
     findLoadout(state.activeId)?.monsterProfileId === fallbackId &&
     SETTINGS.monsterMonitor.state.mirroredProfileId !== fallbackId
@@ -341,13 +391,12 @@ export function removeSkillProfileEverywhere(skillProfileId: string): void {
     (profile) => profile.id !== skillProfileId,
   );
   skillState.profiles = remaining;
+  forgetProfileLayouts("game", skillProfileId);
   const fallbackId = remaining[0]!.id;
 
-  SETTINGS.loadouts.state.items = SETTINGS.loadouts.state.items.map((item) =>
-    item.skillProfileId === skillProfileId
-      ? { ...item, skillProfileId: fallbackId, starterPlaceholder: false }
-      : item,
-  );
+  bindLayoutProfile((item) => item.skillProfileId === skillProfileId, {
+    skillProfileId: fallbackId,
+  });
 }
 
 /** Removes a live-meter profile, re-pointing any loadouts that referenced it. */
@@ -372,11 +421,10 @@ export function removeLiveProfileEverywhere(liveProfileId: string): void {
 export function removeDamageProfileEverywhere(damageProfileId: string): void {
   const fallbackId = removeSkillDamageProfileById(damageProfileId);
   if (!fallbackId) return;
-  SETTINGS.loadouts.state.items = SETTINGS.loadouts.state.items.map((item) =>
-    item.damageProfileId === damageProfileId
-      ? { ...item, damageProfileId: fallbackId, starterPlaceholder: false }
-      : item,
-  );
+  forgetProfileLayouts("damage", damageProfileId);
+  bindLayoutProfile((item) => item.damageProfileId === damageProfileId, {
+    damageProfileId: fallbackId,
+  });
 }
 
 /** Creates a brand-new loadout (with its own fresh profiles) from a built-in preset. */
@@ -454,25 +502,28 @@ export function exportLoadout(id: string): LoadoutExport | null {
   // text-style toggles) never got them backfilled on disk — normalize here
   // so exports are always importable, including by the same schema this
   // process is running.
+  const skill = normalizeSkillProfile(deepCloneSettings(skillProfile));
+  const portable = composeProfiles(loadout, {
+    skill,
+    monster: normalizeMonsterProfileStyles(monsterProfile),
+    damage: omitProfileId(
+      normalizeSkillDamageProfile({
+        ...damageProfile,
+        id: loadout.damageProfileId,
+      }),
+    ),
+  });
   return {
     kind: "resonance-logs-loadout",
     version: 2,
     name: loadout.name,
     linkedTalentStageCfgId: loadout.linkedTalentStageCfgId,
-    skillProfile: omitProfileId(
-      mapSkillRowStyles(
-        normalizeSkillProfile(deepCloneSettings(skillProfile)),
-        detach,
-      ),
-    ),
+    skillProfile: omitProfileId(mapSkillRowStyles(portable.skill, detach)),
     monsterProfile: omitProfileId(
-      mapMonsterRowStyles(
-        normalizeMonsterProfileStyles(monsterProfile),
-        detach,
-      ),
+      mapMonsterRowStyles(portable.monster, detach),
     ),
     liveProfile: omitProfileId(liveProfile),
-    damageProfile: damageProfile,
+    damageProfile: portable.damage,
     damageFonts: skillDamageFontsFor(damageProfile),
   };
 }

@@ -111,6 +111,7 @@ fn api_builder() -> Builder<tauri::Wry> {
         packet_settings_commands::save_packet_capture_settings,
         settings_backup_commands::backup_settings_stores,
         settings_backup_commands::backup_failed_monitoring_stores,
+        settings_backup_commands::commit_hud_migration,
         loadout_commands::export_loadout,
         buff_icons::commands::buff_icon_dir,
         buff_icons::commands::import_buff_icon,
@@ -468,18 +469,27 @@ mod packet_settings_commands {
 
 mod settings_backup_commands {
     use super::*;
+    use std::io::Write;
+    use tauri_plugin_svelte::{JsonMarshaler, ManagerExt as _, Marshaler, StoreState};
 
     const STORE_DIR_NAME: &str = "tauri-plugin-svelte";
-    const MONITORING_STORE_FILES: [&str; 8] = [
-        "monitoring.json",
-        "monitoring.dev.json",
-        "skillMonitor.json",
-        "skillMonitor.dev.json",
-        "monsterMonitor.json",
-        "monsterMonitor.dev.json",
-        "loadouts.json",
-        "loadouts.dev.json",
+    const MONITORING_STORE_IDS: &[&str] = &[
+        "monitoring",
+        "skillMonitor",
+        "monsterMonitor",
+        "loadouts",
+        "minimap",
+        "hudLayoutFrame",
+        "hudDisplayLayout",
+        "skillDamageFonts",
     ];
+
+    fn is_monitoring_store(file_name: &str) -> bool {
+        file_name
+            .strip_suffix(".dev.json")
+            .or_else(|| file_name.strip_suffix(".json"))
+            .is_some_and(|id| MONITORING_STORE_IDS.contains(&id))
+    }
 
     fn copy_store_files(
         source_dir: &Path,
@@ -581,33 +591,170 @@ mod settings_backup_commands {
         Ok(())
     }
 
-    /// Copies only monitoring-related RuneStore files to a timestamped recovery
-    /// directory before the frontend destroys the failed stores.
+    /// Snapshot all stores involved in monitoring migration or recovery.
     #[tauri::command]
     #[specta::specta]
     pub fn backup_failed_monitoring_stores(app_handle: tauri::AppHandle) -> Result<String, String> {
-        let app_data_dir = app_handle
-            .path()
-            .app_data_dir()
-            .map_err(|e| format!("resolve app data directory: {e}"))?;
-        let stores_dir = app_data_dir.join(STORE_DIR_NAME);
-        std::fs::create_dir_all(&stores_dir)
-            .map_err(|e| format!("create_dir_all {}: {e}", stores_dir.display()))?;
-
+        let stores = app_handle.svelte();
         let timestamp = chrono::Utc::now().format("%Y%m%d-%H%M%S-%3f");
-        let recovery_dir =
-            create_unique_recovery_dir(&stores_dir.join("recovery"), &timestamp.to_string())?;
-        let copied = copy_store_files(
-            &stores_dir,
-            &recovery_dir,
-            |file_name| MONITORING_STORE_FILES.contains(&file_name),
-            false,
-        )?;
+        let recovery_dir = snapshot_monitoring_stores(stores.path(), &timestamp.to_string())?;
+        Ok(recovery_dir.to_string_lossy().into_owned())
+    }
+
+    fn snapshot_monitoring_stores(stores_dir: &Path, stamp: &str) -> Result<PathBuf, String> {
+        let recovery_dir = create_unique_recovery_dir(&stores_dir.join("recovery"), stamp)?;
+        let copied = copy_store_files(stores_dir, &recovery_dir, is_monitoring_store, false)?;
         info!(
-            "backed up {copied} failed monitoring store files to {}",
+            "backed up {copied} monitoring store files to {}",
             recovery_dir.display()
         );
-        Ok(recovery_dir.to_string_lossy().into_owned())
+        Ok(recovery_dir)
+    }
+
+    // The normal plugin save truncates the destination before writing. During
+    // migration a failed write must leave both the file and the in-process
+    // schema marker unchanged, even if a WebView retries without restarting.
+    fn persist_snapshot(path: &Path, state: &StoreState) -> Result<(), String> {
+        let dir = path.parent().ok_or("missing settings directory")?;
+        let bytes = JsonMarshaler.serialize(state).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        let mut next = tempfile::NamedTempFile::new_in(dir).map_err(|e| e.to_string())?;
+        next.write_all(&bytes).map_err(|e| e.to_string())?;
+        next.as_file().sync_all().map_err(|e| e.to_string())?;
+        next.persist(path).map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    /// Commit one HUD migration step before publishing it to other windows.
+    #[tauri::command]
+    #[specta::specta]
+    pub fn commit_hud_migration(
+        window: tauri::WebviewWindow,
+        id: String,
+        patch_json: String,
+    ) -> Result<(), String> {
+        let allowed = match window.label() {
+            WINDOW_MAIN_LABEL => matches!(
+                id.as_str(),
+                "monitoring" | "hudDisplayLayout" | "minimap" | "skillDamageFonts"
+            ),
+            WINDOW_HUD_OVERLAY_LABEL => matches!(id.as_str(), "monitoring" | "hudDisplayLayout"),
+            _ => false,
+        };
+        if !allowed {
+            return Err("Invalid HUD migration target".into());
+        }
+        let patch = JsonMarshaler
+            .deserialize(patch_json.as_bytes())
+            .map_err(|e| e.to_string())?;
+        window
+            .app_handle()
+            .svelte()
+            .with_store(&id, |store| {
+                // Keep the plugin's store lock across merge, replacement and
+                // notification. Its path accounts for the development suffix.
+                let mut next = store.raw_state().clone();
+                next.patch(patch);
+                persist_snapshot(&store.path(), &next)?;
+                store.save_on_change(false);
+                let result = store.patch_with_source(next, window.label().to_owned());
+                store.save_on_change(true);
+                result.map_err(|e| e.to_string())
+            })
+            .map_err(|e| e.to_string())?
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::fs;
+
+        #[test]
+        fn migration_replaces_only_the_selected_store_using_plugin_json() {
+            let dir = tempfile::tempdir().unwrap();
+            let source = dir.path().join("monitoring.dev.json");
+            let other = dir.path().join("monitoring.json");
+            fs::write(&other, b"production").unwrap();
+            fs::write(&source, b"v14").unwrap();
+            let next = StoreState::from([("schemaVersion", 15)]);
+            persist_snapshot(&source, &next).unwrap();
+            let stored = JsonMarshaler
+                .deserialize(&fs::read(source).unwrap())
+                .unwrap();
+            assert_eq!(stored.get::<u32>("schemaVersion").unwrap(), 15);
+            assert_eq!(fs::read(other).unwrap(), b"production");
+            assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 2);
+        }
+
+        #[test]
+        fn failed_migration_replace_leaves_original_and_no_tempfile() {
+            let dir = tempfile::tempdir().unwrap();
+            let destination = dir.path().join("monitoring.json");
+            fs::create_dir(&destination).unwrap();
+            fs::write(destination.join("original"), b"v14").unwrap();
+            assert!(persist_snapshot(&destination, &StoreState::new()).is_err());
+            assert_eq!(fs::read(destination.join("original")).unwrap(), b"v14");
+            assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        }
+
+        #[test]
+        fn snapshots_only_migration_stores_including_dev_files() {
+            let stores = tempfile::tempdir().unwrap();
+            let dir = stores.path();
+            let mut expected = Vec::new();
+            for id in [
+                "monitoring",
+                "skillMonitor",
+                "monsterMonitor",
+                "loadouts",
+                "minimap",
+                "hudLayoutFrame",
+                "hudDisplayLayout",
+                "skillDamageFonts",
+            ] {
+                for suffix in [".json", ".dev.json"] {
+                    let name = format!("{id}{suffix}");
+                    fs::write(dir.join(&name), name.as_bytes()).unwrap();
+                    expected.push(name);
+                }
+            }
+            for name in ["voice.json", "minimap.bak.json", "monitoring.json.tmp"] {
+                fs::write(dir.join(name), b"unrelated").unwrap();
+            }
+            let snapshot = snapshot_monitoring_stores(dir, "test").unwrap();
+            assert_eq!(fs::read_dir(&snapshot).unwrap().count(), expected.len());
+            for name in expected {
+                assert_eq!(fs::read(snapshot.join(&name)).unwrap(), name.as_bytes());
+            }
+        }
+
+        #[test]
+        fn retry_keeps_the_first_snapshot_and_copies_current_bytes() {
+            let stores = tempfile::tempdir().unwrap();
+            let dir = stores.path();
+            let source = dir.join("monitoring.json");
+            fs::write(&source, b"original").unwrap();
+            let first = snapshot_monitoring_stores(dir, "same-time").unwrap();
+            fs::write(&source, b"changed").unwrap();
+            let second = snapshot_monitoring_stores(dir, "same-time").unwrap();
+            assert_ne!(first, second);
+            assert_eq!(
+                fs::read(first.join("monitoring.json")).unwrap(),
+                b"original"
+            );
+            assert_eq!(
+                fs::read(second.join("monitoring.json")).unwrap(),
+                b"changed"
+            );
+            assert_eq!(fs::read(source).unwrap(), b"changed");
+        }
+
+        #[test]
+        fn unavailable_recovery_directory_fails_the_backup() {
+            let stores = tempfile::tempdir().unwrap();
+            fs::write(stores.path().join("recovery"), b"file").unwrap();
+            assert!(snapshot_monitoring_stores(stores.path(), "test").is_err());
+        }
     }
 }
 

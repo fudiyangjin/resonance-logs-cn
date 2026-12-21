@@ -1,3 +1,9 @@
+import type {
+  SkillProfileContent,
+  MonsterProfileContent,
+} from "./profile-content";
+import { jsonSettingsEqual } from "./settings-equality";
+import { skillContent, monsterContent } from "./profile-content";
 import {
   createDefaultLiveMeterProfileData,
   createDefaultMonsterMonitorState,
@@ -8,47 +14,13 @@ import {
   withReferenceMonsterHudColors,
   type LiveMeterProfileData,
   type Loadout,
-  type MonsterMonitorProfile,
   type MonsterMonitorState,
-  type SkillMonitorProfile,
   type SkillMonitorState,
 } from "./settings-store";
 import {
   LEGACY_MONSTER_PANEL_KEYS,
   type LegacyMonsterPanelFlags,
 } from "./monster-panel-migration";
-
-function jsonSettingsEqual(left: unknown, right: unknown): boolean {
-  if (Object.is(left, right)) return true;
-  if (Array.isArray(left) || Array.isArray(right)) {
-    if (!Array.isArray(left) || !Array.isArray(right)) return false;
-    return (
-      left.length === right.length &&
-      left.every((item, index) => jsonSettingsEqual(item, right[index]))
-    );
-  }
-  if (
-    typeof left !== "object" ||
-    left === null ||
-    typeof right !== "object" ||
-    right === null
-  ) {
-    return false;
-  }
-
-  const leftRecord = left as Record<string, unknown>;
-  const rightRecord = right as Record<string, unknown>;
-  const leftKeys = Object.keys(leftRecord).sort();
-  const rightKeys = Object.keys(rightRecord).sort();
-  return (
-    leftKeys.length === rightKeys.length &&
-    leftKeys.every(
-      (key, index) =>
-        key === rightKeys[index] &&
-        jsonSettingsEqual(leftRecord[key], rightRecord[key]),
-    )
-  );
-}
 
 function normalizeWithDefaults(value: unknown, defaults: unknown): unknown {
   if (
@@ -86,20 +58,31 @@ function equalsDefaults(value: unknown, defaults: unknown): boolean {
  * color scheme (what fresh installs and new profiles start with).
  */
 export function isDefaultSkillMonitorProfile(
-  profile: SkillMonitorProfile,
+  profile: SkillProfileContent,
 ): boolean {
-  const neutral = createDefaultSkillMonitorProfile();
+  const defaults = createDefaultSkillMonitorProfile();
+  const neutral =
+    "overlayPositions" in profile ? defaults : skillContent(defaults);
   const candidate = omitProfileId(profile);
   return (
     equalsDefaults(candidate, omitProfileId(neutral)) ||
-    equalsDefaults(candidate, omitProfileId(withReferenceHudColors(neutral)))
+    equalsDefaults(
+      candidate,
+      omitProfileId(
+        "overlayPositions" in profile
+          ? withReferenceHudColors(defaults)
+          : skillContent(withReferenceHudColors(defaults)),
+      ),
+    )
   );
 }
 
 export function isDefaultMonsterMonitorProfile(
-  profile: MonsterMonitorProfile,
+  profile: MonsterProfileContent,
 ): boolean {
-  const defaults = createDefaultMonsterMonitorState().profiles[0]!;
+  const original = createDefaultMonsterMonitorState().profiles[0]!;
+  const defaults =
+    "overlayPositions" in profile ? original : monsterContent(original);
   // Compare legacy settings against their original defaults, before collapsing
   // the switches. Otherwise a user's hidden custom setup could become a starter.
   if (LEGACY_MONSTER_PANEL_KEYS.some((key) => key in profile)) {
@@ -166,14 +149,14 @@ export function isPristineLegacyMonitoring(
     return false;
   }
 
-  const mirrorProfile: MonsterMonitorProfile = {
+  const mirrorProfile: MonsterProfileContent = {
     ...extractMonsterProfileData(monsterMonitor),
     id: "mirror",
     name: monsterMonitor.profiles[0]?.name ?? "",
   };
   for (const key of LEGACY_MONSTER_PANEL_KEYS) {
     if (key in monsterMonitor) {
-      (mirrorProfile as MonsterMonitorProfile & LegacyMonsterPanelFlags)[key] =
+      (mirrorProfile as MonsterProfileContent & LegacyMonsterPanelFlags)[key] =
         (monsterMonitor as MonsterMonitorState & LegacyMonsterPanelFlags)[
           key
         ] ?? false;
@@ -184,8 +167,8 @@ export function isPristineLegacyMonitoring(
 
 export function isReplaceableStarterLoadout(
   loadout: Loadout,
-  skillProfile: SkillMonitorProfile | undefined,
-  monsterProfile: MonsterMonitorProfile | undefined,
+  skillProfile: SkillProfileContent | undefined,
+  monsterProfile: MonsterProfileContent | undefined,
 ): boolean {
   return Boolean(
     loadout.starterPlaceholder &&

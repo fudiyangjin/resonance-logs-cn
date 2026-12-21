@@ -11,7 +11,9 @@ import {
   liveProfileSchema,
   monsterProfileSchema,
   skillProfileSchema,
+  type LoadoutExport,
 } from "$lib/loadout-import";
+import type { SkillDamageProfile } from "$lib/skill-damage-settings";
 import type {
   LiveMeterProfile,
   MonsterMonitorProfile,
@@ -27,6 +29,21 @@ type JsonStored<T> = T extends readonly (infer U)[]
 
 type Stored<T> = JsonStored<Omit<T, "id">>;
 type Input<S extends v.GenericSchema> = v.InferInput<S>;
+
+test("portable profiles keep the full legacy JSON contract", () => {
+  expectTypeOf<JsonStored<LoadoutExport["skillProfile"]>>().toEqualTypeOf<
+    Stored<SkillMonitorProfile>
+  >();
+  expectTypeOf<JsonStored<LoadoutExport["monsterProfile"]>>().toEqualTypeOf<
+    Stored<MonsterMonitorProfile>
+  >();
+  expectTypeOf<JsonStored<LoadoutExport["liveProfile"]>>().toEqualTypeOf<
+    Stored<LiveMeterProfile>
+  >();
+  expectTypeOf<
+    JsonStored<NonNullable<LoadoutExport["damageProfile"]>>
+  >().toEqualTypeOf<Stored<SkillDamageProfile>>();
+});
 
 test("profile schemas read every profile the app can store", () => {
   expectTypeOf<Stored<SkillMonitorProfile>>().toExtend<

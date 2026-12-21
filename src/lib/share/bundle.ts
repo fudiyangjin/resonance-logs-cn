@@ -16,6 +16,7 @@ import {
 } from "$lib/skill-damage-settings";
 import type { SkillDamageFont } from "$lib/skill-damage-settings";
 import { keyIndex } from "./kind";
+import { detachedPanels, omittedMonsterGeometry } from "./placement";
 import { profileSetFromLegacy } from "./profile-set";
 import { expandRowStyleRefs } from "./row-styles";
 import { kindOf, kindOrder, KINDS } from "./registry";
@@ -102,8 +103,12 @@ export function buildItems(
   const clips = new Set<string>();
   const items: ShareItem[] = [];
   const rejected: RejectedItem[] = [];
-  for (const ref of withDeps(set, refs)) {
+  const ordered = withDeps(set, refs);
+  const layouts = detachedPanels(set, new Set(ordered.map(refId)));
+  for (const ref of ordered) {
     const local = localItem(set, ref);
+    const panels = layouts.get(refId(ref));
+    if (panels) local.data = { ...(local.data as object), panels };
     const itemClips: string[] = [];
     const item = {
       ...local,
@@ -377,6 +382,29 @@ export function bundleFromLegacyExport(
   });
 }
 
+/** Parsing a v2 file backfills the fields needed for rendering. Preserve
+ * which geometry it actually supplied, just like an older share bundle. */
+function retainLegacyFields(bundle: ShareBundle, raw: LoadoutExport) {
+  for (const item of bundle.items) {
+    if (item.kind === "layout.skill" || item.kind === "layout.monster") {
+      const source =
+        item.kind === "layout.skill" ? raw.skillProfile : raw.monsterProfile;
+      const layout = item.data as typeof source;
+      for (const field of ["overlayPositions", "overlaySizes"] as const)
+        for (const key of Object.keys(layout[field]))
+          if (!Object.hasOwn(source[field], key))
+            Reflect.deleteProperty(layout[field], key);
+    }
+    if (item.kind === "monster.style") {
+      const omitted = omittedMonsterGeometry(raw.monsterProfile);
+      const style = item.data as ProfileSet["monster"];
+      for (const key of omitted.offsets)
+        Reflect.deleteProperty(style.teammateCdPanelStyle.slots[key], "nudge");
+      if (omitted.rosterWidth) delete style.rosterPanelStyle.rowWidth;
+    }
+  }
+}
+
 /**
  * Reads a bundle (or a v2 loadout file). `localComposites` are this
  * install's composite buffs, which a v2 file may reference.
@@ -391,11 +419,9 @@ export function readBundle(
     if (!parsed.success) {
       return { success: false, error: "invalid", issues: parsed.issues };
     }
-    return {
-      success: true,
-      legacy: true,
-      bundle: bundleFromLegacyExport(parsed.output, localComposites),
-    };
+    const bundle = bundleFromLegacyExport(parsed.output, localComposites);
+    retainLegacyFields(bundle, input as LoadoutExport);
+    return { success: true, legacy: true, bundle };
   }
   if (kind !== SHARE_KIND) {
     return { success: false, error: "unknownFormat", issues: [] };

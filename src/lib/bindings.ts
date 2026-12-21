@@ -383,12 +383,22 @@ async backupSettingsStores() : Promise<Result<null, string>> {
 }
 },
 /**
- * Copies only monitoring-related RuneStore files to a timestamped recovery
- * directory before the frontend destroys the failed stores.
+ * Snapshot all stores involved in monitoring migration or recovery.
  */
 async backupFailedMonitoringStores() : Promise<Result<string, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("backup_failed_monitoring_stores") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Commit one HUD migration step before publishing it to other windows.
+ */
+async commitHudMigration(id: string, patchJson: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("commit_hud_migration", { id, patchJson }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
