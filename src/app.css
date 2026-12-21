@@ -178,6 +178,7 @@
   }
 
   .markdown-body {
+    @apply prose max-w-none text-[0.95rem];
     --tw-prose-body: var(--foreground);
     --tw-prose-headings: var(--foreground);
     --tw-prose-lead: var(--muted-foreground);
@@ -194,7 +195,6 @@
     --tw-prose-pre-bg: var(--muted);
     --tw-prose-th-borders: var(--border);
     --tw-prose-td-borders: var(--border);
-    @apply prose max-w-none text-[0.95rem];
     color: var(--foreground);
   }
 

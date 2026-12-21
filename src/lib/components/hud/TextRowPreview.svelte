@@ -56,7 +56,7 @@
     {
       key: "count",
       label: t("skillMonitor.customPanel.counterEditor.display.raw"),
-      valueText: "7/10",
+      valueText: "7",
       progressPercent: 70,
       showProgress: true,
     },

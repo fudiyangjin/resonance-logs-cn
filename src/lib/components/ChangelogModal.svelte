@@ -70,6 +70,7 @@
     <div class="flex-1 overflow-auto px-6 py-6">
       <MarkdownContent
         source={changelogRaw}
+        contentClass="max-w-none"
         loadingText={t("components.changelogModal.loading")}
       />
     </div>
