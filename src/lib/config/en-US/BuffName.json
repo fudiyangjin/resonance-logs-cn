@@ -5756,7 +5756,7 @@
   {
     "Icon": "",
     "Id": 2201281,
-    "NameDesign": "The Grinks raised the monster type - the enemy's shadow shield",
+    "NameDesign": "Block Increase by Monster Type - Shadow Veil",
     "SpriteFile": "talent_passive_icon_tank_bk03_3263069676339373485.png"
   },
   {
@@ -6452,7 +6452,7 @@
   {
     "Icon": "buff_talent_skill_370101",
     "Id": 2202163,
-    "NameDesign": "Rapid grass field – Peach tree foundation",
+    "NameDesign": "Grass Field Haste - Verdant Root",
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
@@ -8432,7 +8432,7 @@
   {
     "Icon": "",
     "Id": 2204631,
-    "NameDesign": "Hikari no Kizui",
+    "NameDesign": "Intellect Ice Crystal (Sub-Buff)",
     "SpriteFile": "mozhang266_2702788040260565207.png"
   },
   {
@@ -11618,7 +11618,7 @@
   {
     "Icon": "common_icon03",
     "Id": 2401240,
-    "NameDesign": "(only) [Bundle 4B] Butterfly triggers a lucky hit and increases the damage.",
+    "NameDesign": "(Unique) [Set 4B] Luck Effect DMG increases after MoonBlades trigger Lucky Strike.",
     "SpriteFile": "common_icon03_8900073195624449876.png"
   },
   {
@@ -11876,7 +11876,7 @@
   {
     "Icon": "common_icon03",
     "Id": 2403140,
-    "NameDesign": "S2 Suit 2A: Occupational skills that consume courage ignores 22% of the target physical defense.",
+    "NameDesign": "[S2 Set 2A] Class Skills that consume Courage ignore 22% of the target's Armor.",
     "SpriteFile": "common_icon03_8900073195624449876.png"
   },
   {
@@ -12530,7 +12530,7 @@
   {
     "Icon": "common_icon07",
     "Id": 2407210,
-    "NameDesign": "Lightforged Barrier Physical Armor",
+    "NameDesign": "Lightforged Barrier - Armor",
     "SpriteFile": "common_icon07_-9027704475579957595.png"
   },
   {
@@ -15488,19 +15488,19 @@
   {
     "Icon": "",
     "Id": 3050300,
-    "NameDesign": "Stormblade - Lucky Thunderstrike",
+    "NameDesign": "Stormblade - Thunderstrike and Storm Scythe can trigger Lucky Strike",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3050301,
-    "NameDesign": "Calling the Beast to Catch a Fortune",
+    "NameDesign": "Your summon's Thunderstrike can trigger Lucky Strike.",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3050310,
-    "NameDesign": "Stormblade - Luck Multiplier",
+    "NameDesign": "Stormblade - Increased Lucky Strike DMG Multiplier",
     "SpriteFile": null
   },
   {
@@ -15530,7 +15530,7 @@
   {
     "Icon": "",
     "Id": 3050420,
-    "NameDesign": "Real Factor - Maximum Attack Increase",
+    "NameDesign": "True Factor - Guaranteed Crit on the next Ultimate",
     "SpriteFile": null
   },
   {
@@ -15548,7 +15548,7 @@
   {
     "Icon": "",
     "Id": 3050440,
-    "NameDesign": "Real Factor - Sword of the Sword doubles, 10 seconds",
+    "NameDesign": "True Factor - Increased Lucky Strike DMG Multiplier and Moonblade's Luck Chance for 10s",
     "SpriteFile": null
   },
   {
@@ -16034,7 +16034,7 @@
   {
     "Icon": "",
     "Id": 3051430,
-    "NameDesign": "Real Factor–Attack-At-Explosion probability",
+    "NameDesign": "True Factor - Increased Special Attack Crit",
     "SpriteFile": null
   },
   {
@@ -16046,13 +16046,13 @@
   {
     "Icon": "",
     "Id": 3051440,
-    "NameDesign": "Real Factor - a chase-up method, double a lucky shot",
+    "NameDesign": "True Factor - Increased Luck Chance during Chasing Step",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3051441,
-    "NameDesign": "When you use a chase, you double your chance.",
+    "NameDesign": "Increased Luck Chance during Chasing Step",
     "SpriteFile": null
   },
   {
@@ -16070,7 +16070,7 @@
   {
     "Icon": "",
     "Id": 3051461,
-    "NameDesign": "Ignoring physical defenses",
+    "NameDesign": "Ignore Armor",
     "SpriteFile": null
   },
   {
@@ -16094,7 +16094,7 @@
   {
     "Icon": "",
     "Id": 3051500,
-    "NameDesign": "The tornado can trigger a lucky hit.",
+    "NameDesign": "Tornado can trigger Lucky Strike.",
     "SpriteFile": null
   },
   {
@@ -16622,7 +16622,7 @@
   {
     "Icon": "",
     "Id": 3052450,
-    "NameDesign": "The Frozen Witch",
+    "NameDesign": "Frost Mage True Factor - Ice Arrows can trigger Lucky Strike",
     "SpriteFile": null
   },
   {
@@ -17120,13 +17120,13 @@
   {
     "Icon": "",
     "Id": 3053420,
-    "NameDesign": "The Real Factor of the Sword",
+    "NameDesign": "Marksman True Factor - Guaranteed Crit and increased Storm Arrow DMG",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3053421,
-    "NameDesign": "Hurricane Arrows",
+    "NameDesign": "Storm Arrow is guaranteed to Crit and deals increased DMG",
     "SpriteFile": null
   },
   {
@@ -18140,13 +18140,13 @@
   {
     "Icon": "",
     "Id": 3055360,
-    "NameDesign": "S3-When the next additional shield, final shield ++",
+    "NameDesign": "S3 - Increased final Shield value on the next Shield applied",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055361,
-    "NameDesign": "The next time you add a shield, the final shield ++",
+    "NameDesign": "Increased final Shield value on the next Shield applied",
     "SpriteFile": null
   },
   {
@@ -18194,13 +18194,13 @@
   {
     "Icon": "",
     "Id": 3055410,
-    "NameDesign": "S3-time barrier reduction 50%, all professional skills ultimate damage + 100%",
+    "NameDesign": "S3 - Temporarily lowers Block DMG Reduction by 50% and increases the final DMG of all Class Skills by 100%.",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055411,
-    "NameDesign": "For a while, a shield reduction is 50%, all professional skills ultimately damage + 100%.",
+    "NameDesign": "Temporarily lowers Block DMG Reduction by 50% and increases the final DMG of all Class Skills by 100%.",
     "SpriteFile": null
   },
   {
@@ -18230,13 +18230,13 @@
   {
     "Icon": "",
     "Id": 3055500,
-    "NameDesign": "A shielded strike can trigger a lucky shot.",
+    "NameDesign": "Countercrush can trigger Lucky Strike.",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055510,
-    "NameDesign": "When triggering a shield counterattack, a lucky shot multiplier is added.",
+    "NameDesign": "Each Countercrush adds a stack that increases the Lucky Strike Multiplier.",
     "SpriteFile": null
   },
   {
@@ -18350,7 +18350,7 @@
   {
     "Icon": "",
     "Id": 3055609,
-    "NameDesign": "The Brave Barrier provides additional physical defense of X points.",
+    "NameDesign": "Brave Bastion grants X additional Armor.",
     "SpriteFile": null
   },
   {
@@ -18680,7 +18680,7 @@
   {
     "Icon": "",
     "Id": 3056390,
-    "NameDesign": "S3 - Duration Inner ； Haste Chant",
+    "NameDesign": "S3 - Increased Cast Speed while active",
     "SpriteFile": null
   },
   {
@@ -18794,7 +18794,7 @@
   {
     "Icon": "",
     "Id": 3056540,
-    "NameDesign": "The thorns can trigger a lucky shot.",
+    "NameDesign": "Thorn can trigger Lucky Strike.",
     "SpriteFile": null
   },
   {
@@ -18824,7 +18824,7 @@
   {
     "Icon": "",
     "Id": 3056570,
-    "NameDesign": "Accelerated growth increases, but it is not affected by its cooling acceleration properties.",
+    "NameDesign": "Fast Growth is stronger but is unaffected by CD Boost.",
     "SpriteFile": null
   },
   {
@@ -19052,7 +19052,7 @@
   {
     "Icon": "",
     "Id": 3057120,
-    "NameDesign": "Fire sounds can trigger a lucky hit.",
+    "NameDesign": "Flame Note can trigger Lucky Strike.",
     "SpriteFile": null
   },
   {
@@ -39128,7 +39128,7 @@
   {
     "Icon": "",
     "Id": 830403,
-    "NameDesign": "Tower Defense Item - [Impatient Plectrum] Attack Speed and Casting SPD + 2% (10 Stacks Cap)",
+    "NameDesign": "Tower Defense Item - [Impatient Plectrum] Attack SPD and Cast Speed +2% (up to 10 stacks)",
     "SpriteFile": null
   },
   {
@@ -39146,7 +39146,7 @@
   {
     "Icon": "",
     "Id": 830406,
-    "NameDesign": "Tower Defense Item - [Fate D6] Crit Rear Ignore 10% Physical Defense (5 Stacks Cap)",
+    "NameDesign": "Tower Defense Item - [Fate D6] Ignore 10% of the target's Armor after a Crit (up to 5 stacks)",
     "SpriteFile": null
   },
   {
@@ -67820,7 +67820,7 @@
   {
     "Icon": "",
     "Id": 997448,
-    "NameDesign": "[Fortunately] Time Blessing – Cooling accelerates",
+    "NameDesign": "[Luck] Time's Favor - CD Boost",
     "SpriteFile": null
   },
   {
@@ -67886,7 +67886,7 @@
   {
     "Icon": "",
     "Id": 997459,
-    "NameDesign": "[Fortunately] Fortunately bursts -- Fortunately hit.",
+    "NameDesign": "[Luck] Tempest Flow - Lucky Strike DMG",
     "SpriteFile": null
   },
   {

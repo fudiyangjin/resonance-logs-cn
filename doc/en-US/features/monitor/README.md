@@ -9,7 +9,7 @@
 - Keep track of key skill cooldowns without looking at the skill bar, with a voice reminder when a CD comes back;
 - Keep an eye on whether burst Buffs, Fantasy boosts, and food / potions are still active;
 - Automatically show the **factor energy and season node effects** you currently have equipped;
-- See attributes such as attack speed and crit in real time, along with shield absorption;
+- Track {{ui:game.panelAttr.11720}}, {{ui:game.panelAttr.11710}} and shield absorption in real time.
 - Track the coverage of your own key boosts.
 
 ## Top switches

@@ -103,7 +103,7 @@ Skills, damages and Buffs can be searched by name; for anything the name tables 
 | --- | --- |
 | Skill cast / Skill cast completed | One of the chosen skills is cast (or finishes casting) |
 | Timer while skill lasts | At each interval while the chosen skill lasts |
-| Skill hit | Every hit of the chosen damages; Advanced adds "Count once every N hits" and the hit type (crit, block, lucky hit, …) |
+| {{ui:skillMonitor.customPanel.counterEditor.kind.damageBySkillKey}} | Each hit from a selected damage source counts. Under **{{ui:skillMonitor.customPanel.counterEditor.advanced}}**, set “{{ui:skillMonitor.customPanel.counterEditor.field.hitsRequired}}” or filter by {{ui:skillMonitor.customPanel.counterEditor.field.requiredTypeFlags}} ({{ui:skillMonitor.customPanel.counterEditor.flag.crit}}, {{ui:skillMonitor.customPanel.counterEditor.flag.block}}, {{ui:skillMonitor.customPanel.counterEditor.flag.lucky}}, etc.). |
 | Skill hit (multi-target counts once) | Hits on several targets at once count only for the most-hit target |
 | Hit on self | The chosen damages hit yourself (e.g. self-heals) |
 | Any hit / Damage taken | You land any hit / you take damage (damage taken can be limited to chosen damages) |

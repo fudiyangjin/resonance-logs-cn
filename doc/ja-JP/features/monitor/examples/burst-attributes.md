@@ -7,7 +7,7 @@
 ## ステップ 1：必要なステータスだけ有効にする
 
 1. **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.panelAttr}}** を開きます。
-2. 有効にするステータスで、{{ui:game.panelAttr.11710}}・{{ui:game.panelAttr.11930}}・{{ui:game.panelAttr.11780}}だけにチェックを入れます。
+2. {{ui:game.panelAttr.11710}}・{{ui:game.panelAttr.11930}}・{{ui:game.panelAttr.11780}}のうち、表示されていないものを **{{ui:panelAttr.addTitle}}** から追加します。ほかの属性は × で非表示にします。
 
 ## ステップ 2：色と順序を調整する
 

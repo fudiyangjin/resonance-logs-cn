@@ -11,13 +11,13 @@
   },
   {
     "slotTemplateId": "stormablade_s3_x3",
-    "name": "Stormblade True Factor X3, next ultimate is guaranteed to crit and deals increased damage",
-    "description": "Next ultimate is guaranteed to crit and deals increased Void damage"
+    "name": "Stormblade True Factor X3, guaranteed Crit and increased Illusion DMG on the next Ultimate",
+    "description": "The next Ultimate is guaranteed to Crit and deals increased Illusion DMG"
   },
   {
     "slotTemplateId": "stormablade_s3_x5",
-    "name": "Stormblade True Factor X5, Lucky Strike multiplier and Moonblade lucky chance increased",
-    "description": "For 10s, Lucky Strike multiplier increases and Moonblade lucky chance increases"
+    "name": "Stormblade True Factor X5, increased Lucky Strike DMG Multiplier and Moonblade's Luck Chance",
+    "description": "Increases your Lucky Strike DMG Multiplier and Moonblade's Luck Chance for 10s"
   },
   {
     "slotTemplateId": "stormablade_s3_x6",
@@ -26,8 +26,8 @@
   },
   {
     "slotTemplateId": "flame_berserker_x1",
-    "name": "Twin Striker True Factor X1, Formless Flame Slash is guaranteed to crit after charging",
-    "description": "Formless Flame Slash is guaranteed to crit after charging"
+    "name": "Twin Striker True Factor X1, Formless Flame Slash is guaranteed to Crit after charging",
+    "description": "Formless Flame Slash is guaranteed to Crit after charging"
   },
   {
     "slotTemplateId": "flame_berserker_x2",
@@ -86,8 +86,8 @@
   },
   {
     "slotTemplateId": "marksman_s3_x3",
-    "name": "Marksman True Factor X3, Storm Arrow is guaranteed to crit and gains damage",
-    "description": "For 10s, Storm Arrow is guaranteed to crit and Storm Arrow Void damage increases"
+    "name": "Marksman True Factor X3, guaranteed Crit and increased Illusion DMG for Storm Arrow",
+    "description": "For 10s, Storm Arrow is guaranteed to Crit and deals increased Illusion DMG"
   },
   {
     "slotTemplateId": "marksman_x5",
@@ -126,8 +126,8 @@
   },
   {
     "slotTemplateId": "frost_mage_s3_x6",
-    "name": "Frost Mage True Factor X6, Ice Arrow can trigger Lucky Strike and gains damage",
-    "description": "During the next Ice Infusion, Ice Arrow can trigger Lucky Strike while channeling Frostbeam, and Lucky Strike final damage increases"
+    "name": "Frost Mage True Factor X6, Ice Arrows can trigger Lucky Strike and deal more damage",
+    "description": "During the next Permafrost, channeling Frostbeam allows Ice Arrows to trigger Lucky Strike and increases Lucky Strike Final DMG"
   },
   {
     "slotTemplateId": "wind_knight_s3_x2",
@@ -136,13 +136,13 @@
   },
   {
     "slotTemplateId": "wind_knight_x4",
-    "name": "Wind Knight True Factor X4, special attack crit increases for 15s",
-    "description": "Special attack crit increases for 15s"
+    "name": "Wind Knight True Factor X4, increased Special Attack Crit for 15s",
+    "description": "Increases Special Attack Crit for 15s"
   },
   {
     "slotTemplateId": "wind_knight_x5",
-    "name": "Wind Knight True Factor X5, next pursuit mobility skill increases lucky chance",
-    "description": "Next pursuit mobility skill increases lucky chance"
+    "name": "Wind Knight True Factor X5, increased Luck Chance during Chasing Step",
+    "description": "Increases Luck Chance for the next Instant Edge or Sharp Impact during Chasing Step"
   },
   {
     "slotTemplateId": "holy_shield_s3_x2",
@@ -177,21 +177,21 @@
   {
     "slotTemplateId": "giant_blade_s3_x5",
     "name": "Heavy Guardian True Factor X5, trigger Countercrush",
-    "description": "Trigger Countercrush, increasing Countercrush damage"
+    "description": "Triggers Countercrush and increases its Illusion DMG"
   },
   {
     "slotTemplateId": "giant_blade_s3_x6",
-    "name": "Heavy Guardian True Factor X6, block damage reduction decreases and class skill final damage increases",
-    "description": "For a period of time, block damage reduction decreases and all class skill final damage increases"
+    "name": "Heavy Guardian True Factor X6, lower Block DMG Reduction and higher final damage for class skills",
+    "description": "Temporarily lowers Block DMG Reduction and increases the final damage of all class skills"
   },
   {
     "slotTemplateId": "verdant_oracle_x2",
-    "name": "Verdant Oracle True Factor X2, super armor and increased cast speed",
-    "description": "Super armor and increased cast speed"
+    "name": "Verdant Oracle True Factor X2, Super Armor and increased Cast Speed",
+    "description": "Grants Super Armor and increases Cast Speed"
   },
   {
     "slotTemplateId": "verdant_oracle_x3",
-    "name": "Verdant Oracle True Factor X3, Thorns can trigger Lucky Strike for 7s",
-    "description": "Thorns can trigger Lucky Strike for 7s"
+    "name": "Verdant Oracle True Factor X3, Thorn can trigger Lucky Strike for 7s",
+    "description": "Thorn can trigger Lucky Strike for 7s"
   }
 ]

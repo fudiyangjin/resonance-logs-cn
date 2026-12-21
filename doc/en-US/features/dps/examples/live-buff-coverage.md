@@ -2,7 +2,7 @@
 
 Related page: [History](../history.md#view-history-in-the-live-window)
 
-**Scenario**: You just finished a raid run and want to see right away how well your teammates' key boosts (such as attribute doublers or Tina's haste) were kept up, so you can adjust the rotation for the next run. You don't want to switch back to the main window and dig through the history details; you want to check it in the live window.
+After a raid, check how long your teammates kept key buffs active, such as attribute doublers or Tina's {{ui:game.panelAttr.11960}}. You can review uptime in the live window and adjust your rotation for the next run.
 
 ## Step 1: Set up (once)
 

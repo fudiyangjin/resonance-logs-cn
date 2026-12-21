@@ -30,7 +30,7 @@ In the **{{ui:monsterMonitor.tabs.teammateCd}}** tab. Each teammate's row shows 
 
 ## Teammates without the app
 
-When a teammate does not run the app or has sharing off, their role-skill cooldowns are derived on your side from the casts you see. Role skills ignore every cooldown reduction and acceleration: a cooldown depends only on the skill and its level, so a seen cast gives the exact cooldown.
+When a teammate does not run the app or has sharing off, the app calculates their role-skill cooldowns from the casts you see. Neither {{ui:game.panelAttr.11760}} nor {{ui:game.panelAttr.11960}} affects role skills. The skill and its level determine the exact cooldown.
 
 - You see the role skills the teammate has **learned** and you have selected. The game syncs which role skills a teammate learned and at which level, but not which four are equipped, so a learned skill that is not equipped always shows as ready.
 - Encyclopedia role skills (such as Thunderfall Grasp) use the teammate's own level.
@@ -43,8 +43,8 @@ When a teammate does not run the app or has sharing off, their role-skill cooldo
 With **{{ui:monsterMonitor.teammateCd.showFantasies}}** on, fantasy cooldowns of teammates who do not share are derived from the casts you see as well:
 
 - The teammate's two equipped fantasies show, each with the cooldown of its remodel stage: from stage 3 the cooldown gets shorter, and for charge fantasies it is the time per charge that gets shorter. A fantasy swap updates them.
-- While Tina's team-wide cooldown acceleration lasts, fantasy cooldowns run at the accelerated speed; role skills are not affected.
-- Cooldown reduction and acceleration from gear, modules, talents and the like are not synced to other players, so they cannot be counted; for a teammate with such effects, fantasies are really ready earlier than shown.
+- Tina's team-wide {{ui:game.panelAttr.11960}} speeds up fantasy cooldowns while active. Role skills are unaffected.
+- The game does not share {{ui:game.panelAttr.11760}} or {{ui:game.panelAttr.11960}} from gear, modules or talents with other players. A teammate with these effects may have their fantasies ready earlier than shown.
 - Fantasies that charge up first, such as Mighty Colossus, count from the start of the cast and may show ready a few seconds early. Valley Ranger's cooldown does not recover over time and is not shown.
 - If the app starts after a teammate is already in view, their equipped fantasies are known only after a scene change or entering a dungeon; until then only fantasies seen cast show, counted as stage 0.
 
@@ -87,7 +87,7 @@ With **{{ui:monsterMonitor.teammateCd.slots.showSpec}}** on (the default), the t
 
 ![Equipment and stats on the left, the current spec tree on the right, Battle Imagines and factors below](../../../shared/img/monster/teammate-detail.en-US.png)
 
-Each item shows an icon, name and item level. The colored numbers show **maximum advanced stats** at the highest upgrade stage. For example, Haste 13500 and Crit 6750 are the two caps. The actual upgrade stage and rolls can be lower. If several stats are possible, the row shows “Random stat unknown”.
+Each item shows an icon, name and item level. The colored numbers show **maximum advanced stats** at the highest upgrade stage. For example, {{ui:game.panelAttr.11930}} 13500 and {{ui:teammateDetail.crit}} 6750 are the two caps. The actual upgrade stage and rolls can be lower. If several stats are possible, the row shows “{{ui:teammateDetail.random}}”.
 
 The spec tree branches down from the hexagon at the top. **DPS uses red, healers use teal and tanks use blue.** Bright icons mark confirmed talents. A dim icon may mean the teammate skipped the talent, the app missed the initial sync or the talent has no identifiable buff. Small circles show the stat type only. A link lights up when both ends are confirmed active.
 

@@ -7,7 +7,7 @@ Related page: [Character Panel](../panel-attr.md)
 ## Step 1: Enable only the attributes you need
 
 1. Open **{{ui:routes.tools.skillMonitor}} → {{ui:skillMonitor.tabs.panelAttr}}**.
-2. Among the enabled attributes, tick only {{ui:game.panelAttr.11710}}, {{ui:game.panelAttr.11930}} and {{ui:game.panelAttr.11780}}.
+2. Add {{ui:game.panelAttr.11710}}, {{ui:game.panelAttr.11930}} and {{ui:game.panelAttr.11780}} from **{{ui:panelAttr.addTitle}}** if they are missing. Click × to hide any other attributes.
 
 ## Step 2: Colors and order
 

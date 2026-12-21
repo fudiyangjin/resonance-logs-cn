@@ -5750,13 +5750,13 @@
   {
     "Icon": "",
     "Id": 2201280,
-    "NameDesign": "格挡上昇 - 敵影の盾",
+    "NameDesign": "レジストアップ・敵影の盾",
     "SpriteFile": "talent_passive_icon_tank_bk03_3263069676339373485.png"
   },
   {
     "Icon": "",
     "Id": 2201281,
-    "NameDesign": "格闘上昇_怪物タイプ-敵影の盾",
+    "NameDesign": "モンスターの種類に応じてレジストアップ・敵影の盾",
     "SpriteFile": "talent_passive_icon_tank_bk03_3263069676339373485.png"
   },
   {
@@ -6452,7 +6452,7 @@
   {
     "Icon": "buff_talent_skill_370101",
     "Id": 2202163,
-    "NameDesign": "草領域急速 - 翠緑根基",
+    "NameDesign": "草領域のファスト・緑の根幹",
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
@@ -8432,7 +8432,7 @@
   {
     "Icon": "",
     "Id": 2204631,
-    "NameDesign": "智力氷晶_子BUFF",
+    "NameDesign": "知力凍源（子バフ）",
     "SpriteFile": "mozhang266_2702788040260565207.png"
   },
   {
@@ -11618,7 +11618,7 @@
   {
     "Icon": "common_icon03",
     "Id": 2401240,
-    "NameDesign": "(唯一) 月刃がラッキーショットを触発するとラッキー効果ダメージが増加する",
+    "NameDesign": "（唯一）【セット4B】月刃で幸運の一撃が発生すると、幸運効果のダメージが増加する。",
     "SpriteFile": "common_icon03_8900073195624449876.png"
   },
   {
@@ -11876,7 +11876,7 @@
   {
     "Icon": "common_icon03",
     "Id": 2403140,
-    "NameDesign": "勇气的職業技能は目標の22%の物理防御を無視する。",
+    "NameDesign": "【S2セット2A】勇心を消費するクラススキルは対象の物理防御力を22%無視する。",
     "SpriteFile": "common_icon03_8900073195624449876.png"
   },
   {
@@ -12530,7 +12530,7 @@
   {
     "Icon": "common_icon07",
     "Id": 2407210,
-    "NameDesign": "光盾障壁・物理・防御",
+    "NameDesign": "光盾障壁・物理防御力",
     "SpriteFile": "common_icon07_-9027704475579957595.png"
   },
   {
@@ -15488,19 +15488,19 @@
   {
     "Icon": "",
     "Id": 3050300,
-    "NameDesign": "ストームブレイド・雷撃幸運",
+    "NameDesign": "ストームブレイド・雷撃と雷霆鎌で幸運の一撃が発生可能",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3050301,
-    "NameDesign": "獣雷撃を召喚して ラッキーに撃つことができます",
+    "NameDesign": "召喚獣の雷撃で幸運の一撃が発生するようになる。",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3050310,
-    "NameDesign": "ストームブレイド・幸運倍増",
+    "NameDesign": "ストームブレイド・幸運の一撃のダメージ倍率上昇",
     "SpriteFile": null
   },
   {
@@ -15530,7 +15530,7 @@
   {
     "Icon": "",
     "Id": 3050420,
-    "NameDesign": "真因子 - 絶大な暴動増加",
+    "NameDesign": "真因子・次の究極スキルが必ず会心になる",
     "SpriteFile": null
   },
   {
@@ -15548,7 +15548,7 @@
   {
     "Icon": "",
     "Id": 3050440,
-    "NameDesign": "実因子 - 鎌刀の幸運が10秒続きます",
+    "NameDesign": "真因子・10秒間、幸運の一撃のダメージ倍率と月刃の幸運確率が上昇",
     "SpriteFile": null
   },
   {
@@ -16034,7 +16034,7 @@
   {
     "Icon": "",
     "Id": 3051430,
-    "NameDesign": "実因子 - 特攻加暴走確率",
+    "NameDesign": "真因子・特殊攻撃の会心が上昇",
     "SpriteFile": null
   },
   {
@@ -16046,13 +16046,13 @@
   {
     "Icon": "",
     "Id": 3051440,
-    "NameDesign": "実因子 - 追撃身法を消耗し、ラッキーショットを倍増",
+    "NameDesign": "真因子・追撃身法中に幸運確率が上昇",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3051441,
-    "NameDesign": "追撃の力を使い 快照の力を使い 倍増します",
+    "NameDesign": "追撃身法中に幸運確率が上昇",
     "SpriteFile": null
   },
   {
@@ -16070,7 +16070,7 @@
   {
     "Icon": "",
     "Id": 3051461,
-    "NameDesign": "物理的防御を無視する",
+    "NameDesign": "物理防御力を無視する",
     "SpriteFile": null
   },
   {
@@ -16094,7 +16094,7 @@
   {
     "Icon": "",
     "Id": 3051500,
-    "NameDesign": "竜巻は幸運をもたらす。",
+    "NameDesign": "竜巻で幸運の一撃が発生するようになる。",
     "SpriteFile": null
   },
   {
@@ -16622,7 +16622,7 @@
   {
     "Icon": "",
     "Id": 3052450,
-    "NameDesign": "氷魔実因子 - 幸運氷矢",
+    "NameDesign": "フロストメイジ真因子・氷矢で幸運の一撃が発生可能",
     "SpriteFile": null
   },
   {
@@ -17120,13 +17120,13 @@
   {
     "Icon": "",
     "Id": 3053420,
-    "NameDesign": "神射実因子 - 暴風矢のダメージを増加",
+    "NameDesign": "ディバインアーチャー真因子・ハウリングボルトが必ず会心になり、ダメージが増加",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3053421,
-    "NameDesign": "嵐の矢は増傷する。",
+    "NameDesign": "ハウリングボルトが必ず会心になり、ダメージが増加",
     "SpriteFile": null
   },
   {
@@ -18026,7 +18026,7 @@
   {
     "Icon": "",
     "Id": 3055221,
-    "NameDesign": "岩属性攻撃+",
+    "NameDesign": "岩属性攻撃力+",
     "SpriteFile": null
   },
   {
@@ -18104,7 +18104,7 @@
   {
     "Icon": "",
     "Id": 3055311,
-    "NameDesign": "岩属性攻撃+",
+    "NameDesign": "岩属性攻撃力+",
     "SpriteFile": null
   },
   {
@@ -18134,19 +18134,19 @@
   {
     "Icon": "",
     "Id": 3055351,
-    "NameDesign": "岩属性攻撃+",
+    "NameDesign": "岩属性攻撃力+",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055360,
-    "NameDesign": "S3-次回の盾を追加すると、最終的に盾++",
+    "NameDesign": "S3・次のバリア付与時に最終バリア値が増加",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055361,
-    "NameDesign": "次のパッチを貼ると 最終的には パッチ+",
+    "NameDesign": "次のバリア付与時に最終バリア値が増加",
     "SpriteFile": null
   },
   {
@@ -18194,13 +18194,13 @@
   {
     "Icon": "",
     "Id": 3055410,
-    "NameDesign": "S3- 一時的なガード減傷50%、職業技能最終ダメージ100%",
+    "NameDesign": "S3・一定時間、レジストダメージ軽減-50%、全クラススキルの最終ダメージ+100%。",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055411,
-    "NameDesign": "一時的にガード減傷は50%、職業技能の最終ダメージは100%",
+    "NameDesign": "一定時間、レジストダメージ軽減-50%、全クラススキルの最終ダメージ+100%。",
     "SpriteFile": null
   },
   {
@@ -18230,13 +18230,13 @@
   {
     "Icon": "",
     "Id": 3055500,
-    "NameDesign": "逆襲は、幸運の瞬間をもたらす。",
+    "NameDesign": "レジスト反撃は幸運の一撃を発動できる。",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 3055510,
-    "NameDesign": "格闘を触発すると、ラッキーワンショットの倍率を加える。",
+    "NameDesign": "レジスト反撃が発動するたびに、幸運の一撃の倍率上昇効果がスタックする。",
     "SpriteFile": null
   },
   {
@@ -18350,7 +18350,7 @@
   {
     "Icon": "",
     "Id": 3055609,
-    "NameDesign": "「勇者の壁」は、追加で{X}点物理防御力を提供する。",
+    "NameDesign": "「勇壮砦壁」が追加で{X}ptの物理防御力を付与する。",
     "SpriteFile": null
   },
   {
@@ -18680,7 +18680,7 @@
   {
     "Icon": "",
     "Id": 3056390,
-    "NameDesign": "S3-持続時間・内；急速詠唱",
+    "NameDesign": "S3・効果時間中、詠唱速度が上昇する",
     "SpriteFile": null
   },
   {
@@ -18794,7 +18794,7 @@
   {
     "Icon": "",
     "Id": 3056540,
-    "NameDesign": "棘は幸運をもたらす。",
+    "NameDesign": "継続の茨が幸運の一撃を発動できる。",
     "SpriteFile": null
   },
   {
@@ -18824,7 +18824,7 @@
   {
     "Icon": "",
     "Id": 3056570,
-    "NameDesign": "加速成長効果は向上するが、冷却加速属性の影響を受けない。",
+    "NameDesign": "ファストグロウスの効果が上昇するが、このスキル自体はリキャスト加速の影響を受けない。",
     "SpriteFile": null
   },
   {
@@ -19052,7 +19052,7 @@
   {
     "Icon": "",
     "Id": 3057120,
-    "NameDesign": "火の音が 幸運をもたらすのです",
+    "NameDesign": "烈炎音符で幸運の一撃が発生する。",
     "SpriteFile": null
   },
   {
@@ -39128,13 +39128,13 @@
   {
     "Icon": "",
     "Id": 830403,
-    "NameDesign": "タワーディフェンス・アイテム-【せっかちなピック】攻撃速度・と・発動速度+2%（10・スタック・上限）",
+    "NameDesign": "タワーディフェンス・アイテム【せっかちなピック】攻撃速度と詠唱速度+2%（最大10スタック）",
     "SpriteFile": null
   },
   {
     "Icon": "",
     "Id": 830404,
-    "NameDesign": "タワーディフェンス・アイテム-【銀翼のゼンマイ】リキャスト・短縮+6%（5・スタック・上限）",
+    "NameDesign": "タワーディフェンス・アイテム【銀翼のゼンマイ】スキルリキャスト短縮+6%（最大5スタック）",
     "SpriteFile": null
   },
   {
@@ -39146,7 +39146,7 @@
   {
     "Icon": "",
     "Id": 830406,
-    "NameDesign": "タワーディフェンス・アイテム-【運命の六面ダイス】会心・後・無視・10%物理防御（5・スタック・上限）",
+    "NameDesign": "タワーディフェンス・アイテム【運命の六面ダイス】会心後、対象の物理防御力を10%無視（最大5スタック）",
     "SpriteFile": null
   },
   {
@@ -67820,7 +67820,7 @@
   {
     "Icon": "",
     "Id": 997448,
-    "NameDesign": "幸運なことに 時間と冷却が加速します",
+    "NameDesign": "【幸運】時の配慮・リキャスト加速",
     "SpriteFile": null
   },
   {
@@ -67886,7 +67886,7 @@
   {
     "Icon": "",
     "Id": 997459,
-    "NameDesign": "幸運 幸運の爆発 幸運の一撃",
+    "NameDesign": "【幸運】湧き上がる幸運・幸運の一撃のダメージ",
     "SpriteFile": null
   },
   {

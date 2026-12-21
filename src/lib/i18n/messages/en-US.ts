@@ -538,9 +538,9 @@ export const enUSMessages = {
   "columns.dps.bossDps": "Boss DPS",
   "columns.dps.dmgPct": "Share %",
   "columns.dps.critRate": "Crit %",
-  "columns.dps.critDmgRate": "Crit Dmg %",
-  "columns.dps.luckyRate": "Lucky %",
-  "columns.dps.luckyDmgRate": "Lucky Dmg %",
+  "columns.dps.critDmgRate": "Crit DMG %",
+  "columns.dps.luckyRate": "Lucky Strike %",
+  "columns.dps.luckyDmgRate": "Lucky Strike DMG %",
   "columns.dps.hits": "Hits",
   "columns.dps.hitsPerMinute": "Hits/Min",
   "columns.dps.avgDmg": "Avg Dmg",
@@ -553,8 +553,8 @@ export const enUSMessages = {
   "columns.heal.healPct": "Share %",
   "columns.heal.critRate": "Crit %",
   "columns.heal.critHealRate": "Crit Heal %",
-  "columns.heal.luckyRate": "Lucky %",
-  "columns.heal.luckyHealRate": "Lucky Heal %",
+  "columns.heal.luckyRate": "Lucky Strike %",
+  "columns.heal.luckyHealRate": "Lucky Strike Heal %",
   "columns.heal.hits": "Count",
   "columns.heal.hitsPerMinute": "Count/Min",
   "columns.heal.avgHeal": "Avg Heal",
@@ -564,9 +564,9 @@ export const enUSMessages = {
   "columns.tanked.tps": "DTPS",
   "columns.tanked.tankedPct": "Share %",
   "columns.tanked.critTakenRate": "Crit Taken %",
-  "columns.tanked.critDmgRate": "Crit Taken Dmg %",
-  "columns.tanked.luckyRate": "Lucky Taken %",
-  "columns.tanked.luckyDmgRate": "Lucky Taken Dmg %",
+  "columns.tanked.critDmgRate": "Crit DMG Taken %",
+  "columns.tanked.luckyRate": "Lucky Strike Taken %",
+  "columns.tanked.luckyDmgRate": "Lucky Strike DMG Taken %",
   "columns.tanked.blockRate": "Block %",
   "columns.tanked.luckyBlockRate": "Lucky Block %",
   "columns.tanked.hits": "Hits Taken",
@@ -592,9 +592,9 @@ export const enUSMessages = {
   "columns.description.dps.player.critDmgRate":
     "Shows the share of the player's damage that was critical",
   "columns.description.dps.player.luckyRate":
-    "Shows the player's lucky hit rate",
+    "Shows how often the player triggers Lucky Strike",
   "columns.description.dps.player.luckyDmgRate":
-    "Shows the share of the player's damage that was lucky hits",
+    "Shows the share of the player's damage from Lucky Strike",
   "columns.description.dps.player.hits": "Shows the player's total hit count",
   "columns.description.dps.player.hitsPerMinute":
     "Shows the player's hits per minute",
@@ -607,9 +607,10 @@ export const enUSMessages = {
   "columns.description.dps.skill.critRate": "Shows the skill's crit rate",
   "columns.description.dps.skill.critDmgRate":
     "Shows the share of the skill's damage that was critical",
-  "columns.description.dps.skill.luckyRate": "Shows the skill's lucky hit rate",
+  "columns.description.dps.skill.luckyRate":
+    "Shows how often this skill triggers Lucky Strike",
   "columns.description.dps.skill.luckyDmgRate":
-    "Shows the share of the skill's damage that was lucky hits",
+    "Shows the share of this skill's damage from Lucky Strike",
   "columns.description.dps.skill.hits": "Shows the skill's total hit count",
   "columns.description.dps.skill.hitsPerMinute":
     "Shows the skill's hits per minute",
@@ -634,9 +635,9 @@ export const enUSMessages = {
   "columns.description.heal.player.critHealRate":
     "Shows the share of the player's healing that was critical",
   "columns.description.heal.player.luckyRate":
-    "Shows the player's healing lucky hit rate",
+    "Shows how often the player's healing triggers Lucky Strike",
   "columns.description.heal.player.luckyHealRate":
-    "Shows the share of the player's healing that was lucky hits",
+    "Shows the share of the player's healing from Lucky Strike",
   "columns.description.heal.player.hits":
     "Shows the player's total healing count",
   "columns.description.heal.player.hitsPerMinute":
@@ -656,9 +657,9 @@ export const enUSMessages = {
   "columns.description.heal.skill.critHealRate":
     "Shows the share of the skill's healing that was critical",
   "columns.description.heal.skill.luckyRate":
-    "Shows the skill's lucky hit rate",
+    "Shows how often this skill triggers Lucky Strike when healing",
   "columns.description.heal.skill.luckyHealRate":
-    "Shows the share of the skill's healing that was lucky hits",
+    "Shows the share of this skill's healing from Lucky Strike",
   "columns.description.heal.skill.hits":
     "Shows the skill's total healing count",
   "columns.description.heal.skill.hitsPerMinute":
@@ -680,9 +681,9 @@ export const enUSMessages = {
   "columns.description.tanked.player.critDmgRate":
     "Shows the share of the player's damage taken that was critical",
   "columns.description.tanked.player.luckyRate":
-    "Shows how often the player was lucky-hit",
+    "Shows how often the player is hit by a Lucky Strike",
   "columns.description.tanked.player.luckyDmgRate":
-    "Shows the share of the player's damage taken that was lucky hits",
+    "Shows the share of damage the player takes from Lucky Strike",
   "columns.description.tanked.player.blockRate":
     "Shows how often the player blocked incoming damage",
   "columns.description.tanked.player.luckyBlockRate":
@@ -704,9 +705,9 @@ export const enUSMessages = {
   "columns.description.tanked.skill.critDmgRate":
     "Shows the share of damage taken from this skill that was critical",
   "columns.description.tanked.skill.luckyRate":
-    "Shows how often this skill lucky-hit",
+    "Shows how often incoming hits from this skill trigger Lucky Strike",
   "columns.description.tanked.skill.luckyDmgRate":
-    "Shows the share of damage taken from this skill that was lucky hits",
+    "Shows the share of damage taken from this skill due to Lucky Strike",
   "columns.description.tanked.skill.blockRate":
     "Shows how often damage from this skill was blocked",
   "columns.description.tanked.skill.luckyBlockRate":
@@ -1917,8 +1918,9 @@ export const enUSMessages = {
     "Position attribute ID",
   "skillMonitor.customPanel.counterEditor.flag.crit": "Crit",
   "skillMonitor.customPanel.counterEditor.flag.block": "Block",
-  "skillMonitor.customPanel.counterEditor.flag.lucky": "Lucky hit",
-  "skillMonitor.customPanel.counterEditor.flag.luckyTaken": "Lucky hit taken",
+  "skillMonitor.customPanel.counterEditor.flag.lucky": "Lucky Strike",
+  "skillMonitor.customPanel.counterEditor.flag.luckyTaken":
+    "Lucky Strike Taken",
   "skillMonitor.customPanel.counterEditor.slot.threshold": "Target",
   "skillMonitor.customPanel.counterEditor.slot.displayMode": "Value format",
   "skillMonitor.customPanel.counterEditor.slot.wrapAtThreshold":
@@ -2082,7 +2084,7 @@ export const enUSMessages = {
   "monsterMonitor.teammateCd.showFantasies":
     "Show teammates' equipped fantasies",
   "monsterMonitor.teammateCd.showFantasiesDescription":
-    "Each teammate's two equipped fantasies come first, for every class. For teammates who do not share they are derived from casts, remodel stages and Tina's cooldown acceleration, so some may be off.",
+    "Each teammate's two equipped fantasies appear first, regardless of class. For teammates who don't share cooldowns, estimates use observed casts, remodel stages and Tina's CD Boost, so some timings may be off.",
   "monsterMonitor.teammateCd.duty.title": "Role skills (all classes)",
   "monsterMonitor.teammateCd.duty.hint":
     "Pick them once. Each teammate shows the ones their class can learn, after the fantasies and before the class skills; teammates who do not share show only the ones they have learned.",
@@ -2552,44 +2554,44 @@ export const enUSMessages = {
   "gameOverlay.shield.healShield": "Heal Shield",
   "gameOverlay.shield.unknownShield": "Shield",
   "gameOverlay.shield.entryTitle": "UUID: {uuid} · baseId: {baseId}",
-  "game.panelAttr.11720": "Attack Speed",
-  "game.panelAttr.11710": "Crit Rate",
+  "game.panelAttr.11720": "Attack SPD",
+  "game.panelAttr.11710": "Crit",
   "game.panelAttr.11930": "Haste",
   "game.panelAttr.11780": "Luck",
   "game.panelAttr.11940": "Mastery",
   "game.panelAttr.11950": "Versatility",
-  "game.panelAttr.11760": "Cooldown Reduction",
-  "game.panelAttr.11960": "Cooldown Acceleration",
+  "game.panelAttr.11760": "Skill CD Reduction",
+  "game.panelAttr.11960": "CD Boost",
   "game.panelAttr.11010": "Strength",
-  "game.panelAttr.11020": "Intelligence",
+  "game.panelAttr.11020": "Intellect",
   "game.panelAttr.11030": "Agility",
-  "game.panelAttr.11330": "Physical Attack",
-  "game.panelAttr.11340": "Magic Attack",
+  "game.panelAttr.11330": "ATK",
+  "game.panelAttr.11340": "MATK",
   "game.panelAttr.11730": "Cast Speed",
-  "game.panelAttr.12510": "Critical Damage",
-  "game.panelAttr.12530": "Lucky Damage Multiplier",
-  "game.panelAttr.12540": "Block Damage Reduction",
-  "game.panelAttr.11810": "Shield Strength",
+  "game.panelAttr.12510": "Crit DMG",
+  "game.panelAttr.12530": "Lucky Strike DMG Multiplier",
+  "game.panelAttr.12540": "Block DMG Reduction",
+  "game.panelAttr.11810": "Shield",
   "game.panelAttr.11970": "Block",
-  "game.panelAttr.11350": "Physical Defense",
+  "game.panelAttr.11350": "Armor",
   "game.panelAttr.11500": "All Element Attack",
-  "game.panelAttr.11510": "Fire Element Attack",
-  "game.panelAttr.11520": "Ice Element Attack",
-  "game.panelAttr.11530": "Forest Element Attack",
-  "game.panelAttr.11540": "Thunder Element Attack",
-  "game.panelAttr.11550": "Wind Element Attack",
-  "game.panelAttr.11560": "Rock Element Attack",
-  "game.panelAttr.11570": "Light Element Attack",
-  "game.panelAttr.11580": "Dark Element Attack",
-  "game.panelAttr.13100": "All Element Bonus",
-  "game.panelAttr.13110": "Fire Element Bonus",
-  "game.panelAttr.13120": "Ice Element Bonus",
-  "game.panelAttr.13130": "Forest Element Bonus",
-  "game.panelAttr.13140": "Thunder Element Bonus",
-  "game.panelAttr.13150": "Wind Element Bonus",
-  "game.panelAttr.13160": "Rock Element Bonus",
-  "game.panelAttr.13170": "Light Element Bonus",
-  "game.panelAttr.13180": "Dark Element Bonus",
+  "game.panelAttr.11510": "Fire Attack",
+  "game.panelAttr.11520": "Ice Attack",
+  "game.panelAttr.11530": "Forest Attack",
+  "game.panelAttr.11540": "Thunder Attack",
+  "game.panelAttr.11550": "Wind Attack",
+  "game.panelAttr.11560": "Rock Attack",
+  "game.panelAttr.11570": "Light Attack",
+  "game.panelAttr.11580": "Dark Attack",
+  "game.panelAttr.13100": "All-Element Bonus",
+  "game.panelAttr.13110": "Fire Bonus",
+  "game.panelAttr.13120": "Ice Bonus",
+  "game.panelAttr.13130": "Forest Bonus",
+  "game.panelAttr.13140": "Thunder Bonus",
+  "game.panelAttr.13150": "Wind Bonus",
+  "game.panelAttr.13160": "Rock Bonus",
+  "game.panelAttr.13170": "Light Bonus",
+  "game.panelAttr.13180": "Dark Bonus",
   "game.moduleName.5500101": "Basic Attack",
   "game.moduleName.5500102": "High-Performance Attack",
   "game.moduleName.5500103": "Superior Attack",

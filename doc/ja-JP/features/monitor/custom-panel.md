@@ -103,7 +103,7 @@ S4 以降、**{{ui:skillMonitor.customPanel.newFactor}}** で作成されるの�
 | --- | --- |
 | スキル発動 / スキル発動完了 | 選んだスキルを発動したとき（または発動が完了したとき） |
 | スキル持続中の定期加算 | 選んだスキルの持続中、一定間隔ごと |
-| スキル命中 | 選んだダメージが命中するたび。詳細で「N 回命中ごとに1回数える」と命中タイプ（会心・ブロック・幸運の一撃など）を設定可能 |
+| {{ui:skillMonitor.customPanel.counterEditor.kind.damageBySkillKey}} | 選んだダメージが命中するたび。**{{ui:skillMonitor.customPanel.counterEditor.advanced}}** で「{{ui:skillMonitor.customPanel.counterEditor.field.hitsRequired}}」と{{ui:skillMonitor.customPanel.counterEditor.field.requiredTypeFlags}}（{{ui:skillMonitor.customPanel.counterEditor.flag.crit}}・{{ui:skillMonitor.customPanel.counterEditor.flag.block}}・{{ui:skillMonitor.customPanel.counterEditor.flag.lucky}}など）を設定可能 |
 | スキル命中（複数対象は1回） | 同時に複数の対象に命中しても、最も多く命中した対象の分だけ数える |
 | 自分への命中 | 選んだダメージが自分に命中したとき（自己回復など） |
 | 任意の命中 / 被ダメージ | 自分が任意の命中を与えたとき / ダメージを受けたとき（被ダメージは対象ダメージを限定可能） |

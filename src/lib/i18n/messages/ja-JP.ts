@@ -537,9 +537,9 @@ export const jaJPMessages = {
   "columns.dps.bossDps": "ボス DPS",
   "columns.dps.dmgPct": "割合 %",
   "columns.dps.critRate": "会心 %",
-  "columns.dps.critDmgRate": "会心ダメ %",
-  "columns.dps.luckyRate": "ラッキー %",
-  "columns.dps.luckyDmgRate": "ラッキーダメ %",
+  "columns.dps.critDmgRate": "会心ダメージ %",
+  "columns.dps.luckyRate": "幸運の一撃 %",
+  "columns.dps.luckyDmgRate": "幸運の一撃ダメージ %",
   "columns.dps.hits": "命中数",
   "columns.dps.hitsPerMinute": "命中/分",
   "columns.dps.avgDmg": "平均ダメージ",
@@ -552,8 +552,8 @@ export const jaJPMessages = {
   "columns.heal.healPct": "割合 %",
   "columns.heal.critRate": "会心 %",
   "columns.heal.critHealRate": "会心回復 %",
-  "columns.heal.luckyRate": "ラッキー %",
-  "columns.heal.luckyHealRate": "ラッキー回復 %",
+  "columns.heal.luckyRate": "幸運の一撃 %",
+  "columns.heal.luckyHealRate": "幸運の一撃回復 %",
   "columns.heal.hits": "回数",
   "columns.heal.hitsPerMinute": "回数/分",
   "columns.heal.avgHeal": "平均回復",
@@ -563,11 +563,11 @@ export const jaJPMessages = {
   "columns.tanked.tps": "DTPS",
   "columns.tanked.tankedPct": "割合 %",
   "columns.tanked.critTakenRate": "被会心 %",
-  "columns.tanked.critDmgRate": "被会心ダメ %",
-  "columns.tanked.luckyRate": "被ラッキー %",
-  "columns.tanked.luckyDmgRate": "被ラッキーダメ %",
-  "columns.tanked.blockRate": "ブロック %",
-  "columns.tanked.luckyBlockRate": "ラッキーブロック %",
+  "columns.tanked.critDmgRate": "被会心ダメージ %",
+  "columns.tanked.luckyRate": "被幸運の一撃 %",
+  "columns.tanked.luckyDmgRate": "被幸運の一撃ダメージ %",
+  "columns.tanked.blockRate": "レジスト %",
+  "columns.tanked.luckyBlockRate": "幸運レジスト %",
   "columns.tanked.hits": "被命中数",
   "columns.tanked.hitsPerMinute": "被命中/分",
   "columns.tanked.avgTaken": "平均被ダメ",
@@ -589,9 +589,9 @@ export const jaJPMessages = {
   "columns.description.dps.player.critDmgRate":
     "プレイヤーのダメージのうち会心だった割合を表示",
   "columns.description.dps.player.luckyRate":
-    "プレイヤーのラッキー命中率を表示",
+    "プレイヤーの幸運の一撃の発生率を表示",
   "columns.description.dps.player.luckyDmgRate":
-    "プレイヤーのダメージのうちラッキーヒットだった割合を表示",
+    "プレイヤーの総ダメージに占める幸運の一撃の割合を表示",
   "columns.description.dps.player.hits": "プレイヤーの総命中数を表示",
   "columns.description.dps.player.hitsPerMinute":
     "プレイヤーの分間命中数を表示",
@@ -601,9 +601,10 @@ export const jaJPMessages = {
   "columns.description.dps.skill.critRate": "スキルの会心率を表示",
   "columns.description.dps.skill.critDmgRate":
     "スキルのダメージのうち会心だった割合を表示",
-  "columns.description.dps.skill.luckyRate": "スキルのラッキー命中率を表示",
+  "columns.description.dps.skill.luckyRate":
+    "このスキルで幸運の一撃が発生した割合を表示",
   "columns.description.dps.skill.luckyDmgRate":
-    "スキルのダメージのうちラッキーヒットだった割合を表示",
+    "このスキルの総ダメージに占める幸運の一撃の割合を表示",
   "columns.description.dps.skill.hits": "スキルの総命中数を表示",
   "columns.description.dps.skill.hitsPerMinute": "スキルの分間命中数を表示",
   "columns.description.dps.skill.avgDmg": "スキルの1回あたり平均ダメージを表示",
@@ -620,9 +621,9 @@ export const jaJPMessages = {
   "columns.description.heal.player.critHealRate":
     "プレイヤーの回復のうち会心だった割合を表示",
   "columns.description.heal.player.luckyRate":
-    "プレイヤーの回復ラッキー命中率を表示",
+    "プレイヤーの回復時に幸運の一撃が発生した割合を表示",
   "columns.description.heal.player.luckyHealRate":
-    "プレイヤーの回復のうちラッキーヒットだった割合を表示",
+    "プレイヤーの総回復量に占める幸運の一撃の割合を表示",
   "columns.description.heal.player.hits": "プレイヤーの総回復回数を表示",
   "columns.description.heal.player.hitsPerMinute":
     "プレイヤーの分間回復回数を表示",
@@ -637,9 +638,10 @@ export const jaJPMessages = {
   "columns.description.heal.skill.critRate": "スキルの会心率を表示",
   "columns.description.heal.skill.critHealRate":
     "スキルの回復のうち会心だった割合を表示",
-  "columns.description.heal.skill.luckyRate": "スキルのラッキー命中率を表示",
+  "columns.description.heal.skill.luckyRate":
+    "このスキルでの回復時に幸運の一撃が発生した割合を表示",
   "columns.description.heal.skill.luckyHealRate":
-    "スキルの回復のうちラッキーヒットだった割合を表示",
+    "このスキルの総回復量に占める幸運の一撃の割合を表示",
   "columns.description.heal.skill.hits": "スキルの総回復回数を表示",
   "columns.description.heal.skill.hitsPerMinute": "スキルの分間回復回数を表示",
   "columns.description.heal.skill.avgHeal": "スキルの1回あたり平均回復量を表示",
@@ -656,13 +658,13 @@ export const jaJPMessages = {
   "columns.description.tanked.player.critDmgRate":
     "プレイヤーの被ダメージのうち会心だった割合を表示",
   "columns.description.tanked.player.luckyRate":
-    "プレイヤーがラッキーヒットを受けた頻度を表示",
+    "プレイヤーが幸運の一撃を受けた頻度を表示",
   "columns.description.tanked.player.luckyDmgRate":
-    "プレイヤーの被ダメージのうちラッキーヒットだった割合を表示",
+    "プレイヤーの被ダメージに占める幸運の一撃の割合を表示",
   "columns.description.tanked.player.blockRate":
-    "プレイヤーがダメージをブロックした頻度を表示",
+    "プレイヤーの被弾時にレジストが発生した割合を表示",
   "columns.description.tanked.player.luckyBlockRate":
-    "プレイヤーがラッキーブロックを発動した頻度を表示",
+    "プレイヤーの被弾時に幸運レジストが発生した割合を表示",
   "columns.description.tanked.player.hits": "プレイヤーの総被命中数を表示",
   "columns.description.tanked.player.hitsPerMinute":
     "プレイヤーの分間被命中数を表示",
@@ -677,13 +679,13 @@ export const jaJPMessages = {
   "columns.description.tanked.skill.critDmgRate":
     "このスキルからの被ダメージのうち会心だった割合を表示",
   "columns.description.tanked.skill.luckyRate":
-    "このスキルがラッキーヒットを与えた頻度を表示",
+    "このスキルによる被弾時に幸運の一撃が発生した割合を表示",
   "columns.description.tanked.skill.luckyDmgRate":
-    "このスキルからの被ダメージのうちラッキーヒットだった割合を表示",
+    "このスキルによる被ダメージに占める幸運の一撃の割合を表示",
   "columns.description.tanked.skill.blockRate":
-    "このスキルからのダメージがブロックされた頻度を表示",
+    "このスキルによる被弾時にレジストが発生した割合を表示",
   "columns.description.tanked.skill.luckyBlockRate":
-    "このスキルからのダメージがラッキーブロックされた頻度を表示",
+    "このスキルによる被弾時に幸運レジストが発生した割合を表示",
   "columns.description.tanked.skill.hits":
     "このスキルから受けた総被命中数を表示",
   "columns.description.tanked.skill.hitsPerMinute":
@@ -1888,7 +1890,7 @@ export const jaJPMessages = {
     "移動距離ごと（m）",
   "skillMonitor.customPanel.counterEditor.field.positionAttr": "座標属性 ID",
   "skillMonitor.customPanel.counterEditor.flag.crit": "会心",
-  "skillMonitor.customPanel.counterEditor.flag.block": "ブロック",
+  "skillMonitor.customPanel.counterEditor.flag.block": "レジスト",
   "skillMonitor.customPanel.counterEditor.flag.lucky": "幸運の一撃",
   "skillMonitor.customPanel.counterEditor.flag.luckyTaken": "被幸運の一撃",
   "skillMonitor.customPanel.counterEditor.slot.threshold": "目標値",
@@ -2050,7 +2052,7 @@ export const jaJPMessages = {
     "味方はすべてのスキルクールダウンを共有します。ここでは表示するスキルを選びます。ロールスキルは全職業共通で一度だけ、職業スキルは職業ごとに選びます。双方が「アプリ設定 → パーティ共有」を有効にしている必要があります。共有していない味方もロールスキルと幻想は表示され、見えた発動から推算します。",
   "monsterMonitor.teammateCd.showFantasies": "味方が装備している幻想を表示",
   "monsterMonitor.teammateCd.showFantasiesDescription":
-    "味方ごとに装備中の幻想 2 つを、職業に関係なく先頭に並べます。共有していない味方は発動・改造段階・ティナのクールダウン加速から推算するため、一部の幻想はずれることがあります。",
+    "味方ごとに装備中の幻想 2 つを、職業に関係なく先頭に並べます。共有していない味方は発動・改造段階・ティナのリキャスト加速から推算するため、一部の幻想はずれることがあります。",
   "monsterMonitor.teammateCd.pickSkills":
     "スキルをクリックすると表示／非表示を切り替えます",
   "monsterMonitor.teammateCd.selectedOrder": "表示順（{count} 個）",
@@ -2524,8 +2526,8 @@ export const jaJPMessages = {
   "game.panelAttr.11780": "幸運",
   "game.panelAttr.11940": "器用さ",
   "game.panelAttr.11950": "万能",
-  "game.panelAttr.11760": "クールダウン短縮",
-  "game.panelAttr.11960": "クールダウン加速",
+  "game.panelAttr.11760": "スキルリキャスト短縮",
+  "game.panelAttr.11960": "リキャスト加速",
   "game.panelAttr.11010": "筋力",
   "game.panelAttr.11020": "知力",
   "game.panelAttr.11030": "敏捷",
