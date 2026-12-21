@@ -1,11 +1,4 @@
-export const partners = [
-  "fudiyangjin",
-  "YozoraHoshi",
-  "nekoyama32767",
-  "dilone",
-  "18870",
-  "Sanheiii",
-] as const;
+export { default as partners } from "./project-partners.json";
 
 export const community = {
   qqGroup: "1084866292",

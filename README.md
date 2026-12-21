@@ -47,6 +47,20 @@ npm run tauri build
 
 构建产物默认在 `src-tauri/target/release/bundle/` 下，支持 NSIS 安装包。
 
+### 更新项目合伙人头像
+
+「关于项目」和刷新脚本共用 [GitHub 用户名列表](./src/routes/main/app-settings/project-partners.json)。新增或更名时，按展示顺序填写用户名，纯数字用户名也要加双引号。
+
+在项目根目录手动运行以下命令。需要 Python 3.9 或更高版本。
+
+```bash
+python -m pip install "Pillow>=9.1"  # 仅首次使用时需要
+npm run avatars:update -- --dry-run  # 预览差异，不写入文件
+npm run avatars:update              # 更新有变化或缺失的头像
+```
+
+头像保存到 `static/images/partners/`，格式为 128×128 WebP。下载失败会保留旧图并继续处理其他人。请将更新后的头像随代码提交。开发、构建和应用启动时都不会自动刷新。
+
 ### 模组计算构建说明
 
 模组计算功能依赖 C++ 扩展，并可选用 GPU（CUDA/OpenCL）加速。构建前请参考 [StarResonanceAutoMod](https://github.com/fudiyangjin/StarResonanceAutoMod) 的环境要求：
