@@ -43,14 +43,18 @@
 
 | 设置 | 说明 |
 | --- | --- |
-| **{{ui:settings.live.trainingWindow}}** | 从你命中木桩起计时，到点结束本轮，默认 3:03（183 秒） |
-| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}**：只认训练场的精英木桩；**{{ui:settings.live.trainingLockPolicy.firstMonster}}**：锁定你（含召唤物）打中的下一只怪物，适合在野外或副本中测试 |
+| **{{ui:settings.live.trainingWindow}}** | 锁定目标后开始计时，默认 3:03（183 秒） |
+| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}** 只选训练场的精英木桩（ID 115 和 122）。选 **{{ui:settings.live.trainingLockPolicy.firstMonster}}** 时，所有未排除的怪物都可以成为目标 |
+
+两种模式都只看你或召唤物首次对符合条件的目标造成伤害的那个数据包。如果同一包里命中了多个符合条件的目标，就锁定离你角色最近的一个，按 X/Z 平面距离计算。即使你移动或切换攻击目标，本轮也只统计对锁定目标的伤害。
+
+优先选择能算出距离的目标。若多个目标并列最近，或所有目标都无法计算距离，则按包内命中顺序取第一个。
 
 打桩流程见 [例：用打桩模式测一轮 3 分钟输出](./examples/dummy-rotation.md)。
 
 ### 排除目标
 
-**{{ui:settings.live.excludedMonsters}}** 列出不该算作输出的怪物。打到这些怪物的伤害不计入 DPS 统计和历史记录；只打它们不会开始一场战斗，「{{ui:settings.live.trainingLockPolicy.firstMonster}}」也不会锁定到它们。
+对 **{{ui:settings.live.excludedMonsters}}** 中的怪物造成的伤害不计入 DPS 统计和历史记录。只攻击它们不会开始战斗，两种打桩模式都不会锁定它们。
 
 - **{{ui:settings.live.excludedMonsters.presets}}**：点一下即可添加。目前内置 **{{ui:settings.live.excludedMonsters.preset.relayDummy}}**（#3000090）：这个战斗幻想摆出的敌对木桩会把受到伤害的一部分转给周围怪物，打木桩本身不是真实输出。转出去的伤害照常算在召唤者名下，技能列表里显示为「鲨鱼王-木桩被动」。
 - **{{ui:settings.live.excludedMonsters.searchTitle}}**：按名称或怪物 ID 搜索后点击添加；表里查不到的纯数字 ID 也能直接添加。

@@ -43,14 +43,18 @@
 
 | 設定 | 説明 |
 | --- | --- |
-| **{{ui:settings.live.trainingWindow}}** | ダミーに命中した時点から計測し、時間になるとそのラウンドを終了。既定は 3:03（183 秒） |
-| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}**：訓練場のエリートダミーのみを対象；**{{ui:settings.live.trainingLockPolicy.firstMonster}}**：自分（召喚物を含む）が次に命中させたモンスターをロック。フィールドやダンジョンでのテストに便利 |
+| **{{ui:settings.live.trainingWindow}}** | 対象をロックすると計測が始まります。既定は 3:03（183 秒）です。 |
+| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}** では訓練場のエリートダミー（ID 115 と 122）のみが対象です。**{{ui:settings.live.trainingLockPolicy.firstMonster}}** では除外リストにないすべてのモンスターが対象です。 |
+
+どちらのモードでも、自分か召喚物が条件を満たす対象に初めてダメージを与えたパケットだけを使います。そのパケットに複数の候補がある場合は、自分のキャラクターからの水平距離（X/Z 平面）が最も短い対象をロックします。その後に移動したり攻撃対象を変えたりしても、ラウンド終了までロックした対象へのダメージだけを集計します。
+
+距離を計算できる対象を優先します。最短距離の対象が複数いる場合や、どの対象の距離も分からない場合は、パケット内で先に命中した対象を選びます。
 
 訓練用ダミーの流れは [例：訓練用ダミーモードで 3 分間の火力を測る](./examples/dummy-rotation.md) を参照してください。
 
 ### 除外対象
 
-**{{ui:settings.live.excludedMonsters}}** には、火力として数えるべきでないモンスターを登録します。これらへのダメージは DPS 統計と履歴に含めません。これらだけを攻撃しても戦闘は始まらず、**{{ui:settings.live.trainingLockPolicy.firstMonster}}** でもロックされません。
+**{{ui:settings.live.excludedMonsters}}** に登録したモンスターへのダメージは DPS 統計と履歴に含めません。これらのモンスターだけを攻撃しても戦闘は始まらず、どちらのモードでもロックされません。
 
 - **{{ui:settings.live.excludedMonsters.presets}}**：クリック一つで追加できます。内蔵は **{{ui:settings.live.excludedMonsters.preset.relayDummy}}**（#3000090）：この戦闘幻想が置く敵対ダミーは受けたダメージの一部を周囲のモンスターへ転送するため、ダミーへの攻撃自体は実際の火力ではありません。転送されたダメージは引き続き召喚者の分として集計され、スキル一覧にはダミーのパッシブとして表示されます。
 - **{{ui:settings.live.excludedMonsters.searchTitle}}**：名前またはモンスター ID で検索してクリックで追加。表にない数値 ID もそのまま追加できます。

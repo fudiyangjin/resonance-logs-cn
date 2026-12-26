@@ -993,12 +993,12 @@ export const zhCNMessages = {
     "实时统计刷新间隔（50-2000ms）。越低越流畅，但更耗 CPU。",
   "settings.live.trainingWindow": "打桩时长",
   "settings.live.trainingWindowDescription":
-    "从本人命中木桩起计时，到点结束本轮。默认 3:03（183 秒）。进行中的一轮不会改时长。",
+    "锁定目标后开始计时，默认 3:03（183 秒）。修改时长不影响正在进行的一轮。",
   "settings.live.trainingLockPolicy": "打桩锁定",
   "settings.live.trainingLockPolicyDescription":
-    "精英木桩只认训练场 115 / 122；首次命中怪物会锁定本人（含召唤物）打中的下一只怪物。",
+    "你或召唤物首次命中符合条件的目标时，锁定其中离你最近的一个，本轮不再切换。精英木桩仅限 ID 115 和 122。",
   "settings.live.trainingLockPolicy.eliteDummies": "精英木桩",
-  "settings.live.trainingLockPolicy.firstMonster": "首次命中怪物",
+  "settings.live.trainingLockPolicy.firstMonster": "任意怪物",
   "settings.live.excludedMonsters": "排除目标",
   "settings.live.excludedMonstersDescription":
     "打到这些怪物的伤害不计入 DPS 统计和历史记录，只打它们也不会开始一场战斗或锁定打桩目标。伤害数字和计数器不受影响；已保存的记录不会改变。",

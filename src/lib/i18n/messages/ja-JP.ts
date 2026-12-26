@@ -1062,12 +1062,12 @@ export const jaJPMessages = {
     "ライブ統計の更新間隔（50-2000ms）。低いほど滑らかですが CPU 使用量が増えます。",
   "settings.live.trainingWindow": "訓練時間",
   "settings.live.trainingWindowDescription":
-    "自分がダミーに命中した時点から計測し、この時間で終了します。デフォルトは 3:03（183 秒）。進行中のラウンドには反映されません。",
+    "対象をロックすると計測が始まります。既定は 3:03（183 秒）です。時間を変更しても進行中のラウンドには影響しません。",
   "settings.live.trainingLockPolicy": "訓練ロック",
   "settings.live.trainingLockPolicyDescription":
-    "エリートダミーは訓練用 115 / 122 のみ。最初のモンスター命中は、自分または召喚物が次にダメージを与えたモンスターをロックします。",
+    "自分か召喚物が最初に攻撃を当てた候補のうち、自分に最も近い対象をラウンド終了までロックします。エリートダミーは ID 115 と 122 のみです。",
   "settings.live.trainingLockPolicy.eliteDummies": "エリートダミー",
-  "settings.live.trainingLockPolicy.firstMonster": "最初のモンスター命中",
+  "settings.live.trainingLockPolicy.firstMonster": "すべてのモンスター",
   "settings.live.excludedMonsters": "除外対象",
   "settings.live.excludedMonstersDescription":
     "これらのモンスターへのダメージは DPS 統計と履歴に含めません。これらだけを攻撃しても戦闘は始まらず、訓練ターゲットもロックされません。ダメージ数値とカウンターには影響せず、保存済みの記録も変わりません。",

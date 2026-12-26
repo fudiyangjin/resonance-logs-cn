@@ -44,6 +44,11 @@ pub struct EntityState {
 }
 
 impl EntityState {
+    #[must_use]
+    pub(crate) fn position(&self) -> Option<Position> {
+        self.positions.get(&attr_type::ATTR_POS).copied()
+    }
+
     /// The character's equipped fantasies with their remodel stages, in the
     /// order `AttrSkillLevelIdList` lists them.
     pub fn fantasy_loadout(&self) -> impl Iterator<Item = (FantasySkill, u8)> + '_ {
@@ -384,6 +389,18 @@ impl EntityContext {
     #[must_use]
     pub fn local_player(&self) -> Option<EntityRef> {
         self.local_player.and_then(|uuid| self.entity_ref(uuid))
+    }
+
+    /// A hit may refer to an earlier generation of a UUID reused later in the batch.
+    #[must_use]
+    pub(crate) fn distance_from_local(&self, target: EntityRef) -> Option<f32> {
+        let origin = self.entity(self.local_player?)?.position()?;
+        let state = self.entity(target.uuid)?;
+        if state.entity != target {
+            return None;
+        }
+        let distance = origin.planar_distance_to(state.position()?);
+        distance.is_finite().then_some(distance)
     }
 
     #[must_use]
@@ -2190,6 +2207,36 @@ mod tests {
         ));
         assert!(duplicate.is_empty());
         assert_eq!(context.entity(EntityUuid(10)).unwrap().attributes.len(), 1);
+    }
+
+    #[test]
+    fn local_distance_needs_current_entities_and_finite_ground_positions() {
+        let mut context = EntityContext::new();
+        let local = EntityUuid(10);
+        let target = context.ensure_ref(EntityUuid(11));
+        let position = |uuid, x, y, z| ProtocolObservation::PositionUpdated {
+            uuid,
+            attr_id: attr_type::ATTR_POS,
+            position: Position { x, y, z },
+            origin: ObservationOrigin::Snapshot,
+        };
+        context.reduce_batch(batch(
+            1,
+            vec![
+                ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
+                position(target.uuid, 4.0, 100.0, 6.0),
+            ],
+        ));
+        assert_eq!(context.distance_from_local(target), None);
+        context.reduce_batch(batch(2, vec![position(local, 1.0, 0.0, 2.0)]));
+        assert_eq!(context.distance_from_local(target), Some(5.0));
+        let other_generation = EntityRef {
+            generation: target.generation + 1,
+            ..target
+        };
+        assert_eq!(context.distance_from_local(other_generation), None);
+        context.reduce_batch(batch(3, vec![position(target.uuid, f32::NAN, 0.0, 1.0)]));
+        assert_eq!(context.distance_from_local(target), None);
     }
 
     #[test]

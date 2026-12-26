@@ -43,14 +43,18 @@ Death replay columns are shared between Live and History.
 
 | Setting | Description |
 | --- | --- |
-| **{{ui:settings.live.trainingWindow}}** | Timing starts when you hit the dummy and the round ends when time is up; default 3:03 (183 seconds) |
-| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}**: only the elite dummies at the training ground count; **{{ui:settings.live.trainingLockPolicy.firstMonster}}**: locks onto the next monster you (including your summons) hit, suitable for testing in the open world or in dungeons |
+| **{{ui:settings.live.trainingWindow}}** | The timer starts when a target is locked. The default is 3:03 (183 seconds). |
+| **{{ui:settings.live.trainingLockPolicy}}** | **{{ui:settings.live.trainingLockPolicy.eliteDummies}}** limits the choice to training ground dummies 115 and 122. With **{{ui:settings.live.trainingLockPolicy.firstMonster}}**, any monster outside the exclusion list is eligible. |
+
+Both modes use only the first packet in which you or your summons deal damage to an eligible target. If that packet contains hits on several eligible targets, the meter locks onto the one closest to your character, using horizontal distance on the X/Z plane. Only damage to that target counts for the rest of the round, even if you move or switch targets.
+
+Targets with a known distance take priority. If several targets tie for the shortest distance or all distances are unknown, hit order in the packet breaks the tie.
 
 For the training dummy workflow, see [Example: Test a 3-minute rotation with training dummy mode](./examples/dummy-rotation.md).
 
 ### Excluded targets
 
-**{{ui:settings.live.excludedMonsters}}** lists monsters whose damage should not count as output. Damage dealt to them is left out of DPS stats and history; hitting only them does not start an encounter, and **{{ui:settings.live.trainingLockPolicy.firstMonster}}** never locks onto them.
+Damage dealt to monsters in **{{ui:settings.live.excludedMonsters}}** is omitted from DPS stats and history. Hitting only these monsters will not start an encounter. Both training modes ignore them when choosing a target.
 
 - **{{ui:settings.live.excludedMonsters.presets}}**: add with one click. The built-in entry is **{{ui:settings.live.excludedMonsters.preset.relayDummy}}** (#3000090): this battle imagine places a hostile dummy that passes part of the damage it takes on to nearby monsters, so hitting the dummy itself is not real output. The damage it passes on still counts for the summoner and shows in the skill list as the dummy passive.
 - **{{ui:settings.live.excludedMonsters.searchTitle}}**: search by name or monster ID and click to add; a numeric ID missing from the tables can be added directly.

@@ -1087,12 +1087,12 @@ export const enUSMessages = {
     "Live stats refresh interval (50-2000ms). Lower values feel smoother but use more CPU.",
   "settings.live.trainingWindow": "Training Duration",
   "settings.live.trainingWindowDescription":
-    "Starts when you hit a dummy and ends when this duration elapses. Default 3:03 (183 seconds). Changing this does not affect a run already in progress.",
+    "The timer starts when a target is locked. The default is 3:03 (183 seconds). Changes apply to the next round.",
   "settings.live.trainingLockPolicy": "Training Lock",
   "settings.live.trainingLockPolicyDescription":
-    "Elite dummies only lock training dummies 115 / 122. First monster hit locks the next monster you or your summons damage.",
+    "When you or your summons first hit eligible targets, the one closest to you stays locked for the round. Only dummies 115 and 122 qualify as elite dummies.",
   "settings.live.trainingLockPolicy.eliteDummies": "Elite Dummies",
-  "settings.live.trainingLockPolicy.firstMonster": "First Monster Hit",
+  "settings.live.trainingLockPolicy.firstMonster": "Any Monster",
   "settings.live.excludedMonsters": "Excluded Targets",
   "settings.live.excludedMonstersDescription":
     "Damage dealt to these monsters is left out of DPS stats and history. Hitting only them does not start an encounter or lock the training target. Damage numbers and counters are unaffected; saved records do not change.",

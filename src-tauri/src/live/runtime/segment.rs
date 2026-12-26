@@ -118,6 +118,42 @@ pub struct SegmentBatchDecision {
     pub released_openers: Vec<DomainEnvelope>,
 }
 
+/// Best eligible hit in this batch. Keep its original index so opening the
+/// segment never drops the first hit of a multi-hit attack on the winner.
+#[derive(Default)]
+struct TrainingOpener<'a> {
+    selected: Option<(&'a DomainHit, u32)>,
+    distance: Option<f32>,
+}
+
+impl<'a> TrainingOpener<'a> {
+    fn consider(
+        &mut self,
+        hit: &'a DomainHit,
+        index: u32,
+        distance_from_local: &impl Fn(EntityRef) -> Option<f32>,
+    ) {
+        let (best, best_index) = self.selected.get_or_insert((hit, index));
+        if best.target == hit.target {
+            return;
+        }
+
+        // Look up positions only when distinct targets compete. Unknown
+        // distances rank last and equal distances preserve wire order.
+        let Some(distance) = distance_from_local(hit.target) else {
+            return;
+        };
+        let best_distance = self
+            .distance
+            .get_or_insert_with(|| distance_from_local(best.target).unwrap_or(f32::INFINITY));
+        if distance < *best_distance {
+            *best = hit;
+            *best_index = index;
+            *best_distance = distance;
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct SegmentController {
     state: SegmentState,
@@ -212,6 +248,7 @@ impl SegmentController {
         events: &[DomainEnvelope],
         paused_at_batch_start: bool,
         scheduler: &mut DeadlineScheduler,
+        distance_from_local: impl Fn(EntityRef) -> Option<f32>,
     ) -> SegmentBatchDecision {
         let Some(first) = events.first() else {
             return SegmentBatchDecision {
@@ -224,32 +261,31 @@ impl SegmentController {
         let mut transitions = Vec::with_capacity(2);
         self.expire_elapsed_boundary(meta, scheduler, &mut transitions);
 
+        let training_armed = self.is_training_armed();
         let mut paused = paused_at_batch_start;
-        let mut eligible_hit = None;
-        let mut training_hit = None;
+        let mut first_damage_index = None;
+        let mut training = TrainingOpener::default();
         for envelope in events {
             match &envelope.event {
                 DomainEvent::PauseChanged { is_paused } => paused = *is_paused,
-                DomainEvent::HitResolved(hit) if !paused && !self.excludes_damage_hit(hit) => {
-                    if eligible_hit.is_none() && is_eligible_player_damage(hit) {
-                        eligible_hit = Some((hit, envelope.event_index));
+                DomainEvent::HitResolved(hit)
+                    if !paused
+                        && is_eligible_player_damage(hit)
+                        && !self.excludes_damage_hit(hit) =>
+                {
+                    first_damage_index.get_or_insert(envelope.event_index);
+                    if !training_armed {
+                        break;
                     }
-                    if training_hit.is_none() && is_training_opener(hit, self.training_lock_policy)
-                    {
-                        training_hit = Some((hit, envelope.event_index));
+                    if is_training_opener(hit, self.training_lock_policy) {
+                        training.consider(hit, envelope.event_index, &distance_from_local);
                     }
                 }
                 _ => {}
             }
         }
 
-        let should_start_training = training_hit.is_some() && self.is_training_armed();
-        let should_start_standard = matches!(self.state, SegmentState::Idle { .. })
-            && eligible_hit.is_some()
-            && !should_start_training;
-
-        if should_start_training {
-            let (hit, _) = training_hit.expect("checked above");
+        let accept_hits_from_event_index = if let Some((hit, index)) = training.selected {
             self.end_recording(
                 meta,
                 SegmentReason::TrainingStarted,
@@ -257,33 +293,20 @@ impl SegmentController {
                 &mut transitions,
             );
             self.start_training(meta, hit, scheduler, &mut transitions);
-        } else if should_start_standard {
-            let retain_training_arm = matches!(
-                self.state,
-                SegmentState::Idle {
-                    mode: IdleMode::TrainingArmed
-                }
-            );
+            Some(index)
+        } else if let Some(index) = first_damage_index
+            && matches!(self.state, SegmentState::Idle { .. })
+        {
             self.start_standard(
                 meta,
                 SegmentReason::FirstCombat,
                 scheduler,
                 &mut transitions,
             );
-            if retain_training_arm
-                && let SegmentState::Recording {
-                    mode: RecordingMode::Standard { training_armed, .. },
-                    ..
-                } = &mut self.state
-            {
-                *training_armed = true;
+            if training_armed {
+                self.arm_training(scheduler);
             }
-        }
-
-        let accept_hits_from_event_index = if should_start_training {
-            training_hit.map(|(_, event_index)| event_index)
-        } else if should_start_standard {
-            eligible_hit.map(|(_, event_index)| event_index)
+            Some(index)
         } else {
             None
         };
@@ -734,7 +757,7 @@ fn is_excluded_damage_hit(excluded: &[i32], hit: &DomainHit) -> bool {
 }
 
 fn is_training_opener(hit: &DomainHit, policy: TrainingLockPolicy) -> bool {
-    if !is_eligible_player_damage(hit) || !hit.source_is_local_player {
+    if !hit.source_is_local_player {
         return false;
     }
     match policy {
@@ -767,6 +790,10 @@ fn ended_event(segment_id: SegmentId, meta: EventMeta, reason: SegmentReason) ->
 mod tests {
     use super::super::events::{BatchId, EntityKind, HitChannel, TimerKind};
     use super::*;
+
+    fn no_lookup(target: EntityRef) -> Option<f32> {
+        panic!("unexpected distance lookup for {target:?}");
+    }
 
     fn meta(batch: u64, mono_ms: u64) -> EventMeta {
         EventMeta {
@@ -889,7 +916,7 @@ mod tests {
         let first = [hit_event(1, 1_000, target, None, false)];
         assert_eq!(
             controller
-                .preflight_batch(&first, false, &mut scheduler)
+                .preflight_batch(&first, false, &mut scheduler, no_lookup)
                 .segment_id,
             Some(SegmentId(1))
         );
@@ -902,7 +929,7 @@ mod tests {
         assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(4_100)));
 
         let grace = [hit_event(3, 4_099, target, None, false)];
-        let decision = controller.preflight_batch(&grace, false, &mut scheduler);
+        let decision = controller.preflight_batch(&grace, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
         assert!(decision.transitions.is_empty());
 
@@ -923,7 +950,7 @@ mod tests {
             marker_event(5, 4_500),
             hit_event(5, 4_500, target, None, false),
         ];
-        let decision = controller.preflight_batch(&next, false, &mut scheduler);
+        let decision = controller.preflight_batch(&next, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(2)));
         assert_eq!(decision.transitions.len(), 1);
         assert!(matches!(
@@ -943,7 +970,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let dummy = target(22);
         let packet = [hit_event(1, 2_000, dummy, Some(115), true)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
         assert_eq!(decision.combat_gate, CombatGate::Only(dummy));
         assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(185_000)));
@@ -971,7 +998,7 @@ mod tests {
         let mut controller = SegmentController::new();
         let mut scheduler = DeadlineScheduler::new();
         let packet = [hit_event(1, 1_000, target(20), None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert!(controller.arm_automatic_boundary(
             meta(2, 1_100),
             SegmentReason::Wipe,
@@ -1004,7 +1031,7 @@ mod tests {
         let mut controller = SegmentController::new();
         let mut scheduler = DeadlineScheduler::new();
         let packet = [hit_event(1, 1_000, target(20), None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         controller.arm_training(&mut scheduler);
 
         assert!(controller.arm_automatic_boundary(
@@ -1013,6 +1040,85 @@ mod tests {
             &mut scheduler,
         ));
         assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(4_100)));
+    }
+
+    #[test]
+    fn training_prefers_known_distances_and_keeps_the_first_hit_on_ties() {
+        let targets = [target(20), target(21), target(22)];
+        let mut packet = targets.map(|t| hit_event(1, 2_000, t, Some(115), true));
+        for (index, event) in packet.iter_mut().enumerate() {
+            event.event_index = index as u32;
+        }
+
+        for (distances, winner) in [
+            ([Some(12.0), Some(2.0), None], 1),
+            ([None, Some(2.0), Some(12.0)], 1),
+            ([None, None, Some(2.0)], 2),
+            ([None, None, None], 0),
+            ([Some(12.0), Some(2.0), Some(2.0)], 1),
+            ([Some(2.0), Some(2.0), Some(12.0)], 0),
+        ] {
+            let mut controller = SegmentController::new();
+            let mut scheduler = DeadlineScheduler::new();
+            controller.arm_training(&mut scheduler);
+            let decision = controller.preflight_batch(&packet, false, &mut scheduler, |t| {
+                distances[targets
+                    .iter()
+                    .position(|candidate| *candidate == t)
+                    .unwrap()]
+            });
+            assert_eq!(decision.combat_gate, CombatGate::Only(targets[winner]));
+            assert_eq!(decision.accept_hits_from_event_index, Some(winner as u32));
+        }
+    }
+
+    #[test]
+    fn training_filters_before_comparing_and_keeps_the_opener_across_batches() {
+        let mut controller = SegmentController::new();
+        let mut scheduler = DeadlineScheduler::new();
+        controller.set_training_lock_policy(TrainingLockPolicy::FirstMonster);
+        controller.set_excluded_damage_monster_ids(&[122]);
+        controller.arm_training(&mut scheduler);
+        let (far, near) = (target(20), target(21));
+        let mut packet = [
+            hit_event(1, 2_000, target(22), Some(115), true),
+            pause_event(1, 2_000, false),
+            hit_event(1, 2_000, target(23), Some(122), true),
+            hit_event(1, 2_000, far, Some(114), true),
+            hit_event(1, 2_000, near, Some(115), false),
+            hit_event(1, 2_000, near, Some(115), true),
+            hit_event(1, 2_000, near, Some(115), true),
+        ];
+        for (index, event) in packet.iter_mut().enumerate() {
+            event.event_index = index as u32;
+        }
+        let decision = controller.preflight_batch(&packet, true, &mut scheduler, |t| {
+            assert!(t == far || t == near);
+            Some(if t == near { 2.0 } else { 12.0 })
+        });
+        assert_eq!(decision.combat_gate, CombatGate::Only(near));
+        assert_eq!(decision.accept_hits_from_event_index, Some(5));
+
+        let next = [
+            hit_event(2, 2_050, far, Some(114), true),
+            hit_event(2, 2_050, target(22), Some(115), true),
+        ];
+        let locked = controller.preflight_batch(&next, false, &mut scheduler, no_lookup);
+        assert_eq!(locked.combat_gate, CombatGate::Only(near));
+        assert_eq!(locked.segment_id, decision.segment_id);
+        assert_eq!(locked.accept_hits_from_event_index, None);
+    }
+
+    #[test]
+    fn no_distance_lookup_for_standard_combat_or_repeated_hits_on_one_target() {
+        let mut controller = SegmentController::new();
+        let mut scheduler = DeadlineScheduler::new();
+        let packet = [20, 21].map(|id| hit_event(1, 1_000, target(id), Some(115), true));
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
+        controller.arm_training(&mut scheduler);
+        let packet = [20, 20].map(|id| hit_event(2, 2_000, target(id), Some(115), true));
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
+        assert_eq!(decision.combat_gate, CombatGate::Only(target(20)));
     }
 
     #[test]
@@ -1026,8 +1132,12 @@ mod tests {
         let mut local_opener = hit_event(1, 2_000, dummy, Some(115), true);
         local_opener.event_index = 1;
 
-        let decision =
-            controller.preflight_batch(&[teammate_hit, local_opener], false, &mut scheduler);
+        let decision = controller.preflight_batch(
+            &[teammate_hit, local_opener],
+            false,
+            &mut scheduler,
+            no_lookup,
+        );
 
         assert_eq!(decision.accept_hits_from_event_index, Some(1));
         assert_eq!(decision.combat_gate, CombatGate::Only(dummy));
@@ -1040,7 +1150,7 @@ mod tests {
         assert!(controller.route_marker(&marker_event(1, 900)).is_none());
 
         let packet = [hit_event(2, 1_000, target(20), None, false)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(decision.released_openers.len(), 1);
         assert_eq!(decision.released_openers[0].segment_id, Some(SegmentId(1)));
     }
@@ -1055,7 +1165,8 @@ mod tests {
             hit_event(1, 1_000, target, None, true),
             pause_event(1, 1_000, false),
         ];
-        let decision = controller.preflight_batch(&hit_then_resume, true, &mut scheduler);
+        let decision =
+            controller.preflight_batch(&hit_then_resume, true, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, None);
         assert!(decision.transitions.is_empty());
 
@@ -1063,7 +1174,8 @@ mod tests {
             pause_event(2, 1_100, false),
             hit_event(2, 1_100, target, None, true),
         ];
-        let decision = controller.preflight_batch(&resume_then_hit, true, &mut scheduler);
+        let decision =
+            controller.preflight_batch(&resume_then_hit, true, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
         assert!(matches!(
             decision.transitions.as_slice(),
@@ -1076,12 +1188,12 @@ mod tests {
         let mut controller = SegmentController::new();
         let mut scheduler = DeadlineScheduler::new();
         let packet = [hit_event(1, 1_000, target(20), None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         let ended = controller.manual_boundary(meta(2, 1_100), &mut scheduler);
         assert_eq!(ended.len(), 1);
         assert!(matches!(controller.state(), SegmentState::Idle { .. }));
 
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         let ended = controller.container_boundary(meta(3, 1_200), &mut scheduler);
         assert_eq!(ended.len(), 1);
         assert!(matches!(controller.state(), SegmentState::Idle { .. }));
@@ -1093,7 +1205,7 @@ mod tests {
         let mut scheduler = DeadlineScheduler::new();
         let target = target(20);
         let packet = [hit_event(1, 1_000, target, None, false)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
 
         // The lifetime cap is the only timer a fresh standard segment has.
@@ -1117,7 +1229,7 @@ mod tests {
         // The next player-damage batch seamlessly opens a fresh segment with
         // its own lifetime cap.
         let next = [hit_event(2, deadline.0 + 10, target, None, false)];
-        let decision = controller.preflight_batch(&next, false, &mut scheduler);
+        let decision = controller.preflight_batch(&next, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(2)));
         assert!(matches!(
             decision.transitions.as_slice(),
@@ -1134,7 +1246,7 @@ mod tests {
         let mut controller = SegmentController::new();
         let mut scheduler = DeadlineScheduler::new();
         let packet = [hit_event(1, 1_000, target(20), None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(scheduler.len(), 1);
 
         let ended = controller.manual_boundary(meta(2, 2_000), &mut scheduler);
@@ -1149,11 +1261,11 @@ mod tests {
         let mut scheduler = DeadlineScheduler::new();
         let target = target(20);
         let packet = [hit_event(1, 1_000, target, None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         controller.manual_boundary(meta(2, 2_000), &mut scheduler);
 
         let packet = [hit_event(3, 3_000, target, None, false)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(controller.current_segment_id(), Some(SegmentId(2)));
 
         // A stale firing for the ended segment must not end the new one.
@@ -1182,7 +1294,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let dummy = target(22);
         let packet = [hit_event(1, 2_000, dummy, Some(115), true)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(scheduler.next_deadline(), Some(MonoTimeMs(62_000)));
     }
 
@@ -1193,7 +1305,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let dummy = target(22);
         let packet = [hit_event(1, 2_000, dummy, Some(115), true)];
-        controller.preflight_batch(&packet, false, &mut scheduler);
+        controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(
             scheduler.next_deadline(),
             Some(MonoTimeMs(2_000 + TRAINING_WINDOW_MS))
@@ -1212,7 +1324,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let dummy = target(22);
         let packet = [hit_event(1, 2_000, dummy, Some(115), true)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
 
         // Training segments are bounded by the training window alone.
@@ -1231,7 +1343,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let monster = target(30);
         let packet = [hit_event(1, 2_000, monster, Some(9_001), true)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
 
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
         assert_eq!(decision.combat_gate, CombatGate::Only(monster));
@@ -1260,7 +1372,7 @@ mod tests {
             hit.source_kind = Some(EntityKind::Monster);
             hit.source_monster_id = Some(50);
         }
-        let decision = controller.preflight_batch(&[summon_hit], false, &mut scheduler);
+        let decision = controller.preflight_batch(&[summon_hit], false, &mut scheduler, no_lookup);
 
         assert_eq!(decision.combat_gate, CombatGate::Only(monster));
         assert!(matches!(
@@ -1287,7 +1399,8 @@ mod tests {
             true,
             EntityKind::Dummy,
         )];
-        let dummy_decision = controller.preflight_batch(&dummy_packet, false, &mut scheduler);
+        let dummy_decision =
+            controller.preflight_batch(&dummy_packet, false, &mut scheduler, no_lookup);
         assert_eq!(dummy_decision.combat_gate, CombatGate::AllowAll);
         assert!(matches!(
             controller.state(),
@@ -1311,7 +1424,7 @@ mod tests {
             EntityKind::Character,
         )];
         let character_decision =
-            controller.preflight_batch(&character_packet, false, &mut scheduler);
+            controller.preflight_batch(&character_packet, false, &mut scheduler, no_lookup);
         assert_eq!(character_decision.combat_gate, CombatGate::AllowAll);
         assert!(matches!(
             controller.state(),
@@ -1332,7 +1445,7 @@ mod tests {
         controller.arm_training(&mut scheduler);
         let monster = target(30);
         let packet = [hit_event(1, 2_000, monster, Some(9_001), true)];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
 
         assert_eq!(decision.combat_gate, CombatGate::AllowAll);
         assert!(matches!(
@@ -1361,7 +1474,7 @@ mod tests {
             true,
             EntityKind::Dummy,
         )];
-        let decision = controller.preflight_batch(&packet, false, &mut scheduler);
+        let decision = controller.preflight_batch(&packet, false, &mut scheduler, no_lookup);
 
         assert_eq!(decision.combat_gate, CombatGate::Only(dummy));
     }
@@ -1378,8 +1491,12 @@ mod tests {
         let mut local_opener = hit_event(1, 2_000, monster, Some(9_001), true);
         local_opener.event_index = 1;
 
-        let decision =
-            controller.preflight_batch(&[teammate_hit, local_opener], false, &mut scheduler);
+        let decision = controller.preflight_batch(
+            &[teammate_hit, local_opener],
+            false,
+            &mut scheduler,
+            no_lookup,
+        );
 
         assert_eq!(decision.accept_hits_from_event_index, Some(1));
         assert_eq!(decision.combat_gate, CombatGate::Only(monster));
@@ -1400,7 +1517,7 @@ mod tests {
             Some(EXCLUDED_MONSTER),
             true,
         )];
-        let decision = controller.preflight_batch(&excluded, false, &mut scheduler);
+        let decision = controller.preflight_batch(&excluded, false, &mut scheduler, no_lookup);
         assert_eq!(decision.segment_id, None);
         assert!(matches!(controller.state(), SegmentState::Idle { .. }));
 
@@ -1408,8 +1525,12 @@ mod tests {
         excluded_hit.event_index = 0;
         let mut monster_hit = hit_event(2, 1_100, target(41), Some(9_001), true);
         monster_hit.event_index = 1;
-        let decision =
-            controller.preflight_batch(&[excluded_hit, monster_hit], false, &mut scheduler);
+        let decision = controller.preflight_batch(
+            &[excluded_hit, monster_hit],
+            false,
+            &mut scheduler,
+            no_lookup,
+        );
         assert_eq!(decision.segment_id, Some(SegmentId(1)));
         assert_eq!(decision.accept_hits_from_event_index, Some(1));
     }
@@ -1427,8 +1548,12 @@ mod tests {
         let mut monster_hit = hit_event(1, 2_000, monster, Some(9_001), true);
         monster_hit.event_index = 1;
 
-        let decision =
-            controller.preflight_batch(&[excluded_hit, monster_hit], false, &mut scheduler);
+        let decision = controller.preflight_batch(
+            &[excluded_hit, monster_hit],
+            false,
+            &mut scheduler,
+            no_lookup,
+        );
 
         assert_eq!(decision.combat_gate, CombatGate::Only(monster));
         assert!(matches!(

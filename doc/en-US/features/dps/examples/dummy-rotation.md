@@ -15,7 +15,7 @@ Related page: [DPS Meter](../README.md)
 
 1. Go to the training ground and stand in front of an elite dummy.
 2. Click the **crosshair button** in the live window's header; the status changes to **Training dummy armed**.
-3. Land your first hit on the dummy; it is locked automatically, the status changes to **Training dummy running**, and the timer starts.
+3. When you or your summons first damage an elite dummy, the status changes to **Training dummy running** and the timer starts. If your opening Battle Imagine hits two elite dummies at once, only damage to the one closer to your character counts for the round.
 4. When the set duration is reached, the status changes to **Segment finished**: the live window freezes and the data is saved to history at the same time.
 
 ```text
@@ -34,4 +34,4 @@ Armed ──first hit──▶ Running ──time up──▶ Finished
 > Changing zones, switching channels, or entering/leaving the guild automatically exits training dummy mode; click the crosshair again when you're back.
 
 > [!TIP]
-> Not at the training ground? Set the training lock to **{{ui:settings.live.trainingLockPolicy.firstMonster}}** to time the first monster you hit in the open world — useful for testing single-target rotations.
+> To test a single-target rotation in the open world, set the training lock to **{{ui:settings.live.trainingLockPolicy.firstMonster}}**. If other monsters are nearby, hit your intended target with a single-target skill before using area attacks.

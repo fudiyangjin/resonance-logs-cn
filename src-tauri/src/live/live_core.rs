@@ -162,9 +162,12 @@ impl LiveCore {
             transitions.extend(boundary);
         }
 
-        let decision =
-            self.segments
-                .preflight_batch(&events, paused_at_batch_start, &mut self.scheduler);
+        let decision = self.segments.preflight_batch(
+            &events,
+            paused_at_batch_start,
+            &mut self.scheduler,
+            |target| self.entities.distance_from_local(target),
+        );
         transitions.extend(decision.transitions);
         // Always classify dungeon objectives so pre-combat snapshots remember
         // the active target. Arm only while a standard segment is recording.
@@ -1096,6 +1099,120 @@ mod tests {
             false,
             &hit
         ));
+    }
+
+    #[test]
+    fn training_uses_player_distance_for_the_wind_dragon_opening_batch() {
+        use crate::live::runtime::events::{EntityIdentityPatch, FieldPatch, Position};
+        use crate::live::runtime::segment::{TRAINING_WINDOW_MS, TrainingLockPolicy};
+
+        let player = EntityUuid(crate::live::entity_id::canonical_player_uuid(1));
+        let dragon = EntityUuid(98_368);
+        let position = |uuid, x, z| ProtocolObservation::PositionUpdated {
+            uuid,
+            attr_id: attr_type::ATTR_POS,
+            position: Position { x, y: 45.9, z },
+            origin: ObservationOrigin::Snapshot,
+        };
+        let batch = |sequence, observations| ProtocolBatch {
+            meta: EventMeta {
+                batch_id: BatchId(sequence),
+                capture_sequence: sequence,
+                stream_id: 1,
+                stream_epoch: 1,
+                captured_wall_ms: 1_000,
+                captured_mono_ns: sequence * 1_000_000,
+                source_time_ms: None,
+            },
+            observations,
+        };
+        let mut setup = vec![
+            ProtocolObservation::EntityAppeared {
+                uuid: player,
+                kind: EntityKind::Character,
+            },
+            ProtocolObservation::LocalPlayerChanged { uuid: Some(player) },
+            position(player, -16.98, -1.37),
+            ProtocolObservation::EntityAppeared {
+                uuid: dragon,
+                kind: EntityKind::Monster,
+            },
+            position(dragon, -23.57, -3.71),
+        ];
+        // Recorded order and rounded X/Z positions. The dragon is next to 115,
+        // but the player is closer to two ordinary dummies.
+        let mut hits = Vec::new();
+        for (id, monster_id, x, z, amount) in [
+            (4_784_192, 114, -16.73, -7.26, 279_609),
+            (4_653_120, 114, -18.27, -7.42, 149_704),
+            (4_587_584, 114, -15.34, -10.27, 286_729),
+            (11_731_008, 122, -16.89, 10.34, 207_712),
+            (4_980_800, 114, -17.58, -9.63, 149_704),
+            (4_915_264, 115, -23.59, -3.72, 108_449),
+            (4_718_656, 114, -15.23, -8.74, 145_987),
+        ] {
+            let uuid = EntityUuid(id);
+            setup.extend([
+                ProtocolObservation::EntityAppeared {
+                    uuid,
+                    kind: EntityKind::Monster,
+                },
+                ProtocolObservation::IdentityUpdated {
+                    uuid,
+                    patch: EntityIdentityPatch {
+                        monster_id: FieldPatch::Set(monster_id),
+                        ..Default::default()
+                    },
+                },
+                position(uuid, x, z),
+            ]);
+            hits.push(ProtocolObservation::HitResolved(ObservedHit {
+                channel: HitChannel::Near,
+                source_uuid: Some(dragon),
+                source_owner_uuid: Some(player),
+                target_uuid: uuid,
+                skill_key: 140_145,
+                skill_id: Some(140_145),
+                type_flags: 0,
+                kind: HitKind::Damage,
+                amount,
+                has_loss_breakdown: false,
+                hp_loss: 0,
+                shield_loss: 0,
+                is_lucky_bonus_only: false,
+                property: None,
+                damage_mode: None,
+                effective_amount: None,
+            }));
+        }
+
+        let mut entities = EntityContext::new();
+        entities.apply_batch(batch(1, setup));
+        for (sequence, observations) in [(2, hits.clone()), (3, hits.into_iter().rev().collect())] {
+            let packet = batch(sequence, observations);
+            let deadline = packet.meta.mono_ms().saturating_add(TRAINING_WINDOW_MS);
+            let events = entities.apply_batch(packet);
+            for (policy, expected) in [
+                (TrainingLockPolicy::EliteDummies, EntityUuid(4_915_264)),
+                (TrainingLockPolicy::FirstMonster, EntityUuid(4_784_192)),
+            ] {
+                let mut scheduler = DeadlineScheduler::new();
+                let mut controller = SegmentController::new();
+                controller.set_training_lock_policy(policy);
+                controller.arm_training(&mut scheduler);
+                let decision =
+                    controller.preflight_batch(&events, false, &mut scheduler, |target| {
+                        entities.distance_from_local(target)
+                    });
+                let target = entities.entity_ref(expected).unwrap();
+                assert_eq!(decision.combat_gate, CombatGate::Only(target));
+                let opener = decision.accept_hits_from_event_index.unwrap() as usize;
+                assert!(
+                    matches!(&events[opener].event, DomainEvent::HitResolved(hit) if hit.target == target)
+                );
+                assert_eq!(scheduler.next_deadline(), Some(deadline));
+            }
+        }
     }
 
     #[test]

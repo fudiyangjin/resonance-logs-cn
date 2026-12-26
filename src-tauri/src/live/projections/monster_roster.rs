@@ -35,8 +35,7 @@ use crate::live::projections::monster_skill_watch::is_world_monster;
 use crate::live::protocol::attrs as attr_type;
 use crate::live::runtime::entity_context::EntityContext;
 use crate::live::runtime::events::{
-    AttributeValue, DomainEnvelope, DomainEvent, EntityKind, EntityUuid, MonoTimeMs, Position,
-    SkillPhase,
+    AttributeValue, DomainEnvelope, DomainEvent, EntityKind, EntityUuid, MonoTimeMs, SkillPhase,
 };
 
 /// Distinct monster templates remembered for the block picker.
@@ -389,7 +388,7 @@ impl MonsterRosterProjection {
     pub fn payload(&mut self, entities: &EntityContext) -> MonsterRosterPublication {
         self.revision = self.revision.wrapping_add(1);
         let local = entities.local_player().map(|entity| entity.uuid);
-        let local_position = local.and_then(|uuid| position_of(entities, uuid));
+        let local_position = local.and_then(|uuid| entities.entity(uuid)?.position());
 
         let mut ordered: Vec<(&EntityUuid, &Member)> = self.members.iter().collect();
         ordered.sort_unstable_by_key(|(_, member)| member.joined_seq);
@@ -416,7 +415,7 @@ impl MonsterRosterProjection {
                 max_hp: state.int_attr(attr_type::ATTR_MAX_HP).unwrap_or(0),
                 target_uuid: target.map(|target| target.0.to_string()),
                 distance_m: local_position
-                    .zip(position_of(entities, uuid))
+                    .zip(state.position())
                     .map(|(from, to)| from.planar_distance_to(to)),
                 joined_seq: member.joined_seq,
                 joined_at_ms: member.joined_at_ms,
@@ -710,14 +709,6 @@ fn kind_of(monster_id: Option<i32>) -> RosterMonsterKind {
         Some(MonsterType::Elite) => RosterMonsterKind::Elite,
         Some(MonsterType::Normal) | None => RosterMonsterKind::Normal,
     }
-}
-
-fn position_of(entities: &EntityContext, uuid: EntityUuid) -> Option<Position> {
-    entities
-        .entity(uuid)?
-        .positions
-        .get(&attr_type::ATTR_POS)
-        .copied()
 }
 
 #[cfg(test)]
