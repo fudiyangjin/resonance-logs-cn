@@ -4,7 +4,7 @@ import catalog from "$lib/config/teammate_detail.json";
 import type { AppLocale } from "$lib/i18n/locales";
 import type { MessageKey } from "$lib/i18n/messages";
 
-// scripts/extract_teammate_detail.py fits each spec to the same SVG viewBox.
+// StarResonanceTool/scripts/extract_teammate_detail.py fits each spec to the same SVG viewBox.
 type Spec = {
   classId: number;
   nodes: {
@@ -117,21 +117,37 @@ export function resolveBuild(source: TeammateDetail | PlayerBuildSnapshot) {
   const activeIds = new Set<number>();
   // Traverse in catalog order, ignoring common and other specializations' nodes.
   for (const node of spec?.nodes ?? []) {
+    // Before S5, schools 119 and 120 shared this buff. Only school 120
+    // changed its ID. Unknown-season recordings may still carry the old ID.
+    const legacyBuff =
+      schoolId === 120 &&
+      node.id === 1366001 &&
+      (detail.seasonId ?? 0) < 5 &&
+      buffs.has(2207490);
     if (
       selected
         ? selected.has(node.id)
-        : node.buffId != null && buffs.has(node.buffId)
+        : legacyBuff || (node.buffId != null && buffs.has(node.buffId))
     ) {
       activeIds.add(node.id);
     }
   }
   const season = detail.seasonId == null ? undefined : roots[detail.seasonId];
   const templates = new Set(directTemplates);
-  const factors = new Set(directFactors);
+  // The factor catalog covers S4. Keep its matches for snapshots without a
+  // known season, and preserve unrecognized item IDs in history grouping.
+  const allowS4Factors =
+    detail.seasonId == null || detail.seasonId === 0 || detail.seasonId === 4;
+  const factors = new Set<number>();
+  for (const id of directFactors ?? []) {
+    if (allowS4Factors || !factorItems[id]) factors.add(id);
+  }
   for (const id of buffs) {
     const template = season?.[id];
     if (directTemplates == null && template != null) templates.add(template);
-    if (directFactors == null && factorBuffs[id]) factors.add(id);
+    if (allowS4Factors && directFactors == null && factorBuffs[id]) {
+      factors.add(id);
+    }
   }
   return {
     detail,

@@ -50,6 +50,105 @@
     "Icon": "skill_aoyi_skill_icon_054.png"
   },
   {
+    "id": 3701,
+    "NameDesign": "Arcane! Melody of Longing",
+    "Icon": "skill_aoyi_skill_icon_103.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3702,
+    "NameDesign": "Arcane! Partners in Luck",
+    "Icon": "skill_aoyi_skill_icon_104.png"
+  },
+  {
+    "id": 3703,
+    "NameDesign": "Arcane! Storm Vortex",
+    "Icon": "skill_aoyi_skill_icon_105.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3704,
+    "NameDesign": "Arcane! Oath of Beasts",
+    "Icon": "skill_aoyi_skill_icon_106.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3705,
+    "NameDesign": "Arcane! Elemental Dominion",
+    "Icon": "skill_aoyi_skill_icon_107.png"
+  },
+  {
+    "id": 3706,
+    "NameDesign": "Arcane! Ode to Spring",
+    "Icon": "skill_aoyi_skill_icon_108.png"
+  },
+  {
+    "id": 3707,
+    "NameDesign": "Arcane! Fate in Bloom",
+    "Icon": "skill_aoyi_skill_icon_109.png"
+  },
+  {
+    "id": 3708,
+    "NameDesign": "Arcane! Furious Pursuit",
+    "Icon": "skill_aoyi_skill_icon_110.png"
+  },
+  {
+    "id": 3709,
+    "NameDesign": "Arcane! Dance of a Hundred Forms",
+    "Icon": "skill_aoyi_skill_icon_111.png"
+  },
+  {
+    "id": 3710,
+    "NameDesign": "Stunt! Hive Disguise",
+    "Icon": "skill_aoyi_skill_icon_112.png"
+  },
+  {
+    "id": 3711,
+    "NameDesign": "Stunt! Catch Them All",
+    "Icon": "skill_aoyi_skill_icon_113.png"
+  },
+  {
+    "id": 3712,
+    "NameDesign": "Stunt! Oath of the Wilds",
+    "Icon": "skill_aoyi_skill_icon_114.png"
+  },
+  {
+    "id": 3713,
+    "NameDesign": "Stunt! Vanish into Night",
+    "Icon": "skill_aoyi_skill_icon_115.png"
+  },
+  {
+    "id": 3714,
+    "NameDesign": "Stunt! Unstoppable Rampage",
+    "Icon": "skill_aoyi_skill_icon_116.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3893,
+    "NameDesign": "Arcane! Rimuru's Form",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3894,
+    "NameDesign": "Arcane! Draconic Might Unleashed",
+    "Icon": "skill_aoyi_skill_icon_102.png"
+  },
+  {
+    "id": 3895,
+    "NameDesign": "Arcane! Draconic Might Unleashed",
+    "Icon": "skill_aoyi_skill_icon_102_change.png"
+  },
+  {
+    "id": 3896,
+    "NameDesign": "Arcane! Rimuru's Form",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3897,
+    "NameDesign": "End Rimuru Transformation",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
     "id": 3898,
     "NameDesign": "Stunt! Frostwind Vortex",
     "Icon": "skill_aoyi_skill_icon_099.png",

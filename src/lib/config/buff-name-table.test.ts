@@ -12,12 +12,26 @@ describe("buff categories", () => {
   it("keeps food and alchemy members after the official name update", () => {
     const food = getBuffIdsByCategory("food");
     const alchemy = getBuffIdsByCategory("alchemy");
-    expect(food).toHaveLength(160);
+    expect(food).toHaveLength(190);
     expect(food).toContain(2032011);
-    expect(alchemy).toHaveLength(210);
+    expect(food).toContain(2032411);
+    expect(alchemy).toHaveLength(264);
     expect(alchemy).toContain(2033011);
+    expect(alchemy).toContain(2033411);
     expect(resolveBuffCategoryKey(2032011)).toBe("food");
     expect(resolveBuffCategoryKey(2033011)).toBe("alchemy");
+  });
+
+  it("displays the new buff names in each locale and retains user aliases", () => {
+    expect(resolveBuffDisplayName(2110190, {}, "zh-CN")).toBe("魔素共鸣");
+    expect(resolveBuffDisplayName(2110190, {}, "en-US")).toBe(
+      "Magicule Resonance",
+    );
+    expect(resolveBuffDisplayName(2110190, {}, "ja-JP")).toBe("魔素共鳴");
+    expect(
+      resolveBuffDisplayName(2110190, { "2110190": "Custom" }, "ja-JP"),
+    ).toBe("Custom");
+    expect(resolveBuffDisplayName(3040011, {}, "en-US")).toBe("#3040011");
   });
 
   it("excludes unrelated buffs that share the category icons", () => {
@@ -28,7 +42,7 @@ describe("buff categories", () => {
 
   it("expands selected categories into monitored ids without duplicates", () => {
     const ids = expandBuffSelection([2032011], ["food", "alchemy"]);
-    expect(ids).toHaveLength(370);
+    expect(ids).toHaveLength(454);
     expect(ids).toContain(2032011);
     expect(ids).toContain(2033011);
   });

@@ -50,6 +50,105 @@
     "Icon": "skill_aoyi_skill_icon_054.png"
   },
   {
+    "id": 3701,
+    "NameDesign": "奥义！思念乐章",
+    "Icon": "skill_aoyi_skill_icon_103.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3702,
+    "NameDesign": "奥义！幸运共犯",
+    "Icon": "skill_aoyi_skill_icon_104.png"
+  },
+  {
+    "id": 3703,
+    "NameDesign": "奥义！风暴旋涡",
+    "Icon": "skill_aoyi_skill_icon_105.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3704,
+    "NameDesign": "奥义！百兽之誓",
+    "Icon": "skill_aoyi_skill_icon_106.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3705,
+    "NameDesign": "奥义！元素统御",
+    "Icon": "skill_aoyi_skill_icon_107.png"
+  },
+  {
+    "id": 3706,
+    "NameDesign": "奥义！春庭礼赞",
+    "Icon": "skill_aoyi_skill_icon_108.png"
+  },
+  {
+    "id": 3707,
+    "NameDesign": "奥义！命运绽放",
+    "Icon": "skill_aoyi_skill_icon_109.png"
+  },
+  {
+    "id": 3708,
+    "NameDesign": "奥义！狂怒追袭",
+    "Icon": "skill_aoyi_skill_icon_110.png"
+  },
+  {
+    "id": 3709,
+    "NameDesign": "奥义！百相乱舞",
+    "Icon": "skill_aoyi_skill_icon_111.png"
+  },
+  {
+    "id": 3710,
+    "NameDesign": "绝技！巢群伪装",
+    "Icon": "skill_aoyi_skill_icon_112.png"
+  },
+  {
+    "id": 3711,
+    "NameDesign": "绝技！一网打尽",
+    "Icon": "skill_aoyi_skill_icon_113.png"
+  },
+  {
+    "id": 3712,
+    "NameDesign": "绝技！荒野盟誓",
+    "Icon": "skill_aoyi_skill_icon_114.png"
+  },
+  {
+    "id": 3713,
+    "NameDesign": "绝技！夜幕无踪",
+    "Icon": "skill_aoyi_skill_icon_115.png"
+  },
+  {
+    "id": 3714,
+    "NameDesign": "绝技！横行无阻",
+    "Icon": "skill_aoyi_skill_icon_116.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3893,
+    "NameDesign": "奥义！利姆鲁之姿",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3894,
+    "NameDesign": "奥义！龙威解放",
+    "Icon": "skill_aoyi_skill_icon_102.png"
+  },
+  {
+    "id": 3895,
+    "NameDesign": "奥义！龙威解放",
+    "Icon": "skill_aoyi_skill_icon_102_change.png"
+  },
+  {
+    "id": 3896,
+    "NameDesign": "奥义！利姆鲁之姿",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3897,
+    "NameDesign": "退出利姆鲁变身",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
     "id": 3898,
     "NameDesign": "绝技！寒风旋涡",
     "Icon": "skill_aoyi_skill_icon_099.png",

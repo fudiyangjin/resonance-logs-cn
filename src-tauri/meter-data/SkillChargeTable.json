@@ -18,7 +18,12 @@
   "2235": { "maxCharges": 2 },
   "2308": { "maxCharges": 2 },
   "2425": { "maxCharges": 2 },
+  "2704": { "maxCharges": 2 },
   "3612": { "maxCharges": 2 },
+  "3701": { "maxCharges": 2 },
+  "3703": { "maxCharges": 2 },
+  "3704": { "maxCharges": 2 },
+  "3714": { "maxCharges": 2 },
   "3898": { "maxCharges": 2 },
   "3923": { "maxCharges": 2 },
   "3948": { "maxCharges": 2 },
@@ -30,5 +35,14 @@
   "3990": { "maxCharges": 2 },
   "3991": { "maxCharges": 2 },
   "3998": { "maxCharges": 3 },
-  "3999": { "maxCharges": 1 }
+  "3999": { "maxCharges": 1 },
+  "4781": { "maxCharges": 3 },
+  "4792": { "maxCharges": 3 },
+  "4793": { "maxCharges": 3 },
+  "4801": { "maxCharges": 2 },
+  "4802": { "maxCharges": 2 },
+  "4803": { "maxCharges": 2 },
+  "4804": { "maxCharges": 2 },
+  "4811": { "maxCharges": 3 },
+  "4813": { "maxCharges": 3 }
 }

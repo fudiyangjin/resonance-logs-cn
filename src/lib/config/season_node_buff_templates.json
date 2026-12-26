@@ -1,8 +1,8 @@
 {
-  "seasonId": 4,
   "functionId": 800522,
   "templates": [
     {
+      "seasonId": 4,
       "templateId": 9,
       "name": "幻灭崩界",
       "displayBuffs": [
@@ -21,6 +21,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 10,
       "name": "累功刻痕",
       "displayBuffs": [
@@ -30,6 +31,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 11,
       "name": "幻想具现",
       "displayBuffs": [
@@ -45,6 +47,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 12,
       "name": "战意激荡",
       "displayBuffs": [
@@ -54,6 +57,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 13,
       "name": "激励圣咏",
       "displayBuffs": [
@@ -90,6 +94,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 14,
       "name": "叠势迸破",
       "displayBuffs": [
@@ -102,6 +107,7 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 15,
       "name": "属性交响",
       "displayBuffs": [
@@ -129,7 +135,157 @@
       ]
     },
     {
+      "seasonId": 4,
       "templateId": 16,
+      "name": "梦幻箭雨",
+      "displayBuffs": [
+        {
+          "buffId": 3002521
+        },
+        {
+          "buffId": 3002531
+        },
+        {
+          "buffId": 3002541
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 17,
+      "name": "幻灭崩界",
+      "displayBuffs": [
+        {
+          "buffId": 3004901
+        },
+        {
+          "buffId": 3004981
+        },
+        {
+          "buffId": 3004991
+        },
+        {
+          "buffId": 3005001
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 18,
+      "name": "累功刻痕",
+      "displayBuffs": [
+        {
+          "buffId": 3005102
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 19,
+      "name": "幻想具现",
+      "displayBuffs": [
+        {
+          "buffId": 3005331
+        },
+        {
+          "buffId": 3005341
+        },
+        {
+          "buffId": 3005361
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 20,
+      "name": "战意激荡",
+      "displayBuffs": [
+        {
+          "buffId": 3005501
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 21,
+      "name": "激励圣咏",
+      "displayBuffs": [
+        {
+          "buffId": 3005703
+        },
+        {
+          "buffId": 3005721
+        },
+        {
+          "buffId": 3005731
+        },
+        {
+          "buffId": 3005741
+        },
+        {
+          "buffId": 3005751
+        },
+        {
+          "buffId": 3005771
+        },
+        {
+          "buffId": 3005772
+        },
+        {
+          "buffId": 3005781
+        },
+        {
+          "buffId": 3005801
+        },
+        {
+          "buffId": 3003033
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 22,
+      "name": "叠势迸破",
+      "displayBuffs": [
+        {
+          "buffId": 3005901
+        },
+        {
+          "buffId": 3005902
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 23,
+      "name": "属性交响",
+      "displayBuffs": [
+        {
+          "buffId": 3006101
+        },
+        {
+          "buffId": 3006102
+        },
+        {
+          "buffId": 3006103
+        },
+        {
+          "buffId": 3006104
+        },
+        {
+          "buffId": 3006105
+        },
+        {
+          "buffId": 3006181
+        },
+        {
+          "buffId": 3006192
+        }
+      ]
+    },
+    {
+      "seasonId": 5,
+      "templateId": 24,
       "name": "梦幻箭雨",
       "displayBuffs": [
         {

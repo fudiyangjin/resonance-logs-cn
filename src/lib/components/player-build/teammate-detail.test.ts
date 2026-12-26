@@ -7,6 +7,7 @@ import {
   talentStageIconPath,
 } from "$lib/config/talent-stages";
 import catalog from "$lib/config/teammate_detail.json";
+import { buildKey } from "./build-key";
 import { loadDetailNames, teammateDetailView } from "./teammate-detail";
 import TeammateTalentTree from "./TeammateTalentTree.svelte";
 
@@ -201,6 +202,59 @@ it("matches only S4 factor buffs in stable display order independently of the ro
   ).toEqual([4, 5, 8]);
 });
 
+it.each([4, null, 0])(
+  "keeps S4 factor items and Buff inference for season %s",
+  (seasonId) => {
+    const detail = { ...teammate, seasonId, selfBuffIds: [3057520] };
+    const inferred = { ...local, detail, factorItemIds: null };
+    const direct = { ...local, detail, factorItemIds: [20031181] };
+    const empty = { ...local, detail, factorItemIds: [] };
+    expect(teammateDetailView(detail, names).factorIds).toEqual([3057520]);
+    expect(teammateDetailView(inferred, names).factors).toMatchObject([
+      { id: 3057520, grade: undefined },
+    ]);
+    expect(teammateDetailView(direct, names).factors).toMatchObject([
+      { id: 20031181, grade: 1 },
+    ]);
+    expect(teammateDetailView(empty, names)).toMatchObject({
+      directFactors: true,
+      factors: [],
+      factorIds: [],
+    });
+    expect(buildKey(inferred)).not.toBe(buildKey(empty));
+    expect(buildKey(direct)).not.toBe(buildKey(empty));
+  },
+);
+
+it.each([3, 5, 6])(
+  "ignores S4 factor items and Buffs in season %i without losing unknown item IDs",
+  (seasonId) => {
+    const detail = { ...teammate, seasonId, selfBuffIds: [3057520] };
+    const inferred = { ...local, detail, factorItemIds: null };
+    const direct = { ...local, detail, factorItemIds: [20031181] };
+    const empty = { ...local, detail, factorItemIds: [] };
+    for (const source of [detail, inferred, direct]) {
+      expect(teammateDetailView(source, names)).toMatchObject({
+        factors: [],
+        factorIds: [],
+      });
+    }
+    expect(teammateDetailView(direct, names).directFactors).toBe(true);
+    expect(buildKey(inferred)).toBe(buildKey(empty));
+    expect(buildKey(direct)).toBe(buildKey(empty));
+
+    const mixed = { ...direct, factorItemIds: [20031181, 99999999] };
+    expect(teammateDetailView(mixed, names)).toMatchObject({
+      factorIds: [99999999],
+      factors: [],
+    });
+    expect(buildKey(mixed)).toBe(
+      buildKey({ ...empty, factorItemIds: [99999999] }),
+    );
+    expect(buildKey(mixed)).not.toBe(buildKey(empty));
+  },
+);
+
 it("loads the selected language without changing item identifiers", async () => {
   expect((await loadDetailNames("en-US")).equipment[2002018]).toBe(
     "Phoenix Flame Harp",
@@ -356,4 +410,77 @@ it("keeps all nodes and edges inside the current spec tree for each school", () 
       ),
     ).toBe(true);
   }
+});
+
+it("distinguishes S5 breakthrough caps from unresolved rolls", () => {
+  const weapon = (equipId: number) =>
+    teammateDetailView(
+      { ...teammate, seasonId: 5, equipment: [{ slot: 200, equipId }] },
+      names,
+    ).rows[0];
+  expect(weapon(2000653)).toMatchObject({
+    level: "400–490",
+    randomStats: false,
+    stats: [
+      { rating: 11122, maximum: 45000 },
+      { rating: 11132, maximum: 45000 },
+    ],
+  });
+  expect(weapon(2002110)).toMatchObject({
+    level: "400–470",
+    randomStats: true,
+    stats: [],
+  });
+  expect(weapon(2002173)).toMatchObject({
+    level: "400–470",
+    stats: [
+      { rating: 11112, maximum: 90000 },
+      { rating: 11142, maximum: 90000 },
+    ],
+  });
+});
+
+it("resolves S5 gear and the current root in all languages", async () => {
+  for (const locale of ["zh-CN", "en-US", "ja-JP"] as const) {
+    const localized = await loadDetailNames(locale);
+    const view = teammateDetailView(
+      {
+        ...teammate,
+        seasonId: 5,
+        selfBuffIds: [3005700, 3050011, 3057520],
+        equipment: [{ slot: 200, equipId: 2002173 }],
+      },
+      localized,
+    );
+    expect(view.templateIds).toEqual([21]);
+    expect(view.seasonName).toBeTruthy();
+    expect(view.seasonName).toBe(localized.seasonRoots[21]);
+    expect(view.factors).toEqual([]);
+    expect(view.rows[0]?.name).toBeTruthy();
+    expect(view.rows[0]?.name).toBe(localized.equipment[2002173]);
+  }
+});
+
+it("keeps legacy buff inference local to the changed talent branch", () => {
+  const active = (schoolId: number, seasonId: number | null, id: number) =>
+    teammateDetailView(
+      { ...teammate, schoolId, seasonId, selfBuffIds: [id] },
+      names,
+    ).activeIds;
+  expect(active(119, 5, 2207490)).toEqual(new Set([1348001]));
+  expect(active(119, 5, 2207491).size).toBe(0);
+  expect(active(120, 5, 2207491)).toEqual(new Set([1366001]));
+  expect(active(120, 5, 2207490).size).toBe(0);
+  expect(active(120, 4, 2207490)).toEqual(new Set([1366001]));
+  expect(active(120, null, 2207490)).toEqual(new Set([1366001]));
+  expect(active(120, null, 2207491)).toEqual(new Set([1366001]));
+  const explicit = teammateDetailView(
+    {
+      ...local,
+      detail: { ...teammate, schoolId: 120, selfBuffIds: [2207490] },
+      talentNodeIds: [],
+    },
+    names,
+  );
+  expect(explicit.activeIds.size).toBe(0);
 });

@@ -1491,6 +1491,226 @@
     "MonsterType": 2,
     "Name": "拉普西斯·极夜"
   },
+  "103700": {
+    "MonsterType": 2,
+    "Name": "虚雾残痕"
+  },
+  "103701": {
+    "MonsterType": 2,
+    "Name": "虚雾残痕"
+  },
+  "103702": {
+    "MonsterType": 1,
+    "Name": "虚雾核心"
+  },
+  "1037029": {
+    "MonsterType": 1,
+    "Name": "雷核（1397）"
+  },
+  "103703": {
+    "MonsterType": 2,
+    "Name": "灾厄傀儡"
+  },
+  "103709": {
+    "MonsterType": 2,
+    "Name": "虚雾残痕"
+  },
+  "103711": {
+    "MonsterType": 0,
+    "Name": "幻祸娜宝"
+  },
+  "1037111": {
+    "MonsterType": 2,
+    "Name": "幻祸娜宝"
+  },
+  "103712": {
+    "MonsterType": 0,
+    "Name": "幻祸娜宝"
+  },
+  "103721": {
+    "MonsterType": 0,
+    "Name": "丹佛"
+  },
+  "1037211": {
+    "MonsterType": 2,
+    "Name": "丹佛"
+  },
+  "103731": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "1037311": {
+    "MonsterType": 2,
+    "Name": "伊戈雷乌斯（1401）"
+  },
+  "103732": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "1037321": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "1037322": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "103733": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "103734": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "103735": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "103736": {
+    "MonsterType": 0,
+    "Name": "风龙boss用"
+  },
+  "103741": {
+    "MonsterType": 0,
+    "Name": "岩蛇BOSS"
+  },
+  "1037411": {
+    "MonsterType": 2,
+    "Name": "阿库菲斯（33201）"
+  },
+  "103742": {
+    "MonsterType": 0,
+    "Name": "岩蛇BOSS"
+  },
+  "103743": {
+    "MonsterType": 0,
+    "Name": "岩蛇BOSS"
+  },
+  "103744": {
+    "MonsterType": 0,
+    "Name": "岩蛇BOSS"
+  },
+  "103745": {
+    "MonsterType": 0,
+    "Name": "岩蛇BOSS"
+  },
+  "103751": {
+    "MonsterType": 0,
+    "Name": "狂暴丹佛"
+  },
+  "1037511": {
+    "MonsterType": 2,
+    "Name": "虚蚀丹佛（1702）"
+  },
+  "103752": {
+    "MonsterType": 0,
+    "Name": "狂暴丹佛"
+  },
+  "103753": {
+    "MonsterType": 0,
+    "Name": "狂暴丹佛"
+  },
+  "103754": {
+    "MonsterType": 0,
+    "Name": "狂暴丹佛"
+  },
+  "103761": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "1037611": {
+    "MonsterType": 2,
+    "Name": "卡特格里夫"
+  },
+  "103762": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103763": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103764": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103765": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103766": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103767": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103768": {
+    "MonsterType": 0,
+    "Name": "卡特格里夫"
+  },
+  "103771": {
+    "MonsterType": 0,
+    "Name": "拉普西斯（二阶段）换色"
+  },
+  "1037711": {
+    "MonsterType": 2,
+    "Name": "拉普西斯·极昼"
+  },
+  "103772": {
+    "MonsterType": 0,
+    "Name": "拉普西斯（二阶段）换色"
+  },
+  "103773": {
+    "MonsterType": 0,
+    "Name": "拉普西斯（二阶段）换色"
+  },
+  "103774": {
+    "MonsterType": 0,
+    "Name": "拉普西斯（二阶段）换色"
+  },
+  "103775": {
+    "MonsterType": 0,
+    "Name": "拉普西斯（二阶段）换色"
+  },
+  "103781": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "1037811": {
+    "MonsterType": 2,
+    "Name": "蒂娜·虚蚀心像（3000）"
+  },
+  "1037812": {
+    "MonsterType": 0,
+    "Name": "S3虚蚀蒂娜"
+  },
+  "103782": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "103783": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "1037831": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "1037832": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "103784": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
+  "103785": {
+    "MonsterType": 0,
+    "Name": "虚蚀蒂娜"
+  },
   "104": {
     "MonsterType": 0,
     "Name": "伊格尼索尔"
@@ -2466,6 +2686,14 @@
   "11261": {
     "MonsterType": 2,
     "Name": "蟹蛛"
+  },
+  "11262": {
+    "MonsterType": 0,
+    "Name": "地狐"
+  },
+  "11263": {
+    "MonsterType": 0,
+    "Name": "地狐"
   },
   "113": {
     "MonsterType": 1,
@@ -4871,6 +5099,22 @@
     "MonsterType": 0,
     "Name": "倔强的青年"
   },
+  "20151": {
+    "MonsterType": 2,
+    "Name": "祖灵审判"
+  },
+  "20152": {
+    "MonsterType": 2,
+    "Name": "祖灵审判"
+  },
+  "20153": {
+    "MonsterType": 2,
+    "Name": "祖灵审判"
+  },
+  "20156": {
+    "MonsterType": 2,
+    "Name": "祖灵审判"
+  },
   "202": {
     "MonsterType": 0,
     "Name": "变身专用-艾露娜"
@@ -5427,6 +5671,66 @@
     "MonsterType": 0,
     "Name": "哥布林贤者"
   },
+  "3000097": {
+    "MonsterType": 0,
+    "Name": "共鸣-利姆鲁"
+  },
+  "3000098": {
+    "MonsterType": 0,
+    "Name": "共鸣-利姆鲁"
+  },
+  "3000099": {
+    "MonsterType": 0,
+    "Name": "战斗幻想用暴风龙维鲁德拉"
+  },
+  "3000100": {
+    "MonsterType": 0,
+    "Name": "武器使-罗特罗亚尼（战斗用）"
+  },
+  "3000101": {
+    "MonsterType": 0,
+    "Name": "多戈尔曼之王"
+  },
+  "3000102": {
+    "MonsterType": 0,
+    "Name": "繁花之啄击"
+  },
+  "3000103": {
+    "MonsterType": 0,
+    "Name": "疾风之蓝晶"
+  },
+  "3000104": {
+    "MonsterType": 0,
+    "Name": "山贼袭击者"
+  },
+  "3000105": {
+    "MonsterType": 0,
+    "Name": "幻妖乱破"
+  },
+  "3000106": {
+    "MonsterType": 0,
+    "Name": "山贼猎手"
+  },
+  "3000107": {
+    "MonsterType": 0,
+    "Name": "暗影之啄击"
+  },
+  "3000108": {
+    "MonsterType": 0,
+    "Name": "巨型蟹蛛-变身"
+  },
+  "3000109": {
+    "MonsterType": 0,
+    "Name": "薇尔达"
+  },
+  "3000110": {
+    "MonsterType": 0,
+    "Name": "武器使-达雅（战斗用）"
+  },
+  "3000111": {
+    "MonsterType": 0,
+    "Name": "杰拉德教官"
+  },
   "3002": {
     "MonsterType": 2,
     "Name": "蒂娜·虚蚀心像"
@@ -5955,6 +6259,10 @@
     "MonsterType": 0,
     "Name": "蒂娜"
   },
+  "3064": {
+    "MonsterType": 0,
+    "Name": "武器使-罗特罗亚尼（战斗用）"
+  },
   "30701": {
     "MonsterType": 0,
     "Name": "蒂娜"
@@ -6103,6 +6411,10 @@
     "MonsterType": 0,
     "Name": "蛇"
   },
+  "30933001": {
+    "MonsterType": 0,
+    "Name": "密林鸮鸮"
+  },
   "3100000": {
     "MonsterType": 0,
     "Name": "宠物-弓-传奇野猪"
@@ -6114,6 +6426,14 @@
   "3100002": {
     "MonsterType": 0,
     "Name": "宠物-弓-天界雄鹰"
+  },
+  "3100003": {
+    "MonsterType": 0,
+    "Name": "共鸣-奥尔维拉-S5"
+  },
+  "3100004": {
+    "MonsterType": 0,
+    "Name": "共鸣-奥尔维拉-S5"
   },
   "31001": {
     "MonsterType": 0,
@@ -6370,6 +6690,10 @@
   "33426": {
     "MonsterType": 0,
     "Name": "金娜宝"
+  },
+  "33430": {
+    "MonsterType": 2,
+    "Name": "虚蚀娜宝"
   },
   "33500": {
     "MonsterType": 2,
@@ -7115,6 +7439,10 @@
     "MonsterType": 0,
     "Name": "大风车眼球（静止）"
   },
+  "35221": {
+    "MonsterType": 0,
+    "Name": ""
+  },
   "3991": {
     "MonsterType": 0,
     "Name": "奥尔维拉黑影"
@@ -7842,6 +8170,22 @@
   "40513": {
     "MonsterType": 0,
     "Name": "卡尼曼恶灵"
+  },
+  "40600": {
+    "MonsterType": 2,
+    "Name": "荒魂幽影"
+  },
+  "40601": {
+    "MonsterType": 0,
+    "Name": "图腾"
+  },
+  "40602": {
+    "MonsterType": 0,
+    "Name": "图腾"
+  },
+  "40603": {
+    "MonsterType": 2,
+    "Name": "荒魂幽影"
   },
   "4100": {
     "MonsterType": 0,
@@ -8746,6 +9090,14 @@
   "512033": {
     "MonsterType": 0,
     "Name": "艾露娜"
+  },
+  "5130401": {
+    "MonsterType": 0,
+    "Name": "虚蚀怪物"
+  },
+  "5130501": {
+    "MonsterType": 0,
+    "Name": "虚蚀怪物"
   },
   "530101": {
     "MonsterType": 0,
@@ -10627,6 +10979,130 @@
     "MonsterType": 2,
     "Name": "赤玉地狐"
   },
+  "6600101": {
+    "MonsterType": 0,
+    "Name": "荒裔·射手"
+  },
+  "6600102": {
+    "MonsterType": 0,
+    "Name": "荒裔·蛮斧手"
+  },
+  "6600104": {
+    "MonsterType": 0,
+    "Name": "荒裔·咏灵士"
+  },
+  "6600105": {
+    "MonsterType": 1,
+    "Name": "荒裔·勇士"
+  },
+  "6600106": {
+    "MonsterType": 1,
+    "Name": "荒裔·盾卫"
+  },
+  "6600110": {
+    "MonsterType": 1,
+    "Name": "荒裔首领·破阵先锋"
+  },
+  "6600111": {
+    "MonsterType": 1,
+    "Name": "荒裔首领·裂盾斗士"
+  },
+  "6600120": {
+    "MonsterType": 0,
+    "Name": "影裔·伏击者"
+  },
+  "6600121": {
+    "MonsterType": 0,
+    "Name": "影裔·猎手"
+  },
+  "6600122": {
+    "MonsterType": 0,
+    "Name": "影裔·织咒者"
+  },
+  "6600123": {
+    "MonsterType": 0,
+    "Name": "影裔·疗愈师"
+  },
+  "6600124": {
+    "MonsterType": 1,
+    "Name": "影裔·潜袭者"
+  },
+  "6600125": {
+    "MonsterType": 1,
+    "Name": "影裔·唤灾者"
+  },
+  "6600130": {
+    "MonsterType": 1,
+    "Name": "影裔首领·黯刃"
+  },
+  "6600131": {
+    "MonsterType": 0,
+    "Name": "灵裔·刃蜂"
+  },
+  "6600132": {
+    "MonsterType": 0,
+    "Name": "灵裔·烈鬃兽"
+  },
+  "6600133": {
+    "MonsterType": 0,
+    "Name": "灵裔·棘刺蜂"
+  },
+  "6600134": {
+    "MonsterType": 0,
+    "Name": "灵裔·苏生狐"
+  },
+  "6600135": {
+    "MonsterType": 0,
+    "Name": "灵裔·幽角羊"
+  },
+  "6600136": {
+    "MonsterType": 1,
+    "Name": "灵裔·轰鸣之蜂"
+  },
+  "6600137": {
+    "MonsterType": 1,
+    "Name": "灵裔·翠角之怒"
+  },
+  "6600138": {
+    "MonsterType": 1,
+    "Name": "灵裔首领·怒雷冲击"
+  },
+  "6600139": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600201": {
+    "MonsterType": 2,
+    "Name": "双生执仪者"
+  },
+  "6600202": {
+    "MonsterType": 1,
+    "Name": "法杖奎宁-S5B0SS版"
+  },
+  "6600203": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600204": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600205": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600206": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600207": {
+    "MonsterType": 1,
+    "Name": "法杖奎宁-S5B0SS版"
+  },
+  "6600208": {
+    "MonsterType": 2,
+    "Name": "双生执仪者"
+  },
   "660301": {
     "MonsterType": 0,
     "Name": "教团守卫"
@@ -11118,6 +11594,26 @@
   "665304": {
     "MonsterType": 2,
     "Name": "涧流的异影"
+  },
+  "665501": {
+    "MonsterType": 1,
+    "Name": "铁牙"
+  },
+  "665502": {
+    "MonsterType": 0,
+    "Name": "罗罗拉"
+  },
+  "665701": {
+    "MonsterType": 0,
+    "Name": "黄蜂"
+  },
+  "666502": {
+    "MonsterType": 2,
+    "Name": "守望之角"
+  },
+  "666503": {
+    "MonsterType": 2,
+    "Name": "承月之角"
   },
   "69001": {
     "MonsterType": 1,
@@ -12531,6 +13027,298 @@
     "MonsterType": 0,
     "Name": "溪岸鱼人"
   },
+  "74001": {
+    "MonsterType": 2,
+    "Name": "首领·溪谷尖兵"
+  },
+  "74002": {
+    "MonsterType": 2,
+    "Name": "首领·圣域飞鱼"
+  },
+  "74003": {
+    "MonsterType": 2,
+    "Name": "首领·嗜血毛球"
+  },
+  "74004": {
+    "MonsterType": 2,
+    "Name": "首领·梦现宿主"
+  },
+  "74005": {
+    "MonsterType": 2,
+    "Name": "首领·拾贝异教徒"
+  },
+  "74006": {
+    "MonsterType": 2,
+    "Name": "首领·流浪的游子"
+  },
+  "74007": {
+    "MonsterType": 2,
+    "Name": "首领·巴西利斯克"
+  },
+  "74008": {
+    "MonsterType": 2,
+    "Name": "首领·涧流的异影"
+  },
+  "74009": {
+    "MonsterType": 2,
+    "Name": "首领·幻妖蟹蛛"
+  },
+  "74010": {
+    "MonsterType": 2,
+    "Name": "首领·多戈尔曼之王"
+  },
+  "74011": {
+    "MonsterType": 2,
+    "Name": "首领·繁花之啄击"
+  },
+  "74012": {
+    "MonsterType": 2,
+    "Name": "首领·山贼袭击者"
+  },
+  "74013": {
+    "MonsterType": 2,
+    "Name": "首领·疾风之蓝晶"
+  },
+  "74014": {
+    "MonsterType": 2,
+    "Name": "首领·幻妖乱破"
+  },
+  "74024": {
+    "MonsterType": 1,
+    "Name": "精英·圣堂之眼"
+  },
+  "74025": {
+    "MonsterType": 1,
+    "Name": "精英·蓝脊巨蜥"
+  },
+  "74026": {
+    "MonsterType": 1,
+    "Name": "精英·黑石军团执令官"
+  },
+  "74027": {
+    "MonsterType": 1,
+    "Name": "精英·黑石军团先锋官"
+  },
+  "74028": {
+    "MonsterType": 1,
+    "Name": "精英·哥布林欺诈师"
+  },
+  "74029": {
+    "MonsterType": 1,
+    "Name": "精英·哥布林巫医"
+  },
+  "74031": {
+    "MonsterType": 1,
+    "Name": "精英·忧郁卷心菜"
+  },
+  "74032": {
+    "MonsterType": 1,
+    "Name": "精英·冷酷卷心菜"
+  },
+  "74033": {
+    "MonsterType": 1,
+    "Name": "精英·翡翠角羊"
+  },
+  "74034": {
+    "MonsterType": 1,
+    "Name": "精英·麻痹虾菇"
+  },
+  "74035": {
+    "MonsterType": 1,
+    "Name": "精英·溪谷斗技者"
+  },
+  "74036": {
+    "MonsterType": 1,
+    "Name": "精英·哥布林贤者"
+  },
+  "74037": {
+    "MonsterType": 1,
+    "Name": "精英·溪谷游猎者"
+  },
+  "74038": {
+    "MonsterType": 1,
+    "Name": "精英·暗河之鳍"
+  },
+  "74039": {
+    "MonsterType": 1,
+    "Name": "精英·巨型蟹蛛"
+  },
+  "74040": {
+    "MonsterType": 1,
+    "Name": "精英·山贼猎手"
+  },
+  "74041": {
+    "MonsterType": 1,
+    "Name": "精英·炽地狐"
+  },
+  "74042": {
+    "MonsterType": 1,
+    "Name": "精英·暗影之啄击"
+  },
+  "74043": {
+    "MonsterType": 1,
+    "Name": "精英·刚腕的霸者"
+  },
+  "74048": {
+    "MonsterType": 0,
+    "Name": "野山猪"
+  },
+  "74049": {
+    "MonsterType": 0,
+    "Name": "猎路山猪"
+  },
+  "74050": {
+    "MonsterType": 0,
+    "Name": "切齿毛球"
+  },
+  "74051": {
+    "MonsterType": 0,
+    "Name": "尖棘毛球"
+  },
+  "74052": {
+    "MonsterType": 0,
+    "Name": "巡视浮瞳"
+  },
+  "74053": {
+    "MonsterType": 0,
+    "Name": "机心浮瞳"
+  },
+  "74054": {
+    "MonsterType": 0,
+    "Name": "冰暗巨蜥"
+  },
+  "74056": {
+    "MonsterType": 0,
+    "Name": "森风巨蜥"
+  },
+  "74058": {
+    "MonsterType": 0,
+    "Name": "黑石军团射手"
+  },
+  "74059": {
+    "MonsterType": 0,
+    "Name": "黑石军团卫士"
+  },
+  "74060": {
+    "MonsterType": 0,
+    "Name": "黑石军团战士"
+  },
+  "74061": {
+    "MonsterType": 0,
+    "Name": "黑石军团突击手"
+  },
+  "74062": {
+    "MonsterType": 0,
+    "Name": "哥布林战士"
+  },
+  "74063": {
+    "MonsterType": 0,
+    "Name": "哥布林斧手"
+  },
+  "74064": {
+    "MonsterType": 0,
+    "Name": "哥布林祭祀"
+  },
+  "74065": {
+    "MonsterType": 0,
+    "Name": "哥布林护卫"
+  },
+  "74068": {
+    "MonsterType": 0,
+    "Name": "卷心菜硬汉"
+  },
+  "74069": {
+    "MonsterType": 0,
+    "Name": "卷心菜爆裂者"
+  },
+  "74072": {
+    "MonsterType": 0,
+    "Name": "幽冥角羊"
+  },
+  "74073": {
+    "MonsterType": 0,
+    "Name": "流光角羊"
+  },
+  "74074": {
+    "MonsterType": 0,
+    "Name": "虾菇"
+  },
+  "74075": {
+    "MonsterType": 0,
+    "Name": "剧毒虾菇"
+  },
+  "74076": {
+    "MonsterType": 0,
+    "Name": "溪谷猛士"
+  },
+  "74077": {
+    "MonsterType": 0,
+    "Name": "溪谷先锋"
+  },
+  "74078": {
+    "MonsterType": 0,
+    "Name": "青沫哥布林"
+  },
+  "74079": {
+    "MonsterType": 0,
+    "Name": "紫沫哥布林"
+  },
+  "74080": {
+    "MonsterType": 0,
+    "Name": "溪谷斥候"
+  },
+  "74081": {
+    "MonsterType": 0,
+    "Name": "溪谷弩手"
+  },
+  "74082": {
+    "MonsterType": 0,
+    "Name": "深谷鱼人"
+  },
+  "74083": {
+    "MonsterType": 0,
+    "Name": "溪岸鱼人"
+  },
+  "74084": {
+    "MonsterType": 0,
+    "Name": "霜鬃肉山"
+  },
+  "74085": {
+    "MonsterType": 0,
+    "Name": "苍鬃肉山"
+  },
+  "74086": {
+    "MonsterType": 0,
+    "Name": "密林鸮鸮"
+  },
+  "74087": {
+    "MonsterType": 0,
+    "Name": "溪风鸮鸮"
+  },
+  "74088": {
+    "MonsterType": 0,
+    "Name": "岩地狐"
+  },
+  "74089": {
+    "MonsterType": 0,
+    "Name": "砂地狐"
+  },
+  "74090": {
+    "MonsterType": 0,
+    "Name": "山贼狂徒"
+  },
+  "74091": {
+    "MonsterType": 0,
+    "Name": "山贼护卫"
+  },
+  "74092": {
+    "MonsterType": 0,
+    "Name": "岩甲蟹蛛"
+  },
+  "74093": {
+    "MonsterType": 0,
+    "Name": "夜行蟹蛛"
+  },
   "760001": {
     "MonsterType": 1,
     "Name": "灾厄之主"
@@ -12646,6 +13434,26 @@
   "80024": {
     "MonsterType": 2,
     "Name": "首领·涧流的异影"
+  },
+  "80025": {
+    "MonsterType": 2,
+    "Name": "首领·多戈尔曼之王"
+  },
+  "80026": {
+    "MonsterType": 2,
+    "Name": "首领·繁花之啄击"
+  },
+  "80027": {
+    "MonsterType": 2,
+    "Name": "首领·疾风之蓝晶"
+  },
+  "80028": {
+    "MonsterType": 2,
+    "Name": "首领·山贼袭击者"
+  },
+  "80029": {
+    "MonsterType": 2,
+    "Name": "首领·幻妖乱破"
   },
   "8003": {
     "MonsterType": 1,
@@ -13354,6 +14162,10 @@
   "8522": {
     "MonsterType": 0,
     "Name": "阿斯特里斯士兵C"
+  },
+  "852750": {
+    "MonsterType": 0,
+    "Name": "机甲塔防本-火焰炮台"
   },
   "8601": {
     "MonsterType": 0,
@@ -14442,6 +15254,130 @@
   "9300200": {
     "MonsterType": 2,
     "Name": "巨大宝箱"
+  },
+  "940101": {
+    "MonsterType": 2,
+    "Name": "首领·异化雄鹰"
+  },
+  "940102": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940103": {
+    "MonsterType": 0,
+    "Name": "异化雄鹰"
+  },
+  "940104": {
+    "MonsterType": 0,
+    "Name": "雄鹰"
+  },
+  "940105": {
+    "MonsterType": 2,
+    "Name": "首领·异化杀手蟹蛛"
+  },
+  "940106": {
+    "MonsterType": 0,
+    "Name": "洞窟蟹蛛"
+  },
+  "940107": {
+    "MonsterType": 0,
+    "Name": "异化洞窟蟹蛛"
+  },
+  "940108": {
+    "MonsterType": 2,
+    "Name": "首领·异化巨蜥"
+  },
+  "940109": {
+    "MonsterType": 2,
+    "Name": "异化重构体：异化雄鹰"
+  },
+  "940110": {
+    "MonsterType": 2,
+    "Name": "异化重构体：异化杀手蟹蛛"
+  },
+  "940111": {
+    "MonsterType": 2,
+    "Name": "卷心菜究极爆裂者"
+  },
+  "940112": {
+    "MonsterType": 0,
+    "Name": "卷心菜爆裂者·分身"
+  },
+  "940113": {
+    "MonsterType": 2,
+    "Name": "姆克指挥官"
+  },
+  "940114": {
+    "MonsterType": 0,
+    "Name": "棒槌姆克"
+  },
+  "940115": {
+    "MonsterType": 0,
+    "Name": "大锤姆克"
+  },
+  "940116": {
+    "MonsterType": 0,
+    "Name": "棒槌姆克"
+  },
+  "940117": {
+    "MonsterType": 0,
+    "Name": "大锤姆克"
+  },
+  "940118": {
+    "MonsterType": 2,
+    "Name": "冰火哥布林巫师"
+  },
+  "940119": {
+    "MonsterType": 2,
+    "Name": "反幻想·山脊之牙"
+  },
+  "940120": {
+    "MonsterType": 0,
+    "Name": "回想体·巨刃守护者"
+  },
+  "940121": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940122": {
+    "MonsterType": 2,
+    "Name": "反幻想·山脊之牙·分身"
+  },
+  "940123": {
+    "MonsterType": 0,
+    "Name": "回想体·巨刃守护者"
+  },
+  "940124": {
+    "MonsterType": 2,
+    "Name": "暴风龙维鲁德拉"
+  },
+  "940125": {
+    "MonsterType": 2,
+    "Name": "暴风龙维鲁德拉"
+  },
+  "940126": {
+    "MonsterType": 2,
+    "Name": "暴风龙维鲁德拉"
+  },
+  "940127": {
+    "MonsterType": 2,
+    "Name": "暴风龙维鲁德拉"
+  },
+  "940128": {
+    "MonsterType": 0,
+    "Name": "暴动的野山猪"
+  },
+  "940129": {
+    "MonsterType": 0,
+    "Name": "暴动的猎路山猪"
+  },
+  "940130": {
+    "MonsterType": 1,
+    "Name": "深绿之牙"
+  },
+  "940131": {
+    "MonsterType": 2,
+    "Name": "反幻想·山脊之牙·分身"
   },
   "9999": {
     "MonsterType": 0,

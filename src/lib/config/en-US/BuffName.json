@@ -55,6 +55,12 @@
   },
   {
     "Icon": "",
+    "Id": 10107,
+    "NameDesign": "Rimuru Summon Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 1101,
     "NameDesign": "Water Sword Buff Effect",
     "SpriteFile": null
@@ -715,6 +721,12 @@
   },
   {
     "Icon": "",
+    "Id": 2031012,
+    "NameDesign": "Slime Transformation",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 2031101,
     "NameDesign": "Blade - Luck",
     "SpriteFile": null
@@ -777,6 +789,12 @@
     "Icon": "",
     "Id": 2031111,
     "NameDesign": "Guitar - Luck",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2031112,
+    "NameDesign": "Slime Transformation - Luck",
     "SpriteFile": null
   },
   {
@@ -1114,6 +1132,18 @@
     "Id": 2032088,
     "NameDesign": "Cuisine",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2032090,
+    "NameDesign": "STR/INT/AGI",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2032100,
+    "NameDesign": "STR/INT/AGI + Healing Power",
+    "SpriteFile": null
   },
   {
     "Icon": "buff_food_up",
@@ -1796,6 +1826,186 @@
   {
     "Icon": "buff_food_up",
     "Id": 2032383,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032411,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032412,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032413,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032421,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032422,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032423,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032431,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032432,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032433,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032441,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032442,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032443,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032451,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032452,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032453,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032461,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032462,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032463,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032471,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032472,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032473,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032481,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032482,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032483,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032491,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032492,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032493,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032501,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032502,
+    "NameDesign": "Cuisine",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032503,
     "NameDesign": "Cuisine",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
   },
@@ -3210,6 +3420,330 @@
     "SpriteFile": "buff_agentia_up_5235727564720852572.png"
   },
   {
+    "Icon": "buff_agentia_up",
+    "Id": 2033411,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033412,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033413,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033421,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033422,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033423,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033431,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033432,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033433,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033441,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033442,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033443,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033451,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033452,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033453,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033461,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033462,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033463,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033471,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033472,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033473,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033481,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033482,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033483,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033491,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033492,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033493,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033501,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033502,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033503,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033511,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033512,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033513,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033521,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033522,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033523,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033531,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033532,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033533,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033541,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033542,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033543,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033551,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033552,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033553,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033561,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033562,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033563,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033571,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033572,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033573,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033581,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033582,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033583,
+    "NameDesign": "Potion",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
     "Icon": "",
     "Id": 20401,
     "NameDesign": "Airona Backward Perfect Dodge",
@@ -4608,6 +5142,204 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon65",
+    "Id": 2110188,
+    "NameDesign": "Demon Lord Rimuru Arrives!",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110189,
+    "NameDesign": "Flame Surge Active",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 2110190,
+    "NameDesign": "Magicule Resonance",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110191,
+    "NameDesign": "Clone Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110192,
+    "NameDesign": "Ultimate 6 - Dark Core Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon11",
+    "Id": 2110193,
+    "NameDesign": "Follow-Up Progress",
+    "SpriteFile": "buff_hideseek_icon11_364131334589324662.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110194,
+    "NameDesign": "Storm Dragon - Active Countdown",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110195,
+    "NameDesign": "Storm Dragon - Stat Rotation",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110196,
+    "NameDesign": "Veldora's Power - Crit",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110197,
+    "NameDesign": "Veldora's Power - Haste",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110198,
+    "NameDesign": "Veldora's Power - Luck",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110199,
+    "NameDesign": "Veldora's Power - Mastery",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110200,
+    "NameDesign": "Veldora's Power - Versatility",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110201,
+    "NameDesign": "Stat Boost",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110202,
+    "NameDesign": "Storm Dragon - Combat Skill Swap",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110203,
+    "NameDesign": "Rimuru - Mimicry",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon02",
+    "Id": 2110205,
+    "NameDesign": "Melody of Longing",
+    "SpriteFile": "buff_hideseek_icon02_2281898910394841277.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110206,
+    "NameDesign": "Wirda - Active AoE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon12",
+    "Id": 2110207,
+    "NameDesign": "Finale Resonance",
+    "SpriteFile": "buff_icon12_-4091296906905068644.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110208,
+    "NameDesign": "Darya - Field Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110209,
+    "NameDesign": "Darya - Field Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110210,
+    "NameDesign": "Jerrad - Pulling Vortex Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 2110211,
+    "NameDesign": "Breach in the Storm",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_icon95",
+    "Id": 2110212,
+    "NameDesign": "Oath of the Beast Hunt",
+    "SpriteFile": "buff_icon95_8911048358441726081.png"
+  },
+  {
+    "Icon": "buff_icon43",
+    "Id": 2110213,
+    "NameDesign": "Crown of All Things",
+    "SpriteFile": "buff_icon43_5829366017797342639.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 2110214,
+    "NameDesign": "Floral Ensemble",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon144",
+    "Id": 2110215,
+    "NameDesign": "Lucky Resonance",
+    "SpriteFile": "buff_icon144_5273296082802686037.png"
+  },
+  {
+    "Icon": "buff_icon137",
+    "Id": 2110216,
+    "NameDesign": "No Quarter",
+    "SpriteFile": "buff_icon137_-2659180069785664283.png"
+  },
+  {
+    "Icon": "buff_icon35",
+    "Id": 2110217,
+    "NameDesign": "Prismatic Glow",
+    "SpriteFile": "buff_icon35_-2745477810329229779.png"
+  },
+  {
+    "Icon": "buff_icon33",
+    "Id": 2110218,
+    "NameDesign": "Opportunistic Strike",
+    "SpriteFile": "buff_icon33_7881267815136294621.png"
+  },
+  {
+    "Icon": "buff_icon153",
+    "Id": 2110219,
+    "NameDesign": "Bonus Rewards",
+    "SpriteFile": "buff_icon153_4974622711736833835.png"
+  },
+  {
+    "Icon": "talent_passive_icon_sup_meleeconversion",
+    "Id": 2110220,
+    "NameDesign": "Safety First",
+    "SpriteFile": "talent_passive_icon_sup_meleeconversion_5095031411280052604.png"
+  },
+  {
+    "Icon": "buff_icon125",
+    "Id": 2110221,
+    "NameDesign": "Companion Privilege",
+    "SpriteFile": "buff_icon125_-2222945160737973152.png"
+  },
+  {
     "Icon": "",
     "Id": 2110301,
     "NameDesign": "Duty Tempest Ogre Pull",
@@ -4654,6 +5386,36 @@
     "Id": 2110308,
     "NameDesign": "Fafala - Role",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110309,
+    "NameDesign": "Jerrad - Active",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110310,
+    "NameDesign": "Darya - Active",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110311,
+    "NameDesign": "Blazing Foxen - Pet Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110401,
+    "NameDesign": "Arachnocrab",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110402,
+    "NameDesign": "Parrot Transformation",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
   },
   {
     "Icon": "",
@@ -7014,6 +7776,12 @@
     "SpriteFile": "fahuan565_8858565807237953882.png"
   },
   {
+    "Icon": "buff_icon80",
+    "Id": 2202692,
+    "NameDesign": "Inspire and Strengthen",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
     "Icon": "",
     "Id": 2202700,
     "NameDesign": "Flower blossom",
@@ -8607,6 +9375,12 @@
     "Icon": "",
     "Id": 2205134,
     "NameDesign": "Vortex Strike",
+    "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2205135,
+    "NameDesign": "Wind Spiral Damage Up - Phantom Spiral",
     "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
   },
   {
@@ -10243,6 +11017,12 @@
   },
   {
     "Icon": "",
+    "Id": 2207491,
+    "NameDesign": "Captivating Performance - Concerto - Ultimate Center Stage",
+    "SpriteFile": "gita1366_-395760613389825022.png"
+  },
+  {
+    "Icon": "",
     "Id": 2207500,
     "NameDesign": "Center Stage: Mad Tune",
     "SpriteFile": "gita1349_-3471932870631011929.png"
@@ -11518,6 +12298,60 @@
     "Id": 2400004,
     "NameDesign": "Magic Damage Bonus",
     "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400005,
+    "NameDesign": "Seasonal Red Weapon Effect - DPS",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400006,
+    "NameDesign": "Seasonal Red Weapon Effect - Tank",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400007,
+    "NameDesign": "Seasonal Red Weapon Effect - Healer",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400008,
+    "NameDesign": "Seasonal Red Weapon Effect - Damage Healer",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2400009,
+    "NameDesign": "Seasonal Weapon Aura",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400010,
+    "NameDesign": "Seasonal Weapon - Tank Primary Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400011,
+    "NameDesign": "Seasonal Weapon - Healer Primary Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400012,
+    "NameDesign": "Seasonal Weapon - Tank Counter",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400013,
+    "NameDesign": "Seasonal Weapon - Healer Counter",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -15235,8 +16069,284 @@
   },
   {
     "Icon": "",
+    "Id": 3040010,
+    "NameDesign": "Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040011,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040020,
+    "NameDesign": "Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040021,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040030,
+    "NameDesign": "Set 3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040031,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040040,
+    "NameDesign": "Set 4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040041,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040050,
+    "NameDesign": "Set 5",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040051,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040060,
+    "NameDesign": "Set 6",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040061,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040070,
+    "NameDesign": "Set 7",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040071,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040080,
+    "NameDesign": "Set 8",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040081,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040090,
+    "NameDesign": "Set 9",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040091,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 30401,
     "NameDesign": "Tina's Escape to the Limit",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040100,
+    "NameDesign": "Set 10",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040101,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040110,
+    "NameDesign": "Set 11",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040120,
+    "NameDesign": "Set 12",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040121,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040130,
+    "NameDesign": "Set 13",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040131,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040140,
+    "NameDesign": "Set 14",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040150,
+    "NameDesign": "Set 15",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040151,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040160,
+    "NameDesign": "Set 16",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040161,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040170,
+    "NameDesign": "Set 17",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040171,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040180,
+    "NameDesign": "Set 18",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040190,
+    "NameDesign": "Set 19",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040191,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040200,
+    "NameDesign": "Set 20",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040210,
+    "NameDesign": "Set 21",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040211,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040220,
+    "NameDesign": "Set 22",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040221,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040230,
+    "NameDesign": "Set 23",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040231,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040240,
+    "NameDesign": "Set 24",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040241,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040250,
+    "NameDesign": "Set 25",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040251,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -15799,6 +16909,78 @@
   },
   {
     "Icon": "",
+    "Id": 3050630,
+    "NameDesign": "Iaido Slash - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050640,
+    "NameDesign": "Iaido Slash - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050641,
+    "NameDesign": "Olvera - Innate Dissolve Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050650,
+    "NameDesign": "Iaido Slash - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050651,
+    "NameDesign": "Special Attack Damage Up",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050660,
+    "NameDesign": "Iaido Slash - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050661,
+    "NameDesign": "Final Attack Speed +x%",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050670,
+    "NameDesign": "Moonstrike - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050680,
+    "NameDesign": "Moonstrike - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050690,
+    "NameDesign": "Moonstrike - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050700,
+    "NameDesign": "Moonstrike - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3050701,
+    "NameDesign": "Lucky Divine Retribution",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
     "Id": 3051010,
     "NameDesign": "Aoraki G1",
     "SpriteFile": null
@@ -16312,6 +17494,66 @@
     "Id": 3051620,
     "NameDesign": "\"The Sword Through\" wishes to hurt +{X}",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051630,
+    "NameDesign": "Vanguard - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051640,
+    "NameDesign": "Vanguard - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051650,
+    "NameDesign": "Vanguard - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051660,
+    "NameDesign": "Vanguard - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051670,
+    "NameDesign": "Skyward - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3051671,
+    "NameDesign": "Lucky Skyfall",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3051680,
+    "NameDesign": "Skyward - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051690,
+    "NameDesign": "Skyward - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051700,
+    "NameDesign": "Skyward - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_add_wind",
+    "Id": 3051701,
+    "NameDesign": "Tornado Boost",
+    "SpriteFile": "buff_add_wind_7800918135607765176.png"
   },
   {
     "Icon": "",
@@ -16873,6 +18115,78 @@
   },
   {
     "Icon": "",
+    "Id": 3052630,
+    "NameDesign": "Icicle - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052640,
+    "NameDesign": "Icicle - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052650,
+    "NameDesign": "Icicle - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052660,
+    "NameDesign": "Icicle - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052670,
+    "NameDesign": "Frostbeam - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon97",
+    "Id": 3052671,
+    "NameDesign": "Torrent Insight",
+    "SpriteFile": "buff_icon97_92270145096694752.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052680,
+    "NameDesign": "Frostbeam - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon98",
+    "Id": 3052681,
+    "NameDesign": "Ice Mastery",
+    "SpriteFile": "buff_icon98_-7449259241522140017.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052690,
+    "NameDesign": "Frostbeam - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052700,
+    "NameDesign": "Frostbeam - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052701,
+    "NameDesign": "Summon Waterspout",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052702,
+    "NameDesign": "Tornado Crit Damage",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3053010,
     "NameDesign": "G1",
     "SpriteFile": null
@@ -17379,6 +18693,60 @@
     "Icon": "",
     "Id": 3053621,
     "NameDesign": "[Lightseeker Arrow] Prayer Damage + {X};<br>And Crit DMG Always At {X} Perform Resolve.",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053630,
+    "NameDesign": "Wildpack - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053640,
+    "NameDesign": "Wildpack - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053650,
+    "NameDesign": "Wildpack - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053660,
+    "NameDesign": "Wildpack - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053670,
+    "NameDesign": "Falconry - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053680,
+    "NameDesign": "Falconry - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053690,
+    "NameDesign": "Falconry - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053700,
+    "NameDesign": "Falconry - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053701,
+    "NameDesign": "Falcon Strike Mark",
     "SpriteFile": null
   },
   {
@@ -17905,6 +19273,72 @@
   },
   {
     "Icon": "",
+    "Id": 3054630,
+    "NameDesign": "Recovery - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054640,
+    "NameDesign": "Recovery - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054650,
+    "NameDesign": "Recovery - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054651,
+    "NameDesign": "Light Intent",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054660,
+    "NameDesign": "Recovery - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054670,
+    "NameDesign": "Shield - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054680,
+    "NameDesign": "Shield - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054690,
+    "NameDesign": "Shield - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054700,
+    "NameDesign": "Shield - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054701,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054702,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3055010,
     "NameDesign": "Giant Blade G1",
     "SpriteFile": null
@@ -18417,6 +19851,96 @@
     "Icon": "",
     "Id": 3055620,
     "NameDesign": "\"Rocket\" wishes to hurt +{X}",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055630,
+    "NameDesign": "Earthfort - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055640,
+    "NameDesign": "Earthfort - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055650,
+    "NameDesign": "Earthfort - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 3055651,
+    "NameDesign": "Intimidation",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055660,
+    "NameDesign": "Earthfort - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055661,
+    "NameDesign": "1 Stack",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_tank_barrier",
+    "Id": 3055662,
+    "NameDesign": "Intimidation - 3 Stacks",
+    "SpriteFile": "buff_talent_passive_icon_general_tank_barrier_7729126459572765946.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 3055663,
+    "NameDesign": "Intimidation - 5 Stacks",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055670,
+    "NameDesign": "Block - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055680,
+    "NameDesign": "Block - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055690,
+    "NameDesign": "Block - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055700,
+    "NameDesign": "Block - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055701,
+    "NameDesign": "Rock Erosion",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055702,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -18963,6 +20487,60 @@
     "Icon": "",
     "Id": 3056620,
     "NameDesign": "Nature Shield strength + {X}",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056630,
+    "NameDesign": "Smite - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056631,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056640,
+    "NameDesign": "Smite - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056650,
+    "NameDesign": "Smite - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056660,
+    "NameDesign": "Smite - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056670,
+    "NameDesign": "Lifebind - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056680,
+    "NameDesign": "Lifebind - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056690,
+    "NameDesign": "Lifebind - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056700,
+    "NameDesign": "Lifebind - 4-Piece Set 2",
     "SpriteFile": null
   },
   {
@@ -19515,6 +21093,84 @@
     "Icon": "",
     "Id": 3057620,
     "NameDesign": "\"Fire Shock\" wishes to hurt +{X}",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057630,
+    "NameDesign": "Dissonance - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057640,
+    "NameDesign": "Dissonance - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057641,
+    "NameDesign": "Extra Rhapsody of Flame Trigger",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057650,
+    "NameDesign": "Dissonance - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057651,
+    "NameDesign": "Frenzied Melody - Center Stage",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057652,
+    "NameDesign": "Frenzied Melody - Encore",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3057660,
+    "NameDesign": "Dissonance - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057670,
+    "NameDesign": "Concerto - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057680,
+    "NameDesign": "Concerto - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057690,
+    "NameDesign": "Concerto - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057700,
+    "NameDesign": "Concerto - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057701,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -20307,6 +21963,72 @@
     "Icon": "",
     "Id": 3060620,
     "NameDesign": "О",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060630,
+    "NameDesign": "Formless - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060640,
+    "NameDesign": "Formless - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060650,
+    "NameDesign": "Formless - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060660,
+    "NameDesign": "Formless - 4-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060670,
+    "NameDesign": "Crimson - 2-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060671,
+    "NameDesign": "Extend Endless Inferno Duration",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060680,
+    "NameDesign": "Crimson - 4-Piece Set 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060690,
+    "NameDesign": "Crimson - 2-Piece Set 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060691,
+    "NameDesign": "Frenzied Flame Dance Active",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon76",
+    "Id": 3060692,
+    "NameDesign": "Hasty Descent",
+    "SpriteFile": "buff_icon76_5868701287325723997.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3060700,
+    "NameDesign": "Crimson - 4-Piece Set 2",
     "SpriteFile": null
   },
   {
@@ -21141,6 +22863,126 @@
     "Icon": "",
     "Id": 3210350,
     "NameDesign": "Shark King suspension",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210351,
+    "NameDesign": "Wirda - Passive",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210352,
+    "NameDesign": "Yang Lightning",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210353,
+    "NameDesign": "Yin Lightning",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210354,
+    "NameDesign": "Lost Harmony",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210355,
+    "NameDesign": "Skylark's Allegro",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210360,
+    "NameDesign": "Darya - Passive",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon121",
+    "Id": 3210361,
+    "NameDesign": "Treasure Instinct",
+    "SpriteFile": "buff_icon121_-5584272227414012839.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210370,
+    "NameDesign": "Jerrad - Passive",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210371,
+    "NameDesign": "Iron Resolve",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210380,
+    "NameDesign": "Rotroani - Passive",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210381,
+    "NameDesign": "Ancestral Hunting Song",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210390,
+    "NameDesign": "Raging Tide Trigger",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210391,
+    "NameDesign": "Elemental Buildup",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210400,
+    "NameDesign": "Lucky enhancement",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210410,
+    "NameDesign": "Fury Trigger",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210411,
+    "NameDesign": "Outlaw's Swagger",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210420,
+    "NameDesign": "All Elemental Damage Up",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210430,
+    "NameDesign": "S5 Elite Brigand - Passive",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210440,
+    "NameDesign": "Out-of-Combat Movement Speed",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210450,
+    "NameDesign": "Resonance Skill Damage +",
     "SpriteFile": null
   },
   {
@@ -24024,6 +25866,12 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon73",
+    "Id": 55241,
+    "NameDesign": "Intimidating Weakness",
+    "SpriteFile": "buff_icon73_-1048899459961577240.png"
+  },
+  {
     "Icon": "",
     "Id": 55290,
     "NameDesign": "Bird-to-be-big",
@@ -24453,6 +26301,12 @@
     "Icon": "",
     "Id": 55362,
     "NameDesign": "Concerto - Song Carry BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 55363,
+    "NameDesign": "Heroic Melody - Equipped Buff",
     "SpriteFile": null
   },
   {
@@ -24975,6 +26829,18 @@
     "Icon": "",
     "Id": 6601,
     "NameDesign": "Targeted markings of the Panzergrenadier",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665001,
+    "NameDesign": "6665 Twins - Prebattle Monologue Protection",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665002,
+    "NameDesign": "6665 White Wolf - Turn and Fade Out",
     "SpriteFile": null
   },
   {
@@ -26179,6 +28045,24 @@
   },
   {
     "Icon": "",
+    "Id": 683207,
+    "NameDesign": "Mount - Ranga Acceleration Preview",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683208,
+    "NameDesign": "Mount - Common Phase Skip Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683209,
+    "NameDesign": "Mount - Ranga Acceleration",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 683210,
     "NameDesign": "载具-小僵尸马疾跑特效",
     "SpriteFile": null
@@ -26187,6 +28071,102 @@
     "Icon": "",
     "Id": 683211,
     "NameDesign": "载具-小僵尸马进阶疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683212,
+    "NameDesign": "Storm Dragon Mount - Hide Passenger 01 (5 Seats)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683213,
+    "NameDesign": "Storm Dragon Mount - Hide Passenger 02 (5 Seats)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683214,
+    "NameDesign": "Storm Dragon Mount - Hide Passenger 03 (5 Seats)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683215,
+    "NameDesign": "Storm Dragon Mount - Hide Passenger 04 (5 Seats)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683216,
+    "NameDesign": "Storm Dragon Mount - Ground Sprint Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683217,
+    "NameDesign": "Storm Dragon Mount - Flight Sprint Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683218,
+    "NameDesign": "Storm Dragon Mount - Ground Run Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683219,
+    "NameDesign": "Storm Dragon Mount - Landing Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683220,
+    "NameDesign": "Storm Dragon Mount - Jump Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683221,
+    "NameDesign": "Storm Dragon Mount - Switch to Flight",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683222,
+    "NameDesign": "Storm Dragon Mount - Client Circling Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683223,
+    "NameDesign": "Storm Dragon Mount - Innate Buff Check",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683224,
+    "NameDesign": "Chariot - Walk and Run Effects",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683225,
+    "NameDesign": "Chariot - Sprint Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683226,
+    "NameDesign": "Advanced Chariot - Walk and Run Effects",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683227,
+    "NameDesign": "Advanced Chariot - Sprint Effect",
     "SpriteFile": null
   },
   {
@@ -26947,6 +28927,30 @@
   },
   {
     "Icon": "",
+    "Id": 683888,
+    "NameDesign": "Glory and Beyond - Position Dummy",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683889,
+    "NameDesign": "Glory and Beyond - Fire Projectile",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 683890,
+    "NameDesign": "Cannon Fire",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 683891,
+    "NameDesign": "Cannon Fire - Remove Interaction Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 684800,
     "NameDesign": "Dance Dragon Dance Lion - Open Magnetic Sweep",
     "SpriteFile": null
@@ -27039,6 +29043,12 @@
     "Icon": "",
     "Id": 7000005,
     "NameDesign": "Environmentally Friendly Cherry Fall",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000006,
+    "NameDesign": "Yellow Falling Leaves Effect",
     "SpriteFile": null
   },
   {
@@ -27297,6 +29307,12 @@
     "Icon": "",
     "Id": 7000124,
     "NameDesign": "Mount Dissolve Appear (Quick)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000125,
+    "NameDesign": "Mount Fade-In (Excludes Player)",
     "SpriteFile": null
   },
   {
@@ -28975,6 +30991,12 @@
   },
   {
     "Icon": "",
+    "Id": 7003201,
+    "NameDesign": "Slime Pet - Footstep Dust",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 701,
     "NameDesign": "Staff Water Sword Counter Buff",
     "SpriteFile": null
@@ -30400,6 +32422,78 @@
     "Id": 705105,
     "NameDesign": "Deterring Roar",
     "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "",
+    "Id": 705106,
+    "NameDesign": "S5 Elite Yeti - Summon Falling Rocks",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705107,
+    "NameDesign": "S5 Yeti Boss - Summon Ground Flames",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705108,
+    "NameDesign": "S5 Elite Trogon - Summon Ground Trap",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705109,
+    "NameDesign": "S5 Trogon Boss - Shield",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705110,
+    "NameDesign": "S5 Elite Foxen - Call Fire",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705111,
+    "NameDesign": "S5 Foxen Boss - Summon Falling Rocks",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705112,
+    "NameDesign": "S5 Arachnocrab Boss - Summon Spikes",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705113,
+    "NameDesign": "S5 Brazer Boss - Summon Hidden Spikes",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705114,
+    "NameDesign": "S5 Foxen Boss AoE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705115,
+    "NameDesign": "S5 Brazer - Dummy Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705116,
+    "NameDesign": "S5 Brazer - Detonate Dummy",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705117,
+    "NameDesign": "S5 Foxen - Summon Adds Mark",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -41730,6 +43824,78 @@
     "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
   },
   {
+    "Icon": "buff_icon77",
+    "Id": 833601,
+    "NameDesign": "Bouncy Quiz Eligibility",
+    "SpriteFile": "buff_icon77_-6801519758328782697.png"
+  },
+  {
+    "Icon": "",
+    "Id": 833602,
+    "NameDesign": "Capital Quiz - Answer Tiles",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833603,
+    "NameDesign": "Capital Quiz - A Correct, B Incorrect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833604,
+    "NameDesign": "Capital Quiz - A Incorrect, B Correct",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833605,
+    "NameDesign": "Capital Quiz - Registration Tiles",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833606,
+    "NameDesign": "Capital Quiz - Transition Screen Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833607,
+    "NameDesign": "Capital Quiz - Correct Answer Count for Achievements",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833608,
+    "NameDesign": "Capital Quiz - Tile Selection Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833609,
+    "NameDesign": "Capital Quiz - Player on A",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833610,
+    "NameDesign": "Capital Quiz - Player on B",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833611,
+    "NameDesign": "Capital Quiz - A Player Answered Correctly",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833612,
+    "NameDesign": "Capital Quiz - B Player Answered Correctly",
+    "SpriteFile": null
+  },
+  {
     "Icon": "buff_icon40",
     "Id": 835000,
     "NameDesign": "Transform",
@@ -43675,6 +45841,546 @@
   },
   {
     "Icon": "",
+    "Id": 842501,
+    "NameDesign": "Add Healer Oxygen Skill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842502,
+    "NameDesign": "Oxygen Control Buff (Deprecated)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842503,
+    "NameDesign": "OxygenLayerManager",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842504,
+    "NameDesign": "OxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842505,
+    "NameDesign": "AddOxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842511,
+    "NameDesign": "Add Tank Field Skill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842512,
+    "NameDesign": "Purification Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842513,
+    "NameDesign": "Interrupt Players Casting in Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842514,
+    "NameDesign": "Destroy Purification Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842519,
+    "NameDesign": "Holy Barrier Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842521,
+    "NameDesign": "Void Engram Core - Permanent Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842522,
+    "NameDesign": "OxygenConsumeOrDamage",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 842523,
+    "NameDesign": "Void Engram Corruption",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_red_heal",
+    "Id": 842524,
+    "NameDesign": "Void Wound",
+    "SpriteFile": "buff_red_heal_8598422908290767674.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842529,
+    "NameDesign": "ReduceSkillCD",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_red_def",
+    "Id": 842531,
+    "NameDesign": "Vulnerability",
+    "SpriteFile": "buff_red_def_2516734868688990745.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 842532,
+    "NameDesign": "Weakness",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842538,
+    "NameDesign": "Phase Trigger - BreakSkillAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842539,
+    "NameDesign": "Phase Trigger - Boss Vulnerable After Devouring Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 842541,
+    "NameDesign": "Devour Boost",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842542,
+    "NameDesign": "Flag - Empowered Projectile",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842543,
+    "NameDesign": "Remove Empowered Projectile",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 842544,
+    "NameDesign": "Damage Boost",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 842545,
+    "NameDesign": "Defense Boost",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842549,
+    "NameDesign": "AI Cast Trigger - CanUseAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842551,
+    "NameDesign": "CheckSelf2FieldDistance",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842560,
+    "NameDesign": "Void Engram Core Respawn Manager",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842561,
+    "NameDesign": "Void Engram Core Spawner 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842562,
+    "NameDesign": "Void Engram Core Spawner 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842563,
+    "NameDesign": "Void Engram Core Spawner 3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842564,
+    "NameDesign": "Void Engram Core Spawner 4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842565,
+    "NameDesign": "Void Engram Core Spawner 5",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842566,
+    "NameDesign": "Void Engram Core Spawner 6",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842567,
+    "NameDesign": "Void Engram Core Spawner 7",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842568,
+    "NameDesign": "Void Engram Core Spawner 8",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842569,
+    "NameDesign": "Flag - CoreSpawnPoint",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842570,
+    "NameDesign": "Flag - EnableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842571,
+    "NameDesign": "Flag - DisableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842578,
+    "NameDesign": "Flag - DisableRoundAttackPlayerByCore",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842579,
+    "NameDesign": "Echo",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon71",
+    "Id": 842580,
+    "NameDesign": "Atomic Slash Countdown",
+    "SpriteFile": "buff_icon71_-6952099111454679120.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842581,
+    "NameDesign": "Battlefield Manager",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 842582,
+    "NameDesign": "Immune to Void Engram Core Targeting",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842583,
+    "NameDesign": "Void Engram Core - Locked Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_35",
+    "Id": 842584,
+    "NameDesign": "Void Engram Mark",
+    "SpriteFile": "debuff_icon_35_-8679347346444706947.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 842585,
+    "NameDesign": "Void Engram Burst",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842586,
+    "NameDesign": "Skill Trigger - Check Void Engram Mark Applied",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842587,
+    "NameDesign": "Void Engram Condensation",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842588,
+    "NameDesign": "Flag - Void Engram Orb Warning",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842589,
+    "NameDesign": "Flag - Void Engram Orb",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842601,
+    "NameDesign": "Flag - Void Engram Remnant Boss",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842602,
+    "NameDesign": "Flag - Purification Missile Hit 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842603,
+    "NameDesign": "Flag - Purification Missile Hit 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon80",
+    "Id": 842604,
+    "NameDesign": "Crystal Bubble Guard",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842605,
+    "NameDesign": "Flag - Player Sustaining Purification Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842606,
+    "NameDesign": "Flag - Purification Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842607,
+    "NameDesign": "Flag - Devouring Laser",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842610,
+    "NameDesign": "Summon Material Swap",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842611,
+    "NameDesign": "Core Targeted by Boss",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842612,
+    "NameDesign": "Flag - Dummy Targeted by Summon",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842613,
+    "NameDesign": "Boss Target - Enraged Denvel Stack",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842614,
+    "NameDesign": "Boss Target - Player 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842615,
+    "NameDesign": "Boss Target - Player 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842616,
+    "NameDesign": "Boss Target - Player 3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842617,
+    "NameDesign": "Boss Target - Player 4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842618,
+    "NameDesign": "Void Engram Core Target - Stack on Core Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842651,
+    "NameDesign": "Flag - Arena Center Dummy",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842661,
+    "NameDesign": "Flag - Thunder Judgment Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842662,
+    "NameDesign": "Flag - Thunder Judgment Field End",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842663,
+    "NameDesign": "Flag - Thunder Judgment Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842664,
+    "NameDesign": "Flag - Orbital Field",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842665,
+    "NameDesign": "Flag - Orbital Field End",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842666,
+    "NameDesign": "Orbital Laser Target - Player",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842667,
+    "NameDesign": "Orbital Laser Target - Random Position near Void Engram Core",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842671,
+    "NameDesign": "Flag - Story Dungeon Boss (Scene 13040)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842681,
+    "NameDesign": "CreateBullet",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842682,
+    "NameDesign": "CreateMonster",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842687,
+    "NameDesign": "LinkAPByBuffAdded",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842688,
+    "NameDesign": "Boss Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842689,
+    "NameDesign": "RemoveSkill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon04",
+    "Id": 842690,
+    "NameDesign": "Test - Prevent Death and Disable Atomic Slash",
+    "SpriteFile": "buff_hideseek_icon04_687387163055640996.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842691,
+    "NameDesign": "Role Flag - Tank",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842692,
+    "NameDesign": "Role Flag - Healer",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842693,
+    "NameDesign": "Role Flag - DPS",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842694,
+    "NameDesign": "Voice Flag - Disable Battlefield Voice",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842695,
+    "NameDesign": "Summon Arrival",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842696,
+    "NameDesign": "Summon Departure",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842697,
+    "NameDesign": "Summon Permanent Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842698,
+    "NameDesign": "KillSelf",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842699,
+    "NameDesign": "CheckProfession",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 850001,
     "NameDesign": "Catch the Flying",
     "SpriteFile": null
@@ -43731,6 +46437,12 @@
     "Icon": "",
     "Id": 850011,
     "NameDesign": "Newbie - Wetsuit",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 850012,
+    "NameDesign": "Solo Story Dungeon Protection",
     "SpriteFile": null
   },
   {
@@ -45585,6 +48297,1230 @@
     "Icon": "",
     "Id": 852411,
     "NameDesign": "Falling state",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_15",
+    "Id": 852500,
+    "NameDesign": "Engram Disruption",
+    "SpriteFile": "debuff_icon_15_3206684648307170155.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852501,
+    "NameDesign": "Arcane Frenzy (Eagle)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852502,
+    "NameDesign": "General Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852503,
+    "NameDesign": "Mutated Feather",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852504,
+    "NameDesign": "Arcane Eagle - Tankbuster Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852505,
+    "NameDesign": "Innate Stagger Immunity",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852506,
+    "NameDesign": "Arcane Eagle - Half-Arena Summoning Circle (Brown)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852507,
+    "NameDesign": "Remove Enrage on Break",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852508,
+    "NameDesign": "General Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852509,
+    "NameDesign": "Arcane Frenzy (Spider)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852510,
+    "NameDesign": "Arcane Spider Laser III - Forward Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852511,
+    "NameDesign": "Arcane Spider Laser III - Reverse Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852512,
+    "NameDesign": "Arcane Spider Purple Laser III - Forward Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852513,
+    "NameDesign": "Arcane Spider Purple Laser III - Reverse Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852514,
+    "NameDesign": "Mutated Thread",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852515,
+    "NameDesign": "Arcane Frenzy (Lizard)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852516,
+    "NameDesign": "Arcane Lizard - Tether Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852517,
+    "NameDesign": "Arcane Lizard - Pre-Enrage HP Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852518,
+    "NameDesign": "Arcane Lizard - Targeted Circle AoE (8s hit)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852519,
+    "NameDesign": "Magic Blast",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852520,
+    "NameDesign": "Arcane Lizard - Self-Heal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852521,
+    "NameDesign": "Arcane Lizard - Tankbuster Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852522,
+    "NameDesign": "Magic Creature - Revival Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852523,
+    "NameDesign": "Arcane Lizard - Enrage Revival Heal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852524,
+    "NameDesign": "Arcane Lizard - Transition Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852525,
+    "NameDesign": "Revived Arcane Spider - Skill Selection",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852526,
+    "NameDesign": "Revived Arcane Lizard - Circle AoE Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852527,
+    "NameDesign": "Revived Arcane Eagle - Auto Feather Volley",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852528,
+    "NameDesign": "Revived Arcane Spider - Auto Laser",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852529,
+    "NameDesign": "Experimental Cabbage Blaster - Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852530,
+    "NameDesign": "Ultimate Cabbage Blaster - Tracking Circle Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852531,
+    "NameDesign": "Ultimate Cabbage Blaster - Simple Circle AoE Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852532,
+    "NameDesign": "Ultimate Cabbage Blaster - Transition Invincibility and Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852533,
+    "NameDesign": "Ultimate Cabbage Blaster - Encircling Projectiles on Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852534,
+    "NameDesign": "Summoned Cabbage Blaster - Auto Cast",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852535,
+    "NameDesign": "Ultimate Cabbage Blaster - Post-Transition Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852536,
+    "NameDesign": "Cabbage Lightning",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852537,
+    "NameDesign": "Muku Minion - Auto Charge with Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852538,
+    "NameDesign": "Muku Minion - Auto Falling AoE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852539,
+    "NameDesign": "Muku Commander - Ranged Strike Dummy Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852540,
+    "NameDesign": "Summon Muku Commander Ranged Strike Dummy at Self",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852541,
+    "NameDesign": "Muku Commander - Transition Invincibility and Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852542,
+    "NameDesign": "Muku Minion - Accelerated Auto Charge with Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852543,
+    "NameDesign": "Muku Minion - Accelerated Auto Falling AoE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852544,
+    "NameDesign": "Arena Center Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852545,
+    "NameDesign": "Muku Rend",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852546,
+    "NameDesign": "Frostfire Goblin Mage - Ice Form",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852547,
+    "NameDesign": "Frostfire Goblin Mage - Fire Form",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852548,
+    "NameDesign": "Frostfire Goblin Mage - Transition Invincibility and Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852549,
+    "NameDesign": "Frostfire Goblin Mage - 33s Transition Ice Ring",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 852550,
+    "NameDesign": "Stun",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852551,
+    "NameDesign": "Anti-Imagine Material",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852552,
+    "NameDesign": "Anti-Imagine Ridge Fang - Spikes at Player",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852553,
+    "NameDesign": "Arena Edge Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852554,
+    "NameDesign": "Anti-Imagine Ridge Fang - Transition Invincibility and Break Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852555,
+    "NameDesign": "Earthfort Echo - Leaping Strike Warning Dummy Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852556,
+    "NameDesign": "Anti-Imagine Ridge Fang Clone - Ground Flames",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852557,
+    "NameDesign": "Earthfort Echo - Transition Auto Cast",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852558,
+    "NameDesign": "Earthfort Echo - Phase 2 Summon Auto Cast",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852559,
+    "NameDesign": "Storm Dragon - Stationary Tornado Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852560,
+    "NameDesign": "Storm Dragon Clone - Fade In",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852561,
+    "NameDesign": "Storm Dragon Clone - Outer Glow",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852562,
+    "NameDesign": "Storm Dragon - Fade Out (1s, Persistent)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852563,
+    "NameDesign": "Storm Dragon - Fade In (1s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852564,
+    "NameDesign": "Storm Dragon - Aerial Cross Charge Invincibility and Break Lock (14s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852565,
+    "NameDesign": "Storm Dragon - Tankbuster Target (4s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852566,
+    "NameDesign": "Storm Dragon Clone - Auto Charge with Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852567,
+    "NameDesign": "Storm Dragon - Translucent Dragon Claw Strike Clone",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852568,
+    "NameDesign": "Storm Dragon Clone - Auto Dragon Claw Strike with Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852569,
+    "NameDesign": "Storm Dragon - Tracking Thundercloud Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852570,
+    "NameDesign": "Storm Dragon - Transition Outer Glow",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852571,
+    "NameDesign": "Storm Dragon - First Transition Invincibility and Break Lock (37s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852572,
+    "NameDesign": "Storm Dragon - Summon Dragon Claw Strike Clone Behind",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852573,
+    "NameDesign": "Storm Dragon - Aerial Tail Spin Combo Invincibility and Break Lock (18s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852574,
+    "NameDesign": "Storm Dragon - Tail Spin Clone Fade-In (5.55s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852575,
+    "NameDesign": "Storm Dragon Clone - Auto Tail Spin with Invincibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852576,
+    "NameDesign": "Summon Storm Dragon Tail Spin Clone at Self",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852577,
+    "NameDesign": "Storm Dragon - Skill Form Check",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852578,
+    "NameDesign": "Storm Dragon - Transition Tornado Pull (25s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852579,
+    "NameDesign": "Test - Engram Disruption Immunity",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852580,
+    "NameDesign": "Ridge Fang Clone - Pull (3s)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852581,
+    "NameDesign": "Anti-Imagine Ridge Fang Clone - Gravity Slam",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852582,
+    "NameDesign": "Storm Dragon - Black Lightning AoE Target (6s, Radius 10)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852583,
+    "NameDesign": "Storm Dragon - Black Lightning Debuff Target",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852584,
+    "NameDesign": "Storm Dragon - Stationary Tornado Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852585,
+    "NameDesign": "Rock Spike Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852586,
+    "NameDesign": "Rock Spike Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852587,
+    "NameDesign": "Rock Spike Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852588,
+    "NameDesign": "Ice Lance Lv.1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852589,
+    "NameDesign": "Ice Lance Lv.2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852590,
+    "NameDesign": "Ice Lance Lv.3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852591,
+    "NameDesign": "Cabbage Rally I Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852592,
+    "NameDesign": "Cabbage Rally I Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852593,
+    "NameDesign": "Cabbage Rally I Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852594,
+    "NameDesign": "Power Seal",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852595,
+    "NameDesign": "Power Seal",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852596,
+    "NameDesign": "Boss Fight - Initial 7-Minute Enrage Mark and Affix",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852597,
+    "NameDesign": "Storm Dragon - Initial 9-Minute Enrage Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852598,
+    "NameDesign": "Reincarnation Rank",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852599,
+    "NameDesign": "Dungeon Entry - Reincarnation Rank Damage Boost",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 852600,
+    "NameDesign": "Rally",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852601,
+    "NameDesign": "Slime Crossover Weekly Dungeon - Interaction Prompt",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852602,
+    "NameDesign": "Temporary Engram Disruption Immunity After Hit",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852603,
+    "NameDesign": "Storm Dragon - Top Aggro Mark for Target Exclusion",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852604,
+    "NameDesign": "5-Player Dungeon Device - Gain Cleanse Skill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852605,
+    "NameDesign": "5-Player Dungeon Device - Trigger Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852606,
+    "NameDesign": "Restore HP and Reset Cooldowns Immediately",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852700,
+    "NameDesign": "Unyielding Wall Lv.1",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852701,
+    "NameDesign": "Unyielding Wall Lv.2",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852702,
+    "NameDesign": "Unyielding Wall Lv.3",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852703,
+    "NameDesign": "Tyrant's Roar Lv.1",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852704,
+    "NameDesign": "Tyrant's Roar Lv.2",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852705,
+    "NameDesign": "Tyrant's Roar Lv.3",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852706,
+    "NameDesign": "Tyrant's Roar",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852707,
+    "NameDesign": "Life Barrier Lv.1",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852708,
+    "NameDesign": "Life Barrier Lv.2",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852709,
+    "NameDesign": "Life Barrier Lv.3",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852710,
+    "NameDesign": "Rapid Regeneration Lv.1",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852711,
+    "NameDesign": "Rapid Regeneration Lv.2",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852712,
+    "NameDesign": "Rapid Regeneration Lv.3",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852713,
+    "NameDesign": "Strategic Retreat Lv.1",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852714,
+    "NameDesign": "Strategic Retreat Lv.2",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852715,
+    "NameDesign": "Strategic Retreat Lv.3",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852716,
+    "NameDesign": "Magic Shield Lv.1",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852717,
+    "NameDesign": "Magic Shield Lv.2",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852718,
+    "NameDesign": "Magic Shield Lv.3",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852719,
+    "NameDesign": "Healing Field Lv.1",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852720,
+    "NameDesign": "Healing Field Lv.2",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852721,
+    "NameDesign": "Healing Field Lv.3",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852722,
+    "NameDesign": "Absolute Defense Barrier Lv.1",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852723,
+    "NameDesign": "Absolute Defense Barrier Lv.2",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852724,
+    "NameDesign": "Absolute Defense Barrier Lv.3",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852725,
+    "NameDesign": "Absolute Defense Barrier",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852727,
+    "NameDesign": "Potential Unleashed Lv.1",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852728,
+    "NameDesign": "Potential Unleashed Lv.2",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852729,
+    "NameDesign": "Potential Unleashed Lv.3",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852730,
+    "NameDesign": "Potential Release Lv.1",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852731,
+    "NameDesign": "Potential Release Lv.2",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852732,
+    "NameDesign": "Potential Release Lv.3",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852733,
+    "NameDesign": "Phantom Acceleration Lv.1",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852734,
+    "NameDesign": "Phantom Acceleration Lv.2",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852735,
+    "NameDesign": "Phantom Acceleration Lv.3",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852736,
+    "NameDesign": "Poison Cloud Lv.1",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852737,
+    "NameDesign": "Poison Cloud Lv.2",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852738,
+    "NameDesign": "Poison Cloud Lv.3",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852739,
+    "NameDesign": "Poisoned",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852740,
+    "NameDesign": "Lightning Burst Lv.1",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852741,
+    "NameDesign": "Lightning Burst Lv.2",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852742,
+    "NameDesign": "Lightning Burst Lv.3",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852743,
+    "NameDesign": "Lightning Burst",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852744,
+    "NameDesign": "Arcane Life Burn Lv.1",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852745,
+    "NameDesign": "Arcane Life Burn Lv.2",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852746,
+    "NameDesign": "Arcane Life Burn Lv.3",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852747,
+    "NameDesign": "Counterattack Lv.1",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852748,
+    "NameDesign": "Flame of Life - Pull nearby enemies in, then deal fire damage based on current HP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852749,
+    "NameDesign": "Sandstone Impact Lv.1",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852750,
+    "NameDesign": "Rapid Fire - Turrets fire on basic attacks for 10s (INT). Damage and Luck effects greatly reduced for 2 min",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852751,
+    "NameDesign": "Frost Barrage Lv.1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852752,
+    "NameDesign": "Frost Barrage Lv.2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852753,
+    "NameDesign": "Frost Barrage Lv.3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852754,
+    "NameDesign": "Ability Drain",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852755,
+    "NameDesign": "Cabbage Rally II - Summon homing orbs on self and nearby allies (Luck)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852756,
+    "NameDesign": "Cabbage Rally II - Ally Orb Summon",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852757,
+    "NameDesign": "Ice Lance - Fire forward at increasing speed for 10s until hit (Haste)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852758,
+    "NameDesign": "Ice Lance - Fire Ice Lance",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852759,
+    "NameDesign": "Cabbage Rally I - Fire homing orbs overhead. Repeated hits within 35s add orbs. Death, zone changes and disconnects reset the count. Scales with Luck.",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852760,
+    "NameDesign": "Lock-On - Link to a target for 30s, dealing increasing damage based on Mastery. Distance breaks the link.",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852761,
+    "NameDesign": "Focused Sweep - Slash a small frontal area for 1s. Movement is locked but skills remain available. Scales with Crit.",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_38",
+    "Id": 852762,
+    "NameDesign": "Movement Disabled",
+    "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852763,
+    "NameDesign": "Rapid Fire - Watch Basic Attacks",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852764,
+    "NameDesign": "Life Barrier",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852765,
+    "NameDesign": "Healing +50%",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852766,
+    "NameDesign": "Gravity",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852767,
+    "NameDesign": "Infinite Stamina Lv.1",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852768,
+    "NameDesign": "Infinite Stamina Lv.2",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_sup_grassarea",
+    "Id": 852769,
+    "NameDesign": "Infinite Stamina Lv.3",
+    "SpriteFile": "buff_talent_passive_icon_general_sup_grassarea_7591341318168797611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852770,
+    "NameDesign": "Infinite Stamina Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852771,
+    "NameDesign": "Infinite Stamina Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852772,
+    "NameDesign": "Infinite Stamina Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852773,
+    "NameDesign": "Lightning Volley Lv.1",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852774,
+    "NameDesign": "Lightning Volley Lv.2",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852775,
+    "NameDesign": "Lightning Volley Lv.3",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852776,
+    "NameDesign": "Lock-On Attack Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852777,
+    "NameDesign": "Iron Will Lv.1",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852778,
+    "NameDesign": "Iron Will Lv.2",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852779,
+    "NameDesign": "Iron Will Lv.3",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852780,
+    "NameDesign": "Strategic Retreat Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852781,
+    "NameDesign": "Strategic Retreat Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852782,
+    "NameDesign": "Strategic Retreat Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852783,
+    "NameDesign": "Super Purge Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852784,
+    "NameDesign": "Super Purge Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852785,
+    "NameDesign": "Super Purge Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852786,
+    "NameDesign": "Counterattack Lv.2",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852787,
+    "NameDesign": "Counterattack Lv.3",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852788,
+    "NameDesign": "Flame of Life - Pull nearby enemies in, then deal fire damage based on current HP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852789,
+    "NameDesign": "Flame of Life - Pull nearby enemies in, then deal fire damage based on current HP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852790,
+    "NameDesign": "Sandstone Impact Lv.2",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852791,
+    "NameDesign": "Sandstone Impact Lv.3",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852792,
+    "NameDesign": "Cabbage Rally II Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852793,
+    "NameDesign": "Cabbage Rally II Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852794,
+    "NameDesign": "Cabbage Rally II - Ally Orb (Deprecated) Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852795,
+    "NameDesign": "Cabbage Rally II - Ally Orb (Deprecated) Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852796,
+    "NameDesign": "Focused Sweep Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852797,
+    "NameDesign": "Focused Sweep Lv.3",
     "SpriteFile": null
   },
   {
@@ -59293,8 +63229,680 @@
   },
   {
     "Icon": "",
+    "Id": 885021,
+    "NameDesign": "Tracking Arrow Rain Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885022,
+    "NameDesign": "Overhead Target Arrow Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885023,
+    "NameDesign": "Tether - Defense Up",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885025,
+    "NameDesign": "Stun",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885026,
+    "NameDesign": "Heal Adds Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885027,
+    "NameDesign": "Poisonous",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885028,
+    "NameDesign": "Vulnerability",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "debuff_icon_20",
+    "Id": 885029,
+    "NameDesign": "Stun Warning",
+    "SpriteFile": "debuff_icon_20_3157023957711429111.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885030,
+    "NameDesign": "Stun",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885031,
+    "NameDesign": "Savage Blood Aura",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 885032,
+    "NameDesign": "Windsplit Wound",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885033,
+    "NameDesign": "Forced Stun",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_icon_wind",
+    "Id": 885034,
+    "NameDesign": "Storm Approaching",
+    "SpriteFile": "buff_icon_wind_-889979784163162446.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885035,
+    "NameDesign": "Tornado - Initial Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885036,
+    "NameDesign": "Tornado - Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon104",
+    "Id": 885038,
+    "NameDesign": "Final Battle - Necalli Tether",
+    "SpriteFile": "buff_icon104_4488813224415973323.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885039,
+    "NameDesign": "Blade Resonance",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885040,
+    "NameDesign": "Harmonic Resonance",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885041,
+    "NameDesign": "Moment of Reckoning",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon63",
+    "Id": 885042,
+    "NameDesign": "Moment of Reckoning",
+    "SpriteFile": "buff_icon63_-5490064174354652907.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_tank_ridicule02",
+    "Id": 885043,
+    "NameDesign": "Final Battle Shield",
+    "SpriteFile": "buff_talent_passive_icon_tank_ridicule02_307613028450863788.png"
+  },
+  {
+    "Icon": "buff_red_hp",
+    "Id": 885044,
+    "NameDesign": "Bleed",
+    "SpriteFile": "buff_red_hp_7631201784644749282.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885045,
+    "NameDesign": "Hammer - Damage Up per Bleed Stack",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885046,
+    "NameDesign": "Necalli Tactics!",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885047,
+    "NameDesign": "Damage Up",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885048,
+    "NameDesign": "Attack Up",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "debuff_icon_78",
+    "Id": 885049,
+    "NameDesign": "Healing Received Down",
+    "SpriteFile": "debuff_icon_78_-6308488881815370417.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885050,
+    "NameDesign": "Increase Enemy Cooldown on Damage",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885051,
+    "NameDesign": "Cooldown Increase",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885052,
+    "NameDesign": "Melody Target Mark Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885053,
+    "NameDesign": "Ode to the Seasons - Green",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885054,
+    "NameDesign": "Shadow's Question - Purple",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885055,
+    "NameDesign": "P2 Necalli - Sword Plant Detection",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885056,
+    "NameDesign": "Bleed",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885057,
+    "NameDesign": "Elite Bonus Points",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885058,
+    "NameDesign": "Super Elite Bonus Points",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885059,
+    "NameDesign": "Boss Death Detection",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885060,
+    "NameDesign": "Quinin Damage Reduction",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885061,
+    "NameDesign": "Track Altar",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885062,
+    "NameDesign": "Final Battle - Position Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885063,
+    "NameDesign": "Final Battle - Rally Point",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885064,
+    "NameDesign": "Rally Beacon",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885065,
+    "NameDesign": "P1 to P2 - Typhoon Target Record",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885066,
+    "NameDesign": "P2 Necalli Position",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885067,
+    "NameDesign": "P2/P3 Quinin Position",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885068,
+    "NameDesign": "Boss Movement Disabled",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885069,
+    "NameDesign": "P2 Shockwave Target 1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885070,
+    "NameDesign": "P2 Shockwave Target 2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885071,
+    "NameDesign": "Basic Attack Required Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885072,
+    "NameDesign": "Buff Interaction",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885073,
+    "NameDesign": "Debuff Interaction",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885074,
+    "NameDesign": "P2 Quinin Teleport Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885075,
+    "NameDesign": "Quinin Identification",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885076,
+    "NameDesign": "Debuff Spawn Explosion",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885077,
+    "NameDesign": "Kanamia - Warrior Altar",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885078,
+    "NameDesign": "Kanamia - Assassin Portal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885079,
+    "NameDesign": "Kanamia - Ancestral Spirit Portal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885080,
+    "NameDesign": "Hurricane Warning Area",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885081,
+    "NameDesign": "Destroy Hurricane",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885082,
+    "NameDesign": "Hurricane Self-Destruct",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885083,
+    "NameDesign": "Shockwave Aim",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885084,
+    "NameDesign": "Dungeon Portal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885085,
+    "NameDesign": "Teleport Activation Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885086,
+    "NameDesign": "Kanamia - Warrior Portal",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885087,
+    "NameDesign": "Kanamia - Assassin Altar",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885088,
+    "NameDesign": "Kanamia - Ancestral Spirit Altar",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885089,
+    "NameDesign": "Elite Warrior Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885090,
+    "NameDesign": "Elite Assassin Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885091,
+    "NameDesign": "Elite Ancestral Spirit Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885092,
+    "NameDesign": "Release Quinin from Fixed Position",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885093,
+    "NameDesign": "Victory Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885094,
+    "NameDesign": "Support Mage Mark - No Mutual Application",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885095,
+    "NameDesign": "Stop AI",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885096,
+    "NameDesign": "Stagger Immunity",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885097,
+    "NameDesign": "P2 Break Gauge Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885098,
+    "NameDesign": "P3 Break Gauge Lock",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885099,
+    "NameDesign": "Apply Tracking Buff on Auto-Destruct",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885101,
+    "NameDesign": "Stack Warning (Circle)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885102,
+    "NameDesign": "Summon Afterimage",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885103,
+    "NameDesign": "Dream Spirit Subcontroller (Dungeon)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885104,
+    "NameDesign": "Dream Spirit Controller (Dungeon)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885105,
+    "NameDesign": "Uruna Controller (Dungeon)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885106,
+    "NameDesign": "Dream Prison",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885107,
+    "NameDesign": "Light Claw Mark",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885108,
+    "NameDesign": "Dark Claw Mark",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885109,
+    "NameDesign": "Light Rend",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885110,
+    "NameDesign": "Shadow Rend",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885111,
+    "NameDesign": "Light Claw Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885112,
+    "NameDesign": "Shadow Claw Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885113,
+    "NameDesign": "Summon Orb",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885114,
+    "NameDesign": "Demon Moon Controller",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885115,
+    "NameDesign": "Magic Light Orb",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "buff_icon10",
+    "Id": 885116,
+    "NameDesign": "Light Claw Mark",
+    "SpriteFile": "buff_icon10_-7088579813939069924.png"
+  },
+  {
+    "Icon": "buff_icon21",
+    "Id": 885117,
+    "NameDesign": "Dark Claw Mark",
+    "SpriteFile": "buff_icon21_113954508190280306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885118,
+    "NameDesign": "Nightmare's Wake",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885119,
+    "NameDesign": "Falling Skill Collision Assist",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885120,
+    "NameDesign": "Beam Warning",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885121,
+    "NameDesign": "Corrupting Firefly Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885122,
+    "NameDesign": "Gleam of a Fleeting Dream",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885123,
+    "NameDesign": "Arena Boundary",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885141,
+    "NameDesign": "Summon Afterimage",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885142,
+    "NameDesign": "Dream Spirit Subcontroller (Raid)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885143,
+    "NameDesign": "Dream Spirit Controller (Raid)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885144,
+    "NameDesign": "Ancestral Judgment Controller (Raid)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885145,
+    "NameDesign": "Moon Vortex",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885146,
+    "NameDesign": "Dream Prison",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885147,
+    "NameDesign": "Magic Light Orb",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885148,
+    "NameDesign": "Light Claw Mark",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885149,
+    "NameDesign": "Dark Claw Mark",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885150,
+    "NameDesign": "Light Rend",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885151,
+    "NameDesign": "Shadow Rend",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
     "Id": 8901,
     "NameDesign": "Tata flies to the front line",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 899901,
+    "NameDesign": "S5 Interlude - Hide-and-Seek Chest Arrow",
     "SpriteFile": null
   },
   {
@@ -61045,6 +65653,12 @@
   },
   {
     "Icon": "",
+    "Id": 9608,
+    "NameDesign": "Dusk Steed Trail",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 960800,
     "NameDesign": "Catching a small pig around it.",
     "SpriteFile": null
@@ -62640,6 +67254,12 @@
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 972059,
+    "NameDesign": "Rimuru - Mimicry Pact",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
     "Icon": "",
     "Id": 973001,
     "NameDesign": "Fireworks released - White fireworks",
@@ -63277,6 +67897,36 @@
   },
   {
     "Icon": "",
+    "Id": 973900,
+    "NameDesign": "Floating Heart Duo - Start",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973901,
+    "NameDesign": "Floating Heart Duo - Interaction Control",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973902,
+    "NameDesign": "Floating Heart Duo - Join",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973903,
+    "NameDesign": "Floating Heart Duo - Action Restrictions",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973904,
+    "NameDesign": "Floating Heart Duo - Float Sync",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 974001,
     "NameDesign": "Wild Wild Monsters Attack 1",
     "SpriteFile": null
@@ -63805,6 +68455,36 @@
   },
   {
     "Icon": "",
+    "Id": 974355,
+    "NameDesign": "Snowball Game - Area Eligibility",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_snowfestival_icon01",
+    "Id": 974356,
+    "NameDesign": "Snowball",
+    "SpriteFile": "buff_snowfestival_icon01_4473008585613564452.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon02",
+    "Id": 974357,
+    "NameDesign": "Snowman",
+    "SpriteFile": "buff_snowfestival_icon02_-8398863805331842657.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon03",
+    "Id": 974358,
+    "NameDesign": "Snowball Protection",
+    "SpriteFile": "buff_snowfestival_icon03_6829991412802279750.png"
+  },
+  {
+    "Icon": "",
+    "Id": 974359,
+    "NameDesign": "Snowball Game - Initial Pickup Cooldown",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 9801,
     "NameDesign": "Man General Death Orbit A",
     "SpriteFile": null
@@ -63813,6 +68493,282 @@
     "Icon": "",
     "Id": 9802,
     "NameDesign": "Female General Death Orbit",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980301,
+    "NameDesign": "Life Totem - Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980302,
+    "NameDesign": "Death Totem - Innate Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980303,
+    "NameDesign": "Life Totem (Client)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980304,
+    "NameDesign": "Death Totem (Client)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980305,
+    "NameDesign": "Dagger of Life and Death - Life",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980306,
+    "NameDesign": "Dagger of Life and Death - Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980307,
+    "NameDesign": "Dagger of Life and Death - Barrier",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 980308,
+    "NameDesign": "Totemic Protection",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980309,
+    "NameDesign": "Soulbinding Chain - Life",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980310,
+    "NameDesign": "Soulbinding Chain - Death",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980311,
+    "NameDesign": "Instant Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980312,
+    "NameDesign": "Totem Tether - Life",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980313,
+    "NameDesign": "Totem Tether - Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980314,
+    "NameDesign": "BOSS - Initial buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980315,
+    "NameDesign": "Phase Transition - Light Life Totem",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980316,
+    "NameDesign": "Phase Transition - Light Death Totem",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 980317,
+    "NameDesign": "Defense of Life",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 980318,
+    "NameDesign": "Attack of Death",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980319,
+    "NameDesign": "Phase Transition - Life Light Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980320,
+    "NameDesign": "Phase Transition - Death Light Effect",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980321,
+    "NameDesign": "Life Totem Attack (Dummy 40600)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_heal",
+    "Id": 980322,
+    "NameDesign": "Barrier of Life",
+    "SpriteFile": "buff_blue_heal_-5712323321751886046.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980323,
+    "NameDesign": "Life Mark",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980324,
+    "NameDesign": "Death Mark",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "debuff_icon_84",
+    "Id": 980325,
+    "NameDesign": "Life Mark Detonation",
+    "SpriteFile": "debuff_icon_84_7764270781974960992.png"
+  },
+  {
+    "Icon": "debuff_icon_85",
+    "Id": 980326,
+    "NameDesign": "Death Mark Detonation",
+    "SpriteFile": "debuff_icon_85_5833417706101720565.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980327,
+    "NameDesign": "Life Mark Backlash",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980328,
+    "NameDesign": "Death Mark Backlash",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980329,
+    "NameDesign": "Soulbinding Chain - Life Totem Tether",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980330,
+    "NameDesign": "Soulbinding Chain - Death Totem Tether",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_83",
+    "Id": 980331,
+    "NameDesign": "Soul Shock",
+    "SpriteFile": "debuff_icon_83_7294890882074820842.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980332,
+    "NameDesign": "Reversal of Life and Death - Boss Raidwide Damage",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980333,
+    "NameDesign": "Reversal of Life and Death - Boss Player Failure Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980334,
+    "NameDesign": "Reversal of Life and Death - Life Totem",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980335,
+    "NameDesign": "Reversal of Life and Death - Death Totem",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980336,
+    "NameDesign": "Reversal of Life and Death - Life Totem Phase",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980337,
+    "NameDesign": "Reversal of Life and Death - Death Totem Phase",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980338,
+    "NameDesign": "Reversal of Life and Death - Early End Check",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980339,
+    "NameDesign": "Remove Life and Death Tether",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980340,
+    "NameDesign": "Remove Reversal of Life and Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980341,
+    "NameDesign": "Reversal of Life and Death - Life Totem Completion Mark",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980342,
+    "NameDesign": "Infection Laser - Life Pool",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980343,
+    "NameDesign": "Infection Laser - Death Pool",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980344,
+    "NameDesign": "Infection Laser - Life",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980345,
+    "NameDesign": "Infection Laser - Death",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980346,
+    "NameDesign": "Dagger Black-and-White Flash Effect",
     "SpriteFile": null
   },
   {
@@ -70017,6 +74973,12 @@
     "Icon": "",
     "Id": 999012,
     "NameDesign": "Around the Fireball",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 999013,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {

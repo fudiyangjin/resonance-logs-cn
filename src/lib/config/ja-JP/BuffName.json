@@ -55,6 +55,12 @@
   },
   {
     "Icon": "",
+    "Id": 10107,
+    "NameDesign": "リムル召喚時バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 1101,
     "NameDesign": "水の剣バフ効果",
     "SpriteFile": null
@@ -715,6 +721,12 @@
   },
   {
     "Icon": "",
+    "Id": 2031012,
+    "NameDesign": "スライム変身",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 2031101,
     "NameDesign": "太刀・幸運",
     "SpriteFile": null
@@ -777,6 +789,12 @@
     "Icon": "",
     "Id": 2031111,
     "NameDesign": "ギター・幸運",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2031112,
+    "NameDesign": "スライム変身・幸運",
     "SpriteFile": null
   },
   {
@@ -1114,6 +1132,18 @@
     "Id": 2032088,
     "NameDesign": "料理",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2032090,
+    "NameDesign": "筋力・知力・敏捷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2032100,
+    "NameDesign": "筋力・知力・敏捷＋回復力",
+    "SpriteFile": null
   },
   {
     "Icon": "buff_food_up",
@@ -1796,6 +1826,186 @@
   {
     "Icon": "buff_food_up",
     "Id": 2032383,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032411,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032412,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032413,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032421,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032422,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032423,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032431,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032432,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032433,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032441,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032442,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032443,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032451,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032452,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032453,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032461,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032462,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032463,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032471,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032472,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032473,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032481,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032482,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032483,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032491,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032492,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032493,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032501,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032502,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032503,
     "NameDesign": "料理",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
   },
@@ -3210,6 +3420,330 @@
     "SpriteFile": "buff_agentia_up_5235727564720852572.png"
   },
   {
+    "Icon": "buff_agentia_up",
+    "Id": 2033411,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033412,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033413,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033421,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033422,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033423,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033431,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033432,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033433,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033441,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033442,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033443,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033451,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033452,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033453,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033461,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033462,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033463,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033471,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033472,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033473,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033481,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033482,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033483,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033491,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033492,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033493,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033501,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033502,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033503,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033511,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033512,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033513,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033521,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033522,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033523,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033531,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033532,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033533,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033541,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033542,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033543,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033551,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033552,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033553,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033561,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033562,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033563,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033571,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033572,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033573,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033581,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033582,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033583,
+    "NameDesign": "薬剤",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
     "Icon": "",
     "Id": 20401,
     "NameDesign": "アルーナ後方極限回避",
@@ -4608,6 +5142,204 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon65",
+    "Id": 2110188,
+    "NameDesign": "魔王リムル、参上！",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110189,
+    "NameDesign": "炎光貫流発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 2110190,
+    "NameDesign": "魔素共鳴",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110191,
+    "NameDesign": "分身体の固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110192,
+    "NameDesign": "必殺技6・黒核マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon11",
+    "Id": 2110193,
+    "NameDesign": "派生進捗",
+    "SpriteFile": "buff_hideseek_icon11_364131334589324662.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110194,
+    "NameDesign": "暴風竜・発動カウントダウン",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110195,
+    "NameDesign": "暴風竜・能力値切替制御",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110196,
+    "NameDesign": "ヴェルドラの力・会心",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110197,
+    "NameDesign": "ヴェルドラの力・ファスト",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110198,
+    "NameDesign": "ヴェルドラの力・幸運",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110199,
+    "NameDesign": "ヴェルドラの力・器用さ",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110200,
+    "NameDesign": "ヴェルドラの力・万能",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110201,
+    "NameDesign": "能力値強化",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110202,
+    "NameDesign": "暴風竜・戦闘スキル切替",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110203,
+    "NameDesign": "リムル・擬態",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon02",
+    "Id": 2110205,
+    "NameDesign": "追憶の旋律",
+    "SpriteFile": "buff_hideseek_icon02_2281898910394841277.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110206,
+    "NameDesign": "ヴィルダ・範囲攻撃",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon12",
+    "Id": 2110207,
+    "NameDesign": "終曲の共鳴",
+    "SpriteFile": "buff_icon12_-4091296906905068644.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110208,
+    "NameDesign": "ダヤ・領域の固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110209,
+    "NameDesign": "ダヤ・領域バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110210,
+    "NameDesign": "ジェラード・敵を引き寄せる渦の固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 2110211,
+    "NameDesign": "嵐の突破口",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_icon95",
+    "Id": 2110212,
+    "NameDesign": "百獣共闘の誓い",
+    "SpriteFile": "buff_icon95_8911048358441726081.png"
+  },
+  {
+    "Icon": "buff_icon43",
+    "Id": 2110213,
+    "NameDesign": "万象の冠",
+    "SpriteFile": "buff_icon43_5829366017797342639.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 2110214,
+    "NameDesign": "花々の合奏",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon144",
+    "Id": 2110215,
+    "NameDesign": "幸運の共鳴",
+    "SpriteFile": "buff_icon144_5273296082802686037.png"
+  },
+  {
+    "Icon": "buff_icon137",
+    "Id": 2110216,
+    "NameDesign": "容赦なし",
+    "SpriteFile": "buff_icon137_-2659180069785664283.png"
+  },
+  {
+    "Icon": "buff_icon35",
+    "Id": 2110217,
+    "NameDesign": "幻彩の輝き",
+    "SpriteFile": "buff_icon35_-2745477810329229779.png"
+  },
+  {
+    "Icon": "buff_icon33",
+    "Id": 2110218,
+    "NameDesign": "隙を突く追撃",
+    "SpriteFile": "buff_icon33_7881267815136294621.png"
+  },
+  {
+    "Icon": "buff_icon153",
+    "Id": 2110219,
+    "NameDesign": "追加報酬",
+    "SpriteFile": "buff_icon153_4974622711736833835.png"
+  },
+  {
+    "Icon": "talent_passive_icon_sup_meleeconversion",
+    "Id": 2110220,
+    "NameDesign": "安全第一",
+    "SpriteFile": "talent_passive_icon_sup_meleeconversion_5095031411280052604.png"
+  },
+  {
+    "Icon": "buff_icon125",
+    "Id": 2110221,
+    "NameDesign": "仲間の特権",
+    "SpriteFile": "buff_icon125_-2222945160737973152.png"
+  },
+  {
     "Icon": "",
     "Id": 2110301,
     "NameDesign": "職責用サンダーオーガの引力",
@@ -4654,6 +5386,36 @@
     "Id": 2110308,
     "NameDesign": "ファルファラ・役割",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110309,
+    "NameDesign": "ジェラード・アクティブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110310,
+    "NameDesign": "ダヤ・アクティブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110311,
+    "NameDesign": "灼熱のランドフォックス・ペットの固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110401,
+    "NameDesign": "カニクモ",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110402,
+    "NameDesign": "オウム変身",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
   },
   {
     "Icon": "",
@@ -7014,6 +7776,12 @@
     "SpriteFile": "fahuan565_8858565807237953882.png"
   },
   {
+    "Icon": "buff_icon80",
+    "Id": 2202692,
+    "NameDesign": "鼓舞強化",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
     "Icon": "",
     "Id": 2202700,
     "NameDesign": "花株開放 - 花時輪舞",
@@ -8607,6 +9375,12 @@
     "Icon": "",
     "Id": 2205134,
     "NameDesign": "瞬影螺旋",
+    "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2205135,
+    "NameDesign": "風螺旋ダメージ増加・神影螺旋",
     "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
   },
   {
@@ -10243,6 +11017,12 @@
   },
   {
     "Icon": "",
+    "Id": 2207491,
+    "NameDesign": "魅了・響奏・極意スポットライト",
+    "SpriteFile": "gita1366_-395760613389825022.png"
+  },
+  {
+    "Icon": "",
     "Id": 2207500,
     "NameDesign": "狂音極意",
     "SpriteFile": "gita1349_-3471932870631011929.png"
@@ -11518,6 +12298,60 @@
     "Id": 2400004,
     "NameDesign": "魔法・ダメージ・ボーナス",
     "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400005,
+    "NameDesign": "シーズン赤武器効果・DPS",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400006,
+    "NameDesign": "シーズン赤武器効果・タンク",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400007,
+    "NameDesign": "シーズン赤武器効果・ヒーラー",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400008,
+    "NameDesign": "シーズン赤武器効果・攻撃型ヒーラー",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2400009,
+    "NameDesign": "シーズン武器オーラ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400010,
+    "NameDesign": "シーズン武器・タンク主効果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400011,
+    "NameDesign": "シーズン武器・ヒーラー主効果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400012,
+    "NameDesign": "シーズン武器・タンクカウント",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400013,
+    "NameDesign": "シーズン武器・ヒーラーカウント",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -15235,8 +16069,284 @@
   },
   {
     "Icon": "",
+    "Id": 3040010,
+    "NameDesign": "セット1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040011,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040020,
+    "NameDesign": "セット2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040021,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040030,
+    "NameDesign": "セット3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040031,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040040,
+    "NameDesign": "セット4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040041,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040050,
+    "NameDesign": "セット5",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040051,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040060,
+    "NameDesign": "セット6",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040061,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040070,
+    "NameDesign": "セット7",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040071,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040080,
+    "NameDesign": "セット8",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040081,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040090,
+    "NameDesign": "セット9",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040091,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 30401,
     "NameDesign": "ティナは極限を前に 逃げる",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040100,
+    "NameDesign": "セット10",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040101,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040110,
+    "NameDesign": "セット11",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040120,
+    "NameDesign": "セット12",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040121,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040130,
+    "NameDesign": "セット13",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040131,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040140,
+    "NameDesign": "セット14",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040150,
+    "NameDesign": "セット15",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040151,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040160,
+    "NameDesign": "セット16",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040161,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040170,
+    "NameDesign": "セット17",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040171,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040180,
+    "NameDesign": "セット18",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040190,
+    "NameDesign": "セット19",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040191,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040200,
+    "NameDesign": "セット20",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040210,
+    "NameDesign": "セット21",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040211,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040220,
+    "NameDesign": "セット22",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040221,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040230,
+    "NameDesign": "セット23",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040231,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040240,
+    "NameDesign": "セット24",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040241,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040250,
+    "NameDesign": "セット25",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040251,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -15799,6 +16909,78 @@
   },
   {
     "Icon": "",
+    "Id": 3050630,
+    "NameDesign": "雷刃型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050640,
+    "NameDesign": "雷刃型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050641,
+    "NameDesign": "オルヴェラ・溶解の固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050650,
+    "NameDesign": "雷刃型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050651,
+    "NameDesign": "特殊攻撃ダメージ増加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050660,
+    "NameDesign": "雷刃型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050661,
+    "NameDesign": "最終攻撃速度＋x%",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050670,
+    "NameDesign": "月刃型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050680,
+    "NameDesign": "月刃型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050690,
+    "NameDesign": "月刃型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050700,
+    "NameDesign": "月刃型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3050701,
+    "NameDesign": "幸運のディバインパニッシュ",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
     "Id": 3051010,
     "NameDesign": "青嵐G1",
     "SpriteFile": null
@@ -16312,6 +17494,66 @@
     "Id": 3051620,
     "NameDesign": "「槍貫通」は傷+{X}を祈る。",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051630,
+    "NameDesign": "烈風型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051640,
+    "NameDesign": "烈風型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051650,
+    "NameDesign": "烈風型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051660,
+    "NameDesign": "烈風型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051670,
+    "NameDesign": "乱風型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3051671,
+    "NameDesign": "幸運の飛燕乱",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3051680,
+    "NameDesign": "乱風型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051690,
+    "NameDesign": "乱風型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051700,
+    "NameDesign": "乱風型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_add_wind",
+    "Id": 3051701,
+    "NameDesign": "竜巻強化",
+    "SpriteFile": "buff_add_wind_7800918135607765176.png"
   },
   {
     "Icon": "",
@@ -16873,6 +18115,78 @@
   },
   {
     "Icon": "",
+    "Id": 3052630,
+    "NameDesign": "氷牙型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052640,
+    "NameDesign": "氷牙型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052650,
+    "NameDesign": "氷牙型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052660,
+    "NameDesign": "氷牙型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052670,
+    "NameDesign": "霜天型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon97",
+    "Id": 3052671,
+    "NameDesign": "激流の洞察",
+    "SpriteFile": "buff_icon97_92270145096694752.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052680,
+    "NameDesign": "霜天型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon98",
+    "Id": 3052681,
+    "NameDesign": "氷の熟練",
+    "SpriteFile": "buff_icon98_-7449259241522140017.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052690,
+    "NameDesign": "霜天型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052700,
+    "NameDesign": "霜天型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052701,
+    "NameDesign": "水竜巻召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052702,
+    "NameDesign": "竜巻の会心ダメージ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3053010,
     "NameDesign": "G1",
     "SpriteFile": null
@@ -17379,6 +18693,60 @@
     "Icon": "",
     "Id": 3053621,
     "NameDesign": "[閃追矢]祈願・ダメージ+{X}；<br>・かつ・会心ダメージ・常に・で・{X}・行う・決済・。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053630,
+    "NameDesign": "狼弓型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053640,
+    "NameDesign": "狼弓型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053650,
+    "NameDesign": "狼弓型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053660,
+    "NameDesign": "狼弓型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053670,
+    "NameDesign": "鷹弓型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053680,
+    "NameDesign": "鷹弓型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053690,
+    "NameDesign": "鷹弓型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053700,
+    "NameDesign": "鷹弓型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053701,
+    "NameDesign": "鷹の出撃マーク",
     "SpriteFile": null
   },
   {
@@ -17905,6 +19273,72 @@
   },
   {
     "Icon": "",
+    "Id": 3054630,
+    "NameDesign": "光砕型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054640,
+    "NameDesign": "光砕型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054650,
+    "NameDesign": "光砕型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054651,
+    "NameDesign": "閃意",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054660,
+    "NameDesign": "光砕型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054670,
+    "NameDesign": "光盾型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054680,
+    "NameDesign": "光盾型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054690,
+    "NameDesign": "光盾型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054700,
+    "NameDesign": "光盾型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054701,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054702,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3055010,
     "NameDesign": "ジャイアントブレードG1",
     "SpriteFile": null
@@ -18417,6 +19851,96 @@
     "Icon": "",
     "Id": 3055620,
     "NameDesign": "「岩弾」はダメージ+{X}を祈願する。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055630,
+    "NameDesign": "剛身型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055640,
+    "NameDesign": "剛身型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055650,
+    "NameDesign": "剛身型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 3055651,
+    "NameDesign": "威圧",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055660,
+    "NameDesign": "剛身型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055661,
+    "NameDesign": "1スタック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_tank_barrier",
+    "Id": 3055662,
+    "NameDesign": "威圧・3スタック",
+    "SpriteFile": "buff_talent_passive_icon_general_tank_barrier_7729126459572765946.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 3055663,
+    "NameDesign": "威圧・5スタック",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055670,
+    "NameDesign": "剛守型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055680,
+    "NameDesign": "剛守型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055690,
+    "NameDesign": "剛守型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055700,
+    "NameDesign": "剛守型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055701,
+    "NameDesign": "岩蝕",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055702,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -18963,6 +20487,60 @@
     "Icon": "",
     "Id": 3056620,
     "NameDesign": "「自然護盾」護盾強度+{X}。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056630,
+    "NameDesign": "威咲型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056631,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056640,
+    "NameDesign": "威咲型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056650,
+    "NameDesign": "威咲型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056660,
+    "NameDesign": "威咲型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056670,
+    "NameDesign": "森癒型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056680,
+    "NameDesign": "森癒型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056690,
+    "NameDesign": "森癒型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056700,
+    "NameDesign": "森癒型・4セット効果2",
     "SpriteFile": null
   },
   {
@@ -19515,6 +21093,84 @@
     "Icon": "",
     "Id": 3057620,
     "NameDesign": "「炎の炎」は傷+{X}を祈る。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057630,
+    "NameDesign": "狂音型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057640,
+    "NameDesign": "狂音型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057641,
+    "NameDesign": "フレイムラプソディー追加発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057650,
+    "NameDesign": "狂音型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057651,
+    "NameDesign": "狂乱の楽章・スポットライト",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057652,
+    "NameDesign": "狂乱の楽章・アンコール",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3057660,
+    "NameDesign": "狂音型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057670,
+    "NameDesign": "響奏型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057680,
+    "NameDesign": "響奏型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057690,
+    "NameDesign": "響奏型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057700,
+    "NameDesign": "響奏型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057701,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -20307,6 +21963,72 @@
     "Icon": "",
     "Id": 3060620,
     "NameDesign": "プレイヤー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060630,
+    "NameDesign": "双炎型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060640,
+    "NameDesign": "双炎型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060650,
+    "NameDesign": "双炎型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060660,
+    "NameDesign": "双炎型・4セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060670,
+    "NameDesign": "炎舞型・2セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060671,
+    "NameDesign": "無尽の炎魔の持続時間延長",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060680,
+    "NameDesign": "炎舞型・4セット効果1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060690,
+    "NameDesign": "炎舞型・2セット効果2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060691,
+    "NameDesign": "狂熱の炎舞発動中",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon76",
+    "Id": 3060692,
+    "NameDesign": "高速落下",
+    "SpriteFile": "buff_icon76_5868701287325723997.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3060700,
+    "NameDesign": "炎舞型・4セット効果2",
     "SpriteFile": null
   },
   {
@@ -21141,6 +22863,126 @@
     "Icon": "",
     "Id": 3210350,
     "NameDesign": "ザトウクジラの木桩が動いている",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210351,
+    "NameDesign": "ヴィルダ・パッシブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210352,
+    "NameDesign": "陽雷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210353,
+    "NameDesign": "陰雷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210354,
+    "NameDesign": "失われた和音",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210355,
+    "NameDesign": "ヒバリの急奏",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210360,
+    "NameDesign": "ダヤ・パッシブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon121",
+    "Id": 3210361,
+    "NameDesign": "宝探しの勘",
+    "SpriteFile": "buff_icon121_-5584272227414012839.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210370,
+    "NameDesign": "ジェラード・パッシブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210371,
+    "NameDesign": "鋼の決意",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210380,
+    "NameDesign": "ロトロアニ・パッシブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210381,
+    "NameDesign": "祖先の狩歌",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210390,
+    "NameDesign": "怒涛発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210391,
+    "NameDesign": "元素蓄積",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210400,
+    "NameDesign": "幸運強化",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210410,
+    "NameDesign": "狂怒発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210411,
+    "NameDesign": "悪党の威勢",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210420,
+    "NameDesign": "全属性ダメージ強化",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210430,
+    "NameDesign": "S5山賊エリート・パッシブ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210440,
+    "NameDesign": "非戦闘時の移動速度",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210450,
+    "NameDesign": "共鳴スキルダメージ＋",
     "SpriteFile": null
   },
   {
@@ -24024,6 +25866,12 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon73",
+    "Id": 55241,
+    "NameDesign": "威圧による弱体化",
+    "SpriteFile": "buff_icon73_-1048899459961577240.png"
+  },
+  {
     "Icon": "",
     "Id": 55290,
     "NameDesign": "鳥 - 大きくなる",
@@ -24453,6 +26301,12 @@
     "Icon": "",
     "Id": 55362,
     "NameDesign": "響奏-歌・携行・BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 55363,
+    "NameDesign": "英雄の楽章・装備バフ",
     "SpriteFile": null
   },
   {
@@ -24975,6 +26829,18 @@
     "Icon": "",
     "Id": 6601,
     "NameDesign": "太刀鎌エング満層待触標記",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665001,
+    "NameDesign": "6665双子・戦闘前の独白中保護",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665002,
+    "NameDesign": "6665白狼・振り向きフェードアウト",
     "SpriteFile": null
   },
   {
@@ -26179,6 +28045,24 @@
   },
   {
     "Icon": "",
+    "Id": 683207,
+    "NameDesign": "騎乗・ランガの加速予告",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683208,
+    "NameDesign": "騎乗・共通フェーズスキップマーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683209,
+    "NameDesign": "騎乗・ランガ加速",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 683210,
     "NameDesign": "载具-小僵尸马疾跑特效",
     "SpriteFile": null
@@ -26187,6 +28071,102 @@
     "Icon": "",
     "Id": 683211,
     "NameDesign": "载具-小僵尸马进阶疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683212,
+    "NameDesign": "暴風竜（5人乗り）・同乗者01を非表示",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683213,
+    "NameDesign": "暴風竜（5人乗り）・同乗者02を非表示",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683214,
+    "NameDesign": "暴風竜（5人乗り）・同乗者03を非表示",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683215,
+    "NameDesign": "暴風竜（5人乗り）・同乗者04を非表示",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683216,
+    "NameDesign": "暴風竜・地上ダッシュエフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683217,
+    "NameDesign": "暴風竜・飛行ダッシュエフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683218,
+    "NameDesign": "暴風竜・地上走行エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683219,
+    "NameDesign": "暴風竜・着地エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683220,
+    "NameDesign": "暴風竜・跳躍エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683221,
+    "NameDesign": "暴風竜・飛行形態へ移行",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683222,
+    "NameDesign": "暴風竜・旋回クライアントエフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683223,
+    "NameDesign": "暴風竜・固有バフ判定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683224,
+    "NameDesign": "戦車・歩行と走行エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683225,
+    "NameDesign": "戦車・ダッシュエフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683226,
+    "NameDesign": "上級戦車・歩行と走行エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683227,
+    "NameDesign": "上級戦車・ダッシュエフェクト",
     "SpriteFile": null
   },
   {
@@ -26947,6 +28927,30 @@
   },
   {
     "Icon": "",
+    "Id": 683888,
+    "NameDesign": "栄光の彼方・ダミー位置指定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683889,
+    "NameDesign": "栄光の彼方・弾発射",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 683890,
+    "NameDesign": "砲撃",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 683891,
+    "NameDesign": "砲撃・インタラクト対象削除マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 684800,
     "NameDesign": "舞龍舞獅 - 磁気吸入表現",
     "SpriteFile": null
@@ -27039,6 +29043,12 @@
     "Icon": "",
     "Id": 7000005,
     "NameDesign": "環境特効桜落葉",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000006,
+    "NameDesign": "黄色い落ち葉の環境演出",
     "SpriteFile": null
   },
   {
@@ -27297,6 +29307,12 @@
     "Icon": "",
     "Id": 7000124,
     "NameDesign": "マウント・溶解・出現（高速）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000125,
+    "NameDesign": "乗り物の出現演出（主人公を除く）",
     "SpriteFile": null
   },
   {
@@ -28975,6 +30991,12 @@
   },
   {
     "Icon": "",
+    "Id": 7003201,
+    "NameDesign": "スライムペット・移動時の砂ぼこり",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 701,
     "NameDesign": "杖の水の剣カウントバフ",
     "SpriteFile": null
@@ -30400,6 +32422,78 @@
     "Id": 705105,
     "NameDesign": "威嚇の怒号",
     "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "",
+    "Id": 705106,
+    "NameDesign": "S5エリートファットマン・落石召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705107,
+    "NameDesign": "S5ファットマンボス・地炎召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705108,
+    "NameDesign": "S5エリートオオハシ・地面罠召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705109,
+    "NameDesign": "S5オオハシボス・シールド",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705110,
+    "NameDesign": "S5エリートランドフォックス・火炎召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705111,
+    "NameDesign": "S5ランドフォックスボス・落石召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705112,
+    "NameDesign": "S5カニクモボス・地面の棘召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705113,
+    "NameDesign": "S5ブレイズボス・隠し棘召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705114,
+    "NameDesign": "S5ランドフォックスボス範囲",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705115,
+    "NameDesign": "S5ブレイズ・ダミーマーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705116,
+    "NameDesign": "S5ブレイズ・ダミー起爆",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705117,
+    "NameDesign": "S5ランドフォックス・雑魚召喚マーク",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -41730,6 +43824,78 @@
     "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
   },
   {
+    "Icon": "buff_icon77",
+    "Id": 833601,
+    "NameDesign": "ぷるぷるクイズ参加資格",
+    "SpriteFile": "buff_icon77_-6801519758328782697.png"
+  },
+  {
+    "Icon": "",
+    "Id": 833602,
+    "NameDesign": "街のぷるぷるクイズ・選択パネル",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833603,
+    "NameDesign": "街のぷるぷるクイズ・A正解、B不正解",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833604,
+    "NameDesign": "街のぷるぷるクイズ・A不正解、B正解",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833605,
+    "NameDesign": "街のぷるぷるクイズ・参加登録パネル",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833606,
+    "NameDesign": "街のぷるぷるクイズ・画面切替効果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833607,
+    "NameDesign": "街のぷるぷるクイズ・実績用正答数",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833608,
+    "NameDesign": "街のぷるぷるクイズ・選択パネル演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833609,
+    "NameDesign": "街のぷるぷるクイズ・A選択マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833610,
+    "NameDesign": "街のぷるぷるクイズ・B選択マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833611,
+    "NameDesign": "街のぷるぷるクイズ・A選択者正解",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833612,
+    "NameDesign": "街のぷるぷるクイズ・B選択者正解",
+    "SpriteFile": null
+  },
+  {
     "Icon": "buff_icon40",
     "Id": 835000,
     "NameDesign": "変身",
@@ -43675,6 +45841,546 @@
   },
   {
     "Icon": "",
+    "Id": 842501,
+    "NameDesign": "ヒーラー酸素スキル追加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842502,
+    "NameDesign": "酸素管理バフ（廃止）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842503,
+    "NameDesign": "OxygenLayerManager",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842504,
+    "NameDesign": "OxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842505,
+    "NameDesign": "AddOxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842511,
+    "NameDesign": "タンク領域スキル追加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842512,
+    "NameDesign": "浄化領域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842513,
+    "NameDesign": "領域内のプレイヤーの詠唱を中断",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842514,
+    "NameDesign": "浄化領域を破壊",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842519,
+    "NameDesign": "聖壁",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842521,
+    "NameDesign": "虚蝕エングラムコア・永続バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842522,
+    "NameDesign": "OxygenConsumeOrDamage",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 842523,
+    "NameDesign": "虚蝕エングラム侵食",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_red_heal",
+    "Id": 842524,
+    "NameDesign": "虚蝕重傷",
+    "SpriteFile": "buff_red_heal_8598422908290767674.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842529,
+    "NameDesign": "ReduceSkillCD",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_red_def",
+    "Id": 842531,
+    "NameDesign": "脆弱",
+    "SpriteFile": "buff_red_def_2516734868688990745.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 842532,
+    "NameDesign": "虚弱",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842538,
+    "NameDesign": "フェーズ移行トリガー・BreakSkillAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842539,
+    "NameDesign": "フェーズ移行・浄化領域を呑み込んだボスに脆弱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 842541,
+    "NameDesign": "捕食強化",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842542,
+    "NameDesign": "フラグ・強化弾",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842543,
+    "NameDesign": "強化弾削除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 842544,
+    "NameDesign": "ダメージ強化",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 842545,
+    "NameDesign": "防御強化",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842549,
+    "NameDesign": "AIスキル発動・CanUseAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842551,
+    "NameDesign": "CheckSelf2FieldDistance",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842560,
+    "NameDesign": "虚蝕エングラムコア再出現管理",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842561,
+    "NameDesign": "虚蝕エングラムコア生成器1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842562,
+    "NameDesign": "虚蝕エングラムコア生成器2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842563,
+    "NameDesign": "虚蝕エングラムコア生成器3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842564,
+    "NameDesign": "虚蝕エングラムコア生成器4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842565,
+    "NameDesign": "虚蝕エングラムコア生成器5",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842566,
+    "NameDesign": "虚蝕エングラムコア生成器6",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842567,
+    "NameDesign": "虚蝕エングラムコア生成器7",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842568,
+    "NameDesign": "虚蝕エングラムコア生成器8",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842569,
+    "NameDesign": "フラグ・CoreSpawnPoint",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842570,
+    "NameDesign": "フラグ・EnableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842571,
+    "NameDesign": "フラグ・DisableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842578,
+    "NameDesign": "フラグ・DisableRoundAttackPlayerByCore",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842579,
+    "NameDesign": "残響",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon71",
+    "Id": 842580,
+    "NameDesign": "アトミックスラッシュ・カウントダウン",
+    "SpriteFile": "buff_icon71_-6952099111454679120.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842581,
+    "NameDesign": "戦場管理",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 842582,
+    "NameDesign": "虚蝕エングラムコアのターゲット無効",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842583,
+    "NameDesign": "虚蝕エングラムコア・ロックオン対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_35",
+    "Id": 842584,
+    "NameDesign": "虚蝕エングラムマーク",
+    "SpriteFile": "debuff_icon_35_-8679347346444706947.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 842585,
+    "NameDesign": "虚蝕エングラム爆発",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842586,
+    "NameDesign": "スキル用・虚蝕エングラムマーク付与確認",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842587,
+    "NameDesign": "虚蝕エングラム凝縮",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842588,
+    "NameDesign": "フラグ・虚蝕エングラム球予兆",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842589,
+    "NameDesign": "フラグ・虚蝕エングラム球",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842601,
+    "NameDesign": "フラグ・虚蝕エングラムの残滓ボス",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842602,
+    "NameDesign": "フラグ・浄化ミサイル命中1回",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842603,
+    "NameDesign": "フラグ・浄化ミサイル命中2回",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon80",
+    "Id": 842604,
+    "NameDesign": "瑠璃泡の守り",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842605,
+    "NameDesign": "フラグ・浄化領域維持中のプレイヤー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842606,
+    "NameDesign": "フラグ・浄化領域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842607,
+    "NameDesign": "フラグ・捕食レーザー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842610,
+    "NameDesign": "召喚物のマテリアル切替",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842611,
+    "NameDesign": "ボスが狙うコア",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842612,
+    "NameDesign": "フラグ・召喚物が狙うダミー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842613,
+    "NameDesign": "ボス対象・狂暴デンヴェルの頭割り",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842614,
+    "NameDesign": "ボスの対象プレイヤー1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842615,
+    "NameDesign": "ボスの対象プレイヤー2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842616,
+    "NameDesign": "ボスの対象プレイヤー3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842617,
+    "NameDesign": "ボスの対象プレイヤー4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842618,
+    "NameDesign": "虚蝕エングラムコア対象フラグ・コア破壊後に頭割り",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842651,
+    "NameDesign": "フラグ・フィールド中央ダミー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842661,
+    "NameDesign": "フラグ・雷罰領域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842662,
+    "NameDesign": "フラグ・雷罰領域終了",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842663,
+    "NameDesign": "フラグ・雷罰対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842664,
+    "NameDesign": "フラグ・軌道領域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842665,
+    "NameDesign": "フラグ・軌道領域終了",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842666,
+    "NameDesign": "軌道レーザー対象・プレイヤー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842667,
+    "NameDesign": "軌道レーザー対象・虚蝕エングラムコア付近のランダム地点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842671,
+    "NameDesign": "フラグ・メインダンジョンのボス（シーン13040）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842681,
+    "NameDesign": "CreateBullet",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842682,
+    "NameDesign": "CreateMonster",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842687,
+    "NameDesign": "LinkAPByBuffAdded",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842688,
+    "NameDesign": "ボス無敵",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842689,
+    "NameDesign": "RemoveSkill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon04",
+    "Id": 842690,
+    "NameDesign": "テスト・死亡回避とアトミックスラッシュ禁止",
+    "SpriteFile": "buff_hideseek_icon04_687387163055640996.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842691,
+    "NameDesign": "ロールフラグ・タンク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842692,
+    "NameDesign": "ロールフラグ・ヒーラー",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842693,
+    "NameDesign": "ロールフラグ・DPS",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842694,
+    "NameDesign": "音声フラグ・戦場ボイス無効",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842695,
+    "NameDesign": "召喚物出現",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842696,
+    "NameDesign": "召喚物退場",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842697,
+    "NameDesign": "召喚物の永久無敵",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842698,
+    "NameDesign": "KillSelf",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842699,
+    "NameDesign": "CheckProfession",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 850001,
     "NameDesign": "追逐戦・跳び",
     "SpriteFile": null
@@ -43731,6 +46437,12 @@
     "Icon": "",
     "Id": 850011,
     "NameDesign": "新手 - 潜水服",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 850012,
+    "NameDesign": "ソロストーリーダンジョン保護",
     "SpriteFile": null
   },
   {
@@ -45585,6 +48297,1230 @@
     "Icon": "",
     "Id": 852411,
     "NameDesign": "倒地状態",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_15",
+    "Id": 852500,
+    "NameDesign": "エングラム混乱",
+    "SpriteFile": "debuff_icon_15_3206684648307170155.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852501,
+    "NameDesign": "魔力暴走形態（鷲）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852502,
+    "NameDesign": "共通無敵",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852503,
+    "NameDesign": "変異の羽根",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852504,
+    "NameDesign": "魔力の大鷲・タンク強攻撃対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852505,
+    "NameDesign": "共通固有のひるみ無効",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852506,
+    "NameDesign": "魔力の大鷲・半面召喚陣（茶）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852507,
+    "NameDesign": "ブレイク時に狂暴解除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852508,
+    "NameDesign": "共通ブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852509,
+    "NameDesign": "魔力暴走形態（クモ）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852510,
+    "NameDesign": "魔力のクモ・レーザーIII正方向対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852511,
+    "NameDesign": "魔力のクモ・レーザーIII逆方向対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852512,
+    "NameDesign": "魔力のクモ・紫レーザーIII正方向対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852513,
+    "NameDesign": "魔力のクモ・紫レーザーIII逆方向対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852514,
+    "NameDesign": "変異の糸",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852515,
+    "NameDesign": "魔力暴走形態（トカゲ）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852516,
+    "NameDesign": "魔力の巨蜥・線つなぎマーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852517,
+    "NameDesign": "魔力の巨蜥・暴走移行前のHP固定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852518,
+    "NameDesign": "魔力の巨蜥・対象指定円形範囲（8秒判定）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852519,
+    "NameDesign": "魔力爆破",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852520,
+    "NameDesign": "魔力の巨蜥・自己回復",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852521,
+    "NameDesign": "魔力の巨蜥・タンク強攻撃対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852522,
+    "NameDesign": "魔力生物・蘇生エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852523,
+    "NameDesign": "魔力の巨蜥・暴走移行時の蘇生回復",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852524,
+    "NameDesign": "魔力の巨蜥・移行時ブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852525,
+    "NameDesign": "蘇生した魔力のクモ・スキル選択",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852526,
+    "NameDesign": "蘇生した魔力の巨蜥・円形範囲対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852527,
+    "NameDesign": "蘇生した魔力の大鷲・飛羽自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852528,
+    "NameDesign": "蘇生した魔力のクモ・レーザー自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852529,
+    "NameDesign": "試作甘藍ブラスター・演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852530,
+    "NameDesign": "甘藍究極爆裂者・追跡円対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852531,
+    "NameDesign": "甘藍究極爆裂者・簡易円形範囲対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852532,
+    "NameDesign": "甘藍究極爆裂者・移行時無敵とブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852533,
+    "NameDesign": "甘藍究極爆裂者・対象を囲む弾召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852534,
+    "NameDesign": "召喚甘藍ブラスター・スキル自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852535,
+    "NameDesign": "甘藍究極爆裂者・移行後マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852536,
+    "NameDesign": "甘藍の稲妻",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852537,
+    "NameDesign": "ムークの手下・無敵付き自動突進",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852538,
+    "NameDesign": "ムークの手下・落下範囲攻撃自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852539,
+    "NameDesign": "ムーク司令官・遠距離攻撃ダミーマーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852540,
+    "NameDesign": "自身の位置にムーク司令官の遠距離攻撃ダミー召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852541,
+    "NameDesign": "ムーク司令官・移行時無敵とブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852542,
+    "NameDesign": "ムークの手下・無敵付き加速自動突進",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852543,
+    "NameDesign": "ムークの手下・加速落下範囲攻撃自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852544,
+    "NameDesign": "フィールド中央マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852545,
+    "NameDesign": "ムークの引き裂き",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852546,
+    "NameDesign": "氷炎のエルダーゴブリン・氷形態",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852547,
+    "NameDesign": "氷炎のエルダーゴブリン・炎形態",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852548,
+    "NameDesign": "氷炎のエルダーゴブリン・移行時無敵とブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852549,
+    "NameDesign": "氷炎のエルダーゴブリン・33秒移行時の氷輪演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 852550,
+    "NameDesign": "スタン",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852551,
+    "NameDesign": "反イマジンのマテリアル",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852552,
+    "NameDesign": "反イマジン・峠の牙・プレイヤー地点の棘",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852553,
+    "NameDesign": "フィールド端マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852554,
+    "NameDesign": "反イマジン・峠の牙・移行時無敵とブレイクロック",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852555,
+    "NameDesign": "剛身の追憶体・跳躍攻撃予兆ダミー対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852556,
+    "NameDesign": "反イマジン・峠の牙の分身・地炎",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852557,
+    "NameDesign": "剛身の追憶体・移行時スキル自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852558,
+    "NameDesign": "剛身の追憶体・第2フェーズ召喚時スキル自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852559,
+    "NameDesign": "暴風竜・固定竜巻対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852560,
+    "NameDesign": "暴風竜の分身・出現演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852561,
+    "NameDesign": "暴風竜の分身・外側発光",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852562,
+    "NameDesign": "暴風竜・消失演出（1秒、持続）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852563,
+    "NameDesign": "暴風竜・出現演出（1秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852564,
+    "NameDesign": "暴風竜・空中十字突進の無敵とブレイクロック（14秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852565,
+    "NameDesign": "暴風竜・タンク強攻撃対象（4秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852566,
+    "NameDesign": "暴風竜の分身・無敵付き自動突進",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852567,
+    "NameDesign": "暴風竜・竜爪滅撃の半透明分身",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852568,
+    "NameDesign": "暴風竜の分身・無敵付き竜爪滅撃自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852569,
+    "NameDesign": "暴風竜・追跡雷雲対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852570,
+    "NameDesign": "暴風竜・移行時の外側発光",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852571,
+    "NameDesign": "暴風竜・初回移行時無敵とブレイクロック（37秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852572,
+    "NameDesign": "暴風竜・背後に竜爪滅撃の分身召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852573,
+    "NameDesign": "暴風竜・空中連続回転尾の無敵とブレイクロック（18秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852574,
+    "NameDesign": "暴風竜・回転尾の分身出現演出（5.55秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852575,
+    "NameDesign": "暴風竜の分身・無敵付き回転尾自動発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852576,
+    "NameDesign": "自身の位置に暴風竜の回転尾分身召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852577,
+    "NameDesign": "暴風竜・スキル形態確認",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852578,
+    "NameDesign": "暴風竜・移行時大竜巻の吸引（25秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852579,
+    "NameDesign": "テスト・エングラム混乱無効",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852580,
+    "NameDesign": "峠の牙の分身・吸引（3秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852581,
+    "NameDesign": "反イマジン・峠の牙の分身・吸引叩きつけ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852582,
+    "NameDesign": "暴風竜・黒雷範囲対象（6秒後、半径10）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852583,
+    "NameDesign": "暴風竜・黒雷デバフ対象",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852584,
+    "NameDesign": "暴風竜・固定竜巻マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852585,
+    "NameDesign": "岩石突き Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852586,
+    "NameDesign": "岩石突き Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852587,
+    "NameDesign": "岩石突き Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852588,
+    "NameDesign": "氷の槍 Lv.1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852589,
+    "NameDesign": "氷の槍 Lv.2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852590,
+    "NameDesign": "氷の槍 Lv.3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852591,
+    "NameDesign": "キャベツ大集合Ⅰ Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852592,
+    "NameDesign": "キャベツ大集合Ⅰ Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852593,
+    "NameDesign": "キャベツ大集合Ⅰ Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852594,
+    "NameDesign": "力の封印",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852595,
+    "NameDesign": "力の封印",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852596,
+    "NameDesign": "ボス戦・7分狂暴初期マークと接辞効果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852597,
+    "NameDesign": "暴風竜・9分狂暴初期マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852598,
+    "NameDesign": "転生ランク",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852599,
+    "NameDesign": "入場時・転生ランクのダメージ増加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 852600,
+    "NameDesign": "態勢立て直し",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852601,
+    "NameDesign": "スライムコラボ週次ダンジョン・操作案内",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852602,
+    "NameDesign": "被弾後エングラム混乱一時無効",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852603,
+    "NameDesign": "暴風竜・対象除外用ヘイト1位マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852604,
+    "NameDesign": "5人ダンジョン道中装置・浄化スキル獲得",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852605,
+    "NameDesign": "5人ダンジョン道中装置・バフ発動",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852606,
+    "NameDesign": "HP回復とクールタイム即時リセット",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852700,
+    "NameDesign": "不屈の壁 Lv.1",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852701,
+    "NameDesign": "不屈の壁 Lv.2",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852702,
+    "NameDesign": "不屈の壁 Lv.3",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852703,
+    "NameDesign": "覇者の咆哮 Lv.1",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852704,
+    "NameDesign": "覇者の咆哮 Lv.2",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852705,
+    "NameDesign": "覇者の咆哮 Lv.3",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852706,
+    "NameDesign": "覇者の咆哮",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852707,
+    "NameDesign": "生命の結界 Lv.1",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852708,
+    "NameDesign": "生命の結界 Lv.2",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852709,
+    "NameDesign": "生命の結界 Lv.3",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852710,
+    "NameDesign": "超速再生 Lv.1",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852711,
+    "NameDesign": "超速再生 Lv.2",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852712,
+    "NameDesign": "超速再生 Lv.3",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852713,
+    "NameDesign": "戦略的大撤退 Lv.1",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852714,
+    "NameDesign": "戦略的大撤退 Lv.2",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852715,
+    "NameDesign": "戦略的大撤退 Lv.3",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852716,
+    "NameDesign": "魔力シールド Lv.1",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852717,
+    "NameDesign": "魔力シールド Lv.2",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852718,
+    "NameDesign": "魔力シールド Lv.3",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852719,
+    "NameDesign": "治癒領域 Lv.1",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852720,
+    "NameDesign": "治癒領域 Lv.2",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852721,
+    "NameDesign": "治癒領域 Lv.3",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852722,
+    "NameDesign": "絶対防御障壁 Lv.1",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852723,
+    "NameDesign": "絶対防御障壁 Lv.2",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852724,
+    "NameDesign": "絶対防御障壁 Lv.3",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852725,
+    "NameDesign": "絶対防御障壁",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852727,
+    "NameDesign": "潜在能力解放 Lv.1",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852728,
+    "NameDesign": "潜在能力解放 Lv.2",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852729,
+    "NameDesign": "潜在能力解放 Lv.3",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852730,
+    "NameDesign": "潜在能力放出 Lv.1",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852731,
+    "NameDesign": "潜在能力放出 Lv.2",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852732,
+    "NameDesign": "潜在能力放出 Lv.3",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852733,
+    "NameDesign": "幻影加速 Lv.1",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852734,
+    "NameDesign": "幻影加速 Lv.2",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852735,
+    "NameDesign": "幻影加速 Lv.3",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852736,
+    "NameDesign": "毒の拡散 Lv.1",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852737,
+    "NameDesign": "毒の拡散 Lv.2",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852738,
+    "NameDesign": "毒の拡散 Lv.3",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852739,
+    "NameDesign": "中毒",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852740,
+    "NameDesign": "雷撃爆裂 Lv.1",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852741,
+    "NameDesign": "雷撃爆裂 Lv.2",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852742,
+    "NameDesign": "雷撃爆裂 Lv.3",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852743,
+    "NameDesign": "雷撃爆裂",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852744,
+    "NameDesign": "奥義・生命燃焼 Lv.1",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852745,
+    "NameDesign": "奥義・生命燃焼 Lv.2",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852746,
+    "NameDesign": "奥義・生命燃焼 Lv.3",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852747,
+    "NameDesign": "反撃 Lv.1",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852748,
+    "NameDesign": "生命の炎・周囲の敵を引き寄せ、現在HPに応じた炎ダメージを周囲に与える",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852749,
+    "NameDesign": "砂岩衝撃 Lv.1",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852750,
+    "NameDesign": "火炎連射・10秒間、通常攻撃に合わせて砲台が前方に火球を発射（知力依存）。2分間ダメージと幸運効果が大幅低下",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852751,
+    "NameDesign": "氷結砲撃 Lv.1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852752,
+    "NameDesign": "氷結砲撃 Lv.2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852753,
+    "NameDesign": "氷結砲撃 Lv.3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852754,
+    "NameDesign": "能力消耗",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852755,
+    "NameDesign": "キャベツ大集合Ⅱ・自身と周囲の味方の位置に追尾オーブを召喚（幸運依存）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852756,
+    "NameDesign": "キャベツ大集合II・味方の法球召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852757,
+    "NameDesign": "氷の槍・10秒間、前方に加速連射。被弾で中断（ファスト依存）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852758,
+    "NameDesign": "氷の槍・氷槍発射",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852759,
+    "NameDesign": "キャベツ大集合I・頭上から追尾法球を放つ。命中後35秒以内の連続使用で法球が増加。死亡、エリア移動、切断でリセット。幸運に応じたダメージ。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852760,
+    "NameDesign": "ロックオン攻撃・30秒間対象とつながり、熟練度に応じて増加する継続ダメージを与える。離れすぎると切れる。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852761,
+    "NameDesign": "集中なぎ払い・1秒間移動不能でスキル使用可。前方小範囲を連続で斬り、会心に応じたダメージを与える。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_38",
+    "Id": 852762,
+    "NameDesign": "移動禁止",
+    "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852763,
+    "NameDesign": "火炎連射・通常攻撃監視",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852764,
+    "NameDesign": "生命の結界",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852765,
+    "NameDesign": "回復量+50%",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852766,
+    "NameDesign": "重力",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852767,
+    "NameDesign": "無限スタミナ Lv.1",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852768,
+    "NameDesign": "無限スタミナ Lv.2",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_sup_grassarea",
+    "Id": 852769,
+    "NameDesign": "無限スタミナ Lv.3",
+    "SpriteFile": "buff_talent_passive_icon_general_sup_grassarea_7591341318168797611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852770,
+    "NameDesign": "無限スタミナ Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852771,
+    "NameDesign": "無限スタミナ Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852772,
+    "NameDesign": "無限スタミナ Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852773,
+    "NameDesign": "雷撃連射 Lv.1",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852774,
+    "NameDesign": "雷撃連射 Lv.2",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852775,
+    "NameDesign": "雷撃連射 Lv.3",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852776,
+    "NameDesign": "ロックオン攻撃エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852777,
+    "NameDesign": "不屈の意志 Lv.1",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852778,
+    "NameDesign": "不屈の意志 Lv.2",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852779,
+    "NameDesign": "不屈の意志 Lv.3",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852780,
+    "NameDesign": "戦略的大撤退 Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852781,
+    "NameDesign": "戦略的大撤退 Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852782,
+    "NameDesign": "戦略的大撤退 Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852783,
+    "NameDesign": "超浄化 Lv.1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852784,
+    "NameDesign": "超浄化 Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852785,
+    "NameDesign": "超浄化 Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852786,
+    "NameDesign": "反撃 Lv.2",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852787,
+    "NameDesign": "反撃 Lv.3",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852788,
+    "NameDesign": "生命の炎・周囲の敵を引き寄せ、現在HPに応じた炎ダメージを周囲に与える",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852789,
+    "NameDesign": "生命の炎・周囲の敵を引き寄せ、現在HPに応じた炎ダメージを周囲に与える",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852790,
+    "NameDesign": "砂岩衝撃 Lv.2",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852791,
+    "NameDesign": "砂岩衝撃 Lv.3",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852792,
+    "NameDesign": "キャベツ大集合Ⅱ Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852793,
+    "NameDesign": "キャベツ大集合Ⅱ Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852794,
+    "NameDesign": "キャベツ大集合Ⅱ・味方オーブ召喚（廃止） Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852795,
+    "NameDesign": "キャベツ大集合Ⅱ・味方オーブ召喚（廃止） Lv.3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852796,
+    "NameDesign": "集中なぎ払い Lv.2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852797,
+    "NameDesign": "集中なぎ払い Lv.3",
     "SpriteFile": null
   },
   {
@@ -59293,8 +63229,680 @@
   },
   {
     "Icon": "",
+    "Id": 885021,
+    "NameDesign": "追尾矢雨マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885022,
+    "NameDesign": "頭上の対象矢印エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885023,
+    "NameDesign": "連結・防御上昇",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885025,
+    "NameDesign": "スタン",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885026,
+    "NameDesign": "雑魚回復バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885027,
+    "NameDesign": "猛毒",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885028,
+    "NameDesign": "脆弱",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "debuff_icon_20",
+    "Id": 885029,
+    "NameDesign": "スタン予告",
+    "SpriteFile": "debuff_icon_20_3157023957711429111.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885030,
+    "NameDesign": "スタン",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885031,
+    "NameDesign": "蛮血の威圧",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 885032,
+    "NameDesign": "裂風の傷",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885033,
+    "NameDesign": "強制スタン",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_icon_wind",
+    "Id": 885034,
+    "NameDesign": "嵐の前触れ",
+    "SpriteFile": "buff_icon_wind_-889979784163162446.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885035,
+    "NameDesign": "竜巻・初期バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885036,
+    "NameDesign": "竜巻・消滅",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon104",
+    "Id": 885038,
+    "NameDesign": "決戦・ネイカリ連結",
+    "SpriteFile": "buff_icon104_4488813224415973323.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885039,
+    "NameDesign": "刃の共鳴",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885040,
+    "NameDesign": "調律の共鳴",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885041,
+    "NameDesign": "決戦の時",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon63",
+    "Id": 885042,
+    "NameDesign": "決戦の時",
+    "SpriteFile": "buff_icon63_-5490064174354652907.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_tank_ridicule02",
+    "Id": 885043,
+    "NameDesign": "決戦シールド",
+    "SpriteFile": "buff_talent_passive_icon_tank_ridicule02_307613028450863788.png"
+  },
+  {
+    "Icon": "buff_red_hp",
+    "Id": 885044,
+    "NameDesign": "流血",
+    "SpriteFile": "buff_red_hp_7631201784644749282.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885045,
+    "NameDesign": "大槌・出血スタックに応じてダメージ増加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885046,
+    "NameDesign": "ネイカリ戦法！",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885047,
+    "NameDesign": "ダメージ増加",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885048,
+    "NameDesign": "攻撃力上昇",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "debuff_icon_78",
+    "Id": 885049,
+    "NameDesign": "被回復量低下",
+    "SpriteFile": "debuff_icon_78_-6308488881815370417.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885050,
+    "NameDesign": "ダメージを与えると敵のクールタイム延長",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885051,
+    "NameDesign": "クールタイム延長",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885052,
+    "NameDesign": "旋律対象マーク演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885053,
+    "NameDesign": "四季の賛歌・緑",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885054,
+    "NameDesign": "暗影の問い・紫",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885055,
+    "NameDesign": "P2ネイカリ・剣突き立て検知",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885056,
+    "NameDesign": "流血",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885057,
+    "NameDesign": "エリート加点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885058,
+    "NameDesign": "超エリート加点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885059,
+    "NameDesign": "ボス死亡検知",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885060,
+    "NameDesign": "キニーン被ダメージ軽減",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885061,
+    "NameDesign": "祭壇追跡",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885062,
+    "NameDesign": "決戦・位置固定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885063,
+    "NameDesign": "決戦・集合地点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885064,
+    "NameDesign": "集合光柱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885065,
+    "NameDesign": "P1→P2・台風対象記録",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885066,
+    "NameDesign": "P2ネイカリ位置",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885067,
+    "NameDesign": "P2・P3キニーン位置",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885068,
+    "NameDesign": "ボス移動禁止",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885069,
+    "NameDesign": "P2衝撃波対象1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885070,
+    "NameDesign": "P2衝撃波対象2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885071,
+    "NameDesign": "通常攻撃に必要なバフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885072,
+    "NameDesign": "バフ用インタラクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885073,
+    "NameDesign": "デバフ用インタラクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885074,
+    "NameDesign": "P2キニーン転移位置マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885075,
+    "NameDesign": "キニーン識別",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885076,
+    "NameDesign": "デバフ生成物爆発",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885077,
+    "NameDesign": "カナミア・戦士の祭壇",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885078,
+    "NameDesign": "カナミア・暗殺者の転移地点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885079,
+    "NameDesign": "カナミア・祖霊の転移地点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885080,
+    "NameDesign": "ハリケーン予兆範囲",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885081,
+    "NameDesign": "ハリケーン消滅",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885082,
+    "NameDesign": "ハリケーン自壊",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885083,
+    "NameDesign": "衝撃波照準",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885084,
+    "NameDesign": "ダンジョン転移陣",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885085,
+    "NameDesign": "転移起動エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885086,
+    "NameDesign": "カナミア・戦士の転移地点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885087,
+    "NameDesign": "カナミア・暗殺者の祭壇",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885088,
+    "NameDesign": "カナミア・祖霊の祭壇",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885089,
+    "NameDesign": "大エリート戦士マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885090,
+    "NameDesign": "大エリート暗殺者マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885091,
+    "NameDesign": "大エリート祖霊マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885092,
+    "NameDesign": "キニーンの位置固定を解除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885093,
+    "NameDesign": "勝利バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885094,
+    "NameDesign": "支援魔術師マーク・相互付与不可",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885095,
+    "NameDesign": "AI停止",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885096,
+    "NameDesign": "ひるみ無効",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885097,
+    "NameDesign": "P2ブレイクゲージ固定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885098,
+    "NameDesign": "P3ブレイクゲージ固定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885099,
+    "NameDesign": "自動消滅時に追跡バフ付与",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885101,
+    "NameDesign": "頭割り予告（円）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885102,
+    "NameDesign": "残影召喚",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885103,
+    "NameDesign": "夢霊サブ制御（ダンジョン）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885104,
+    "NameDesign": "夢霊制御（ダンジョン）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885105,
+    "NameDesign": "ウルナ制御（ダンジョン）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885106,
+    "NameDesign": "夢の牢獄",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885107,
+    "NameDesign": "光の爪痕",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885108,
+    "NameDesign": "闇の爪痕",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885109,
+    "NameDesign": "光の引き裂き",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885110,
+    "NameDesign": "闇の引き裂き",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885111,
+    "NameDesign": "光の爪エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885112,
+    "NameDesign": "闇の爪エフェクト",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885113,
+    "NameDesign": "法球召喚",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885114,
+    "NameDesign": "魔月制御",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885115,
+    "NameDesign": "魔法の光球",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "buff_icon10",
+    "Id": 885116,
+    "NameDesign": "光の爪痕",
+    "SpriteFile": "buff_icon10_-7088579813939069924.png"
+  },
+  {
+    "Icon": "buff_icon21",
+    "Id": 885117,
+    "NameDesign": "闇の爪痕",
+    "SpriteFile": "buff_icon21_113954508190280306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885118,
+    "NameDesign": "悪夢の残影",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885119,
+    "NameDesign": "落下スキル衝突補助",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885120,
+    "NameDesign": "ビーム予告",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885121,
+    "NameDesign": "惑いの蛍の演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885122,
+    "NameDesign": "夢間のきらめき",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885123,
+    "NameDesign": "闘技場境界",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885141,
+    "NameDesign": "残影召喚",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885142,
+    "NameDesign": "夢霊サブ制御（レイド）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885143,
+    "NameDesign": "夢霊制御（レイド）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885144,
+    "NameDesign": "祖霊の審判メイン制御（レイド）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885145,
+    "NameDesign": "月の渦",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885146,
+    "NameDesign": "夢の牢獄",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885147,
+    "NameDesign": "魔法の光球",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885148,
+    "NameDesign": "光の爪痕",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885149,
+    "NameDesign": "闇の爪痕",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885150,
+    "NameDesign": "光の引き裂き",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885151,
+    "NameDesign": "闇の引き裂き",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
     "Id": 8901,
     "NameDesign": "タータは極限に飛び込む",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 899901,
+    "NameDesign": "S5幕間・かくれんぼ宝箱矢印",
     "SpriteFile": null
   },
   {
@@ -61045,6 +65653,12 @@
   },
   {
     "Icon": "",
+    "Id": 9608,
+    "NameDesign": "黄昏の馬の軌跡",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 960800,
     "NameDesign": "近づいてくる豚を捕まえる",
     "SpriteFile": null
@@ -62640,6 +67254,12 @@
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 972059,
+    "NameDesign": "リムル・擬態契約",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
     "Icon": "",
     "Id": 973001,
     "NameDesign": "煙花筒放出 - 白煙花",
@@ -63277,6 +67897,36 @@
   },
   {
     "Icon": "",
+    "Id": 973900,
+    "NameDesign": "ペアハート浮遊・開始",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973901,
+    "NameDesign": "ペアハート浮遊・操作対象制御",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973902,
+    "NameDesign": "ペアハート浮遊・参加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973903,
+    "NameDesign": "ペアハート浮遊・操作制限",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973904,
+    "NameDesign": "ペアハート浮遊・浮遊同期",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 974001,
     "NameDesign": "野外稀有怪の強制傷害1点",
     "SpriteFile": null
@@ -63805,6 +68455,36 @@
   },
   {
     "Icon": "",
+    "Id": 974355,
+    "NameDesign": "雪合戦・エリア参加資格",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_snowfestival_icon01",
+    "Id": 974356,
+    "NameDesign": "雪玉",
+    "SpriteFile": "buff_snowfestival_icon01_4473008585613564452.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon02",
+    "Id": 974357,
+    "NameDesign": "雪だるま",
+    "SpriteFile": "buff_snowfestival_icon02_-8398863805331842657.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon03",
+    "Id": 974358,
+    "NameDesign": "雪玉保護",
+    "SpriteFile": "buff_snowfestival_icon03_6829991412802279750.png"
+  },
+  {
+    "Icon": "",
+    "Id": 974359,
+    "NameDesign": "雪合戦・初回雪玉獲得クールタイム",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 9801,
     "NameDesign": "男通用死亡軌道A",
     "SpriteFile": null
@@ -63813,6 +68493,282 @@
     "Icon": "",
     "Id": 9802,
     "NameDesign": "女性通用死亡軌道",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980301,
+    "NameDesign": "生のトーテム・固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980302,
+    "NameDesign": "死のトーテム・固有バフ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980303,
+    "NameDesign": "生のトーテム（クライアント）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980304,
+    "NameDesign": "死のトーテム（クライアント）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980305,
+    "NameDesign": "生死の短剣・生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980306,
+    "NameDesign": "生死の短剣・死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980307,
+    "NameDesign": "生死の短剣・障壁",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 980308,
+    "NameDesign": "トーテムの守護",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980309,
+    "NameDesign": "魂縛の鎖・生",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980310,
+    "NameDesign": "魂縛の鎖・死",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980311,
+    "NameDesign": "即死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980312,
+    "NameDesign": "トーテム連結・生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980313,
+    "NameDesign": "トーテム連結・死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980314,
+    "NameDesign": "BOSS-初期・buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980315,
+    "NameDesign": "フェーズ移行・生のトーテム点灯",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980316,
+    "NameDesign": "フェーズ移行・死のトーテム点灯",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 980317,
+    "NameDesign": "生の守り",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 980318,
+    "NameDesign": "死の攻撃",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980319,
+    "NameDesign": "フェーズ移行・生の発光演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980320,
+    "NameDesign": "フェーズ移行・死の発光演出",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980321,
+    "NameDesign": "トーテム攻撃・生（ダミー40600）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_heal",
+    "Id": 980322,
+    "NameDesign": "生の障壁",
+    "SpriteFile": "buff_blue_heal_-5712323321751886046.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980323,
+    "NameDesign": "生の印",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980324,
+    "NameDesign": "死の印",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "debuff_icon_84",
+    "Id": 980325,
+    "NameDesign": "生印起爆",
+    "SpriteFile": "debuff_icon_84_7764270781974960992.png"
+  },
+  {
+    "Icon": "debuff_icon_85",
+    "Id": 980326,
+    "NameDesign": "死印起爆",
+    "SpriteFile": "debuff_icon_85_5833417706101720565.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980327,
+    "NameDesign": "生の印の反動",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980328,
+    "NameDesign": "死の印の反動",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980329,
+    "NameDesign": "魂縛の鎖・生のトーテム連結",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980330,
+    "NameDesign": "魂縛の鎖・死のトーテム連結",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_83",
+    "Id": 980331,
+    "NameDesign": "ソウルショック",
+    "SpriteFile": "debuff_icon_83_7294890882074820842.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980332,
+    "NameDesign": "生死逆転・ボス全体ダメージ判定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980333,
+    "NameDesign": "生死逆転・ボス対処失敗マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980334,
+    "NameDesign": "生死逆転・生のトーテム",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980335,
+    "NameDesign": "生死逆転・死のトーテム",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980336,
+    "NameDesign": "生死逆転・生のトーテムフェーズ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980337,
+    "NameDesign": "生死逆転・死のトーテムフェーズ",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980338,
+    "NameDesign": "生死逆転・早期終了判定",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980339,
+    "NameDesign": "生死の連結解除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980340,
+    "NameDesign": "生死逆転解除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980341,
+    "NameDesign": "生死逆転・生のトーテム完了マーク",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980342,
+    "NameDesign": "感染レーザー・生の池",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980343,
+    "NameDesign": "感染レーザー・死の池",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980344,
+    "NameDesign": "感染レーザー・生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980345,
+    "NameDesign": "感染レーザー・死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980346,
+    "NameDesign": "短剣の白黒点滅演出",
     "SpriteFile": null
   },
   {
@@ -70017,6 +74973,12 @@
     "Icon": "",
     "Id": 999012,
     "NameDesign": "火球を囲む - ダメージを囲む",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 999013,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {

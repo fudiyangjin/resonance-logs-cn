@@ -54,7 +54,7 @@ describe("getFightResTemplate", () => {
     expect(template?.resources[1]?.openBuff).toBe(2208030);
   });
 
-  it("appends the stormblade supplement to its empty template", () => {
+  it("keeps each stormblade resource once when the template includes it", () => {
     const template = getFightResTemplate("stormblade");
     expect(template?.resources.map((resource) => resource.id)).toEqual([
       12051, 12041,

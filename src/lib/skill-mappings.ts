@@ -188,13 +188,13 @@ export type SeasonNodeDisplayBuff = {
 };
 
 export type SeasonNodeTemplate = {
+  seasonId: number;
   templateId: number;
   name: string;
   displayBuffs: SeasonNodeDisplayBuff[];
 };
 
 export type SeasonNodeBuffConfig = {
-  seasonId: number;
   functionId: number;
   templates: SeasonNodeTemplate[];
 };
@@ -706,14 +706,17 @@ export function getSeasonNodeBuffIds(): number[] {
   ).sort((left, right) => left - right);
 }
 
-/** Resolves only currently equipped S4+ templates. Unlocked-but-unequipped
- * templates must not contribute rows. */
+/** Only equipped templates in the reported season contribute display rows.
+ * The same root buff can belong to templates in multiple seasons. */
 export function resolveActiveSeasonNodeTemplates(
+  seasonId: number,
   activeTemplateIds: ReadonlySet<number>,
   templates: readonly SeasonNodeTemplate[] = SEASON_NODE_BUFF_CONFIG.templates,
 ): SeasonNodeTemplate[] {
-  return templates.filter((template) =>
-    activeTemplateIds.has(template.templateId),
+  return templates.filter(
+    (template) =>
+      template.seasonId === seasonId &&
+      activeTemplateIds.has(template.templateId),
   );
 }
 

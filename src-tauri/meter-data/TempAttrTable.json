@@ -5,7 +5,9 @@
     "Desc": "全子弹大小",
     "AttrType": 200,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -18,7 +20,9 @@
     "Desc": "博伊斯特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -31,7 +35,9 @@
     "Desc": "投射物数量",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
@@ -72,7 +78,9 @@
     "Desc": "战斗公式攻击力额外加值",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -85,7 +93,9 @@
     "Desc": "战斗公式最终额外加值",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -188,7 +198,9 @@
     "Desc": "【陷阱】重复生效次数",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99,
     "IsSyncClient": true,
@@ -216,7 +228,9 @@
     "Desc": "陷阱就绪标记属性",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -242,7 +256,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -255,7 +271,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -268,7 +286,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -281,7 +301,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -294,7 +316,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -307,7 +331,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -320,7 +346,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -333,7 +361,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -346,7 +376,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -359,7 +391,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -387,7 +421,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -415,7 +451,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -443,7 +481,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -471,7 +511,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -484,7 +526,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -512,7 +556,9 @@
     "Desc": "法杖水剑计数",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -556,7 +602,9 @@
     "Desc": "蒂娜护盾获取效率提升",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -569,7 +617,9 @@
     "Desc": "",
     "AttrType": 350,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -657,7 +707,9 @@
     "Desc": "闪避充能时间缩减",
     "AttrType": 352,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -670,7 +722,9 @@
     "Desc": "最终格挡几率提升",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -683,7 +737,9 @@
     "Desc": "20096001效果增强",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -696,7 +752,9 @@
     "Desc": "武器在后台时减少技能cd",
     "AttrType": 103,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -739,7 +797,9 @@
     "Desc": "武器在前台时减少技能CD",
     "AttrType": 103,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -752,7 +812,9 @@
     "Desc": "武器在后台时减少技能CD",
     "AttrType": 104,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -765,7 +827,9 @@
     "Desc": "武器在前台时减少技能CD",
     "AttrType": 105,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -778,7 +842,9 @@
     "Desc": "武器在后台时减少技能CD",
     "AttrType": 106,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -1002,7 +1068,9 @@
     "Desc": "额外治疗固定值",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -9999999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -1030,7 +1098,9 @@
     "Desc": "连击流资源点",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
@@ -1163,7 +1233,9 @@
     "Desc": "【鼓舞】提供的属性加成比例",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -1191,7 +1263,9 @@
     "Desc": "【鼓舞】效果额外提升",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -1204,7 +1278,9 @@
     "Desc": "【压制】效果开关",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -1247,7 +1323,9 @@
     "Desc": "主城技能不能释放配置",
     "AttrType": 509,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -1,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -1430,7 +1508,9 @@
     "Desc": "太刀镰特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
@@ -1443,7 +1523,9 @@
     "Desc": "长枪多段攻击资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
@@ -1755,7 +1837,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -1832,7 +1916,9 @@
     "Desc": "【剑盾】圣令自回复加速",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -1875,7 +1961,9 @@
     "Desc": "【剑盾】英勇盾击防御效果提升",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -1888,7 +1976,9 @@
     "Desc": "魔杖自然回复加快",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -1901,7 +1991,9 @@
     "Desc": "长枪自然回复加快",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -1989,7 +2081,9 @@
     "Desc": "镰刀月影特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -2093,7 +2187,9 @@
     "Desc": "【太刀】看破斩触发概率",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10000,
     "IsSyncClient": true,
@@ -2136,7 +2232,9 @@
     "Desc": "共生印记转换量",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -2149,7 +2247,9 @@
     "Desc": "森之祈愿对生命值最低的目标造成的治疗效果+",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -2530,7 +2630,9 @@
     "Desc": "特判伤害只能为1标记",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -2568,7 +2670,9 @@
     "Desc": "吉他手增幅节拍特效管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -2586,6 +2690,233 @@
     ],
     "LowerLimit": -999,
     "UpperLimit": 999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90178": {
+    "Id": 90178,
+    "Name": "圣光守卫时间%",
+    "Desc": "圣光守卫时间%",
+    "AttrType": 501,
+    "LogicType": 4,
+    "AttrParams": [
+      55405
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90262": {
+    "Id": 90262,
+    "Name": "巨岩躯体持续时间提升%",
+    "Desc": "巨岩躯体持续时间提升%",
+    "AttrType": 501,
+    "LogicType": 4,
+    "AttrParams": [
+      50057
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90263": {
+    "Id": 90263,
+    "Name": "属性共鸣超载持续时间提升",
+    "Desc": "属性共鸣超载持续时间提升",
+    "AttrType": 502,
+    "LogicType": 4,
+    "AttrParams": [
+      2207651
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 10000,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90264": {
+    "Id": 90264,
+    "Name": "加速生长持续时间%",
+    "Desc": "加速生长持续时间%",
+    "AttrType": 501,
+    "LogicType": 4,
+    "AttrParams": [
+      21412
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90265": {
+    "Id": 90265,
+    "Name": "普通攻击攻击速度",
+    "Desc": "",
+    "AttrType": 700,
+    "LogicType": 3,
+    "AttrParams": [
+      1001
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90266": {
+    "Id": 90266,
+    "Name": "特殊攻击攻击速度",
+    "Desc": "",
+    "AttrType": 700,
+    "LogicType": 3,
+    "AttrParams": [
+      3
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90267": {
+    "Id": 90267,
+    "Name": "专精技能攻击速度",
+    "Desc": "",
+    "AttrType": 700,
+    "LogicType": 3,
+    "AttrParams": [
+      4
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90268": {
+    "Id": 90268,
+    "Name": "治疗型技能施法速度",
+    "Desc": "",
+    "AttrType": 710,
+    "LogicType": 3,
+    "AttrParams": [
+      1003
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90269": {
+    "Id": 90269,
+    "Name": "冷酷征伐爆裂倍率",
+    "Desc": "",
+    "AttrType": 0,
+    "LogicType": 0,
+    "AttrParams": [
+      0
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 999999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90270": {
+    "Id": 90270,
+    "Name": "黑炎突进斩冷却速度",
+    "Desc": "",
+    "AttrType": 103,
+    "LogicType": 1,
+    "AttrParams": [
+      2704,
+      2708
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 999999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90271": {
+    "Id": 90271,
+    "Name": "海武T词条计数",
+    "Desc": "",
+    "AttrType": 0,
+    "LogicType": 0,
+    "AttrParams": [
+      0
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 4,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90272": {
+    "Id": 90272,
+    "Name": "海武N词条计数",
+    "Desc": "",
+    "AttrType": 0,
+    "LogicType": 0,
+    "AttrParams": [
+      0
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 4,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "90322": {
+    "Id": 90322,
+    "Name": "无尽炎魔持续时间",
+    "Desc": "无尽炎魔持续时间",
+    "AttrType": 502,
+    "LogicType": 4,
+    "AttrParams": [
+      35103
+    ],
+    "LowerLimit": -99999,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "",
+    "AttrIcon": ""
+  },
+  "98980": {
+    "Id": 98980,
+    "Name": "过期描述",
+    "Desc": "",
+    "AttrType": 0,
+    "LogicType": 0,
+    "AttrParams": [
+      0
+    ],
+    "LowerLimit": 0,
+    "UpperLimit": 99999,
+    "IsSyncClient": true,
+    "AttrDesc": "该映痕在当前赛季已失效。",
+    "AttrIcon": ""
+  },
+  "99047": {
+    "Id": 99047,
+    "Name": "阴阳雷层数",
+    "Desc": "阴阳雷层数",
+    "AttrType": 503,
+    "LogicType": 4,
+    "AttrParams": [
+      3210354,
+      3210355
+    ],
+    "LowerLimit": -2,
+    "UpperLimit": 2,
     "IsSyncClient": true,
     "AttrDesc": "",
     "AttrIcon": ""
@@ -2783,7 +3114,9 @@
     "Desc": "长枪08特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -2796,7 +3129,9 @@
     "Desc": "长枪05特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -2840,7 +3175,9 @@
     "Desc": "魔杖自然回复加快",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -2853,7 +3190,9 @@
     "Desc": "长枪自然回复加快",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -2866,7 +3205,9 @@
     "Desc": "刀意自然回复",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -2879,7 +3220,9 @@
     "Desc": "法环自然回复加快",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -2892,7 +3235,9 @@
     "Desc": "【太刀】消耗雷之印的技能伤害提升",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -2950,7 +3295,9 @@
     "Desc": "吉他手特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -3042,7 +3389,9 @@
     "Desc": "伤转治疗效率",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3055,7 +3404,9 @@
     "Desc": "万众瞩目音符热浪",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1,
     "IsSyncClient": true,
@@ -3068,7 +3419,9 @@
     "Desc": "吉他能量速度",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3096,7 +3449,9 @@
     "Desc": "吉他伤转治疗效率",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3109,7 +3464,9 @@
     "Desc": "吉他回血歌消耗",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3122,7 +3479,9 @@
     "Desc": "吉他热情回复速度",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3150,7 +3509,9 @@
     "Desc": "镰刀攻速临时属性",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 9999999,
     "IsSyncClient": true,
@@ -3163,7 +3524,9 @@
     "Desc": "霹雳连斩资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
@@ -3221,7 +3584,9 @@
     "Desc": "月影临时属性管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 3,
     "IsSyncClient": true,
@@ -3309,7 +3674,9 @@
     "Desc": "惩击转治疗乘算",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -3337,7 +3704,9 @@
     "Desc": "神罚之镰特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -3380,7 +3749,9 @@
     "Desc": "【肉鸽】沉梦抗性",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -3393,7 +3764,9 @@
     "Desc": "狂想因子神影螺旋数量",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -3466,7 +3839,9 @@
     "Desc": "狂想因子吉他喷火数量",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -4194,7 +4569,9 @@
     "Desc": "如川流华斩因子属性管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 2,
     "IsSyncClient": true,
@@ -4815,7 +5192,8 @@
       4544,
       4545,
       4546,
-      4547
+      4547,
+      4548
     ],
     "LowerLimit": -99999,
     "UpperLimit": 99999,
@@ -4877,7 +5255,9 @@
     "Desc": "【载具】绣球滞空时长",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 100,
     "IsSyncClient": true,
@@ -5060,7 +5440,9 @@
     "Desc": "药品回血量",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": -10000,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5073,7 +5455,9 @@
     "Desc": "采集物掉落增加",
     "AttrType": 600,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5086,7 +5470,9 @@
     "Desc": "数量增加",
     "AttrType": 521,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5099,7 +5485,9 @@
     "Desc": "数量增加",
     "AttrType": 522,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5112,7 +5500,9 @@
     "Desc": "肉类掉落增加",
     "AttrType": 601,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5125,7 +5515,9 @@
     "Desc": "蒂娜·外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5138,7 +5530,9 @@
     "Desc": "巨塔外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5151,7 +5545,9 @@
     "Desc": "卡尼曼外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5164,7 +5560,9 @@
     "Desc": "哥布林外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5177,7 +5575,9 @@
     "Desc": "龙爪外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5190,7 +5590,9 @@
     "Desc": "暗影堡垒外观",
     "AttrType": 602,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 999999,
     "IsSyncClient": true,
@@ -5203,7 +5605,9 @@
     "Desc": "极限本多次掉落标记",
     "AttrType": 603,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 10,
     "IsSyncClient": true,
@@ -5216,7 +5620,9 @@
     "Desc": "通用特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1000,
     "IsSyncClient": true,
@@ -5263,7 +5669,9 @@
     "Desc": "陶洛斯特效资源管理",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 5,
     "IsSyncClient": true,
@@ -5412,7 +5820,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5425,7 +5835,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5438,7 +5850,9 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5451,11 +5865,13 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "S4赛季强度 {*tempAttr.un*}",
+    "AttrDesc": "祈愿强度（已失效） {*tempAttr.un*}",
     "AttrIcon": "ui/atlas/weaponhero/new/common_icon01"
   },
   "98985": {
@@ -5464,11 +5880,13 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
-    "AttrDesc": "S5赛季强度 {*tempAttr.un*}",
+    "AttrDesc": "巡游强度（已失效） {*tempAttr.un*}",
     "AttrIcon": "ui/atlas/weaponhero/new/common_icon01"
   },
   "98986": {
@@ -5477,7 +5895,9 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5490,7 +5910,9 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5503,7 +5925,9 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5516,7 +5940,9 @@
     "Desc": "",
     "AttrType": 3,
     "LogicType": 5,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5529,7 +5955,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5542,7 +5970,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5555,7 +5985,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5568,7 +6000,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5581,7 +6015,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5594,7 +6030,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5607,7 +6045,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5620,7 +6060,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5633,7 +6075,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5646,7 +6090,9 @@
     "Desc": "全战斗资源获取效率",
     "AttrType": 301,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 1000000,
     "IsSyncClient": true,
@@ -5659,7 +6105,9 @@
     "Desc": "小怪[彩虹桥]进阶一刀没",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5672,7 +6120,9 @@
     "Desc": "精英[彩虹桥]进阶增伤",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5685,7 +6135,9 @@
     "Desc": "boss[彩虹桥]进阶增伤",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5698,7 +6150,9 @@
     "Desc": "",
     "AttrType": 0,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5711,7 +6165,9 @@
     "Desc": "自适应力量/智力/敏捷",
     "AttrType": 760,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,
@@ -5724,7 +6180,9 @@
     "Desc": "自适应物攻/魔攻",
     "AttrType": 761,
     "LogicType": 0,
-    "AttrParams": [],
+    "AttrParams": [
+      0
+    ],
     "LowerLimit": 0,
     "UpperLimit": 99999,
     "IsSyncClient": true,

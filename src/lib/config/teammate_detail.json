@@ -55431,6 +55431,2310 @@
       "maxLevel": 380,
       "icon": "ch_wp_tata_14_01",
       "stats": 248
+    },
+    "2000653": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_olvera_14_01",
+      "stats": 541
+    },
+    "2000654": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_boyce_14_01",
+      "stats": 542
+    },
+    "2000655": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_tina_14_01",
+      "stats": 543
+    },
+    "2000656": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_iruna_14_01",
+      "stats": 542
+    },
+    "2000657": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_comeau_14_01",
+      "stats": 544
+    },
+    "2000658": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_rodri_14_01",
+      "stats": 545
+    },
+    "2000659": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_farfara_14_01",
+      "stats": 542
+    },
+    "2000660": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_guitar_14_01",
+      "stats": 546
+    },
+    "2000661": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_tata_14_01",
+      "stats": 545
+    },
+    "2000662": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_olvera_14_01",
+      "stats": 547
+    },
+    "2000663": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_boyce_14_01",
+      "stats": 543
+    },
+    "2000664": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_tina_14_01",
+      "stats": 542
+    },
+    "2000665": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_iruna_14_01",
+      "stats": 544
+    },
+    "2000666": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_comeau_14_01",
+      "stats": 548
+    },
+    "2000667": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_rodri_14_01",
+      "stats": 542
+    },
+    "2000668": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_farfara_14_01",
+      "stats": 547
+    },
+    "2000669": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_guitar_14_01",
+      "stats": 541
+    },
+    "2000670": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 490,
+      "icon": "ch_wp_tata_14_01",
+      "stats": 549
+    },
+    "2002101": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 550
+    },
+    "2002102": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 550
+    },
+    "2002103": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 550
+    },
+    "2002104": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 550
+    },
+    "2002105": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 550
+    },
+    "2002106": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 550
+    },
+    "2002107": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 550
+    },
+    "2002108": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 550
+    },
+    "2002109": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 550
+    },
+    "2002110": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 550
+    },
+    "2002111": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 550
+    },
+    "2002112": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 550
+    },
+    "2002113": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 550
+    },
+    "2002114": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 550
+    },
+    "2002115": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 550
+    },
+    "2002116": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 550
+    },
+    "2002117": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 2
+    },
+    "2002118": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 2
+    },
+    "2002119": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 2
+    },
+    "2002120": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 2
+    },
+    "2002121": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 2
+    },
+    "2002122": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 2
+    },
+    "2002123": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 2
+    },
+    "2002124": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 2
+    },
+    "2002125": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 550
+    },
+    "2002126": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 550
+    },
+    "2002127": {
+      "slot": 200,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 2
+    },
+    "2002128": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 551
+    },
+    "2002129": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 552
+    },
+    "2002130": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 553
+    },
+    "2002131": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 554
+    },
+    "2002132": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 555
+    },
+    "2002133": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 551
+    },
+    "2002134": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 552
+    },
+    "2002135": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 553
+    },
+    "2002136": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 554
+    },
+    "2002137": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 555
+    },
+    "2002138": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 551
+    },
+    "2002139": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 552
+    },
+    "2002140": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 553
+    },
+    "2002141": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 554
+    },
+    "2002142": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 555
+    },
+    "2002143": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 551
+    },
+    "2002144": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 552
+    },
+    "2002145": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 553
+    },
+    "2002146": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 554
+    },
+    "2002147": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 555
+    },
+    "2002148": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 551
+    },
+    "2002149": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 552
+    },
+    "2002150": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 553
+    },
+    "2002151": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 554
+    },
+    "2002152": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 555
+    },
+    "2002153": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 551
+    },
+    "2002154": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 552
+    },
+    "2002155": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 553
+    },
+    "2002156": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 554
+    },
+    "2002157": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 555
+    },
+    "2002158": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 551
+    },
+    "2002159": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 552
+    },
+    "2002160": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 553
+    },
+    "2002161": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 554
+    },
+    "2002162": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 555
+    },
+    "2002163": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 551
+    },
+    "2002164": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 552
+    },
+    "2002165": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 553
+    },
+    "2002166": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 554
+    },
+    "2002167": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 555
+    },
+    "2002168": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 551
+    },
+    "2002169": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 552
+    },
+    "2002170": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 553
+    },
+    "2002171": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 554
+    },
+    "2002172": {
+      "slot": 200,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 555
+    },
+    "2002173": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 556
+    },
+    "2002174": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 557
+    },
+    "2002175": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 558
+    },
+    "2002176": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 559
+    },
+    "2002177": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 560
+    },
+    "2002178": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 561
+    },
+    "2002179": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 559
+    },
+    "2002180": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 556
+    },
+    "2002181": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 562
+    },
+    "2002182": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_olvera_02_01",
+      "stats": 562
+    },
+    "2002183": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_boyce_02_01",
+      "stats": 559
+    },
+    "2002184": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tata02_01",
+      "stats": 563
+    },
+    "2002185": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_tina_02_01",
+      "stats": 557
+    },
+    "2002186": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_iruna_02_01",
+      "stats": 559
+    },
+    "2002187": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_comeau_02_01",
+      "stats": 560
+    },
+    "2002188": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_rodri_02_01",
+      "stats": 563
+    },
+    "2002189": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_farfara_02_01",
+      "stats": 559
+    },
+    "2002190": {
+      "slot": 200,
+      "quality": 5,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ch_wp_guitar_02_01",
+      "stats": 564
+    },
+    "2012101": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 2
+    },
+    "2012102": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 2
+    },
+    "2012103": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 2
+    },
+    "2012104": {
+      "slot": 201,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 2
+    },
+    "2012105": {
+      "slot": 201,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 2
+    },
+    "2012106": {
+      "slot": 201,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 2
+    },
+    "2012107": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 565
+    },
+    "2012108": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 566
+    },
+    "2012109": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 567
+    },
+    "2012110": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourpower01",
+      "stats": 568
+    },
+    "2012111": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 565
+    },
+    "2012112": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 567
+    },
+    "2012113": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 568
+    },
+    "2012114": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armouragile01",
+      "stats": 569
+    },
+    "2012115": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 566
+    },
+    "2012116": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 567
+    },
+    "2012117": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 568
+    },
+    "2012118": {
+      "slot": 201,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "headwear_icon_c_armourmagic01",
+      "stats": 569
+    },
+    "2022101": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2022102": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2022103": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2022104": {
+      "slot": 202,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2022105": {
+      "slot": 202,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2022106": {
+      "slot": 202,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2022107": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 565
+    },
+    "2022108": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 566
+    },
+    "2022109": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 568
+    },
+    "2022110": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourpower01",
+      "stats": 569
+    },
+    "2022111": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 565
+    },
+    "2022112": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 566
+    },
+    "2022113": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 567
+    },
+    "2022114": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armouragile01",
+      "stats": 569
+    },
+    "2022115": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 566
+    },
+    "2022116": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 567
+    },
+    "2022117": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 568
+    },
+    "2022118": {
+      "slot": 202,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "clothes_icon_m_armourmagic01",
+      "stats": 569
+    },
+    "2032101": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2032102": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2032103": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2032104": {
+      "slot": 203,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2032105": {
+      "slot": 203,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2032106": {
+      "slot": 203,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2032107": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 565
+    },
+    "2032108": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 567
+    },
+    "2032109": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 568
+    },
+    "2032110": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourpower01",
+      "stats": 569
+    },
+    "2032111": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 566
+    },
+    "2032112": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 567
+    },
+    "2032113": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 568
+    },
+    "2032114": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armouragile01",
+      "stats": 569
+    },
+    "2032115": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 565
+    },
+    "2032116": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 566
+    },
+    "2032117": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 567
+    },
+    "2032118": {
+      "slot": 203,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "gloves_icon_m_armourmagic01",
+      "stats": 568
+    },
+    "2042101": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2042102": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2042103": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2042104": {
+      "slot": 204,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 2
+    },
+    "2042105": {
+      "slot": 204,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 2
+    },
+    "2042106": {
+      "slot": 204,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 2
+    },
+    "2042107": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 565
+    },
+    "2042108": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 566
+    },
+    "2042109": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 567
+    },
+    "2042110": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourpower01",
+      "stats": 569
+    },
+    "2042111": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 566
+    },
+    "2042112": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 567
+    },
+    "2042113": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 568
+    },
+    "2042114": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armouragile01",
+      "stats": 569
+    },
+    "2042115": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 565
+    },
+    "2042116": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 566
+    },
+    "2042117": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 568
+    },
+    "2042118": {
+      "slot": 204,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "shoes_icon_m_armourmagic01",
+      "stats": 569
+    },
+    "2052101": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 2
+    },
+    "2052102": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 2
+    },
+    "2052103": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 2
+    },
+    "2052104": {
+      "slot": 205,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 2
+    },
+    "2052105": {
+      "slot": 205,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 2
+    },
+    "2052106": {
+      "slot": 205,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 2
+    },
+    "2052107": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 565
+    },
+    "2052108": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 566
+    },
+    "2052109": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 567
+    },
+    "2052110": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing01",
+      "stats": 569
+    },
+    "2052111": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 565
+    },
+    "2052112": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 567
+    },
+    "2052113": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 568
+    },
+    "2052114": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing02",
+      "stats": 569
+    },
+    "2052115": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 565
+    },
+    "2052116": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 566
+    },
+    "2052117": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 567
+    },
+    "2052118": {
+      "slot": 205,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ears_icon_f_fangxing03",
+      "stats": 568
+    },
+    "2062101": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 2
+    },
+    "2062102": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 2
+    },
+    "2062103": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 2
+    },
+    "2062104": {
+      "slot": 206,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 2
+    },
+    "2062105": {
+      "slot": 206,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 2
+    },
+    "2062106": {
+      "slot": 206,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 2
+    },
+    "2062107": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 565
+    },
+    "2062108": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 567
+    },
+    "2062109": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 568
+    },
+    "2062110": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing01",
+      "stats": 569
+    },
+    "2062111": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 565
+    },
+    "2062112": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 566
+    },
+    "2062113": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 567
+    },
+    "2062114": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing02",
+      "stats": 569
+    },
+    "2062115": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 565
+    },
+    "2062116": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 566
+    },
+    "2062117": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 568
+    },
+    "2062118": {
+      "slot": 206,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "neck_icon_m_fangxing03",
+      "stats": 569
+    },
+    "2072101": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 2
+    },
+    "2072102": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 2
+    },
+    "2072103": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 2
+    },
+    "2072104": {
+      "slot": 207,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 2
+    },
+    "2072105": {
+      "slot": 207,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 2
+    },
+    "2072106": {
+      "slot": 207,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 2
+    },
+    "2072107": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 565
+    },
+    "2072108": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 566
+    },
+    "2072109": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 568
+    },
+    "2072110": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing01",
+      "stats": 569
+    },
+    "2072111": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 565
+    },
+    "2072112": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 566
+    },
+    "2072113": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 567
+    },
+    "2072114": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_m_fangxing02",
+      "stats": 568
+    },
+    "2072115": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 565
+    },
+    "2072116": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 566
+    },
+    "2072117": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 567
+    },
+    "2072118": {
+      "slot": 207,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "ring_icon_f_fangxing03",
+      "stats": 569
+    },
+    "2082101": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 2
+    },
+    "2082102": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 2
+    },
+    "2082103": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 2
+    },
+    "2082104": {
+      "slot": 208,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 2
+    },
+    "2082105": {
+      "slot": 208,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 2
+    },
+    "2082106": {
+      "slot": 208,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 2
+    },
+    "2082107": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 566
+    },
+    "2082108": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 567
+    },
+    "2082109": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 568
+    },
+    "2082110": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr01",
+      "stats": 569
+    },
+    "2082111": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 565
+    },
+    "2082112": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 566
+    },
+    "2082113": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 567
+    },
+    "2082114": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr03",
+      "stats": 568
+    },
+    "2082115": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 565
+    },
+    "2082116": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 567
+    },
+    "2082117": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 568
+    },
+    "2082118": {
+      "slot": 208,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandr02",
+      "stats": 569
+    },
+    "2092101": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 2
+    },
+    "2092102": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 2
+    },
+    "2092103": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 2
+    },
+    "2092104": {
+      "slot": 209,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 2
+    },
+    "2092105": {
+      "slot": 209,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 2
+    },
+    "2092106": {
+      "slot": 209,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 2
+    },
+    "2092107": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 566
+    },
+    "2092108": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 567
+    },
+    "2092109": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 568
+    },
+    "2092110": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl01",
+      "stats": 569
+    },
+    "2092111": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 565
+    },
+    "2092112": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 566
+    },
+    "2092113": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 568
+    },
+    "2092114": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl03",
+      "stats": 569
+    },
+    "2092115": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 565
+    },
+    "2092116": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 566
+    },
+    "2092117": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 567
+    },
+    "2092118": {
+      "slot": 209,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_wristbandl02",
+      "stats": 569
+    },
+    "2102101": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 2
+    },
+    "2102102": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 2
+    },
+    "2102103": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 2
+    },
+    "2102104": {
+      "slot": 210,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 2
+    },
+    "2102105": {
+      "slot": 210,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 2
+    },
+    "2102106": {
+      "slot": 210,
+      "quality": 3,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 2
+    },
+    "2102107": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 565
+    },
+    "2102108": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 566
+    },
+    "2102109": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 567
+    },
+    "2102110": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet01",
+      "stats": 568
+    },
+    "2102111": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 565
+    },
+    "2102112": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 566
+    },
+    "2102113": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 568
+    },
+    "2102114": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet03",
+      "stats": 569
+    },
+    "2102115": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 565
+    },
+    "2102116": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 567
+    },
+    "2102117": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 568
+    },
+    "2102118": {
+      "slot": 210,
+      "quality": 4,
+      "minLevel": 400,
+      "maxLevel": 470,
+      "icon": "c_equip_icon_amulet02",
+      "stats": 569
     }
   },
   "statProfiles": [
@@ -59520,6 +61824,147 @@
         [11122, 35000],
         [11112, 35000]
       ]
+    },
+    {
+      "0": [
+        [11122, 45000],
+        [11132, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11122, 45000],
+        [11142, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11112, 45000],
+        [11132, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11142, 45000],
+        [11132, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11112, 45000],
+        [11122, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11122, 45000],
+        [11112, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11112, 45000],
+        [11142, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11142, 45000],
+        [11152, 45000]
+      ]
+    },
+    {
+      "0": [
+        [11132, 45000],
+        [11142, 45000]
+      ]
+    },
+    {
+      "0": [[0, 0]]
+    },
+    {
+      "0": [[11112, 100800]]
+    },
+    {
+      "0": [[11122, 100800]]
+    },
+    {
+      "0": [[11132, 100800]]
+    },
+    {
+      "0": [[11142, 100800]]
+    },
+    {
+      "0": [[11152, 100800]]
+    },
+    {
+      "0": [
+        [11112, 90000],
+        [11142, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11112, 90000],
+        [11132, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11132, 90000],
+        [11142, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11122, 90000],
+        [11142, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11142, 90000],
+        [11132, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11142, 90000],
+        [11152, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11122, 90000],
+        [11132, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11112, 90000],
+        [11122, 90000]
+      ]
+    },
+    {
+      "0": [
+        [11122, 90000],
+        [11112, 90000]
+      ]
+    },
+    {
+      "0": [[11112, 50400]]
+    },
+    {
+      "0": [[11122, 50400]]
+    },
+    {
+      "0": [[11132, 50400]]
+    },
+    {
+      "0": [[11142, 50400]]
+    },
+    {
+      "0": [[11152, 50400]]
     }
   ],
   "partIcons": {
@@ -70645,7 +73090,7 @@
           "y": 410.0,
           "type": 4,
           "icon": "/images/talent/gita1366_-395760613389825022.png",
-          "buffId": 2207490,
+          "buffId": 2207491,
           "next": []
         }
       ]
@@ -70671,6 +73116,16 @@
       "3005900": 14,
       "3006100": 15,
       "3002410": 16
+    },
+    "5": {
+      "3004900": 17,
+      "3005100": 18,
+      "3005300": 19,
+      "3005500": 20,
+      "3005700": 21,
+      "3005900": 22,
+      "3006100": 23,
+      "3002410": 24
     }
   }
 }

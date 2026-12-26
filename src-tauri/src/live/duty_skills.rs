@@ -1,5 +1,5 @@
 //! Cooldown rules of the 20 duty skills, generated from the client tables by
-//! `scripts/extract_duty_skills.py` into `meter-data/DutySkillTable.json`.
+//! `StarResonanceTool/scripts/extract_duty_skills.py` into `meter-data/DutySkillTable.json`.
 //!
 //! Duty skills carry the "not affected by cooldown effects" tag (103), so a
 //! cooldown depends only on the skill and its combat level. That is what lets

@@ -50,6 +50,105 @@
     "Icon": "skill_aoyi_skill_icon_054.png"
   },
   {
+    "id": 3701,
+    "NameDesign": "奥義！追憶の旋律",
+    "Icon": "skill_aoyi_skill_icon_103.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3702,
+    "NameDesign": "奥義！幸運の共犯者",
+    "Icon": "skill_aoyi_skill_icon_104.png"
+  },
+  {
+    "id": 3703,
+    "NameDesign": "奥義！嵐の渦",
+    "Icon": "skill_aoyi_skill_icon_105.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3704,
+    "NameDesign": "奥義！百獣の誓い",
+    "Icon": "skill_aoyi_skill_icon_106.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3705,
+    "NameDesign": "奥義！元素統御",
+    "Icon": "skill_aoyi_skill_icon_107.png"
+  },
+  {
+    "id": 3706,
+    "NameDesign": "奥義！春庭の賛歌",
+    "Icon": "skill_aoyi_skill_icon_108.png"
+  },
+  {
+    "id": 3707,
+    "NameDesign": "奥義！開花する運命",
+    "Icon": "skill_aoyi_skill_icon_109.png"
+  },
+  {
+    "id": 3708,
+    "NameDesign": "奥義！怒涛の追撃",
+    "Icon": "skill_aoyi_skill_icon_110.png"
+  },
+  {
+    "id": 3709,
+    "NameDesign": "奥義！百相乱舞",
+    "Icon": "skill_aoyi_skill_icon_111.png"
+  },
+  {
+    "id": 3710,
+    "NameDesign": "絶技！群れへの擬態",
+    "Icon": "skill_aoyi_skill_icon_112.png"
+  },
+  {
+    "id": 3711,
+    "NameDesign": "絶技！一網打尽",
+    "Icon": "skill_aoyi_skill_icon_113.png"
+  },
+  {
+    "id": 3712,
+    "NameDesign": "絶技！荒野の盟約",
+    "Icon": "skill_aoyi_skill_icon_114.png"
+  },
+  {
+    "id": 3713,
+    "NameDesign": "絶技！宵闇隠れ",
+    "Icon": "skill_aoyi_skill_icon_115.png"
+  },
+  {
+    "id": 3714,
+    "NameDesign": "絶技！破竹の勢い",
+    "Icon": "skill_aoyi_skill_icon_116.png",
+    "maxCharges": 2
+  },
+  {
+    "id": 3893,
+    "NameDesign": "奥義！リムルの姿",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3894,
+    "NameDesign": "奥義！竜威解放",
+    "Icon": "skill_aoyi_skill_icon_102.png"
+  },
+  {
+    "id": 3895,
+    "NameDesign": "奥義！竜威解放",
+    "Icon": "skill_aoyi_skill_icon_102_change.png"
+  },
+  {
+    "id": 3896,
+    "NameDesign": "奥義！リムルの姿",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
+    "id": 3897,
+    "NameDesign": "リムル変身解除",
+    "Icon": "skill_aoyi_skill_icon_101.png"
+  },
+  {
     "id": 3898,
     "NameDesign": "絶技！フロストサイクロン",
     "Icon": "skill_aoyi_skill_icon_099.png",

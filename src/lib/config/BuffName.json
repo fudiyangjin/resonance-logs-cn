@@ -55,6 +55,12 @@
   },
   {
     "Icon": "",
+    "Id": 10107,
+    "NameDesign": "利姆鲁召唤添加buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 1101,
     "NameDesign": "水剑BUFF效果",
     "SpriteFile": null
@@ -715,6 +721,12 @@
   },
   {
     "Icon": "",
+    "Id": 2031012,
+    "NameDesign": "变身史莱姆",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 2031101,
     "NameDesign": "太刀-幸运",
     "SpriteFile": null
@@ -777,6 +789,12 @@
     "Icon": "",
     "Id": 2031111,
     "NameDesign": "吉他-幸运",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2031112,
+    "NameDesign": "变身史莱姆-幸运",
     "SpriteFile": null
   },
   {
@@ -1114,6 +1132,18 @@
     "Id": 2032088,
     "NameDesign": "料理",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2032090,
+    "NameDesign": "力/智/敏",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2032100,
+    "NameDesign": "力/智/敏+治疗强度",
+    "SpriteFile": null
   },
   {
     "Icon": "buff_food_up",
@@ -1796,6 +1826,186 @@
   {
     "Icon": "buff_food_up",
     "Id": 2032383,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032411,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032412,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032413,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032421,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032422,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032423,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032431,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032432,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032433,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032441,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032442,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032443,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032451,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032452,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032453,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032461,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032462,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032463,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032471,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032472,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032473,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032481,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032482,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032483,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032491,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032492,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032493,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032501,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032502,
+    "NameDesign": "料理",
+    "SpriteFile": "buff_food_up_-2204692683451143968.png"
+  },
+  {
+    "Icon": "buff_food_up",
+    "Id": 2032503,
     "NameDesign": "料理",
     "SpriteFile": "buff_food_up_-2204692683451143968.png"
   },
@@ -3210,6 +3420,330 @@
     "SpriteFile": "buff_agentia_up_5235727564720852572.png"
   },
   {
+    "Icon": "buff_agentia_up",
+    "Id": 2033411,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033412,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033413,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033421,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033422,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033423,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033431,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033432,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033433,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033441,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033442,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033443,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033451,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033452,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033453,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033461,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033462,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033463,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033471,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033472,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033473,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033481,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033482,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033483,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033491,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033492,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033493,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033501,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033502,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033503,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033511,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033512,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033513,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033521,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033522,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033523,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033531,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033532,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033533,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033541,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033542,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033543,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033551,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033552,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033553,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033561,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033562,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033563,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033571,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033572,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033573,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033581,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033582,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
+    "Icon": "buff_agentia_up",
+    "Id": 2033583,
+    "NameDesign": "药剂",
+    "SpriteFile": "buff_agentia_up_5235727564720852572.png"
+  },
+  {
     "Icon": "",
     "Id": 20401,
     "NameDesign": "艾露娜向后极限闪避",
@@ -4608,6 +5142,204 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon65",
+    "Id": 2110188,
+    "NameDesign": "魔王利姆鲁！参上",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110189,
+    "NameDesign": "炎光贯流激活",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 2110190,
+    "NameDesign": "魔素共鸣",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110191,
+    "NameDesign": "分身体天生buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110192,
+    "NameDesign": "大招6黑核标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon11",
+    "Id": 2110193,
+    "NameDesign": "派生进度",
+    "SpriteFile": "buff_hideseek_icon11_364131334589324662.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110194,
+    "NameDesign": "暴风龙-主动倒计时",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110195,
+    "NameDesign": "暴风龙-属性轮替控制",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110196,
+    "NameDesign": "维鲁德拉之力·暴击",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110197,
+    "NameDesign": "维鲁德拉之力·急速",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110198,
+    "NameDesign": "维鲁德拉之力·幸运",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110199,
+    "NameDesign": "维鲁德拉之力·精通",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon40",
+    "Id": 2110200,
+    "NameDesign": "维鲁德拉之力·全能",
+    "SpriteFile": "buff_icon40_-7744225558946966884.png"
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110201,
+    "NameDesign": "属性强化",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110202,
+    "NameDesign": "暴风龙-战斗技能替换",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon65",
+    "Id": 2110203,
+    "NameDesign": "利姆鲁·仿形",
+    "SpriteFile": "buff_icon65_-4919578134379371611.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon02",
+    "Id": 2110205,
+    "NameDesign": "思念乐章",
+    "SpriteFile": "buff_hideseek_icon02_2281898910394841277.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110206,
+    "NameDesign": "薇尔达主动-AOE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon12",
+    "Id": 2110207,
+    "NameDesign": "终曲共鸣",
+    "SpriteFile": "buff_icon12_-4091296906905068644.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2110208,
+    "NameDesign": "达雅-领域天生BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110209,
+    "NameDesign": "达雅-领域增益",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110210,
+    "NameDesign": "杰拉德-聚怪旋涡天生BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 2110211,
+    "NameDesign": "风暴的突破口",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_icon95",
+    "Id": 2110212,
+    "NameDesign": "百兽共猎之誓",
+    "SpriteFile": "buff_icon95_8911048358441726081.png"
+  },
+  {
+    "Icon": "buff_icon43",
+    "Id": 2110213,
+    "NameDesign": "万象冠冕",
+    "SpriteFile": "buff_icon43_5829366017797342639.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 2110214,
+    "NameDesign": "群芳合奏",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon144",
+    "Id": 2110215,
+    "NameDesign": "幸运共振",
+    "SpriteFile": "buff_icon144_5273296082802686037.png"
+  },
+  {
+    "Icon": "buff_icon137",
+    "Id": 2110216,
+    "NameDesign": "不留余地",
+    "SpriteFile": "buff_icon137_-2659180069785664283.png"
+  },
+  {
+    "Icon": "buff_icon35",
+    "Id": 2110217,
+    "NameDesign": "幻彩流光",
+    "SpriteFile": "buff_icon35_-2745477810329229779.png"
+  },
+  {
+    "Icon": "buff_icon33",
+    "Id": 2110218,
+    "NameDesign": "乘隙追伤",
+    "SpriteFile": "buff_icon33_7881267815136294621.png"
+  },
+  {
+    "Icon": "buff_icon153",
+    "Id": 2110219,
+    "NameDesign": "超额收益",
+    "SpriteFile": "buff_icon153_4974622711736833835.png"
+  },
+  {
+    "Icon": "talent_passive_icon_sup_meleeconversion",
+    "Id": 2110220,
+    "NameDesign": "安全第一",
+    "SpriteFile": "talent_passive_icon_sup_meleeconversion_5095031411280052604.png"
+  },
+  {
+    "Icon": "buff_icon125",
+    "Id": 2110221,
+    "NameDesign": "伙伴特权",
+    "SpriteFile": "buff_icon125_-2222945160737973152.png"
+  },
+  {
     "Icon": "",
     "Id": 2110301,
     "NameDesign": "职责用雷电食人魔引力",
@@ -4654,6 +5386,36 @@
     "Id": 2110308,
     "NameDesign": "法法菈-职责",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110309,
+    "NameDesign": "杰拉德-主动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110310,
+    "NameDesign": "达雅-主动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2110311,
+    "NameDesign": "炽地狐-宠物天生BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110401,
+    "NameDesign": "蟹蛛",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
+  },
+  {
+    "Icon": "buff_talent_skill_310401",
+    "Id": 2110402,
+    "NameDesign": "鹦鹉-变身",
+    "SpriteFile": "buff_talent_skill_310401_-6588178912796629751.png"
   },
   {
     "Icon": "",
@@ -7014,6 +7776,12 @@
     "SpriteFile": "fahuan565_8858565807237953882.png"
   },
   {
+    "Icon": "buff_icon80",
+    "Id": 2202692,
+    "NameDesign": "鼓舞强化",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
     "Icon": "",
     "Id": 2202700,
     "NameDesign": "花株绽放-花时轮舞",
@@ -8607,6 +9375,12 @@
     "Icon": "",
     "Id": 2205134,
     "NameDesign": "神影螺旋",
+    "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2205135,
+    "NameDesign": "风螺旋增伤-神影螺旋",
     "SpriteFile": "talent_passive_icon_general_dps_windspiral_-2750583510728120713.png"
   },
   {
@@ -10243,6 +11017,12 @@
   },
   {
     "Icon": "",
+    "Id": 2207491,
+    "NameDesign": "万众倾倒-协奏-绝顶万众瞩目",
+    "SpriteFile": "gita1366_-395760613389825022.png"
+  },
+  {
+    "Icon": "",
     "Id": 2207500,
     "NameDesign": "极意万众瞩目-极意万众瞩目·狂音",
     "SpriteFile": "gita1349_-3471932870631011929.png"
@@ -11518,6 +12298,60 @@
     "Id": 2400004,
     "NameDesign": "魔法伤害加成",
     "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400005,
+    "NameDesign": "赛季红武效果_D",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400006,
+    "NameDesign": "赛季红武效果_T",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400007,
+    "NameDesign": "赛季红武效果_N",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "common_icon03",
+    "Id": 2400008,
+    "NameDesign": "赛季红武效果_输出N",
+    "SpriteFile": "common_icon03_8900073195624449876.png"
+  },
+  {
+    "Icon": "",
+    "Id": 2400009,
+    "NameDesign": "武器赛季光环",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400010,
+    "NameDesign": "武器赛季效果-T主效果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400011,
+    "NameDesign": "武器赛季效果-N主效果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400012,
+    "NameDesign": "武器赛季效果-T计数",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 2400013,
+    "NameDesign": "武器赛季效果-N计数",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -15235,8 +16069,284 @@
   },
   {
     "Icon": "",
+    "Id": 3040010,
+    "NameDesign": "套装1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040011,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040020,
+    "NameDesign": "套装2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040021,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040030,
+    "NameDesign": "套装3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040031,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040040,
+    "NameDesign": "套装4",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040041,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040050,
+    "NameDesign": "套装5",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040051,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040060,
+    "NameDesign": "套装6",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040061,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040070,
+    "NameDesign": "套装7",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040071,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040080,
+    "NameDesign": "套装8",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040081,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040090,
+    "NameDesign": "套装9",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040091,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 30401,
     "NameDesign": "蒂娜向前极限闪避",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040100,
+    "NameDesign": "套装10",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040101,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040110,
+    "NameDesign": "套装11",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040120,
+    "NameDesign": "套装12",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040121,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040130,
+    "NameDesign": "套装13",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040131,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040140,
+    "NameDesign": "套装14",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040150,
+    "NameDesign": "套装15",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040151,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040160,
+    "NameDesign": "套装16",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040161,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040170,
+    "NameDesign": "套装17",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040171,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040180,
+    "NameDesign": "套装18",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040190,
+    "NameDesign": "套装19",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040191,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040200,
+    "NameDesign": "套装20",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040210,
+    "NameDesign": "套装21",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040211,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040220,
+    "NameDesign": "套装22",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040221,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040230,
+    "NameDesign": "套装23",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040231,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040240,
+    "NameDesign": "套装24",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040241,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040250,
+    "NameDesign": "套装25",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3040251,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -15799,6 +16909,78 @@
   },
   {
     "Icon": "",
+    "Id": 3050630,
+    "NameDesign": "居合-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050640,
+    "NameDesign": "居合-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050641,
+    "NameDesign": "奥尔维拉天生BUFF-溶解",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050650,
+    "NameDesign": "居合-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050651,
+    "NameDesign": "特殊攻击伤害提高",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050660,
+    "NameDesign": "居合-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050661,
+    "NameDesign": "最终攻击速度+x%",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050670,
+    "NameDesign": "月刃-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050680,
+    "NameDesign": "月刃-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050690,
+    "NameDesign": "月刃-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3050700,
+    "NameDesign": "月刃-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3050701,
+    "NameDesign": "幸运神罚",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
     "Id": 3051010,
     "NameDesign": "青岚G1",
     "SpriteFile": null
@@ -16312,6 +17494,66 @@
     "Id": 3051620,
     "NameDesign": "「长矛贯穿」祈愿伤害+{X}。",
     "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051630,
+    "NameDesign": "重装-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051640,
+    "NameDesign": "重装-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051650,
+    "NameDesign": "重装-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051660,
+    "NameDesign": "重装-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051670,
+    "NameDesign": "空战-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon18",
+    "Id": 3051671,
+    "NameDesign": "幸运翔返",
+    "SpriteFile": "buff_icon18_-7909625903203653417.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3051680,
+    "NameDesign": "空战-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051690,
+    "NameDesign": "空战-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3051700,
+    "NameDesign": "空战-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_add_wind",
+    "Id": 3051701,
+    "NameDesign": "龙卷强化",
+    "SpriteFile": "buff_add_wind_7800918135607765176.png"
   },
   {
     "Icon": "",
@@ -16873,6 +18115,78 @@
   },
   {
     "Icon": "",
+    "Id": 3052630,
+    "NameDesign": "冰矛-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052640,
+    "NameDesign": "冰矛-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052650,
+    "NameDesign": "冰矛-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052660,
+    "NameDesign": "冰矛-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052670,
+    "NameDesign": "射线-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon97",
+    "Id": 3052671,
+    "NameDesign": "激流洞悉",
+    "SpriteFile": "buff_icon97_92270145096694752.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052680,
+    "NameDesign": "射线-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon98",
+    "Id": 3052681,
+    "NameDesign": "寒冰专精",
+    "SpriteFile": "buff_icon98_-7449259241522140017.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3052690,
+    "NameDesign": "射线-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052700,
+    "NameDesign": "射线-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052701,
+    "NameDesign": "召唤一个水龙卷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3052702,
+    "NameDesign": "龙卷爆伤",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3053010,
     "NameDesign": "神射G1",
     "SpriteFile": null
@@ -17379,6 +18693,60 @@
     "Icon": "",
     "Id": 3053621,
     "NameDesign": "「光追箭矢」祈愿伤害+{X}；<br>且暴击伤害始终以{X}进行结算。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053630,
+    "NameDesign": "驭兽-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053640,
+    "NameDesign": "驭兽-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053650,
+    "NameDesign": "驭兽-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053660,
+    "NameDesign": "驭兽-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053670,
+    "NameDesign": "驯鹰-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053680,
+    "NameDesign": "驯鹰-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053690,
+    "NameDesign": "驯鹰-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053700,
+    "NameDesign": "驯鹰-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3053701,
+    "NameDesign": "猎鹰出击标记",
     "SpriteFile": null
   },
   {
@@ -17905,6 +19273,72 @@
   },
   {
     "Icon": "",
+    "Id": 3054630,
+    "NameDesign": "防护-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054640,
+    "NameDesign": "防护-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054650,
+    "NameDesign": "防护-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054651,
+    "NameDesign": "光意",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054660,
+    "NameDesign": "防护-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054670,
+    "NameDesign": "光盾-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054680,
+    "NameDesign": "光盾-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054690,
+    "NameDesign": "光盾-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054700,
+    "NameDesign": "光盾-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054701,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3054702,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 3055010,
     "NameDesign": "巨刃G1",
     "SpriteFile": null
@@ -18417,6 +19851,96 @@
     "Icon": "",
     "Id": 3055620,
     "NameDesign": "「岩弹」祈愿伤害+{X}。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055630,
+    "NameDesign": "岩盾-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055640,
+    "NameDesign": "岩盾-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055650,
+    "NameDesign": "岩盾-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 3055651,
+    "NameDesign": "震慑",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055660,
+    "NameDesign": "岩盾-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055661,
+    "NameDesign": "1层",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_tank_barrier",
+    "Id": 3055662,
+    "NameDesign": "震慑·3层",
+    "SpriteFile": "buff_talent_passive_icon_general_tank_barrier_7729126459572765946.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 3055663,
+    "NameDesign": "震慑·5层",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3055670,
+    "NameDesign": "格挡-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055680,
+    "NameDesign": "格挡-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055690,
+    "NameDesign": "格挡-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055700,
+    "NameDesign": "格挡-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055701,
+    "NameDesign": "岩蚀",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3055702,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -18963,6 +20487,60 @@
     "Icon": "",
     "Id": 3056620,
     "NameDesign": "「自然护盾」护盾强度+{X}。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056630,
+    "NameDesign": "惩击-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056631,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056640,
+    "NameDesign": "惩击-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056650,
+    "NameDesign": "惩击-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056660,
+    "NameDesign": "惩击-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056670,
+    "NameDesign": "愈合-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056680,
+    "NameDesign": "愈合-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056690,
+    "NameDesign": "愈合-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3056700,
+    "NameDesign": "愈合-四件套-2",
     "SpriteFile": null
   },
   {
@@ -19515,6 +21093,84 @@
     "Icon": "",
     "Id": 3057620,
     "NameDesign": "「烈火冲击」祈愿伤害+{X}。",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057630,
+    "NameDesign": "狂音-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057640,
+    "NameDesign": "狂音-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057641,
+    "NameDesign": "额外触发一次烈焰狂想",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057650,
+    "NameDesign": "狂音-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057651,
+    "NameDesign": "狂乱乐章·万众",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "buff_icon19",
+    "Id": 3057652,
+    "NameDesign": "狂乱乐章·安可",
+    "SpriteFile": "buff_icon19_1961513453251932056.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3057660,
+    "NameDesign": "狂音-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057670,
+    "NameDesign": "协奏-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057680,
+    "NameDesign": "协奏-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057690,
+    "NameDesign": "协奏-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057691,
+    "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057700,
+    "NameDesign": "协奏-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3057701,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {
@@ -20307,6 +21963,72 @@
     "Icon": "",
     "Id": 3060620,
     "NameDesign": "",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060630,
+    "NameDesign": "无相-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060640,
+    "NameDesign": "无相-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060650,
+    "NameDesign": "无相-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060660,
+    "NameDesign": "无相-四件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060670,
+    "NameDesign": "赤红-二件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060671,
+    "NameDesign": "延长无尽炎魔持续时间",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060680,
+    "NameDesign": "赤红-四件套-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060690,
+    "NameDesign": "赤红-二件套-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3060691,
+    "NameDesign": "迷狂炎舞持续期间",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon76",
+    "Id": 3060692,
+    "NameDesign": "急速之坠落",
+    "SpriteFile": "buff_icon76_5868701287325723997.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3060700,
+    "NameDesign": "赤红-四件套-2",
     "SpriteFile": null
   },
   {
@@ -21141,6 +22863,126 @@
     "Icon": "",
     "Id": 3210350,
     "NameDesign": "鲨鱼王木桩被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210351,
+    "NameDesign": "薇尔达被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210352,
+    "NameDesign": "阳雷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210353,
+    "NameDesign": "阴雷",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210354,
+    "NameDesign": "遗落的和声",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210355,
+    "NameDesign": "云雀的急奏",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210360,
+    "NameDesign": "达雅被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon121",
+    "Id": 3210361,
+    "NameDesign": "宝藏直觉",
+    "SpriteFile": "buff_icon121_-5584272227414012839.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210370,
+    "NameDesign": "杰拉德被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210371,
+    "NameDesign": "钢铁般的决心",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210380,
+    "NameDesign": "罗特罗亚尼被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210381,
+    "NameDesign": "先祖的猎歌",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210390,
+    "NameDesign": "怒涛触发",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210391,
+    "NameDesign": "元素积蓄",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210400,
+    "NameDesign": "幸运强化",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210410,
+    "NameDesign": "狂怒触发",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon03",
+    "Id": 3210411,
+    "NameDesign": "恶徒气焰",
+    "SpriteFile": "buff_icon03_-2986389424547005470.png"
+  },
+  {
+    "Icon": "",
+    "Id": 3210420,
+    "NameDesign": "全元素伤害强化",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210430,
+    "NameDesign": "S5山贼精英被动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210440,
+    "NameDesign": "非战斗状态下移速",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 3210450,
+    "NameDesign": "共鸣技能伤害+",
     "SpriteFile": null
   },
   {
@@ -24024,6 +25866,12 @@
     "SpriteFile": null
   },
   {
+    "Icon": "buff_icon73",
+    "Id": 55241,
+    "NameDesign": "威慑虚弱",
+    "SpriteFile": "buff_icon73_-1048899459961577240.png"
+  },
+  {
     "Icon": "",
     "Id": 55290,
     "NameDesign": "鸟-体型变大",
@@ -24453,6 +26301,12 @@
     "Icon": "",
     "Id": 55362,
     "NameDesign": "协奏-歌携带BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 55363,
+    "NameDesign": "英勇乐章携带BUFF",
     "SpriteFile": null
   },
   {
@@ -24975,6 +26829,18 @@
     "Icon": "",
     "Id": 6601,
     "NameDesign": "太刀镰恩格满层待触发标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665001,
+    "NameDesign": "6665双子-战前独白保护",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 6665002,
+    "NameDesign": "6665白狼-转身渐隐退场",
     "SpriteFile": null
   },
   {
@@ -26179,6 +28045,24 @@
   },
   {
     "Icon": "",
+    "Id": 683207,
+    "NameDesign": "载具-岚牙加速预表现",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683208,
+    "NameDesign": "载具-通用跳阶段标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683209,
+    "NameDesign": "载具-岚牙加速",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 683210,
     "NameDesign": "载具-小僵尸马疾跑特效",
     "SpriteFile": null
@@ -26187,6 +28071,102 @@
     "Icon": "",
     "Id": 683211,
     "NameDesign": "载具-小僵尸马进阶疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683212,
+    "NameDesign": "载具-暴风龙5人版隐藏乘客01",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683213,
+    "NameDesign": "载具-暴风龙5人版隐藏乘客02",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683214,
+    "NameDesign": "载具-暴风龙5人版隐藏乘客03",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683215,
+    "NameDesign": "载具-暴风龙5人版隐藏乘客04",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683216,
+    "NameDesign": "载具-暴风龙陆地疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683217,
+    "NameDesign": "载具-暴风龙飞行疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683218,
+    "NameDesign": "载具-暴风龙陆地正常跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683219,
+    "NameDesign": "载具-暴风龙跳跃落地特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683220,
+    "NameDesign": "载具-暴风龙起跳特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683221,
+    "NameDesign": "载具-暴风龙切换至飞行姿态",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683222,
+    "NameDesign": "载具-暴风龙盘旋客户端特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683223,
+    "NameDesign": "载具-暴风龙天生buff判断",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683224,
+    "NameDesign": "载具-战车走跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683225,
+    "NameDesign": "载具-战车疾跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683226,
+    "NameDesign": "载具-战车进阶走跑特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683227,
+    "NameDesign": "载具-战车进阶疾跑特效",
     "SpriteFile": null
   },
   {
@@ -26947,6 +28927,30 @@
   },
   {
     "Icon": "",
+    "Id": 683888,
+    "NameDesign": "荣光与远方-虚拟体定位",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 683889,
+    "NameDesign": "荣光与远方-发射子弹",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 683890,
+    "NameDesign": "炮击",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 683891,
+    "NameDesign": "开炮-交互物删除标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 684800,
     "NameDesign": "舞龙舞狮-开启磁吸表现",
     "SpriteFile": null
@@ -27039,6 +29043,12 @@
     "Icon": "",
     "Id": 7000005,
     "NameDesign": "环境特效樱花落叶",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000006,
+    "NameDesign": "环境特效黄色落叶",
     "SpriteFile": null
   },
   {
@@ -27297,6 +29307,12 @@
     "Icon": "",
     "Id": 7000124,
     "NameDesign": "坐骑溶解出现（快速）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 7000125,
+    "NameDesign": "载具溶解出现（不包含主角）",
     "SpriteFile": null
   },
   {
@@ -28975,6 +30991,12 @@
   },
   {
     "Icon": "",
+    "Id": 7003201,
+    "NameDesign": "宠物史莱姆移动脚尘",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 701,
     "NameDesign": "法杖水剑计数BUFF",
     "SpriteFile": null
@@ -30400,6 +32422,78 @@
     "Id": 705105,
     "NameDesign": "威慑怒吼",
     "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "",
+    "Id": 705106,
+    "NameDesign": "S5精英肉山召唤落石",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705107,
+    "NameDesign": "S5肉山首领召唤地火",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705108,
+    "NameDesign": "S5精英鸟召唤地面陷阱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705109,
+    "NameDesign": "S5鸟首领护盾",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705110,
+    "NameDesign": "S5精英地狐唤火",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705111,
+    "NameDesign": "S5地狐首领召唤落石",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705112,
+    "NameDesign": "S5蟹蛛首领地刺召唤",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705113,
+    "NameDesign": "S5布雷泽首领暗钉召唤",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705114,
+    "NameDesign": "S5地狐首领aoe",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705115,
+    "NameDesign": "S5布雷泽虚拟体标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705116,
+    "NameDesign": "S5布雷泽虚拟体引爆",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 705117,
+    "NameDesign": "S5地狐召唤小怪标记buff",
+    "SpriteFile": null
   },
   {
     "Icon": "",
@@ -41730,6 +43824,78 @@
     "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
   },
   {
+    "Icon": "buff_icon77",
+    "Id": 833601,
+    "NameDesign": "软弹弹问答参赛资格",
+    "SpriteFile": "buff_icon77_-6801519758328782697.png"
+  },
+  {
+    "Icon": "",
+    "Id": 833602,
+    "NameDesign": "主城-软弹弹问答-选项地板",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833603,
+    "NameDesign": "主城-软弹弹问答-A对B错",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833604,
+    "NameDesign": "主城-软弹弹问答-A错B对",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833605,
+    "NameDesign": "主城-软弹弹问答-报名时地板",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833606,
+    "NameDesign": "主城-软弹弹问答-转场屏幕效果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833607,
+    "NameDesign": "主城-软弹弹问答-选择正确计数（用于成就）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833608,
+    "NameDesign": "主城-软弹弹问答-踩中选项地板表现",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833609,
+    "NameDesign": "主城-软弹弹问答-玩家踩中A标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833610,
+    "NameDesign": "主城-软弹弹问答-玩家踩中B标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833611,
+    "NameDesign": "主城-软弹弹问答-选A玩家回答正确",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 833612,
+    "NameDesign": "主城-软弹弹问答-选B玩家回答正确",
+    "SpriteFile": null
+  },
+  {
     "Icon": "buff_icon40",
     "Id": 835000,
     "NameDesign": "变身",
@@ -43675,6 +45841,546 @@
   },
   {
     "Icon": "",
+    "Id": 842501,
+    "NameDesign": "AddSkill N 氧气",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842502,
+    "NameDesign": "氧气管理Buff【已废弃】",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842503,
+    "NameDesign": "OxygenLayerManager",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842504,
+    "NameDesign": "OxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842505,
+    "NameDesign": "AddOxygenCount",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842511,
+    "NameDesign": "AddSkill T 领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842512,
+    "NameDesign": "净化领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842513,
+    "NameDesign": "停止领域内玩家正在释放的技能",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842514,
+    "NameDesign": "销毁净化领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842519,
+    "NameDesign": "神圣壁垒领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842521,
+    "NameDesign": "虚雾核心永久Buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842522,
+    "NameDesign": "OxygenConsumeOrDamage",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 842523,
+    "NameDesign": "虚雾侵染",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_red_heal",
+    "Id": 842524,
+    "NameDesign": "虚蚀重伤",
+    "SpriteFile": "buff_red_heal_8598422908290767674.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842529,
+    "NameDesign": "ReduceSkillCD",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_red_def",
+    "Id": 842531,
+    "NameDesign": "易伤",
+    "SpriteFile": "buff_red_def_2516734868688990745.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 842532,
+    "NameDesign": "虚弱",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842538,
+    "NameDesign": "触发器【Skill转阶段用】：BreakSkillAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842539,
+    "NameDesign": "触发器【Skill转阶段用】：Boss易伤_吞噬到了净化领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 842541,
+    "NameDesign": "吞噬强化",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842542,
+    "NameDesign": "标志位：强化子弹",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842543,
+    "NameDesign": "移除强化子弹",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 842544,
+    "NameDesign": "伤害强化",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 842545,
+    "NameDesign": "防御强化",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842549,
+    "NameDesign": "触发器【AI释放技能用】：CanUseAtomic",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842551,
+    "NameDesign": "CheckSelf2FieldDistance",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842560,
+    "NameDesign": "虚雾核心刷新管理器",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842561,
+    "NameDesign": "1号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842562,
+    "NameDesign": "2号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842563,
+    "NameDesign": "3号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842564,
+    "NameDesign": "4号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842565,
+    "NameDesign": "5号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842566,
+    "NameDesign": "6号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842567,
+    "NameDesign": "7号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842568,
+    "NameDesign": "8号虚雾核心Spawner",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842569,
+    "NameDesign": "标志位：CoreSpawnPoint",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842570,
+    "NameDesign": "标志位：EnableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842571,
+    "NameDesign": "标志位：DisableSP",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842578,
+    "NameDesign": "标志位：DisableRoundAttackPlayerByCore",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842579,
+    "NameDesign": "残响",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_icon71",
+    "Id": 842580,
+    "NameDesign": "原子斩倒计时",
+    "SpriteFile": "buff_icon71_-6952099111454679120.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842581,
+    "NameDesign": "战场管理器",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_rimuru_core",
+    "Id": 842582,
+    "NameDesign": "免疫虚雾核心锁定",
+    "SpriteFile": "buff_rimuru_core_-2562824819344726502.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842583,
+    "NameDesign": "虚雾核心锁定目标（真正的锁定）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_35",
+    "Id": 842584,
+    "NameDesign": "虚雾标记",
+    "SpriteFile": "debuff_icon_35_-8679347346444706947.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 842585,
+    "NameDesign": "虚雾爆发",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842586,
+    "NameDesign": "触发器【Skill用】虚雾标记添加检测",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 842587,
+    "NameDesign": "虚雾凝聚",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842588,
+    "NameDesign": "标志位：虚雾球预兆",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842589,
+    "NameDesign": "标志位：虚雾球",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842601,
+    "NameDesign": "标志位：虚雾残痕Boss",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842602,
+    "NameDesign": "标志位：净化导弹命中次数-1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842603,
+    "NameDesign": "标志位：净化导弹命中次数-2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon80",
+    "Id": 842604,
+    "NameDesign": "琉璃泡之守",
+    "SpriteFile": "buff_icon80_-1939139472132166911.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842605,
+    "NameDesign": "标志位：玩家正在维持净化领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842606,
+    "NameDesign": "标志位：净化领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842607,
+    "NameDesign": "标志位：吞噬激光",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842610,
+    "NameDesign": "召唤物切换材质",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842611,
+    "NameDesign": "Boss锁定的目标核心",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842612,
+    "NameDesign": "标志位：召唤物锁定的目标虚拟体",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842613,
+    "NameDesign": "标志位：Boss锁定的玩家【狂暴丹佛分摊点名】",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842614,
+    "NameDesign": "标志位：Boss锁定的玩家_1号目标",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842615,
+    "NameDesign": "标志位：Boss锁定的玩家_2号目标",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842616,
+    "NameDesign": "标志位：Boss锁定的玩家_3号目标",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842617,
+    "NameDesign": "标志位：Boss锁定的玩家_4号目标",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842618,
+    "NameDesign": "标志位：虚雾核心锁定的玩家【核心死亡后的分摊点名】",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842651,
+    "NameDesign": "标志位：场地中心虚拟体",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842661,
+    "NameDesign": "标志位：雷罚领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842662,
+    "NameDesign": "标志位：雷罚领域结束",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842663,
+    "NameDesign": "标志位：雷罚目标",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842664,
+    "NameDesign": "标志位：天基领域",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842665,
+    "NameDesign": "标志位：天基领域结束",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842666,
+    "NameDesign": "标志位：天基激光目标【玩家】",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842667,
+    "NameDesign": "标志位：天基激光目标【虚雾核心附近随机位置】",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842671,
+    "NameDesign": "标志位：Boss在主线本中（13040场景）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842681,
+    "NameDesign": "CreateBullet",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842682,
+    "NameDesign": "CreateMonster",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842687,
+    "NameDesign": "LinkAPByBuffAdded",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842688,
+    "NameDesign": "Boss无敌",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842689,
+    "NameDesign": "RemoveSkill",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon04",
+    "Id": 842690,
+    "NameDesign": "测试：免死|禁原子斩",
+    "SpriteFile": "buff_hideseek_icon04_687387163055640996.png"
+  },
+  {
+    "Icon": "",
+    "Id": 842691,
+    "NameDesign": "职业标志位：T",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842692,
+    "NameDesign": "职业标志位：N",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842693,
+    "NameDesign": "职业标志位：DPS",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842694,
+    "NameDesign": "语音标志位：禁止触发战场语音",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842695,
+    "NameDesign": "召唤物出场",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842696,
+    "NameDesign": "召唤物退场",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842697,
+    "NameDesign": "召唤物永久无敌BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842698,
+    "NameDesign": "KillSelf",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 842699,
+    "NameDesign": "CheckProfession",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 850001,
     "NameDesign": "追逐战_跳",
     "SpriteFile": null
@@ -43731,6 +46437,12 @@
     "Icon": "",
     "Id": 850011,
     "NameDesign": "新手-潜水服",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 850012,
+    "NameDesign": "单人剧情副本通用保护buff",
     "SpriteFile": null
   },
   {
@@ -45585,6 +48297,1230 @@
     "Icon": "",
     "Id": 852411,
     "NameDesign": "倒地状态",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_15",
+    "Id": 852500,
+    "NameDesign": "星元紊乱",
+    "SpriteFile": "debuff_icon_15_3206684648307170155.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852501,
+    "NameDesign": "魔力狂暴形态（鹰）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852502,
+    "NameDesign": "通用无敌",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852503,
+    "NameDesign": "异化羽毛",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852504,
+    "NameDesign": "魔力雄鹰死刑点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852505,
+    "NameDesign": "通用天生免疫硬直",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852506,
+    "NameDesign": "魔力雄鹰半场召唤阵（棕色）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852507,
+    "NameDesign": "通用BK时删除狂暴",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852508,
+    "NameDesign": "通用锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852509,
+    "NameDesign": "魔力狂暴形态（蜘蛛）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852510,
+    "NameDesign": "魔力蜘蛛激光III正向点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852511,
+    "NameDesign": "魔力蜘蛛激光III反向点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852512,
+    "NameDesign": "魔力蜘蛛激光III紫色正向点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852513,
+    "NameDesign": "魔力蜘蛛激光III紫色反向点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852514,
+    "NameDesign": "异化丝线",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852515,
+    "NameDesign": "魔力狂暴形态（蜥蜴）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852516,
+    "NameDesign": "魔力巨蜥连线用标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852517,
+    "NameDesign": "魔力巨蜥狂暴转阶段前锁血",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852518,
+    "NameDesign": "魔力巨蜥圆形AOE点名（8秒判定）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852519,
+    "NameDesign": "魔力爆破",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852520,
+    "NameDesign": "魔力巨蜥自疗BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852521,
+    "NameDesign": "魔力巨蜥死刑点名",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852522,
+    "NameDesign": "魔力生物复活特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852523,
+    "NameDesign": "魔力巨蜥狂暴转阶段超级复活回血",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852524,
+    "NameDesign": "魔力巨蜥转阶段锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852525,
+    "NameDesign": "复活的魔力蜘蛛判断放哪个技能用BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852526,
+    "NameDesign": "复活的魔力巨蜥点名圆形AOE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852527,
+    "NameDesign": "复活的魔力雄鹰自动释放飞羽",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852528,
+    "NameDesign": "复活的魔力蜘蛛自动释放激光",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852529,
+    "NameDesign": "实验型卷心菜爆裂者特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852530,
+    "NameDesign": "卷心菜究极爆裂者追踪圈点名标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852531,
+    "NameDesign": "卷心菜究极爆裂者简单点名圆形AOE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852532,
+    "NameDesign": "卷心菜究极爆裂者转场技能无敌加锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852533,
+    "NameDesign": "卷心菜究极爆裂者点名召唤包围子弹",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852534,
+    "NameDesign": "被召唤的卷心菜爆裂者自动释放技能",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852535,
+    "NameDesign": "卷心菜究极爆裂者转场后标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852536,
+    "NameDesign": "卷心菜闪电",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852537,
+    "NameDesign": "姆克喽啰自动释放冲锋（自带无敌）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852538,
+    "NameDesign": "姆克喽啰自动释放从天而降AOE",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852539,
+    "NameDesign": "姆克指挥官远程打击虚拟体标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852540,
+    "NameDesign": "自身位置召唤姆克指挥官远程打击虚拟体",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852541,
+    "NameDesign": "姆克指挥官转场技能无敌加锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852542,
+    "NameDesign": "姆克喽啰自动释放加速冲锋（自带无敌）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852543,
+    "NameDesign": "姆克喽啰自动释放从天而降AOE加速版",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852544,
+    "NameDesign": "通用场中标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_baoji",
+    "Id": 852545,
+    "NameDesign": "姆克撕裂",
+    "SpriteFile": "buff_agentia_baoji_-289771636828810892.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852546,
+    "NameDesign": "哥布林冰火巫师冰属性形态",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852547,
+    "NameDesign": "哥布林冰火巫师火属性形态",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852548,
+    "NameDesign": "冰火哥布林巫师转场技能无敌加锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852549,
+    "NameDesign": "冰火哥布林巫师33秒转场冰环特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 852550,
+    "NameDesign": "眩晕",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852551,
+    "NameDesign": "反幻想材质",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852552,
+    "NameDesign": "反幻想山脊之牙玩家位置召唤地刺",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852553,
+    "NameDesign": "通用场边标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852554,
+    "NameDesign": "反幻想山脊之牙转场技能无敌加锁BK",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852555,
+    "NameDesign": "回想体岩盾跳跃打击预警虚拟体点名标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852556,
+    "NameDesign": "反幻想山脊之牙分身释放地火",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852557,
+    "NameDesign": "回想体岩盾自动释放技能（转场用）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852558,
+    "NameDesign": "回想体岩盾自动释放技能（二阶段召唤用）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852559,
+    "NameDesign": "暴风龙点名固定龙卷风",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852560,
+    "NameDesign": "暴风龙分身溶解出现",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852561,
+    "NameDesign": "暴风龙分身外发光材质",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852562,
+    "NameDesign": "暴风龙溶解隐身表现（1秒）（持续）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852563,
+    "NameDesign": "暴风龙溶解现身表现（1秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852564,
+    "NameDesign": "暴风龙腾空十字冲无敌加锁BK（14秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852565,
+    "NameDesign": "暴风龙死刑点名（4秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852566,
+    "NameDesign": "暴风龙分身自动释放冲锋（自带无敌）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852567,
+    "NameDesign": "暴风龙龙爪灭击分身半隐型材质",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852568,
+    "NameDesign": "暴风龙分身自动释放龙爪灭击（自带无敌）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852569,
+    "NameDesign": "暴风龙点名追踪雷云",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852570,
+    "NameDesign": "暴风龙转场技能外发光材质",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852571,
+    "NameDesign": "暴风龙第一次转场无敌加锁BK（37秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852572,
+    "NameDesign": "暴风龙召唤背后分身释放龙爪灭击",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852573,
+    "NameDesign": "暴风龙腾空连续回旋尾无敌加锁BK（18秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852574,
+    "NameDesign": "暴风龙回旋尾分身溶解现身表现（5.55秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852575,
+    "NameDesign": "暴风龙分身自动释放回旋尾（自带无敌）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852576,
+    "NameDesign": "自身位置召唤暴风龙回旋尾分身",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852577,
+    "NameDesign": "暴风龙检测技能形式用",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852578,
+    "NameDesign": "暴风龙转场大龙卷风引力（25秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852579,
+    "NameDesign": "测试用免疫星元紊乱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852580,
+    "NameDesign": "山脊之牙分身引力（3秒）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852581,
+    "NameDesign": "反幻想山脊之牙分身释放引力砸地",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852582,
+    "NameDesign": "暴风龙点名黑闪电AOE（6秒生效）（半径10）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852583,
+    "NameDesign": "暴风龙点名黑闪电赋予debuff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852584,
+    "NameDesign": "暴风龙固定龙卷风标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852585,
+    "NameDesign": "岩石突刺Lv1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852586,
+    "NameDesign": "岩石突刺Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852587,
+    "NameDesign": "岩石突刺Lv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852588,
+    "NameDesign": "寒冰之枪Lv1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852589,
+    "NameDesign": "寒冰之枪Lv2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852590,
+    "NameDesign": "寒冰之枪Lv3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852591,
+    "NameDesign": "卷心菜大集结ⅠLv1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852592,
+    "NameDesign": "卷心菜大集结ⅠLv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852593,
+    "NameDesign": "卷心菜大集结ⅠLv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852594,
+    "NameDesign": "力量封禁",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "buff_talent_skill_330301",
+    "Id": 852595,
+    "NameDesign": "力量封禁",
+    "SpriteFile": "buff_talent_skill_330301_1685661307899942034.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852596,
+    "NameDesign": "首领战7分钟狂暴初始标记加词缀效果",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852597,
+    "NameDesign": "暴风龙9分钟狂暴初始标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852598,
+    "NameDesign": "转生位阶",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852599,
+    "NameDesign": "进本后给玩家添加转生位阶增伤",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 852600,
+    "NameDesign": "重振旗鼓",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852601,
+    "NameDesign": "史莱姆联动周本交互提示",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852602,
+    "NameDesign": "被击中后暂时免疫星元紊乱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852603,
+    "NameDesign": "暴风龙一仇标记（点名排除用）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852604,
+    "NameDesign": "五人本道中装置获得净化BUFF技能",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852605,
+    "NameDesign": "五人本道中装置触发BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852606,
+    "NameDesign": "恢复血量清理CD（立刻生效）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852700,
+    "NameDesign": "不屈之墙Lv1",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852701,
+    "NameDesign": "不屈之墙Lv2",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_icon133",
+    "Id": 852702,
+    "NameDesign": "不屈之墙Lv3",
+    "SpriteFile": "buff_icon133_5709805530361415107.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852703,
+    "NameDesign": "霸者的咆哮Lv1",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852704,
+    "NameDesign": "霸者的咆哮Lv2",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon06",
+    "Id": 852705,
+    "NameDesign": "霸者的咆哮Lv3",
+    "SpriteFile": "buff_hideseek_icon06_-8601781220436682847.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852706,
+    "NameDesign": "霸者的咆哮",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852707,
+    "NameDesign": "生命结界Lv1",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852708,
+    "NameDesign": "生命结界Lv2",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "talent_skill_340401",
+    "Id": 852709,
+    "NameDesign": "生命结界Lv3",
+    "SpriteFile": "talent_skill_340401_1771423124925851572.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852710,
+    "NameDesign": "超速再生Lv1",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852711,
+    "NameDesign": "超速再生Lv2",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852712,
+    "NameDesign": "超速再生Lv3",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852713,
+    "NameDesign": "战略性大撤退Lv1",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852714,
+    "NameDesign": "战略性大撤退Lv2",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon10",
+    "Id": 852715,
+    "NameDesign": "战略性大撤退Lv3",
+    "SpriteFile": "buff_hideseek_icon10_-7486613635942760403.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852716,
+    "NameDesign": "魔力护盾lv1",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852717,
+    "NameDesign": "魔力护盾lv2",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon27",
+    "Id": 852718,
+    "NameDesign": "魔力护盾lv3",
+    "SpriteFile": "buff_icon27_4136565520884882712.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852719,
+    "NameDesign": "治愈领域Lv1",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852720,
+    "NameDesign": "治愈领域Lv2",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_icon41",
+    "Id": 852721,
+    "NameDesign": "治愈领域Lv3",
+    "SpriteFile": "buff_icon41_8274273286914541395.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852722,
+    "NameDesign": "绝对防御屏障Lv1",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852723,
+    "NameDesign": "绝对防御屏障Lv2",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852724,
+    "NameDesign": "绝对防御屏障Lv3",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon03",
+    "Id": 852725,
+    "NameDesign": "绝对防御屏障",
+    "SpriteFile": "buff_hideseek_icon03_-90999863635270254.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852727,
+    "NameDesign": "潜能解放lv1",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852728,
+    "NameDesign": "潜能解放lv2",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "debuff_icon_82",
+    "Id": 852729,
+    "NameDesign": "潜能解放lv3",
+    "SpriteFile": "debuff_icon_82_1699839054759637499.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852730,
+    "NameDesign": "潜能释放Lv1",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852731,
+    "NameDesign": "潜能释放Lv2",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 852732,
+    "NameDesign": "潜能释放Lv3",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852733,
+    "NameDesign": "幻影加速Lv1",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852734,
+    "NameDesign": "幻影加速Lv2",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_icon123",
+    "Id": 852735,
+    "NameDesign": "幻影加速Lv3",
+    "SpriteFile": "buff_icon123_-1760136086545391503.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852736,
+    "NameDesign": "毒物弥散Lv1",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852737,
+    "NameDesign": "毒物弥散Lv2",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852738,
+    "NameDesign": "毒物弥散Lv3",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 852739,
+    "NameDesign": "中毒",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852740,
+    "NameDesign": "闪电爆裂Lv1",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852741,
+    "NameDesign": "闪电爆裂Lv2",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852742,
+    "NameDesign": "闪电爆裂Lv3",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 852743,
+    "NameDesign": "闪电爆裂",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852744,
+    "NameDesign": "生命燃烧奥义Lv1",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852745,
+    "NameDesign": "生命燃烧奥义Lv2",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_ruthless",
+    "Id": 852746,
+    "NameDesign": "生命燃烧奥义Lv3",
+    "SpriteFile": "buff_passive_icon_general_dps_ruthless_931635612175330511.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852747,
+    "NameDesign": "反击Lv1",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852748,
+    "NameDesign": "生命之火-吸引周围的怪物至身边，随后对自身周围造成基于自己当前生命值的火焰伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852749,
+    "NameDesign": "砂岩冲击Lv1",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852750,
+    "NameDesign": "火焰连射-在自身周围召唤火球炮台，持续10s，持续期间每次使用平A，炮台都会协同向前发射火球子弹（不跟踪），造成基于智力数值的伤害 赋予自己本体2min伤害大幅降低幸运效果大幅降低的debuff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852751,
+    "NameDesign": "寒冰炮击Lv1",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852752,
+    "NameDesign": "寒冰炮击Lv2",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_img_icon",
+    "Id": 852753,
+    "NameDesign": "寒冰炮击Lv3",
+    "SpriteFile": "buff_abnormal_img_icon_-4255774442911386695.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_02",
+    "Id": 852754,
+    "NameDesign": "能力损耗",
+    "SpriteFile": "buff_abnormal_icon_02_-6301183379485455628.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852755,
+    "NameDesign": "卷心菜大集结II-召唤法球攻击敌人的同时，在自身身边的所有玩家处同时召唤法球攻击敌人（跟踪）（伤害远低于上面两个，输出奶用），造成基于幸运数值的伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852756,
+    "NameDesign": "卷心菜大集结II-队友召唤法球",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852757,
+    "NameDesign": "冰之枪-不断在自身身后凝聚出冰枪向前射击（不跟踪），射速越来越快，但是一旦受到伤害就会被打断，持续10s，伤害基于急速数值",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852758,
+    "NameDesign": "冰之枪-发射冰枪",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852759,
+    "NameDesign": "卷心菜大集结I-在自己头顶连续凝聚多个追踪法球攻击目标，成功命中后，35秒内再次连续使用，法球数量会越来越多（死亡或切场景或断连都会重新计数），伤害基于幸运数值",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852760,
+    "NameDesign": "锁定攻击-和目标持续连线30s，对目标持续造成伤害（伤害会越来越高），但如果距离目标太远则会扯断连线，伤害基于精通数值",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852761,
+    "NameDesign": "专注横扫-1秒内不能移动（可以释放技能），同时对前方小范围持续挥砍造成伤害，伤害基于暴击数值",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_38",
+    "Id": 852762,
+    "NameDesign": "禁止移动",
+    "SpriteFile": "debuff_icon_38_-2226594174090587312.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852763,
+    "NameDesign": "火焰连射-监听普攻",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon126",
+    "Id": 852764,
+    "NameDesign": "生命结界",
+    "SpriteFile": "buff_icon126_-9054388213768188710.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852765,
+    "NameDesign": "增加50%治疗量",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852766,
+    "NameDesign": "引力",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852767,
+    "NameDesign": "无限体力Lv1",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "talent_passive_icon_general_sup_grassarea",
+    "Id": 852768,
+    "NameDesign": "无限体力Lv2",
+    "SpriteFile": "talent_passive_icon_general_sup_grassarea_-2699280676978229692.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_general_sup_grassarea",
+    "Id": 852769,
+    "NameDesign": "无限体力Lv3",
+    "SpriteFile": "buff_talent_passive_icon_general_sup_grassarea_7591341318168797611.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852770,
+    "NameDesign": "无限体力Lv1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852771,
+    "NameDesign": "无限体力Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852772,
+    "NameDesign": "无限体力Lv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852773,
+    "NameDesign": "闪电连射Lv1",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852774,
+    "NameDesign": "闪电连射Lv2",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "buff_icon04",
+    "Id": 852775,
+    "NameDesign": "闪电连射Lv3",
+    "SpriteFile": "buff_icon04_-3175377250862823353.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852776,
+    "NameDesign": "锁定攻击用特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852777,
+    "NameDesign": "坚韧意志Lv1",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852778,
+    "NameDesign": "坚韧意志Lv2",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_tank_unrelent",
+    "Id": 852779,
+    "NameDesign": "坚韧意志Lv3",
+    "SpriteFile": "buff_passive_icon_general_tank_unrelent_-6182961673509941929.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852780,
+    "NameDesign": "战略性大撤退Lv1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852781,
+    "NameDesign": "战略性大撤退Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852782,
+    "NameDesign": "战略性大撤退Lv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852783,
+    "NameDesign": "超级净化Lv1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852784,
+    "NameDesign": "超级净化Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852785,
+    "NameDesign": "超级净化Lv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852786,
+    "NameDesign": "反击Lv2",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_sup_inspireex",
+    "Id": 852787,
+    "NameDesign": "反击Lv3",
+    "SpriteFile": "buff_passive_icon_general_sup_inspireex_-9035923422152792910.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852788,
+    "NameDesign": "生命之火-吸引周围的怪物至身边，随后对自身周围造成基于自己当前生命值的火焰伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852789,
+    "NameDesign": "生命之火-吸引周围的怪物至身边，随后对自身周围造成基于自己当前生命值的火焰伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852790,
+    "NameDesign": "砂岩冲击Lv2",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "buff_passive_icon_general_dps_sharpspeed",
+    "Id": 852791,
+    "NameDesign": "砂岩冲击Lv3",
+    "SpriteFile": "buff_passive_icon_general_dps_sharpspeed_-871888983606566917.png"
+  },
+  {
+    "Icon": "",
+    "Id": 852792,
+    "NameDesign": "卷心菜大集结IILv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852793,
+    "NameDesign": "卷心菜大集结IILv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852794,
+    "NameDesign": "（废弃）卷心菜大集结II-队友召唤法球Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852795,
+    "NameDesign": "（废弃）卷心菜大集结II-队友召唤法球Lv3",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852796,
+    "NameDesign": "专注横扫Lv2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 852797,
+    "NameDesign": "专注横扫Lv3",
     "SpriteFile": null
   },
   {
@@ -59293,8 +63229,680 @@
   },
   {
     "Icon": "",
+    "Id": 885021,
+    "NameDesign": "跟踪箭雨标记buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885022,
+    "NameDesign": "头顶点名箭头特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885023,
+    "NameDesign": "连线 加防御buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885025,
+    "NameDesign": "眩晕",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885026,
+    "NameDesign": "小怪治疗buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885027,
+    "NameDesign": "剧毒",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "buff_agentia_down",
+    "Id": 885028,
+    "NameDesign": "易伤",
+    "SpriteFile": "buff_agentia_down_4649586770840893218.png"
+  },
+  {
+    "Icon": "debuff_icon_20",
+    "Id": 885029,
+    "NameDesign": "眩晕预警",
+    "SpriteFile": "debuff_icon_20_3157023957711429111.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885030,
+    "NameDesign": "眩晕",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885031,
+    "NameDesign": "蛮血威压",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "debuff_icon_31",
+    "Id": 885032,
+    "NameDesign": "裂风之殇",
+    "SpriteFile": "debuff_icon_31_-5143461584332263965.png"
+  },
+  {
+    "Icon": "debuff_icon_17",
+    "Id": 885033,
+    "NameDesign": "强制眩晕",
+    "SpriteFile": "debuff_icon_17_-4998991083182462306.png"
+  },
+  {
+    "Icon": "buff_icon_wind",
+    "Id": 885034,
+    "NameDesign": "风暴将至",
+    "SpriteFile": "buff_icon_wind_-889979784163162446.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885035,
+    "NameDesign": "龙卷风初始buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885036,
+    "NameDesign": "龙卷风死亡",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_icon104",
+    "Id": 885038,
+    "NameDesign": "决战 内卡利连线buff",
+    "SpriteFile": "buff_icon104_4488813224415973323.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885039,
+    "NameDesign": "锋芒共鸣",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885040,
+    "NameDesign": "协律共鸣",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885041,
+    "NameDesign": "决战时刻",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon63",
+    "Id": 885042,
+    "NameDesign": "决战时刻",
+    "SpriteFile": "buff_icon63_-5490064174354652907.png"
+  },
+  {
+    "Icon": "buff_talent_passive_icon_tank_ridicule02",
+    "Id": 885043,
+    "NameDesign": "决战护盾",
+    "SpriteFile": "buff_talent_passive_icon_tank_ridicule02_307613028450863788.png"
+  },
+  {
+    "Icon": "buff_red_hp",
+    "Id": 885044,
+    "NameDesign": "流血",
+    "SpriteFile": "buff_red_hp_7631201784644749282.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885045,
+    "NameDesign": "大锤用，根据流血层数增加造成的伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885046,
+    "NameDesign": "内卡利战法！",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885047,
+    "NameDesign": "伤害提升",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "buff_icon32",
+    "Id": 885048,
+    "NameDesign": "加攻击",
+    "SpriteFile": "buff_icon32_-3760242296978710012.png"
+  },
+  {
+    "Icon": "debuff_icon_78",
+    "Id": 885049,
+    "NameDesign": "受到治疗量减少",
+    "SpriteFile": "debuff_icon_78_-6308488881815370417.png"
+  },
+  {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 885050,
+    "NameDesign": "造成伤害后增加敌人的冷却时间",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885051,
+    "NameDesign": "增加冷却时间",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885052,
+    "NameDesign": "音律点名标记表现",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_hideseek_icon12",
+    "Id": 885053,
+    "NameDesign": "四季的礼赞·绿",
+    "SpriteFile": "buff_hideseek_icon12_-2385457419463855088.png"
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885054,
+    "NameDesign": "黯影的诘问·紫",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885055,
+    "NameDesign": "P2 内卡利插剑检测buff 和技能挂钩",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_red_icon_03",
+    "Id": 885056,
+    "NameDesign": "流血",
+    "SpriteFile": "buff_abnormal_red_icon_03_-6411525200381862591.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885057,
+    "NameDesign": "精英加分buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885058,
+    "NameDesign": "超精英加分buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885059,
+    "NameDesign": "BOSS死亡检测buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885060,
+    "NameDesign": "奎宁减伤BUFF",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885061,
+    "NameDesign": "追踪祭坛",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885062,
+    "NameDesign": "决战锁定位置buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885063,
+    "NameDesign": "决战集合点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885064,
+    "NameDesign": "集合光柱",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885065,
+    "NameDesign": "P1转P2专用，台风点名记录buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885066,
+    "NameDesign": "P2内卡利位置",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885067,
+    "NameDesign": "P2P3奎宁位置",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885068,
+    "NameDesign": "BOSS不准移动",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885069,
+    "NameDesign": "P2冲击波点名1",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885070,
+    "NameDesign": "P2冲击波点名2",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885071,
+    "NameDesign": "有他才能普攻",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885072,
+    "NameDesign": "增益交互物",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885073,
+    "NameDesign": "减益交互物",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885074,
+    "NameDesign": "P2奎宁瞬移位置标记buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885075,
+    "NameDesign": "奎宁识别buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885076,
+    "NameDesign": "减益生成物爆炸",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885077,
+    "NameDesign": "卡尼曼-战士祭坛",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885078,
+    "NameDesign": "卡尼曼-刺客传送点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885079,
+    "NameDesign": "卡尼曼-祖灵传送点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885080,
+    "NameDesign": "飓风预警框",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885081,
+    "NameDesign": "杀死飓风",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885082,
+    "NameDesign": "飓风自杀",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885083,
+    "NameDesign": "冲击波瞄准",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885084,
+    "NameDesign": "副本传送阵",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885085,
+    "NameDesign": "传送激活特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885086,
+    "NameDesign": "卡尼曼-战士传送点",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885087,
+    "NameDesign": "卡尼曼-刺客祭坛",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885088,
+    "NameDesign": "卡尼曼-祖灵祭坛",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885089,
+    "NameDesign": "战士大精英标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885090,
+    "NameDesign": "刺客大精英标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885091,
+    "NameDesign": "祖灵大精英标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885092,
+    "NameDesign": "移除奎宁站桩",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885093,
+    "NameDesign": "胜利buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885094,
+    "NameDesign": "辅助法师标记buff 不相互加",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885095,
+    "NameDesign": "停止AI",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885096,
+    "NameDesign": "免疫硬直",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885097,
+    "NameDesign": "P2锁韧性条",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885098,
+    "NameDesign": "P3锁韧性条",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885099,
+    "NameDesign": "自动销毁添加追踪buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885101,
+    "NameDesign": "分摊预警（圆）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885102,
+    "NameDesign": "召唤残影",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885103,
+    "NameDesign": "梦灵分控（dng）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885104,
+    "NameDesign": "梦灵主控（dng）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885105,
+    "NameDesign": "乌鲁娜主控（dng）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885106,
+    "NameDesign": "囚梦",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885107,
+    "NameDesign": "光爪印",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885108,
+    "NameDesign": "暗爪印",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885109,
+    "NameDesign": "光撕裂",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885110,
+    "NameDesign": "暗撕裂",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885111,
+    "NameDesign": "光爪特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885112,
+    "NameDesign": "暗爪特效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885113,
+    "NameDesign": "召唤法球",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885114,
+    "NameDesign": "魔月主控",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885115,
+    "NameDesign": "魔法光球",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "buff_icon10",
+    "Id": 885116,
+    "NameDesign": "光爪印",
+    "SpriteFile": "buff_icon10_-7088579813939069924.png"
+  },
+  {
+    "Icon": "buff_icon21",
+    "Id": 885117,
+    "NameDesign": "暗爪印",
+    "SpriteFile": "buff_icon21_113954508190280306.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885118,
+    "NameDesign": "幽魇残曳",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885119,
+    "NameDesign": "坠落技能碰撞辅助",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885120,
+    "NameDesign": "射线预警",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885121,
+    "NameDesign": "腐惑之萤表现",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885122,
+    "NameDesign": "狭梦浮光",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885123,
+    "NameDesign": "角斗场边界",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_27",
+    "Id": 885141,
+    "NameDesign": "召唤残影",
+    "SpriteFile": "debuff_icon_27_8363033602077029971.png"
+  },
+  {
+    "Icon": "",
+    "Id": 885142,
+    "NameDesign": "梦灵分控（raid）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885143,
+    "NameDesign": "梦灵主控（raid）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885144,
+    "NameDesign": "祖灵审判主控（raid）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885145,
+    "NameDesign": "月之涡",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 885146,
+    "NameDesign": "囚梦",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_13",
+    "Id": 885147,
+    "NameDesign": "魔法光球",
+    "SpriteFile": "debuff_icon_13_7593054010306136057.png"
+  },
+  {
+    "Icon": "debuff_icon_11",
+    "Id": 885148,
+    "NameDesign": "光爪印",
+    "SpriteFile": "debuff_icon_11_2684529493061038434.png"
+  },
+  {
+    "Icon": "debuff_icon_14",
+    "Id": 885149,
+    "NameDesign": "暗爪印",
+    "SpriteFile": "debuff_icon_14_-6162191003182709874.png"
+  },
+  {
+    "Icon": "debuff_icon_58",
+    "Id": 885150,
+    "NameDesign": "光撕裂",
+    "SpriteFile": "debuff_icon_58_663319592272416756.png"
+  },
+  {
+    "Icon": "debuff_icon_59",
+    "Id": 885151,
+    "NameDesign": "暗撕裂",
+    "SpriteFile": "debuff_icon_59_-8022788063392048248.png"
+  },
+  {
+    "Icon": "",
     "Id": 8901,
     "NameDesign": "塔塔向前极限闪避",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 899901,
+    "NameDesign": "S5间章捉迷藏宝箱箭头提示",
     "SpriteFile": null
   },
   {
@@ -61045,6 +65653,12 @@
   },
   {
     "Icon": "",
+    "Id": 9608,
+    "NameDesign": "马入暮拖尾",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 960800,
     "NameDesign": "抓周围近距离的小猪",
     "SpriteFile": null
@@ -62640,6 +67254,12 @@
     "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
   },
   {
+    "Icon": "buff_talent_skill_370101",
+    "Id": 972059,
+    "NameDesign": "利姆鲁·拟态契约",
+    "SpriteFile": "buff_talent_skill_370101_200823560598363666.png"
+  },
+  {
     "Icon": "",
     "Id": 973001,
     "NameDesign": "烟花筒释放-白色烟花",
@@ -63277,6 +67897,36 @@
   },
   {
     "Icon": "",
+    "Id": 973900,
+    "NameDesign": "双人爱心浮空-发起流程",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973901,
+    "NameDesign": "双人爱心浮空-交互物控制",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973902,
+    "NameDesign": "双人爱心浮空-参与流程",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973903,
+    "NameDesign": "双人爱心浮空-操作限制",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 973904,
+    "NameDesign": "双人爱心浮空-浮空同步",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 974001,
     "NameDesign": "野外稀有怪强制伤害1点",
     "SpriteFile": null
@@ -63805,6 +68455,36 @@
   },
   {
     "Icon": "",
+    "Id": 974355,
+    "NameDesign": "雪球玩法-区域资格",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_snowfestival_icon01",
+    "Id": 974356,
+    "NameDesign": "雪球",
+    "SpriteFile": "buff_snowfestival_icon01_4473008585613564452.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon02",
+    "Id": 974357,
+    "NameDesign": "雪人",
+    "SpriteFile": "buff_snowfestival_icon02_-8398863805331842657.png"
+  },
+  {
+    "Icon": "buff_snowfestival_icon03",
+    "Id": 974358,
+    "NameDesign": "雪球保护",
+    "SpriteFile": "buff_snowfestival_icon03_6829991412802279750.png"
+  },
+  {
+    "Icon": "",
+    "Id": 974359,
+    "NameDesign": "雪球玩法-初次获取雪球冷却",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
     "Id": 9801,
     "NameDesign": "男通用死亡轨道A",
     "SpriteFile": null
@@ -63813,6 +68493,282 @@
     "Icon": "",
     "Id": 9802,
     "NameDesign": "女通用死亡轨道",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980301,
+    "NameDesign": "生图腾天生buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980302,
+    "NameDesign": "死图腾天生buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980303,
+    "NameDesign": "生图腾（前端）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980304,
+    "NameDesign": "死图腾（前端）",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980305,
+    "NameDesign": "生死之匕-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980306,
+    "NameDesign": "生死之匕-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980307,
+    "NameDesign": "生死之匕-屏障",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_abnormal_green_icon",
+    "Id": 980308,
+    "NameDesign": "图腾之护",
+    "SpriteFile": "buff_abnormal_green_icon_-1700399986040854037.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980309,
+    "NameDesign": "缚魂之链-生",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "debuff_icon_87",
+    "Id": 980310,
+    "NameDesign": "缚魂之链-死",
+    "SpriteFile": "debuff_icon_87_-6960478926934366579.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980311,
+    "NameDesign": "即死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980312,
+    "NameDesign": "图腾连线-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980313,
+    "NameDesign": "图腾连线-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980314,
+    "NameDesign": "BOSS-初始buff",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980315,
+    "NameDesign": "转阶段-点亮图腾-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980316,
+    "NameDesign": "转阶段-点亮图腾-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_def",
+    "Id": 980317,
+    "NameDesign": "生之防御",
+    "SpriteFile": "buff_blue_def_-5154019358626773797.png"
+  },
+  {
+    "Icon": "buff_blue_atk",
+    "Id": 980318,
+    "NameDesign": "死之攻击",
+    "SpriteFile": "buff_blue_atk_-7930843873503020716.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980319,
+    "NameDesign": "转阶段-生光效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980320,
+    "NameDesign": "转阶段-死光效",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980321,
+    "NameDesign": "图腾攻击-生(40600虚拟体挂)",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "buff_blue_heal",
+    "Id": 980322,
+    "NameDesign": "生之屏障",
+    "SpriteFile": "buff_blue_heal_-5712323321751886046.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980323,
+    "NameDesign": "生印记",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980324,
+    "NameDesign": "死印记",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "debuff_icon_84",
+    "Id": 980325,
+    "NameDesign": "生印引爆",
+    "SpriteFile": "debuff_icon_84_7764270781974960992.png"
+  },
+  {
+    "Icon": "debuff_icon_85",
+    "Id": 980326,
+    "NameDesign": "死印引爆",
+    "SpriteFile": "debuff_icon_85_5833417706101720565.png"
+  },
+  {
+    "Icon": "buff_icon_forest",
+    "Id": 980327,
+    "NameDesign": "生印反噬",
+    "SpriteFile": "buff_icon_forest_7393867006482447322.png"
+  },
+  {
+    "Icon": "buff_abnormal_icon_01",
+    "Id": 980328,
+    "NameDesign": "死印反噬",
+    "SpriteFile": "buff_abnormal_icon_01_8866330207186446735.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980329,
+    "NameDesign": "缚魂之链-图腾-缚魂连线-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980330,
+    "NameDesign": "缚魂之链-图腾-缚魂连线-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "debuff_icon_83",
+    "Id": 980331,
+    "NameDesign": "灵魂震荡",
+    "SpriteFile": "debuff_icon_83_7294890882074820842.png"
+  },
+  {
+    "Icon": "",
+    "Id": 980332,
+    "NameDesign": "生死逆伦-BOSS-结算全体伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980333,
+    "NameDesign": "生死逆伦-BOSS-玩家应对失败标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980334,
+    "NameDesign": "生死逆伦-图腾-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980335,
+    "NameDesign": "生死逆伦-图腾-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980336,
+    "NameDesign": "生死逆伦-阶段-生图腾",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980337,
+    "NameDesign": "生死逆伦-阶段-死图腾",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980338,
+    "NameDesign": "生死逆伦-提前结束判断",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980339,
+    "NameDesign": "生死连线-删除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980340,
+    "NameDesign": "生死逆伦-删除",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980341,
+    "NameDesign": "生死逆伦-生图腾完成标记",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980342,
+    "NameDesign": "感染激光-生池",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980343,
+    "NameDesign": "感染激光-死池",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980344,
+    "NameDesign": "感染激光-生",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980345,
+    "NameDesign": "感染激光-死",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 980346,
+    "NameDesign": "匕首黑白闪效果",
     "SpriteFile": null
   },
   {
@@ -70017,6 +74973,12 @@
     "Icon": "",
     "Id": 999012,
     "NameDesign": "环绕火球-环绕伤害",
+    "SpriteFile": null
+  },
+  {
+    "Icon": "",
+    "Id": 999013,
+    "NameDesign": "",
     "SpriteFile": null
   },
   {

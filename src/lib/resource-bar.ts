@@ -86,7 +86,11 @@ export function getFightResTemplate(
   if (!template) return undefined;
   const supplement = getResourceBarLayout(classKey)?.supplementResources;
   if (!supplement?.length) return template;
-  return { ...template, resources: [...template.resources, ...supplement] };
+  const present = new Set(template.resources.map(({ id }) => id));
+  const missing = supplement.filter(({ id }) => !present.has(id));
+  return missing.length
+    ? { ...template, resources: [...template.resources, ...missing] }
+    : template;
 }
 
 /**

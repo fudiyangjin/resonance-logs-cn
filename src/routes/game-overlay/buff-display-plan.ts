@@ -65,7 +65,7 @@ export function buildRuntimeFactorPlan(
     return buildLegacyFactorPlan(context.slotItemIds, catalog);
   }
   if (mode === "node") {
-    return buildSeasonNodePlan(context.activeTemplateIds, catalog);
+    return buildSeasonNodePlan(context, catalog);
   }
   return EMPTY_FACTOR_PLAN;
 }
@@ -100,14 +100,15 @@ function buildLegacyFactorPlan(
 }
 
 function buildSeasonNodePlan(
-  activeTemplateIds: ReadonlySet<number>,
+  context: RuntimeFactorContext,
   catalog: FactorDisplayCatalog,
 ): RuntimeFactorPlan {
   const seenBuffIds = new Set<number>();
   const nodeBuffs: SeasonNodeBuffPlan[] = [];
 
   for (const template of resolveActiveSeasonNodeTemplates(
-    activeTemplateIds,
+    context.seasonId,
+    context.activeTemplateIds,
     catalog.nodeTemplates,
   )) {
     for (const buff of template.displayBuffs) {

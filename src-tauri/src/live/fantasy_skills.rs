@@ -1,5 +1,5 @@
 //! The equippable fantasies (resonance skills), generated from
-//! `SkillAoyiTable` by `scripts/extract_fantasy_skills.py` into
+//! `SkillAoyiTable` by `StarResonanceTool/scripts/extract_fantasy_skills.py` into
 //! `meter-data/FantasySkillTable.json`.
 //!
 //! The server reports everything about a fantasy by its skill id: a cast is
@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn table_lists_every_fantasy_including_non_summoning_ones() {
-        assert_eq!(FANTASY_ROWS.len(), 87);
+        assert_eq!(FANTASY_ROWS.len(), 103);
         // 3925 summons nothing; the old summon-marker chain never saw it.
         assert_eq!(FantasySkill::new(3925).map(FantasySkill::id), Some(3925));
         assert_eq!(FantasySkill::new(3021), None, "duty skill");
@@ -111,6 +111,37 @@ mod tests {
 
     fn fantasy(skill_id: i32) -> FantasySkill {
         FantasySkill::new(skill_id).expect("fantasy")
+    }
+
+    #[test]
+    fn s5_uses_the_new_skill_ids_without_a_season_check() {
+        for id in 3701..=3705 {
+            let skill = fantasy(id);
+            assert_eq!(skill.cooldown_ms(0), 120_000);
+            assert_eq!(skill.cooldown_ms(5), 80_000);
+            assert_eq!(FantasySkill::from_source_config(id * 100 + 1), Some(skill));
+        }
+        for id in [3893, 3895, 3897] {
+            assert_eq!(FantasySkill::new(id), None, "transformation variant");
+        }
+    }
+
+    #[test]
+    fn local_and_teammate_fantasy_charge_counts_match() {
+        use crate::live::projections::skill_cd::skill_charge;
+
+        for row in FANTASY_ROWS.iter() {
+            let local = skill_charge(row.skill_id).and_then(|charge| charge.max_charges);
+            assert_eq!(
+                local.unwrap_or(1),
+                row.max_charges.unwrap_or(1),
+                "fantasy {}",
+                row.skill_id
+            );
+        }
+        for id in [3701, 3703, 3704, 3714] {
+            assert_eq!(fantasy(id).max_charges(), Some(2));
+        }
     }
 
     #[test]

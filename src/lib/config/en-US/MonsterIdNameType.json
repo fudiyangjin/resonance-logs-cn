@@ -1491,6 +1491,226 @@
     "MonsterType": 2,
     "Name": "Lampsis: Polar Night"
   },
+  "103700": {
+    "MonsterType": 2,
+    "Name": "Traces of the Void Engram"
+  },
+  "103701": {
+    "MonsterType": 2,
+    "Name": "Traces of the Void Engram"
+  },
+  "103702": {
+    "MonsterType": 1,
+    "Name": "Void Engram Core"
+  },
+  "1037029": {
+    "MonsterType": 1,
+    "Name": "Thunder Core (1397)"
+  },
+  "103703": {
+    "MonsterType": 2,
+    "Name": "Tina - Void Reverie"
+  },
+  "103709": {
+    "MonsterType": 2,
+    "Name": "Traces of the Void Engram"
+  },
+  "103711": {
+    "MonsterType": 0,
+    "Name": "Plague Nappo"
+  },
+  "1037111": {
+    "MonsterType": 2,
+    "Name": "Plague Nappo"
+  },
+  "103712": {
+    "MonsterType": 0,
+    "Name": "Plague Nappo"
+  },
+  "103721": {
+    "MonsterType": 0,
+    "Name": "Denvel"
+  },
+  "1037211": {
+    "MonsterType": 2,
+    "Name": "Denvel"
+  },
+  "103731": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "1037311": {
+    "MonsterType": 2,
+    "Name": "Igoreus (1401)"
+  },
+  "103732": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "1037321": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "1037322": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "103733": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "103734": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "103735": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "103736": {
+    "MonsterType": 0,
+    "Name": "Wind Dragon (Boss)"
+  },
+  "103741": {
+    "MonsterType": 0,
+    "Name": "Rock Serpent Boss"
+  },
+  "1037411": {
+    "MonsterType": 2,
+    "Name": "Akufis (33201)"
+  },
+  "103742": {
+    "MonsterType": 0,
+    "Name": "Rock Serpent Boss"
+  },
+  "103743": {
+    "MonsterType": 0,
+    "Name": "Rock Serpent Boss"
+  },
+  "103744": {
+    "MonsterType": 0,
+    "Name": "Rock Serpent Boss"
+  },
+  "103745": {
+    "MonsterType": 0,
+    "Name": "Rock Serpent Boss"
+  },
+  "103751": {
+    "MonsterType": 0,
+    "Name": "Enraged Denvel"
+  },
+  "1037511": {
+    "MonsterType": 2,
+    "Name": "Void Denvel (1702)"
+  },
+  "103752": {
+    "MonsterType": 0,
+    "Name": "Enraged Denvel"
+  },
+  "103753": {
+    "MonsterType": 0,
+    "Name": "Enraged Denvel"
+  },
+  "103754": {
+    "MonsterType": 0,
+    "Name": "Enraged Denvel"
+  },
+  "103761": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "1037611": {
+    "MonsterType": 2,
+    "Name": "Kartgriff"
+  },
+  "103762": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103763": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103764": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103765": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103766": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103767": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103768": {
+    "MonsterType": 0,
+    "Name": "Kartgriff"
+  },
+  "103771": {
+    "MonsterType": 0,
+    "Name": "Lampsis (Phase 2, Alternate Color)"
+  },
+  "1037711": {
+    "MonsterType": 2,
+    "Name": "Lampsis: Midnight Sun"
+  },
+  "103772": {
+    "MonsterType": 0,
+    "Name": "Lampsis (Phase 2, Alternate Color)"
+  },
+  "103773": {
+    "MonsterType": 0,
+    "Name": "Lampsis (Phase 2, Alternate Color)"
+  },
+  "103774": {
+    "MonsterType": 0,
+    "Name": "Lampsis (Phase 2, Alternate Color)"
+  },
+  "103775": {
+    "MonsterType": 0,
+    "Name": "Lampsis (Phase 2, Alternate Color)"
+  },
+  "103781": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "1037811": {
+    "MonsterType": 2,
+    "Name": "Tina - Void Reverie (3000)"
+  },
+  "1037812": {
+    "MonsterType": 0,
+    "Name": "S3 Void Tina"
+  },
+  "103782": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "103783": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "1037831": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "1037832": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "103784": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
+  "103785": {
+    "MonsterType": 0,
+    "Name": "Void Tina"
+  },
   "104": {
     "MonsterType": 0,
     "Name": "Ignisor"
@@ -2466,6 +2686,14 @@
   "11261": {
     "MonsterType": 2,
     "Name": "Arachnocrab"
+  },
+  "11262": {
+    "MonsterType": 0,
+    "Name": "Foxen"
+  },
+  "11263": {
+    "MonsterType": 0,
+    "Name": "Foxen"
   },
   "113": {
     "MonsterType": 1,
@@ -4871,6 +5099,22 @@
     "MonsterType": 0,
     "Name": "Stubborn Youth"
   },
+  "20151": {
+    "MonsterType": 2,
+    "Name": "Ancestral Judgment"
+  },
+  "20152": {
+    "MonsterType": 2,
+    "Name": "Ancestral Judgment"
+  },
+  "20153": {
+    "MonsterType": 2,
+    "Name": "Ancestral Judgment"
+  },
+  "20156": {
+    "MonsterType": 2,
+    "Name": "Ancestral Judgment"
+  },
   "202": {
     "MonsterType": 0,
     "Name": "Transform Exclusive - Airona"
@@ -5427,6 +5671,66 @@
     "MonsterType": 0,
     "Name": "Goblin Sage"
   },
+  "3000097": {
+    "MonsterType": 0,
+    "Name": "Rimuru"
+  },
+  "3000098": {
+    "MonsterType": 0,
+    "Name": "Rimuru"
+  },
+  "3000099": {
+    "MonsterType": 0,
+    "Name": "Veldora the Storm Dragon"
+  },
+  "3000100": {
+    "MonsterType": 0,
+    "Name": "Rotroani"
+  },
+  "3000101": {
+    "MonsterType": 0,
+    "Name": "King of the Dogormans"
+  },
+  "3000102": {
+    "MonsterType": 0,
+    "Name": "Bloombeak"
+  },
+  "3000103": {
+    "MonsterType": 0,
+    "Name": "Gale Sapphire"
+  },
+  "3000104": {
+    "MonsterType": 0,
+    "Name": "Brigand Raider"
+  },
+  "3000105": {
+    "MonsterType": 0,
+    "Name": "Phantom Rappa"
+  },
+  "3000106": {
+    "MonsterType": 0,
+    "Name": "Brigand Hunter"
+  },
+  "3000107": {
+    "MonsterType": 0,
+    "Name": "Shadowbeak"
+  },
+  "3000108": {
+    "MonsterType": 0,
+    "Name": "Giant Arachnocrab"
+  },
+  "3000109": {
+    "MonsterType": 0,
+    "Name": "Wirda"
+  },
+  "3000110": {
+    "MonsterType": 0,
+    "Name": "Darya"
+  },
+  "3000111": {
+    "MonsterType": 0,
+    "Name": "Jerrad"
+  },
   "3002": {
     "MonsterType": 2,
     "Name": "Tina - Void Reverie"
@@ -5955,6 +6259,10 @@
     "MonsterType": 0,
     "Name": "Tina"
   },
+  "3064": {
+    "MonsterType": 0,
+    "Name": "Rotroani"
+  },
   "30701": {
     "MonsterType": 0,
     "Name": "Tina"
@@ -6103,6 +6411,10 @@
     "MonsterType": 0,
     "Name": "Serpent"
   },
+  "30933001": {
+    "MonsterType": 0,
+    "Name": "Jungle Owl"
+  },
   "3100000": {
     "MonsterType": 0,
     "Name": "Companion-Bow-Legendary Boar"
@@ -6114,6 +6426,14 @@
   "3100002": {
     "MonsterType": 0,
     "Name": "Companion-Bow-Celestial Eagle"
+  },
+  "3100003": {
+    "MonsterType": 0,
+    "Name": "Resonance - Olvera - S5"
+  },
+  "3100004": {
+    "MonsterType": 0,
+    "Name": "Resonance - Olvera - S5"
   },
   "31001": {
     "MonsterType": 0,
@@ -6370,6 +6690,10 @@
   "33426": {
     "MonsterType": 0,
     "Name": "Gold Nappo"
+  },
+  "33430": {
+    "MonsterType": 2,
+    "Name": "Void Nappo"
   },
   "33500": {
     "MonsterType": 2,
@@ -7115,6 +7439,10 @@
     "MonsterType": 0,
     "Name": "Wheel Eye (Stationary)"
   },
+  "35221": {
+    "MonsterType": 0,
+    "Name": ""
+  },
   "3991": {
     "MonsterType": 0,
     "Name": "Olvera's Shadow"
@@ -7842,6 +8170,22 @@
   "40513": {
     "MonsterType": 0,
     "Name": "Kanamia Revenant"
+  },
+  "40600": {
+    "MonsterType": 2,
+    "Name": "Phantom of the Wild Soul"
+  },
+  "40601": {
+    "MonsterType": 0,
+    "Name": "Totem"
+  },
+  "40602": {
+    "MonsterType": 0,
+    "Name": "Totem"
+  },
+  "40603": {
+    "MonsterType": 2,
+    "Name": "Phantom of the Wild Soul"
   },
   "4100": {
     "MonsterType": 0,
@@ -8746,6 +9090,14 @@
   "512033": {
     "MonsterType": 0,
     "Name": "Airona"
+  },
+  "5130401": {
+    "MonsterType": 0,
+    "Name": "Void Monster"
+  },
+  "5130501": {
+    "MonsterType": 0,
+    "Name": "Void Monster"
   },
   "530101": {
     "MonsterType": 0,
@@ -10627,6 +10979,130 @@
     "MonsterType": 2,
     "Name": "Crimson Foxen"
   },
+  "6600101": {
+    "MonsterType": 0,
+    "Name": "Wildborn Archer"
+  },
+  "6600102": {
+    "MonsterType": 0,
+    "Name": "Wildborn Axeman"
+  },
+  "6600104": {
+    "MonsterType": 0,
+    "Name": "Wildborn Spirit Chanter"
+  },
+  "6600105": {
+    "MonsterType": 1,
+    "Name": "Wildborn Warrior"
+  },
+  "6600106": {
+    "MonsterType": 1,
+    "Name": "Wildborn Shield Guard"
+  },
+  "6600110": {
+    "MonsterType": 1,
+    "Name": "Wildborn Boss - Linebreaker"
+  },
+  "6600111": {
+    "MonsterType": 1,
+    "Name": "Wildborn Boss - Shieldbreaker"
+  },
+  "6600120": {
+    "MonsterType": 0,
+    "Name": "Shadowborn Ambusher"
+  },
+  "6600121": {
+    "MonsterType": 0,
+    "Name": "Shadowborn Hunter"
+  },
+  "6600122": {
+    "MonsterType": 0,
+    "Name": "Shadowborn Hexweaver"
+  },
+  "6600123": {
+    "MonsterType": 0,
+    "Name": "Shadowborn Healer"
+  },
+  "6600124": {
+    "MonsterType": 1,
+    "Name": "Shadowborn Stalker"
+  },
+  "6600125": {
+    "MonsterType": 1,
+    "Name": "Shadowborn Calamity Caller"
+  },
+  "6600130": {
+    "MonsterType": 1,
+    "Name": "Shadowborn Boss - Darkblade"
+  },
+  "6600131": {
+    "MonsterType": 0,
+    "Name": "Spiritborn Bladewasp"
+  },
+  "6600132": {
+    "MonsterType": 0,
+    "Name": "Spiritborn Firemane"
+  },
+  "6600133": {
+    "MonsterType": 0,
+    "Name": "Spiritborn Thornwasp"
+  },
+  "6600134": {
+    "MonsterType": 0,
+    "Name": "Spiritborn Revival Fox"
+  },
+  "6600135": {
+    "MonsterType": 0,
+    "Name": "Spiritborn Phantom Caprahorn"
+  },
+  "6600136": {
+    "MonsterType": 1,
+    "Name": "Spiritborn Thunderwasp"
+  },
+  "6600137": {
+    "MonsterType": 1,
+    "Name": "Spiritborn Emerald Horn's Fury"
+  },
+  "6600138": {
+    "MonsterType": 1,
+    "Name": "Spiritborn Boss - Thunder Charge"
+  },
+  "6600139": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600201": {
+    "MonsterType": 2,
+    "Name": "Twin Ritualists"
+  },
+  "6600202": {
+    "MonsterType": 1,
+    "Name": "Quinin with Staff (S5 Boss)"
+  },
+  "6600203": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600204": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600205": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600206": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600207": {
+    "MonsterType": 1,
+    "Name": "Quinin with Staff (S5 Boss)"
+  },
+  "6600208": {
+    "MonsterType": 2,
+    "Name": "Twin Ritualists"
+  },
   "660301": {
     "MonsterType": 0,
     "Name": "Creed Guard"
@@ -11118,6 +11594,26 @@
   "665304": {
     "MonsterType": 2,
     "Name": "Ravine Aberration"
+  },
+  "665501": {
+    "MonsterType": 1,
+    "Name": "Iron Fang"
+  },
+  "665502": {
+    "MonsterType": 0,
+    "Name": "Rorola"
+  },
+  "665701": {
+    "MonsterType": 0,
+    "Name": "Bzzar"
+  },
+  "666502": {
+    "MonsterType": 2,
+    "Name": "Horn of Vigilance"
+  },
+  "666503": {
+    "MonsterType": 2,
+    "Name": "Moonbearing Horn"
   },
   "69001": {
     "MonsterType": 1,
@@ -12531,6 +13027,298 @@
     "MonsterType": 0,
     "Name": "Riverbank Merfolk"
   },
+  "74001": {
+    "MonsterType": 2,
+    "Name": "Boss: Valley Skirmisher"
+  },
+  "74002": {
+    "MonsterType": 2,
+    "Name": "Boss: Celestial Flier"
+  },
+  "74003": {
+    "MonsterType": 2,
+    "Name": "Boss: Bloodthirsty Furball"
+  },
+  "74004": {
+    "MonsterType": 2,
+    "Name": "Boss: Dream Manifestor"
+  },
+  "74005": {
+    "MonsterType": 2,
+    "Name": "Boss: Shell-Gathering Cultist"
+  },
+  "74006": {
+    "MonsterType": 2,
+    "Name": "Boss: Wandering Traveler"
+  },
+  "74007": {
+    "MonsterType": 2,
+    "Name": "Boss: Basilisk"
+  },
+  "74008": {
+    "MonsterType": 2,
+    "Name": "Boss: Ravine Aberration"
+  },
+  "74009": {
+    "MonsterType": 2,
+    "Name": "Boss: Phantom Arachnocrab"
+  },
+  "74010": {
+    "MonsterType": 2,
+    "Name": "Boss: King of the Dogormans"
+  },
+  "74011": {
+    "MonsterType": 2,
+    "Name": "Boss: Bloombeak"
+  },
+  "74012": {
+    "MonsterType": 2,
+    "Name": "Boss: Brigand Raider"
+  },
+  "74013": {
+    "MonsterType": 2,
+    "Name": "Boss: Gale Sapphire"
+  },
+  "74014": {
+    "MonsterType": 2,
+    "Name": "Boss: Phantom Rappa"
+  },
+  "74024": {
+    "MonsterType": 1,
+    "Name": "Elite: Sanctuary Eye"
+  },
+  "74025": {
+    "MonsterType": 1,
+    "Name": "Elite: Bluespine Lizard"
+  },
+  "74026": {
+    "MonsterType": 1,
+    "Name": "Elite: Blackstone Commander"
+  },
+  "74027": {
+    "MonsterType": 1,
+    "Name": "Elite: Blackstone Vanguard"
+  },
+  "74028": {
+    "MonsterType": 1,
+    "Name": "Elite: Goblin Trickster"
+  },
+  "74029": {
+    "MonsterType": 1,
+    "Name": "Elite: Goblin Shaman"
+  },
+  "74031": {
+    "MonsterType": 1,
+    "Name": "Elite: Gloomy Cabbage"
+  },
+  "74032": {
+    "MonsterType": 1,
+    "Name": "Elite: Ruthless Cabbage"
+  },
+  "74033": {
+    "MonsterType": 1,
+    "Name": "Elite: Emerald Caprahorn"
+  },
+  "74034": {
+    "MonsterType": 1,
+    "Name": "Elite: Paralyzing Shrimpshroom"
+  },
+  "74035": {
+    "MonsterType": 1,
+    "Name": "Elite: Valley Brawler"
+  },
+  "74036": {
+    "MonsterType": 1,
+    "Name": "Elite: Goblin Sage"
+  },
+  "74037": {
+    "MonsterType": 1,
+    "Name": "Elite: Valley Ranger"
+  },
+  "74038": {
+    "MonsterType": 1,
+    "Name": "Elite: Underriver Fin"
+  },
+  "74039": {
+    "MonsterType": 1,
+    "Name": "Elite: Giant Arachnocrab"
+  },
+  "74040": {
+    "MonsterType": 1,
+    "Name": "Elite: Brigand Hunter"
+  },
+  "74041": {
+    "MonsterType": 1,
+    "Name": "Elite: Blazing Foxen"
+  },
+  "74042": {
+    "MonsterType": 1,
+    "Name": "Elite: Shadowbeak"
+  },
+  "74043": {
+    "MonsterType": 1,
+    "Name": "Elite: Ironarm Tyrant"
+  },
+  "74048": {
+    "MonsterType": 0,
+    "Name": "Wild Mountain Boar"
+  },
+  "74049": {
+    "MonsterType": 0,
+    "Name": "Hunter Mountain Boar"
+  },
+  "74050": {
+    "MonsterType": 0,
+    "Name": "Gnashing Furball"
+  },
+  "74051": {
+    "MonsterType": 0,
+    "Name": "Spiky Furball"
+  },
+  "74052": {
+    "MonsterType": 0,
+    "Name": "Patrolling Oculoid"
+  },
+  "74053": {
+    "MonsterType": 0,
+    "Name": "Mechcore Oculoid"
+  },
+  "74054": {
+    "MonsterType": 0,
+    "Name": "Frost Lizard"
+  },
+  "74056": {
+    "MonsterType": 0,
+    "Name": "Gale Lizard"
+  },
+  "74058": {
+    "MonsterType": 0,
+    "Name": "Blackstone Legion Marksman"
+  },
+  "74059": {
+    "MonsterType": 0,
+    "Name": "Blackstone Legion Guard"
+  },
+  "74060": {
+    "MonsterType": 0,
+    "Name": "Blackstone Legion Warrior"
+  },
+  "74061": {
+    "MonsterType": 0,
+    "Name": "Blackstone Legion Assaulter"
+  },
+  "74062": {
+    "MonsterType": 0,
+    "Name": "Goblin Warrior"
+  },
+  "74063": {
+    "MonsterType": 0,
+    "Name": "Goblin Axeman"
+  },
+  "74064": {
+    "MonsterType": 0,
+    "Name": "Goblin Priest"
+  },
+  "74065": {
+    "MonsterType": 0,
+    "Name": "Goblin Guard"
+  },
+  "74068": {
+    "MonsterType": 0,
+    "Name": "Cabbage Tough Guy"
+  },
+  "74069": {
+    "MonsterType": 0,
+    "Name": "Cabbage Blaster"
+  },
+  "74072": {
+    "MonsterType": 0,
+    "Name": "Nether Caprahorn"
+  },
+  "74073": {
+    "MonsterType": 0,
+    "Name": "Glimmer Caprahorn"
+  },
+  "74074": {
+    "MonsterType": 0,
+    "Name": "Shrimp Mushroom"
+  },
+  "74075": {
+    "MonsterType": 0,
+    "Name": "Venomous Shrimpshroom"
+  },
+  "74076": {
+    "MonsterType": 0,
+    "Name": "Valley Warrior"
+  },
+  "74077": {
+    "MonsterType": 0,
+    "Name": "Valley Vanguard"
+  },
+  "74078": {
+    "MonsterType": 0,
+    "Name": "Green Foam Goblin"
+  },
+  "74079": {
+    "MonsterType": 0,
+    "Name": "Purple Foam Goblin"
+  },
+  "74080": {
+    "MonsterType": 0,
+    "Name": "Valley Scout"
+  },
+  "74081": {
+    "MonsterType": 0,
+    "Name": "Valley Crossbowman"
+  },
+  "74082": {
+    "MonsterType": 0,
+    "Name": "Valley Merfolk"
+  },
+  "74083": {
+    "MonsterType": 0,
+    "Name": "Riverbank Merfolk"
+  },
+  "74084": {
+    "MonsterType": 0,
+    "Name": "Frostmane Yeti"
+  },
+  "74085": {
+    "MonsterType": 0,
+    "Name": "Azuremane Yeti"
+  },
+  "74086": {
+    "MonsterType": 0,
+    "Name": "Jungle Owl"
+  },
+  "74087": {
+    "MonsterType": 0,
+    "Name": "Streamwind Owl"
+  },
+  "74088": {
+    "MonsterType": 0,
+    "Name": "Rock Foxen"
+  },
+  "74089": {
+    "MonsterType": 0,
+    "Name": "Sand Foxen"
+  },
+  "74090": {
+    "MonsterType": 0,
+    "Name": "Brigand Berserker"
+  },
+  "74091": {
+    "MonsterType": 0,
+    "Name": "Brigand Guard"
+  },
+  "74092": {
+    "MonsterType": 0,
+    "Name": "Rockarmored Arachnocrab"
+  },
+  "74093": {
+    "MonsterType": 0,
+    "Name": "Nocturnal Arachnocrab"
+  },
   "760001": {
     "MonsterType": 1,
     "Name": "Bane Lord"
@@ -12646,6 +13434,26 @@
   "80024": {
     "MonsterType": 2,
     "Name": "Boss: Ravine Aberration"
+  },
+  "80025": {
+    "MonsterType": 2,
+    "Name": "Boss: King of the Dogormans"
+  },
+  "80026": {
+    "MonsterType": 2,
+    "Name": "Boss: Bloombeak"
+  },
+  "80027": {
+    "MonsterType": 2,
+    "Name": "Boss: Gale Sapphire"
+  },
+  "80028": {
+    "MonsterType": 2,
+    "Name": "Boss: Brigand Raider"
+  },
+  "80029": {
+    "MonsterType": 2,
+    "Name": "Boss: Phantom Rappa"
   },
   "8003": {
     "MonsterType": 1,
@@ -13354,6 +14162,10 @@
   "8522": {
     "MonsterType": 0,
     "Name": "Asterleeds Trooper C"
+  },
+  "852750": {
+    "MonsterType": 0,
+    "Name": "Mech Tower Defense - Flame Turret"
   },
   "8601": {
     "MonsterType": 0,
@@ -14442,6 +15254,130 @@
   "9300200": {
     "MonsterType": 2,
     "Name": "Giant Treasure Chest"
+  },
+  "940101": {
+    "MonsterType": 2,
+    "Name": "Boss: Mutant Eagle"
+  },
+  "940102": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940103": {
+    "MonsterType": 0,
+    "Name": "Mutant Eagle"
+  },
+  "940104": {
+    "MonsterType": 0,
+    "Name": "Eagle"
+  },
+  "940105": {
+    "MonsterType": 2,
+    "Name": "Boss: Mutant Killer Arachnocrab"
+  },
+  "940106": {
+    "MonsterType": 0,
+    "Name": "Cave Arachnocrab"
+  },
+  "940107": {
+    "MonsterType": 0,
+    "Name": "Mutant Cave Arachnocrab"
+  },
+  "940108": {
+    "MonsterType": 2,
+    "Name": "Boss: Mutant Lizard"
+  },
+  "940109": {
+    "MonsterType": 2,
+    "Name": "Mutant Reconstruction - Mutant Eagle"
+  },
+  "940110": {
+    "MonsterType": 2,
+    "Name": "Mutant Reconstruction - Mutant Killer Arachnocrab"
+  },
+  "940111": {
+    "MonsterType": 2,
+    "Name": "Ultimate Cabbage Blaster"
+  },
+  "940112": {
+    "MonsterType": 0,
+    "Name": "Cabbage Blaster Clone"
+  },
+  "940113": {
+    "MonsterType": 2,
+    "Name": "Muku Commander"
+  },
+  "940114": {
+    "MonsterType": 0,
+    "Name": "Muku Cudgel"
+  },
+  "940115": {
+    "MonsterType": 0,
+    "Name": "Muku Hammerer"
+  },
+  "940116": {
+    "MonsterType": 0,
+    "Name": "Muku Cudgel"
+  },
+  "940117": {
+    "MonsterType": 0,
+    "Name": "Muku Hammerer"
+  },
+  "940118": {
+    "MonsterType": 2,
+    "Name": "Frostfire Goblin Mage"
+  },
+  "940119": {
+    "MonsterType": 2,
+    "Name": "Anti-Imagine Ridge Fang"
+  },
+  "940120": {
+    "MonsterType": 0,
+    "Name": "Memory Echo - Greatblade Guardian"
+  },
+  "940121": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940122": {
+    "MonsterType": 2,
+    "Name": "Anti-Imagine Ridge Fang Clone"
+  },
+  "940123": {
+    "MonsterType": 0,
+    "Name": "Memory Echo - Greatblade Guardian"
+  },
+  "940124": {
+    "MonsterType": 2,
+    "Name": "Veldora the Storm Dragon"
+  },
+  "940125": {
+    "MonsterType": 2,
+    "Name": "Veldora the Storm Dragon"
+  },
+  "940126": {
+    "MonsterType": 2,
+    "Name": "Veldora the Storm Dragon"
+  },
+  "940127": {
+    "MonsterType": 2,
+    "Name": "Veldora the Storm Dragon"
+  },
+  "940128": {
+    "MonsterType": 0,
+    "Name": "Rampaging Wild Mountain Boar"
+  },
+  "940129": {
+    "MonsterType": 0,
+    "Name": "Rampaging Hunter Mountain Boar"
+  },
+  "940130": {
+    "MonsterType": 1,
+    "Name": "Verdant Fang"
+  },
+  "940131": {
+    "MonsterType": 2,
+    "Name": "Anti-Imagine Ridge Fang Clone"
   },
   "9999": {
     "MonsterType": 0,

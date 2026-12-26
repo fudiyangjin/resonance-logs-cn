@@ -1,7 +1,20 @@
 {
   "stormblade": {
     "templateId": 1,
-    "resources": [],
+    "resources": [
+      {
+        "id": 12051,
+        "name": "刀意",
+        "ui": "line",
+        "openBuff": 0
+      },
+      {
+        "id": 12041,
+        "name": "雷之印",
+        "ui": "dot",
+        "openBuff": 0
+      }
+    ],
     "effectShowBuff": [
       {
         "type": 0,

@@ -3002,14 +3002,114 @@
       111230410102
     ]
   },
+  "364": {
+    "Id": 364,
+    "RecountName": "Arcane! Melody of Longing",
+    "DamageId": [
+      14701990101,
+      2211020601
+    ]
+  },
   "365": {
     "Id": 365,
-    "RecountName": "",
+    "RecountName": "Arcane! Partners in Luck",
     "DamageId": []
   },
   "366": {
     "Id": 366,
-    "RecountName": "",
+    "RecountName": "Arcane! Storm Vortex",
+    "DamageId": [
+      13049990102,
+      13049990104,
+      13049990105,
+      13049980101,
+      13049980104
+    ]
+  },
+  "367": {
+    "Id": 367,
+    "RecountName": "Arcane! Oath of Beasts",
+    "DamageId": [
+      13064400103
+    ]
+  },
+  "368": {
+    "Id": 368,
+    "RecountName": "Arcane! Elemental Dominion",
+    "DamageId": [
+      111245400101
+    ]
+  },
+  "369": {
+    "Id": 369,
+    "RecountName": "Arcane! Ode to Spring",
+    "DamageId": [
+      111249400101
+    ]
+  },
+  "370": {
+    "Id": 370,
+    "RecountName": "Arcane! Fate in Bloom",
+    "DamageId": [
+      2321040003,
+      2321040004,
+      111253400102,
+      111253400104
+    ]
+  },
+  "371": {
+    "Id": 371,
+    "RecountName": "Arcane! Furious Pursuit",
+    "DamageId": [
+      111257400105
+    ]
+  },
+  "372": {
+    "Id": 372,
+    "RecountName": "Arcane! Dance of a Hundred Forms",
+    "DamageId": [
+      111261990101
+    ]
+  },
+  "373": {
+    "Id": 373,
+    "RecountName": "Stunt! Hive Disguise",
+    "DamageId": [
+      110069410102,
+      110069410104,
+      110069410106,
+      110069420102,
+      111202210104,
+      111202210106,
+      111202210107,
+      111203400101
+    ]
+  },
+  "374": {
+    "Id": 374,
+    "RecountName": "Stunt! Catch Them All",
+    "DamageId": []
+  },
+  "375": {
+    "Id": 375,
+    "RecountName": "Stunt! Oath of the Wilds",
+    "DamageId": [
+      117008350101,
+      117008320102,
+      117008330102,
+      117008340102,
+      117008360102,
+      117008360103
+    ]
+  },
+  "376": {
+    "Id": 376,
+    "RecountName": "Stunt! Vanish into Night",
+    "DamageId": []
+  },
+  "377": {
+    "Id": 377,
+    "RecountName": "Stunt! Unstoppable Rampage",
     "DamageId": []
   }
 }

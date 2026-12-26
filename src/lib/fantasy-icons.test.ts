@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EncounterTimelineEvent } from "$lib/components/encounter-timeline/timeline-data";
@@ -6,13 +6,14 @@ import fantasySkillsEnUS from "$lib/config/en-US/fantasy_skills.json";
 import fantasySkillsJaJP from "$lib/config/ja-JP/fantasy_skills.json";
 import {
   FANTASY_SKILL_IDS,
+  hasFantasyName,
   isFantasySkillId,
   loadoutCastDisplays,
   recentFantasyCastsByEntity,
   resolveFantasyDisplayName,
   resolveFantasyIcon,
 } from "./fantasy-icons";
-import { RESONANCE_SKILLS } from "./skill-mappings";
+import { RESONANCE_SKILLS, hasSkillTranslation } from "./skill-mappings";
 
 const firstSkill = RESONANCE_SKILLS[0];
 const secondSkill = RESONANCE_SKILLS[1];
@@ -56,6 +57,30 @@ describe("fantasy catalog", () => {
     expect(
       FANTASY_SKILL_IDS.filter((id) => resolveFantasyIcon(id).isPlaceholder),
     ).toEqual([]);
+  });
+
+  it("ships S5 fantasy names, localized skills and the actual icon files", () => {
+    const ids = [...Array.from({ length: 14 }, (_, i) => 3701 + i), 3894, 3896];
+    for (const id of ids) {
+      expect(isFantasySkillId(id)).toBe(true);
+      for (const locale of ["zh-CN", "en-US", "ja-JP"] as const) {
+        expect(hasFantasyName(id, locale)).toBe(true);
+      }
+    }
+    for (const id of [3893, 3895, 3897]) {
+      expect(isFantasySkillId(id)).toBe(false);
+    }
+    for (const id of [...ids, 3893, 3895, 3897]) {
+      for (const locale of ["en-US", "ja-JP"] as const) {
+        expect(hasSkillTranslation("", id, locale)).toBe(true);
+      }
+      const icon = resolveFantasyIcon(id);
+      expect(icon.isPlaceholder).toBe(false);
+      expect(existsSync(resolve("static", icon.iconPath.slice(1)))).toBe(true);
+    }
+    expect(resolveFantasyDisplayName(3701, "zh-CN")).toBe("薇尔达");
+    expect(resolveFantasyDisplayName(3701, "en-US")).toBe("Wirda");
+    expect(resolveFantasyDisplayName(3701, "ja-JP")).toBe("ヴィルダ");
   });
 
   it("names a fantasy, not its skill", () => {

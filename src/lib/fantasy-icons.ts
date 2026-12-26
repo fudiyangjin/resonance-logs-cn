@@ -21,7 +21,7 @@ import { findResonanceSkill } from "$lib/skill-mappings";
  * Fantasy names by skill id: the name of the fantasy's item without its
  * "战斗幻想·" prefix (蒂娜, not the skill 奥义！时间法令). Generated, with the
  * backend's `meter-data/FantasySkillTable.json`, by
- * `scripts/extract_fantasy_skills.py`.
+ * `StarResonanceTool/scripts/extract_fantasy_skills.py`.
  */
 const FANTASY_NAMES: Record<AppLocale, ReadonlyMap<number, string>> = {
   "zh-CN": new Map(fantasySkillsZhCN.map((row) => [row.id, row.name])),

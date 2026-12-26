@@ -678,5 +678,195 @@
     "Id": 3395179,
     "CountCDTime": 15,
     "Content": "Giant Light Scissors"
+  },
+  "405002001": {
+    "Id": 405002001,
+    "CountCDTime": 10,
+    "Content": "Dagger of Life and Death"
+  },
+  "405002401": {
+    "Id": 405002401,
+    "CountCDTime": 10,
+    "Content": "Infected Laser"
+  },
+  "405002501": {
+    "Id": 405002501,
+    "CountCDTime": 10,
+    "Content": "Shackles of Souls"
+  },
+  "405002701": {
+    "Id": 405002701,
+    "CountCDTime": 15,
+    "Content": "Reversal of Life and Death"
+  },
+  "405002601": {
+    "Id": 405002601,
+    "CountCDTime": 10,
+    "Content": "Life and Death Detonation"
+  },
+  "405002101": {
+    "Id": 405002101,
+    "CountCDTime": 7,
+    "Content": "Life Link"
+  },
+  "405002201": {
+    "Id": 405002201,
+    "CountCDTime": 7,
+    "Content": "Death Link"
+  },
+  "405002301": {
+    "Id": 405002301,
+    "CountCDTime": 7,
+    "Content": "Life and Death Surge"
+  },
+  "405002801": {
+    "Id": 405002801,
+    "CountCDTime": 10,
+    "Content": "Life and Death Link"
+  },
+  "660040601": {
+    "Id": 660040601,
+    "CountCDTime": 15,
+    "Content": "Intimidating Slash Wave"
+  },
+  "660040801": {
+    "Id": 660040801,
+    "CountCDTime": 15,
+    "Content": "Savage Blood Aura"
+  },
+  "660041101": {
+    "Id": 660041101,
+    "CountCDTime": 15,
+    "Content": "Gale"
+  },
+  "660041701": {
+    "Id": 660041701,
+    "CountCDTime": 10,
+    "Content": "Melodic Damage Boost"
+  },
+  "660041801": {
+    "Id": 660041801,
+    "CountCDTime": 15,
+    "Content": "Cursed Duet"
+  },
+  "660042101": {
+    "Id": 660042101,
+    "CountCDTime": 10,
+    "Content": "Sky-Rending Forte"
+  },
+  "103701101": {
+    "Id": 103701101,
+    "CountCDTime": 3,
+    "Content": "Switch to Phase 1"
+  },
+  "103701201": {
+    "Id": 103701201,
+    "CountCDTime": 3,
+    "Content": "Switch to Phase 2"
+  },
+  "103701301": {
+    "Id": 103701301,
+    "CountCDTime": 3,
+    "Content": "Switch to Phase 3"
+  },
+  "1037010101": {
+    "Id": 1037010101,
+    "CountCDTime": 10,
+    "Content": "Devour Core (1 target)"
+  },
+  "1037010201": {
+    "Id": 1037010201,
+    "CountCDTime": 10,
+    "Content": "Devour Core (2 targets)"
+  },
+  "1037010301": {
+    "Id": 1037010301,
+    "CountCDTime": 10,
+    "Content": "Devour Core (3 targets)"
+  },
+  "1037010401": {
+    "Id": 1037010401,
+    "CountCDTime": 10,
+    "Content": "Devour Core (4 targets)"
+  },
+  "1037011101": {
+    "Id": 1037011101,
+    "CountCDTime": 30,
+    "Content": "Spawn [1] Core"
+  },
+  "1037011201": {
+    "Id": 1037011201,
+    "CountCDTime": 30,
+    "Content": "Spawn [2] Cores"
+  },
+  "1037011301": {
+    "Id": 1037011301,
+    "CountCDTime": 30,
+    "Content": "Spawn [2] Cores"
+  },
+  "1037011401": {
+    "Id": 1037011401,
+    "CountCDTime": 30,
+    "Content": "Spawn [3] Cores"
+  },
+  "1037011501": {
+    "Id": 1037011501,
+    "CountCDTime": 30,
+    "Content": "Spawn [3] Cores"
+  },
+  "1037011601": {
+    "Id": 1037011601,
+    "CountCDTime": 30,
+    "Content": "Spawn [4] Cores"
+  },
+  "1037011701": {
+    "Id": 1037011701,
+    "CountCDTime": 30,
+    "Content": "Spawn [5] Cores"
+  },
+  "1037011801": {
+    "Id": 1037011801,
+    "CountCDTime": 30,
+    "Content": "Spawn [6] Cores"
+  },
+  "1037012101": {
+    "Id": 1037012101,
+    "CountCDTime": 10,
+    "Content": "Nappo Destroys the Core"
+  },
+  "1037013001": {
+    "Id": 1037013001,
+    "CountCDTime": 10,
+    "Content": "Void Annihilation"
+  },
+  "1037013201": {
+    "Id": 1037013201,
+    "CountCDTime": 10,
+    "Content": "Void Burst - Denvel"
+  },
+  "1037014201": {
+    "Id": 1037014201,
+    "CountCDTime": 10,
+    "Content": "Void Burst - Igoreus"
+  },
+  "1037016001": {
+    "Id": 1037016001,
+    "CountCDTime": 10,
+    "Content": "Orbital Field"
+  },
+  "1037017101": {
+    "Id": 1037017101,
+    "CountCDTime": 10,
+    "Content": "Thunder Judgment Field"
+  },
+  "1037017301": {
+    "Id": 1037017301,
+    "CountCDTime": 15,
+    "Content": "Void Burst - Lampsis"
+  },
+  "1037018301": {
+    "Id": 1037018301,
+    "CountCDTime": 10,
+    "Content": "Tina's Void Pressure"
   }
 }

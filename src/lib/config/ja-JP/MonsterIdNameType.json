@@ -1491,6 +1491,226 @@
     "MonsterType": 2,
     "Name": "ラプシス・極夜"
   },
+  "103700": {
+    "MonsterType": 2,
+    "Name": "虚蝕エングラムの痕跡"
+  },
+  "103701": {
+    "MonsterType": 2,
+    "Name": "虚蝕エングラムの痕跡"
+  },
+  "103702": {
+    "MonsterType": 1,
+    "Name": "虚蝕エングラムコア"
+  },
+  "1037029": {
+    "MonsterType": 1,
+    "Name": "サンダーコア（1397）"
+  },
+  "103703": {
+    "MonsterType": 2,
+    "Name": "カラミティドール"
+  },
+  "103709": {
+    "MonsterType": 2,
+    "Name": "虚蝕エングラムの痕跡"
+  },
+  "103711": {
+    "MonsterType": 0,
+    "Name": "幻災ナッポ"
+  },
+  "1037111": {
+    "MonsterType": 2,
+    "Name": "幻災ナッポ"
+  },
+  "103712": {
+    "MonsterType": 0,
+    "Name": "幻災ナッポ"
+  },
+  "103721": {
+    "MonsterType": 0,
+    "Name": "デンヴェル"
+  },
+  "1037211": {
+    "MonsterType": 2,
+    "Name": "デンヴェル"
+  },
+  "103731": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "1037311": {
+    "MonsterType": 2,
+    "Name": "イゴレウス（1401）"
+  },
+  "103732": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "1037321": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "1037322": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "103733": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "103734": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "103735": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "103736": {
+    "MonsterType": 0,
+    "Name": "風竜（ボス用）"
+  },
+  "103741": {
+    "MonsterType": 0,
+    "Name": "ロックスネーク（ボス）"
+  },
+  "1037411": {
+    "MonsterType": 2,
+    "Name": "アクフィス（33201）"
+  },
+  "103742": {
+    "MonsterType": 0,
+    "Name": "ロックスネーク（ボス）"
+  },
+  "103743": {
+    "MonsterType": 0,
+    "Name": "ロックスネーク（ボス）"
+  },
+  "103744": {
+    "MonsterType": 0,
+    "Name": "ロックスネーク（ボス）"
+  },
+  "103745": {
+    "MonsterType": 0,
+    "Name": "ロックスネーク（ボス）"
+  },
+  "103751": {
+    "MonsterType": 0,
+    "Name": "狂暴デンヴェル"
+  },
+  "1037511": {
+    "MonsterType": 2,
+    "Name": "虚蝕デンヴェル（1702）"
+  },
+  "103752": {
+    "MonsterType": 0,
+    "Name": "狂暴デンヴェル"
+  },
+  "103753": {
+    "MonsterType": 0,
+    "Name": "狂暴デンヴェル"
+  },
+  "103754": {
+    "MonsterType": 0,
+    "Name": "狂暴デンヴェル"
+  },
+  "103761": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "1037611": {
+    "MonsterType": 2,
+    "Name": "ガトグリフ"
+  },
+  "103762": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103763": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103764": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103765": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103766": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103767": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103768": {
+    "MonsterType": 0,
+    "Name": "ガトグリフ"
+  },
+  "103771": {
+    "MonsterType": 0,
+    "Name": "ラプシス（第2段階・色違い）"
+  },
+  "1037711": {
+    "MonsterType": 2,
+    "Name": "ラプシス・白夜"
+  },
+  "103772": {
+    "MonsterType": 0,
+    "Name": "ラプシス（第2段階・色違い）"
+  },
+  "103773": {
+    "MonsterType": 0,
+    "Name": "ラプシス（第2段階・色違い）"
+  },
+  "103774": {
+    "MonsterType": 0,
+    "Name": "ラプシス（第2段階・色違い）"
+  },
+  "103775": {
+    "MonsterType": 0,
+    "Name": "ラプシス（第2段階・色違い）"
+  },
+  "103781": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "1037811": {
+    "MonsterType": 2,
+    "Name": "ティナ・虚蝕心像（3000）"
+  },
+  "1037812": {
+    "MonsterType": 0,
+    "Name": "S3虚蝕ティナ"
+  },
+  "103782": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "103783": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "1037831": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "1037832": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "103784": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
+  "103785": {
+    "MonsterType": 0,
+    "Name": "虚蝕ティナ"
+  },
   "104": {
     "MonsterType": 0,
     "Name": "イグニソル"
@@ -2466,6 +2686,14 @@
   "11261": {
     "MonsterType": 2,
     "Name": "カニクモ"
+  },
+  "11262": {
+    "MonsterType": 0,
+    "Name": "ランドフォックス"
+  },
+  "11263": {
+    "MonsterType": 0,
+    "Name": "ランドフォックス"
   },
   "113": {
     "MonsterType": 1,
@@ -4871,6 +5099,22 @@
     "MonsterType": 0,
     "Name": "強情な青年"
   },
+  "20151": {
+    "MonsterType": 2,
+    "Name": "祖霊の審判"
+  },
+  "20152": {
+    "MonsterType": 2,
+    "Name": "祖霊の審判"
+  },
+  "20153": {
+    "MonsterType": 2,
+    "Name": "祖霊の審判"
+  },
+  "20156": {
+    "MonsterType": 2,
+    "Name": "祖霊の審判"
+  },
   "202": {
     "MonsterType": 0,
     "Name": "変身・専用-アルーナ"
@@ -5427,6 +5671,66 @@
     "MonsterType": 0,
     "Name": "ゴブリンセージ"
   },
+  "3000097": {
+    "MonsterType": 0,
+    "Name": "リムル"
+  },
+  "3000098": {
+    "MonsterType": 0,
+    "Name": "リムル"
+  },
+  "3000099": {
+    "MonsterType": 0,
+    "Name": "暴風竜ヴェルドラ"
+  },
+  "3000100": {
+    "MonsterType": 0,
+    "Name": "ロトロアニ"
+  },
+  "3000101": {
+    "MonsterType": 0,
+    "Name": "ドゴルマンの王"
+  },
+  "3000102": {
+    "MonsterType": 0,
+    "Name": "花咲くクチバシ"
+  },
+  "3000103": {
+    "MonsterType": 0,
+    "Name": "疾風の蒼晶"
+  },
+  "3000104": {
+    "MonsterType": 0,
+    "Name": "山賊の襲撃者"
+  },
+  "3000105": {
+    "MonsterType": 0,
+    "Name": "幻妖の乱破"
+  },
+  "3000106": {
+    "MonsterType": 0,
+    "Name": "山賊の狩人"
+  },
+  "3000107": {
+    "MonsterType": 0,
+    "Name": "影のクチバシ"
+  },
+  "3000108": {
+    "MonsterType": 0,
+    "Name": "巨大カニクモ"
+  },
+  "3000109": {
+    "MonsterType": 0,
+    "Name": "ヴィルダ"
+  },
+  "3000110": {
+    "MonsterType": 0,
+    "Name": "ダヤ"
+  },
+  "3000111": {
+    "MonsterType": 0,
+    "Name": "ジェラード"
+  },
   "3002": {
     "MonsterType": 2,
     "Name": "ティナ・虚蝕心像"
@@ -5955,6 +6259,10 @@
     "MonsterType": 0,
     "Name": "ティナ"
   },
+  "3064": {
+    "MonsterType": 0,
+    "Name": "ロトロアニ"
+  },
   "30701": {
     "MonsterType": 0,
     "Name": "ティナ"
@@ -6103,6 +6411,10 @@
     "MonsterType": 0,
     "Name": "スネーク"
   },
+  "30933001": {
+    "MonsterType": 0,
+    "Name": "密林のフクロウ"
+  },
   "3100000": {
     "MonsterType": 0,
     "Name": "ペット-弓-伝説のボア"
@@ -6114,6 +6426,14 @@
   "3100002": {
     "MonsterType": 0,
     "Name": "ペット-弓-天界の臣鷹"
+  },
+  "3100003": {
+    "MonsterType": 0,
+    "Name": "共鳴・オルヴェラ・S5"
+  },
+  "3100004": {
+    "MonsterType": 0,
+    "Name": "共鳴・オルヴェラ・S5"
   },
   "31001": {
     "MonsterType": 0,
@@ -6370,6 +6690,10 @@
   "33426": {
     "MonsterType": 0,
     "Name": "金ナッポ"
+  },
+  "33430": {
+    "MonsterType": 2,
+    "Name": "虚蝕ナッポ"
   },
   "33500": {
     "MonsterType": 2,
@@ -7115,6 +7439,10 @@
     "MonsterType": 0,
     "Name": "暴風の目（静止）"
   },
+  "35221": {
+    "MonsterType": 0,
+    "Name": ""
+  },
   "3991": {
     "MonsterType": 0,
     "Name": "オルヴェラの黒い影"
@@ -7842,6 +8170,22 @@
   "40513": {
     "MonsterType": 0,
     "Name": "カナミアの悪霊"
+  },
+  "40600": {
+    "MonsterType": 2,
+    "Name": "荒魂の幽影"
+  },
+  "40601": {
+    "MonsterType": 0,
+    "Name": "トーテム"
+  },
+  "40602": {
+    "MonsterType": 0,
+    "Name": "トーテム"
+  },
+  "40603": {
+    "MonsterType": 2,
+    "Name": "荒魂の幽影"
   },
   "4100": {
     "MonsterType": 0,
@@ -8746,6 +9090,14 @@
   "512033": {
     "MonsterType": 0,
     "Name": "アルーナ"
+  },
+  "5130401": {
+    "MonsterType": 0,
+    "Name": "虚蝕モンスター"
+  },
+  "5130501": {
+    "MonsterType": 0,
+    "Name": "虚蝕モンスター"
   },
   "530101": {
     "MonsterType": 0,
@@ -10627,6 +10979,130 @@
     "MonsterType": 2,
     "Name": "猛る獣"
   },
+  "6600101": {
+    "MonsterType": 0,
+    "Name": "荒野の末裔・射手"
+  },
+  "6600102": {
+    "MonsterType": 0,
+    "Name": "荒野の末裔・蛮斧兵"
+  },
+  "6600104": {
+    "MonsterType": 0,
+    "Name": "荒野の末裔・詠霊士"
+  },
+  "6600105": {
+    "MonsterType": 1,
+    "Name": "荒野の末裔・勇士"
+  },
+  "6600106": {
+    "MonsterType": 1,
+    "Name": "荒野の末裔・盾衛"
+  },
+  "6600110": {
+    "MonsterType": 1,
+    "Name": "荒野の末裔のボス・破陣の先鋒"
+  },
+  "6600111": {
+    "MonsterType": 1,
+    "Name": "荒野の末裔のボス・砕盾の闘士"
+  },
+  "6600120": {
+    "MonsterType": 0,
+    "Name": "影の末裔・伏兵"
+  },
+  "6600121": {
+    "MonsterType": 0,
+    "Name": "影の末裔・狩人"
+  },
+  "6600122": {
+    "MonsterType": 0,
+    "Name": "影の末裔・呪術師"
+  },
+  "6600123": {
+    "MonsterType": 0,
+    "Name": "影の末裔・治癒師"
+  },
+  "6600124": {
+    "MonsterType": 1,
+    "Name": "影の末裔・暗殺者"
+  },
+  "6600125": {
+    "MonsterType": 1,
+    "Name": "影の末裔・災いを呼ぶ者"
+  },
+  "6600130": {
+    "MonsterType": 1,
+    "Name": "影の末裔のボス・闇の刃"
+  },
+  "6600131": {
+    "MonsterType": 0,
+    "Name": "霊の末裔・刃蜂"
+  },
+  "6600132": {
+    "MonsterType": 0,
+    "Name": "霊の末裔・烈火のたてがみ"
+  },
+  "6600133": {
+    "MonsterType": 0,
+    "Name": "霊の末裔・棘蜂"
+  },
+  "6600134": {
+    "MonsterType": 0,
+    "Name": "霊の末裔・蘇生の狐"
+  },
+  "6600135": {
+    "MonsterType": 0,
+    "Name": "霊の末裔・幽角のヤギ"
+  },
+  "6600136": {
+    "MonsterType": 1,
+    "Name": "霊の末裔・轟きの蜂"
+  },
+  "6600137": {
+    "MonsterType": 1,
+    "Name": "霊の末裔・翠角の怒り"
+  },
+  "6600138": {
+    "MonsterType": 1,
+    "Name": "霊の末裔のボス・怒雷の突撃"
+  },
+  "6600139": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600201": {
+    "MonsterType": 2,
+    "Name": "双子の祭司"
+  },
+  "6600202": {
+    "MonsterType": 1,
+    "Name": "杖使いキニーン（S5ボス）"
+  },
+  "6600203": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600204": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600205": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600206": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "6600207": {
+    "MonsterType": 1,
+    "Name": "杖使いキニーン（S5ボス）"
+  },
+  "6600208": {
+    "MonsterType": 2,
+    "Name": "双子の祭司"
+  },
   "660301": {
     "MonsterType": 0,
     "Name": "教団の衛兵"
@@ -11118,6 +11594,26 @@
   "665304": {
     "MonsterType": 2,
     "Name": "渓流の異影"
+  },
+  "665501": {
+    "MonsterType": 1,
+    "Name": "鉄牙"
+  },
+  "665502": {
+    "MonsterType": 0,
+    "Name": "ロローラ"
+  },
+  "665701": {
+    "MonsterType": 0,
+    "Name": "ミーン"
+  },
+  "666502": {
+    "MonsterType": 2,
+    "Name": "見守りの角"
+  },
+  "666503": {
+    "MonsterType": 2,
+    "Name": "月を戴く角"
   },
   "69001": {
     "MonsterType": 1,
@@ -12531,6 +13027,298 @@
     "MonsterType": 0,
     "Name": "渓岸の魚人"
   },
+  "74001": {
+    "MonsterType": 2,
+    "Name": "ボス・渓谷の尖兵"
+  },
+  "74002": {
+    "MonsterType": 2,
+    "Name": "ボス・ヘヴンスカイ"
+  },
+  "74003": {
+    "MonsterType": 2,
+    "Name": "ボス・ブラッドバウル"
+  },
+  "74004": {
+    "MonsterType": 2,
+    "Name": "ボス・夢現の宿主"
+  },
+  "74005": {
+    "MonsterType": 2,
+    "Name": "ボス・貝を集めし邪教徒"
+  },
+  "74006": {
+    "MonsterType": 2,
+    "Name": "ボス・流浪の旅人"
+  },
+  "74007": {
+    "MonsterType": 2,
+    "Name": "ボス・バジリスク"
+  },
+  "74008": {
+    "MonsterType": 2,
+    "Name": "ボス・渓流の異影"
+  },
+  "74009": {
+    "MonsterType": 2,
+    "Name": "ボス・ゴーストカニクモ"
+  },
+  "74010": {
+    "MonsterType": 2,
+    "Name": "ボス・ドゴルマンの王"
+  },
+  "74011": {
+    "MonsterType": 2,
+    "Name": "ボス・花咲くクチバシ"
+  },
+  "74012": {
+    "MonsterType": 2,
+    "Name": "ボス・山賊の襲撃者"
+  },
+  "74013": {
+    "MonsterType": 2,
+    "Name": "ボス・疾風の蒼晶"
+  },
+  "74014": {
+    "MonsterType": 2,
+    "Name": "ボス・幻妖の乱破"
+  },
+  "74024": {
+    "MonsterType": 1,
+    "Name": "精鋭・プロビデンスアイ"
+  },
+  "74025": {
+    "MonsterType": 1,
+    "Name": "精鋭・ブルースパインリザード"
+  },
+  "74026": {
+    "MonsterType": 1,
+    "Name": "精鋭・黒磊兵団の指揮官"
+  },
+  "74027": {
+    "MonsterType": 1,
+    "Name": "精鋭・黒磊兵団の先鋒隊長"
+  },
+  "74028": {
+    "MonsterType": 1,
+    "Name": "精鋭・トリックエルダー"
+  },
+  "74029": {
+    "MonsterType": 1,
+    "Name": "精鋭・悪しき癒し手"
+  },
+  "74031": {
+    "MonsterType": 1,
+    "Name": "精鋭・甘藍憂鬱者"
+  },
+  "74032": {
+    "MonsterType": 1,
+    "Name": "精鋭・甘藍冷酷者"
+  },
+  "74033": {
+    "MonsterType": 1,
+    "Name": "精鋭・エメラルドホーン"
+  },
+  "74034": {
+    "MonsterType": 1,
+    "Name": "精鋭・エビキノコパライズ"
+  },
+  "74035": {
+    "MonsterType": 1,
+    "Name": "精鋭・渓谷の闘技者"
+  },
+  "74036": {
+    "MonsterType": 1,
+    "Name": "精鋭・ゴブリンセージ"
+  },
+  "74037": {
+    "MonsterType": 1,
+    "Name": "精鋭・渓谷の遊猟者"
+  },
+  "74038": {
+    "MonsterType": 1,
+    "Name": "精鋭・ダークリバーフィン"
+  },
+  "74039": {
+    "MonsterType": 1,
+    "Name": "精鋭・巨大カニクモ"
+  },
+  "74040": {
+    "MonsterType": 1,
+    "Name": "精鋭・山賊の狩人"
+  },
+  "74041": {
+    "MonsterType": 1,
+    "Name": "精鋭・灼熱のランドフォックス"
+  },
+  "74042": {
+    "MonsterType": 1,
+    "Name": "精鋭・影のクチバシ"
+  },
+  "74043": {
+    "MonsterType": 1,
+    "Name": "精鋭・剛腕の覇者"
+  },
+  "74048": {
+    "MonsterType": 0,
+    "Name": "ワイルドボア"
+  },
+  "74049": {
+    "MonsterType": 0,
+    "Name": "猟道ワイルドボア"
+  },
+  "74050": {
+    "MonsterType": 0,
+    "Name": "ファングバウル"
+  },
+  "74051": {
+    "MonsterType": 0,
+    "Name": "ニードルバウル"
+  },
+  "74052": {
+    "MonsterType": 0,
+    "Name": "パトロールアイ"
+  },
+  "74053": {
+    "MonsterType": 0,
+    "Name": "レーザーゲイザー"
+  },
+  "74054": {
+    "MonsterType": 0,
+    "Name": "フロストリザード"
+  },
+  "74056": {
+    "MonsterType": 0,
+    "Name": "ゲイルリザード"
+  },
+  "74058": {
+    "MonsterType": 0,
+    "Name": "黒磊兵団の射手"
+  },
+  "74059": {
+    "MonsterType": 0,
+    "Name": "黒磊兵団の護衛"
+  },
+  "74060": {
+    "MonsterType": 0,
+    "Name": "黒磊兵団の戦士"
+  },
+  "74061": {
+    "MonsterType": 0,
+    "Name": "黒磊兵団の突撃兵"
+  },
+  "74062": {
+    "MonsterType": 0,
+    "Name": "ゴブリンウォーリアー"
+  },
+  "74063": {
+    "MonsterType": 0,
+    "Name": "ゴブリン斧兵"
+  },
+  "74064": {
+    "MonsterType": 0,
+    "Name": "マスターゴブリン"
+  },
+  "74065": {
+    "MonsterType": 0,
+    "Name": "ゴブリン衛士"
+  },
+  "74068": {
+    "MonsterType": 0,
+    "Name": "甘藍豪腕者"
+  },
+  "74069": {
+    "MonsterType": 0,
+    "Name": "甘藍破壊者"
+  },
+  "74072": {
+    "MonsterType": 0,
+    "Name": "スプーキーゴート"
+  },
+  "74073": {
+    "MonsterType": 0,
+    "Name": "ルミナゴート"
+  },
+  "74074": {
+    "MonsterType": 0,
+    "Name": "エビキノコ"
+  },
+  "74075": {
+    "MonsterType": 0,
+    "Name": "エビキノコポイズン"
+  },
+  "74076": {
+    "MonsterType": 0,
+    "Name": "渓谷の勇士"
+  },
+  "74077": {
+    "MonsterType": 0,
+    "Name": "渓谷の先鋒"
+  },
+  "74078": {
+    "MonsterType": 0,
+    "Name": "青い飛沫"
+  },
+  "74079": {
+    "MonsterType": 0,
+    "Name": "紫の飛沫"
+  },
+  "74080": {
+    "MonsterType": 0,
+    "Name": "渓谷の斥候"
+  },
+  "74081": {
+    "MonsterType": 0,
+    "Name": "渓谷の弩兵"
+  },
+  "74082": {
+    "MonsterType": 0,
+    "Name": "深谷の魚人"
+  },
+  "74083": {
+    "MonsterType": 0,
+    "Name": "渓岸の魚人"
+  },
+  "74084": {
+    "MonsterType": 0,
+    "Name": "霜たてがみのファットマン"
+  },
+  "74085": {
+    "MonsterType": 0,
+    "Name": "蒼たてがみのファットマン"
+  },
+  "74086": {
+    "MonsterType": 0,
+    "Name": "密林のフクロウ"
+  },
+  "74087": {
+    "MonsterType": 0,
+    "Name": "渓風のフクロウ"
+  },
+  "74088": {
+    "MonsterType": 0,
+    "Name": "岩場のランドフォックス"
+  },
+  "74089": {
+    "MonsterType": 0,
+    "Name": "砂地のランドフォックス"
+  },
+  "74090": {
+    "MonsterType": 0,
+    "Name": "山賊の狂戦士"
+  },
+  "74091": {
+    "MonsterType": 0,
+    "Name": "山賊護衛"
+  },
+  "74092": {
+    "MonsterType": 0,
+    "Name": "岩甲カニクモ"
+  },
+  "74093": {
+    "MonsterType": 0,
+    "Name": "夜行カニクモ"
+  },
   "760001": {
     "MonsterType": 1,
     "Name": "災厄の主"
@@ -12646,6 +13434,26 @@
   "80024": {
     "MonsterType": 2,
     "Name": "ボス・渓流の異影"
+  },
+  "80025": {
+    "MonsterType": 2,
+    "Name": "ボス・ドゴルマンの王"
+  },
+  "80026": {
+    "MonsterType": 2,
+    "Name": "ボス・花咲くクチバシ"
+  },
+  "80027": {
+    "MonsterType": 2,
+    "Name": "ボス・疾風の蒼晶"
+  },
+  "80028": {
+    "MonsterType": 2,
+    "Name": "ボス・山賊の襲撃者"
+  },
+  "80029": {
+    "MonsterType": 2,
+    "Name": "ボス・幻妖の乱破"
   },
   "8003": {
     "MonsterType": 1,
@@ -13354,6 +14162,10 @@
   "8522": {
     "MonsterType": 0,
     "Name": "アステルリーズの兵士・C"
+  },
+  "852750": {
+    "MonsterType": 0,
+    "Name": "メカ防衛戦・火炎砲台"
   },
   "8601": {
     "MonsterType": 0,
@@ -14442,6 +15254,130 @@
   "9300200": {
     "MonsterType": 2,
     "Name": "巨大宝箱"
+  },
+  "940101": {
+    "MonsterType": 2,
+    "Name": "ボス・変異種イーグル"
+  },
+  "940102": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940103": {
+    "MonsterType": 0,
+    "Name": "変異種イーグル"
+  },
+  "940104": {
+    "MonsterType": 0,
+    "Name": "イーグル"
+  },
+  "940105": {
+    "MonsterType": 2,
+    "Name": "ボス・変異種キラーカニクモ"
+  },
+  "940106": {
+    "MonsterType": 0,
+    "Name": "洞窟カニクモ"
+  },
+  "940107": {
+    "MonsterType": 0,
+    "Name": "変異種洞窟カニクモ"
+  },
+  "940108": {
+    "MonsterType": 2,
+    "Name": "ボス・変異種リザード"
+  },
+  "940109": {
+    "MonsterType": 2,
+    "Name": "変異再構成体・変異種イーグル"
+  },
+  "940110": {
+    "MonsterType": 2,
+    "Name": "変異再構成体・変異種キラーカニクモ"
+  },
+  "940111": {
+    "MonsterType": 2,
+    "Name": "甘藍究極爆裂者"
+  },
+  "940112": {
+    "MonsterType": 0,
+    "Name": "甘藍破壊者の分身"
+  },
+  "940113": {
+    "MonsterType": 2,
+    "Name": "ムーク司令官"
+  },
+  "940114": {
+    "MonsterType": 0,
+    "Name": "ムーク"
+  },
+  "940115": {
+    "MonsterType": 0,
+    "Name": "ムークハンマー"
+  },
+  "940116": {
+    "MonsterType": 0,
+    "Name": "ムーク"
+  },
+  "940117": {
+    "MonsterType": 0,
+    "Name": "ムークハンマー"
+  },
+  "940118": {
+    "MonsterType": 2,
+    "Name": "氷炎のエルダーゴブリン"
+  },
+  "940119": {
+    "MonsterType": 2,
+    "Name": "反イマジン・峠の牙"
+  },
+  "940120": {
+    "MonsterType": 0,
+    "Name": "追憶体・巨刃の守護者"
+  },
+  "940121": {
+    "MonsterType": 0,
+    "Name": ""
+  },
+  "940122": {
+    "MonsterType": 2,
+    "Name": "反イマジン・峠の牙の分身"
+  },
+  "940123": {
+    "MonsterType": 0,
+    "Name": "追憶体・巨刃の守護者"
+  },
+  "940124": {
+    "MonsterType": 2,
+    "Name": "暴風竜ヴェルドラ"
+  },
+  "940125": {
+    "MonsterType": 2,
+    "Name": "暴風竜ヴェルドラ"
+  },
+  "940126": {
+    "MonsterType": 2,
+    "Name": "暴風竜ヴェルドラ"
+  },
+  "940127": {
+    "MonsterType": 2,
+    "Name": "暴風竜ヴェルドラ"
+  },
+  "940128": {
+    "MonsterType": 0,
+    "Name": "暴走するワイルドボア"
+  },
+  "940129": {
+    "MonsterType": 0,
+    "Name": "暴走する猟道ワイルドボア"
+  },
+  "940130": {
+    "MonsterType": 1,
+    "Name": "深緑の牙"
+  },
+  "940131": {
+    "MonsterType": 2,
+    "Name": "反イマジン・峠の牙の分身"
   },
   "9999": {
     "MonsterType": 0,
