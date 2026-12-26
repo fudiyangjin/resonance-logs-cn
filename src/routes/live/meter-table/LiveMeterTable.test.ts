@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { PlayerRow } from "$lib/api";
 import { SETTINGS } from "$lib/settings-store";
 import { liveBuild } from "$lib/stores/live-build.svelte";
+import { getClassIcon } from "$lib/utils.svelte";
 import DpsPlayerTable from "./DpsPlayerTable.svelte";
 
 vi.mock("@tauri-store/svelte", () => ({
@@ -46,6 +47,55 @@ beforeEach(() => {
   table.playerIconSize = 16;
   table.compactMode = false;
 });
+
+it.each([
+  ["Verdant Oracle", "Smite"],
+  ["Beat Performer", "Dissonance"],
+] as const)(
+  "uses the attack PNG only for the attacking %s",
+  (className, classSpecName) => {
+    const player = { ...row, className, classSpecName };
+    const rows = [
+      { ...player, dutyId: 1 },
+      { ...player, entityUuid: "420021", displayUid: 1003, dutyId: 2 },
+    ];
+    const icons = () =>
+      render(DpsPlayerTable, {
+        props: { rows, onrowclick: vi.fn() },
+      }).body.match(/<img[^>]*>/g);
+    for (const available of [true, false]) {
+      liveBuild.available = available;
+      const images = icons();
+      expect(images?.[0]).toContain(className + " Attack.png");
+      expect(images?.[1]).toContain(className + ".png");
+    }
+    general.showOthersName = "Hide Others' Name";
+    expect(icons()?.[0]).toContain("blank.png");
+    expect(icons()?.[0]).not.toContain("Attack.png");
+  },
+);
+
+it.each([
+  ["Verdant Oracle", 110, "Smite", 111],
+  ["Beat Performer", 119, "Dissonance", 120],
+] as const)(
+  "selects the %s asset from the reported duty and spec",
+  (name, schoolId, classSpecName, other) => {
+    const original = "/images/classes/" + name + ".png";
+    expect(getClassIcon(name, { schoolId, dutyId: 1 })).toBe(
+      "/images/classes/" + name + " Attack.png",
+    );
+    expect(getClassIcon(name, { schoolId: other, dutyId: 1 })).toBe(original);
+    expect(getClassIcon(name, { dutyId: 1 })).toBe(original);
+    expect(getClassIcon(name, { classSpecName })).toBe(original);
+    for (const dutyId of [0, 2, 3, null]) {
+      expect(getClassIcon(name, { classSpecName, dutyId })).toBe(original);
+    }
+    expect(getClassIcon("Marksman", { schoolId, dutyId: 1 })).toBe(
+      "/images/classes/Marksman.png",
+    );
+  },
+);
 
 it.each([false, true])(
   "separates the build and row buttons (compact %s)",

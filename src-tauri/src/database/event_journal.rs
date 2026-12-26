@@ -572,6 +572,7 @@ mod tests {
                     school_id: Some(11),
                     ability_score: None,
                     season_strength: None,
+                    duty_id: None,
                     equipment: vec![TeammateEquipment {
                         slot: 200,
                         equip_id: Some(2_002_018),
@@ -890,6 +891,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             },
             HistoryEntityContext {
@@ -900,6 +902,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: Some(7),
             },
         ]);

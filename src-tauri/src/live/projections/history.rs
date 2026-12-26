@@ -116,19 +116,14 @@ impl HistoryProjection {
                 )?;
             }
             DomainEvent::IdentityChanged { entity, .. }
-                if self
-                    .active
-                    .as_ref()
-                    .is_some_and(|active| active.recorded_contexts.contains(&entity.uuid.0)) =>
-            {
-                self.record_context(entity.uuid.0, entities, segment_offset_ms)?;
-            }
-            DomainEvent::AttributeChanged {
-                entity, attr_id, ..
-            } if matches!(
-                *attr_id,
-                attr_type::ATTR_FIGHT_POINT | attr_type::ATTR_SEASON_STRENGTH
-            ) && self
+            | DomainEvent::AttributeChanged {
+                entity,
+                attr_id:
+                    attr_type::ATTR_FIGHT_POINT
+                    | attr_type::ATTR_SEASON_STRENGTH
+                    | attr_type::ATTR_CUR_DUTY_ID,
+                ..
+            } if self
                 .active
                 .as_ref()
                 .is_some_and(|active| active.recorded_contexts.contains(&entity.uuid.0)) =>
@@ -324,6 +319,7 @@ fn history_context(state: &EntityState) -> HistoryEntityContext {
         display_uid: crate::live::entity_id::uid_from_uuid(state.entity.uuid.0),
         name: state.identity.name.clone(),
         class_id: state.identity.profession_id,
+        duty_id: state.duty_id(),
         class_spec: state
             .identity
             .school_id

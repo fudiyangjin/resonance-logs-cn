@@ -371,6 +371,7 @@
           name: displayEntityName(entity),
           className,
           classSpecName: entity.classSpecName ?? "",
+          dutyId: entity.dutyId ?? null,
           isLocalPlayer: entity.entityId === localEntityId,
         };
       })
@@ -1191,6 +1192,7 @@
               playerName={displayRawEntityName(selectedEntity)}
               className={selectedEntity.className}
               classSpecName={selectedEntity.classSpecName}
+              dutyId={selectedEntity.dutyId ?? null}
               deaths={selectedDeathEntry?.deaths ?? []}
               fightStartTimestampMs={encounter?.startedAtMs ?? null}
               onSelect={(ts) => viewDeathReplay(selectedEntity.entityUuid, ts)}
@@ -1202,6 +1204,7 @@
               playerName={displayRawEntityName(selectedEntity)}
               className={selectedEntity.className}
               classSpecName={selectedEntity.classSpecName}
+              dutyId={selectedEntity.dutyId ?? null}
               record={selectedDeathRecord}
               onBack={backToDeathList}
               variant="history"

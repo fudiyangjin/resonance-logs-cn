@@ -756,7 +756,7 @@
                   {#each sortedPlayers.slice(0, 8) as player}
                     <img
                       class="size-5 flex-shrink-0 object-contain"
-                      src={getClassIcon(CLASS_MAP[player.classId] ?? "")}
+                      src={getClassIcon(CLASS_MAP[player.classId] ?? "", player)}
                       alt={t("history.list.table.classIconAlt")}
                       {@attach tooltip(() => player.name)}
                     />

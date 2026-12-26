@@ -141,6 +141,20 @@ describe("historySkillRecord", () => {
 });
 
 describe("historyEntityToRaw", () => {
+  it("passes through recorded duties and accepts pre-duty records", () => {
+    const saved = entity({
+      classId: 13,
+      classSpec: 17,
+      classSpecName: "Dissonance",
+      dutyId: 1,
+      skills: [skill("2306", "damage", { total: "100" })],
+    });
+    const raw = historyEntityToRaw(saved);
+    const rows = buildHistoryPlayerRows([raw], 1000, null, null);
+    expect(rows[0]?.dutyId).toBe(1);
+    expect(historyEntityToRaw(entity({ classId: 13 })).dutyId).toBeNull();
+  });
+
   it("fills identity, per-metric aggregates, boss-only total, and breakdowns", () => {
     const raw = historyEntityToRaw(
       entity({

@@ -21,6 +21,7 @@
           name: liveEntity?.name ?? `#${liveEntity?.displayUid ?? entityUuid}`,
           className: liveEntity?.className ?? "",
           classSpecName: liveEntity?.classSpecName ?? "",
+          dutyId: liveEntity?.dutyId ?? null,
           deaths: [],
         };
         grouped.set(entityUuid, entry);

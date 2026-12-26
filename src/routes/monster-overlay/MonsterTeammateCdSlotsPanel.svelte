@@ -146,12 +146,22 @@
         )
       : null,
   );
+  const hoveredSlot = $derived(
+    uuid ? layout?.slots.find((slot) => slot.uuid === uuid) : undefined,
+  );
+  const schoolId = $derived(hoveredSlot?.schoolId);
+  const dutyId = $derived(hoveredSlot?.dutyId ?? null);
   let detail = $state.raw<TeammateDetail | null>();
   $effect(() => {
     detail = undefined;
     if (!uuid) return;
+    // A respec changes the build. Duty-only updates already arrive with the slot.
+    void schoolId;
     return readTeammateDetail(uuid, (value) => (detail = value));
   });
+  const displayedDetail = $derived(
+    detail && detail.dutyId !== dutyId ? { ...detail, dutyId } : detail,
+  );
 
   function measureDetail() {
     if (!game || !placement.screen) return null;
@@ -239,7 +249,7 @@
 {/if}
 
 {#if uuid}
-  <HudBuildCard snapshot={detail} />
+  <HudBuildCard snapshot={displayedDetail} />
 {/if}
 
 <style>

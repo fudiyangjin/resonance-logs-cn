@@ -29,6 +29,7 @@
   playerName=""
   className={entity?.className ?? ""}
   classSpecName={entity?.classSpecName ?? ""}
+  dutyId={entity?.dutyId ?? null}
   {deaths}
   fightStartTimestampMs={Number(liveData?.fightStartTimestampMs ?? 0) || null}
   onSelect={handleSelect}

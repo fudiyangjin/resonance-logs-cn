@@ -35,7 +35,8 @@
       layout: team?.layout ?? null,
       classKeyOf: (classId) => classKeyById.get(classId),
       skillInfo: teammateCdSkillInfo,
-      classIconOf: (classId) => getClassIcon(CLASS_MAP[classId] ?? ""),
+      classIconOf: (teammate) =>
+        getClassIcon(CLASS_MAP[teammate.classId] ?? "", teammate),
       dead,
       placement: styleConfig.deadRowPlacement,
       now: overlayNow(),

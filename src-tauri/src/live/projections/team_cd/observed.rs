@@ -152,6 +152,7 @@ pub(super) struct ObservedMember {
     name: String,
     class_id: i32,
     school_id: Option<i32>,
+    duty_id: Option<i32>,
     /// Learned duty skills and their levels; `None` until the list is seen.
     learned: Option<Vec<(i32, u8)>>,
     /// Equipped fantasies and their remodel stages, by skill id; `None`
@@ -175,8 +176,8 @@ impl ObservedMember {
         self.class_id
     }
 
-    pub(super) const fn school_id(&self) -> Option<i32> {
-        self.school_id
+    pub(super) const fn school_and_duty(&self) -> (Option<i32>, Option<i32>) {
+        (self.school_id, self.duty_id)
     }
 
     /// Whether the teammate learned `skill_id`; `None` while unknown.
@@ -292,6 +293,11 @@ impl ObservedTeam {
             } if previous.school_id != current.school_id => {
                 self.member_mut(entity.uuid, entities, identity).is_some()
             }
+            DomainEvent::AttributeChanged {
+                entity,
+                attr_id: attr_type::ATTR_CUR_DUTY_ID,
+                ..
+            } => self.member_mut(entity.uuid, entities, identity).is_some(),
             DomainEvent::SkillLevelsChanged { entity, levels } => self
                 .member_mut(entity.uuid, entities, identity)
                 .is_some_and(|member| member.set_skill_levels(levels)),
@@ -481,8 +487,8 @@ impl ObservedTeam {
         if let Some(class_id) = state.identity.profession_id.filter(|id| *id > 0) {
             member.class_id = class_id;
         }
-        if let Some(school_id) = state.identity.school_id {
-            member.school_id = Some(school_id);
+        if state.is_present {
+            (member.school_id, member.duty_id) = (state.identity.school_id, state.duty_id());
         }
         Some(member)
     }

@@ -283,6 +283,23 @@ impl TeamCdProjection {
 }
 
 impl TeamCdProjection {
+    /// Use cached values only while the teammate is out of view.
+    fn school_and_duty(
+        &self,
+        char_id: CharId,
+        entities: &EntityContext,
+    ) -> (Option<i32>, Option<i32>) {
+        let uuid = EntityUuid(canonical_player_uuid(char_id.0));
+        match entities.entity(uuid).filter(|state| state.is_present) {
+            Some(state) => (state.identity.school_id, state.duty_id()),
+            None => self
+                .observed
+                .member(char_id)
+                .map(ObservedMember::school_and_duty)
+                .unwrap_or_default(),
+        }
+    }
+
     /// One teammate's row: the shared samples when the teammate shares,
     /// otherwise the duty and fantasy cooldowns observed from its casts.
     /// `None` when no shown skill applies to the teammate.
@@ -373,10 +390,13 @@ impl TeamCdProjection {
                 now_mono,
             ),
         };
+        let (school_id, duty_id) = self.school_and_duty(char_id, entities);
         Some(TeammateCdPayload {
             uuid: uuid.to_string(),
             name,
             class_id,
+            school_id,
+            duty_id,
             skill_ids,
             source,
             skill_cds,
@@ -424,20 +444,14 @@ impl TeamCdProjection {
                 .into_iter()
                 .map(|slot| {
                     let uuid = canonical_player_uuid(slot.char_id);
-                    let school_id = entities
-                        .entity(EntityUuid(uuid))
-                        .and_then(|state| state.identity.school_id)
-                        .or_else(|| {
-                            self.observed
-                                .member(CharId(slot.char_id))
-                                .and_then(ObservedMember::school_id)
-                        });
+                    let (school_id, duty_id) = self.school_and_duty(CharId(slot.char_id), entities);
                     TeamSlotPayload {
                         uuid: uuid.to_string(),
                         group: slot.group,
                         row: slot.row,
                         is_self: local == Some(uuid),
                         school_id,
+                        duty_id,
                     }
                 })
                 .collect(),
@@ -784,6 +798,7 @@ mod tests {
                     row: 1,
                     is_self: true,
                     school_id: None,
+                    duty_id: None,
                 },
                 TeamSlotPayload {
                     uuid: canonical_player_uuid(22).to_string(),
@@ -791,6 +806,7 @@ mod tests {
                     row: 2,
                     is_self: false,
                     school_id: None,
+                    duty_id: None,
                 },
             ]
         );
@@ -1168,6 +1184,43 @@ mod tests {
                     ..EntityIdentityPatch::default()
                 },
             }
+        }
+
+        #[test]
+        fn teammate_duty_follows_attribute_changes_without_changing_cd_selection() {
+            let mut f = Fixture::new(&[3021]);
+            f.join();
+            f.learn(&[(3021, 1)]);
+            let duty = |value| int(attr_type::ATTR_CUR_DUTY_ID, value);
+            assert!(f.apply(vec![duty(1), set_school(110)]));
+            let row = f.mate_row().unwrap();
+            assert_eq!((row.school_id, row.duty_id), (Some(110), Some(1)));
+            assert_eq!(
+                teammate_detail(&f.entities, uuid(MATE), MonoTimeMs(0))
+                    .unwrap()
+                    .duty_id,
+                Some(1)
+            );
+            assert!(f.apply(vec![duty(2)]));
+            let support = f.mate_row().unwrap();
+            assert_eq!(support.duty_id, Some(2));
+            assert_eq!(row.skill_ids, support.skill_ids);
+            assert!(!f.apply(vec![duty(2)]));
+            assert!(f.apply(vec![duty(0)]));
+            assert_eq!(f.mate_row().unwrap().duty_id, Some(0));
+            assert!(f.apply(vec![duty(1)]));
+            f.apply(vec![ProtocolObservation::EntityDisappeared {
+                uuid: uuid(MATE),
+            }]);
+            assert_eq!(f.mate_row().unwrap().duty_id, Some(1));
+            f.apply(vec![
+                ProtocolObservation::EntityAppeared {
+                    uuid: uuid(MATE),
+                    kind: EntityKind::Character,
+                },
+                set_school(110),
+            ]);
+            assert_eq!(f.mate_row().unwrap().duty_id, None);
         }
 
         #[test]

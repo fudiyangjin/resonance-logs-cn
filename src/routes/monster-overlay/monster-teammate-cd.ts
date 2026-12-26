@@ -62,7 +62,7 @@ type TeammateCdCardInput = TeammateCdSlotInput & {
 };
 
 export type TeammateCdRowInput = TeammateCdSlotInput & {
-  classIconOf: (classId: number) => string | undefined;
+  classIconOf: (teammate: TeammateCdPayload) => string | undefined;
   placement: TeammateDeadRowPlacement;
 };
 
@@ -130,7 +130,7 @@ export function buildTeammateCdRows(
       teammateEntityUuid: teammate.uuid,
       teammateName: teammate.name,
       classId: teammate.classId,
-      classIconPath: input.classIconOf(teammate.classId),
+      classIconPath: input.classIconOf(teammate),
       isDead: input.dead.has(teammate.uuid),
       isStale: isStale(teammate, input.linkOnline),
       cells,

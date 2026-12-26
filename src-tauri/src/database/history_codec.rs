@@ -172,6 +172,8 @@ pub struct HistoryEntityContext {
     pub ability_score: Option<i32>,
     pub season_strength: Option<i32>,
     pub monster_id: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1154,6 +1156,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             }),
         }

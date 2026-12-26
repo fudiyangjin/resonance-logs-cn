@@ -60,6 +60,7 @@
           label: label || `#${player.displayUid}`,
           className: showClass ? player.className : "",
           classSpecName: showClass ? player.classSpecName : "",
+          dutyId: player.dutyId ?? null,
         },
       ];
     });

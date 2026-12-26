@@ -42,6 +42,7 @@
       t("live.player.unknownClass"),
   );
   const iconSize = $derived(tableSettings.playerIconSize);
+  const classIcon = $derived(getClassIcon(className, player));
   // Switching between the image and the button can remove a hovered icon
   // before Tippy's delay expires. Its leave handler releases the pending
   // document listener, which destroy() alone only does after the tip opens.
@@ -102,7 +103,7 @@
     <img
       style="width: {iconSize}px; height: {iconSize}px;"
       class="object-contain"
-      src={getClassIcon(className)}
+      src={classIcon}
       alt=""
     />
   </button>
@@ -114,7 +115,7 @@
     <img
       style="width: {iconSize}px; height: {iconSize}px;"
       class="shrink-0 object-contain"
-      src={getClassIcon(className)}
+      src={classIcon}
       alt={t("live.table.classIconAlt")}
       {@attach iconTooltip(() => classLabel)}
     />

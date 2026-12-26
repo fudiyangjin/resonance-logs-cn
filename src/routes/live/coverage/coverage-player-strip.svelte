@@ -5,6 +5,7 @@
     /** Empty when the name-display settings hide the class. */
     className: string;
     classSpecName: string;
+    dutyId?: number | null;
   };
 </script>
 
@@ -52,7 +53,7 @@
       {#if player.className}
         <img
           class="size-3 shrink-0 object-contain"
-          src={getClassIcon(player.className)}
+          src={getClassIcon(player.className, player)}
           alt=""
         />
       {/if}

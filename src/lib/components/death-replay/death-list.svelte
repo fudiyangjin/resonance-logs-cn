@@ -12,6 +12,7 @@
     playerName,
     className,
     classSpecName,
+    dutyId = null,
     deaths,
     fightStartTimestampMs = null,
     onSelect,
@@ -21,6 +22,7 @@
     playerName: string;
     className: string;
     classSpecName: string;
+    dutyId?: number | null;
     deaths: DeathRecord[];
     /** When provided, each row shows the relative elapsed time (mm:ss) inside the encounter. */
     fightStartTimestampMs?: number | null;
@@ -135,7 +137,7 @@
     <div class="flex items-center gap-2">
       <img
         class="size-5 object-contain"
-        src={getClassIcon(className)}
+        src={getClassIcon(className, { classSpecName, dutyId })}
         alt={t("components.deathReplay.classIconAlt")}
         {@attach tooltip(
           () =>

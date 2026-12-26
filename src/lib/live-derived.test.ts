@@ -60,6 +60,21 @@ function payload(damage: RawCombatStats): LiveDataPayload {
 }
 
 describe("computePlayerRows", () => {
+  it("passes duty changes through without altering combat stats", () => {
+    const data = payload(stats({ total: "1000" }));
+    const player = data.entities[0]!;
+    player.className = "Verdant Oracle";
+    player.classSpecName = "Smite";
+    player.dutyId = 2;
+    const support = computePlayerRows(data, "dps")[0]!;
+    expect(support.dutyId).toBe(2);
+    player.dutyId = 1;
+    expect(computePlayerRows(data, "dps")[0]).toEqual({
+      ...support,
+      dutyId: 1,
+    });
+  });
+
   it("uses hits when a string zero trigger-hit count has baseline semantics", () => {
     const rows = computePlayerRows(
       payload(

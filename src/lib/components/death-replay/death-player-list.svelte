@@ -18,6 +18,7 @@
     name: string;
     className: string;
     classSpecName: string;
+    dutyId?: number | null;
     deaths: DeathRecord[];
   };
 
@@ -224,7 +225,7 @@
                 <div class="flex items-center gap-2 h-full">
                   <img
                     class="size-5 object-contain"
-                    src={getClassIcon(info.className)}
+                    src={getClassIcon(info.className, row.entry)}
                     alt={t("components.deathReplay.classIconAlt")}
                     {@attach tooltip(
                       () =>
@@ -341,7 +342,7 @@
                     <img
                       style="width: {tableSettings.playerIconSize}px; height: {tableSettings.playerIconSize}px;"
                       class="object-contain shrink-0"
-                      src={getClassIcon(info.className)}
+                      src={getClassIcon(info.className, row.entry)}
                       alt={t("components.deathReplay.classIconAlt")}
                       {@attach tooltip(
                         () =>
@@ -412,7 +413,7 @@
                     <img
                       style="width: {tableSettings.playerIconSize}px; height: {tableSettings.playerIconSize}px;"
                       class="object-contain"
-                      src={getClassIcon(info.className)}
+                      src={getClassIcon(info.className, row.entry)}
                       alt={t("components.deathReplay.classIconAlt")}
                       {@attach tooltip(
                         () =>

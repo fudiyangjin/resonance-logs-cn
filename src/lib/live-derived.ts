@@ -90,6 +90,7 @@ export function computePlayerRowsFromEntities(
         name: entity.name || `#${entity.displayUid}`,
         className: entity.className,
         classSpecName: entity.classSpecName,
+        dutyId: entity.dutyId ?? null,
         abilityScore: entity.abilityScore,
         seasonStrength: entity.seasonStrength ?? 0,
         totalDmg: ipcNumber(total),

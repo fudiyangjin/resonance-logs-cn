@@ -34,6 +34,7 @@ struct CombatantProjection {
     class_id: i32,
     /// The server-reported spec; `Unknown` until one is seen.
     class_spec: ClassSpec,
+    duty_id: Option<i32>,
     ability_score: i32,
     season_strength: i32,
     /// Only the first accepted combat fact can populate this field.
@@ -92,6 +93,7 @@ impl CombatantProjection {
 
     fn apply_context(&mut self, state: &EntityState) {
         self.apply_identity(&state.identity);
+        self.duty_id = state.duty_id();
         if let Some(value) = state.int_attr(attr_type::ATTR_FIGHT_POINT) {
             self.ability_score = i32::try_from(value).unwrap_or_default();
         }
@@ -109,6 +111,7 @@ impl CombatantProjection {
             name: self.name.clone(),
             class_id,
             class_spec: class_spec as i32,
+            duty_id: self.duty_id,
             class_name: get_class_name(class_id),
             class_spec_name: get_class_spec(class_spec),
             ability_score: self.ability_score,
@@ -265,6 +268,12 @@ impl CombatProjection {
         let mut changed = false;
         if let Some(combatant) = self.combatants.get_mut(&entity.uuid.0) {
             changed |= combatant.apply_identity(identity);
+            // Reappearing characters may have no duty in the new snapshot.
+            if let Some(state) = entities.entity(entity.uuid) {
+                let duty_id = state.duty_id();
+                changed |= combatant.duty_id != duty_id;
+                combatant.duty_id = duty_id;
+            }
         }
         if identity.is_boss_monster() {
             changed |= self.refresh_boss(entity, entities);
@@ -280,6 +289,11 @@ impl CombatProjection {
         let mut changed = false;
         if let Some(combatant) = self.combatants.get_mut(&entity.uuid.0) {
             match attr_id {
+                attr_type::ATTR_CUR_DUTY_ID => {
+                    let next = i32::try_from(value).ok();
+                    changed |= combatant.duty_id != next;
+                    combatant.duty_id = next;
+                }
                 attr_type::ATTR_FIGHT_POINT => {
                     let next = i32::try_from(value).unwrap_or_default();
                     if combatant.ability_score != next {
@@ -543,9 +557,12 @@ impl CombatProjection {
                 if combatant.name.is_empty() && uid.is_none() {
                     return None;
                 }
+                let spec = combatant.spec(stats);
                 Some(crate::database::PlayerNameEntry {
                     name: combatant.name.clone(),
-                    class_id: combatant.class_id_for(combatant.spec(stats)),
+                    class_id: combatant.class_id_for(spec),
+                    class_spec_name: (spec != ClassSpec::Unknown).then(|| get_class_spec(spec)),
+                    duty_id: combatant.duty_id,
                     uid,
                     build_distribution: combatant
                         .build
@@ -951,6 +968,56 @@ mod tests {
         assert_eq!(projection.accumulator.entities[&10].damage.total, 100);
         assert_eq!(projection.accumulator.entities[&10].taken.total, 0);
         assert_eq!(projection.accumulator.entities[&20].taken.total, 100);
+    }
+
+    #[test]
+    fn duty_updates_do_not_change_the_first_hit_build() {
+        use crate::live::runtime::events::{AttributeValue, ObservationOrigin};
+        let uuid = player(41);
+        let mut entities = EntityContext::new();
+        entities.apply_batch(batch(
+            1,
+            vec![
+                ProtocolObservation::EntityAppeared {
+                    uuid,
+                    kind: EntityKind::Character,
+                },
+                ProtocolObservation::LocalPlayerChanged { uuid: Some(uuid) },
+                ProtocolObservation::AttributeUpdated {
+                    uuid,
+                    attr_id: attr_type::ATTR_CUR_DUTY_ID,
+                    value: AttributeValue::Int(1),
+                    origin: ObservationOrigin::Snapshot,
+                },
+                ProtocolObservation::IdentityUpdated {
+                    uuid,
+                    patch: EntityIdentityPatch {
+                        profession_id: FieldPatch::Set(13),
+                        school_id: FieldPatch::Set(119),
+                        ..Default::default()
+                    },
+                },
+            ],
+        ));
+        let local = entities.entity_ref(uuid).unwrap();
+        let mut combat = CombatProjection::default();
+        combat.start_segment(SegmentId(1), MonoTimeMs(1), 1);
+        let outgoing = DomainHit {
+            resolved_owner: Some(local),
+            ..hit(true, HitKind::Damage)
+        };
+        apply_hit(&mut combat, outgoing, 10, MonoTimeMs(10), &entities);
+        assert_eq!(combat.payload().entities[0].duty_id, Some(1));
+        let duty = attr_type::ATTR_CUR_DUTY_ID;
+        assert!(combat.observe_attribute(local, duty, 2));
+        assert!(!combat.observe_attribute(local, duty, 2));
+        let player = &combat.player_names()[0];
+        assert_eq!(player.class_spec_name.as_deref(), Some("Dissonance"));
+        assert_eq!(player.duty_id, Some(2));
+        assert_eq!(combat.take_builds()[0].snapshot.detail.duty_id, Some(1));
+        assert!(combat.observe_attribute(local, duty, 0));
+        assert_eq!(combat.payload().entities[0].duty_id, Some(0));
+        assert_eq!(combat.total_damage(), 100);
     }
 
     #[test]

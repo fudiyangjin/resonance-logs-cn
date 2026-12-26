@@ -144,7 +144,7 @@
                 {/if}
                 <img
                   class="size-3.5 shrink-0 object-contain"
-                  src={getClassIcon(player.className)}
+                  src={getClassIcon(player.className, player)}
                   alt=""
                 />
                 <span
@@ -166,7 +166,7 @@
                 />
                 <img
                   class="size-3.5 shrink-0 object-contain"
-                  src={getClassIcon(player.className)}
+                  src={getClassIcon(player.className, player)}
                   alt=""
                 />
                 <span

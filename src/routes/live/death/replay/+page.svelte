@@ -38,6 +38,7 @@
     playerName=""
     className={entity?.className ?? ""}
     classSpecName={entity?.classSpecName ?? ""}
+    dutyId={entity?.dutyId ?? null}
     {record}
   />
 {:else}

@@ -148,6 +148,8 @@ pub struct EncounterEntityData {
     pub healing_targets: Vec<EncounterTargetBreakdownData>,
     pub taken_sources: Vec<EncounterSourceBreakdownData>,
     pub deaths: Vec<EncounterDeathData>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 /// Per-entity damage hit stream: columnar (offset_ms, amount) pairs ordered
@@ -836,6 +838,7 @@ struct EntityIdentity {
     class_spec_name: Option<String>,
     ability_score: Option<i32>,
     season_strength: Option<i32>,
+    duty_id: Option<i32>,
     monster_id: Option<i32>,
 }
 
@@ -864,6 +867,7 @@ impl EntityIdentity {
             class_spec_name: spec.map(get_class_spec),
             ability_score: context.and_then(|value| value.ability_score),
             season_strength: context.and_then(|value| value.season_strength),
+            duty_id: context.and_then(|value| value.duty_id),
             monster_id: context.and_then(|value| value.monster_id),
         }
     }
@@ -879,6 +883,7 @@ impl From<EncounterEntityData> for EntityIdentity {
             class_spec_name: entity.class_spec_name,
             ability_score: entity.ability_score,
             season_strength: entity.season_strength,
+            duty_id: entity.duty_id,
             monster_id: entity.monster_id,
         }
     }
@@ -916,6 +921,7 @@ fn history_entity_data(
         class_spec_name,
         ability_score,
         season_strength,
+        duty_id,
         monster_id,
     } = identity;
     EncounterEntityData {
@@ -927,6 +933,7 @@ fn history_entity_data(
         class_spec_name,
         ability_score,
         season_strength,
+        duty_id,
         monster_id,
         totals: EncounterTotalsData {
             damage: stats.map_or(0, |stats| stats.damage.total).to_string(),
@@ -1734,6 +1741,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             }),
         }
@@ -1749,6 +1757,7 @@ mod tests {
             class_spec: None,
             ability_score: None,
             season_strength: None,
+            duty_id: None,
             monster_id: None,
         }]);
         let mut snapshot = seed.finish_detail(1, empty_summary(1));
@@ -1800,6 +1809,7 @@ mod tests {
             class_spec: None,
             ability_score: None,
             season_strength: None,
+            duty_id: None,
             monster_id: None,
         }]);
         let mut snapshot = seed.finish_detail(1, empty_summary(1));
@@ -2113,6 +2123,7 @@ mod tests {
             class_spec: None,
             ability_score: None,
             season_strength: None,
+            duty_id: None,
             monster_id: None,
         }]);
         reducer.apply(&metric_hit(1, HistoryMetric::Damage, 100, 0));
@@ -2147,6 +2158,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             },
             HistoryEntityContext {
@@ -2157,6 +2169,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: Some(30_001),
             },
             HistoryEntityContext {
@@ -2167,6 +2180,7 @@ mod tests {
                 class_spec: None,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             },
         ]);
@@ -2394,6 +2408,7 @@ mod tests {
             class_spec: Some(15), // ClassSpec::Recovery discriminant
             ability_score: None,
             season_strength: None,
+            duty_id: Some(3),
             monster_id: None,
         }]);
         reducer.apply(&actor_hit(1, 0, 1, HistoryMetric::Damage, 100));
@@ -2403,6 +2418,7 @@ mod tests {
         let entity = &range.entities[0];
         assert_eq!(entity.class_spec, Some(15));
         assert_eq!(entity.class_spec_name.as_deref(), Some("Recovery"));
+        assert_eq!(entity.duty_id, Some(3));
     }
 
     #[test]
@@ -2417,6 +2433,7 @@ mod tests {
                 class_spec,
                 ability_score: None,
                 season_strength: None,
+                duty_id: None,
                 monster_id: None,
             }]);
             // Skill 1714 alone infers Iaido.
@@ -2450,6 +2467,7 @@ mod tests {
             class_spec: None,
             ability_score: None,
             season_strength: None,
+            duty_id: None,
             monster_id: None,
         }]);
         let mut snapshot = seed.finish_detail(1, empty_summary(1));

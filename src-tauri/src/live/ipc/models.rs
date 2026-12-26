@@ -219,6 +219,8 @@ pub struct TeammateDetail {
     pub fantasies: Vec<EquippedFantasy>,
     pub season_id: Option<i32>,
     pub self_buff_ids: Vec<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
@@ -262,6 +264,8 @@ pub struct TeamSlotPayload {
     /// The member's spec (`AttrCurSchoolId`, a talent stage id); the last one
     /// seen while the member is out of view, `None` before it was ever seen.
     pub school_id: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone)]
@@ -278,6 +282,10 @@ pub struct TeammateCdPayload {
     pub source: TeammateCdSource,
     /// Cooldowns in the local time domain; interpolate exactly like own CDs.
     pub skill_cds: Vec<SkillCdState>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub school_id: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 /// Where a teammate row's cooldowns come from.
@@ -610,6 +618,8 @@ pub struct RawEntityData {
     pub heal_skills: HashMap<i64, RawSkillStats>,
     pub taken_skills: HashMap<i64, RawSkillStats>,
     pub taken_per_source: Vec<PerSourceStats>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone)]

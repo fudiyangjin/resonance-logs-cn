@@ -48,6 +48,8 @@ pub const ATTR_MAGIC_ATTACK: i32 = 0x107;
 /// and again on a respec. Same ids as `ProfessionList` `talent_stage_cfg_id`
 /// (`TalentStageTable` second-tier rows).
 pub const ATTR_CUR_SCHOOL_ID: i32 = 0x100;
+/// AttrCurDutyId (258) reports the current duty after talent changes.
+pub const ATTR_CUR_DUTY_ID: i32 = 0x102;
 pub const ATTR_WEAPON_TYPE: i32 = 0x108;
 pub const ATTR_SCENE_BASIC_ID: i32 = 0x155;
 pub const ATTR_MAX_STUNNED: i32 = 0x1ba;
@@ -123,6 +125,7 @@ pub const fn is_known_integer(id: i32) -> bool {
             | ATTR_TOTAL_POWER
             | ATTR_PHYSICAL_ATTACK
             | ATTR_MAGIC_ATTACK
+            | ATTR_CUR_DUTY_ID
             | ATTR_WEAPON_TYPE
             | ATTR_MOUNT_STATUS
             | ATTR_MOUNT_TIMESTAMP

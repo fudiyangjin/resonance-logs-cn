@@ -33,6 +33,10 @@ fn normalize_encounter_note(note: String) -> Result<Option<String>, String> {
 pub struct PlayerSummaryDto {
     pub name: String,
     pub class_id: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class_spec_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
@@ -187,6 +191,8 @@ pub(crate) fn shown_players(entries: &[PlayerNameEntry]) -> Vec<PlayerSummaryDto
         .map(|entry| PlayerSummaryDto {
             name: entry.name.clone(),
             class_id: entry.class_id,
+            class_spec_name: entry.class_spec_name.clone(),
+            duty_id: entry.duty_id,
         })
         .collect()
 }
@@ -1014,6 +1020,8 @@ mod tests {
         let players = vec![PlayerSummaryDto {
             name: "Alice".into(),
             class_id: 2,
+            class_spec_name: None,
+            duty_id: None,
         }];
         let names = HashSet::from(["alice".to_string()]);
         let other_names = HashSet::from(["bob".to_string()]);
@@ -1036,6 +1044,8 @@ mod tests {
         let players = vec![PlayerSummaryDto {
             name: "Alice".into(),
             class_id: 2,
+            class_spec_name: None,
+            duty_id: None,
         }];
 
         assert!(!matches_players(

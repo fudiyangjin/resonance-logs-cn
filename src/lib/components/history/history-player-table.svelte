@@ -148,7 +148,7 @@
             {#if row.className}
               <img
                 class="size-5 object-contain"
-                src={getClassIcon(row.className)}
+                src={getClassIcon(row.className, row)}
                 alt=""
               />
             {:else}
@@ -158,7 +158,7 @@
         {:else if row.className}
           <img
             class="size-5 object-contain"
-            src={getClassIcon(row.className)}
+            src={getClassIcon(row.className, row)}
             alt={t("history.detail.table.classIconAlt")}
             {@attach tooltip(() => classLabel)}
           />

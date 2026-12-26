@@ -35,6 +35,7 @@
     playerName,
     className,
     classSpecName,
+    dutyId = null,
     record,
     onBack,
     variant = "live",
@@ -42,6 +43,7 @@
     playerName: string;
     className: string;
     classSpecName: string;
+    dutyId?: number | null;
     record: DeathRecord;
     onBack?: () => void;
     variant?: "live" | "history";
@@ -451,7 +453,7 @@
     <div class="flex items-center gap-2">
       <img
         class="size-5 object-contain"
-        src={getClassIcon(className)}
+        src={getClassIcon(className, { classSpecName, dutyId })}
         alt={t("components.deathReplay.classIconAlt")}
         {@attach tooltip(
           () =>

@@ -422,6 +422,7 @@ pub(super) mod tests {
                     class_spec: Some(spec),
                     ability_score: None,
                     season_strength: None,
+                    duty_id: None,
                     monster_id: None,
                 };
                 (entity_id, context)

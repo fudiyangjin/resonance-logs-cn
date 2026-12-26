@@ -36,7 +36,12 @@
     <article class="detail" class:viewer={!hud} lang={getLocale()}>
       <header>
         {#if className}
-          <img src={getClassIcon(className)} width="38" height="38" alt="" />
+          <img
+            src={getClassIcon(className, detail)}
+            width="38"
+            height="38"
+            alt=""
+          />
         {/if}
         <div class="identity">
           <div class="name">

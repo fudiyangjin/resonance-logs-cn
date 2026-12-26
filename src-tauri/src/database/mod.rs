@@ -111,6 +111,10 @@ pub struct PlayerNameEntry {
     /// can offer the build action without fetching or decoding any snapshots.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub build_distribution: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class_spec_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_id: Option<i32>,
 }
 
 pub fn default_db_path() -> PathBuf {

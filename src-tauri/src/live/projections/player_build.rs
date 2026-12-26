@@ -29,6 +29,7 @@ pub(super) fn read_detail(
         name: state.identity.name.clone(),
         class_id: state.identity.profession_id,
         school_id: state.identity.school_id,
+        duty_id: state.duty_id(),
         ability_score: attr(attr_type::ATTR_FIGHT_POINT),
         season_strength: attr(attr_type::ATTR_SEASON_STRENGTH),
         equipment: state

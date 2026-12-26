@@ -92,6 +92,11 @@ impl EntityState {
         }
     }
 
+    /// The current duty reported by the server, independent of class defaults.
+    pub(crate) fn duty_id(&self) -> Option<i32> {
+        i32::try_from(self.int_attr(attr_type::ATTR_CUR_DUTY_ID)?).ok()
+    }
+
     /// Reads an integer attribute, returning `None` when absent or non-integer.
     #[must_use]
     pub fn int_attr(&self, attr_id: i32) -> Option<i64> {

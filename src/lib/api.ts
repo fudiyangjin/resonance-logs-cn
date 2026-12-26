@@ -105,6 +105,7 @@ export type PlayerRow = {
   name: string;
   className: string;
   classSpecName: string;
+  dutyId?: number | null;
   abilityScore: number;
   seasonStrength: number;
   totalDmg: number;

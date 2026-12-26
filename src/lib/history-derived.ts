@@ -197,6 +197,7 @@ export function historyEntityToRaw(entity: EncounterEntityData): HistoryEntity {
     classSpec: entity.classSpec ?? 0,
     className: CLASS_MAP[entity.classId ?? 0] ?? "",
     classSpecName: entity.classSpecName ?? "",
+    dutyId: entity.dutyId ?? null,
     abilityScore: entity.abilityScore ?? 0,
     seasonStrength: entity.seasonStrength ?? 0,
     damage: aggregateMetricStats(entity.skills, "damage"),
@@ -345,6 +346,7 @@ export function historyDeathEntries(
       name: entity.name ?? `#${entity.displayUid}`,
       className: CLASS_MAP[entity.classId ?? 0] ?? "",
       classSpecName: entity.classSpecName ?? "",
+      dutyId: entity.dutyId ?? null,
       deaths: entity.deaths.flatMap((death) =>
         death.replay ? [death.replay] : [],
       ),
@@ -388,6 +390,7 @@ export type HistoryPlayerRow = {
   isLocalPlayer: boolean;
   className: string;
   classSpecName: string;
+  dutyId?: number | null;
   classDisplay: string;
   abilityScore: number;
   seasonStrength: number;
@@ -496,6 +499,7 @@ export function buildHistoryPlayerRows(
         isLocalPlayer: localUuid !== null && entity.entityUuid === localUuid,
         className,
         classSpecName,
+        dutyId: entity.dutyId ?? null,
         classDisplay:
           formatClassSpecLabel(className, classSpecName) ||
           t("history.detail.player.unknownClass"),

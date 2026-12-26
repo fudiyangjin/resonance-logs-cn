@@ -12,6 +12,7 @@ export type TimelinePlayerMeta = {
   name: string;
   className: string;
   classSpecName: string;
+  dutyId?: number | null;
   isLocalPlayer: boolean;
 };
 

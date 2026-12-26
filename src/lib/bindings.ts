@@ -1391,7 +1391,7 @@ export type EncounterEntityData = { entityId: string; displayUid: number; name: 
  * `Option` fields decode as `None` from projections stored before this
  * field existed, and are backfilled from `class_spec` at query time.
  */
-classSpecName?: string | null; abilityScore: number | null; seasonStrength: number | null; monsterId: number | null; totals: EncounterTotalsData; skills: EncounterSkillData[]; damageTargets: EncounterTargetBreakdownData[]; healingTargets: EncounterTargetBreakdownData[]; takenSources: EncounterSourceBreakdownData[]; deaths: EncounterDeathData[] }
+classSpecName?: string | null; abilityScore: number | null; seasonStrength: number | null; monsterId: number | null; totals: EncounterTotalsData; skills: EncounterSkillData[]; damageTargets: EncounterTargetBreakdownData[]; healingTargets: EncounterTargetBreakdownData[]; takenSources: EncounterSourceBreakdownData[]; deaths: EncounterDeathData[]; dutyId?: number | null }
 export type EncounterFiltersDto = { bossMonsterIds: number[] | null; sceneIds: number[] | null; playerName: string | null; playerNames: string[] | null;
 /**
  * Exact in-game UIDs, OR-ed with the player names.
@@ -2087,7 +2087,7 @@ sourceMonsterId: number | null; totalValue: string; taken: RawCombatStats; skill
  */
 export type PlayerBuildSnapshot = { detail: TeammateDetail; talentNodeIds: number[] | null; templateIds: number[] | null; factorItemIds: number[] | null }
 export type PlayerNamesResult = { names: string[] }
-export type PlayerSummaryDto = { name: string; classId: number }
+export type PlayerSummaryDto = { name: string; classId: number; classSpecName?: string | null; dutyId?: number | null }
 /**
  * Main-HUD profession counter (`profession_buff_show_helper.lua`), driven by
  * local-player buffs that carry a `BuffEffectEnergyDisplay` logic effect.
@@ -2157,7 +2157,7 @@ export type PublishedShare = { id: string; code: string; displayCode: string; re
  */
 review: string }
 export type RawCombatStats = { total: string; effectiveTotal: string; hits: string; critHits: string; critTotal: string; luckyHits: string; luckyTotal: string; triggerHits: string; blockHits: string; luckyBlockHits: string }
-export type RawEntityData = { entityUuid: string; displayUid: number; name: string; classId: number; classSpec: number; className: string; classSpecName: string; abilityScore: number; seasonStrength: number; damage: RawCombatStats; damageBossOnly: RawCombatStats; healing: RawCombatStats; taken: RawCombatStats; dmgSkills: Partial<{ [key in number]: RawSkillStats }>; healSkills: Partial<{ [key in number]: RawSkillStats }>; takenSkills: Partial<{ [key in number]: RawSkillStats }>; takenPerSource: PerSourceStats[] }
+export type RawEntityData = { entityUuid: string; displayUid: number; name: string; classId: number; classSpec: number; className: string; classSpecName: string; abilityScore: number; seasonStrength: number; damage: RawCombatStats; damageBossOnly: RawCombatStats; healing: RawCombatStats; taken: RawCombatStats; dmgSkills: Partial<{ [key in number]: RawSkillStats }>; healSkills: Partial<{ [key in number]: RawSkillStats }>; takenSkills: Partial<{ [key in number]: RawSkillStats }>; takenPerSource: PerSourceStats[]; dutyId?: number | null }
 export type RawHitExtrema = { min: string; max: string }
 export type RawSkillStats = { totalValue: string; effectiveTotalValue: string; hits: string; critHits: string; critTotalValue: string; luckyHits: string; luckyTotalValue: string; property: number | null; damageMode: number | null; triggerHits: string; blockHits: string; luckyBlockHits: string; extrema?: RawHitExtrema | null }
 export type RecentEncountersResult = { rows: EncounterSummaryDto[]; totalCount: number }
@@ -2426,7 +2426,7 @@ row: number; isSelf: boolean;
  * The member's spec (`AttrCurSchoolId`, a talent stage id); the last one
  * seen while the member is out of view, `None` before it was ever seen.
  */
-schoolId: number | null }
+schoolId: number | null; dutyId?: number | null }
 export type TeammateCdClassSkills = {
 /**
  * Profession id (`EntityIdentity::profession_id`).
@@ -2450,7 +2450,7 @@ skillIds: number[]; source: TeammateCdSource;
 /**
  * Cooldowns in the local time domain; interpolate exactly like own CDs.
  */
-skillCds: SkillCdState[] }
+skillCds: SkillCdState[]; schoolId?: number | null; dutyId?: number | null }
 /**
  * Teammate skills the team-cooldown panel shows. Teammates share every
  * cooldown; this selection is applied locally before publication.
@@ -2475,7 +2475,7 @@ export type TeammateCdSource =
 /**
  * Common fields for inspection and history. Never part of a HUD frame.
  */
-export type TeammateDetail = { uuid: string; name: string | null; classId: number | null; schoolId: number | null; abilityScore: number | null; seasonStrength: number | null; equipment: TeammateEquipment[]; fantasies: EquippedFantasy[]; seasonId: number | null; selfBuffIds: number[] }
+export type TeammateDetail = { uuid: string; name: string | null; classId: number | null; schoolId: number | null; abilityScore: number | null; seasonStrength: number | null; equipment: TeammateEquipment[]; fantasies: EquippedFantasy[]; seasonId: number | null; selfBuffIds: number[]; dutyId?: number | null }
 export type TeammateEquipment = { slot: number; equipId: number | null }
 export type TeammateRuntimeSnapshot = { enabled: boolean; anySourceIds: number[]; localPlayerSourceIds: number[]; targetSelfSourceIds: number[]; monitorAll: boolean }
 export type TickAttrCondition = { attrId: number; requiredValue: number }

@@ -4,6 +4,7 @@
 import tippy from "tippy.js";
 import "tippy.js/dist/tippy.css"; // optional for styling
 import type { Attachment } from "svelte/attachments";
+import { TALENT_STAGE_SPECS } from "$lib/config/talent-stages";
 // import html2canvas from "html2canvas-pro";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 // import { writeImage } from '@tauri-apps/plugin-clipboard-manager';
@@ -59,11 +60,26 @@ export function getClassColor(
   return `rgb(from ${getClassColorRaw(className, classSpecName)} r g b / 0.6)`;
 }
 
-export function getClassIcon(class_name: string): string {
-  if (class_name === "") {
-    return "/images/classes/blank.png";
+/** The class name may be hidden. Duty changes only affect these two specs. */
+export function getClassIcon(
+  className: string,
+  player?: {
+    classSpecName?: string | null;
+    schoolId?: number | null;
+    dutyId?: number | null;
+  },
+): string {
+  if (!className) return "/images/classes/blank.png";
+  if (player?.dutyId === 1) {
+    const spec = player.classSpecName ?? TALENT_STAGE_SPECS[player.schoolId ?? 0];
+    if (
+      (spec === "Smite" || spec === "Dissonance") &&
+      CLASS_SPEC_MAP[spec] === className
+    ) {
+      return "/images/classes/" + className + " Attack.png";
+    }
   }
-  return "/images/classes/" + class_name + ".png";
+  return "/images/classes/" + className + ".png";
 }
 
 // https://svelte.dev/docs/svelte/@attach#Attachment-factories

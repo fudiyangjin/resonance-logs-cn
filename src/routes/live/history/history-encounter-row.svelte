@@ -88,7 +88,7 @@
       {#each players.slice(0, MAX_CLASS_ICONS) as player, index (index)}
         <img
           class="size-4 shrink-0 object-contain"
-          src={getClassIcon(CLASS_MAP[player.classId] ?? "")}
+          src={getClassIcon(CLASS_MAP[player.classId] ?? "", player)}
           alt={t("live.table.classIconAlt")}
           {@attach tooltip(() => player.name)}
         />
