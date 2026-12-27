@@ -10,6 +10,7 @@
 | [{{ui:appSettings.tabs.network}}](#network) | Capture method and network adapter |
 | [{{ui:appSettings.tabs.shortcuts}}](#shortcuts) | Global shortcuts |
 | [{{ui:appSettings.tabs.diagnostics}}](#diagnostics) | Logs and the diagnostics bundle |
+| [{{ui:appSettings.tabs.about}}](#about) | Introductory video and user guide |
 
 ## General
 
@@ -68,6 +69,10 @@ For recommended bindings, see [Example: Adjust overlays in combat with shortcuts
 
 - **{{ui:settings.debug.openLogs}}**: opens the folder containing the log files.
 - **{{ui:settings.debug.createDiagnosticsBundle}}**: packs the logs and the necessary configuration into a single Zip file. Attaching it when you report a problem greatly speeds up troubleshooting.
+
+## About
+
+Select **{{ui:appSettings.about.watchVideo}}** or **{{ui:appSettings.about.openGuide}}** to open the video or guide in your default browser. Both links update automatically when you change the app language.
 
 ## Examples
 

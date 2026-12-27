@@ -10,6 +10,7 @@
 | [{{ui:appSettings.tabs.network}}](#ネットワーク) | キャプチャ方式とネットワークアダプター |
 | [{{ui:appSettings.tabs.shortcuts}}](#ショートカット) | グローバルショートカット |
 | [{{ui:appSettings.tabs.diagnostics}}](#診断) | ログと診断バンドル |
+| [{{ui:appSettings.tabs.about}}](#概要) | 紹介動画と使い方ガイド |
 
 ## 一般
 
@@ -68,6 +69,10 @@
 
 - **{{ui:settings.debug.openLogs}}**：ログファイルのあるフォルダーを開きます。
 - **{{ui:settings.debug.createDiagnosticsBundle}}**：ログと必要な設定を 1 つの Zip ファイルにまとめます。問題を報告するときに添付すると、原因の調査がずっと早くなります。
+
+## 概要
+
+**{{ui:appSettings.about.watchVideo}}** または **{{ui:appSettings.about.openGuide}}** をクリックすると、既定のブラウザーで動画またはガイドが開きます。画面言語を変更すると、両方のリンク先がその言語のページに自動で切り替わります。
 
 ## 例
 

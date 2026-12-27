@@ -10,6 +10,7 @@
 | [{{ui:appSettings.tabs.network}}](#网络) | 抓包方式与网卡 |
 | [{{ui:appSettings.tabs.shortcuts}}](#快捷键) | 全局快捷键 |
 | [{{ui:appSettings.tabs.diagnostics}}](#诊断) | 日志与调试压缩包 |
+| [{{ui:appSettings.tabs.about}}](#关于项目) | 介绍视频与使用文档 |
 
 ## 通用
 
@@ -69,6 +70,10 @@
 
 - **{{ui:settings.debug.openLogs}}**：打开日志文件所在目录。
 - **{{ui:settings.debug.createDiagnosticsBundle}}**：把日志和必要的配置打包为一个 Zip 文件。反馈问题时附上它，能大大加快排查速度。
+
+## 关于项目
+
+点击 **{{ui:appSettings.about.watchVideo}}** 或 **{{ui:appSettings.about.openGuide}}**，即可在系统默认浏览器中打开对应内容。切换界面语言后，两个链接会自动切换到相应的语言版本。
 
 ## 例
 

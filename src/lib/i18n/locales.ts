@@ -32,6 +32,12 @@ export const LOCALE_NATIVE_NAMES: Record<AppLocale, string> = {
   "ja-JP": "日本語",
 };
 
+export const INTRO_VIDEO_URLS: Record<AppLocale, string> = {
+  "zh-CN": "https://www.bilibili.com/video/BV1z5kozEETg/",
+  "en-US": "https://www.bilibili.com/video/BV18qkfz3E5X/",
+  "ja-JP": "https://www.bilibili.com/video/BV1QekfzGEbP/",
+};
+
 export const USER_GUIDE_URLS: Record<AppLocale, string> = {
   "zh-CN": "https://bptimer.cn/docs/zh-CN/",
   "en-US": "https://bptimer.cn/docs/en-US/",

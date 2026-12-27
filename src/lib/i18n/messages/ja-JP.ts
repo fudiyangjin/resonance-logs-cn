@@ -380,6 +380,11 @@ export const jaJPMessages = {
   "appSettings.tabs.shortcuts": "ショートカット",
   "appSettings.tabs.diagnostics": "診断",
   "appSettings.tabs.about": "概要",
+  "appSettings.about.intro": "プロジェクト紹介",
+  "appSettings.about.introDescription":
+    "Resonance Logs CN の主な機能と使い方を紹介します。",
+  "appSettings.about.watchVideo": "紹介動画を見る",
+  "appSettings.about.openGuide": "使い方ガイドを読む",
   "appSettings.about.partners": "プロジェクトメンバー",
   "appSettings.about.community": "コミュニティ",
   "appSettings.about.qqGroup": "QQグループ",

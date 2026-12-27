@@ -1,11 +1,16 @@
 <script lang="ts">
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { toast } from "svelte-sonner";
+  import BookOpen from "virtual:icons/lucide/book-open";
   import Copy from "virtual:icons/lucide/copy";
   import ExternalLink from "virtual:icons/lucide/external-link";
+  import Play from "virtual:icons/lucide/play";
   import { Button } from "$lib/components/ui/button";
-  import { t } from "$lib/i18n/index.svelte";
+  import { getLocale, t } from "$lib/i18n/index.svelte";
+  import { INTRO_VIDEO_URLS, USER_GUIDE_URLS } from "$lib/i18n/locales";
   import { community, partners } from "./project-community";
+
+  const locale = $derived(getLocale());
 
   async function copyGroupNumber() {
     try {
@@ -18,6 +23,35 @@
 </script>
 
 <div class="space-y-3">
+  <section class="border-border/60 bg-card/40 rounded-lg border p-4">
+    <h2 class="mb-1 text-base font-semibold">{t("appSettings.about.intro")}</h2>
+    <p class="text-muted-foreground text-sm">{t("appSettings.about.introDescription")}</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        href={INTRO_VIDEO_URLS[locale]}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Play aria-hidden="true" />
+        {t("appSettings.about.watchVideo")}
+        <ExternalLink aria-hidden="true" />
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        href={USER_GUIDE_URLS[locale]}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <BookOpen aria-hidden="true" />
+        {t("appSettings.about.openGuide")}
+        <ExternalLink aria-hidden="true" />
+      </Button>
+    </div>
+  </section>
+
   <section class="border-border/60 bg-card/40 rounded-lg border p-4">
     <h2 class="mb-3 text-base font-semibold">{t("appSettings.about.partners")}</h2>
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2">

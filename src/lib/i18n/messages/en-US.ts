@@ -382,6 +382,11 @@ export const enUSMessages = {
   "appSettings.tabs.shortcuts": "Shortcuts",
   "appSettings.tabs.diagnostics": "Diagnostics",
   "appSettings.tabs.about": "About",
+  "appSettings.about.intro": "Project overview",
+  "appSettings.about.introDescription":
+    "Learn what Resonance Logs CN can do and how to get started.",
+  "appSettings.about.watchVideo": "Watch intro video",
+  "appSettings.about.openGuide": "Read user guide",
   "appSettings.about.partners": "Project partners",
   "appSettings.about.community": "Community",
   "appSettings.about.qqGroup": "QQ group",
