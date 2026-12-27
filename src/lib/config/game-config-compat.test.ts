@@ -13,10 +13,29 @@ const legacyIds = [
 ];
 
 describe("game data compatibility", () => {
-  it("finds existing names and user-defined buff aliases", () => {
-    expect(
-      searchMonsters("肉山", "zh-CN").some((entry) => entry.monsterId === 11245),
-    ).toBe(true);
+  it("uses current Chinese names and keeps a previous name for an empty field", () => {
+    const data = getGameData("zh-CN");
+    expect(searchMonsters("多戈尔曼之王", "zh-CN")).toContainEqual(
+      expect.objectContaining({ monsterId: 11245, name: "多戈尔曼之王" }),
+    );
+    expect(searchMonsters("山贼护卫", "zh-CN")).toContainEqual(
+      expect.objectContaining({ monsterId: 11255, name: "山贼护卫" }),
+    );
+    expect(data.monsterInfoById[133117]?.Name).toBe("被腐蚀的黯影士兵");
+    expect(data.sceneNames[1]).toBe("login");
+    expect(data.recountTable[108]?.RecountName).toBe("爆破箭矢");
+    expect(data.recountTable[108]?.DamageId).toEqual([322010800, 2220331101]);
+  });
+
+  it("keeps difficulty labels distinct for scenes with the same official name", () => {
+    const { sceneNames } = getGameData("zh-CN");
+    expect(sceneNames[1031]).toBe("普通-蒂娜精神之界");
+    expect(sceneNames[1032]).toBe("困难-蒂娜精神之界");
+    expect(sceneNames[1033]).toBe("大师-蒂娜精神之界");
+    expect(sceneNames[1421]).toBe("幻华流月之野-普通");
+  });
+
+  it("finds user-defined buff aliases and the original name", () => {
     for (const keyword of ["霹雳符印", "Alias"]) {
       expect(
         searchBuffsByName(keyword, { 2200690: "Alias" }, null, "zh-CN"),

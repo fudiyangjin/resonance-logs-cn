@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   SKILL_BG_COLOURS,
   findActiveSkillDerivation,
+  findSkillById,
+  getClassConfigs,
   getDefaultMonitoredBuffIds,
   getDutySkills,
   skillBgColour,
@@ -13,6 +15,43 @@ const BASIC_ATTACK_ID = 1401;
 const SWIFT_BLADE_BUFF = 2205301;
 const DRAKE_CANNON_BUFF = 2205421;
 const RING_CANNON_BUFF = 2205521;
+
+describe("localized class and skill names", () => {
+  it("keeps identically named skills distinct by ID", () => {
+    for (const skillId of [1410, 1426]) {
+      expect(findSkillById("wind_knight", skillId, "zh-CN")).toMatchObject({
+        skillId,
+        name: "风神·破阵之风",
+      });
+    }
+  });
+
+  it("uses official class and derived names and keeps an empty name's fallback", () => {
+    expect(getClassConfigs("zh-CN")).toContainEqual(
+      expect.objectContaining({ classId: 2, className: "冰魔导师" }),
+    );
+    const derived = findActiveSkillDerivation(
+      "wind_knight",
+      1425,
+      new Set([2205561]),
+      "zh-CN",
+    );
+    expect(derived).toMatchObject({
+      derivedSkillId: 1433,
+      derivedName: "飞鸟极",
+    });
+    const fallback = findActiveSkillDerivation(
+      "stormblade",
+      1705,
+      new Set([2200051]),
+      "zh-CN",
+    );
+    expect(fallback).toMatchObject({
+      derivedSkillId: 1739,
+      derivedName: "看破斩",
+    });
+  });
+});
 
 describe("wind knight basic-attack derivations", () => {
   it("highlights 疾驰锋刃 from the original basic-attack icon", () => {
@@ -55,7 +94,9 @@ describe("wind knight basic-attack derivations", () => {
   });
 
   it("tracks 2205301 as a linked wind-knight buff", () => {
-    expect(getDefaultMonitoredBuffIds("wind_knight")).toContain(SWIFT_BLADE_BUFF);
+    expect(getDefaultMonitoredBuffIds("wind_knight")).toContain(
+      SWIFT_BLADE_BUFF,
+    );
   });
 });
 
@@ -63,7 +104,7 @@ describe("skill button element colours", () => {
   it("tints class skills and derived skills with their own PCBgColour", () => {
     expect(skillBgColour(1420)).toBe(4);
     expect(skillBgColour(1425)).toBe(2);
-    // 极·岚切 replaces 1425 but carries a different colour.
+    // 飞鸟极 replaces 1425 but carries a different colour.
     expect(skillBgColour(1433)).toBe(1);
     expect(SKILL_BG_COLOURS[skillBgColour(1420)]).toBe("#c09923");
   });

@@ -13,14 +13,14 @@
         "sourceSkillId": 1425,
         "derivedSkillId": 1433,
         "triggerBuffBaseId": 2205561,
-        "derivedName": "极·岚切",
+        "derivedName": "飞鸟极",
         "derivedImagePath": "/images/wind_knight/skill/weapon_cq-01_tf01_-1316877155940038893.png"
       },
       {
         "sourceSkillId": 1418,
         "derivedSkillId": 1418,
         "triggerBuffBaseId": 2205401,
-        "derivedName": "免费的疾空刺",
+        "derivedName": "疾风刺",
         "derivedImagePath": "/images/wind_knight/skill/weapon_cq-01_tg01_-2586550948717895893.png"
       },
       {
@@ -55,7 +55,7 @@
         "sourceSkillId": 1430,
         "derivedSkillId": 1430,
         "triggerBuffBaseId": 31901,
-        "derivedName": "风环持续",
+        "derivedName": "勇气风环",
         "derivedImagePath": "/images/wind_knight/skill/weapon_cq_skill_passive_-4587170372366891142.png"
       }
     ],
@@ -67,12 +67,12 @@
       },
       {
         "skillId": 1426,
-        "name": "非举旗大招",
+        "name": "风神·破阵之风",
         "imagePath": "/images/wind_knight/skill/weapon_cq-01_ult_01_9050689552264825112.png"
       },
       {
         "skillId": 1410,
-        "name": "举旗大招",
+        "name": "风神·破阵之风",
         "imagePath": "/images/wind_knight/skill/weapon_cq-01_ult_02_-7515185664632347258.png"
       },
       {
@@ -104,7 +104,7 @@
       },
       {
         "skillId": 1401,
-        "name": "普攻",
+        "name": "风华翔舞",
         "imagePath": "/images/wind_knight/skill/weapon_cq_skill_atk_-7208739400043910585.png"
       },
       {
@@ -131,7 +131,7 @@
   },
   "frost_mage": {
     "classKey": "frost_mage",
-    "className": "冰法",
+    "className": "冰魔导师",
     "classId": 2,
     "dutyType": 1,
     "defaultMonitoredBuffIds": [510072, 27007, 2204191],
@@ -140,7 +140,7 @@
         "sourceSkillId": 1244,
         "derivedSkillId": 1244,
         "triggerBuffBaseId": 2204191,
-        "derivedName": "免读条的寒冰风暴",
+        "derivedName": "寒冰风暴",
         "derivedImagePath": "/images/frost_mage/skill/weapon_mz-01_kx03_-5346524802378145274.png",
         "keepCdWhenDerived": true
       }
@@ -242,7 +242,8 @@
       },
       {
         "skillId": 1616,
-        "name": "如川流华斩",        "imagePath": "/images/flame_berserker/skill/weapon_sf-01_kx07.png"
+        "name": "如川流华斩",
+        "imagePath": "/images/flame_berserker/skill/weapon_sf-01_kx07.png"
       }
     ]
   },
@@ -266,14 +267,14 @@
         "sourceSkillId": 1718,
         "derivedSkillId": 1736,
         "triggerBuffBaseId": 2200431,
-        "derivedName": "神影斩",
+        "derivedName": "飞雷斩乱",
         "derivedImagePath": "/images/stormblade/skill/weapon_tdl-01_tf04_2216604320468850874.png"
       },
       {
         "sourceSkillId": 1717,
         "derivedSkillId": 1735,
         "triggerBuffBaseId": 2200431,
-        "derivedName": "坠龙闪",
+        "derivedName": "龙槌闪",
         "derivedImagePath": "/images/stormblade/skill/weapon_tdl-01_tf03_9184457839467773652.png"
       },
       {
@@ -287,7 +288,7 @@
         "sourceSkillId": 1714,
         "derivedSkillId": 1734,
         "triggerBuffBaseId": 2200121,
-        "derivedName": "雷切",
+        "derivedName": "雷霆居合斩",
         "derivedImagePath": "/images/stormblade/skill/weapon_tdl-01_tf05_6590570411655847853.png"
       },
       {
@@ -301,7 +302,7 @@
         "sourceSkillId": 1724,
         "derivedSkillId": 1742,
         "triggerBuffBaseId": 2200231,
-        "derivedName": "霹雳升龙斩",
+        "derivedName": "霹雳连斩-最后一刀",
         "derivedImagePath": "/images/stormblade/skill/weapon_tdl-01_kx06_1_-301087840969471084.png"
       }
     ],
@@ -323,7 +324,7 @@
       },
       {
         "skillId": 1728,
-        "name": "极诣·大破灭连斩-居合天赋",
+        "name": "极诣·大破灭连斩",
         "imagePath": "/images/stormblade/skill/weapon_tdl-01_ult_3879339252261768906.png"
       },
       {
@@ -333,7 +334,7 @@
       },
       {
         "skillId": 1701,
-        "name": "我流刀法·诸恶",
+        "name": "我流刀法·诛恶",
         "imagePath": "/images/stormblade/skill/weapon_tdl-01_skill_atk01_-4614215089673209881.png"
       },
       {
@@ -384,21 +385,21 @@
         "sourceSkillId": 2309,
         "derivedSkillId": 2309,
         "triggerBuffBaseId": 2207171,
-        "derivedName": "重启",
+        "derivedName": "烈焰狂想",
         "derivedImagePath": "/images/beat_performer/skill/weapon_jt-01_kx02_-3177198704358744543.png"
       },
       {
         "sourceSkillId": 2313,
         "derivedSkillId": 2313,
         "triggerBuffBaseId": 2207241,
-        "derivedName": "热情挥散",
+        "derivedName": "热情挥洒",
         "derivedImagePath": "/images/beat_performer/skill/weapon_jt-01_kx06_922226435693330329.png"
       },
       {
         "sourceSkillId": 2311,
         "derivedSkillId": 2318,
         "triggerBuffBaseId": 55332,
-        "derivedName": "鸣奏·愈合乐章",
+        "derivedName": "完结！愈合乐章",
         "derivedImagePath": "/images/beat_performer/skill/weapon_jt-01_kx04_01_1542676853620613518.png"
       },
       {
@@ -442,12 +443,12 @@
       },
       {
         "skillId": 2313,
-        "name": "热情挥散",
+        "name": "热情挥洒",
         "imagePath": "/images/beat_performer/skill/weapon_jt-01_kx06_922226435693330329.png"
       },
       {
         "skillId": 2312,
-        "name": "激情五重奏",
+        "name": "激涌五重奏",
         "imagePath": "/images/beat_performer/skill/weapon_jt-01_kx05_3251506557365611240.png"
       },
       {
@@ -504,7 +505,8 @@
       {
         "skillId": 1541,
         "name": "狂野绽放",
-        "imagePath": "/images/verdant_oracle/skill/weapon_fh-01_tg01_2955740106852191547.png",        "resourceRequirement": { "resourceId": 15001, "amount": 20 }
+        "imagePath": "/images/verdant_oracle/skill/weapon_fh-01_tg01_2955740106852191547.png",
+        "resourceRequirement": { "resourceId": 15001, "amount": 20 }
       },
       {
         "skillId": 1523,
