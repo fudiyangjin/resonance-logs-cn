@@ -13,6 +13,7 @@ import {
 import { teammateCdGridSlots } from "./monster-teammate-cd";
 import { teamPanelGame } from "./team-panel-frame.svelte";
 import {
+  TEAM_DETAIL_SIZE,
   centeredDetailPlacement,
   relativeCardRect,
   slotColumn,
@@ -44,7 +45,7 @@ export function teamPanelGrid(
 }
 
 // Read the live grid lazily, so no CD tick publishes a position to the HUD.
-type Measure = () => ReturnType<typeof teammateDetailPlacement>;
+type Measure = (height: number) => ReturnType<typeof teammateDetailPlacement>;
 let measurePanel = $state.raw<Measure | null>(null);
 
 export function registerTeamPanelDetail(measure: Measure) {
@@ -54,8 +55,8 @@ export function registerTeamPanelDetail(measure: Measure) {
   };
 }
 
-export function hudBuildPlacement() {
-  const live = measurePanel?.();
+export function hudBuildPlacement(height: number = TEAM_DETAIL_SIZE.height) {
+  const live = measurePanel?.(height);
   if (live) return live;
   const game = teamPanelGame();
   const slots = teammateCdPanelStyle().slots;
@@ -72,9 +73,14 @@ export function hudBuildPlacement() {
         () => 0,
         gameUiScale(game),
         slots.detailScalePercent,
+        height,
       );
       if (placement) return placement;
     }
   }
-  return centeredDetailPlacement(hudViewport.base, slots.detailScalePercent);
+  return centeredDetailPlacement(
+    hudViewport.base,
+    slots.detailScalePercent,
+    height,
+  );
 }

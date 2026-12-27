@@ -1588,6 +1588,7 @@ monsterRoster: LiveMonsterRosterPayload | null; snapshot: MinimapSnapshotUpdate 
 export type HudFrameRequest = { epoch: number | null; statusRevision: number | null; buffsRevision: number | null; monsterRevision: number | null; fantasyRevision: number | null; teamRevision?: number | null; skillDamageRevision?: number | null; monsterRosterRevision?: number | null; snapshotRevision: number | null; skillCastCursor: number | null; gameInterest: boolean; monsterInterest: boolean; minimapInterest: boolean; skillDamageInterest?: boolean }
 export type HudLayoutMigration = { translateMinimap: boolean; minimapOffsetX: number; minimapOffsetY: number }
 export type I18nRuntimeSnapshot = { locale: AppLocale }
+export type ImprintCount = { groupId: number; quality: number; count: number }
 export type InstalledVoiceModel = { size: VoiceModelSize; version: string; sha256: string | null }
 /**
  * The newest version of a share an install imported from. Ids the server
@@ -1679,8 +1680,8 @@ export type LiveSkillDamagePayload = { revision: number; hits: SkillDamageHitSta
  */
 export type LiveStatusPayload = { revision: number; counters: CounterUpdateState[]; factorCounters: CounterUpdateState[]; factorSourceItemIds: number[]; factorSlotItemIds: number[];
 /**
- * Highest deep-sleep (800522) `seasonId` resolved from the last
- * container sync/patch; `0` before any season data has been observed.
+ * Current season from the server, with cultivation as a fallback.
+ * Zero until a season can be identified for the local character.
  */
 seasonId: number; seasonActiveTemplateIds: number[]; skillCds: SkillCdState[]; panelAttrs: PanelAttrState[]; shieldCurrentHp: number; shieldMaxHp: number; shieldEntries: ShieldDetailEntry[]; fightResource: FightResourceState | null; professionCount: ProfessionCountState | null }
 /**
@@ -2081,6 +2082,7 @@ sourceMonsterId: number | null; totalValue: string; taken: RawCombatStats; skill
  * An empty list is an observed loadout, unlike a list never received.
  */
 export type PlayerBuildSnapshot = { detail: TeammateDetail; talentNodeIds: number[] | null; templateIds: number[] | null; factorItemIds: number[] | null }
+export type PlayerImprints = { source: "direct"; entries: ImprintCount[] } | { source: "observed"; entries: ImprintCount[] }
 export type PlayerNamesResult = { names: string[] }
 export type PlayerSummaryDto = { name: string; classId: number; classSpecName?: string | null; dutyId?: number | null }
 /**
@@ -2470,7 +2472,11 @@ export type TeammateCdSource =
 /**
  * Common fields for inspection and history. Never part of a HUD frame.
  */
-export type TeammateDetail = { uuid: string; name: string | null; classId: number | null; schoolId: number | null; abilityScore: number | null; seasonStrength: number | null; equipment: TeammateEquipment[]; fantasies: EquippedFantasy[]; seasonId: number | null; selfBuffIds: number[]; dutyId?: number | null }
+export type TeammateDetail = { uuid: string; name: string | null; classId: number | null; schoolId: number | null; abilityScore: number | null; seasonStrength: number | null; equipment: TeammateEquipment[]; fantasies: EquippedFantasy[]; seasonId: number | null; selfBuffIds: number[]; dutyId?: number | null;
+/**
+ * Missing in older encounters. Direct([]) is a confirmed empty loadout.
+ */
+imprints?: PlayerImprints | null }
 export type TeammateEquipment = { slot: number; equipId: number | null }
 export type TeammateRuntimeSnapshot = { enabled: boolean; anySourceIds: number[]; localPlayerSourceIds: number[]; targetSelfSourceIds: number[]; monitorAll: boolean }
 export type TickAttrCondition = { attrId: number; requiredValue: number }

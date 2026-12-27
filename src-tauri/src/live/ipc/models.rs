@@ -221,6 +221,24 @@ pub struct TeammateDetail {
     pub self_buff_ids: Vec<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duty_id: Option<i32>,
+    /// Missing in older encounters. Direct([]) is a confirmed empty loadout.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub imprints: Option<PlayerImprints>,
+}
+
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(tag = "source", content = "entries", rename_all = "camelCase")]
+pub enum PlayerImprints {
+    Direct(Vec<ImprintCount>),
+    Observed(Vec<ImprintCount>),
+}
+
+#[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ImprintCount {
+    pub group_id: i32,
+    pub quality: u8,
+    pub count: u32,
 }
 
 #[derive(specta::Type, serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
@@ -310,8 +328,8 @@ pub struct LiveStatusPayload {
     pub factor_counters: Vec<CounterUpdateState>,
     pub factor_source_item_ids: Vec<i32>,
     pub factor_slot_item_ids: Vec<i32>,
-    /// Highest deep-sleep (800522) `seasonId` resolved from the last
-    /// container sync/patch; `0` before any season data has been observed.
+    /// Current season from the server, with cultivation as a fallback.
+    /// Zero until a season can be identified for the local character.
     pub season_id: i32,
     pub season_active_template_ids: Vec<i32>,
     pub skill_cds: Vec<SkillCdState>,

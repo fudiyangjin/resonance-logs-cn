@@ -1,6 +1,7 @@
 //! Read the current loadout for both hover inspection and the first combat fact.
 
 use crate::live::entity_id::uid_from_uuid;
+use crate::live::imprints;
 use crate::live::ipc::models::{
     CapturedPlayerBuild, EquippedFantasy, PlayerBuildSnapshot, TeammateDetail, TeammateEquipment,
 };
@@ -13,16 +14,27 @@ pub(super) fn read_detail(
     state: &EntityState,
     now: MonoTimeMs,
 ) -> TeammateDetail {
-    let mut self_buff_ids: Vec<_> = state
-        .active_buffs
-        .values()
-        .filter(|buff| {
-            buff.source == Some(state.entity) && buff.expires_mono_ms.is_none_or(|end| end > now)
-        })
-        .map(|buff| buff.base_id)
-        .collect();
+    let season_id = entities.current_season_id();
+    let local = entities.local_player() == Some(state.entity);
+    let mut observed = imprints::Counts::default();
+    let mut self_buff_ids = Vec::with_capacity(state.active_buffs.len());
+    for buff in state.active_buffs.values() {
+        if buff.source != Some(state.entity) || buff.expires_mono_ms.is_some_and(|end| end <= now) {
+            continue;
+        }
+        self_buff_ids.push(buff.base_id);
+        // Count each live instance before deduplicating the ids for talents and factors.
+        if !local && let (Some(id), Some(origin)) = (season_id, buff.imprint_origin) {
+            observed.observe(id, buff.base_id, origin);
+        }
+    }
     self_buff_ids.sort_unstable();
     self_buff_ids.dedup();
+    let imprints = if local {
+        season_id.and_then(|id| imprints::direct(id, entities.local_imprint_entries()?))
+    } else {
+        observed.into_observed()
+    };
     let attr = |id| i32::try_from(state.int_attr(id)?).ok();
     TeammateDetail {
         uuid: state.entity.uuid.0.to_string(),
@@ -47,8 +59,9 @@ pub(super) fn read_detail(
                 remodel_level,
             })
             .collect(),
-        season_id: entities.active_season_id(),
+        season_id,
         self_buff_ids,
+        imprints,
     }
 }
 

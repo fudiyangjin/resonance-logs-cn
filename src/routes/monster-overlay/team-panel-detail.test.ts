@@ -83,7 +83,8 @@ it("uses the current slot grid lazily and releases it when the panel unmounts", 
   const measure = vi.fn(() => actual);
   const detach = registerTeamPanelDetail(measure);
   expect(measure).not.toHaveBeenCalled();
-  expect(hudBuildPlacement()).toBe(actual);
+  expect(hudBuildPlacement(664)).toBe(actual);
+  expect(measure).toHaveBeenCalledWith(664);
   detach();
   expect(hudBuildPlacement()).not.toBe(actual);
   expect(measure).toHaveBeenCalledOnce();
@@ -98,6 +99,9 @@ it("uses the preview grid, fine-tune and detail size even when team CDs are off"
   const preview = hudBuildPlacement()!;
   expect(preview.scale).toBe(1.25);
   expect(preview.left).toBeCloseTo(base.left + 1487.93 - 40 - 12 - 740 * 1.25);
+  const taller = hudBuildPlacement(900)!;
+  expect(taller.scale).toBeCloseTo((base.height - 24) / 900);
+  expect(taller.top).toBeCloseTo(base.top + 12);
 
   // Use a roster that is already available without starting a subscription.
   liveTeamStore.data = {
@@ -119,6 +123,10 @@ it("centers on the base monitor if the team panel is missing or off screen", () 
     scale: 1.5,
   };
   expect(hudBuildPlacement()).toEqual(centered);
+  expect(hudBuildPlacement(664)).toEqual({
+    ...centered,
+    top: base.top + (base.height - 664 * 1.5) / 2,
+  });
   rememberLayoutFrame(frameOn(monitor, { ...base, left: 850, top: 0 }));
   expect(hudBuildPlacement()).toEqual(centered);
   hudViewport.layout = null;

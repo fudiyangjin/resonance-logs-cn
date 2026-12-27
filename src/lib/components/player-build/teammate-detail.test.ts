@@ -268,6 +268,101 @@ it("loads the selected language without changing item identifiers", async () => 
   );
 });
 
+it.each([
+  ["zh-CN", "暴击↑精通↓", "幸运一击"],
+  ["en-US", "Crit↑Mastery↓", "Lucky Strike"],
+  ["ja-JP", "会心↑器用さ↓", "幸運の一撃"],
+] as const)(
+  "groups qualities within localized effects in %s",
+  async (locale, crit, lucky) => {
+    const localized = await loadDetailNames(locale);
+    for (const [seasonId, base] of [
+      [4, 0],
+      [5, 10000],
+    ] as const) {
+      const view = teammateDetailView(
+        {
+          ...teammate,
+          seasonId,
+          imprints: {
+            source: "observed",
+            entries: [
+              { groupId: base + 6, quality: 5, count: 1 },
+              { groupId: base + 101, quality: 3, count: 1 },
+              { groupId: base + 101, quality: 4, count: 4 },
+            ],
+          },
+        },
+        localized,
+      );
+      expect(view.imprints).toMatchObject([
+        {
+          name: lucky,
+          qualities: [
+            { quality: 4, count: 4 },
+            { quality: 3, count: 1 },
+          ],
+        },
+        { name: crit, qualities: [{ quality: 5, count: 1 }] },
+      ]);
+    }
+  },
+);
+
+it("uses the correct skill name when an imprint changes between seasons", async () => {
+  const en = (await loadDetailNames("en-US")).imprints;
+  const ja = (await loadDetailNames("ja-JP")).imprints;
+  expect(en[4]?.[419]).toBe("Wind Rift Diffusion");
+  expect(en[5]?.[10419]).toBe("Spear Thrust");
+  expect(ja[4]?.[1110]).toBe("ディスラプトショット");
+  expect(ja[5]?.[11110]).toBe("雷撃衝撃");
+});
+
+it("keeps distinct imprints separate when their localized names match", async () => {
+  const localized = await loadDetailNames("en-US");
+  const { imprints } = teammateDetailView(
+    {
+      ...teammate,
+      seasonId: 4,
+      imprints: {
+        source: "direct",
+        entries: [904, 919].map((groupId) => ({
+          groupId,
+          quality: 4,
+          count: 1,
+        })),
+      },
+    },
+    localized,
+  );
+  expect(imprints).toMatchObject([
+    { groupId: 904, name: "Countercrush" },
+    { groupId: 919, name: "Countercrush" },
+  ]);
+});
+
+it("ignores stale groups from another season and unknown grades", () => {
+  const detail: TeammateDetail = {
+    ...teammate,
+    seasonId: 5,
+    imprints: {
+      source: "observed",
+      entries: [
+        { groupId: 6, quality: 5, count: 1 },
+        { groupId: 10006, quality: 1, count: 1 },
+        { groupId: 10006, quality: 4, count: 0 },
+        { groupId: 10006, quality: 2, count: 2 },
+      ],
+    },
+  };
+  expect(teammateDetailView(detail, names).imprints).toMatchObject([
+    { name: "暴击↑精通↓", qualities: [{ quality: 2, count: 2 }] },
+  ]);
+  expect(
+    teammateDetailView({ ...detail, seasonId: null }, names).imprints,
+  ).toEqual([]);
+});
+
 it("uses the current season's root, never the triggered effect", () => {
   const seasonName = (seasonId: number | null, buff: number) =>
     teammateDetailView({ ...teammate, seasonId, selfBuffIds: [buff] }, names)

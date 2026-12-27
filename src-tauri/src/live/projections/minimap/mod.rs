@@ -723,6 +723,7 @@ mod tests {
                     source: Some(TEAMMATE),
                     resolved_owner: Some(TEAMMATE),
                     source_config_id: Some(88),
+                    imprint_origin: None,
                     duration_ms: Some(5_000),
                     started_wall_ms: Some(10_000),
                     expires_wall_ms: Some(15_000),

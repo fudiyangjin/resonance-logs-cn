@@ -279,6 +279,7 @@ mod tests {
             source: None,
             resolved_owner: None,
             source_config_id: None,
+            imprint_origin: None,
             duration_ms: expires.map(|_| 10_000),
             started_wall_ms: Some(1_000),
             expires_wall_ms: None,

@@ -580,12 +580,55 @@ mod tests {
                     fantasies: Vec::new(),
                     season_id: Some(4),
                     self_buff_ids: Vec::new(),
+                    imprints: None,
                 },
                 talent_node_ids: can_group.then_some(vec![111]),
                 template_ids: can_group.then_some(vec![1]),
                 factor_item_ids: can_group.then_some(vec![20030003]),
             },
         }
+    }
+
+    #[test]
+    fn imprint_snapshots_replay_and_legacy_bytes_stay_unchanged() {
+        use crate::live::ipc::models::{ImprintCount, PlayerBuildSnapshot, PlayerImprints};
+        let mut conn = test_connection();
+        let id = begin(&mut conn);
+        let mut rows = vec![
+            player_build(1, true),
+            player_build(2, true),
+            player_build(3, true),
+        ];
+        let old_bytes = rmp_serde::to_vec_named(&rows[0].snapshot).unwrap();
+        assert!(
+            !old_bytes
+                .windows(b"imprints".len())
+                .any(|name| name == b"imprints")
+        );
+        let legacy: PlayerBuildSnapshot = rmp_serde::from_slice(&old_bytes).unwrap();
+        assert_eq!(legacy.detail.imprints, None);
+        assert_eq!(rmp_serde::to_vec_named(&legacy).unwrap(), old_bytes);
+        rows[1].snapshot.detail.imprints = Some(PlayerImprints::Direct(vec![]));
+        rows[2].snapshot.detail.imprints = Some(PlayerImprints::Observed(vec![ImprintCount {
+            group_id: 203,
+            quality: 4,
+            count: 10,
+        }]));
+        player_builds::publish(&mut conn, id, &rows, false).unwrap();
+        for row in &rows {
+            let stored = player_builds::single(&mut conn, id, row.uid)
+                .unwrap()
+                .unwrap()
+                .decode()
+                .unwrap();
+            assert_eq!(stored.snapshot, row.snapshot);
+        }
+        player_builds::publish(&mut conn, id, &rows, true).unwrap();
+        rows[1].snapshot.detail.imprints = None;
+        assert!(matches!(
+            player_builds::publish(&mut conn, id, &rows, true),
+            Err(EventJournalError::FinalizeConflict(_))
+        ));
     }
 
     #[test]

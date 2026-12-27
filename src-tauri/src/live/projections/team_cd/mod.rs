@@ -480,6 +480,7 @@ pub(crate) fn teammate_detail(
         && detail.equipment.is_empty()
         && detail.fantasies.is_empty()
         && detail.self_buff_ids.is_empty()
+        && detail.imprints.is_none()
     {
         return None;
     }
@@ -887,7 +888,8 @@ mod tests {
         use crate::live::runtime::events::{
             AttributeValue, BatchId, BuffEvent, BuffState, BuffTransition, BuffWireKind,
             DomainEvent, EntityIdentityPatch, EntityKind, EntityRoles, EventMeta, FieldPatch,
-            ObservationOrigin, ProtocolBatch, ProtocolObservation, SkillLevel, SkillPhase,
+            ObservationOrigin, ProtocolBatch, ProtocolObservation, SeasonCultivation, SkillLevel,
+            SkillPhase,
         };
         use crate::live::runtime::team_roster::test_support::joined_team;
         use crate::live::team_link::{TeammateProfile, TeammateSnapshot};
@@ -1085,6 +1087,7 @@ mod tests {
                             source: None,
                             resolved_owner: None,
                             source_config_id: None,
+                            imprint_origin: None,
                             duration_ms: None,
                             started_wall_ms: None,
                             expires_wall_ms: None,
@@ -1236,10 +1239,10 @@ mod tests {
                 set_school(111),
                 int(attr_type::ATTR_FIGHT_POINT, 123456),
                 int(attr_type::ATTR_SEASON_STRENGTH, 2400),
-                ProtocolObservation::SeasonCultivateSnapshot {
+                ProtocolObservation::SeasonState {
                     season_id: 4,
-                    active_template_ids: vec![],
-                    active_item_ids: vec![],
+                    cultivation: Some(SeasonCultivation::default()),
+                    is_baseline: true,
                 },
                 ProtocolObservation::EquipmentObserved {
                     entity_uuid: mate,
@@ -1299,6 +1302,208 @@ mod tests {
             assert_eq!(read(&f).unwrap().fantasies, snapshot.fantasies);
         }
 
+        fn imprint_buff(
+            instance_id: i64,
+            base_id: i32,
+            level: u8,
+            source_type: u8,
+        ) -> crate::live::runtime::events::ObservedBuff {
+            use crate::live::runtime::events::{ImprintOrigin, ObservedBuff};
+            ObservedBuff {
+                instance_id,
+                base_id,
+                layer: 1,
+                source_uuid: Some(uuid(MATE)),
+                source_config_id: Some(0),
+                imprint_origin: Some(ImprintOrigin { source_type, level }),
+                duration_ms: None,
+                started_wall_ms: None,
+                expires_wall_ms: None,
+                started_mono_ms: None,
+                expires_mono_ms: None,
+                effect_ids: Arc::from([]),
+                energy_display_id: None,
+            }
+        }
+
+        #[test]
+        fn s5_direct_slots_and_observed_instances_stay_separate() {
+            use crate::live::ipc::models::PlayerImprints;
+            let mut f = Fixture::new(&[]);
+            f.join();
+            // Same loadout seen through the container and the six visible buffs.
+            let slots = vec![
+                1030907, 1000608, 1000808, 1001506, 1001008, 1031806, 1031905, 1031009, 1001305,
+                1000107,
+            ];
+            let buffs: Vec<_> = [
+                (75, 3058050, 8),
+                (73, 3060618, 5),
+                (76, 3060617, 6),
+                (81, 3060608, 7),
+                (74, 3060609, 9),
+                (77, 3058070, 8),
+            ]
+            .into_iter()
+            .map(|(instance, id, level)| imprint_buff(instance, id, level, 10))
+            .collect();
+            f.apply(vec![
+                ProtocolObservation::SeasonState {
+                    season_id: 5,
+                    cultivation: None,
+                    is_baseline: true,
+                },
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(slots),
+                },
+                ProtocolObservation::BuffSnapshot {
+                    target_uuid: uuid(LOCAL),
+                    buffs: buffs
+                        .iter()
+                        .cloned()
+                        .map(|mut b| {
+                            b.source_uuid = Some(uuid(LOCAL));
+                            b
+                        })
+                        .collect(),
+                },
+                ProtocolObservation::BuffSnapshot {
+                    target_uuid: uuid(MATE),
+                    buffs,
+                },
+            ]);
+            let now = meta(f.batch).mono_ms();
+            let local = || {
+                player_build::capture(&f.entities, f.entities.entity(uuid(LOCAL)).unwrap(), 0, now)
+                    .unwrap()
+                    .snapshot
+                    .detail
+            };
+            let Some(PlayerImprints::Direct(own)) = local().imprints else {
+                panic!("expected direct slots")
+            };
+            let Some(PlayerImprints::Observed(observed)) =
+                teammate_detail(&f.entities, uuid(MATE), now)
+                    .unwrap()
+                    .imprints
+            else {
+                panic!("expected visible effects")
+            };
+            assert_eq!(own.len(), 10);
+            assert_eq!(own.iter().filter(|v| v.quality == 3).count(), 6);
+            assert_eq!(own.iter().filter(|v| v.quality == 4).count(), 4);
+            assert_eq!(observed.len(), 6);
+            assert_eq!(observed.iter().filter(|v| v.quality == 3).count(), 3);
+            assert!(observed.iter().all(|v| v.count == 1 && own.contains(v)));
+            // Invalidation must not present leftover buffs as a complete local set.
+            f.apply(vec![ProtocolObservation::LocalImprints { entry_ids: None }]);
+            assert!(
+                player_build::read_detail(
+                    &f.entities,
+                    f.entities.entity(uuid(LOCAL)).unwrap(),
+                    now
+                )
+                .imprints
+                .is_none()
+            );
+        }
+
+        #[test]
+        fn current_season_excludes_previous_cultivation_data_from_the_snapshot() {
+            let mut f = Fixture::new(&[]);
+            f.apply(vec![
+                ProtocolObservation::SeasonState {
+                    season_id: 4,
+                    cultivation: Some(SeasonCultivation::new(vec![15], vec![20030003])),
+                    is_baseline: true,
+                },
+                ProtocolObservation::SeasonState {
+                    season_id: 5,
+                    cultivation: None,
+                    is_baseline: true,
+                },
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(vec![1000107]),
+                },
+            ]);
+            let build = player_build::capture(
+                &f.entities,
+                f.entities.entity(uuid(LOCAL)).unwrap(),
+                0,
+                meta(f.batch).mono_ms(),
+            )
+            .unwrap();
+            assert_eq!(build.snapshot.detail.season_id, Some(5));
+            assert!(build.snapshot.detail.imprints.is_some());
+            assert_eq!(build.snapshot.factor_item_ids, None);
+            assert_eq!(build.snapshot.template_ids, None);
+            assert!(!build.can_group);
+        }
+
+        #[test]
+        fn s4_imprints_count_instances_across_levels_but_ignore_refreshes_and_other_sources() {
+            use crate::live::ipc::models::{ImprintCount, PlayerImprints};
+            use crate::live::runtime::events::ObservedBuffChange;
+            let mut f = Fixture::new(&[]);
+            f.join();
+            let mate = uuid(MATE);
+            let mut buffs: Vec<_> = (1..=10)
+                .map(|i| imprint_buff(i, 3051608, if i <= 5 { 9 } else { 10 }, 13))
+                .collect();
+            buffs.push(imprint_buff(11, 3051608, 9, 10)); // another season
+            buffs.push(imprint_buff(12, 3051608, 99, 13)); // unknown level
+            buffs.push(imprint_buff(13, 3059290, 1, 13)); // unrelated factor
+            let mut external = imprint_buff(14, 3051608, 10, 13);
+            external.source_uuid = Some(uuid(LOCAL));
+            buffs.push(external);
+            let mut refresh = buffs[0].clone();
+            refresh.layer = 8;
+            refresh.duration_ms = Some(500);
+            f.apply(vec![
+                ProtocolObservation::SeasonState {
+                    season_id: 4,
+                    cultivation: None,
+                    is_baseline: true,
+                },
+                ProtocolObservation::BuffSnapshot {
+                    target_uuid: mate,
+                    buffs,
+                },
+                ProtocolObservation::BuffChanged {
+                    target_uuid: mate,
+                    change: ObservedBuffChange::Applied { buff: refresh },
+                },
+            ]);
+            let expected = |count| {
+                Some(PlayerImprints::Observed(vec![ImprintCount {
+                    group_id: 409,
+                    quality: 4,
+                    count,
+                }]))
+            };
+            let now = meta(f.batch).mono_ms();
+            assert_eq!(
+                teammate_detail(&f.entities, mate, now).unwrap().imprints,
+                expected(10)
+            );
+            assert_eq!(
+                teammate_detail(&f.entities, mate, now.saturating_add(500))
+                    .unwrap()
+                    .imprints,
+                expected(9)
+            );
+            f.apply(vec![ProtocolObservation::BuffChanged {
+                target_uuid: mate,
+                change: ObservedBuffChange::Remove { instance_id: 2 },
+            }]);
+            assert_eq!(
+                teammate_detail(&f.entities, mate, meta(f.batch).mono_ms())
+                    .unwrap()
+                    .imprints,
+                expected(8)
+            );
+        }
+
         #[test]
         fn teammate_detail_keeps_only_live_self_applied_buff_ids() {
             use crate::live::runtime::events::ObservedBuff;
@@ -1310,6 +1515,7 @@ mod tests {
                 layer: 1,
                 source_uuid: Some(uuid(source)),
                 source_config_id: None,
+                imprint_origin: None,
                 duration_ms,
                 started_wall_ms: None,
                 expires_wall_ms: None,

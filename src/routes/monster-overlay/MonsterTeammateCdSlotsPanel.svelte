@@ -163,7 +163,7 @@
     detail && detail.dutyId !== dutyId ? { ...detail, dutyId } : detail,
   );
 
-  function measureDetail() {
+  function measureDetail(height: number) {
     if (!game || !placement.screen) return null;
     return teammateDetailPlacement(
       placement.screen.canvas,
@@ -175,6 +175,7 @@
       },
       scale,
       slotLayout.detailScalePercent,
+      height,
     );
   }
   onMount(() => registerTeamPanelDetail(measureDetail));

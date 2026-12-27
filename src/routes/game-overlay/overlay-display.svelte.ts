@@ -72,7 +72,7 @@ import {
   isLayoutScaffold,
   seasonActiveTemplateIds,
   seasonCultivateFactorSlotItemIds,
-  seasonCultivateSeasonId,
+  currentSeasonId,
 } from "./overlay-runtime.svelte.js";
 import type { InlineBuffEntry } from "$lib/settings-store";
 import { overlayNow } from "./overlay-clock.svelte.js";
@@ -115,7 +115,7 @@ const _seasonCultivateFactorRuleMap = $derived.by(() =>
 
 const _runtimeFactorPlan = $derived.by(() =>
   buildRuntimeFactorPlan(configuredBuffPlan().hasFactorPanel, {
-    seasonId: seasonCultivateSeasonId(),
+    seasonId: currentSeasonId(),
     slotItemIds: seasonCultivateFactorSlotItemIds(),
     activeTemplateIds: seasonActiveTemplateIds(),
   }),

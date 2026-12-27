@@ -9,6 +9,7 @@
   import { formatNumber, getLocale, t } from "$lib/i18n/index.svelte";
   import { CLASS_MAP, getClassIcon } from "$lib/utils.svelte";
   import { loadDetailNames, teammateDetailView } from "./teammate-detail";
+  import PlayerBuildImprints from "./PlayerBuildImprints.svelte";
   import TeammateTalentTree from "./TeammateTalentTree.svelte";
 
   let {
@@ -155,7 +156,7 @@
           </div>
         </section>
       </div>
-      <footer>
+      <footer class:compact={detail.seasonId === 5 && view.imprints.length > 0}>
         <section class="fantasies">
           <h2>{t("burst.fantasy")}</h2>
           <div>
@@ -179,28 +180,36 @@
             {/each}
           </div>
         </section>
-        <section class="factors">
-          <h2>{t("teammateDetail.factors")}</h2>
-          <div>
-            {#each view.factors as factor (factor.id)}
-              <span
-                class:unsuited={factor.unsuited}
-                title={factor.unsuited
-                  ? `${factor.name} · ${t("teammateDetail.unsuited")}`
-                  : factor.name}
-              >
-                <img src={factor.icon} alt="" width="28" height="28" />
-                {#if factor.grade}<small>G{factor.grade}</small>{/if}
-                {t(factor.label)} X{factor.index}
-                {#if factor.unsuited}
-                  <i class="sr-only">{t("teammateDetail.unsuited")}</i>
-                {/if}
-              </span>
-            {:else}
-              {missing}
-            {/each}
-          </div>
-        </section>
+        {#if detail.seasonId !== 5}
+          <section class="factors">
+            <h2>{t("teammateDetail.factors")}</h2>
+            <div>
+              {#each view.factors as factor (factor.id)}
+                <span
+                  class:unsuited={factor.unsuited}
+                  title={factor.unsuited
+                    ? `${factor.name} · ${t("teammateDetail.unsuited")}`
+                    : factor.name}
+                >
+                  <img src={factor.icon} alt="" width="28" height="28" />
+                  {#if factor.grade}<small>G{factor.grade}</small>{/if}
+                  {t(factor.label)} X{factor.index}
+                  {#if factor.unsuited}
+                    <i class="sr-only">{t("teammateDetail.unsuited")}</i>
+                  {/if}
+                </span>
+              {:else}
+                {missing}
+              {/each}
+            </div>
+          </section>
+        {/if}
+        {#if view.imprints.length}
+          <PlayerBuildImprints
+            groups={view.imprints}
+            fullRow={detail.seasonId !== 5}
+          />
+        {/if}
       </footer>
     </article>
   {/await}
@@ -233,9 +242,8 @@
   }
   .detail {
     display: grid;
-    height: 100%;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 68px 1fr 52px;
+    grid-template-rows: 68px auto minmax(52px, auto);
   }
   .viewer {
     container: player-build / inline-size;
@@ -388,16 +396,16 @@
   [data-quality="1"] {
     --quality: #94e8b9;
   }
-  [data-quality="2"] {
+  .detail :global([data-quality="2"]) {
     --quality: #8acaff;
   }
-  [data-quality="3"] {
+  .detail :global([data-quality="3"]) {
     --quality: #d8baff;
   }
-  [data-quality="4"] {
+  .detail :global([data-quality="4"]) {
     --quality: #ffd275;
   }
-  [data-quality="5"] {
+  .detail :global([data-quality="5"]) {
     --quality: #ff9984;
   }
   .talents,
@@ -443,6 +451,12 @@
     font-size: 12px;
     white-space: nowrap;
   }
+  footer section {
+    min-height: 51px;
+  }
+  .fantasies:only-child {
+    grid-column: 1 / -1;
+  }
   .fantasies div {
     flex: 1;
     display: grid;
@@ -477,6 +491,49 @@
   .fantasies b:lang(ja),
   .fantasies small {
     font-size: 11px;
+  }
+  footer.compact {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 14px;
+  }
+  .compact .fantasies {
+    flex: 1 1 max-content;
+    min-width: min(216px, 100%);
+    max-width: 100%;
+    gap: 8px;
+    padding-right: 10px;
+  }
+  .compact .fantasies h2 {
+    flex: none;
+    font-size: 13px;
+  }
+  .compact .fantasies h2:lang(zh) {
+    width: 2em;
+    white-space: normal;
+  }
+  .compact .fantasies div {
+    min-width: 0;
+    grid-auto-columns: auto;
+    justify-content: space-around;
+    gap: 6px;
+  }
+  .compact .fantasies span {
+    grid-template-columns: auto auto;
+    gap: 3px 5px;
+    justify-content: center;
+    align-items: center;
+  }
+  .compact .fantasies img {
+    grid-row: 1;
+    justify-self: end;
+    width: 24px;
+    height: 24px;
+  }
+  .compact .fantasies b {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: center;
   }
   .factors div {
     display: flex;
@@ -533,6 +590,9 @@
     .columns,
     footer {
       grid-template-columns: minmax(0, 1fr);
+    }
+    footer.compact {
+      display: grid;
     }
     .gear,
     .fantasies {

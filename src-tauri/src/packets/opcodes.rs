@@ -79,7 +79,9 @@ pub enum Pkt {
     SyncContainerDirtyData = 0x00000016, // DirtyDataNotify SyncContainerDirtyData - Name, AP, Class, SubClass
     SyncDungeonData = 0x00000017,
     SyncDungeonDirtyData = 0x00000018,
-    // 0x19-0x21 skipped
+    // 0x19-0x1a skipped
+    SyncSeason = 0x0000001b,
+    // 0x1c-0x21 skipped
     SyncPersonalObject = 0x00000022,
     PersonalObjectUpdate = 0x00000023,
     // 0x24-0x26 skipped
@@ -136,6 +138,7 @@ impl TryFrom<u32> for Pkt {
             0x00000016 => Ok(Pkt::SyncContainerDirtyData),
             0x00000017 => Ok(Pkt::SyncDungeonData),
             0x00000018 => Ok(Pkt::SyncDungeonDirtyData),
+            0x0000001b => Ok(Pkt::SyncSeason),
             0x00000022 => Ok(Pkt::SyncPersonalObject),
             0x00000023 => Ok(Pkt::PersonalObjectUpdate),
             0x00000027 => Ok(Pkt::NotifyReviveUser),

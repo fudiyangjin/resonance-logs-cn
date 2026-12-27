@@ -1407,6 +1407,7 @@ mod tests {
             layer: 1,
             source_uuid: Some(target),
             source_config_id: None,
+            imprint_origin: None,
             duration_ms: Some(5_000),
             started_wall_ms: Some(1_000),
             expires_wall_ms: Some(6_000),

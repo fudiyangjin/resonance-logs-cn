@@ -237,6 +237,13 @@ impl EntityIdentity {
     }
 }
 
+/// Both fields are required to distinguish imprint buffs from other uses of the same id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ImprintOrigin {
+    pub source_type: u8,
+    pub level: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ObservedBuff {
     pub instance_id: i64,
@@ -244,6 +251,7 @@ pub struct ObservedBuff {
     pub layer: i32,
     pub source_uuid: Option<EntityUuid>,
     pub source_config_id: Option<i32>,
+    pub imprint_origin: Option<ImprintOrigin>,
     pub duration_ms: Option<u64>,
     pub started_wall_ms: Option<i64>,
     pub expires_wall_ms: Option<i64>,
@@ -561,6 +569,29 @@ pub struct LocalTalent {
     pub talent_stage_cfg_id: Option<i32>,
 }
 
+/// The complete selection from the current season's cultivation line.
+/// Both lists are sets, kept in a stable order for comparisons and replay.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SeasonCultivation {
+    pub active_template_ids: Vec<i32>,
+    pub active_item_ids: Vec<i32>,
+}
+
+impl SeasonCultivation {
+    pub fn new(active_template_ids: Vec<i32>, active_item_ids: Vec<i32>) -> Self {
+        fn normalize(mut ids: Vec<i32>) -> Vec<i32> {
+            ids.retain(|id| *id > 0);
+            ids.sort_unstable();
+            ids.dedup();
+            ids
+        }
+        Self {
+            active_template_ids: normalize(active_template_ids),
+            active_item_ids: normalize(active_item_ids),
+        }
+    }
+}
+
 /// `ETeamMemberType`: which team panel the game draws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TeamKind {
@@ -765,16 +796,16 @@ pub enum ProtocolObservation {
     DungeonProgressStateChanged {
         value: i32,
     },
-    SeasonCultivateSnapshot {
+    /// The resolved season can be known before its cultivation line is available.
+    /// A missing line differs from a confirmed selection with empty lists.
+    SeasonState {
         season_id: i32,
-        active_template_ids: Vec<i32>,
-        active_item_ids: Vec<i32>,
+        cultivation: Option<SeasonCultivation>,
+        is_baseline: bool,
     },
-    SeasonCultivateDelta {
-        season_id: i32,
-        active_template_ids: Vec<i32>,
-        activated_item_ids: Vec<i32>,
-        deactivated_item_ids: Vec<i32>,
+    /// A complete set of occupied slots for the current season or a loss of synchronization.
+    LocalImprints {
+        entry_ids: Option<Vec<i32>>,
     },
 
     LocalTalentChanged {
@@ -811,6 +842,7 @@ pub struct BuffState {
     pub source: Option<EntityRef>,
     pub resolved_owner: Option<EntityRef>,
     pub source_config_id: Option<i32>,
+    pub imprint_origin: Option<ImprintOrigin>,
     pub duration_ms: Option<u64>,
     pub started_wall_ms: Option<i64>,
     pub expires_wall_ms: Option<i64>,

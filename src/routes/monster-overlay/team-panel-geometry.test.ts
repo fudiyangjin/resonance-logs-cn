@@ -136,6 +136,18 @@ describe("teammate inspection", () => {
     expect(capped.scale).toBeCloseTo((720 - 24) / 600);
     expect(capped.top).toBeCloseTo(12);
 
+    const wrapped = teammateDetailPlacement(
+      screen(1920, 720),
+      anchor,
+      grid,
+      () => 0,
+      1,
+      150,
+      664,
+    )!;
+    expect(wrapped.scale).toBeCloseTo((720 - 24) / 664);
+    expect(wrapped.top + wrapped.scale * 664).toBeCloseTo(708);
+
     const shifted = teammateDetailPlacement(
       { ...screen(820, 720), left: 1920 },
       { x: 1930, y: 0 },

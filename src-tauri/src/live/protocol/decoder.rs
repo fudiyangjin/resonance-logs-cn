@@ -2,27 +2,33 @@
 //!
 //! Protobuf and dirty-wire formats terminate in this module. Every input
 //! capture envelope produces exactly one protocol-neutral batch so downstream
-//! watermarks always advance. Unsupported or malformed packets yield an empty
-//! observation list.
+//! watermarks always advance. Malformed container updates invalidate local
+//! imprint slots since a missed change would otherwise leave a stale build.
 //!
 //! The decoder is deliberately close to stateless: it only keeps what cannot
-//! be reconstructed from a single packet (the season-cultivate baseline the
-//! dirty-wire deltas patch, and the server clock offset used for buff times).
+//! be reconstructed from a single packet (the baselines patched by dirty-wire
+//! deltas, and the server clock offset used for buff times).
 //! Entity, buff, passive and team tables live in `EntityContext`.
 
+use super::dirty::{
+    DIRTY_BEGIN, DirtyParseError, DirtyReader, DirtyResult, finish_object, merge_i32_map,
+    read_object_header, skip_object,
+};
+use super::imprints::LocalImprints;
+use super::season::{SeasonContext, SyncSeason, season_center_patch};
 use crate::live::damage_id;
-use crate::live::entity_id::{canonical_player_uuid, entity_type_bits};
+use crate::live::entity_id::{canonical_player_uuid, entity_type_bits, uid_from_uuid};
 use crate::live::monster_registry::{self, MonsterType};
 use crate::live::protocol::attrs as attr_type;
 use crate::live::protocol::{COUNTER_PASSIVE_SKILL_IDS, MARKER_SKILL_ID_BASE};
 use crate::live::runtime::events::{
     AttributeValue, BatchId, BossMechanicObservation, BuffEffectCommand, CaptureEnvelope,
     Distribution, EntityIdentityPatch, EntityKind, EntityUuid, FieldPatch, GameTimerKey,
-    GameTimerState, HateEntry, HitChannel, HitKind, LOCAL_PLAYER, LineId, LocalTalent, MonoTimeMs,
-    ObservationOrigin, ObservedBuff, ObservedBuffChange, ObservedHit, ObservedTeamBase,
-    ObservedTeamMember, PacketDirection, PassiveSkillObservation, Position, ProtocolBatch,
-    ProtocolObservation, SceneMarkSnapshot, ShieldDetail, SkillCooldownState, SkillLevel,
-    SkillPhase, TeamKind, TeamRosterUpdate,
+    GameTimerState, HateEntry, HitChannel, HitKind, ImprintOrigin, LOCAL_PLAYER, LineId,
+    LocalTalent, MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange, ObservedHit,
+    ObservedTeamBase, ObservedTeamMember, PacketDirection, PassiveSkillObservation, Position,
+    ProtocolBatch, ProtocolObservation, SceneMarkSnapshot, ShieldDetail, SkillCooldownState,
+    SkillLevel, SkillPhase, TeamKind, TeamRosterUpdate,
 };
 use crate::packets::opcodes::{
     GRPC_TEAM_NTF_SERVICE_ID, MATCH_NTF_SERVICE_ID, Pkt, SOCIAL_NTF_SERVICE_ID,
@@ -36,16 +42,13 @@ use crate::packets::packet_process::{
 use blueprotobuf_lib::blueprotobuf;
 use bytes::Buf;
 use prost::Message;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 const ATTR_SHIELD_DISPLAY: i32 = 60_050;
 const WORLD_EVENT_TYPE_BOSS_DBM: i32 = 29;
 const CHAR_SERIALIZE_FIELD_SEASON_CULTIVATE: i32 = 101;
 const CHAR_SERIALIZE_FIELD_PROFESSION_LIST: i32 = 61;
-const DIRTY_BEGIN: i32 = -2;
-const DIRTY_END: i32 = -3;
-const SEASON_CULTIVATE_FUNCTION_DEEP_SLEEP: i32 = 800_522;
 
 #[derive(Debug, Clone, Copy)]
 struct HitCore {
@@ -60,11 +63,10 @@ struct HitCore {
 #[derive(Default)]
 pub struct ProtocolDecoder {
     game_pid: Option<u32>,
-    /// Baseline the `SyncContainerDirtyData` wire format patches in place.
-    season_data: Option<blueprotobuf::SeasonCultivateLineData>,
-    /// Same dirty-wire baseline role as `season_data`, for
-    /// `CharSerialize.profession_list` (field 61). Kept independently so
-    /// profession/talent deltas still merge when no season snapshot exists.
+    character_id: Option<i64>,
+    season: SeasonContext,
+    imprints: LocalImprints,
+    /// Profession deltas can arrive without a season snapshot.
     profession_list: Option<blueprotobuf::ProfessionList>,
     /// Stage-only patches also create a profession entry when capture starts mid-scene.
     profession_snapshot_received: bool,
@@ -181,20 +183,21 @@ impl ProtocolDecoder {
                 blueprotobuf::SyncSceneEvents,
                 |message: blueprotobuf::SyncSceneEvents| { decode_scene_events(message, envelope) }
             ),
-            Pkt::SyncContainerData => decoded!(
-                blueprotobuf::SyncContainerData,
-                |message: blueprotobuf::SyncContainerData| {
-                    self.decode_container_snapshot(message, envelope.captured_wall_ms)
-                }
-            ),
-            Pkt::SyncContainerDirtyData => {
-                decoded!(
-                    blueprotobuf::SyncContainerDirtyData,
-                    |message: blueprotobuf::SyncContainerDirtyData| {
-                        self.decode_container_delta(message)
-                    }
-                )
-            }
+            Pkt::SyncSeason => decoded!(SyncSeason, |message: SyncSeason| {
+                self.sync_season(message.id)
+            }),
+            Pkt::SyncContainerData => match decode_message(&envelope.payload) {
+                Ok(message) => self.decode_container_snapshot(
+                    message,
+                    envelope.captured_wall_ms,
+                    &envelope.payload,
+                ),
+                Err(_) => self.imprints.invalidate().into_iter().collect(),
+            },
+            Pkt::SyncContainerDirtyData => match decode_message(&envelope.payload) {
+                Ok(message) => self.decode_container_delta(message),
+                Err(_) => self.imprints.invalidate().into_iter().collect(),
+            },
             Pkt::SyncServerTime => decoded!(
                 blueprotobuf::SyncServerTime,
                 |message: blueprotobuf::SyncServerTime| {
@@ -303,6 +306,7 @@ impl ProtocolDecoder {
             );
             if let Some(uuid) = player.uuid.map(EntityUuid) {
                 observations.push(ProtocolObservation::LocalPlayerChanged { uuid: Some(uuid) });
+                self.bind_character(uid_from_uuid(uuid.0));
             }
         }
         observations
@@ -377,6 +381,7 @@ impl ProtocolDecoder {
             observations.push(ProtocolObservation::LocalPlayerChanged {
                 uuid: Some(entity_uuid),
             });
+            self.bind_character(uid_from_uuid(entity_uuid.0));
         }
         if !delta.sync_skill_c_ds.is_empty() {
             observations.push(ProtocolObservation::SkillCooldownUpdated {
@@ -927,9 +932,24 @@ impl ProtocolDecoder {
         envelope: &CaptureEnvelope,
     ) -> Option<ObservedBuff> {
         let base_id = info.base_id?;
+        // Self-applied imprints often omit the host. An explicit host must agree
+        // with the caster, which is checked against the target at inspection.
+        let imprint_origin = info.fight_source_info.and_then(|source| {
+            if info
+                .host_uuid
+                .is_some_and(|host| host != 0 && Some(host) != info.fire_uuid)
+            {
+                return None;
+            }
+            Some(ImprintOrigin {
+                source_type: u8::try_from(source.fight_source_type?).ok()?,
+                level: u8::try_from(info.level?).ok()?,
+            })
+        });
         let mut buff = ObservedBuff {
             instance_id,
             base_id,
+            imprint_origin,
             layer: info.layer.unwrap_or(1),
             source_uuid: info.fire_uuid.filter(|uuid| *uuid != 0).map(EntityUuid),
             source_config_id: info
@@ -953,28 +973,83 @@ impl ProtocolDecoder {
         Some(buff)
     }
 
+    /// A season announcement can precede the first appearance of the player.
+    /// Never carry character-specific baselines across a change of owner.
+    fn bind_character(&mut self, id: i64) {
+        if self.character_id.replace(id).is_some_and(|old| old != id) {
+            self.season = SeasonContext::default();
+            self.imprints = LocalImprints::default();
+            self.profession_list = None;
+            self.profession_snapshot_received = false;
+        }
+    }
+
+    fn sync_season(&mut self, id: i32) -> Vec<ProtocolObservation> {
+        let mut observations = Vec::new();
+        if id > 0 {
+            let changes = ContainerChanges {
+                reported_season: Some(id),
+                ..Default::default()
+            };
+            self.publish_loadout(&changes, &mut observations);
+        }
+        observations
+    }
+
+    /// Resolve #50, SyncSeason and cultivation changes together. Emit the
+    /// season before any slots that must be interpreted in that season.
+    fn publish_loadout(
+        &mut self,
+        changes: &ContainerChanges,
+        observations: &mut Vec<ProtocolObservation>,
+    ) {
+        if changes.reported_season.is_none()
+            && changes.previous_season.is_none()
+            && !changes.imprints
+        {
+            return;
+        }
+        let previous = changes
+            .previous_season
+            .unwrap_or_else(|| self.season.current_id());
+        if let Some(id) = changes.reported_season {
+            self.season.report(id);
+        }
+        let current = self.season.current_id();
+        let switched = previous != current;
+        if switched || changes.previous_season.is_some() {
+            observations.push(self.season.observation(switched));
+        }
+        if switched && previous > 0 {
+            // The reducer also clears the published slots on a season switch.
+            self.imprints = LocalImprints::default();
+        } else if changes.imprints || (switched && self.imprints.has_baseline()) {
+            observations.push(self.imprints.observation(current));
+        }
+    }
+
     fn decode_container_snapshot(
         &mut self,
         message: blueprotobuf::SyncContainerData,
         last_seen_ms: i64,
+        payload: &[u8],
     ) -> Vec<ProtocolObservation> {
         let mut observations = vec![ProtocolObservation::ContainerReset];
-        self.season_data = None;
         self.profession_list = None;
         self.profession_snapshot_received = false;
         let Some(mut data) = message.v_data else {
-            observations.push(ProtocolObservation::SeasonCultivateSnapshot {
-                season_id: 0,
-                active_template_ids: Vec::new(),
-                active_item_ids: Vec::new(),
-            });
+            self.character_id = None;
+            self.season = SeasonContext::default();
+            self.imprints = LocalImprints::default();
+            observations.push(self.season.observation(true));
             observations.push(ProtocolObservation::LocalTalentChanged {
                 talent: LocalTalent::default(),
                 node_ids: None,
             });
             return observations;
         };
-        if let Some(char_id) = data.char_id {
+        if let Some(char_id) = data.char_id.filter(|&id| id > 0) {
+            self.bind_character(char_id);
             crate::database::flush_playerdata(char_id, last_seen_ms, data.encode_to_vec());
             let uuid = EntityUuid(canonical_player_uuid(char_id));
             observations.push(ProtocolObservation::EntityAppeared {
@@ -1020,22 +1095,22 @@ impl ProtocolDecoder {
                     ObservationOrigin::Snapshot,
                 ));
             }
+        } else {
+            self.character_id = None;
+            self.season = SeasonContext::default();
+            self.imprints = LocalImprints::default();
         }
 
-        if let Some(season) = data.season_cultivate_line_data {
-            let state = season_cultivate_state(&season);
-            self.season_data = Some(season);
-            observations.push(ProtocolObservation::SeasonCultivateSnapshot {
-                season_id: state.season_id,
-                active_template_ids: state.active_template_ids,
-                active_item_ids: state.active_item_ids,
-            });
-        } else {
-            observations.push(ProtocolObservation::SeasonCultivateSnapshot {
-                season_id: 0,
-                active_template_ids: Vec::new(),
-                active_item_ids: Vec::new(),
-            });
+        // Read #50 from the existing generated container. Only fields missing
+        // from that schema (equipment slots and factor UUIDs) need the wire view.
+        if let Some(id) = data.season_center.and_then(|center| center.season_id) {
+            self.season.report(id);
+        }
+        self.season.lines = data.season_cultivate_line_data;
+        observations.push(self.season.observation(true));
+        if self.character_id.is_some() {
+            self.imprints.snapshot(payload);
+            observations.push(self.imprints.observation(self.season.current_id()));
         }
         observations
     }
@@ -1047,51 +1122,33 @@ impl ProtocolDecoder {
         let Some(bytes) = message.v_data.and_then(|stream| stream.buffer) else {
             return Vec::new();
         };
-
-        // Season and profession sections are independent: either may be absent
-        // from a given dirty blob, and the season baseline may not exist yet
-        // while profession deltas (e.g. a respec) still need to merge.
-        let previous_items = self
-            .season_data
-            .as_ref()
-            .map(|season| {
-                season_cultivate_state(season)
-                    .active_item_ids
-                    .into_iter()
-                    .collect::<BTreeSet<_>>()
-            })
-            .unwrap_or_default();
-
-        let mut reader = DirtyReader::new(&bytes);
-        let touched = match merge_char_serialize_dirty(
-            &mut reader,
-            self.season_data.as_mut(),
-            self.profession_list.get_or_insert_with(Default::default),
-        ) {
+        let touched = match self.merge_char_serialize_dirty(&bytes) {
             Ok(touched) => touched,
             Err(error) => {
                 log::warn!(target: "app::live", "container_dirty_merge_failed error={error:?}");
-                return Vec::new();
+                return self.imprints.invalidate().into_iter().collect();
             }
         };
 
         let mut observations = Vec::new();
-        if touched.season
-            && let Some(season) = self.season_data.as_ref()
+        if let Some(owner) = touched.owner
+            && self.character_id != Some(owner)
         {
-            let next = season_cultivate_state(season);
-            let next_items = next
-                .active_item_ids
-                .iter()
-                .copied()
-                .collect::<BTreeSet<_>>();
-            observations.push(ProtocolObservation::SeasonCultivateDelta {
-                season_id: next.season_id,
-                active_template_ids: next.active_template_ids,
-                activated_item_ids: next_items.difference(&previous_items).copied().collect(),
-                deactivated_item_ids: previous_items.difference(&next_items).copied().collect(),
+            let switched = self.character_id.is_some();
+            self.bind_character(owner);
+            observations.push(ProtocolObservation::LocalPlayerChanged {
+                uuid: Some(EntityUuid(canonical_player_uuid(owner))),
             });
+            if switched {
+                // Only an explicit season is independent of the old character's
+                // baseline. Wait for a new snapshot for the other sections.
+                if let Some(id) = touched.reported_season {
+                    observations.extend(self.sync_season(id));
+                }
+                return observations;
+            }
         }
+        self.publish_loadout(&touched, &mut observations);
         if touched.profession {
             let (talent, node_ids) = local_talent(
                 self.profession_list.as_ref(),
@@ -1111,6 +1168,55 @@ impl ProtocolDecoder {
             observations.push(ProtocolObservation::LocalTalentChanged { talent, node_ids });
         }
         observations
+    }
+
+    /// Walk the outer dirty object once. Unrelated updates never materialize
+    /// the current cultivation lists. Multiple #101 sections publish only the
+    /// final selection, with no old/new set difference to reconstruct.
+    fn merge_char_serialize_dirty(&mut self, bytes: &[u8]) -> DirtyResult<ContainerChanges> {
+        let mut touched = ContainerChanges::default();
+        let mut reader = DirtyReader::new(bytes).object()?;
+        while reader.remaining() != 0 {
+            let field = reader.i32()?;
+            match field {
+                1 => {
+                    let id = reader.i64()?;
+                    if id > 0 {
+                        touched.owner = Some(id);
+                    }
+                }
+                104 => {
+                    reader.i64()?;
+                } // saveSerial
+                50 => {
+                    if let Some(id) = season_center_patch(&mut reader)? {
+                        touched.reported_season = Some(id);
+                    }
+                }
+                CHAR_SERIALIZE_FIELD_PROFESSION_LIST => {
+                    merge_profession_list(
+                        &mut reader,
+                        self.profession_list.get_or_insert_with(Default::default),
+                    )?;
+                    touched.profession = true;
+                }
+                12 | CHAR_SERIALIZE_FIELD_SEASON_CULTIVATE | 123 => {
+                    let section = reader.encoded_object()?;
+                    let season_id = self.season.current_id();
+                    if field == CHAR_SERIALIZE_FIELD_SEASON_CULTIVATE
+                        && let Some(lines) = &mut self.season.lines
+                    {
+                        touched.previous_season.get_or_insert(season_id);
+                        merge_season_cultivate_line_data(&mut DirtyReader::new(section), lines)?;
+                    }
+                    touched.imprints |= self.imprints.patch(season_id, field, section);
+                }
+                ..=0 => return Err(DirtyParseError::InvalidFieldId(field)),
+                _ if reader.peek_i32()? == DIRTY_BEGIN => skip_object(&mut reader)?,
+                _ => return Err(DirtyParseError::InvalidFieldId(field)),
+            }
+        }
+        Ok(touched)
     }
 }
 
@@ -1394,70 +1500,15 @@ fn observed_team_member(
     })
 }
 
-struct SeasonCultivateState {
-    season_id: i32,
-    active_template_ids: Vec<i32>,
-    active_item_ids: Vec<i32>,
-}
-
-fn season_cultivate_state(data: &blueprotobuf::SeasonCultivateLineData) -> SeasonCultivateState {
-    let Some((&season_id, sub_type)) = data
-        .season_cultivate_line_map
-        .iter()
-        .filter_map(|(season_id, line)| {
-            let sub_type = line
-                .cultivate_line_map
-                .get(&SEASON_CULTIVATE_FUNCTION_DEEP_SLEEP)?;
-            (!sub_type.cultivate_line_data_map.is_empty()).then_some((season_id, sub_type))
-        })
-        .max_by_key(|(season_id, _)| **season_id)
-    else {
-        return SeasonCultivateState {
-            season_id: 0,
-            active_template_ids: Vec::new(),
-            active_item_ids: Vec::new(),
-        };
-    };
-
-    let mut active_template_ids: Vec<i32> = if sub_type.cultivate_line_area_list.is_empty() {
-        sub_type
-            .cultivate_line_data_map
-            .iter()
-            .filter(|(_, area)| area.is_active.unwrap_or(false))
-            .map(|(template_id, _)| *template_id)
-            .collect()
-    } else {
-        sub_type.cultivate_line_area_list.clone()
-    };
-
-    let mut active_item_ids = Vec::new();
-    for template_id in &active_template_ids {
-        if let Some(area) = sub_type.cultivate_line_data_map.get(template_id) {
-            active_item_ids.extend(
-                area.cultivate_middle_node_map
-                    .values()
-                    .filter_map(|node| node.item_id),
-            );
-        }
-    }
-
-    active_template_ids.sort_unstable();
-    active_template_ids.dedup();
-    active_item_ids.sort_unstable();
-    active_item_ids.dedup();
-
-    SeasonCultivateState {
-        season_id,
-        active_template_ids,
-        active_item_ids,
-    }
-}
-
 /// Which `CharSerialize` sections a dirty blob actually touched.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct CharSerializeDirtyTouched {
-    season: bool,
+struct ContainerChanges {
+    /// Set only on the first #101 patch, before applying its changes.
+    previous_season: Option<i32>,
+    imprints: bool,
     profession: bool,
+    reported_season: Option<i32>,
+    owner: Option<i64>,
 }
 
 fn local_talent(
@@ -1481,154 +1532,6 @@ fn local_talent(
     (talent, node_ids)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum DirtyParseError {
-    UnexpectedEnd,
-    InvalidMarker(i32),
-    InvalidBlockSize(i32),
-    InvalidFieldId(i32),
-}
-
-type DirtyResult<T> = Result<T, DirtyParseError>;
-
-struct DirtyReader<'a> {
-    data: &'a [u8],
-    offset: usize,
-}
-
-impl<'a> DirtyReader<'a> {
-    fn new(data: &'a [u8]) -> Self {
-        Self { data, offset: 0 }
-    }
-
-    fn i32(&mut self) -> DirtyResult<i32> {
-        if self.offset + 4 > self.data.len() {
-            return Err(DirtyParseError::UnexpectedEnd);
-        }
-        let value = i32::from_le_bytes([
-            self.data[self.offset],
-            self.data[self.offset + 1],
-            self.data[self.offset + 2],
-            self.data[self.offset + 3],
-        ]);
-        self.offset += 4;
-        Ok(value)
-    }
-
-    fn i64(&mut self) -> DirtyResult<i64> {
-        if self.offset + 8 > self.data.len() {
-            return Err(DirtyParseError::UnexpectedEnd);
-        }
-        let mut bytes = [0u8; 8];
-        bytes.copy_from_slice(&self.data[self.offset..self.offset + 8]);
-        self.offset += 8;
-        Ok(i64::from_le_bytes(bytes))
-    }
-
-    fn bool(&mut self) -> DirtyResult<bool> {
-        if self.offset >= self.data.len() {
-            return Err(DirtyParseError::UnexpectedEnd);
-        }
-        let value = self.data[self.offset] != 0;
-        self.offset += 1;
-        Ok(value)
-    }
-
-    fn skip_to(&mut self, offset: usize) -> DirtyResult<()> {
-        if offset > self.data.len() {
-            return Err(DirtyParseError::UnexpectedEnd);
-        }
-        self.offset = offset;
-        Ok(())
-    }
-
-    fn peek_i32(&self) -> DirtyResult<i32> {
-        if self.offset + 4 > self.data.len() {
-            return Err(DirtyParseError::UnexpectedEnd);
-        }
-        Ok(i32::from_le_bytes([
-            self.data[self.offset],
-            self.data[self.offset + 1],
-            self.data[self.offset + 2],
-            self.data[self.offset + 3],
-        ]))
-    }
-}
-
-fn read_object_header(reader: &mut DirtyReader<'_>) -> DirtyResult<Option<usize>> {
-    let begin = reader.i32()?;
-    if begin != DIRTY_BEGIN {
-        return Err(DirtyParseError::InvalidMarker(begin));
-    }
-    let size = reader.i32()?;
-    if size == DIRTY_END {
-        return Ok(None);
-    }
-    if size < 0 {
-        return Err(DirtyParseError::InvalidBlockSize(size));
-    }
-    let end = reader
-        .offset
-        .checked_add(usize::try_from(size).map_err(|_| DirtyParseError::InvalidBlockSize(size))?)
-        .ok_or(DirtyParseError::UnexpectedEnd)?;
-    if end.checked_add(4).is_none_or(|end| end > reader.data.len()) {
-        return Err(DirtyParseError::UnexpectedEnd);
-    }
-    Ok(Some(end))
-}
-
-fn finish_object(reader: &mut DirtyReader<'_>, end: usize) -> DirtyResult<()> {
-    reader.skip_to(end)?;
-    let marker = reader.i32()?;
-    if marker != DIRTY_END {
-        return Err(DirtyParseError::InvalidMarker(marker));
-    }
-    Ok(())
-}
-
-fn skip_object(reader: &mut DirtyReader<'_>) -> DirtyResult<()> {
-    let Some(end) = read_object_header(reader)? else {
-        return Ok(());
-    };
-    finish_object(reader, end)
-}
-
-fn merge_char_serialize_dirty(
-    reader: &mut DirtyReader<'_>,
-    season_data: Option<&mut blueprotobuf::SeasonCultivateLineData>,
-    profession_list: &mut blueprotobuf::ProfessionList,
-) -> DirtyResult<CharSerializeDirtyTouched> {
-    let mut season_data = season_data;
-    let mut touched = CharSerializeDirtyTouched::default();
-    let Some(end) = read_object_header(reader)? else {
-        return Ok(touched);
-    };
-    while reader.offset < end {
-        let field_id = reader.i32()?;
-        if field_id <= 0 {
-            return Err(DirtyParseError::InvalidFieldId(field_id));
-        }
-        match field_id {
-            CHAR_SERIALIZE_FIELD_SEASON_CULTIVATE => {
-                if let Some(season) = season_data.as_deref_mut() {
-                    merge_season_cultivate_line_data(reader, season)?;
-                    touched.season = true;
-                } else {
-                    skip_object(reader)?;
-                }
-            }
-            CHAR_SERIALIZE_FIELD_PROFESSION_LIST => {
-                merge_profession_list(reader, profession_list)?;
-                touched.profession = true;
-            }
-            _ if reader.peek_i32()? == DIRTY_BEGIN => skip_object(reader)?,
-            _ => reader.skip_to(end)?,
-        }
-    }
-    finish_object(reader, end)?;
-    Ok(touched)
-}
-
 fn merge_season_cultivate_line_data(
     reader: &mut DirtyReader<'_>,
     data: &mut blueprotobuf::SeasonCultivateLineData,
@@ -1639,11 +1542,10 @@ fn merge_season_cultivate_line_data(
     while reader.offset < end {
         let field_id = reader.i32()?;
         if field_id == 1 {
-            merge_i32_object_map(
+            merge_i32_map(
                 reader,
                 &mut data.season_cultivate_line_map,
                 merge_cultivate_line_data,
-                blueprotobuf::CultivateLineData::default,
             )?;
         } else {
             reader.skip_to(end)?;
@@ -1662,12 +1564,13 @@ fn merge_cultivate_line_data(
     while reader.offset < end {
         let field_id = reader.i32()?;
         if field_id == 1 {
-            merge_i32_object_map(
+            merge_i32_map(
                 reader,
                 &mut data.cultivate_line_map,
                 merge_cultivate_line_sub_type_data,
-                blueprotobuf::CultivateLineSubTypeData::default,
             )?;
+        } else if field_id == 2 {
+            reader.i32()?; // currentCultivateLineSchemeId
         } else {
             reader.skip_to(end)?;
         }
@@ -1684,13 +1587,12 @@ fn merge_cultivate_line_sub_type_data(
     };
     while reader.offset < end {
         match reader.i32()? {
-            1 => merge_i32_object_map(
+            1 => merge_i32_map(
                 reader,
                 &mut data.cultivate_line_data_map,
                 merge_cultivate_area_data,
-                blueprotobuf::CultivateAreaData::default,
             )?,
-            2 => data.cultivate_line_area_list = parse_repeated_i32(reader)?,
+            2 => reader.replace_i32s(&mut data.cultivate_line_area_list)?,
             _ => reader.skip_to(end)?,
         }
     }
@@ -1711,23 +1613,20 @@ fn merge_cultivate_area_data(
     // that would otherwise follow it in the same patch.
     while reader.offset < end {
         match reader.i32()? {
-            1 => merge_i32_object_map(
+            1 => merge_i32_map(
                 reader,
                 &mut data.cultivate_normal_node_map,
                 merge_cultivate_normal_node_data,
-                blueprotobuf::CultivateNormalNodeData::default,
             )?,
-            2 => merge_i32_object_map(
+            2 => merge_i32_map(
                 reader,
                 &mut data.cultivate_middle_node_map,
                 merge_cultivate_middle_node_data,
-                blueprotobuf::CultivateMiddleNodeData::default,
             )?,
-            3 => merge_i32_object_map(
+            3 => merge_i32_map(
                 reader,
                 &mut data.cultivate_big_node_map,
                 merge_cultivate_big_node_data,
-                blueprotobuf::CultivateBigNodeData::default,
             )?,
             4 => data.activate_effect_score = Some(reader.i32()?),
             5 => data.is_active = Some(reader.bool()?),
@@ -1762,10 +1661,12 @@ fn merge_cultivate_middle_node_data(
         return Ok(());
     };
     while reader.offset < end {
-        if reader.i32()? == 1 {
-            data.item_id = Some(reader.i32()?);
-        } else {
-            reader.skip_to(end)?;
+        match reader.i32()? {
+            1 => data.item_id = Some(reader.i32()?),
+            2 => {
+                reader.i64()?;
+            } // factorItemUuid (kept by LocalImprints)
+            _ => reader.skip_to(end)?,
         }
     }
     finish_object(reader, end)
@@ -1788,67 +1689,6 @@ fn merge_cultivate_big_node_data(
     finish_object(reader, end)
 }
 
-fn merge_i32_object_map<T>(
-    reader: &mut DirtyReader<'_>,
-    map: &mut HashMap<i32, T>,
-    merge_value: fn(&mut DirtyReader<'_>, &mut T) -> DirtyResult<()>,
-    default_value: fn() -> T,
-) -> DirtyResult<()> {
-    let first = reader.i32()?;
-    if first == -4 {
-        return Ok(());
-    }
-    let (update_count, remove_count, add_count) = if first == -1 {
-        (reader.i32()?, 0, 0)
-    } else {
-        (first, reader.i32()?, reader.i32()?)
-    };
-    for _ in 0..update_count {
-        let key = reader.i32()?;
-        let entry = map.entry(key).or_insert_with(default_value);
-        merge_value(reader, entry)?;
-    }
-    for _ in 0..remove_count {
-        map.remove(&reader.i32()?);
-    }
-    for _ in 0..add_count {
-        let key = reader.i32()?;
-        let entry = map.entry(key).or_insert_with(default_value);
-        merge_value(reader, entry)?;
-    }
-    Ok(())
-}
-
-/// Same map header semantics as [`merge_i32_object_map`], for maps whose
-/// values are scalars instead of nested dirty objects.
-fn merge_i32_value_map<T>(
-    reader: &mut DirtyReader<'_>,
-    map: &mut HashMap<i32, T>,
-    read_value: fn(&mut DirtyReader<'_>) -> DirtyResult<T>,
-) -> DirtyResult<()> {
-    let first = reader.i32()?;
-    if first == -4 {
-        return Ok(());
-    }
-    let (update_count, remove_count, add_count) = if first == -1 {
-        (reader.i32()?, 0, 0)
-    } else {
-        (first, reader.i32()?, reader.i32()?)
-    };
-    for _ in 0..update_count {
-        let key = reader.i32()?;
-        map.insert(key, read_value(reader)?);
-    }
-    for _ in 0..remove_count {
-        map.remove(&reader.i32()?);
-    }
-    for _ in 0..add_count {
-        let key = reader.i32()?;
-        map.insert(key, read_value(reader)?);
-    }
-    Ok(())
-}
-
 /// `ProfessionList` dirty merge. Every tag the message defines must be
 /// handled (or explicitly consumed) because the dirty-wire format has no
 /// per-field length prefix: falling through to `skip_to(end)` would drop
@@ -1865,29 +1705,18 @@ fn merge_profession_list(
     while reader.offset < end {
         match reader.i32()? {
             1 => data.cur_profession_id = Some(reader.i32()?),
-            3 => data.cur_assist_professions = parse_repeated_i32(reader)?,
-            4 => merge_i32_object_map(
-                reader,
-                &mut data.profession_list,
-                merge_profession_info,
-                blueprotobuf::ProfessionInfo::default,
-            )?,
-            7 => merge_i32_object_map(
+            3 => reader.replace_i32s(&mut data.cur_assist_professions)?,
+            4 => merge_i32_map(reader, &mut data.profession_list, merge_profession_info)?,
+            7 => merge_i32_map(
                 reader,
                 &mut data.aoyi_skill_info_map,
                 merge_profession_skill_info,
-                blueprotobuf::ProfessionSkillInfo::default,
             )?,
             8 => data.total_talent_points = Some(u32::try_from(reader.i32()?).unwrap_or(0)),
             9 => {
                 data.total_talent_reset_count = Some(u32::try_from(reader.i32()?).unwrap_or(0));
             }
-            10 => merge_i32_object_map(
-                reader,
-                &mut data.talent_list,
-                merge_profession_talent_info,
-                blueprotobuf::ProfessionTalentInfo::default,
-            )?,
+            10 => merge_i32_map(reader, &mut data.talent_list, merge_profession_talent_info)?,
             11 => data.reset_profession_list_flag = Some(reader.i32()?),
             12 => data.total_attack_mark = Some(u32::try_from(reader.i32()?).unwrap_or(0)),
             13 => data.total_guard_mark = Some(u32::try_from(reader.i32()?).unwrap_or(0)),
@@ -1911,12 +1740,7 @@ fn merge_profession_talent_info(
     while reader.offset < end {
         match reader.i32()? {
             1 => data.used_talent_points = Some(u32::try_from(reader.i32()?).unwrap_or(0)),
-            2 => {
-                data.talent_node_ids = parse_repeated_i32(reader)?
-                    .into_iter()
-                    .map(|id| u32::try_from(id).unwrap_or(0))
-                    .collect();
-            }
+            2 => reader.replace_i32s(&mut data.talent_node_ids)?,
             // Proto tag 3 does not exist; the stage is field 4.
             4 => data.talent_stage_cfg_id = Some(reader.i32()?),
             5 => data.talent_ilegal_reset_count = Some(reader.i32()?),
@@ -1941,14 +1765,16 @@ fn merge_profession_info(
             1 => data.profession_id = Some(reader.i32()?),
             2 => data.level = Some(reader.i32()?),
             3 => data.experience = Some(reader.i64()?),
-            4 => merge_i32_object_map(
+            4 => merge_i32_map(
                 reader,
                 &mut data.skill_info_map,
                 merge_profession_skill_info,
-                blueprotobuf::ProfessionSkillInfo::default,
             )?,
-            6 => data.active_skill_ids = parse_repeated_i32(reader)?,
-            7 => merge_i32_value_map(reader, &mut data.slot_skill_info_map, |r| r.i32())?,
+            6 => reader.replace_i32s(&mut data.active_skill_ids)?,
+            7 => merge_i32_map(reader, &mut data.slot_skill_info_map, |r, v| {
+                *v = r.i32()?;
+                Ok(())
+            })?,
             8 => data.use_skin_id = Some(reader.i32()?),
             _ => reader.skip_to(end)?,
         }
@@ -1967,27 +1793,17 @@ fn merge_profession_skill_info(
         match reader.i32()? {
             1 => data.skill_id = Some(reader.i32()?),
             2 => data.level = Some(reader.i32()?),
-            3 => data.replace_skill_ids = parse_repeated_i32(reader)?,
+            3 => reader.replace_i32s(&mut data.replace_skill_ids)?,
             4 => data.remodel_level = Some(reader.i32()?),
             5 => data.cur_skill_skin = Some(reader.i32()?),
-            6 => merge_i32_value_map(reader, &mut data.active_skill_skins, |r| r.bool())?,
+            6 => merge_i32_map(reader, &mut data.active_skill_skins, |r, v| {
+                *v = r.bool()?;
+                Ok(())
+            })?,
             _ => reader.skip_to(end)?,
         }
     }
     finish_object(reader, end)
-}
-
-fn parse_repeated_i32(reader: &mut DirtyReader<'_>) -> DirtyResult<Vec<i32>> {
-    let count = reader.i32()?;
-    if count < 0 {
-        return Err(DirtyParseError::InvalidBlockSize(count));
-    }
-    let capacity = usize::try_from(count).map_err(|_| DirtyParseError::InvalidBlockSize(count))?;
-    let mut result = Vec::with_capacity(capacity);
-    for _ in 0..count {
-        result.push(reader.i32()?);
-    }
-    Ok(result)
 }
 
 fn entity_kind(explicit: Option<i32>, uuid: EntityUuid) -> EntityKind {
@@ -2546,6 +2362,8 @@ fn timer_state(info: blueprotobuf::TimerInfo) -> Option<GameTimerState> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::live::protocol::dirty::DIRTY_END;
+    use crate::live::protocol::season::SEASON_CULTIVATE_FUNCTION_DEEP_SLEEP;
 
     fn notify<M: Message>(sequence: u64, opcode: Pkt, message: &M) -> CaptureEnvelope {
         CaptureEnvelope {
@@ -2627,12 +2445,12 @@ mod tests {
 
         let mut decoder = ProtocolDecoder::new();
         let _ = decoder.decode(announcement(7));
-        decoder.season_data = Some(Default::default());
+        decoder.season.lines = Some(Default::default());
         decoder.profession_list = Some(Default::default());
         decoder.server_clock_offset_ms = Some(250);
 
         let _ = decoder.decode(announcement(7));
-        assert!(decoder.season_data.is_some());
+        assert!(decoder.season.lines.is_some());
         assert!(decoder.profession_list.is_some());
         assert_eq!(decoder.server_clock_offset_ms, Some(250));
 
@@ -2641,7 +2459,7 @@ mod tests {
             batch.observations.as_slice(),
             [ProtocolObservation::GameClientIdentified { pid: 8, .. }]
         ));
-        assert!(decoder.season_data.is_none());
+        assert!(decoder.season.lines.is_none());
         assert!(decoder.profession_list.is_none());
         assert!(decoder.server_clock_offset_ms.is_none());
     }
@@ -3547,6 +3365,12 @@ mod tests {
                         blueprotobuf::BuffInfo {
                             buff_uuid: Some(7),
                             base_id: Some(8),
+                            level: Some(9),
+                            host_uuid: Some(0),
+                            fight_source_info: Some(blueprotobuf::FightSourceInfo {
+                                fight_source_type: Some(13),
+                                source_config_id: None,
+                            }),
                             layer: Some(2),
                             duration: Some(3_000),
                             fire_uuid: Some(10),
@@ -3574,6 +3398,13 @@ mod tests {
         assert_eq!(*target_uuid, EntityUuid(20));
         assert_eq!(buffs[0].instance_id, 7);
         assert_eq!(buffs[0].base_id, 8);
+        assert_eq!(
+            buffs[0].imprint_origin,
+            Some(ImprintOrigin {
+                source_type: 13,
+                level: 9
+            })
+        );
         assert_eq!(buffs[0].duration_ms, Some(3_000));
         assert_eq!(buffs[0].started_wall_ms, Some(50_000));
         assert_eq!(buffs[0].started_mono_ms, Some(MonoTimeMs(1)));
@@ -4157,6 +3988,46 @@ mod tests {
     }
 
     #[test]
+    fn container_publishes_imprints_from_original_bytes_after_the_local_player() {
+        // Encoded from the current client schema. The generated EquipList
+        // drops #7 on re-encode: slot 200 -> item 8 -> index 1 -> 1000107.
+        let mut frame = notify(
+            1,
+            Pkt::SyncContainerData,
+            &blueprotobuf::SyncContainerData::default(),
+        );
+        frame.payload = bytes::Bytes::from_static(&[
+            0x0a, 0x24, 0x08, 0x2a, 0x62, 0x1b, 0x0a, 0x07, 0x08, 0xc8, 0x01, 0x12, 0x02, 0x10,
+            0x08, 0x3a, 0x10, 0x08, 0x08, 0x12, 0x0c, 0x0a, 0x0a, 0x08, 0x01, 0x12, 0x06, 0x10,
+            0xab, 0x85, 0x3d, 0x18, 0x15, 0x92, 0x03, 0x02, 0x08, 0x05,
+        ]);
+        let mut decoder = ProtocolDecoder::new();
+        let batch = decoder.decode(frame);
+        assert!(matches!(batch.observations.as_slice(), [
+            ProtocolObservation::ContainerReset,
+            ProtocolObservation::EntityAppeared { .. },
+            ProtocolObservation::LocalPlayerChanged { .. },
+            ..,
+            ProtocolObservation::SeasonState { season_id: 5, cultivation: None, is_baseline: true },
+            ProtocolObservation::LocalImprints { entry_ids: Some(ids) },
+        ] if ids == &[1000107]));
+
+        let season = blueprotobuf::SeasonCenter {
+            season_id: Some(4),
+            ..Default::default()
+        };
+        let batch = decoder.decode(notify(2, Pkt::SyncSeason, &season));
+        assert!(matches!(
+            batch.observations.as_slice(),
+            [ProtocolObservation::SeasonState {
+                season_id: 4,
+                cultivation: None,
+                is_baseline: true
+            }]
+        ));
+    }
+
+    #[test]
     fn counter_passive_start_is_decoded_only_from_delta() {
         let delta = blueprotobuf::SyncNearDeltaInfo {
             delta_infos: vec![blueprotobuf::AoiSyncDelta {
@@ -4274,6 +4145,166 @@ mod tests {
         );
     }
 
+    fn season_container(
+        owner: i64,
+        reported: Option<i32>,
+        seasons: &[i32],
+    ) -> blueprotobuf::SyncContainerData {
+        let lines = seasons
+            .iter()
+            .map(|&id| {
+                (
+                    id,
+                    deep_sleep_line(id * 10, cultivate_area(&[], &[id * 100], true)),
+                )
+            })
+            .collect();
+        blueprotobuf::SyncContainerData {
+            v_data: Some(blueprotobuf::CharSerialize {
+                char_id: Some(owner),
+                season_center: reported.map(|id| blueprotobuf::SeasonCenter {
+                    season_id: Some(id),
+                    ..Default::default()
+                }),
+                season_cultivate_line_data: Some(blueprotobuf::SeasonCultivateLineData {
+                    season_cultivate_line_map: lines,
+                }),
+                ..Default::default()
+            }),
+        }
+    }
+
+    fn container_patch(fields: &[(i32, Vec<u8>)]) -> blueprotobuf::SyncContainerDirtyData {
+        let mut body = Vec::new();
+        for (id, value) in fields {
+            body.extend_from_slice(&id.to_le_bytes());
+            body.extend_from_slice(value);
+        }
+        blueprotobuf::SyncContainerDirtyData {
+            v_data: Some(blueprotobuf::BufferStream {
+                buffer: Some(dirty_object(body)),
+            }),
+        }
+    }
+
+    #[test]
+    fn notifications_and_container_season_choose_the_same_cultivation_line() {
+        use crate::live::runtime::entity_context::EntityContext;
+        let mut decoder = ProtocolDecoder::new();
+        let mut context = EntityContext::new();
+        let early = notify(1, Pkt::SyncSeason, &SyncSeason { id: 4 });
+        context.apply_batch(decoder.decode(early));
+        let snapshot = season_container(42, None, &[4, 5]);
+        context.apply_batch(decoder.decode(notify(2, Pkt::SyncContainerData, &snapshot)));
+        assert_eq!(context.current_season_id(), Some(4));
+        assert_eq!(context.local_season_build(), Some((vec![40], vec![400])));
+
+        let patch = container_patch(&[(50, single_field_update(1, 5))]);
+        context.apply_batch(decoder.decode(notify(3, Pkt::SyncContainerDirtyData, &patch)));
+        assert_eq!(context.current_season_id(), Some(5));
+        assert_eq!(context.local_season_build(), Some((vec![50], vec![500])));
+        for id in [5, 0, -1] {
+            let packet = notify(4, Pkt::SyncSeason, &SyncSeason { id });
+            assert!(decoder.decode(packet).observations.is_empty());
+        }
+
+        // A new owner cannot inherit the previous character's explicit ID.
+        let other = season_container(43, None, &[2, 4]);
+        context.apply_batch(decoder.decode(notify(5, Pkt::SyncContainerData, &other)));
+        assert_eq!(context.current_season_id(), Some(4));
+        assert_eq!(context.local_season_build(), Some((vec![40], vec![400])));
+        let newer = season_container(43, Some(5), &[2, 4]);
+        context.apply_batch(decoder.decode(notify(6, Pkt::SyncContainerData, &newer)));
+        assert_eq!(context.current_season_id(), Some(5));
+        assert_eq!(context.local_season_build(), None);
+    }
+
+    #[test]
+    fn dirty_character_switch_keeps_only_its_explicit_season() {
+        use crate::live::runtime::entity_context::EntityContext;
+        let mut decoder = ProtocolDecoder::new();
+        let mut context = EntityContext::new();
+        let snapshot = season_container(42, Some(4), &[4, 5]);
+        context.apply_batch(decoder.decode(notify(1, Pkt::SyncContainerData, &snapshot)));
+        let changes = container_patch(&[
+            (50, single_field_update(1, 5)),
+            (1, 43_i64.to_le_bytes().to_vec()),
+        ]);
+        context.apply_batch(decoder.decode(notify(2, Pkt::SyncContainerDirtyData, &changes)));
+        assert_eq!(context.current_season_id(), Some(5));
+        assert_eq!(context.local_season_build(), None);
+        assert_eq!(context.local_imprint_entries(), None);
+    }
+
+    #[test]
+    fn only_touched_sections_publish_the_final_season_selection() {
+        let mut decoder = ProtocolDecoder::new();
+        let snapshot = season_container(42, Some(5), &[4, 5]);
+        let _ = decoder.decode(notify(1, Pkt::SyncContainerData, &snapshot));
+        let unrelated = container_patch(&[(122, single_field_update(1, 3))]);
+        assert!(decoder.decode_container_delta(unrelated).is_empty());
+
+        // Update the equipped template twice in the same #22 packet.
+        let select = |template: i32| {
+            let mut list = Vec::new();
+            for value in [2_i32, 1, template] {
+                list.extend_from_slice(&value.to_le_bytes());
+            }
+            let map = |key, entry: Vec<u8>| {
+                let mut body = 1_i32.to_le_bytes().to_vec();
+                body.extend(map_single_update(key, &entry));
+                dirty_object(body)
+            };
+            map(
+                5,
+                map(SEASON_CULTIVATE_FUNCTION_DEEP_SLEEP, dirty_object(list)),
+            )
+        };
+        let update = container_patch(&[(101, select(51)), (101, select(50))]);
+        assert!(matches!(decoder.decode_container_delta(update).as_slice(),
+            [ProtocolObservation::SeasonState {
+                season_id: 5, cultivation: Some(data), is_baseline: false
+            }] if data.active_template_ids == [50] && data.active_item_ids == [500]
+        ));
+    }
+
+    #[test]
+    fn reported_season_pins_an_equal_fallback_and_prevents_old_slots_from_returning() {
+        let mut decoder = ProtocolDecoder::new();
+        let snapshot = season_container(42, None, &[4]);
+        let _ = decoder.decode(notify(1, Pkt::SyncContainerData, &snapshot));
+        assert_eq!(decoder.season.current_id(), 4);
+        assert!(decoder.sync_season(4).is_empty());
+        decoder.season.lines = season_container(42, None, &[4, 5])
+            .v_data
+            .unwrap()
+            .season_cultivate_line_data;
+        assert_eq!(decoder.season.current_id(), 4);
+        assert!(decoder.imprints.has_baseline());
+        let _ = decoder.sync_season(5);
+        let _ = decoder.sync_season(4);
+        assert!(!decoder.imprints.has_baseline());
+        decoder.bind_character(43);
+        assert_eq!(decoder.season.current_id(), 0);
+        assert!(decoder.season.lines.is_none());
+    }
+
+    fn resolved_cultivation(
+        data: blueprotobuf::SeasonCultivateLineData,
+    ) -> (i32, crate::live::runtime::events::SeasonCultivation) {
+        let mut season = SeasonContext::default();
+        season.lines = Some(data);
+        let ProtocolObservation::SeasonState {
+            season_id,
+            cultivation: Some(state),
+            ..
+        } = season.observation(true)
+        else {
+            panic!("expected an active cultivation line");
+        };
+        (season_id, state)
+    }
+
     fn cultivate_area(
         normal_nodes: &[(i32, i32)],
         item_ids: &[i32],
@@ -4348,9 +4379,9 @@ mod tests {
             ]),
         };
 
-        let state = season_cultivate_state(&data);
+        let (season_id, state) = resolved_cultivation(data);
 
-        assert_eq!(state.season_id, 3);
+        assert_eq!(season_id, 3);
         assert_eq!(state.active_template_ids, vec![1]);
         assert_eq!(state.active_item_ids, vec![9002]);
     }
@@ -4370,9 +4401,9 @@ mod tests {
             ]),
         };
 
-        let state = season_cultivate_state(&data);
+        let (season_id, state) = resolved_cultivation(data);
 
-        assert_eq!(state.season_id, 3);
+        assert_eq!(season_id, 3);
         assert_eq!(state.active_template_ids, vec![1]);
     }
 
@@ -4397,9 +4428,9 @@ mod tests {
             season_cultivate_line_map: HashMap::from([(4, season4)]),
         };
 
-        let state = season_cultivate_state(&data);
+        let (season_id, state) = resolved_cultivation(data);
 
-        assert_eq!(state.season_id, 4);
+        assert_eq!(season_id, 4);
         assert_eq!(state.active_template_ids, vec![14]);
         assert_eq!(state.active_item_ids, vec![500]);
     }
@@ -4432,7 +4463,7 @@ mod tests {
             )]),
         };
 
-        let state = season_cultivate_state(&data);
+        let (_, state) = resolved_cultivation(data);
 
         assert_eq!(state.active_template_ids, vec![14]);
         assert_eq!(state.active_item_ids, vec![200]);
@@ -4458,7 +4489,7 @@ mod tests {
             )]),
         };
 
-        let state = season_cultivate_state(&data);
+        let (_, state) = resolved_cultivation(data);
 
         assert_eq!(state.active_template_ids, vec![1]);
         assert_eq!(state.active_item_ids, vec![9001]);
@@ -4480,15 +4511,38 @@ mod tests {
         dirty_object(body)
     }
 
-    /// `merge_i32_object_map`'s explicit-update-count form: `-1`, then the
-    /// count, then `key + nested-object` pairs.
+    /// Zero additions, zero removals and one partial update.
     fn map_single_update(key: i32, entry: &[u8]) -> Vec<u8> {
         let mut out = Vec::new();
-        out.extend_from_slice(&(-1i32).to_le_bytes());
+        out.extend_from_slice(&[0; 8]);
         out.extend_from_slice(&1i32.to_le_bytes());
         out.extend_from_slice(&key.to_le_bytes());
         out.extend_from_slice(entry);
         out
+    }
+
+    #[test]
+    fn cultivation_list_sentinel_preserves_selection_and_compact_add_replaces_the_area() {
+        let mut line = deep_sleep_line(15, cultivate_area(&[], &[500], true))
+            .cultivate_line_map
+            .remove(&SEASON_CULTIVATE_FUNCTION_DEEP_SLEEP)
+            .unwrap();
+        // #2 = unchanged list, #1 = add-only map replacing the previous area.
+        let mut body = [2_i32, -4, 1, -1, 1, 15]
+            .into_iter()
+            .flat_map(i32::to_le_bytes)
+            .collect::<Vec<_>>();
+        body.extend(single_field_update(4, 42));
+        let patch = dirty_object(body);
+        merge_cultivate_line_sub_type_data(&mut DirtyReader::new(&patch), &mut line).unwrap();
+        assert_eq!(line.cultivate_line_area_list, [15]);
+        let area = &line.cultivate_line_data_map[&15];
+        assert_eq!(area.activate_effect_score, Some(42));
+        assert!(area.cultivate_middle_node_map.is_empty());
+
+        let clear = single_field_update(2, 0);
+        merge_cultivate_line_sub_type_data(&mut DirtyReader::new(&clear), &mut line).unwrap();
+        assert!(line.cultivate_line_area_list.is_empty());
     }
 
     #[test]

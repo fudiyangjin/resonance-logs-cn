@@ -108,6 +108,7 @@ mod tests {
                 source: None,
                 resolved_owner: None,
                 source_config_id: None,
+                imprint_origin: None,
                 duration_ms: None,
                 started_wall_ms: None,
                 expires_wall_ms: None,

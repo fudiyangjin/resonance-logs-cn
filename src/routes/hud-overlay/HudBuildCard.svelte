@@ -16,7 +16,9 @@
   } = $props();
 
   const card = import("$lib/components/player-build/PlayerBuildCard.svelte");
-  const placement = $derived(hudBuildPlacement());
+  // offsetHeight is in layout pixels, independent of the scale used for placement.
+  let height = $state<number>(TEAM_DETAIL_SIZE.height);
+  const placement = $derived(hudBuildPlacement(height));
 
   $effect(() => {
     if (!teamPanelGame()) void loadTeamPanelGame();
@@ -27,7 +29,8 @@
   <div
     class="teammate-detail"
     style:width={`${TEAM_DETAIL_SIZE.width}px`}
-    style:height={`${TEAM_DETAIL_SIZE.height}px`}
+    style:min-height={`${TEAM_DETAIL_SIZE.height}px`}
+    bind:offsetHeight={height}
     style:left={`${placement.left}px`}
     style:top={`${placement.top}px`}
     style:transform={`scale(${placement.scale})`}
@@ -43,6 +46,7 @@
     position: absolute;
     z-index: 40;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     pointer-events: none;
     transform-origin: top left;

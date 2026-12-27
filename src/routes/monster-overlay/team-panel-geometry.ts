@@ -28,6 +28,7 @@ import type {
 /** A member card, game design units. */
 export const TEAM_CARD_WIDTH = 195;
 export const TEAM_CARD_HEIGHT = 32;
+/** Fixed layout width and minimum height before the card footer wraps. */
 export const TEAM_DETAIL_SIZE = { width: 740, height: 600 } as const;
 /** Right edge of the PC health bar background, measured from the card's left. */
 const HEALTH_BAR_RIGHT = 38.468 + 122;
@@ -206,6 +207,7 @@ export function teammateDetailPlacement(
   iconWidth: (key: string) => number,
   uiScale: number,
   detailScalePercent = 100,
+  height: number = TEAM_DETAIL_SIZE.height,
 ) {
   // A saved fine-tune offset can outlive a display or game-window resize.
   if (
@@ -231,7 +233,7 @@ export function teammateDetailPlacement(
   }
   const before = left - screen.left;
   const after = screen.left + screen.width - right;
-  const { width, height } = TEAM_DETAIL_SIZE;
+  const { width } = TEAM_DETAIL_SIZE;
   const scale = Math.min(
     (uiScale * detailScalePercent) / 100,
     (Math.max(before, after) - 2 * gap) / width,
@@ -256,9 +258,10 @@ export function teammateDetailPlacement(
 export function centeredDetailPlacement(
   screen: LayoutRect,
   detailScalePercent: number,
+  height: number = TEAM_DETAIL_SIZE.height,
 ) {
   const uiScale = gameUiScale(screen);
-  const { width, height } = TEAM_DETAIL_SIZE;
+  const { width } = TEAM_DETAIL_SIZE;
   const scale = Math.min(
     (uiScale * detailScalePercent) / 100,
     (screen.width - 24 * uiScale) / width,

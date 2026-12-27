@@ -52,6 +52,10 @@ Search the main window by player name or UID and select **{{ui:history.build.rec
 
 Only you and teammates who participated are recorded. Your own build uses synced specialization nodes and equipped factors when available. Teammates show confirmed information only. Later changes never overwrite the snapshot. Fights missing sync data remain accessible individually and do not count toward recent builds. Builds are kept or removed with the local fight history. Older fights cannot be backfilled.
 
+S4 and S5 build cards show identified imprints. Once your imprints have fully synced, changing an effect, quality or count creates a separate recent build. Swapping slots alone keeps the same build. Teammate imprints show only the effects detected in that fight and do not affect grouping. Each group shows its most recent fight.
+
+Older records without imprint data remain available and may appear separately from builds with a full imprint record.
+
 ![Recent builds with sample data](../../../shared/img/dps/player-build-history.en-US.png)
 
 ## Fight details

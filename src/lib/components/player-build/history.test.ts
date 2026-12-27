@@ -57,3 +57,20 @@ it("retains the global display number independently of the database ID and group
     { encounterId: 12, displayIndex: 2, capturedAtMs: 12000 },
   ]);
 });
+
+it("keeps the latest observation without pooling buffs or backfilling a missing encounter", () => {
+  const first = encounter(1);
+  const latest = encounter(2);
+  for (const entry of [first, latest]) {
+    entry.snapshot.detail.imprints = {
+      source: "observed",
+      entries: [{ groupId: 203, quality: 4, count: entry.encounterId }],
+    };
+  }
+  const groups = groupBuilds([latest, first]);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]?.latest.snapshot.detail.imprints?.entries[0]?.count).toBe(2);
+  const unknown = groupBuilds([encounter(3), latest, first]);
+  expect(unknown).toHaveLength(1);
+  expect(unknown[0]?.latest.snapshot.detail.imprints).toBeUndefined();
+});

@@ -10,6 +10,7 @@ pub mod fantasy_skills;
 pub mod history_builtins;
 pub mod history_writer;
 pub mod hp_link;
+pub(crate) mod imprints;
 pub mod ipc;
 pub mod live_core;
 pub mod live_main;

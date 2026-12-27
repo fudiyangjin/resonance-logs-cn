@@ -562,60 +562,39 @@ impl CounterEngine {
             return Ok(changed);
         }
 
-        if self.paused {
-            // Old-pipeline parity: while paused only skill lifecycle, dungeon
-            // start, container resyncs and local-player changes are processed;
-            // damage/buff/resource/position/attribute events are dropped and
-            // timers keep running in real time.
-            match &envelope.event {
-                DomainEvent::LocalPlayerChanged { current, .. } => {
-                    changed |= self.set_local_player(*current);
-                }
-                DomainEvent::SeasonCultivateChanged {
-                    season_id,
-                    active_template_ids,
-                    active_item_ids,
-                    is_baseline: true,
-                } => {
-                    changed |= self.apply_season_state(
-                        *season_id,
-                        active_template_ids,
-                        active_item_ids,
-                        scheduler,
-                    )?;
-                }
-                DomainEvent::SkillLifecycleChanged {
-                    caster,
-                    skill_id,
-                    phase,
-                    ..
-                } if self.is_local(*caster) => {
-                    for namespace in &mut self.namespaces {
-                        changed |= namespace
-                            .apply_skill_phase(*caster, *skill_id, *phase, now_mono, scheduler);
+        // Pausing drops data deltas but keeps real-time timers, skill and dungeon
+        // lifecycle, and authoritative baselines (including season switches).
+        if self.paused
+            && !matches!(
+                &envelope.event,
+                DomainEvent::LocalPlayerChanged { .. }
+                    | DomainEvent::SeasonCultivateChanged {
+                        is_baseline: true,
+                        ..
                     }
-                }
-                DomainEvent::DungeonFlowChanged { previous, current }
-                    if *current == DUNGEON_FLOW_PLAYING
-                        && *previous != Some(DUNGEON_FLOW_PLAYING) =>
-                {
-                    for namespace in &mut self.namespaces {
-                        changed |= namespace.apply_dungeon_start(
-                            now_mono,
-                            now_wall,
-                            &self.attrs,
-                            scheduler,
-                        );
-                    }
-                }
-                _ => {}
-            }
-            return Ok(changed);
+                    | DomainEvent::SkillLifecycleChanged { .. }
+                    | DomainEvent::DungeonFlowChanged { .. }
+            )
+        {
+            return Ok(false);
         }
 
         match &envelope.event {
             DomainEvent::LocalPlayerChanged { current, .. } => {
                 changed |= self.set_local_player(*current);
+            }
+            DomainEvent::SeasonCultivateChanged {
+                season_id,
+                active_template_ids,
+                active_item_ids,
+                ..
+            } => {
+                changed |= self.apply_season_state(
+                    *season_id,
+                    active_template_ids,
+                    active_item_ids,
+                    scheduler,
+                )?;
             }
             DomainEvent::AttributeChanged {
                 entity,
@@ -700,19 +679,6 @@ impl CounterEngine {
                     changed |=
                         namespace.apply_dungeon_start(now_mono, now_wall, &self.attrs, scheduler);
                 }
-            }
-            DomainEvent::SeasonCultivateChanged {
-                season_id,
-                active_template_ids,
-                active_item_ids,
-                is_baseline: _,
-            } => {
-                changed |= self.apply_season_state(
-                    *season_id,
-                    active_template_ids,
-                    active_item_ids,
-                    scheduler,
-                )?;
             }
             _ => {}
         }
@@ -842,19 +808,19 @@ impl CounterEngine {
         active_item_ids: &[i32],
         scheduler: &mut DeadlineScheduler,
     ) -> Result<bool, CounterConfigError> {
-        self.season_id = season_id;
-        let mut changed = self.season_active_template_ids != active_template_ids;
-        if changed {
+        let used_factor_rules = self.season_id < SEASON_NODE_BUFF_MIN_ID;
+        let mut changed = replace_if_different(&mut self.season_id, season_id);
+        if self.season_active_template_ids != active_template_ids {
             self.season_active_template_ids.clear();
             self.season_active_template_ids
                 .extend_from_slice(active_template_ids);
+            changed = true;
         }
-        let factor_item_ids: &[i32] = if season_id >= SEASON_NODE_BUFF_MIN_ID {
-            &[]
-        } else {
-            active_item_ids
-        };
-        changed |= self.apply_factor_selection(factor_item_ids, scheduler)?;
+        if season_id < SEASON_NODE_BUFF_MIN_ID {
+            changed |= self.apply_factor_selection(active_item_ids, scheduler)?;
+        } else if used_factor_rules {
+            changed |= self.apply_factor_selection(&[], scheduler)?;
+        }
         Ok(changed)
     }
 
@@ -2494,6 +2460,7 @@ mod tests {
                 source: Some(LOCAL),
                 resolved_owner: Some(LOCAL),
                 source_config_id: Some(8),
+                imprint_origin: None,
                 duration_ms: None,
                 started_wall_ms: None,
                 expires_wall_ms: None,
@@ -3498,6 +3465,15 @@ mod tests {
             ),
             3
         );
+
+        // A season-only switch can arrive before the new cultivation data.
+        engine
+            .apply_season_state(4, &[], &[], &mut scheduler)
+            .expect("clear previous factor rules");
+        let snapshot = engine.snapshot();
+        assert!(snapshot.factor_source_item_ids.is_empty());
+        assert!(snapshot.factor_slot_item_ids.is_empty());
+        assert!(snapshot.factor_counters.is_empty());
     }
 
     #[test]

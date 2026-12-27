@@ -683,7 +683,7 @@ mod tests {
     use crate::live::projections::combat::stats::damage_type_flag;
     use crate::live::runtime::events::{
         BatchId, Distribution, EntityIdentityPatch, EntityKind, EventMeta, FieldPatch, HitChannel,
-        LocalTalent, ProtocolBatch, ProtocolObservation,
+        LocalTalent, ProtocolBatch, ProtocolObservation, SeasonCultivation,
     };
     use crate::live::runtime::team_roster::test_support::{joined_team, player};
 
@@ -826,10 +826,10 @@ mod tests {
         let mut sync = observed_player(local);
         sync.extend([
             ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
-            ProtocolObservation::SeasonCultivateSnapshot {
+            ProtocolObservation::SeasonState {
                 season_id: 4,
-                active_template_ids: vec![12],
-                active_item_ids: vec![81, 30],
+                cultivation: Some(SeasonCultivation::new(vec![12], vec![81, 30])),
+                is_baseline: true,
             },
             nodes(7),
             equipment(100),
@@ -847,11 +847,10 @@ mod tests {
             vec![
                 equipment(101),
                 nodes(8),
-                ProtocolObservation::SeasonCultivateDelta {
+                ProtocolObservation::SeasonState {
                     season_id: 4,
-                    active_template_ids: vec![13],
-                    activated_item_ids: vec![90],
-                    deactivated_item_ids: vec![30],
+                    cultivation: Some(SeasonCultivation::new(vec![13], vec![81, 90])),
+                    is_baseline: false,
                 },
             ],
         ));
@@ -907,10 +906,10 @@ mod tests {
         assert!(!combat.take_builds().pop().unwrap().can_group);
         entities.apply_batch(batch(
             2,
-            vec![ProtocolObservation::SeasonCultivateSnapshot {
+            vec![ProtocolObservation::SeasonState {
                 season_id: 4,
-                active_template_ids: vec![],
-                active_item_ids: vec![],
+                cultivation: Some(SeasonCultivation::default()),
+                is_baseline: true,
             }],
         ));
         combat.start_segment(SegmentId(1), MonoTimeMs(3), 3);

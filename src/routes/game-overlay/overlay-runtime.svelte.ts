@@ -203,14 +203,13 @@ const _seasonActiveTemplateIds = $derived.by(
     )),
 );
 
-/** Highest deep-sleep (800522) `seasonId` resolved by the backend; `0`
- * before any season data has been observed. */
-export function seasonCultivateSeasonId() {
+/** Current character season, or zero while unknown. */
+export function currentSeasonId() {
   return liveStatusStore.data?.seasonId ?? 0;
 }
 
 /** Talent template id(s) currently equipped (`cultivateLineAreaList`).
- * Meaningful from S4 on (`seasonCultivateSeasonId() >= 4`). */
+ * Meaningful from S4 on (`currentSeasonId() >= 4`). */
 export function seasonActiveTemplateIds() {
   return _seasonActiveTemplateIds;
 }

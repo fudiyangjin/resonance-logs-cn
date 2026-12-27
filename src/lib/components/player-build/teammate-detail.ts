@@ -71,24 +71,76 @@ const factorTypes: Record<number, { order: number; label: MessageKey }> = {
   2: { order: 3, label: "teammateDetail.stasis" },
 };
 
+const imprintQualities: Record<number, MessageKey> = {
+  2: "teammateDetail.imprintBlue",
+  3: "teammateDetail.imprintPurple",
+  4: "teammateDetail.imprintGold",
+  5: "teammateDetail.imprintRed",
+};
+
 type DetailNames = {
   equipment: Record<number, string>;
   factors: Record<number, string>;
   parts: Record<number, string>;
   seasonRoots: Record<number, string>;
+  imprints: Record<number, Record<number, string>>;
 };
 
 export async function loadDetailNames(locale: AppLocale): Promise<DetailNames> {
-  switch (locale) {
-    case "en-US":
-      return (await import("$lib/config/en-US/teammate_detail_names.json"))
-        .default;
-    case "ja-JP":
-      return (await import("$lib/config/ja-JP/teammate_detail_names.json"))
-        .default;
-    case "zh-CN":
-      return (await import("$lib/config/teammate_detail_names.json")).default;
+  const [{ default: names }, { default: imprints }] =
+    await nameLoaders[locale]();
+  return { ...names, imprints };
+}
+
+const nameLoaders = {
+  "en-US": () =>
+    Promise.all([
+      import("$lib/config/en-US/teammate_detail_names.json"),
+      import("$lib/config/en-US/imprint_names.json"),
+    ]),
+  "ja-JP": () =>
+    Promise.all([
+      import("$lib/config/ja-JP/teammate_detail_names.json"),
+      import("$lib/config/ja-JP/imprint_names.json"),
+    ]),
+  "zh-CN": () =>
+    Promise.all([
+      import("$lib/config/teammate_detail_names.json"),
+      import("$lib/config/imprint_names.json"),
+    ]),
+};
+
+export type ImprintGroup = {
+  groupId: number;
+  name: string;
+  total: number;
+  qualities: { quality: number; label: MessageKey; count: number }[];
+};
+
+// The snapshot already counts distinct instances by group and quality.
+// Display several qualities beside one localized effect, without changing the snapshot.
+function imprintGroups(detail: TeammateDetail, names: DetailNames) {
+  const effects = detail.seasonId && names.imprints[detail.seasonId];
+  if (!effects || !detail.imprints?.entries) return [];
+  const groups = new Map<number, ImprintGroup>();
+  for (const { groupId, quality, count } of detail.imprints.entries) {
+    const name = effects[groupId];
+    const label = imprintQualities[quality];
+    if (!name || !label || count <= 0) continue;
+    let group = groups.get(groupId);
+    if (!group) {
+      group = { groupId, name, total: 0, qualities: [] };
+      groups.set(groupId, group);
+    }
+    group.total += count;
+    group.qualities.push({ quality, label, count });
   }
+  for (const group of groups.values()) {
+    group.qualities.sort((a, b) => b.quality - a.quality);
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.total - a.total || a.groupId - b.groupId,
+  );
 }
 
 // The overlay and history group by the same visible parts of a build.
@@ -216,6 +268,7 @@ export function teammateDetailView(
     rows,
     ...build,
     factors,
+    imprints: imprintGroups(detail, names),
     seasonName:
       build.templateIds
         .map((id) => names.seasonRoots[id])

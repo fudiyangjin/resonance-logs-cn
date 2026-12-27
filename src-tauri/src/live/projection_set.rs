@@ -1475,6 +1475,58 @@ mod tests {
     }
 
     #[test]
+    fn season_changes_publish_status_once_even_without_templates_while_paused() {
+        let (writer, join) = HistoryWriterHandle::start().unwrap();
+        let mut projections = ProjectionSet::new(writer);
+        let entities = EntityContext::new();
+        let mut scheduler = DeadlineScheduler::new();
+        let state = SegmentState::Idle {
+            mode: IdleMode::Standard,
+        };
+        projections.take_publications(&entities, &state, ALL_TOPICS);
+        projections
+            .apply(
+                &test_envelope(1, 10, 10, DomainEvent::PauseChanged { is_paused: true }),
+                &entities,
+                &mut scheduler,
+            )
+            .unwrap();
+        for (sequence, season_id, templates) in [
+            (2, 4, vec![15]),
+            (3, 5, vec![]),
+            (4, 4, vec![]),
+            (5, 0, vec![]),
+        ] {
+            let event = test_envelope(
+                sequence,
+                sequence as i64 * 10,
+                sequence * 10,
+                DomainEvent::SeasonCultivateChanged {
+                    season_id,
+                    active_template_ids: templates.clone(),
+                    active_item_ids: vec![],
+                    is_baseline: true,
+                },
+            );
+            projections
+                .apply(&event, &entities, &mut scheduler)
+                .unwrap();
+            let updates = projections.take_publications(&entities, &state, TopicMask::STATUS);
+            let [TopicPublication::Status(status)] = updates.as_slice() else {
+                panic!("missing status for season {season_id}");
+            };
+            assert_eq!(status.season_id, season_id);
+            assert_eq!(status.season_active_template_ids, templates);
+            projections
+                .apply(&event, &entities, &mut scheduler)
+                .unwrap();
+            assert!(!projections.dirty_mask().intersects(TopicMask::STATUS));
+        }
+        drop(projections);
+        join.join().expect("history writer stops after disconnect");
+    }
+
+    #[test]
     fn first_empty_scene_mark_snapshot_takes_over_and_duplicates_do_not_publish() {
         use crate::live::runtime::events::{ProtocolBatch, ProtocolObservation, SceneMarkSnapshot};
 
@@ -2372,6 +2424,7 @@ mod tests {
                     source: None,
                     resolved_owner: None,
                     source_config_id: None,
+                    imprint_origin: None,
                     duration_ms: Some(10_000),
                     started_wall_ms: None,
                     expires_wall_ms: None,

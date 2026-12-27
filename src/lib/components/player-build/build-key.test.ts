@@ -1,4 +1,4 @@
-import type { PlayerBuildSnapshot } from "$lib/bindings";
+import type { ImprintCount, PlayerBuildSnapshot } from "$lib/bindings";
 import { expect, it } from "vitest";
 import { buildKey } from "./build-key";
 
@@ -85,4 +85,27 @@ it("groups direct local data by spec nodes and equipped item grades", () => {
     key,
   );
   expect(buildKey({ ...local, templateIds: [16] })).not.toBe(key);
+});
+
+it("only changes the build key for a complete direct imprint snapshot", () => {
+  const key = (
+    entries: ImprintCount[],
+    source: "direct" | "observed" = "direct",
+  ) =>
+    buildKey({
+      ...teammate,
+      detail: { ...detail, imprints: { source, entries } },
+    });
+  const gold = { groupId: 101, quality: 4, count: 4 };
+  const purple = { groupId: 101, quality: 3, count: 1 };
+  const crit = { groupId: 6, quality: 4, count: 1 };
+  const entries = [gold, purple, crit];
+  expect(key(entries)).toBe(key([crit, purple, gold]));
+  expect(entries).toEqual([gold, purple, crit]);
+  expect(key([gold])).not.toBe(key([{ ...gold, quality: 5 }]));
+  expect(key([gold])).not.toBe(key([{ ...gold, count: 5 }]));
+  expect(key([gold])).not.toBe(key([{ ...gold, groupId: 203 }]));
+  expect(key([])).not.toBe(key([gold]));
+  expect(key([])).not.toBe(buildKey(teammate));
+  expect(key(entries, "observed")).toBe(buildKey(teammate));
 });

@@ -11,8 +11,8 @@ use super::events::{
     EntityIdentityPatch, EntityKind, EntityRef, EntityRoles, EntityUuid, Equipment, EventMeta,
     FieldPatch, GameTimerKey, GameTimerState, HateEntry, LOCAL_PLAYER, LineId, LocalTalent,
     MonoTimeMs, ObservationOrigin, ObservedBuff, ObservedBuffChange, PassiveSkillObservation,
-    Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SegmentId, ShieldDetail,
-    SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
+    Position, ProtocolBatch, ProtocolObservation, ResolvedShieldDetail, SeasonCultivation,
+    SegmentId, ShieldDetail, SkillCooldownState, SkillLevel, SkillPhase, TeamRosterUpdate,
 };
 use super::team_diagnostics::TeamDiagnostics;
 use super::team_roster::{TeamMembership, TeamRoster};
@@ -171,9 +171,9 @@ pub struct EntityContext {
     pending_skills_by_caster: HashMap<EntityUuid, Vec<PendingSkill>>,
     pending_skill_expiries: VecDeque<(MonoTimeMs, EntityUuid)>,
     skill_lifecycles: HashMap<EntityUuid, CasterSkillLifecycle>,
-    active_season_items: HashSet<i32>,
-    active_season_id: i32,
-    active_season_template_ids: Vec<i32>,
+    current_season_id: Option<i32>,
+    season_cultivation: Option<SeasonCultivation>,
+    local_imprint_entries: Option<Vec<i32>>,
     local_talent: LocalTalent,
     local_talent_nodes: Option<Vec<i32>>,
     current_scene_id: Option<i32>,
@@ -233,9 +233,9 @@ impl EntityContext {
         self.pending_skills_by_caster.clear();
         self.pending_skill_expiries.clear();
         self.skill_lifecycles.clear();
-        self.active_season_items.clear();
-        self.active_season_id = 0;
-        self.active_season_template_ids.clear();
+        self.current_season_id = None;
+        self.season_cultivation = None;
+        self.local_imprint_entries = None;
         self.local_talent = LocalTalent::default();
         self.local_talent_nodes = None;
         self.dungeon_flow_state = None;
@@ -252,6 +252,8 @@ impl EntityContext {
         let before = self.team.membership();
         self.team.apply(TeamRosterUpdate::Dissolved, None);
         self.emit_team_changes(meta, &before, out);
+        // A process switch need not be followed by a full container snapshot.
+        self.clear_season(meta, out);
         self.reset_container_runtime();
         self.server_clock_offset_ms = None;
         self.emit(meta, DomainEvent::ContainerReset, out);
@@ -413,8 +415,12 @@ impl EntityContext {
         self.local_talent
     }
 
-    pub(crate) fn active_season_id(&self) -> Option<i32> {
-        (self.active_season_id > 0).then_some(self.active_season_id)
+    pub(crate) fn current_season_id(&self) -> Option<i32> {
+        self.current_season_id
+    }
+
+    pub(crate) fn local_imprint_entries(&self) -> Option<&[i32]> {
+        self.local_imprint_entries.as_deref()
     }
 
     pub(crate) fn local_talent_nodes(&self) -> Option<&[i32]> {
@@ -422,10 +428,11 @@ impl EntityContext {
     }
 
     pub(crate) fn local_season_build(&self) -> Option<(Vec<i32>, Vec<i32>)> {
-        self.active_season_id()?;
-        let mut items: Vec<_> = self.active_season_items.iter().copied().collect();
-        items.sort_unstable();
-        Some((self.active_season_template_ids.clone(), items))
+        let selection = self.season_cultivation.as_ref()?;
+        Some((
+            selection.active_template_ids.clone(),
+            selection.active_item_ids.clone(),
+        ))
     }
 
     #[must_use]
@@ -702,6 +709,10 @@ impl EntityContext {
                 }
                 self.local_talent = LocalTalent::default();
                 self.local_talent_nodes = None;
+                // A season notification may arrive before the first local identity.
+                if previous.is_some() {
+                    self.clear_season(meta, out);
+                }
                 self.emit(
                     meta,
                     DomainEvent::LocalPlayerChanged { previous, current },
@@ -1201,68 +1212,26 @@ impl EntityContext {
                     );
                 }
             }
-            ProtocolObservation::SeasonCultivateSnapshot {
-                season_id,
-                active_template_ids,
-                active_item_ids,
-            } => {
-                let normalized_items = normalized_ids(active_item_ids);
-                let normalized_templates = normalized_ids(active_template_ids);
-                self.active_season_items = normalized_items.iter().copied().collect();
-                self.active_season_id = season_id;
-                self.active_season_template_ids = normalized_templates.clone();
-                self.emit(
-                    meta,
-                    DomainEvent::SeasonCultivateChanged {
-                        season_id,
-                        active_template_ids: normalized_templates,
-                        active_item_ids: normalized_items,
-                        is_baseline: true,
-                    },
-                    out,
-                );
+            ProtocolObservation::LocalImprints { entry_ids } => {
+                self.local_imprint_entries = self.current_season_id.and(entry_ids);
             }
-            ProtocolObservation::SeasonCultivateDelta {
+            ProtocolObservation::SeasonState {
                 season_id,
-                active_template_ids,
-                activated_item_ids,
-                deactivated_item_ids,
+                cultivation,
+                is_baseline,
             } => {
-                let mut changed = false;
-                for id in activated_item_ids {
-                    changed |= self.active_season_items.insert(id);
+                let current = (season_id > 0).then_some(season_id);
+                let cultivation = current.and(cultivation);
+                let switched = self.current_season_id != current;
+                if !is_baseline && !switched && self.season_cultivation == cultivation {
+                    return;
                 }
-                for id in deactivated_item_ids {
-                    changed |= self.active_season_items.remove(&id);
+                if switched {
+                    self.local_imprint_entries = None;
                 }
-                // Which template is equipped and which middle-node item
-                // sockets are filled are independent, so the template set
-                // can change even when the item diff above is empty;
-                // compare full snapshots for it.
-                let normalized_templates = normalized_ids(active_template_ids);
-                if self.active_season_id != season_id {
-                    self.active_season_id = season_id;
-                    changed = true;
-                }
-                if self.active_season_template_ids != normalized_templates {
-                    self.active_season_template_ids = normalized_templates;
-                    changed = true;
-                }
-                if changed {
-                    let mut active_item_ids: Vec<_> =
-                        self.active_season_items.iter().copied().collect();
-                    active_item_ids.sort_unstable();
-                    self.emit(
-                        meta,
-                        DomainEvent::SeasonCultivateChanged {
-                            season_id: self.active_season_id,
-                            active_template_ids: self.active_season_template_ids.clone(),
-                            active_item_ids,
-                            is_baseline: false,
-                        },
-                        out,
-                    );
-                }
+                self.current_season_id = current;
+                self.season_cultivation = cultivation;
+                self.emit_season(meta, is_baseline || switched, out);
             }
             ProtocolObservation::PassiveSkillObserved(observation) => {
                 self.apply_passive_skill(meta, observation, out);
@@ -1306,6 +1275,28 @@ impl EntityContext {
                 }
             }
         }
+    }
+
+    fn clear_season(&mut self, meta: EventMeta, out: &mut Vec<DomainEnvelope>) {
+        if self.current_season_id.take().is_some() {
+            self.season_cultivation = None;
+            self.local_imprint_entries = None;
+            self.emit_season(meta, true, out);
+        }
+    }
+
+    fn emit_season(&mut self, meta: EventMeta, is_baseline: bool, out: &mut Vec<DomainEnvelope>) {
+        let (active_template_ids, active_item_ids) = self.local_season_build().unwrap_or_default();
+        self.emit(
+            meta,
+            DomainEvent::SeasonCultivateChanged {
+                season_id: self.current_season_id.unwrap_or_default(),
+                active_template_ids,
+                active_item_ids,
+                is_baseline,
+            },
+            out,
+        );
     }
 
     /// Emits the membership deltas, then one team event, when a team notice
@@ -1572,6 +1563,7 @@ impl EntityContext {
             source,
             resolved_owner,
             source_config_id: observed.source_config_id,
+            imprint_origin: observed.imprint_origin,
             duration_ms: observed.duration_ms,
             started_wall_ms: Some(observed.started_wall_ms.unwrap_or(meta.captured_wall_ms)),
             expires_wall_ms: None,
@@ -2094,12 +2086,6 @@ fn refresh_buff_deadlines(buff: &mut BuffState) {
     }
 }
 
-fn normalized_ids(mut ids: Vec<i32>) -> Vec<i32> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.retain(|id| *id > 0 && seen.insert(*id));
-    ids
-}
-
 fn skill_phase(
     skill: ActiveSkill,
     phase: super::events::SkillPhase,
@@ -2148,6 +2134,7 @@ mod tests {
             layer: 1,
             source_uuid: None,
             source_config_id: None,
+            imprint_origin: None,
             duration_ms: Some(5_000),
             started_wall_ms: None,
             expires_wall_ms: None,
@@ -2705,6 +2692,111 @@ mod tests {
         ));
     }
 
+    fn season(
+        season_id: i32,
+        cultivation: Option<SeasonCultivation>,
+        is_baseline: bool,
+    ) -> ProtocolObservation {
+        ProtocolObservation::SeasonState {
+            season_id,
+            cultivation,
+            is_baseline,
+        }
+    }
+
+    fn assert_season_cleared(context: &EntityContext, events: &[DomainEnvelope]) {
+        assert_eq!(context.current_season_id(), None);
+        assert_eq!(context.local_season_build(), None);
+        assert_eq!(context.local_imprint_entries(), None);
+        assert!(events.iter().any(|e| matches!(
+            &e.event,
+            DomainEvent::SeasonCultivateChanged {
+                season_id: 0, active_template_ids, active_item_ids, is_baseline: true
+            } if active_template_ids.is_empty() && active_item_ids.is_empty()
+        )));
+    }
+
+    #[test]
+    fn season_before_first_identity_survives_until_character_change() {
+        let mut context = EntityContext::new();
+        let bind = |id| ProtocolObservation::LocalPlayerChanged {
+            uuid: Some(player(id)),
+        };
+        context.reduce_batch(batch(1, vec![season(5, None, true), bind(10)]));
+        assert_eq!(context.current_season_id(), Some(5));
+        assert_eq!(context.local_season_build(), None);
+        context.reduce_batch(batch(
+            2,
+            vec![
+                season(5, Some(SeasonCultivation::default()), false),
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(vec![1000107, 1000107]),
+                },
+                bind(10),
+            ],
+        ));
+        assert_eq!(context.local_season_build(), Some((vec![], vec![])));
+        assert_eq!(
+            context.local_imprint_entries(),
+            Some([1000107, 1000107].as_slice())
+        );
+        let events = context.reduce_batch(batch(3, vec![bind(20)]));
+        assert_season_cleared(&context, &events);
+    }
+
+    #[test]
+    fn season_deltas_are_idempotent_and_a_switch_clears_old_slots_and_factors() {
+        let mut context = EntityContext::new();
+        let selection = |baseline| {
+            season(
+                4,
+                Some(SeasonCultivation::new(vec![15], vec![30, 12])),
+                baseline,
+            )
+        };
+        context.reduce_batch(batch(
+            1,
+            vec![
+                selection(true),
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(vec![31811]),
+                },
+            ],
+        ));
+        assert!(
+            context
+                .reduce_batch(batch(2, vec![selection(false)]))
+                .is_empty()
+        );
+        assert_eq!(
+            context.reduce_batch(batch(3, vec![selection(true)])).len(),
+            1
+        );
+        let events = context.reduce_batch(batch(
+            4,
+            vec![season(
+                4,
+                Some(SeasonCultivation::new(vec![14], vec![12, 30])),
+                false,
+            )],
+        ));
+        assert!(matches!(
+            &events[0].event,
+            DomainEvent::SeasonCultivateChanged { season_id: 4, active_template_ids, active_item_ids, is_baseline: false }
+                if active_template_ids == &[14] && active_item_ids == &[12, 30]
+        ));
+        assert_eq!(context.local_imprint_entries(), Some([31811].as_slice()));
+        let events = context.reduce_batch(batch(5, vec![season(5, None, false)]));
+        assert!(matches!(
+            &events[0].event,
+            DomainEvent::SeasonCultivateChanged { season_id: 5, active_template_ids, active_item_ids, is_baseline: true }
+                if active_template_ids.is_empty() && active_item_ids.is_empty()
+        ));
+        assert_eq!(context.current_season_id(), Some(5));
+        assert_eq!(context.local_season_build(), None);
+        assert_eq!(context.local_imprint_entries(), None);
+    }
+
     #[test]
     fn initial_buff_snapshot_seeds_state_without_gained_edge() {
         let mut context = EntityContext::new();
@@ -2946,10 +3038,9 @@ mod tests {
                     target_uuid: target,
                     change: ObservedBuffChange::Applied { buff: buff(1, 42) },
                 },
-                ProtocolObservation::SeasonCultivateSnapshot {
-                    season_id: 3,
-                    active_template_ids: vec![10],
-                    active_item_ids: vec![1, 2],
+                season(4, Some(SeasonCultivation::new(vec![10], vec![1, 2])), true),
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(vec![31811]),
                 },
                 ProtocolObservation::DungeonFlowChanged { state: 2 },
                 ProtocolObservation::DungeonProgressStateChanged { value: 1 },
@@ -2984,9 +3075,9 @@ mod tests {
         assert!(context.local_player().is_none());
         assert!(context.current_attack_target().is_none());
         assert!(context.game_timer(timer_key).is_none());
-        assert!(context.active_season_items.is_empty());
-        assert_eq!(context.active_season_id, 0);
-        assert!(context.active_season_template_ids.is_empty());
+        assert_eq!(context.current_season_id(), None);
+        assert_eq!(context.local_season_build(), None);
+        assert_eq!(context.local_imprint_entries(), None);
         assert!(context.dungeon_flow_state.is_none());
         assert!(context.progress_state.is_none());
         assert_eq!(context.team_id(), 99);
@@ -3020,6 +3111,10 @@ mod tests {
                 },
                 ProtocolObservation::LocalPlayerChanged { uuid: Some(local) },
                 joined_team(99, &[local, teammate]),
+                season(5, Some(SeasonCultivation::new(vec![23], vec![])), true),
+                ProtocolObservation::LocalImprints {
+                    entry_ids: Some(vec![1000107]),
+                },
             ],
         ));
         // Further streams of the same process change nothing.
@@ -3029,8 +3124,10 @@ mod tests {
                 .is_empty()
         );
         assert_eq!(context.team_id(), 99);
+        assert_eq!(context.current_season_id(), Some(5));
 
         let events = context.reduce_batch(batch(3, vec![game_client(2)]));
+        assert_season_cleared(&context, &events);
         assert!(
             events
                 .iter()
@@ -3751,11 +3848,11 @@ mod tests {
     }
 
     #[test]
-    fn normalized_ids_dedup_preserves_order() {
-        assert_eq!(
-            normalized_ids(vec![30, 10, 30, 0, -1, 20, 10]),
-            vec![30, 10, 20]
-        );
+    fn season_cultivation_keeps_sorted_distinct_positive_ids() {
+        let selection =
+            SeasonCultivation::new(vec![15, 0, 14, 15], vec![30, 10, 30, 0, -1, 20, 10]);
+        assert_eq!(selection.active_template_ids, vec![14, 15]);
+        assert_eq!(selection.active_item_ids, vec![10, 20, 30]);
     }
 
     #[test]

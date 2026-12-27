@@ -93,6 +93,8 @@ The spec tree branches down from the hexagon at the top. **DPS uses red, healers
 
 Both Battle Imagines appear side by side at the bottom left, each with its name and tier. Identified **S4 factors** appear to their right. The X number distinguishes factors of the same type. “Insp.” means Inspiration, “Sing.” means Singularity, “Class” means Class Stasis and “Stasis” means general Stasis. Factors are sorted by type and number. The game does not report the G grade or slot order here.
 
+**{{ui:teammateDetail.imprints}}** appear below factors in S4 and beside Battle Imagines in S5 when space allows. Matching effects are grouped together. Blue, purple, gold, and red dots show quality, each followed by the count for that quality. Arrows show which stats go up or down. Some teammate imprints, including flat stat bonuses, cannot be detected from buffs. The section stays hidden when no effects can be identified.
+
 The game supplies these details locally for the current area. Teammates can keep sharing off and you can leave all CD skills unselected. Starting the app mid-run can leave gaps in equipment or factors. Details sync again when you change areas.
 
 ## Style
