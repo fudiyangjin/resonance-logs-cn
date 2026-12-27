@@ -93,7 +93,9 @@ describe("parseBuffAlertThresholdInput", () => {
     expect(parseBuffAlertThresholdInput("0.3")).toBe(0.3);
     expect(parseBuffAlertThresholdInput("0")).toBe(0.1);
     expect(parseBuffAlertThresholdInput("0.04")).toBe(0.1);
-    expect(parseBuffAlertThresholdInput("61")).toBe(60);
+    expect(parseBuffAlertThresholdInput("61")).toBe(61);
+    expect(parseBuffAlertThresholdInput("3600")).toBe(3_600);
+    expect(parseBuffAlertThresholdInput("3600.1")).toBe(3_600);
   });
 
   it("rejects blank and non-numeric text", () => {
@@ -115,7 +117,9 @@ describe("ensureBuffAlerts", () => {
     expect(thresholdOf(2.5)).toBe(2.5);
     expect(thresholdOf(2.55)).toBe(2.6);
     expect(thresholdOf(0)).toBe(0.1);
-    expect(thresholdOf(100)).toBe(60);
+    expect(thresholdOf(100)).toBe(100);
+    expect(thresholdOf(3_600)).toBe(3_600);
+    expect(thresholdOf(3_600.1)).toBe(3_600);
   });
 
   it("falls back to the default for missing or invalid values", () => {

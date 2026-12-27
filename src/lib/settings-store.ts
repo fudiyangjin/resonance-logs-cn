@@ -1885,7 +1885,7 @@ export function createDefaultBuffAlertRule(): BuffAlertRule {
 }
 
 export const MIN_BUFF_ALERT_THRESHOLD_SECONDS = 0.1;
-export const MAX_BUFF_ALERT_THRESHOLD_SECONDS = 60;
+export const MAX_BUFF_ALERT_THRESHOLD_SECONDS = 3_600;
 
 /** Clamps to the supported range and rounds to the overlay clock's 0.1 s. */
 export function normalizeBuffAlertThresholdSeconds(seconds: number): number {

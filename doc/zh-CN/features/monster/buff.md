@@ -36,7 +36,7 @@
 | 设置 | 作用 |
 | --- | --- |
 | **{{ui:buffSettings.name}}** | 浮窗中显示的名称，与 [实时监控](../monitor/buff.md) 共用同一份，所有方案共用 |
-| **{{ui:buffSettings.alert}}** | 剩余 ≤ 设定秒数时高亮，可选闪烁；秒数直接输入，0.1–60，精度 0.1 秒 |
+| **{{ui:buffSettings.alert}}** | 剩余 ≤ 设定秒数时高亮，可选闪烁；秒数直接输入，0.1–3600 秒，精度 0.1 秒 |
 | **{{ui:monitorUi.voice}}** | 生效时 / 剩 x 秒 / 失效时播报，见下文 |
 
 告警和语音只能给已加入两张卡片之一的 Buff 设置（开启「{{ui:monsterMonitor.buffGroups.self.monitorAll}}」时任何 Buff 都可以）；Buff 从监控中移除后，它的告警和语音会一并清理。队友 Buff 只能改名称。

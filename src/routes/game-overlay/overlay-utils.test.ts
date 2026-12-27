@@ -220,6 +220,29 @@ describe("buff display membership", () => {
     });
   });
 
+  it("highlights an hour-long buff from the start without flashing", () => {
+    const value = buff({ durationMs: 3_600_000 });
+    const row = buildBuffTextRow(
+      "buff_100",
+      "Buff",
+      value,
+      value.createTimeMs,
+      false,
+      false,
+      () => ({
+        thresholdSeconds: 3_600,
+        highlightColor: "#00ff00",
+        flash: false,
+      }),
+    );
+
+    expect(row?.alert).toMatchObject({
+      highlightColor: "#00ff00",
+      flash: false,
+    });
+    expect(row?.temporal?.alert?.thresholdMs).toBe(3_600_000);
+  });
+
   it("keeps placeholders visible regardless of guards", () => {
     const expired = buff();
     expect(

@@ -134,7 +134,9 @@ Buffs that come from a Fantasy are shown as "Name | Tier n" when the Fantasy's t
 
 ### Countdown alerts
 
-Under **{{ui:buffSettings.alert}}**, click **{{ui:buffSettings.alertAdd}}** to set a threshold: when the remaining time is ≤ the set number of seconds, it is highlighted in the chosen color, optionally **flashing**. Type the seconds directly (0.1–60, in 0.1 s steps); the value applies when you press Enter or click elsewhere. Good for watching boosts that are about to drop.
+Under **{{ui:buffSettings.alert}}**, click **{{ui:buffSettings.alertAdd}}** to set a threshold: when the remaining time is ≤ the set number of seconds, it is highlighted in the chosen color, optionally **flashing**. Type the seconds directly (0.1–3600, in 0.1 s steps); the value applies when you press Enter or click elsewhere. Good for watching boosts that are about to drop.
+
+To keep a timed Buff highlighted for its entire duration, set the threshold to its duration and turn off **flashing**. For example, enter 120 seconds for a 2-minute Buff. Permanent Buffs (∞) never trigger countdown alerts.
 
 Alerts belong to the current profile. A Buff needs to be in a display area (individual icons, a category, a group, Custom Monitor, the resource bar) or on the shown-first list before it can have an alert or voice; once it is removed from all of them, its alert and voice are removed too. Being listed only in [Buff Coverage](./buff-coverage.md) does not count. Buffs drawn by a resource stack ring (such as the two buffs of Moonstrike's "Divine Sickle") can only have voice: the ring shows no alert.
 

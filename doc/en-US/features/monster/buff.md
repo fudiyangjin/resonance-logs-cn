@@ -36,7 +36,7 @@ The **{{ui:buffSettings.tab}}** sub-tab lists the target Buffs (applied by you, 
 | Setting | Effect |
 | --- | --- |
 | **{{ui:buffSettings.name}}** | The name shown in the overlay; shared with [Live Monitor](../monitor/buff.md) and by all profiles |
-| **{{ui:buffSettings.alert}}** | Highlights when the remaining time is ≤ the set number of seconds, optionally blinking; type the seconds directly (0.1–60, in 0.1 s steps) |
+| **{{ui:buffSettings.alert}}** | Highlights when the remaining time is ≤ the set number of seconds, optionally blinking; type the seconds directly (0.1–3600, in 0.1 s steps) |
 | **{{ui:monitorUi.voice}}** | On gain / x seconds left / on expiry announcements, see below |
 
 Alerts and voice can only be set on Buffs in one of the two cards (with "{{ui:monsterMonitor.buffGroups.self.monitorAll}}" on, any Buff works); removing a Buff from monitoring cleans up its alert and voice. Teammate Buffs only take a name.
