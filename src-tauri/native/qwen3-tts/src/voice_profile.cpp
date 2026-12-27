@@ -1,6 +1,8 @@
 #include "voice_profile.h"
 #include "fs_util.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -10,7 +12,11 @@ namespace {
 
 constexpr size_t HEADER_SIZE = 4 + 4 + 4 + 32 + 32 + 4; // magic..flags
 constexpr size_t CRC_SIZE = 4;
-constexpr uint32_t MAX_EMBEDDING_DIM = 1 << 16; // sanity bound, real models use ~1024
+constexpr uint32_t MAX_EMBEDDING_DIM = 1 << 16;
+
+bool finite_embedding(const std::vector<float> & embedding) {
+    return std::all_of(embedding.begin(), embedding.end(), [](float x) { return std::isfinite(x); });
+}
 
 uint32_t crc32_ieee(const uint8_t * data, size_t len) {
     static uint32_t table[256];
@@ -47,8 +53,13 @@ uint32_t read_u32(const uint8_t * p) {
 } // namespace
 
 bool voice_profile_save(const std::string & path, const VoiceProfile & profile, std::string & error_out) {
-    if (profile.embedding.empty() || profile.embedding.size() > MAX_EMBEDDING_DIM) {
+    if (profile.embedding.empty() || profile.embedding.size() > MAX_EMBEDDING_DIM ||
+        profile.embedding.size() != profile.embedding_dim) {
         error_out = "Invalid embedding size for Q3SP profile";
+        return false;
+    }
+    if (!finite_embedding(profile.embedding)) {
+        error_out = "Non-finite embedding in Q3SP profile";
         return false;
     }
     if (profile.version != Q3SP_VERSION ||
@@ -74,23 +85,23 @@ bool voice_profile_save(const std::string & path, const VoiceProfile & profile, 
     append_u32(buf, crc);
 
     std::string tmp_path = path + ".tmp";
-    FILE * f = fopen(tmp_path.c_str(), "wb");
+    FILE * f = open_file(tmp_path, "wb");
     if (!f) {
         error_out = "Failed to create staging file: " + tmp_path;
         return false;
     }
     size_t written = fwrite(buf.data(), 1, buf.size(), f);
     bool flush_ok = fflush(f) == 0;
-    fclose(f);
+    const bool closed = fclose(f) == 0;
 
-    if (written != buf.size() || !flush_ok) {
-        std::remove(tmp_path.c_str());
+    if (written != buf.size() || !flush_ok || !closed) {
+        remove_staging_file(tmp_path);
         error_out = "Failed to write Q3SP payload";
         return false;
     }
 
     if (!atomic_replace_file(tmp_path, path, error_out)) {
-        std::remove(tmp_path.c_str());
+        remove_staging_file(tmp_path);
         return false;
     }
 
@@ -98,7 +109,7 @@ bool voice_profile_save(const std::string & path, const VoiceProfile & profile, 
 }
 
 bool voice_profile_load(const std::string & path, VoiceProfile & profile, std::string & error_out) {
-    FILE * f = fopen(path.c_str(), "rb");
+    FILE * f = open_file(path, "rb");
     if (!f) {
         error_out = "Cannot open Q3SP profile: " + path;
         return false;
@@ -109,6 +120,11 @@ bool voice_profile_load(const std::string & path, VoiceProfile & profile, std::s
         uint8_t chunk[1 << 16];
         size_t n;
         while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+            if (buf.size() + n > HEADER_SIZE + MAX_EMBEDDING_DIM * sizeof(float) + CRC_SIZE) {
+                fclose(f);
+                error_out = "Q3SP profile exceeds the maximum size";
+                return false;
+            }
             buf.insert(buf.end(), chunk, chunk + n);
         }
     }
@@ -169,14 +185,19 @@ bool voice_profile_load(const std::string & path, VoiceProfile & profile, std::s
 
     profile.embedding.resize(dim);
     memcpy(profile.embedding.data(), buf.data() + HEADER_SIZE, size_t(dim) * 4);
-
+    if (!finite_embedding(profile.embedding)) {
+        profile = {};
+        error_out = "Non-finite embedding in Q3SP profile";
+        return false;
+    }
     return true;
 }
 
 bool voice_profile_matches_hidden_size(const VoiceProfile & profile, int32_t hidden_size) {
     return hidden_size > 0 &&
            profile.engine_compat_version == Q3SP_ENGINE_COMPAT_VERSION &&
-           profile.embedding_dim == uint32_t(hidden_size);
+           profile.embedding_dim == uint32_t(hidden_size) &&
+           profile.embedding.size() == profile.embedding_dim;
 }
 
 bool voice_profile_matches_model(const VoiceProfile & profile, int32_t hidden_size,

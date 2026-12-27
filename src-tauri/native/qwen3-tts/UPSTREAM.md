@@ -10,4 +10,15 @@ tests, and protocol documentation contain application-specific changes. The
 source is vendored so a release can be reproduced without a sibling checkout
 or network fetch during CMake configuration.
 
+The vendored Vulkan backend also includes the application's pipeline cache,
+pipeline preparation and a private Predictor sampling operation. When updating
+GGML, keep the Vulkan header, custom-op dispatch, shader generator and
+`vulkan-shaders/tts_sample.comp` in sync. The TTS device limits and matrix
+selection live in `ggml-vulkan-tts-policy.hpp`. The cache in
+`ggml-vulkan-tts-cache.hpp` is shared by device initialization and the
+inference checks in `src/vulkan_validation.cpp` and `src/vulkan_self_test.cpp`.
+Review the resource digest in CMake when changing shader declarations.
+Check cache invalidation and run the
+[native regression suite](../../../scripts/voice/README.md) for both models.
+
 See `LICENSE`, `NOTICE.md`, and `ggml/LICENSE` before distribution.

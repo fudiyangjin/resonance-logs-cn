@@ -1,27 +1,33 @@
 #include "voice_profile.h"
+#include "fs_util.h"
 #include "test_require.h"
 
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <limits>
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
 
 using namespace qwen3_tts;
-
-static std::string temp_path(const char * name) {
-#ifdef _WIN32
-    const char * tmp_dir = getenv("TEMP");
-#else
-    const char * tmp_dir = getenv("TMPDIR");
-#endif
-    std::string dir = tmp_dir ? tmp_dir : ".";
-    return dir + "/" + name;
-}
 
 int main() {
     printf("=== Voice Profile (Q3SP) Test ===\n\n");
 
-    const std::string path = temp_path("qwen3tts_test_profile.q3sp");
-    std::remove(path.c_str());
+    // temp_directory_path() uses the native wide Windows path. Exercise
+    // Unicode even with an ASCII TEMP and isolate concurrent CTest runs.
+#ifdef _WIN32
+    const auto pid = _getpid();
+#else
+    const auto pid = getpid();
+#endif
+    const auto native_path = std::filesystem::temp_directory_path() /
+        std::filesystem::u8path(u8"q3-音色-" + std::to_string(pid) + ".q3sp");
+    const std::string path = native_path.u8string();
 
     // Test 1: round-trip save/load preserves all fields.
     printf("Test 1: Round-trip save/load\n");
@@ -33,6 +39,16 @@ int main() {
 
     std::string err;
     REQUIRE(voice_profile_save(path, original, err));
+
+    // A file fingerprint must be identical to the portable buffer digest.
+    {
+        std::ifstream file(native_path, std::ios::binary);
+        const std::vector<char> bytes{std::istreambuf_iterator<char>(file), {}};
+        REQUIRE(!bytes.empty());
+        sha256_digest digest{};
+        REQUIRE(sha256_file(path, digest));
+        REQUIRE(digest == sha256_buffer(bytes.data(), bytes.size()));
+    }
 
     VoiceProfile loaded;
     REQUIRE(voice_profile_load(path, loaded, err));
@@ -53,12 +69,28 @@ int main() {
     sha256_digest other_model{};
     other_model.fill(0xEF);
     REQUIRE(!voice_profile_matches_model(loaded, 8, other_model));
+    for (uint32_t width : {1024u, 2048u}) {
+        auto profile = original;
+        profile.embedding_dim = width;
+        profile.embedding.resize(width, 0.1f);
+        REQUIRE(voice_profile_save(path, profile, err));
+        REQUIRE(voice_profile_load(path, loaded, err));
+        REQUIRE(voice_profile_matches_model(loaded, width, profile.model_sha256));
+        REQUIRE(!voice_profile_matches_model(loaded, width == 1024 ? 2048 : 1024, profile.model_sha256));
+        REQUIRE(!voice_profile_matches_model(loaded, width, other_model));
+        profile.embedding[0] = std::numeric_limits<float>::infinity();
+        REQUIRE(!voice_profile_save(path, profile, err));
+        profile.embedding.clear();
+        REQUIRE(!voice_profile_save(path, profile, err));
+        REQUIRE(voice_profile_load(path, loaded, err));
+        REQUIRE(voice_profile_matches_model(loaded, width, original.model_sha256));
+    }
     printf("  PASS\n\n");
 
     // Test 3: corrupted file is rejected via checksum.
     printf("Test 3: corrupted profile is rejected\n");
     {
-        FILE * f = fopen(path.c_str(), "r+b");
+        FILE * f = open_file(path, "r+b");
         REQUIRE(f != nullptr);
         fseek(f, 20, SEEK_SET);
         uint8_t garbage = 0xFF;
@@ -75,10 +107,11 @@ int main() {
     printf("Test 4: missing file is rejected\n");
     std::string missing_err;
     VoiceProfile missing;
-    REQUIRE(!voice_profile_load(temp_path("qwen3tts_test_profile_missing.q3sp"), missing, missing_err));
+    remove_staging_file(path);
+    REQUIRE(!std::filesystem::exists(native_path));
+    REQUIRE(!voice_profile_load(path, missing, missing_err));
+    REQUIRE(!missing_err.empty());
     printf("  PASS\n\n");
-
-    std::remove(path.c_str());
 
     printf("=== All voice profile tests passed! ===\n");
     return 0;

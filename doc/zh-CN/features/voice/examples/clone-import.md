@@ -6,7 +6,7 @@
 
 ## 第 1 步：下载并安装语音模型
 
-打开**{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源，再点**{{ui:voice.model.install}}**。
+打开 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源，在默认的 0.6B 旁点 **{{ui:voice.model.install}}**。如需使用 1.7B，安装该规格后点 **{{ui:voice.model.use}}**。也可以点对应规格的 **{{ui:voice.model.import.action}}**，同时选择该规格的主模型 GGUF 和 `qwen3-tts-tokenizer-f16.gguf`。
 
 ![在「高级 → 语音模型」选择下载源，点击「下载安装」。](../../../../shared/img/voice/v0.4/model.zh-CN.png)
 

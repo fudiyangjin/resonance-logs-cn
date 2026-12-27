@@ -7,20 +7,28 @@
 在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.overview}}** 中：
 
 - **{{ui:voice.overview.enabled}}**：总开关，关闭后所有播报都不会播放。
-- **音量**：所有播报共用。
+- **音量**滑杆同时控制播报、倒计时和试听。0–50% 的音量保持不变。70% 相当于原来的最大音量，90% 和 100% 分别提供 1.5 倍和 1.75 倍的播放增益。遇到过高的峰值会自动限制增益，避免破音。
 - **{{ui:voice.overview.stopPlayback}}**（页面右上角，各标签页都有）：立即停止正在播放的语音（包括试听），并丢掉排队中的；之后触发的播报照常播放。
 - 模型文件、生成加速和生成引擎的状态在 **{{ui:voice.tabs.advanced}}** 中。
+
+用本地模型、云端语音或自定义 HTTP 服务生成播报时，应用会自动调节每句的响度，目标为 −18 LUFS。为避免失真，峰值较高的录音可能稍轻。不足 0.4 秒的提示音只在峰值过高时降低音量。语速和停顿保持不变。
+
+调整滑杆后，已有播报和导入的录音直接按新音量播放，无需重新生成。只有主动重新生成时，才会对旧播报应用生成时的响度标准化。原始录音和克隆音色的参考音频不会被改写。
+
+倒计时数字和普通播报同时响起时，应用会暂时降低普通播报的音量，让数字更清晰。应用根据倒计时原始录音判断数字何时响起，调高音量不会让微弱底噪触发避让。数字之间有停顿或倒计时结束时，普通播报的音量会平滑恢复。
+
+播放时，应用会检查混音后采样点之间的峰值。如果两路声音叠加后可能失真，应用会优先减小普通播报的音量。此保护对已有录音同样生效。
 
 ## 优先级与队列
 
 战斗中可能同时触发好几条播报。每条播报都可以设置 **{{ui:voice.binding.priority}}**：
 
-| 档位 | 建议用途 |
-| --- | --- |
-| **{{ui:voice.binding.priority.default}}** | 不重要的提示 |
-| **{{ui:voice.binding.priority.low}}** / **{{ui:voice.binding.priority.medium}}** | 日常循环提醒，如 Buff 就绪 |
-| **{{ui:voice.binding.priority.high}}** | 需要马上反应的，如 Boss 大招 |
-| **{{ui:voice.binding.priority.urgent}}** | 不处理就会团灭的机制 |
+| 档位                                                                             | 建议用途                     |
+| -------------------------------------------------------------------------------- | ---------------------------- |
+| **{{ui:voice.binding.priority.default}}**                                        | 不重要的提示                 |
+| **{{ui:voice.binding.priority.low}}** / **{{ui:voice.binding.priority.medium}}** | 日常循环提醒，如 Buff 就绪   |
+| **{{ui:voice.binding.priority.high}}**                                           | 需要马上反应的，如 Boss 大招 |
+| **{{ui:voice.binding.priority.urgent}}**                                         | 不处理就会团灭的机制         |
 
 同一优先级的播报不会互相打断，按顺序逐条播放。在 **{{ui:voice.overview.queuePolicy}}** 中还可以开启：
 
@@ -34,9 +42,9 @@
 
 部分 Buff 由幻想施加，其来源幻想有 **0～5 阶**。想在播报中说出阶数，可以在 **生效时 / 失效时** 的自定义文本中写占位符：
 
-| 占位符 | 说明 |
-| --- | --- |
-| `${阶数}` | 中文写法 |
+| 占位符            | 说明       |
+| ----------------- | ---------- |
+| `${阶数}`         | 中文写法   |
 | `${remodelLevel}` | 与上面等价 |
 
 两个占位符都按本条播报语言展开。5 阶时，中文为 `5阶`，日文为 `5階`，英文为 `Tier 5`。例如，日文文案「ティナ${remodelLevel}が発動」会读作「ティナ5階が発動」。占位符以外的文字保持原样。
@@ -63,11 +71,11 @@
 
 **{{ui:voice.tabs.alerts}}** 可以在切出游戏时提醒你排本进度，三种通知可以分别开启：
 
-| 通知 | 何时触发 | 预置播报内容 |
-| --- | --- | --- |
+| 通知                                     | 何时触发               | 预置播报内容                            |
+| ---------------------------------------- | ---------------------- | --------------------------------------- |
 | **{{ui:voice.alerts.matchReady.title}}** | 匹配成功，需要你点确认 | {{ui:voice.alerts.autoText.matchReady}} |
-| **{{ui:voice.alerts.readyCheck.title}}** | 队长发起准备确认 | {{ui:voice.alerts.autoText.readyCheck}} |
-| **{{ui:voice.alerts.teamVote.title}}** | 队伍发起进本投票 | {{ui:voice.alerts.autoText.teamVote}} |
+| **{{ui:voice.alerts.readyCheck.title}}** | 队长发起准备确认       | {{ui:voice.alerts.autoText.readyCheck}} |
+| **{{ui:voice.alerts.teamVote.title}}**   | 队伍发起进本投票       | {{ui:voice.alerts.autoText.teamVote}}   |
 
 三种提醒都自带中文、日文和英文录音。打开 **{{ui:voice.overview.enabled}}**，在每条预置提醒中选好 **{{ui:voice.binding.generationLanguage}}** 即可播放，无需安装模型。改为自定义文本后，需要先生成音频。
 

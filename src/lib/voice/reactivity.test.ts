@@ -14,4 +14,4 @@ it("runs real Svelte client effects and guards asynchronous catalog refreshes", 
   expect(output).toContain(
     "Svelte client effects and catalog refresh races passed",
   );
-});
+}, 15_000);

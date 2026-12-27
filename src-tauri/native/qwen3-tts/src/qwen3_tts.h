@@ -1,6 +1,7 @@
 #pragma once
 
 #include "text_tokenizer.h"
+#include "sampling_defaults.h"
 #include "tts_transformer.h"
 #include "audio_tokenizer_encoder.h"
 #include "audio_tokenizer_decoder.h"
@@ -18,19 +19,10 @@ struct tts_params {
     int32_t max_audio_tokens = 4096;
     
     // Temperature for sampling (0 = greedy)
-    float temperature = 0.9f;
-    
-    // Top-p sampling
-    float top_p = 1.0f;
+    float temperature = kDefaultTemperature;
     
     // Top-k sampling (0 = disabled)
-    int32_t top_k = 50;
-    
-    // Number of threads. Currently unused: CPU backends get their thread
-    // count from gguf_loader's apply_default_cpu_threads() (based on
-    // hardware_concurrency) at backend-creation time, not per generation
-    // call, since ggml sets thread count on the backend, not per-graph.
-    int32_t n_threads = 4;
+    int32_t top_k = kDefaultTopK;
     
     // Print progress during generation
     bool print_progress = false;
@@ -63,6 +55,7 @@ struct tts_result {
     // Generation reached max_audio_tokens without the end-of-speech token.
     // The truncated codes are discarded undecoded; sampling again may end.
     bool hit_length_limit = false;
+    int32_t generated_frames = 0; // Includes codes discarded on a length retry.
 
     // Timing info (in milliseconds)
     int64_t t_load_ms = 0;
@@ -91,8 +84,7 @@ public:
     Qwen3TTS();
     ~Qwen3TTS();
     
-    // Load all models from directory
-    // model_dir should contain: transformer.gguf, tokenizer.gguf, vocoder.gguf
+    // Load Base and its decoder from a directory. Prefer 0.6B if both exist.
     bool load_models(const std::string & model_dir);
 
     // Load a transformer and shared audio tokenizer from explicit paths.
@@ -124,7 +116,7 @@ public:
     
     // Extract speaker embedding from raw audio samples (for caching)
     // ref_samples: 24kHz mono float32 normalized to [-1, 1]
-    // embedding: output vector (resized to hidden_size, typically 1024)
+    // embedding: output vector (resized to the Talker width, 1024 or 2048)
     // Returns true on success
     bool extract_speaker_embedding(const float * ref_samples, int32_t n_ref_samples,
                                    std::vector<float> & embedding,
@@ -132,7 +124,7 @@ public:
 
     // Synthesize with pre-computed speaker embedding (skips encoder)
     // embedding: speaker embedding from extract_speaker_embedding()
-    // embedding_size: must match hidden_size (typically 1024). Returns a
+    // embedding_size: must match hidden_size. Returns a
     // failed result (see get_error()) instead of touching the embedding
     // buffer if the size does not match, so a corrupted/incompatible
     // cached embedding can never cause an out-of-bounds read.
@@ -140,15 +132,18 @@ public:
                                           const float * embedding, int32_t embedding_size,
                                           const tts_params & params = tts_params());
 
-    // Synthesize with a learned CustomVoice speaker row stored in codec_embd.
-    tts_result synthesize_with_speaker_token(const std::string & text,
-                                              int32_t speaker_token_id,
-                                              const tts_params & params = tts_params());
-
     // Hidden size (speaker embedding dimensionality) of the loaded
     // transformer, or 0 if no model is loaded yet.
     int32_t get_hidden_size() const;
-    int32_t get_codec_vocab_size() const;
+    void set_seed(uint32_t seed) { transformer_.set_seed(seed); }
+    bool backend_failed() const { return transformer_.backend_failed(); }
+#ifdef GGML_USE_VULKAN
+    bool validate_vulkan(const std::string & model_id) {
+        if (transformer_.validate_vulkan(model_id)) return true;
+        error_msg_ = transformer_.get_error();
+        return false;
+    }
+#endif
 
     // Set progress callback
     void set_progress_callback(tts_progress_callback_t callback);
@@ -162,7 +157,6 @@ public:
 private:
     tts_result synthesize_internal(const std::string & text,
                                    const float * speaker_embedding,
-                                   int32_t speaker_token_id,
                                    const tts_params & params,
                                    tts_result & result);
     
@@ -172,6 +166,8 @@ private:
     AudioTokenizerDecoder audio_decoder_;
     
     bool models_loaded_ = false;
+    // Retained while low-memory mode temporarily unloads the transformer.
+    int32_t hidden_size_ = 0;
     bool encoder_loaded_ = false;
     bool transformer_loaded_ = false;
     bool decoder_loaded_ = false;
@@ -182,7 +178,9 @@ private:
     tts_progress_callback_t progress_callback_;
 };
 
-// Utility: Load audio file (WAV format)
+// Load and downmix a reference WAV, resampling to the speaker encoder's 24 kHz.
+bool load_reference_audio(const std::string & path, std::vector<float> & samples);
+
 bool load_audio_file(const std::string & path, std::vector<float> & samples, 
                      int & sample_rate);
 

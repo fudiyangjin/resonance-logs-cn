@@ -2966,7 +2966,8 @@ export const jaJPMessages = {
   "voice.tabs.voices": "音声",
   "voice.tabs.advanced": "詳細設定",
   "voice.generate.preparing": "生成の準備中…",
-  "voice.generate.progress": "生成中：完了 {done} 件、失敗 {failed} 件",
+  "voice.generate.progress":
+    "開始済み {started} 件、完了 {done} 件、失敗 {failed} 件",
   "voice.generate.skipped":
     "現在生成できない音声の読み上げ {count} 件をスキップしました",
   "voice.overview.defaultVoice": "既定の音声：",
@@ -2984,7 +2985,7 @@ export const jaJPMessages = {
   "voice.voices.description": "個別に音声を指定していない読み上げに使います。",
   "voice.voices.label.preset": "ローカルプリセット · {language}",
   "voice.voices.label.clone": "クローン · {name}",
-  "voice.voices.label.fineTuned": "微調整 · {name}",
+  "voice.voices.label.legacySynthesized": "過去の合成音声",
   "voice.cloud.wait":
     "サービスが混み合っています。{seconds} 秒後に再開してください。",
   "voice.cloud.disabled": "サーバーでクラウド音声が無効になっています。",
@@ -3064,18 +3065,16 @@ export const jaJPMessages = {
   "voice.voices.clone.hint":
     "参照音声には 1 人だけが話す 5〜10 秒のクリアな録音を使ってください。追加すると既定の音声になり、初めて音声を生成するときに抽出されます。",
   "voice.voices.clone.add": "追加",
-  "voice.voices.fineTuned.subtitle": "微調整音声 · {speaker}",
   "voice.voices.http.subtitle": "HTTP サービス · {endpoint}",
   "voice.voices.http.template": "サービスのテンプレート",
   "voice.voices.badge.needsModel": "音声モデルが必要",
   "voice.voices.badge.notGenerated": "未生成",
   "voice.voices.addClone": "クローン音声",
   "voice.voices.addHttp": "HTTP サービス",
-  "voice.voices.addFineTuned": "微調整音声をインポート",
   "voice.voices.model.needed":
-    "ローカルプリセット、クローン、微調整にはモデルのダウンロードが必要です。クラウド音声や HTTP サービスを利用する場合は不要です。",
+    "ローカルプリセットとクローン音色を使うには、選択中のモデルをインストールするか、インストール済みのモデルに切り替えてください。クラウド音声と HTTP サービスでは不要です。",
   "voice.voices.model.corrupt": "音声モデルが破損しています：{reason}",
-  "voice.voices.model.openAdvanced": "「詳細設定」で対処",
+  "voice.voices.model.openAdvanced": "詳細設定で管理",
   "voice.voices.problem.unavailable": "既定の音声は現在利用できません",
   "voice.phrases.language": "言語",
   "voice.phrases.more": "その他の操作",
@@ -3114,15 +3113,29 @@ export const jaJPMessages = {
   "voice.overview.status.profiles": "音声プロファイル数",
   "voice.overview.status.phrases": "フレーズ数",
 
+  "voice.cloneRefresh.title": "参照音声を追加",
+  "voice.cloneRefresh.badge": "参照音声が必要",
+  "voice.cloneRefresh.prompt":
+    "「{name}」を {model} で使うには、同じ話者の WAV を選んでください。元のモデルの声の特徴は残ります。WAV を保存すると、必要に応じてほかのモデルでも端末上で特徴を抽出できます。",
+  "voice.cloneRefresh.once": "抽出のみ",
+  "voice.cloneRefresh.keep": "抽出して WAV を保存",
+  "voice.cloneRefresh.skip": "この音色をスキップ",
+  "voice.model.missingIdentity":
+    "使用中のモデルを確認できません。モデルの状態を更新して再試行してください。",
+  "voice.model.current": "選択中",
+  "voice.model.use": "このモデルに切り替え",
+  "voice.model.removeConfirm":
+    "Qwen3-TTS {model} のローカルモデルを削除しますか？保存した音色と録音は残ります。",
+  "voice.model.manualOnly": "手動インポートのみ",
   "voice.model.title": "ローカル音声モデル",
   "voice.model.downloadSource": "モデルのダウンロード元",
   "voice.model.downloadSourceAuto": "自動（中国ではミラー優先）",
   "voice.model.downloadSourceHuggingFace": "Hugging Face",
   "voice.model.downloadSourceMirror": "HF-Mirror",
   "voice.model.description":
-    "モデルはアプリ本体とは別に単独でダウンロード・管理されます",
+    "ローカル生成の既定は 0.6B です。必要に応じて 1.7B をインストールし、手動で切り替えてください。既存の録音はそのまま残ります。",
   "voice.model.installed": "インストール済み",
-  "voice.model.notInstalled": "モデルが未インストールです",
+  "voice.model.notInstalled": "未インストール",
   "voice.model.remove": "削除",
   "voice.model.manifestPlaceholder": "モデル manifest の URL",
   "voice.model.install": "ダウンロードしてインストール",
@@ -3136,23 +3149,11 @@ export const jaJPMessages = {
   "voice.model.verifyFailed": "モデルの整合性検証に失敗しました",
   "voice.operation.conflict":
     "別の音声操作を実行中です。完了後に再試行してください。",
-  "voice.model.import.title": "変換済みモデルを手動でインポート（代替手段）",
-  "voice.model.import.versionPlaceholder": "モデルバージョン",
+  "voice.model.import.title":
+    "手動で取り込む場合は、選んだサイズのメインモデルと音声デコーダーの GGUF ファイルを同時に選択してください。",
+  "voice.model.import.versionPlaceholder": "モデルのバージョン（任意）",
   "voice.model.import.action": "ファイルを選んでインポート",
   "voice.model.import.dialogTitle": "モデルファイルを選択",
-  "voice.model.finetuned.dialogTitle": "微調整音声パッケージを選択",
-  "voice.model.finetuned.replace": "置換",
-  "voice.model.finetuned.relink": "再リンク",
-  "voice.model.finetuned.remove": "参照を削除",
-  "voice.model.finetuned.verify": "整合性を確認",
-  "voice.model.finetuned.verifySuccess":
-    "デプロイパッケージの整合性確認に成功しました。",
-  "voice.model.finetuned.missing": "パスがありません",
-  "voice.model.finetuned.modified": "ファイルが変更されました",
-  "voice.model.finetuned.replaceConfirm":
-    "微調整音声「{old}」\n{oldPath}\nを「{next}」\n{nextPath}\nに置き換えますか？既存の音声は保持され、古い状態としてマークされます。",
-  "voice.model.finetuned.removeConfirm":
-    "微調整音声の参照を削除しますか？外部モデルファイルは削除されません。",
   "voice.http.title": "HTTP 音声サービス",
   "voice.http.description":
     "HTTP でローカルまたはリモートの TTS（ローカル中継サービス、OpenAI 互換 API、Google Cloud TTS など）を呼び出して音声を事前生成します。ローカルモデルは不要で、読み上げ時に通信は発生しません。",

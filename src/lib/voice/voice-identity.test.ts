@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type {
-  FineTunedVoiceMeta,
   VoiceAssetMeta,
   VoiceCatalog,
   VoiceProfileMeta,
 } from "$lib/bindings";
+import { catalogPhrases, exportBinding } from "$lib/share/voice";
+import { indexCatalog } from "./phrase-index";
 import {
   assetVoice,
   createVoiceLookup,
@@ -26,6 +27,7 @@ function profile(id: string, preset?: "zh-CN" | "ja-JP"): VoiceProfileMeta {
     modelVersion: "m",
     embeddingDim: 1024,
     modelSha256: "sha",
+    cachedModelSha256: [],
     refAudioSha256: "ref",
     refAudioRetained: false,
     preset: preset ? { locale: preset, revision: 0 } : null,
@@ -49,12 +51,6 @@ function asset(
     stale: false,
   };
 }
-
-const fineTuned = {
-  displayName: "Tina FT",
-  modelSha256: "ft-sha",
-  speakerName: "tina",
-} as FineTunedVoiceMeta;
 
 const catalog = {
   schemaVersion: 3,
@@ -91,7 +87,6 @@ const catalog = {
   ],
   installedModelVersion: "m",
   installedModelSha256: "sha",
-  fineTunedVoice: fineTuned,
   httpProviders: [
     { id: "h1", name: "Fish", request: { method: "post", url: "https://x" } },
   ],
@@ -99,6 +94,30 @@ const catalog = {
 
 const profiles = new Map(catalog.profiles.map((p) => [p.id, p]));
 const zhPreset: VoiceIdentity = { kind: "preset", locale: "zh-CN" };
+
+it("keeps legacy synthesized audio playable and replaceable, sharing only its text", () => {
+  const legacy = { kind: "legacySynthesized" } as const;
+  const saved = { ...catalog, assets: [asset("x1", "a", legacy)] };
+  const lookup = createVoiceLookup(saved, {
+    cloneDraft: null,
+    translate: (key) => key,
+  });
+  expect(indexCatalog(saved)["a"]).toMatchObject({
+    hasAudio: true,
+    imported: false,
+  });
+  expect(lookup.activeVoiceOf("a")).toEqual(legacy);
+  expect(lookup.label(legacy)).toBe("voice.voices.label.legacySynthesized");
+  expect(lookup.canGenerate("a")).toBe(true);
+  expect(voiceMismatch(legacy, zhPreset)).toBe(true);
+  expect(
+    exportBinding(
+      { source: "phrase", phraseId: "a" },
+      catalogPhrases(saved),
+      true,
+    ),
+  ).toEqual({ source: "custom", text: "a", language: "zhCn" });
+});
 
 describe("assetVoice", () => {
   it("names the voice each kind of clip came from", () => {
@@ -121,17 +140,6 @@ describe("assetVoice", () => {
         profiles,
       ),
     ).toEqual({ kind: "clone", profileId: "gone" });
-    expect(
-      assetVoice(
-        asset("1", "a", {
-          kind: "fineTuned",
-          modelSha256: "ft-sha",
-          speakerName: "tina",
-          speakerTokenId: 3,
-        }),
-        profiles,
-      ),
-    ).toEqual({ kind: "fineTuned", modelSha256: "ft-sha" });
     expect(
       assetVoice(
         asset("1", "a", {
@@ -167,7 +175,7 @@ describe("assetVoice", () => {
 });
 
 describe("selectedVoice / selectionFor", () => {
-  const context = { locale: "ja-JP" as const, hasCloneDraft: false, fineTuned };
+  const context = { locale: "ja-JP" as const, hasCloneDraft: false };
   const selection = {
     selectedSource: "preset" as const,
     selectedProfileId: "p_user",
@@ -191,9 +199,6 @@ describe("selectedVoice / selectionFor", () => {
       kind: "http",
       providerId: "h1",
     });
-    expect(
-      selectedVoice({ ...selection, selectedSource: "fineTuned" }, context),
-    ).toEqual({ kind: "fineTuned", modelSha256: "ft-sha" });
   });
 
   it("speaks a clone draft, and falls back to the preset when the voice is gone", () => {
@@ -215,12 +220,6 @@ describe("selectedVoice / selectionFor", () => {
         context,
       ),
     ).toEqual({ kind: "preset", locale: "ja-JP" });
-    expect(
-      selectedVoice(
-        { ...selection, selectedSource: "fineTuned" },
-        { ...context, fineTuned: null },
-      ),
-    ).toEqual({ kind: "preset", locale: "ja-JP" });
   });
 
   it("writes only the existing fields, and round-trips every voice", () => {
@@ -228,7 +227,6 @@ describe("selectedVoice / selectionFor", () => {
       zhPreset,
       { kind: "clone", profileId: "p_user" },
       { kind: "http", providerId: "h1" },
-      { kind: "fineTuned", modelSha256: "ft-sha" },
     ] as VoiceIdentity[]) {
       const written = { ...selection, ...selectionFor(voice) };
       const read = selectedVoice(written, { ...context, locale: "zh-CN" });
@@ -266,7 +264,6 @@ describe("expectedVoice / voiceMismatch", () => {
     const voices: VoiceIdentity[] = [
       { kind: "clone", profileId: "p" },
       { kind: "cloneDraft" },
-      { kind: "fineTuned", modelSha256: "m" },
       { kind: "http", providerId: "h" },
     ];
     for (const voice of voices)
@@ -395,26 +392,19 @@ describe("createVoiceLookup.label", () => {
     expect(lookup.label({ kind: "cloneDraft" })).toBe(
       "voice.voices.label.clone:Draft",
     );
-    expect(lookup.label({ kind: "fineTuned", modelSha256: "ft-sha" })).toBe(
-      "voice.voices.label.fineTuned:Tina FT",
-    );
     expect(lookup.label({ kind: "http", providerId: "h1" })).toBe(
       "voice.voices.label.http:Fish",
     );
     expect(lookup.label({ kind: "clone", profileId: "gone" })).toBe(
       "voice.voices.label.removed:",
     );
-    expect(lookup.label({ kind: "fineTuned", modelSha256: "old" })).toBe(
-      "voice.voices.label.removed:",
-    );
   });
 });
 
 describe("selectableVoices", () => {
-  it("lists the preset, own clones (not the preset's), a draft, fine-tuned and HTTP", () => {
+  it("lists the preset, own clones (not the preset's), a draft and HTTP", () => {
     const options = selectableVoices({
       catalog,
-      fineTuned: { kind: "missing", voice: fineTuned },
       cloneDraft: {
         name: "Draft",
         referenceWavPath: "r.wav",
@@ -426,13 +416,11 @@ describe("selectableVoices", () => {
       "preset",
       "clone:p_user",
       "cloneDraft",
-      "fineTuned",
       "http:h1",
     ]);
     expect(
       selectableVoices({
         catalog,
-        fineTuned: { kind: "notConfigured" },
         cloneDraft: null,
         locale: "zh-CN",
       }).map((option) => option.key),

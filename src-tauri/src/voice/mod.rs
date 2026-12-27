@@ -3,15 +3,17 @@
 //! (`playback`, `phrases`, `generation`, `model_lifecycle`, `operation`).
 
 pub mod audio;
+mod audio_policy;
 pub mod bptimer;
 pub mod catalog;
 pub mod commands;
 pub mod error;
-pub mod finetuned;
 pub mod generation;
 pub mod generator;
 pub mod http_tts;
 pub mod import;
+mod loudness;
+mod mix;
 pub mod model_lifecycle;
 pub mod model_manager;
 pub mod models;
@@ -21,10 +23,13 @@ pub mod phrases;
 mod playback;
 pub mod player;
 pub mod presets;
+mod profile_cache;
 pub mod prompts;
 pub mod service;
+mod session;
 #[cfg(test)]
 mod test_support;
+mod true_peak;
 pub mod types;
 
 use std::sync::atomic::{AtomicU64, Ordering};

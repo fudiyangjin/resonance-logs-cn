@@ -1,0 +1,137 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "../../../../src/sampling_defaults.h"
+
+// One Qwen3-TTS Predictor head. No subgroup-size or floating-point atomic
+// requirements. The host supplies one independent draw per head of the frame.
+layout(local_size_x = 128) in;
+layout(binding = 0) readonly buffer Logits { float logits[]; };
+layout(binding = 1) readonly buffer Draws  { float draws[]; };
+layout(binding = 2) writeonly buffer Result { int token; int error; };
+layout(push_constant) uniform Params { uint logits_offset; uint draw_index; } p;
+
+// Pad each group of 16 consecutive tokens to avoid shared-memory bank
+// conflicts. After finding the threshold the same storage holds weights.
+shared uint values[128 * 17];
+shared uint bins[256];
+shared uint groups[16];
+shared uint cutoff;
+shared uint remaining;
+shared uint maximum;
+shared uint invalid;
+shared float tree[256];
+
+// Sortable IEEE-754 key. Both signed zeros must compare equal at the cutoff.
+uint key_of(float x) {
+    uint bits = floatBitsToUint(x);
+    if (bits == 0x80000000u) bits = 0u;
+    return (bits & 0x80000000u) != 0u ? ~bits : bits ^ 0x80000000u;
+}
+
+float value_of(uint key) {
+    return uintBitsToFloat((key & 0x80000000u) != 0u ? key ^ 0x80000000u : ~key);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    float draw = draws[p.draw_index];
+    if (lane == 0u) {
+        cutoff = 0u;
+        remaining = uint(QWEN3_TTS_TOP_K);
+        maximum = 0u;
+        invalid = (draw >= 0.0 && draw < 1.0) ? 0u : 1u;
+    }
+    barrier();
+
+    uint local_max = 0u;
+    for (uint i = lane; i < 2048u; i += 128u) {
+        float x = logits[p.logits_offset + i];
+        if (isnan(x) || isinf(x)) atomicOr(invalid, 1u);
+        uint key = key_of(x);
+        values[i + i / 16u] = key;
+        local_max = max(local_max, key);
+    }
+    atomicMax(maximum, local_max);
+    barrier();
+    if (invalid != 0u) {
+        if (lane == 0u) {
+            token = 0;
+            error = 1;
+        }
+        return;
+    }
+
+    // Select the Kth largest score by radix. Every token tied at the
+    // cutoff participates even when the entire row is tied.
+    uint mask = 0u;
+    uint base = lane * 17u;
+    for (int shift = 24; shift >= 0; shift -= 8) {
+        bins[lane] = 0u;
+        bins[lane + 128u] = 0u;
+        barrier();
+        for (uint j = 0u; j < 16u; ++j) {
+            uint key = values[base + j];
+            if ((key & mask) == cutoff) atomicAdd(bins[(key >> shift) & 255u], 1u);
+        }
+        barrier();
+        if (lane < 16u) {
+            uint count = 0u;
+            for (uint j = 0u; j < 16u; ++j) count += bins[16u * lane + j];
+            groups[lane] = count;
+        }
+        barrier();
+        if (lane == 0u) {
+            int group = 15;
+            while (group > 0 && remaining > groups[group]) remaining -= groups[group--];
+            int bucket = group * 16 + 15;
+            while (bucket > group * 16 && remaining > bins[bucket]) remaining -= bins[bucket--];
+            cutoff |= uint(bucket) << shift;
+        }
+        mask |= 255u << shift;
+        barrier();
+    }
+
+    // Preserve token order. A balanced sum over contiguous spans also gives
+    // a binary search tree for the inverse CDF without a second GPU dispatch.
+    float best = value_of(maximum);
+    float mass = 0.0;
+    for (uint j = 0u; j < 16u; ++j) {
+        uint key = values[base + j];
+        float weight = key < cutoff ? 0.0 : exp((value_of(key) - best) / QWEN3_TTS_TEMPERATURE);
+        values[base + j] = floatBitsToUint(weight);
+        mass += weight;
+    }
+    tree[128u + lane] = mass;
+    barrier();
+    for (uint stride = 64u; stride > 0u; stride >>= 1u) {
+        if (lane < stride) {
+            uint i = stride + lane;
+            tree[i] = tree[2u * i] + tree[2u * i + 1u];
+        }
+        barrier();
+    }
+    if (lane == 0u) {
+        float target = draw * tree[1];
+        uint node = 1u;
+        while (node < 128u) {
+            node *= 2u;
+            if (target >= tree[node] && tree[node + 1u] > 0.0) {
+                target -= tree[node];
+                ++node;
+            }
+        }
+        uint block = node - 128u;
+        int chosen = -1;
+        for (uint j = 0u; j < 16u; ++j) {
+            float w = uintBitsToFloat(values[17u * block + j]);
+            if (w <= 0.0) continue;
+            // If the product rounded up to the total, take the last nonzero
+            // weight instead of selecting a masked or out-of-range token.
+            chosen = int(16u * block + j);
+            if (target < w) break;
+            target -= w;
+        }
+        token = max(chosen, 0);
+        error = chosen < 0 ? 1 : 0;
+    }
+}

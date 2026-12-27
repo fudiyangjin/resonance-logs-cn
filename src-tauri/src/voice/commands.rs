@@ -13,11 +13,10 @@ use super::http_tts::{
 };
 use super::model_manager::ModelDownloadSource;
 use super::models::{
-    FineTunedVoiceMeta, ModelState, VoiceGenerationBackend, VoiceLanguage, VoicePhraseMeta,
-    VoiceStatus,
+    ModelState, VoiceGenerationBackend, VoiceLanguage, VoiceModelSize, VoicePhraseMeta, VoiceStatus,
 };
 use super::presets::VoicePresetLocale;
-use super::types::{AssetId, HttpProviderId, ModelVersion, PhraseId, ProfileId};
+use super::types::{AssetId, HttpProviderId, PhraseId, ProfileId};
 use super::{
     GenerateItemRequest, GenerateRequest, GenerationSummary, ImportTarget, ProfileSelection,
     ProfileSelectionNew, VoiceService, VoiceSourceSelection,
@@ -59,12 +58,18 @@ pub enum VoiceSourceSelectionDto {
         #[specta(rename = "profileId")]
         profile_id: String,
     },
+    CloneRefresh {
+        #[specta(rename = "profileId")]
+        profile_id: String,
+        #[specta(rename = "referenceWavPath")]
+        reference_wav_path: String,
+        #[serde(default)]
+        #[specta(rename = "keepReference")]
+        keep_reference: bool,
+    },
     /// Auto-selects the bundled reference voice for a UI locale, extracting
     /// (and thereafter reusing) a clone profile from it on demand.
-    Preset {
-        locale: VoicePresetLocale,
-    },
-    FineTuned,
+    Preset { locale: VoicePresetLocale },
     /// A configured HTTP TTS provider; needs no local model.
     Http {
         #[specta(rename = "providerId")]
@@ -79,6 +84,9 @@ pub struct VoiceGenerateRequestDto {
     pub phrase_ids: Vec<String>,
     #[serde(default)]
     pub backend_preference: VoiceGenerationBackend,
+    #[serde(default)]
+    #[specta(optional)]
+    pub expected_model_sha256: Option<String>,
 }
 
 /// Local sources run the blocking sidecar pipeline; HTTP providers run the
@@ -115,8 +123,16 @@ fn to_generation_job(dto: VoiceGenerateRequestDto) -> CommandResult<GenerationJo
                 profile_id: ProfileId::parse(profile_id).map_err(VoiceCommandError::from)?,
             })
         }
+        VoiceSourceSelectionDto::CloneRefresh {
+            profile_id,
+            reference_wav_path,
+            keep_reference,
+        } => VoiceSourceSelection::Clone(ProfileSelection::Refresh {
+            profile_id: ProfileId::parse(profile_id).map_err(VoiceCommandError::from)?,
+            reference_wav_path,
+            keep_reference,
+        }),
         VoiceSourceSelectionDto::Preset { locale } => VoiceSourceSelection::Preset(locale),
-        VoiceSourceSelectionDto::FineTuned => VoiceSourceSelection::FineTuned,
         VoiceSourceSelectionDto::Http { provider_id } => {
             return Ok(GenerationJob::Http(HttpGenerateRequest {
                 provider_id: HttpProviderId::parse(provider_id).map_err(VoiceCommandError::from)?,
@@ -128,6 +144,7 @@ fn to_generation_job(dto: VoiceGenerateRequestDto) -> CommandResult<GenerationJo
         source,
         items,
         backend_preference: dto.backend_preference,
+        expected_model_sha256: dto.expected_model_sha256,
     }))
 }
 
@@ -144,10 +161,11 @@ pub async fn voice_get_status(
 #[specta::specta]
 pub async fn voice_install_model(
     voice: State<'_, VoiceService>,
+    size: VoiceModelSize,
     source: ModelDownloadSource,
 ) -> CommandResult<()> {
     voice
-        .install_official_model(source)
+        .install_official_model(size, source)
         .await
         .map_err(VoiceCommandError::from)
 }
@@ -162,90 +180,48 @@ pub fn voice_cancel_model_download(voice: State<'_, VoiceService>) {
 #[specta::specta]
 pub async fn voice_manual_import_model(
     voice: State<'_, VoiceService>,
+    size: VoiceModelSize,
     model_version: String,
     source_files: Vec<String>,
 ) -> CommandResult<()> {
-    let model_version = ModelVersion::parse(model_version).map_err(VoiceCommandError::from)?;
+    let model_version = super::model_manager::import_version(size, &model_version)
+        .map_err(VoiceCommandError::from)?;
     let source_files = source_files.into_iter().map(PathBuf::from).collect();
     let service = voice.inner().clone();
     run_blocking_voice_operation("model import", move || {
-        service.manual_import_model(model_version, source_files)
+        service.manual_import_model(size, model_version, source_files)
     })
     .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn voice_select_model(
+    voice: State<'_, VoiceService>,
+    size: VoiceModelSize,
+) -> CommandResult<()> {
+    let service = voice.inner().clone();
+    run_blocking_voice_operation("model selection", move || service.select_model(size)).await
 }
 
 #[tauri::command]
 #[specta::specta]
 pub async fn voice_remove_model(
     voice: State<'_, VoiceService>,
-    model_version: String,
+    size: VoiceModelSize,
 ) -> CommandResult<()> {
-    let model_version = ModelVersion::parse(model_version).map_err(VoiceCommandError::from)?;
     let service = voice.inner().clone();
-    run_blocking_voice_operation("model removal", move || service.remove_model(model_version)).await
+    run_blocking_voice_operation("model removal", move || service.remove_model(size)).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn voice_verify_model(voice: State<'_, VoiceService>) -> CommandResult<ModelState> {
-    let service = voice.inner().clone();
-    run_blocking_voice_operation("model verification", move || service.verify_model()).await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn voice_inspect_finetuned_package(
+pub async fn voice_verify_model(
     voice: State<'_, VoiceService>,
-    package_path: String,
-) -> CommandResult<FineTunedVoiceMeta> {
+    size: VoiceModelSize,
+) -> CommandResult<ModelState> {
     let service = voice.inner().clone();
-    run_blocking_voice_operation("fine-tuned package inspection", move || {
-        service.inspect_fine_tuned_package(PathBuf::from(package_path).as_path())
-    })
-    .await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn voice_set_finetuned_voice(
-    voice: State<'_, VoiceService>,
-    package_path: String,
-    expected_sha256: String,
-    replace_existing: bool,
-) -> CommandResult<FineTunedVoiceMeta> {
-    let service = voice.inner().clone();
-    run_blocking_voice_operation("fine-tuned voice setup", move || {
-        service.set_fine_tuned_voice(
-            PathBuf::from(package_path).as_path(),
-            &expected_sha256,
-            replace_existing,
-        )
-    })
-    .await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn voice_relink_finetuned_voice(
-    voice: State<'_, VoiceService>,
-    package_path: String,
-    expected_sha256: String,
-) -> CommandResult<FineTunedVoiceMeta> {
-    let service = voice.inner().clone();
-    run_blocking_voice_operation("fine-tuned voice relink", move || {
-        service.relink_fine_tuned_voice(PathBuf::from(package_path).as_path(), &expected_sha256)
-    })
-    .await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn voice_remove_finetuned_voice(voice: State<'_, VoiceService>) -> CommandResult<()> {
-    let service = voice.inner().clone();
-    run_blocking_voice_operation("fine-tuned voice removal", move || {
-        service.remove_fine_tuned_voice()
-    })
-    .await
+    run_blocking_voice_operation("model verification", move || service.verify_model(size)).await
 }
 
 #[tauri::command]

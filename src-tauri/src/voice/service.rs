@@ -8,18 +8,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
-use log::warn;
 use parking_lot::Mutex;
 use tauri::{AppHandle, Manager};
 use tokio_util::sync::CancellationToken;
 
 use super::error::{VoiceError, VoiceResult};
 use super::generation::recommended_backend;
-use super::generator::SidecarRunner;
 use super::model_manager::{ModelDownloader, ModelStore};
 use super::models::{
-    EngineBackend, EngineState, FineTunedVoiceState, ModelState, VoiceBackendInventory,
-    VoiceBackendStatus, VoiceQueuePolicy, VoiceStatus,
+    EngineBackend, EngineState, ModelState, VoiceBackendInventory, VoiceBackendStatus,
+    VoiceModelSize, VoiceModelStatus, VoiceQueuePolicy, VoiceStatus,
 };
 use super::now_ms;
 use super::operation::{
@@ -27,7 +25,8 @@ use super::operation::{
 };
 use super::phrases::{reconcile_single_asset_per_phrase, remove_asset_files_best_effort};
 use super::player::{PlaybackSink, PlayerHandle};
-use super::{catalog, finetuned, generator, http_tts, model_manager, models, phrase_name, prompts};
+use super::session::SessionRunner;
+use super::{catalog, generator, http_tts, model_manager, models, phrase_name, prompts};
 
 pub(super) struct VoiceServiceInner {
     pub(super) app_handle: AppHandle,
@@ -43,15 +42,13 @@ pub(super) struct VoiceServiceInner {
     /// local/LAN endpoints.
     pub(super) tts_http_client: reqwest::Client,
     pub(super) bptimer: super::bptimer::Client,
-    pub(super) sidecar_runner: Arc<dyn SidecarRunner>,
+    pub(super) session: SessionRunner,
     pub(super) model_downloader: Arc<dyn ModelDownloader>,
     pub(super) model_store: Arc<dyn ModelStore>,
     pub(super) operation: VoiceOperationCoordinator,
-    pub(super) model_validation: Mutex<ModelValidationCache>,
-    pub(super) fine_tuned_validation: Mutex<finetuned::FineTunedValidationCache>,
+    pub(super) model_validation: [Mutex<ModelValidationCache>; 2],
     pub(super) engine_probe_cache: Mutex<EngineProbeCache>,
     pub(super) generation_cancel: Mutex<CancellationToken>,
-    pub(super) generation_pid: Arc<Mutex<Option<u32>>>,
     pub(super) download_cancel: Mutex<CancellationToken>,
 }
 
@@ -192,15 +189,13 @@ impl VoiceService {
                     credentials,
                     crate::bptimer::Endpoints::from_env(),
                 )?,
-                sidecar_runner: Arc::new(generator::ProcessSidecarRunner),
+                session: SessionRunner::default(),
                 model_downloader: Arc::new(model_manager::SignedHttpModelDownloader),
                 model_store: Arc::new(model_manager::FileModelStore),
                 operation: VoiceOperationCoordinator::default(),
-                model_validation: Mutex::new(ModelValidationCache::default()),
-                fine_tuned_validation: Mutex::new(finetuned::FineTunedValidationCache::default()),
+                model_validation: Default::default(),
                 engine_probe_cache: Mutex::new(EngineProbeCache::default()),
                 generation_cancel: Mutex::new(CancellationToken::new()),
-                generation_pid: Arc::new(Mutex::new(None)),
                 download_cancel: Mutex::new(CancellationToken::new()),
             }),
         })
@@ -235,13 +230,14 @@ impl VoiceService {
 
     pub fn shutdown(&self) {
         self.cancel_generation();
+        self.inner.session.shutdown();
         self.cancel_model_download();
         self.inner.player.stop_all();
         self.inner.player.shutdown();
     }
 
     pub(super) fn probe_backend_state(&self, backend: EngineBackend, path: &Path) -> EngineState {
-        match self.inner.sidecar_runner.probe(path) {
+        match generator::probe_sidecar(path) {
             Ok(probe)
                 if probe.variant == backend.as_str()
                     && probe.compiled_backends.contains(&backend)
@@ -346,59 +342,91 @@ impl VoiceService {
         inventory
     }
 
-    /// Runs one no-op probe pass in the background to warm the probe cache
-    /// (see `EngineProbeCache`) before the user opens the voice page, so the
-    /// first `voice_get_status` call there is instant instead of paying for
-    /// two sidecar `--probe` spawns.
-    pub async fn warm_up_backend_probes(&self) {
-        let service = self.clone();
-        if let Err(error) =
-            tauri::async_runtime::spawn_blocking(move || service.backend_inventory(false)).await
-        {
-            warn!(target: "app::voice", "backend probe warm-up task failed: {error}");
-        }
-    }
-
     pub async fn status(&self, force_refresh: bool) -> VoiceStatus {
         let mut catalog = self.accessible_catalog();
         hide_missing_audio(&mut catalog, &self.inner.missing_audio);
         let operation = self.inner.operation.state();
         let generation = operation.generation_state();
-        let model_version = catalog.installed_model_version.clone();
+        let selected_model = catalog.selected_model;
+        let installed = catalog.installed_models.clone();
         let inventory_service = self.clone();
         let service = self.clone();
-        let cached_model = self.inner.model_validation.lock().state.clone();
         let skip_model_files = operation_mutates_model(&operation);
 
         let engine_task = tauri::async_runtime::spawn_blocking(move || {
             inventory_service.backend_inventory(force_refresh)
         });
         let model_task = tauri::async_runtime::spawn_blocking(move || {
-            if skip_model_files {
-                cached_model
-            } else if let Some(version) = model_version {
-                service.validate_model_cached(&version, false).0
-            } else {
-                service.inner.model_validation.lock().clear();
-                ModelState::NotInstalled
-            }
-        });
-        let fine_tuned = catalog.fine_tuned_voice.clone();
-        let fine_tuned_service = self.clone();
-        let fine_tuned_task = tauri::async_runtime::spawn_blocking(move || {
-            fine_tuned
-                .as_ref()
-                .map_or(FineTunedVoiceState::NotConfigured, |voice| {
-                    let state_dir = catalog::fine_tuned_dir(&fine_tuned_service.inner.voice_root);
-                    fine_tuned_service
-                        .inner
-                        .fine_tuned_validation
-                        .lock()
-                        .inspect(voice, &state_dir)
+            VoiceModelSize::ALL
+                .into_iter()
+                .map(|size| {
+                    let entry = installed.iter().find(|entry| entry.size == size);
+                    let (state, hash) = match entry {
+                        None => (ModelState::NotInstalled, None),
+                        Some(entry) if skip_model_files => {
+                            let state = service.inner.model_validation[size as usize]
+                                .lock()
+                                .state
+                                .clone();
+                            (state, entry.sha256.clone())
+                        }
+                        Some(entry) => {
+                            let (state, validated) = service.validate_model_cached(entry, false);
+                            let hash = validated.and_then(|snapshot| {
+                                snapshot.receipt.primary_model_sha256().map(str::to_owned)
+                            });
+                            (state, hash)
+                        }
+                    };
+                    let row = VoiceModelStatus {
+                        size,
+                        state,
+                        download_available: model_manager::download_available(size),
+                    };
+                    (row, hash)
                 })
+                .collect::<Vec<_>>()
         });
-        let (engine, model, fine_tuned_voice) =
-            tokio::join!(engine_task, model_task, fine_tuned_task);
+        let voice_root = self.inner.voice_root.clone();
+        let mut profiles = std::mem::take(&mut catalog.profiles);
+        let profile_task = tauri::async_runtime::spawn_blocking(move || {
+            super::profile_cache::annotate(&voice_root, &mut profiles);
+            profiles
+        });
+        let (engine, rows, profiles) = tokio::join!(engine_task, model_task, profile_task);
+        catalog.profiles = profiles.unwrap_or_else(|_| self.accessible_catalog().profiles);
+        let rows = rows.unwrap_or_else(|error| {
+            VoiceModelSize::ALL
+                .into_iter()
+                .map(|size| {
+                    (
+                        VoiceModelStatus {
+                            size,
+                            state: ModelState::Corrupt {
+                                version: "unknown".into(),
+                                reason: format!("model verification task failed: {error}"),
+                            },
+                            download_available: model_manager::download_available(size),
+                        },
+                        None,
+                    )
+                })
+                .collect()
+        });
+        let mut models = Vec::with_capacity(rows.len());
+        for (row, hash) in rows {
+            if matches!(row.state, ModelState::Ready { .. })
+                && let Some(entry) = catalog
+                    .installed_models
+                    .iter_mut()
+                    .find(|entry| entry.size == row.size)
+            {
+                entry.sha256 = hash;
+            }
+            models.push(row);
+        }
+        catalog.refresh_selected_model();
+        let model = models[selected_model as usize].state.clone();
         let backends = engine.unwrap_or_default();
         let engine = match backends.recommended {
             EngineBackend::Cpu => backends.cpu.engine.clone(),
@@ -410,11 +438,9 @@ impl VoiceService {
             generation,
             engine,
             backends,
-            model: model.unwrap_or_else(|error| ModelState::Corrupt {
-                version: "unknown".to_string(),
-                reason: format!("model verification task failed: {error}"),
-            }),
-            fine_tuned_voice: fine_tuned_voice.unwrap_or_default(),
+            model,
+            models,
+            selected_model,
         }
     }
 }

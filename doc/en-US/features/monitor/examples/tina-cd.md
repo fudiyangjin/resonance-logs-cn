@@ -29,7 +29,7 @@ In the same place, click **{{ui:buffSettings.alertAdd}}** under **{{ui:buffSetti
 
 ![Buff voice announcement settings](../../../../shared/img/voice/voice_1.png)
 
-Sample generated with a fine-tuned Japanese voice:
+Sample announcement in Japanese
 
 <audio controls src="../../../../shared/audio/voice/ja_01_tina_cd.wav"></audio>
 

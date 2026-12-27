@@ -5,8 +5,13 @@
 // buildable with older toolchains targeted by the static Windows build.
 
 #include <string>
+#include <cstdio>
 
 namespace qwen3_tts {
+
+FILE * open_file(const std::string & path, const char * mode);
+
+void remove_staging_file(const std::string & path);
 
 // Atomically (best-effort) replaces `final_path` with `tmp_path`'s
 // contents. On success `tmp_path` no longer exists. Returns false and

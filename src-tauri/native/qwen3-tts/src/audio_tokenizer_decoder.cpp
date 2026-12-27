@@ -1,8 +1,10 @@
 #include "audio_tokenizer_decoder.h"
+#include "inference_math.h"
 #include "gguf_loader.h"
 #include "ggml-cpu.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <algorithm>
 #include <numeric>
@@ -10,6 +12,17 @@
 #define QWEN3_TTS_DEC_MAX_NODES 32768
 
 namespace qwen3_tts {
+
+static bool decoder_option(const char * name, bool default_value = false) {
+    const char * value = std::getenv(name);
+    return value ? std::strcmp(value, "1") == 0 : default_value;
+}
+
+static bool deconv_weight(const std::string & name) {
+    return name == "tok_dec.upsample.0.conv.weight" || name == "tok_dec.upsample.1.conv.weight" ||
+           name == "tok_dec.dec.1.conv_t.weight" || name == "tok_dec.dec.2.conv_t.weight" ||
+           name == "tok_dec.dec.3.conv_t.weight" || name == "tok_dec.dec.4.conv_t.weight";
+}
 
 AudioTokenizerDecoder::AudioTokenizerDecoder() = default;
 
@@ -34,7 +47,6 @@ void AudioTokenizerDecoder::unload_model() {
     }
 
     state_.compute_meta.clear();
-    codes_buf_.clear();
 }
 
 void AudioTokenizerDecoder::normalize_codebooks() {
@@ -124,27 +136,41 @@ bool AudioTokenizerDecoder::load_model(const std::string & model_path) {
     
     struct gguf_context * gguf_ctx = loader.get_ctx();
     struct ggml_context * meta_ctx = loader.get_meta_ctx();
+    // GGML Vulkan's conv_transpose_1d kernel requires two F32 inputs.
+    const bool f32_deconv = configured_backend_kind() == BackendKind::Vulkan &&
+                            decoder_option("QWEN3_TTS_F32_DECONV", true);
     
     for (int64_t i = 0; i < n_tensors; ++i) {
         const char * name = loader.get_tensor_name(i);
         if (!name || strncmp(name, "tok_dec.", 8) != 0) {
             continue;
         }
-        
 
-        
         struct ggml_tensor * meta_tensor = ggml_get_tensor(meta_ctx, name);
         if (!meta_tensor) {
             continue;
         }
         
-        struct ggml_tensor * tensor = ggml_dup_tensor(model_.ctx, meta_tensor);
+        const std::string sname(name);
+        // Store per-channel Snake parameters directly as [1,C]. No reshape
+        // or repeat nodes can interrupt the Vulkan mul/sin/sqr/mul/add fusion.
+        const bool snake = sname.find(".alpha") != std::string::npos ||
+                           sname.find(".beta") != std::string::npos;
+        if (snake && (meta_tensor->type != GGML_TYPE_F32 || !ggml_is_vector(meta_tensor))) {
+            error_msg_ = "Invalid Snake parameter: " + sname;
+            return false;
+        }
+        ggml_tensor * tensor;
+        if (snake) {
+            tensor = ggml_new_tensor_2d(model_.ctx, GGML_TYPE_F32, 1, meta_tensor->ne[0]);
+        } else if (f32_deconv && meta_tensor->type == GGML_TYPE_F16 && deconv_weight(sname)) {
+            tensor = ggml_new_tensor(model_.ctx, GGML_TYPE_F32, GGML_MAX_DIMS, meta_tensor->ne);
+        } else {
+            tensor = ggml_dup_tensor(model_.ctx, meta_tensor);
+        }
         ggml_set_name(tensor, name);
-        
-        model_.tensors[name] = tensor;
-        
-        std::string sname(name);
-        
+        model_.tensors[sname] = tensor;
+
         if (sname == "tok_dec.vq_first.input_proj.weight") model_.vq_first_input_proj = tensor;
         else if (sname == "tok_dec.vq_first.output_proj.weight") model_.vq_first_output_proj = tensor;
         else if (sname == "tok_dec.vq_first.0.codebook") model_.vq_first_codebook = tensor;
@@ -164,29 +190,11 @@ bool AudioTokenizerDecoder::load_model(const std::string & model_path) {
         else if (sname == "tok_dec.dec.5.snake.beta") model_.dec5_snake_beta = tensor;
         else if (sname == "tok_dec.dec.6.conv.weight") model_.dec6_conv_w = tensor;
         else if (sname == "tok_dec.dec.6.conv.bias") model_.dec6_conv_b = tensor;
-        else if (sname.find("pre_tfm.blk.") != std::string::npos) {
-            int blk_idx;
-            if (sscanf(name, "tok_dec.pre_tfm.blk.%d.", &blk_idx) == 1 && blk_idx >= 0 && blk_idx < 8) {
-                if (sname.find(".attn_v.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_v_w = tensor;
-                else if (sname.find(".ffn_gate.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].ffn_gate_w = tensor;
-                else if (sname.find(".attn_norm.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_norm_w = tensor;
-                else if (sname.find(".attn_q.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_q_w = tensor;
-                else if (sname.find(".attn_k.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_k_w = tensor;
-                else if (sname.find(".attn_output.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_output_w = tensor;
-                else if (sname.find(".attn_scale") != std::string::npos) model_.pre_tfm_layers[blk_idx].attn_scale = tensor;
-                else if (sname.find(".ffn_norm.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].ffn_norm_w = tensor;
-                else if (sname.find(".ffn_up.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].ffn_up_w = tensor;
-                else if (sname.find(".ffn_down.weight") != std::string::npos) model_.pre_tfm_layers[blk_idx].ffn_down_w = tensor;
-                else if (sname.find(".ffn_scale") != std::string::npos) model_.pre_tfm_layers[blk_idx].ffn_scale = tensor;
-            }
-        }
         else {
             int blk_idx, res_idx, cb_idx, n = 0;
             char suffix[64];
             size_t name_len = strlen(name);
-            
 
-            
             #define MATCH1(fmt, var) (sscanf(name, fmt "%n", &var, &n) == 1 && (size_t)n == name_len)
             #define MATCH2(fmt, v1, v2) (sscanf(name, fmt "%n", &v1, &v2, &n) == 2 && (size_t)n == name_len)
             #define MATCH1S(fmt, var, suf) (sscanf(name, fmt, &var, suf) == 2)
@@ -325,9 +333,29 @@ bool AudioTokenizerDecoder::load_model(const std::string & model_path) {
         }
     }
     
+    if (model_.config.sample_rate != 24000 || model_.config.n_codebooks != 16 ||
+        !model_.vq_first_codebook || !model_.vq_first_output_proj || !model_.vq_rest_output_proj ||
+        !model_.pre_conv_w || !model_.pre_tfm_input_proj_w || !model_.pre_tfm_output_proj_w ||
+        !model_.pre_tfm_norm_w || !model_.dec0_conv_w || !model_.dec6_conv_w) {
+        error_msg_ = "Unsupported or incomplete 12 Hz decoder";
+        return false;
+    }
+    for (auto * book : model_.vq_rest_codebook) {
+        if (!book) {
+            error_msg_ = "Missing residual codebook";
+            return false;
+        }
+    }
+    for (const auto & layer : model_.pre_tfm_layers) {
+        if (!layer.attn_norm_w || !layer.attn_q_w || !layer.attn_k_w || !layer.attn_v_w ||
+            !layer.attn_output_w || !layer.ffn_norm_w || !layer.ffn_gate_w ||
+            !layer.ffn_up_w || !layer.ffn_down_w || !layer.attn_scale || !layer.ffn_scale) {
+            error_msg_ = "Incomplete decoder transformer layer";
+            return false;
+        }
+    }
     if (!load_tensor_data_from_file(model_path, gguf_ctx, model_.ctx,
-                                     model_.tensors, model_.buffer, error_msg_,
-                                     GGML_BACKEND_DEVICE_TYPE_IGPU)) {
+                                     model_.tensors, model_.buffer, error_msg_)) {
         return false;
     }
     
@@ -338,6 +366,17 @@ bool AudioTokenizerDecoder::load_model(const std::string & model_path) {
     }
     
     normalize_codebooks();
+    // GGUF stores log(alpha) and log(beta). Exponentiate once in the
+    // private weights buffer, never in the source file or per utterance.
+    std::vector<float> scales;
+    for (const auto & [name, tensor] : model_.tensors) {
+        const bool beta = name.find(".beta") != std::string::npos;
+        if (!beta && name.find(".alpha") == std::string::npos) continue;
+        scales.resize(ggml_nelements(tensor));
+        ggml_backend_tensor_get(tensor, scales.data(), 0, ggml_nbytes(tensor));
+        for (float & v : scales) v = std::exp(beta ? -v : v);
+        ggml_backend_tensor_set(tensor, scales.data(), 0, ggml_nbytes(tensor));
+    }
     
     state_.backend = init_preferred_backend("AudioTokenizerDecoder", &error_msg_);
     if (!state_.backend) {
@@ -377,29 +416,9 @@ struct ggml_tensor * AudioTokenizerDecoder::apply_snake(struct ggml_context * ct
                                                          struct ggml_tensor * x,
                                                          struct ggml_tensor * alpha,
                                                          struct ggml_tensor * beta) {
-    int64_t seq_len = x->ne[0];
-    int64_t channels = x->ne[1];
-    int64_t batch = x->ne[2];
-    
-    struct ggml_tensor * alpha_exp = ggml_exp(ctx, alpha);
-    
-    struct ggml_tensor * alpha_3d = ggml_reshape_3d(ctx, alpha_exp, 1, channels, 1);
-    struct ggml_tensor * alpha_broad = ggml_repeat(ctx, alpha_3d, 
-                                                    ggml_new_tensor_3d(ctx, GGML_TYPE_F32, seq_len, channels, batch));
-    
-    struct ggml_tensor * ax = ggml_mul(ctx, x, alpha_broad);
-    struct ggml_tensor * sin_ax = ggml_sin(ctx, ax);
-    struct ggml_tensor * sin_sq = ggml_sqr(ctx, sin_ax);
-    
-    struct ggml_tensor * neg_beta = ggml_scale(ctx, beta, -1.0f);
-    struct ggml_tensor * inv_beta_exp = ggml_exp(ctx, neg_beta);
-    struct ggml_tensor * inv_beta_3d = ggml_reshape_3d(ctx, inv_beta_exp, 1, channels, 1);
-    struct ggml_tensor * inv_beta = ggml_repeat(ctx, inv_beta_3d, 
-                                                 ggml_new_tensor_3d(ctx, GGML_TYPE_F32, seq_len, channels, batch));
-    
-    struct ggml_tensor * scaled_sin = ggml_mul(ctx, sin_sq, inv_beta);
-    
-    return ggml_add(ctx, x, scaled_sin);
+    auto * ax = ggml_mul(ctx, x, alpha);
+    auto * sin_sq = ggml_sqr(ctx, ggml_sin(ctx, ax));
+    return ggml_add(ctx, x, ggml_mul(ctx, sin_sq, beta));
 }
 
 struct ggml_tensor * AudioTokenizerDecoder::apply_rms_norm(struct ggml_context * ctx,
@@ -414,17 +433,12 @@ struct ggml_tensor * AudioTokenizerDecoder::apply_pre_tfm_layer(struct ggml_cont
                                                                  struct ggml_tensor * x,
                                                                  const pre_tfm_layer & layer,
                                                                  int32_t n_frames,
-                                                                 struct ggml_tensor * positions) {
+                                                                 struct ggml_tensor * positions,
+                                                                 struct ggml_tensor * mask) {
     const auto & cfg = model_.config;
     const int n_heads = cfg.n_heads;
     const int qkv_dim = cfg.latent_dim;
     const int head_dim = qkv_dim / n_heads;
-    
-    if (!layer.attn_norm_w || !layer.attn_q_w || !layer.attn_k_w || !layer.attn_v_w ||
-        !layer.attn_output_w || !layer.ffn_norm_w || !layer.ffn_gate_w || 
-        !layer.ffn_up_w || !layer.ffn_down_w) {
-        return x;
-    }
     
     struct ggml_tensor * residual = x;
     
@@ -452,8 +466,7 @@ struct ggml_tensor * AudioTokenizerDecoder::apply_pre_tfm_layer(struct ggml_cont
     
     struct ggml_tensor * KQ = ggml_mul_mat(ctx, K, Q);
     KQ = ggml_scale(ctx, KQ, 1.0f / sqrtf((float)head_dim));
-    // Apply causal mask (each position can only attend to itself and previous positions)
-    KQ = ggml_diag_mask_inf(ctx, KQ, 0);
+    KQ = mask ? ggml_add(ctx, KQ, mask) : ggml_diag_mask_inf(ctx, KQ, 0);
     KQ = ggml_soft_max(ctx, KQ);
     
     V = ggml_cont(ctx, ggml_transpose(ctx, V));
@@ -542,8 +555,7 @@ struct ggml_tensor * AudioTokenizerDecoder::apply_upsample_block(struct ggml_con
     
      if (block.gamma) {
          struct ggml_tensor * gamma_3d = ggml_reshape_3d(ctx, block.gamma, 1, channels, 1);
-         x = ggml_mul(ctx, x, ggml_repeat(ctx, gamma_3d, 
-                                           ggml_new_tensor_3d(ctx, GGML_TYPE_F32, new_seq_len, channels, 1)));
+         x = ggml_mul(ctx, x, gamma_3d);
      }
     
     return ggml_add(ctx, residual, x);
@@ -599,14 +611,9 @@ struct ggml_tensor * AudioTokenizerDecoder::apply_decoder_block(struct ggml_cont
      int64_t new_seq_len = x_2d->ne[0];
      x = ggml_reshape_3d(ctx, x_2d, new_seq_len, out_channels, 1);
      
-     // Python CausalTransConvNet: left_pad = right_pad = kernel_size - stride
-     int pad = kernel_size - upsample_rate;
-     int left_pad = pad;
-     int right_pad = pad;
-     int64_t out_seq_len = new_seq_len - left_pad - right_pad;
-     
-     x = ggml_view_3d(ctx, x, out_seq_len, out_channels, 1,
-                      x->nb[1], x->nb[2], left_pad * x->nb[0]);
+     // Causal transposed convolution discards the overhang only on the right.
+     const int64_t out_seq_len = new_seq_len - (kernel_size - upsample_rate);
+     x = ggml_view_3d(ctx, x, out_seq_len, out_channels, 1, x->nb[1], x->nb[2], 0);
      x = ggml_cont(ctx, x);
      
      if (block.conv_t_b) {
@@ -646,61 +653,21 @@ struct ggml_cgraph * AudioTokenizerDecoder::build_graph(int32_t n_frames) {
         ggml_set_input(cb_codes_tensors[cb]);
     }
     
-    struct ggml_tensor * first_codes = cb_codes_tensors[0];
-    
-     struct ggml_tensor * first_emb = ggml_get_rows(ctx0, model_.vq_first_codebook, first_codes);
-     ggml_set_name(first_emb, "first_emb_raw");
-     
-     struct ggml_tensor * rest_emb[15];
-     for (int cb = 0; cb < 15; ++cb) {
-         struct ggml_tensor * cb_codes = cb_codes_tensors[cb + 1];
-         rest_emb[cb] = ggml_get_rows(ctx0, model_.vq_rest_codebook[cb], cb_codes);
-         
-         if (cb == 0) {
-             ggml_set_name(rest_emb[cb], "rest_cb0_emb_raw");
-         }
-     }
-    
-     struct ggml_tensor * first_emb_2d = ggml_reshape_2d(ctx0, first_emb, cfg.codebook_dim, n_frames);
-     ggml_set_name(first_emb_2d, "first_emb_2d");
-     
-     struct ggml_tensor * first_proj_weight_2d = ggml_reshape_2d(ctx0, model_.vq_first_output_proj, 
-                                                                   cfg.codebook_dim, cfg.hidden_dim);
-     struct ggml_tensor * first_proj_2d = ggml_mul_mat(ctx0, first_proj_weight_2d, first_emb_2d);
-     ggml_set_name(first_proj_2d, "first_proj_2d");
-    
-    struct ggml_tensor * rest_proj_weight_2d = ggml_reshape_2d(ctx0, model_.vq_rest_output_proj,
-                                                                 cfg.codebook_dim, cfg.hidden_dim);
-    
-     struct ggml_tensor * rest_proj_2d = nullptr;
-     for (int cb = 0; cb < 15; ++cb) {
-         struct ggml_tensor * cb_emb_2d = ggml_reshape_2d(ctx0, rest_emb[cb], cfg.codebook_dim, n_frames);
-         
-         if (cb == 0) {
-             ggml_set_name(cb_emb_2d, "rest_cb0_emb_2d");
-         }
-         
-         struct ggml_tensor * cb_proj_2d = ggml_mul_mat(ctx0, rest_proj_weight_2d, cb_emb_2d);
-         
-         if (rest_proj_2d == nullptr) {
-             rest_proj_2d = cb_proj_2d;
-         } else {
-             rest_proj_2d = ggml_add(ctx0, rest_proj_2d, cb_proj_2d);
-         }
-     }
-     ggml_set_name(rest_proj_2d, "rest_proj_2d");
-    
-     struct ggml_tensor * latent_2d = ggml_add(ctx0, first_proj_2d, rest_proj_2d);
-     ggml_set_name(latent_2d, "latent_2d");
-     
-     struct ggml_tensor * latent_t = ggml_transpose(ctx0, latent_2d);
-     ggml_set_name(latent_t, "latent_t");
-     
-     struct ggml_tensor * latent_cont = ggml_cont(ctx0, latent_t);
-     ggml_set_name(latent_cont, "latent_cont");
-     
-     struct ggml_tensor * latent = ggml_reshape_3d(ctx0, latent_cont, n_frames, cfg.hidden_dim, 1);
-
+    // The first book has an independent projection. All residual books
+    // share the same bias-free projection, applied once after accumulation.
+    auto * first = ggml_get_rows(ctx0, model_.vq_first_codebook, cb_codes_tensors[0]);
+    auto * rest = ggml_get_rows(ctx0, model_.vq_rest_codebook[0], cb_codes_tensors[1]);
+    for (int cb = 1; cb < 15; ++cb) {
+        auto * embedding = ggml_get_rows(ctx0, model_.vq_rest_codebook[cb], cb_codes_tensors[cb + 1]);
+        rest = ggml_add(ctx0, rest, embedding);
+    }
+    auto project = [&](ggml_tensor * weights, ggml_tensor * input) {
+        auto * matrix = ggml_reshape_2d(ctx0, weights, cfg.codebook_dim, cfg.hidden_dim);
+        return ggml_mul_mat(ctx0, matrix, input);
+    };
+    auto * latent_2d = ggml_add(ctx0, project(model_.vq_first_output_proj, first),
+                               project(model_.vq_rest_output_proj, rest));
+    auto * latent = ggml_cont_3d(ctx0, ggml_transpose(ctx0, latent_2d), n_frames, cfg.hidden_dim, 1);
      ggml_set_name(latent, "vq_output");
     
     struct ggml_tensor * latent_for_conv = ggml_cont(ctx0, latent);
@@ -728,9 +695,15 @@ struct ggml_cgraph * AudioTokenizerDecoder::build_graph(int32_t n_frames) {
     struct ggml_tensor * positions = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_frames);
     ggml_set_name(positions, "positions");
     ggml_set_input(positions);
+    ggml_tensor * mask = nullptr;
+    if (n_frames > kAttentionWindow) {
+        mask = ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, n_frames, n_frames);
+        ggml_set_name(mask, "window_mask");
+        ggml_set_input(mask);
+    }
     
      for (int i = 0; i < cfg.n_pre_tfm_layers; ++i) {
-         cur = apply_pre_tfm_layer(ctx0, cur, model_.pre_tfm_layers[i], n_frames, positions);
+         cur = apply_pre_tfm_layer(ctx0, cur, model_.pre_tfm_layers[i], n_frames, positions, mask);
      }
      
      if (model_.pre_tfm_norm_w) {
@@ -788,7 +761,7 @@ struct ggml_cgraph * AudioTokenizerDecoder::build_graph(int32_t n_frames) {
      
      ggml_set_name(cur, "dec6_output");
     
-    cur = ggml_tanh(ctx0, cur);
+    cur = ggml_clamp(ctx0, cur, -1.0f, 1.0f);
     
     cur = ggml_reshape_1d(ctx0, cur, cur->ne[0]);
     
@@ -809,20 +782,49 @@ bool AudioTokenizerDecoder::decode(const int32_t * codes, int32_t n_frames,
         return false;
     }
     
-    const auto & cfg = model_.config;
-    
-    codes_buf_.resize(n_frames * cfg.n_codebooks);
-    for (int f = 0; f < n_frames; ++f) {
-        for (int cb = 0; cb < cfg.n_codebooks; ++cb) {
-            codes_buf_[cb + f * cfg.n_codebooks] = codes[f * cfg.n_codebooks + cb];
-        }
+    if (!codes || n_frames <= 0) {
+        error_msg_ = "Expected at least one complete frame";
+        return false;
     }
-    
+
+    samples.clear();
+    for (int start = 0; start < n_frames;) {
+        const auto chunk = decode_chunk_at(start, n_frames);
+        if (!decode_chunk(codes + size_t(chunk.offset) * 16, chunk.frames,
+                          chunk.discard, samples)) {
+            samples.clear();
+            return false;
+        }
+        start += chunk.frames - chunk.discard;
+    }
+    return true;
+}
+
+bool AudioTokenizerDecoder::decode_chunk(const int32_t * codes, int n_frames, int discard,
+                                          std::vector<float> & samples) {
     struct ggml_cgraph * gf = build_graph(n_frames);
     
     if (!ggml_backend_sched_alloc_graph(state_.sched, gf)) {
         error_msg_ = "Failed to allocate graph";
         return false;
+    }
+
+    if (decoder_option("QWEN3_TTS_DECODER_TRACE")) {
+        int deconvs = 0, cpu_nodes = 0;
+        for (int i = 0; i < ggml_graph_n_nodes(gf); ++i) {
+            auto * node = ggml_graph_node(gf, i);
+            auto backend = ggml_backend_sched_get_tensor_backend(state_.sched, node);
+            if (backend && ggml_backend_dev_type(ggml_backend_get_device(backend)) == GGML_BACKEND_DEVICE_TYPE_CPU) {
+                ++cpu_nodes;
+            }
+            if (node->op != GGML_OP_CONV_TRANSPOSE_1D) continue;
+            fprintf(stderr, "QWEN3_TTS_DECONV index=%d weight=%s type=%s backend=%s\n",
+                    deconvs++, node->src[0]->name, ggml_type_name(node->src[0]->type),
+                    backend ? ggml_backend_name(backend) : "unknown");
+        }
+        fprintf(stderr, "QWEN3_TTS_DECODER frames=%d nodes=%d cpu_nodes=%d splits=%d deconvs=%d\n",
+                n_frames, ggml_graph_n_nodes(gf), cpu_nodes,
+                ggml_backend_sched_get_n_splits(state_.sched), deconvs);
     }
     
     std::vector<int32_t> cb_codes(n_frames);
@@ -836,27 +838,35 @@ bool AudioTokenizerDecoder::decode(const int32_t * codes, int32_t n_frames,
             return false;
         }
         
+        auto * book = cb == 0 ? model_.vq_first_codebook : model_.vq_rest_codebook[cb - 1];
         for (int f = 0; f < n_frames; ++f) {
-            cb_codes[f] = codes_buf_[f * cfg.n_codebooks + cb];
+            const int32_t id = codes[f * 16 + cb];
+            if (id < 0 || id >= book->ne[1]) {
+                error_msg_ = "Decoder code outside codebook";
+                ggml_backend_sched_reset(state_.sched);
+                return false;
+            }
+            cb_codes[f] = id;
         }
         
         ggml_backend_tensor_set(cb_tensor, cb_codes.data(), 0, n_frames * sizeof(int32_t));
     }
-    
 
-    
-    struct ggml_tensor * positions_tensor = ggml_graph_get_tensor(gf, "positions");
-    if (positions_tensor) {
-        std::vector<int32_t> positions(n_frames);
-        for (int i = 0; i < n_frames; ++i) {
-            positions[i] = i;
-        }
-        ggml_backend_tensor_set(positions_tensor, positions.data(), 0, 
-                                n_frames * sizeof(int32_t));
+    auto * positions = ggml_graph_get_tensor(gf, "positions");
+    auto * mask = ggml_graph_get_tensor(gf, "window_mask");
+    if (!positions || (n_frames > kAttentionWindow && !mask)) {
+        error_msg_ = "Missing decoder attention input";
+        ggml_backend_sched_reset(state_.sched);
+        return false;
     }
-    
+    std::vector<int32_t> indices(n_frames);
+    std::iota(indices.begin(), indices.end(), 0);
+    ggml_backend_tensor_set(positions, indices.data(), 0, indices.size() * sizeof(int32_t));
+    if (mask) {
+        const auto scores = window_mask(n_frames);
+        ggml_backend_tensor_set(mask, scores.data(), 0, scores.size() * sizeof(float));
+    }
 
-    
     if (ggml_backend_sched_graph_compute(state_.sched, gf) != GGML_STATUS_SUCCESS) {
         error_msg_ = "Failed to compute graph";
         ggml_backend_sched_reset(state_.sched);
@@ -870,25 +880,23 @@ bool AudioTokenizerDecoder::decode(const int32_t * codes, int32_t n_frames,
         return false;
     }
     
-    int64_t n_samples = audio_tensor->ne[0];
-    samples.resize(n_samples);
-    ggml_backend_tensor_get(audio_tensor, samples.data(), 0, n_samples * sizeof(float));
-    
+    if (audio_tensor->ne[0] != n_frames * kSamplesPerFrame) {
+        error_msg_ = "Invalid waveform length from 12 Hz decoder";
+        ggml_backend_sched_reset(state_.sched);
+        return false;
+    }
+    const size_t offset = samples.size();
+    const size_t count = (n_frames - discard) * kSamplesPerFrame;
+    samples.resize(offset + count);
+    ggml_backend_tensor_get(audio_tensor, samples.data() + offset,
+                            discard * kSamplesPerFrame * sizeof(float), count * sizeof(float));
     ggml_backend_sched_reset(state_.sched);
-    
     return true;
 }
 
 void free_audio_decoder_model(audio_decoder_model & model) {
-    if (model.buffer) {
-        ggml_backend_buffer_free(model.buffer);
-        model.buffer = nullptr;
-    }
-    if (model.ctx) {
-        ggml_free(model.ctx);
-        model.ctx = nullptr;
-    }
-    model.tensors.clear();
+    free_ggml_resources(model.ctx, model.buffer);
+    model = {};
 }
 
 } // namespace qwen3_tts

@@ -9,17 +9,17 @@
 
 use crate::live::runtime::events::monotonic_now_ms;
 use parking_lot::Mutex;
-use std::fs::File;
-use std::io::BufReader;
+use std::io::{Cursor, Read};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_channel};
 use std::time::{Duration, Instant};
 
 use log::warn;
-use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
+use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink};
 
 use super::error::{VoiceError, VoiceResult};
+use super::mix::{Track, VoiceMix, VoiceTracks};
 use super::models::{CastDigit, CastPlayback, CountdownId, PlaybackGuard, VoiceQueuePolicy};
 
 const MAX_QUEUE_LEN: usize = 8;
@@ -219,7 +219,7 @@ impl PlaybackSink for PlayerHandle {
     }
 }
 
-/// Loads and applies the cue's audio onto a rodio [`Player`]. Split out of
+/// Loads and applies the cue's audio to the device. Split out of
 /// the worker so the queueing logic can be unit-tested with a fake output.
 trait CueOutput {
     /// True while a sound is still playing.
@@ -241,18 +241,29 @@ trait CueOutput {
     fn stop_ticks(&mut self);
 }
 
+struct VoiceDevice {
+    // Keep the stream alive until the worker exits.
+    _sink: MixerDeviceSink,
+    tracks: Arc<VoiceTracks>,
+}
+
 struct RodioOutput {
-    device_sink: Option<MixerDeviceSink>,
-    player: Option<Player>,
-    /// The countdown track: a second player on the same mixer.
-    tick_player: Option<Player>,
+    device_sink: Option<VoiceDevice>,
     warned_no_device: bool,
 }
 
 impl RodioOutput {
     fn open_default() -> Self {
         let device_sink = match DeviceSinkBuilder::open_default_sink() {
-            Ok(sink) => Some(sink),
+            Ok(sink) => {
+                let cfg = sink.config();
+                let (tracks, source) = VoiceMix::new(cfg.channel_count(), cfg.sample_rate());
+                sink.mixer().add(source);
+                Some(VoiceDevice {
+                    _sink: sink,
+                    tracks,
+                })
+            }
             Err(e) => {
                 warn!(target: "app::voice", "no audio output device available: {e}");
                 None
@@ -260,98 +271,94 @@ impl RodioOutput {
         };
         Self {
             device_sink,
-            player: None,
-            tick_player: None,
             warned_no_device: false,
         }
     }
-}
 
-/// The open output device, warning once when there is none. Takes the two
-/// fields apart so the caller can still borrow its players.
-fn device_or_warn<'a>(
-    device_sink: &'a Option<MixerDeviceSink>,
-    warned_no_device: &mut bool,
-) -> Option<&'a MixerDeviceSink> {
-    if device_sink.is_none() && !*warned_no_device {
-        *warned_no_device = true;
-        warn!(target: "app::voice", "no audio output device; voice cues cannot be played");
+    fn tracks(&mut self, volume: f32) -> Option<&VoiceTracks> {
+        if let Some(device) = &self.device_sink {
+            device.tracks.set_volume(volume);
+            return Some(&device.tracks);
+        }
+        if !self.warned_no_device {
+            warn!(target: "app::voice", "no audio output device; voice cues cannot be played");
+            self.warned_no_device = true;
+        }
+        None
     }
-    device_sink.as_ref()
 }
 
-/// Recheck after opening the file: the cue could have expired or its
-/// language could have changed while the decoder was being constructed.
-fn append_audio(player: &Player, path: &std::path::Path, can_start: impl FnOnce() -> bool) -> bool {
-    let decoded = File::open(path)
+/// Read on the playback worker. The callback only sees memory-backed sources.
+/// Recheck eligibility after opening the file and preparing the decoder.
+fn start_audio(
+    tracks: &VoiceTracks,
+    track: &Track,
+    path: &std::path::Path,
+    can_start: impl FnOnce() -> bool,
+) -> bool {
+    let decoded = std::fs::File::open(path)
+        .and_then(|file| {
+            let mut bytes = Vec::new();
+            file.take(super::import::MAX_IMPORT_FILE_BYTES + 1)
+                .read_to_end(&mut bytes)?;
+            if bytes.len() as u64 > super::import::MAX_IMPORT_FILE_BYTES {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "oversized cue WAV",
+                ));
+            }
+            Ok(bytes)
+        })
         .map_err(|e| e.to_string())
-        .and_then(|file| Decoder::new(BufReader::new(file)).map_err(|e| e.to_string()));
-    let source = match decoded {
-        Ok(source) => source,
+        .and_then(|bytes| Decoder::new(Cursor::new(bytes)).map_err(|e| e.to_string()));
+    match decoded {
+        Ok(source) => tracks.start(track, source, can_start),
         Err(error) => {
             warn!(target: "app::voice", "cannot load cue wav {}: {error}", path.display());
-            return false;
+            false
         }
-    };
-    if !can_start() {
-        return false;
     }
-    player.append(source);
-    true
 }
 
 impl CueOutput for RodioOutput {
     fn is_busy(&self) -> bool {
-        self.player.as_ref().is_some_and(|p| !p.empty())
+        self.device_sink
+            .as_ref()
+            .is_some_and(|device| device.tracks.cue.busy())
     }
 
     fn set_volume(&mut self, volume: f32) {
-        for player in self.player.iter().chain(&self.tick_player) {
-            player.set_volume(volume);
+        if let Some(device) = &self.device_sink {
+            device.tracks.set_volume(volume);
         }
     }
 
     fn start(&mut self, cue: &QueuedCue, volume: f32) -> bool {
-        let Some(device_sink) = device_or_warn(&self.device_sink, &mut self.warned_no_device)
-        else {
-            return false;
-        };
-        let player = self.player.get_or_insert_with(|| {
-            // A fresh rodio Player defaults to volume 1.0; apply the
-            // configured volume before any sound is appended.
-            let player = Player::connect_new(device_sink.mixer());
-            player.set_volume(volume);
-            player
-        });
-        append_audio(player, &cue.wav_path, || !cue.is_stale(Instant::now()))
+        self.tracks(volume).is_some_and(|tracks| {
+            start_audio(tracks, &tracks.cue, &cue.wav_path, || {
+                !cue.is_stale(Instant::now())
+            })
+        })
     }
 
-    /// A fresh player per digit, for the reason given on [`Self::stop`]:
-    /// replacing the player cuts the previous digit off without blocking.
     fn start_tick(&mut self, tick: &QueuedTick, volume: f32) -> bool {
-        let Some(device_sink) = device_or_warn(&self.device_sink, &mut self.warned_no_device)
-        else {
-            return false;
-        };
-        let player = Player::connect_new(device_sink.mixer());
-        player.set_volume(volume);
-        if !append_audio(&player, &tick.wav_path, || tick.can_play(Instant::now())) {
-            return false;
-        }
-        self.tick_player = Some(player);
-        true
+        self.tracks(volume).is_some_and(|tracks| {
+            start_audio(tracks, &tracks.digit, &tick.wav_path, || {
+                tick.can_play(Instant::now())
+            })
+        })
     }
 
     fn stop_ticks(&mut self) {
-        self.tick_player = None;
+        if let Some(device) = &self.device_sink {
+            device.tracks.digit.stop();
+        }
     }
 
-    /// Dropping a non-detached `Player` stops its sounds immediately. This
-    /// is deliberately *not* `Player::stop` followed by `append`: rodio's
-    /// `append` on a stopped player calls `sleep_until_end` first, which
-    /// would block the worker thread until the interrupted sound drained.
     fn stop(&mut self) {
-        self.player = None;
+        if let Some(device) = &self.device_sink {
+            device.tracks.cue.stop();
+        }
     }
 }
 
@@ -726,16 +733,78 @@ mod tests {
 
     #[test]
     fn absent_corrupt_or_superseded_audio_never_appends_a_tone() {
-        // A detached rodio queue exercises the production decoder without a device.
-        let (player, _output) = Player::new();
+        let (tracks, _output) = VoiceMix::new(
+            rodio::ChannelCount::new(1).unwrap(),
+            rodio::SampleRate::new(48_000).unwrap(),
+        );
+        let play =
+            |path: &std::path::Path, valid| start_audio(&tracks, &tracks.cue, path, || valid);
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("voice-prompts");
-        assert!(!append_audio(&player, &root.join("missing.wav"), || true));
-        assert!(!append_audio(&player, &root.join("prompts.json"), || true));
+        assert!(!play(&root.join("missing.wav"), true));
+        assert!(!play(&root.join("prompts.json"), true));
         let valid = root.join("countdown/1.ja-JP.wav");
-        assert!(!append_audio(&player, &valid, || false));
-        assert!(player.empty());
-        assert!(append_audio(&player, &valid, || true));
-        assert!(!player.empty());
+        assert!(!play(&valid, false));
+        assert!(!tracks.cue.busy());
+        assert!(play(&valid, true));
+        assert!(tracks.cue.busy());
+    }
+
+    #[test]
+    fn bundled_digit_keeps_its_timing_and_the_announcement_recovers() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("voice-prompts");
+        let cue = root.join("alerts/matchReady.zh-CN.wav");
+        let tick = root.join("countdown/1.zh-CN.wav");
+        for hz in [24_000, 44_100, 48_000] {
+            let bus = || {
+                VoiceMix::new(
+                    rodio::ChannelCount::new(2).unwrap(),
+                    rodio::SampleRate::new(hz).unwrap(),
+                )
+            };
+            let (speech, mut ordinary) = bus();
+            let (digit, mut number) = bus();
+            let (both, mut mixed) = bus();
+            for input in [&speech, &both] {
+                assert!(start_audio(input, &input.cue, &cue, || true));
+            }
+            let mut ducked = false;
+            let mut recovered = false;
+            let mut output = Vec::new();
+            for index in 0..hz * 4 {
+                // The digit starts 100 ms into the announcement.
+                if index == hz / 5 {
+                    for input in [&digit, &both] {
+                        assert!(start_audio(input, &input.digit, &tick, || true));
+                    }
+                }
+                let c = ordinary.next().unwrap();
+                let d = number.next().unwrap();
+                let y = mixed.next().unwrap();
+                output.push(y);
+                assert!(y.abs() <= 1.0);
+                // The residual after removing the unmodified digit can
+                // only be the current cue sample at a gain between 0 and 1.
+                let residual = y - d;
+                assert!(residual >= c.min(0.0) - 1e-6 && residual <= c.max(0.0) + 1e-6);
+                ducked |= d.abs() > 0.01 && residual.abs() + 0.001 < c.abs();
+                if index > hz && c.abs() > 0.01 {
+                    assert_eq!(y, c);
+                    recovered = true;
+                }
+            }
+            assert!(ducked && recovered);
+            assert!(!both.cue.busy() && !both.digit.busy());
+            assert_eq!(mixed.peak_reductions().1, 0);
+            let mut meter = ebur128::EbuR128::new(2, hz, ebur128::Mode::TRUE_PEAK).unwrap();
+            meter.add_frames_f32(&output).unwrap();
+            meter.add_frames_f32(&[0.0; 24]).unwrap();
+            for channel in 0..2 {
+                assert!(
+                    meter.true_peak(channel).unwrap() <= 1.0,
+                    "{hz} Hz, channel {channel}"
+                );
+            }
+        }
     }
 
     #[test]

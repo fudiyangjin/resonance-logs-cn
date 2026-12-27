@@ -23,11 +23,23 @@ fn main() {
     for key in [
         "VOICE_MODEL_MANIFEST_URL",
         "VOICE_MODEL_MANIFEST_PUBLIC_KEY",
+        "VOICE_MODEL_17B_MANIFEST_URL",
+        "VOICE_MODEL_17B_MANIFEST_PUBLIC_KEY",
     ] {
         println!("cargo:rerun-if-env-changed={key}");
         if let Ok(value) = env::var(key) {
             println!("cargo:rustc-env={key}={value}");
         }
+    }
+
+    // An unsigned development checkout can still import local models.
+    println!("cargo:rustc-check-cfg=cfg(voice_model_17b_embedded)");
+    let manifest = Path::new("../docs/voice-model-1.7b-manifest.json");
+    let public_key = Path::new("../docs/voice-model-1.7b-manifest.public-key");
+    println!("cargo:rerun-if-changed={}", manifest.display());
+    println!("cargo:rerun-if-changed={}", public_key.display());
+    if manifest.is_file() && public_key.is_file() {
+        println!("cargo:rustc-cfg=voice_model_17b_embedded");
     }
 
     // Build module_optimizer C++ code

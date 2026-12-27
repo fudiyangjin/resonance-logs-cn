@@ -1,17 +1,21 @@
 # Voices and phrases
 
-After setting up an announcement, generate its audio before playing it. New installations use **{{ui:voice.cloud.calm}}** by default. Updates keep your existing voice settings. You can change the default voice at any time in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**. This page covers six audio sources and how to manage **{{ui:voice.tabs.phrases}}**.
+After setting up an announcement, generate its audio before playing it. New installations use **{{ui:voice.cloud.calm}}** by default. You can change the default voice at any time in **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}**. This page covers five audio sources and how to manage **{{ui:voice.tabs.phrases}}**.
 
 | Method | Preparation | Result | Best for |
 | --- | --- | --- | --- |
 | [Local preset voice](#method-1-preset-voice) | Download the local model | Standard, stable | Generating audio on your device |
 | [Cloned voice](#method-2-cloned-voice) | A 5–10 second clean vocal clip | Close to the reference audio | Anyone who wants a particular character's voice |
-| [Fine-tuned voice](#method-3-fine-tuned-voice-advanced) | 10–30 minutes of speech + GPU training | Highest fidelity | Experienced, advanced users |
-| [Imported audio](#method-4-import-existing-audio) | Existing audio files | Exactly the original audio | Sound effects, recordings, or not wanting TTS |
-| [HTTP voice service](#method-5-http-voice-service) | A TTS you can call over HTTP | Depends on the service | Anyone with a favorite TTS, or who'd rather not run the model locally |
+| [Imported audio](#method-3-import-existing-audio) | Existing audio files | Exactly the original audio | Sound effects, recordings, or not wanting TTS |
+| [HTTP voice service](#method-4-http-voice-service) | A TTS you can call over HTTP | Depends on the service | Anyone with a favorite TTS, or who'd rather not run the model locally |
 | [Cloud speech](#cloud-speech) | Internet access | Female voice API, language presets or your own voice | No model download |
 
-The first three methods use the local voice model. Open **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**. Before installation, a download shortcut also appears below the list on the **{{ui:voice.tabs.voices}}** tab. You can skip this step for cloud speech, imported audio and HTTP voice services.
+Local presets and clones use Qwen3-TTS Base. Both sizes appear in **{{ui:voice.tabs.voices}}** and **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**. Cloud voices, HTTP services and imported audio work without a local model.
+
+- **0.6B** is the default local model and downloads about 1.7 GB. Existing 0.6B installations carry over when you upgrade.
+- **1.7B** is optional and downloads about 2.8 GB. You can keep both sizes installed. Choose a download source and click **{{ui:voice.model.install}}** next to the size you want. If you see **{{ui:voice.model.manualOnly}}**, go to **{{ui:voice.tabs.advanced}}**, click **{{ui:voice.model.import.action}}** for that size and select the main GGUF and the `qwen3-tts-tokenizer-f16.gguf` audio decoder together.
+
+Click **{{ui:voice.model.use}}** to switch after installation. The app remembers your selection. If you remove the selected model, reinstall it or select the other installed model. Switching affects future local generation only. Existing recordings still play and **{{ui:voice.bindings.generateMissing}}** skips playable recordings. Regenerate an individual phrase to compare the results.
 
 ## Cloud speech
 
@@ -39,6 +43,8 @@ Every clip shows the voice it was generated with, such as "Clone · Tina": in th
 
 Changing the default voice does not regenerate existing audio; it keeps playing. Announcements whose audio is in a voice other than the one now in use are marked **{{ui:voice.overview.filter.mismatched}}**; click **Regenerate in current voice** on the **{{ui:voice.tabs.overview}}** tab to update them all at once.
 
+If you used a local fine-tuned voice as your default, the update switches it to **{{ui:voice.voices.preset.title}}**. Other defaults stay the same. Existing clips labeled **{{ui:voice.voices.label.legacySynthesized}}** still play. When you regenerate one clip or a batch, each successful result replaces the corresponding clip. Shared loadouts include only the text of those phrases. Your external model files stay in place.
+
 ## Method 1: Preset voice
 
 To generate audio locally, select **{{ui:voice.voices.preset.title}}** in **{{ui:voice.tabs.voices}}**, then click **{{ui:voice.bindings.generateMissing}}** on the **{{ui:voice.tabs.overview}}** tab, or tick phrases in the **{{ui:voice.tabs.phrases}}** and click **Generate with …**.
@@ -60,33 +66,9 @@ All you need is one reference clip; no training required.
 
 Saved cloned voices stay in the **{{ui:voice.voices.title}}** list, so you can switch back to them at any time. A cloned voice that has not generated anything yet is only kept until the app closes; add it again after a restart. After you delete a cloned voice, audio made with it still plays but shows **{{ui:voice.phrases.status.stale}}**.
 
-## Method 3: Fine-tuned voice (advanced)
+The app stores voice features separately for each model, so you can reuse the original features when switching back. After a switch or model update, presets and clones with a saved reference WAV can extract missing features automatically. For an older clone with no saved clip or usable features for this model, you’ll be prompted once per voice in a batch. Choose a WAV of the **same speaker**. A different recording is fine. **{{ui:voice.cloneRefresh.once}}** saves only the extracted features. **{{ui:voice.cloneRefresh.keep}}** also keeps the reference locally for other models. Cancelling skips that voice for this batch and lets other voices continue.
 
-Cloning relies on only a few seconds of reference audio, so its similarity and stability are limited. For higher fidelity, you can **fine-tune** a dedicated model on the target character's speech data, export it, and reference it in the app.
-
-Rough pipeline:
-
-1. **Get source material**: Bilibili videos can be downloaded with [bilibilidownloadtool](https://github.com/NANblogink/bilibilidownloadtool).
-2. **Extract audio**: convert to lossless PCM WAV with FFmpeg, keeping the original sample rate. Don't compress to MP3 first.
-3. **Separate vocals**: use [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) to remove background sound, export the `Vocals` dry track, and listen through the whole thing to check it.
-4. **Build the dataset**: split on silence, resample to 24kHz, transcribe with ASR, then proofread the text by hand.
-5. **Train**: generate discrete audio codes and a speaker embedding, then fine-tune Qwen3-TTS 0.6B CustomVoice. Running it in Docker is recommended; the prebuilt image is `ghcr.io/mozi1924/qwen3-tts-easyfinetuning`.
-6. **Export**: export a GGUF deployment folder, then click **{{ui:voice.voices.addFineTuned}}** in **{{ui:voice.tabs.voices}}**. After that, select it in the **{{ui:voice.voices.title}}** list.
-
-Data and environment requirements:
-
-- Only use voice data that you own or are authorized to use, and keep each dataset to a single speaker.
-- Aim for **10–30 minutes** of clean, usable speech. Training works with less data, but similarity and stability will be worse.
-- Training is best done on an NVIDIA GPU with ≥ 16GB of VRAM; on Windows, WSL2 + Docker Desktop is recommended.
-
-Fine-tuning results (Japanese voice):
-
-- Tina CD finished reminder: <audio controls src="../../../shared/audio/voice/ja_01_tina_cd.wav"></audio>
-- N20 healing reminder: <audio controls src="../../../shared/audio/voice/ja_02_n20_healbot.wav"></audio>
-
-If the deployment folder is moved or its files change, the fine-tuned voice shows **{{ui:voice.model.finetuned.missing}}** or **{{ui:voice.model.finetuned.modified}}**. Use **{{ui:voice.model.finetuned.relink}}** to point it to the new location, and **{{ui:voice.model.finetuned.verify}}** to confirm it is complete. **{{ui:voice.model.finetuned.remove}}** only removes the reference; it does not delete the external files.
-
-## Method 4: Import existing audio
+## Method 3: Import existing audio
 
 If you don't want to use TTS, or want to use a sound effect, you can import audio files directly:
 
@@ -99,7 +81,7 @@ Imported audio is converted to mono 24kHz, shows the status **{{ui:voice.phrases
 > [!NOTE]
 > The ID of an imported phrase is determined by the audio content. The same audio imported on another computer gets the same ID, so when you share a loadout, the other person just imports the same file and the bindings match up automatically.
 
-## Method 5: HTTP voice service
+## Method 4: HTTP voice service
 
 If you already have a TTS you like (a locally hosted TTS server, an OpenAI-compatible API, Google Cloud TTS, ...), or would rather not run the model on this machine, you can generate audio by calling it over HTTP. Each line is requested once at generation time and saved locally, so **cues play without any network access**, and no voice model is needed.
 
@@ -137,7 +119,7 @@ Each phrase in the **{{ui:voice.tabs.phrases}}** has a status:
 | Status | Meaning |
 | --- | --- |
 | **{{ui:voice.phrases.status.ready}}** | Ready to play |
-| **{{ui:voice.phrases.status.stale}}** | The text changed, or the voice that made it changed (its cloned voice was deleted, the fine-tuned voice replaced, the HTTP service reconfigured), so the old audio is out of date |
+| **{{ui:voice.phrases.status.stale}}** | The text changed, or the voice that made it changed (its cloned voice was deleted or its HTTP service was reconfigured), so the old audio is out of date |
 | **{{ui:voice.phrases.status.pending}}** | No audio yet |
 | **{{ui:voice.phrases.status.imported}}** | Comes from an imported file |
 

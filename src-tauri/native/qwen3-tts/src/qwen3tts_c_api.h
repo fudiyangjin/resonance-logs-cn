@@ -14,10 +14,10 @@ typedef struct Qwen3Tts Qwen3Tts;
 /* Generation parameters */
 typedef struct Qwen3TtsParams {
     int32_t max_audio_tokens;    /* default: 4096 */
-    float   temperature;         /* default: 0.9, 0=greedy */
-    float   top_p;               /* default: 1.0 */
-    int32_t top_k;               /* default: 50, 0=disabled */
-    int32_t n_threads;           /* default: 4 */
+    float   temperature;         /* 0=greedy */
+    float   top_p;               /* reserved for ABI compatibility, ignored */
+    int32_t top_k;               /* 0=disabled */
+    int32_t n_threads;           /* reserved for ABI compatibility, ignored */
     float   repetition_penalty;  /* default: 1.05 */
     int32_t language_id;         /* 2050=en, 2058=ja, 2055=zh, etc. */
 } Qwen3TtsParams;
@@ -33,8 +33,8 @@ typedef struct Qwen3TtsAudio {
 void qwen3_tts_default_params(Qwen3TtsParams* params);
 
 /* Create TTS engine and load models from directory.
- * model_dir must contain qwen3-tts-0.6b-f16.gguf and
- * qwen3-tts-tokenizer-f16.gguf.
+ * model_dir must contain qwen3-tts-{0.6b,1.7b}-{q8_0,f16}.gguf and
+ * qwen3-tts-tokenizer-f16.gguf. If both sizes are present, 0.6B wins.
  * Returns NULL on failure. */
 Qwen3Tts* qwen3_tts_create(const char* model_dir, int32_t n_threads);
 
@@ -79,7 +79,8 @@ Qwen3TtsAudio* qwen3_tts_synthesize_with_voice_samples(
 /* Extract speaker embedding from WAV file (for caching).
  * embedding_out: caller-allocated buffer for the embedding.
  * max_size: size of embedding_out in floats.
- * Returns the actual embedding size (typically 1024), or -1 on failure. */
+ * Returns the actual size (1024 or 2048), or -1 on failure, including
+ * insufficient space. A partial embedding is never returned. */
 int32_t qwen3_tts_extract_embedding_file(
     Qwen3Tts* tts,
     const char* reference_audio_path,

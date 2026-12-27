@@ -18,7 +18,10 @@ use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use tokio_util::sync::CancellationToken;
 
 use super::error::{VoiceError, VoiceResult};
-use super::models::ModelState;
+use super::models::{ModelState, VoiceModelSize};
+
+#[path = "gguf.rs"]
+mod gguf;
 use super::types::{ManifestFileName, ModelVersion, Sha256Hex};
 
 pub const VOICE_MODEL_DOWNLOAD_PROGRESS_EVENT: &str = "voice-model-download-progress";
@@ -28,13 +31,24 @@ const MAX_MANIFEST_BYTES: usize = 1024 * 1024;
 const MAX_MODEL_FILE_BYTES: u64 = 32 * 1024 * 1024 * 1024;
 const Q8_TRANSFORMER_FILE: &str = "qwen3-tts-0.6b-q8_0.gguf";
 const F16_TRANSFORMER_FILE: &str = "qwen3-tts-0.6b-f16.gguf";
-const TOKENIZER_FILE: &str = "qwen3-tts-tokenizer-f16.gguf";
-const TRANSFORMER_FILES_BY_PRIORITY: [&str; 2] = [Q8_TRANSFORMER_FILE, F16_TRANSFORMER_FILE];
+pub(super) const TOKENIZER_FILE: &str = "qwen3-tts-tokenizer-f16.gguf";
+const LARGE_TRANSFORMER: &str = "qwen3-tts-1.7b-q8_0.gguf";
+const LARGE_UPSTREAM: &str = "Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf";
+const TRANSFORMER_FILES_BY_PRIORITY: [&str; 3] =
+    [Q8_TRANSFORMER_FILE, F16_TRANSFORMER_FILE, LARGE_TRANSFORMER];
+const LARGE_PREFIX: &str = "1.7b-";
 const HUGGINGFACE_HOST: &str = "huggingface.co";
 const HF_MIRROR_HOST: &str = "hf-mirror.com";
 const EMBEDDED_MANIFEST: &str = include_str!("../../../docs/voice-model-manifest.json");
 const EMBEDDED_MANIFEST_PUBLIC_KEY: &str =
     include_str!("../../../docs/voice-model-manifest.public-key");
+#[cfg(voice_model_17b_embedded)]
+const LARGE_BUNDLE: Option<(&str, &str)> = Some((
+    include_str!("../../../docs/voice-model-1.7b-manifest.json"),
+    include_str!("../../../docs/voice-model-1.7b-manifest.public-key"),
+));
+#[cfg(not(voice_model_17b_embedded))]
+const LARGE_BUNDLE: Option<(&str, &str)> = None;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -132,13 +146,16 @@ pub struct InstallReceipt {
 }
 
 impl InstallReceipt {
+    /// Always choose a transformer's path and fingerprint from the same
+    /// receipt entry, regardless of import order.
+    pub(super) fn primary_model(&self) -> Option<&InstallReceiptFile> {
+        TRANSFORMER_FILES_BY_PRIORITY
+            .iter()
+            .find_map(|name| self.files.iter().find(|file| file.name == *name))
+    }
+
     pub fn primary_model_sha256(&self) -> Option<&str> {
-        TRANSFORMER_FILES_BY_PRIORITY.iter().find_map(|name| {
-            self.files
-                .iter()
-                .find(|file| file.name == *name)
-                .map(|file| file.sha256.as_str())
-        })
+        self.primary_model().map(|file| file.sha256.as_str())
     }
 }
 
@@ -241,6 +258,7 @@ pub enum ModelDownloadProgress {
 pub trait ModelDownloader: Send + Sync {
     async fn fetch(
         &self,
+        size: VoiceModelSize,
         client: &reqwest::Client,
         cancel: &CancellationToken,
     ) -> VoiceResult<ValidatedModelManifest>;
@@ -263,10 +281,11 @@ pub struct SignedHttpModelDownloader;
 impl ModelDownloader for SignedHttpModelDownloader {
     async fn fetch(
         &self,
+        size: VoiceModelSize,
         client: &reqwest::Client,
         cancel: &CancellationToken,
     ) -> VoiceResult<ValidatedModelManifest> {
-        fetch_official_manifest(client, cancel).await
+        fetch_official_manifest(size, client, cancel).await
     }
 
     async fn install(
@@ -285,6 +304,7 @@ impl ModelDownloader for SignedHttpModelDownloader {
 pub trait ModelStore: Send + Sync {
     fn import(
         &self,
+        size: VoiceModelSize,
         voice_root: &Path,
         model_version: &ModelVersion,
         source_files: &[PathBuf],
@@ -304,11 +324,12 @@ pub struct FileModelStore;
 impl ModelStore for FileModelStore {
     fn import(
         &self,
+        size: VoiceModelSize,
         voice_root: &Path,
         model_version: &ModelVersion,
         source_files: &[PathBuf],
     ) -> VoiceResult<InstallReceipt> {
-        manual_import(voice_root, model_version, source_files)
+        manual_import(size, voice_root, model_version, source_files)
     }
 
     fn validate(&self, voice_root: &Path, model_version: &str) -> ModelState {
@@ -368,13 +389,14 @@ fn source_part_path(dest_path: &Path, source: ModelDownloadSource) -> PathBuf {
 }
 
 pub async fn fetch_official_manifest(
+    size: VoiceModelSize,
     client: &reqwest::Client,
     cancel: &CancellationToken,
 ) -> VoiceResult<ValidatedModelManifest> {
-    let Some(url) = configured_manifest_url()? else {
-        return embedded_manifest();
+    let Some(url) = configured_manifest_url(size)? else {
+        return embedded_manifest(size);
     };
-    let public_key = configured_manifest_public_key()?;
+    let public_key = configured_manifest_public_key(size)?;
     let response = tokio::select! {
         _ = cancel.cancelled() => {
             return Err(VoiceError::Cancelled("model manifest download cancelled".to_string()));
@@ -422,13 +444,44 @@ pub async fn fetch_official_manifest(
     }
     let envelope: SignedModelManifest = serde_json::from_slice(&bytes)
         .map_err(|source| VoiceError::json("parse signed model manifest", source))?;
-    verify_signed_manifest(envelope, &public_key)
+    checked_manifest(size, verify_signed_manifest(envelope, &public_key)?)
 }
 
-fn embedded_manifest() -> VoiceResult<ValidatedModelManifest> {
-    let envelope: SignedModelManifest = serde_json::from_str(EMBEDDED_MANIFEST)
+fn bundle(size: VoiceModelSize) -> Option<(&'static str, &'static str)> {
+    match size {
+        VoiceModelSize::Base06b => Some((EMBEDDED_MANIFEST, EMBEDDED_MANIFEST_PUBLIC_KEY)),
+        VoiceModelSize::Base17b => LARGE_BUNDLE,
+    }
+}
+
+pub(super) fn download_available(size: VoiceModelSize) -> bool {
+    configured_manifest_url(size).is_ok_and(|url| url.is_some() || bundle(size).is_some())
+        && configured_manifest_public_key(size).is_ok()
+}
+
+fn embedded_manifest(size: VoiceModelSize) -> VoiceResult<ValidatedModelManifest> {
+    let (json, _) = bundle(size).ok_or_else(|| {
+        VoiceError::Incompatible("no signed manifest configured for this model".into())
+    })?;
+    let envelope: SignedModelManifest = serde_json::from_str(json)
         .map_err(|source| VoiceError::json("parse embedded voice model manifest", source))?;
-    verify_signed_manifest(envelope, &configured_manifest_public_key()?)
+    checked_manifest(
+        size,
+        verify_signed_manifest(envelope, &configured_manifest_public_key(size)?)?,
+    )
+}
+
+fn checked_manifest(
+    size: VoiceModelSize,
+    manifest: ValidatedModelManifest,
+) -> VoiceResult<ValidatedModelManifest> {
+    if is_large_version(manifest.model_version.as_str()) != (size == VoiceModelSize::Base17b) {
+        return Err(VoiceError::Incompatible(
+            "signed model version belongs to another model size".into(),
+        ));
+    }
+    check_file_names(size, manifest.files.iter().map(|file| file.name.as_str()))?;
+    Ok(manifest)
 }
 
 fn append_manifest_chunk(bytes: &mut Vec<u8>, chunk: &[u8]) -> VoiceResult<()> {
@@ -441,15 +494,25 @@ fn append_manifest_chunk(bytes: &mut Vec<u8>, chunk: &[u8]) -> VoiceResult<()> {
     Ok(())
 }
 
-fn configured_manifest_url() -> VoiceResult<Option<reqwest::Url>> {
-    let value = option_env!("VOICE_MODEL_MANIFEST_URL")
+fn configured_manifest_url(size: VoiceModelSize) -> VoiceResult<Option<reqwest::Url>> {
+    let (key, compiled) = match size {
+        VoiceModelSize::Base06b => (
+            "VOICE_MODEL_MANIFEST_URL",
+            option_env!("VOICE_MODEL_MANIFEST_URL"),
+        ),
+        VoiceModelSize::Base17b => (
+            "VOICE_MODEL_17B_MANIFEST_URL",
+            option_env!("VOICE_MODEL_17B_MANIFEST_URL"),
+        ),
+    };
+    let value = compiled
         .map(str::to_owned)
-        .or_else(|| std::env::var("VOICE_MODEL_MANIFEST_URL").ok());
+        .or_else(|| std::env::var(key).ok());
     let Some(value) = value else {
         return Ok(None);
     };
     let url = reqwest::Url::parse(&value)
-        .map_err(|error| VoiceError::validation("VOICE_MODEL_MANIFEST_URL", error.to_string()))?;
+        .map_err(|error| VoiceError::validation(key, error.to_string()))?;
     if url.scheme() != "https" || url.host_str().is_none() {
         return Err(VoiceError::Security(
             "official voice model manifest must use an absolute HTTPS URL".to_string(),
@@ -458,11 +521,24 @@ fn configured_manifest_url() -> VoiceResult<Option<reqwest::Url>> {
     Ok(Some(url))
 }
 
-fn configured_manifest_public_key() -> VoiceResult<VerifyingKey> {
-    let encoded = option_env!("VOICE_MODEL_MANIFEST_PUBLIC_KEY")
+fn configured_manifest_public_key(size: VoiceModelSize) -> VoiceResult<VerifyingKey> {
+    let (key, compiled) = match size {
+        VoiceModelSize::Base06b => (
+            "VOICE_MODEL_MANIFEST_PUBLIC_KEY",
+            option_env!("VOICE_MODEL_MANIFEST_PUBLIC_KEY"),
+        ),
+        VoiceModelSize::Base17b => (
+            "VOICE_MODEL_17B_MANIFEST_PUBLIC_KEY",
+            option_env!("VOICE_MODEL_17B_MANIFEST_PUBLIC_KEY"),
+        ),
+    };
+    let encoded = compiled
         .map(str::to_owned)
-        .or_else(|| std::env::var("VOICE_MODEL_MANIFEST_PUBLIC_KEY").ok())
-        .unwrap_or_else(|| EMBEDDED_MANIFEST_PUBLIC_KEY.trim().to_string());
+        .or_else(|| std::env::var(key).ok())
+        .or_else(|| bundle(size).map(|(_, public_key)| public_key.to_owned()))
+        .ok_or_else(|| {
+            VoiceError::Incompatible("no model manifest public key configured".into())
+        })?;
     let bytes = BASE64
         .decode(encoded.trim())
         .map_err(|error| VoiceError::validation("manifestPublicKey", error.to_string()))?;
@@ -568,6 +644,47 @@ fn validate_manifest(
     })
 }
 
+// Reuse only a byte-identical decoder. Copy into the pending directory
+// so each installation can be repaired or removed independently.
+async fn reuse_decoder(
+    models: &Path,
+    destination: &Path,
+    file: &ValidatedManifestFile,
+) -> VoiceResult<bool> {
+    let mut dirs = tokio::fs::read_dir(models)
+        .await
+        .map_err(|e| VoiceError::io_at("read", models, e))?;
+    while let Some(entry) = dirs
+        .next_entry()
+        .await
+        .map_err(|e| VoiceError::io_at("read", models, e))?
+    {
+        if entry.file_name().to_string_lossy().starts_with('.')
+            || !entry.file_type().await.is_ok_and(|kind| kind.is_dir())
+        {
+            continue;
+        }
+        let source = entry.path().join(TOKENIZER_FILE);
+        if !tokio::fs::symlink_metadata(&source)
+            .await
+            .is_ok_and(|m| m.is_file() && m.len() == file.size_bytes)
+        {
+            continue;
+        }
+        if tokio::fs::copy(&source, destination).await.is_ok()
+            && verify_sha256_async(destination.to_owned(), file.sha256.as_str().to_owned()).await?
+        {
+            return Ok(true);
+        }
+        let _ = tokio::fs::remove_file(destination).await;
+    }
+    Ok(false)
+}
+
+fn pending_download(root: &Path, manifest: &ValidatedModelManifest) -> PathBuf {
+    super::catalog::models_dir(root).join(format!(".download-{}", manifest.manifest_sha256))
+}
+
 pub async fn install_manifest<R: Runtime>(
     app_handle: &AppHandle<R>,
     client: &reqwest::Client,
@@ -576,7 +693,15 @@ pub async fn install_manifest<R: Runtime>(
     source: ModelDownloadSource,
     cancel: &CancellationToken,
 ) -> VoiceResult<InstallReceipt> {
-    let model_dir = model_dir(voice_root, &manifest.model_version);
+    let destination = model_dir(voice_root, &manifest.model_version);
+    let models = super::catalog::models_dir(voice_root);
+    let size = if is_large_version(manifest.model_version.as_str()) {
+        VoiceModelSize::Base17b
+    } else {
+        VoiceModelSize::Base06b
+    };
+    // A cancelled transfer stays resumable without touching a working install.
+    let model_dir = pending_download(voice_root, manifest);
     tokio::fs::create_dir_all(&model_dir)
         .await
         .map_err(|error| VoiceError::io_at("create", &model_dir, error))?;
@@ -598,6 +723,14 @@ pub async fn install_manifest<R: Runtime>(
             continue;
         }
 
+        if dest_path.exists() {
+            tokio::fs::remove_file(&dest_path)
+                .await
+                .map_err(|e| VoiceError::io_at("remove", &dest_path, e))?;
+        }
+        if file.name.as_str() == TOKENIZER_FILE && reuse_decoder(&models, &dest_path, file).await? {
+            continue;
+        }
         if let Err(error) =
             download_file_with_sources(client, file, &dest_path, source, cancel, |progress| {
                 emit(app_handle, progress)
@@ -634,7 +767,20 @@ pub async fn install_manifest<R: Runtime>(
             })
             .collect(),
     };
+    for file in &receipt.files {
+        gguf::validate(&model_dir.join(&file.name), size, &file.name)?;
+    }
+    if cancel.is_cancelled() {
+        emit(app_handle, ModelDownloadProgress::Cancelled);
+        return Err(VoiceError::Cancelled("model download cancelled".into()));
+    }
     write_receipt(&model_dir, &receipt).await?;
+    let backup = models.join(format!(".backup-{}-{}", std::process::id(), timestamp_ms()));
+    let mut staged = PendingDirectory {
+        path: model_dir,
+        committed: false,
+    };
+    commit_import_directory(&mut staged, &destination, &backup)?;
     emit(
         app_handle,
         ModelDownloadProgress::AllDone {
@@ -893,12 +1039,59 @@ pub fn verify_sha256(path: &Path, expected_hex: &str) -> VoiceResult<bool> {
     Ok(hex::encode(hasher.finalize()) == expected.as_str())
 }
 
+fn is_large_version(version: &str) -> bool {
+    version.to_ascii_lowercase().starts_with(LARGE_PREFIX)
+}
+
+pub(super) fn import_version(size: VoiceModelSize, raw: &str) -> VoiceResult<ModelVersion> {
+    let raw = raw.trim();
+    let version = if raw.is_empty() { "manual" } else { raw };
+    match (size, is_large_version(version)) {
+        (VoiceModelSize::Base17b, false) => ModelVersion::parse(format!("{LARGE_PREFIX}{version}")),
+        (VoiceModelSize::Base06b, true) => Err(VoiceError::validation(
+            "modelVersion",
+            "the 1.7b- prefix is reserved for 1.7B Base",
+        )),
+        _ => ModelVersion::parse(version),
+    }
+}
+
+pub(super) fn check_file_names<'a>(
+    size: VoiceModelSize,
+    names: impl Iterator<Item = &'a str>,
+) -> VoiceResult<()> {
+    let mut decoder = false;
+    let mut transformer = false;
+    for name in names {
+        match (size, name) {
+            (_, TOKENIZER_FILE) => decoder = true,
+            (VoiceModelSize::Base06b, Q8_TRANSFORMER_FILE | F16_TRANSFORMER_FILE)
+            | (VoiceModelSize::Base17b, LARGE_TRANSFORMER) => transformer = true,
+            _ => {
+                return Err(VoiceError::validation(
+                    "model.files",
+                    format!("unexpected file for {size:?}: {name}"),
+                ));
+            }
+        }
+    }
+    if !decoder || !transformer {
+        return Err(VoiceError::validation(
+            "model.files",
+            format!("expected the selected Base GGUF and {TOKENIZER_FILE}"),
+        ));
+    }
+    Ok(())
+}
+
 pub fn manual_import(
+    size: VoiceModelSize,
     voice_root: &Path,
     model_version: &ModelVersion,
     source_files: &[PathBuf],
 ) -> VoiceResult<InstallReceipt> {
     let sources = validate_manual_import_sources(source_files)?;
+    check_file_names(size, sources.iter().map(|source| source.name.as_str()))?;
     let models_dir = super::catalog::models_dir(voice_root);
     std::fs::create_dir_all(&models_dir)
         .map_err(|error| VoiceError::io_at("create", &models_dir, error))?;
@@ -931,6 +1124,7 @@ pub fn manual_import(
         let size_bytes = std::fs::metadata(&destination)
             .map_err(|error| VoiceError::io_at("inspect", &destination, error))?
             .len();
+        gguf::validate(&destination, size, source.name.as_str())?;
         let sha256 = hash_file(&destination)?;
         files.push(InstallReceiptFile {
             name: source.name.into_inner(),
@@ -947,7 +1141,14 @@ pub fn manual_import(
         files,
     };
     write_receipt_blocking(&staging.path, &receipt)?;
-    load_valid_receipt(&staging.path, model_version)?;
+    // The digest above is computed on the staged copy, not the original.
+    // Validate the receipt against that same snapshot without re-reading
+    // several GB solely to derive the identical digest a second time.
+    if inspect_model(&staging.path, model_version)?.receipt != receipt {
+        return Err(VoiceError::security(
+            "staged model receipt changed during import",
+        ));
+    }
     commit_import_directory(&mut staging, &model_dir, &backup_path)?;
     Ok(receipt)
 }
@@ -975,7 +1176,12 @@ fn validate_manual_import_sources(
             .file_name()
             .and_then(|value| value.to_str())
             .ok_or_else(|| VoiceError::validation("sourceFiles", "file name is not valid UTF-8"))?;
-        let name = ManifestFileName::parse(raw_name.to_string())?;
+        let canonical = if raw_name.eq_ignore_ascii_case(LARGE_UPSTREAM) {
+            LARGE_TRANSFORMER
+        } else {
+            raw_name
+        };
+        let name = ManifestFileName::parse(canonical.to_string())?;
         if !name.as_str().ends_with(".gguf") {
             return Err(VoiceError::validation(
                 "sourceFiles",
@@ -1171,7 +1377,7 @@ fn load_persisted_fingerprint(model_dir: &Path) -> Option<ModelValidationFingerp
     serde_json::from_slice(&bytes).ok()
 }
 
-fn write_persisted_fingerprint_blocking(
+pub(super) fn write_persisted_fingerprint_blocking(
     model_dir: &Path,
     fingerprint: &ModelValidationFingerprint,
 ) -> VoiceResult<()> {
@@ -1665,7 +1871,13 @@ mod tests {
 
         let transformer = directory.path().join(Q8_TRANSFORMER_FILE);
         std::fs::write(&transformer, b"model").unwrap();
-        let error = manual_import(directory.path(), &version, &[transformer]).unwrap_err();
+        let error = manual_import(
+            VoiceModelSize::Base06b,
+            directory.path(),
+            &version,
+            &[transformer],
+        )
+        .unwrap_err();
 
         assert!(matches!(error, VoiceError::Validation { .. }));
         assert_eq!(
@@ -1675,7 +1887,7 @@ mod tests {
     }
 
     #[test]
-    fn manual_import_commits_a_verified_receipt() {
+    fn rejects_spoofed_gguf_names_before_installing() {
         let directory = tempfile::tempdir().unwrap();
         let source_directory = directory.path().join("source");
         std::fs::create_dir(&source_directory).unwrap();
@@ -1685,13 +1897,43 @@ mod tests {
         std::fs::write(&tokenizer, b"tokenizer").unwrap();
         let version = ModelVersion::parse("test-v1").unwrap();
 
-        let receipt = manual_import(directory.path(), &version, &[transformer, tokenizer]).unwrap();
+        let result = manual_import(
+            VoiceModelSize::Base06b,
+            directory.path(),
+            &version,
+            &[transformer, tokenizer],
+        );
+        assert!(matches!(result, Err(VoiceError::Incompatible(_))));
+        assert!(!model_dir(directory.path(), &version).exists());
+    }
 
-        assert_eq!(receipt.files.len(), 2);
-        assert!(matches!(
-            validate_installed_model(directory.path(), version.as_str()),
-            ModelState::Ready { version: ready_version } if ready_version == version.as_str()
-        ));
+    #[cfg(voice_model_17b_embedded)]
+    #[test]
+    fn signed_large_manifest_cannot_be_substituted_for_small() {
+        let large = embedded_manifest(VoiceModelSize::Base17b).unwrap();
+        let small = embedded_manifest(VoiceModelSize::Base06b).unwrap();
+        let main = large
+            .files
+            .iter()
+            .find(|file| file.name.as_str() == LARGE_TRANSFORMER)
+            .unwrap();
+        assert_eq!(main.size_bytes, 2_458_857_152);
+        assert_eq!(
+            main.sha256.as_str(),
+            "bc70c3b84b93fc44d57387e6c184ec928ce364539d58894fdf61d9de2aa01b8f"
+        );
+        assert!(main.url.path().ends_with(LARGE_UPSTREAM));
+        assert!(download_available(VoiceModelSize::Base17b));
+        assert!(checked_manifest(VoiceModelSize::Base06b, large).is_err());
+        assert!(checked_manifest(VoiceModelSize::Base17b, small).is_err());
+        let body = serde_json::from_str(LARGE_BUNDLE.unwrap().0).unwrap();
+        assert!(
+            verify_signed_manifest(
+                body,
+                &configured_manifest_public_key(VoiceModelSize::Base06b).unwrap()
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -1716,15 +1958,81 @@ mod tests {
             ],
         };
 
+        assert_eq!(receipt.primary_model().unwrap().name, Q8_TRANSFORMER_FILE);
         assert_eq!(
             receipt.primary_model_sha256(),
             Some("8".repeat(64).as_str())
         );
     }
 
+    #[tokio::test]
+    #[ignore = "requires the 1.7B release GGUF, the 0.6B decoder and a network connection"]
+    async fn real_17b_download_resume() {
+        let root = tempfile::tempdir().unwrap();
+        let native = Path::new(env!("CARGO_MANIFEST_DIR")).join("native/qwen3-tts");
+        let manifest = embedded_manifest(VoiceModelSize::Base17b).unwrap();
+        let pending = pending_download(root.path(), &manifest);
+        std::fs::create_dir_all(&pending).unwrap();
+        let previous = super::super::catalog::models_dir(root.path()).join("previous");
+        std::fs::create_dir_all(&previous).unwrap();
+        std::fs::copy(
+            native.join("models").join(TOKENIZER_FILE),
+            previous.join(TOKENIZER_FILE),
+        )
+        .unwrap();
+        let source = ModelDownloadSource::HuggingFace;
+        let file = manifest
+            .files
+            .iter()
+            .find(|f| f.name.as_str() != TOKENIZER_FILE)
+            .unwrap();
+        let part = source_part_path(&pending.join(file.name.as_str()), source);
+        std::fs::copy(
+            native.join(".cache/gguf-1.7b").join(file.name.as_str()),
+            &part,
+        )
+        .unwrap();
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&part)
+            .unwrap()
+            .set_len(file.size_bytes - 65536)
+            .unwrap();
+        let app = tauri::test::mock_app();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(180))
+            .build()
+            .unwrap();
+        let receipt = install_manifest(
+            app.handle(),
+            &client,
+            root.path(),
+            &manifest,
+            source,
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            receipt.primary_model_sha256(),
+            manifest.primary_model_sha256().as_deref()
+        );
+        assert!(!pending.exists());
+        assert!(previous.join(TOKENIZER_FILE).is_file());
+        assert_eq!(
+            inspect_model(
+                &model_dir(root.path(), &manifest.model_version),
+                &manifest.model_version
+            )
+            .unwrap()
+            .receipt,
+            receipt
+        );
+    }
+
     #[test]
     fn embedded_manifest_is_signed_and_complete() {
-        let manifest = embedded_manifest().unwrap();
+        let manifest = embedded_manifest(VoiceModelSize::Base06b).unwrap();
         assert!(
             manifest
                 .model_version

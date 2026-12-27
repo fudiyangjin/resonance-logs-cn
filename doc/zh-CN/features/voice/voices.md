@@ -1,17 +1,21 @@
 # 音色与短句
 
-配置好播报文案后，先生成音频，再进行播放。新安装的应用默认使用 **{{ui:voice.cloud.calm}}**，升级后保留原来的音色设置。你可以随时在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 中切换默认音色。本页介绍六种音频来源和 **{{ui:voice.tabs.phrases}}** 的管理方法。
+配置好播报文案后，先生成音频，再进行播放。新安装的应用默认使用 **{{ui:voice.cloud.calm}}**。你可以随时在 **{{ui:routes.tools.voice}} → {{ui:voice.tabs.voices}}** 中切换默认音色。本页介绍五种音频来源和 **{{ui:voice.tabs.phrases}}** 的管理方法。
 
 | 方式 | 准备工作 | 效果 | 适合 |
 | --- | --- | --- | --- |
 | [本地预置音色](#方式一预置音色) | 下载本地模型 | 标准、稳定 | 希望在本机生成语音 |
 | [克隆音色](#方式二克隆音色) | 一段 5～10 秒的干声 | 接近参考音频 | 想要某个角色的声音 |
-| [微调音色](#方式三微调音色进阶) | 10～30 分钟语音 + 显卡训练 | 还原度最高 | 有经验的进阶用户 |
-| [导入音频](#方式四导入现成音频) | 现成的音频文件 | 就是原音频 | 音效、录音、不想用 TTS |
-| [HTTP 语音服务](#方式五http-语音服务) | 一个能通过 HTTP 调用的 TTS | 取决于所用的服务 | 已有喜欢的 TTS，或不想在本机跑模型 |
+| [导入音频](#方式三导入现成音频) | 现成的音频文件 | 就是原音频 | 音效、录音、不想用 TTS |
+| [HTTP 语音服务](#方式四http-语音服务) | 一个能通过 HTTP 调用的 TTS | 取决于所用的服务 | 已有喜欢的 TTS，或不想在本机跑模型 |
 | [云端语音](#云端语音) | 联网即可 | API 女声、分语言预置或个人音色 | 无需下载模型 |
 
-前三种方式需要本地语音模型。打开**{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**，选择下载源并点击**{{ui:voice.model.install}}**。模型尚未安装时，**{{ui:voice.tabs.voices}}**页的音色列表下方也有下载入口。使用云端语音、HTTP 语音服务或导入音频时可以跳过这一步。
+本地预置和克隆音色使用 Qwen3-TTS Base。**{{ui:voice.tabs.voices}}** 和 **{{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** 都会列出两种规格。云端音色、HTTP 服务和导入音频无需本地模型。
+
+- **0.6B** 是默认本地模型，下载约 1.7 GB。升级后可继续使用原有的 0.6B 安装。
+- **1.7B** 需主动安装，下载约 2.8 GB。两种规格可同时安装。选择下载源，在目标规格旁点 **{{ui:voice.model.install}}**。若显示 **{{ui:voice.model.manualOnly}}**，在 **{{ui:voice.tabs.advanced}}** 中选择对应规格的 **{{ui:voice.model.import.action}}**，同时选中主模型 GGUF 和音频解码器 `qwen3-tts-tokenizer-f16.gguf`。
+
+安装完成后，点 **{{ui:voice.model.use}}** 才会改变当前选择。应用会记住这个选择。移除当前模型后，需要重新安装或手动切换到另一款已安装的模型。切换模型只影响后续的本地生成，已有录音仍能播放。**{{ui:voice.bindings.generateMissing}}** 不会替换可播放的录音，要对比效果请单独重新生成一条短句。
 
 ## 云端语音
 
@@ -39,6 +43,8 @@
 
 切换默认音色后，已有的音频不会自动重新生成，照常播放。和现在应使用的音色不同的播报会标为 **{{ui:voice.overview.filter.mismatched}}**，到 **{{ui:voice.tabs.overview}}** 页点 **用当前音色重新生成** 即可一次更新。
 
+如果旧版默认使用本地微调音色，升级后会自动切换为 **{{ui:voice.voices.preset.title}}**，其他默认音色保持不变。旧音频标为 **{{ui:voice.voices.label.legacySynthesized}}**，仍可播放。单条或批量重新生成成功后，新音频会替换对应的旧音频。分享方案时只包含这些短句的文本。外部模型文件会保留。
+
 ## 方式一：预置音色
 
 如需在本机生成，在 **{{ui:voice.tabs.voices}}** 中选中 **{{ui:voice.voices.preset.title}}**，然后到 **{{ui:voice.tabs.overview}}** 点 **{{ui:voice.bindings.generateMissing}}**，或在 **{{ui:voice.tabs.phrases}}** 勾选短句后点 **用 … 生成**。
@@ -60,33 +66,9 @@
 
 保存的克隆音色会一直留在 **{{ui:voice.voices.title}}** 列表中，随时可以切换回来。还没用它生成过的克隆音色只保留到应用关闭，重启后需要重新添加。删除克隆音色后，用它生成的音频仍能播放，但会显示 **{{ui:voice.phrases.status.stale}}**。
 
-## 方式三：微调音色（进阶）
+更新或切换模型后，应用会为每个模型分别保存音色特征，切回原模型时仍可复用。预置音色和保留了参考 WAV 的克隆音色会自动提取缺少的特征。如果旧克隆音色没有保留录音，且当前模型缺少可用特征，生成前会按音色提示一次。请选用**同一位说话人**的 WAV，可以换一段录音。选 **{{ui:voice.cloneRefresh.once}}** 只保存当前模型的特征，选 **{{ui:voice.cloneRefresh.keep}}** 还会在本机保留参考录音，供其他模型使用。取消会跳过本批中该音色的短句，其他音色继续生成。
 
-克隆只依赖几秒参考音频，相似度和稳定性有限。想要更高的还原度，可以用目标角色的语音数据**微调**一个专属模型，导出后在应用中引用。
-
-大致流程：
-
-1. **获取素材**：B 站视频可以用 [bilibilidownloadtool](https://github.com/NANblogink/bilibilidownloadtool) 下载。
-2. **提取音频**：用 FFmpeg 转成无损 PCM WAV，保留原始采样率，不要先压成 MP3。
-3. **分离人声**：用 [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) 去掉背景音，导出 `Vocals` 干声，并完整试听检查。
-4. **制作数据集**：按静音切分，重采样到 24kHz，用 ASR 转写后人工校对文本。
-5. **训练**：生成音频离散码和 speaker embedding，微调 Qwen3-TTS 0.6B CustomVoice。推荐在 Docker 中运行，预构建镜像为 `ghcr.io/mozi1924/qwen3-tts-easyfinetuning`。
-6. **导出**：导出 GGUF 部署目录，在 **{{ui:voice.tabs.voices}}** 中点 **{{ui:voice.voices.addFineTuned}}**。之后在 **{{ui:voice.voices.title}}** 列表中选中它。
-
-数据与环境要求：
-
-- 只使用你自己拥有或已获授权的声音数据，一个数据集只包含一个说话人。
-- 建议准备 **10～30 分钟**干净的有效语音。数据少也能训练，但相似度和稳定性会差一些。
-- 训练建议使用显存 ≥ 16GB 的 NVIDIA 显卡；Windows 下推荐 WSL2 + Docker Desktop。
-
-微调效果示例（日语音色）：
-
-- 蒂娜 CD 结束提醒：<audio controls src="../../../shared/audio/voice/ja_01_tina_cd.wav"></audio>
-- N20 治疗提醒：<audio controls src="../../../shared/audio/voice/ja_02_n20_healbot.wav"></audio>
-
-部署目录移动或文件变化后，微调音色会显示 **{{ui:voice.model.finetuned.missing}}** 或 **{{ui:voice.model.finetuned.modified}}**。用 **{{ui:voice.model.finetuned.relink}}** 指向新位置，并用 **{{ui:voice.model.finetuned.verify}}** 确认完整。**{{ui:voice.model.finetuned.remove}}** 只移除引用，不会删除外部文件。
-
-## 方式四：导入现成音频
+## 方式三：导入现成音频
 
 不想用 TTS，或者想用一段音效时，可以直接导入音频文件：
 
@@ -99,7 +81,7 @@
 > [!NOTE]
 > 导入短句的 ID 由音频内容决定。同一段音频在另一台电脑上导入后 ID 相同，所以分享方案时，对方导入同一个文件就能自动对上。
 
-## 方式五：HTTP 语音服务
+## 方式四：HTTP 语音服务
 
 已经有喜欢的 TTS（本地部署的 TTS 服务、OpenAI 兼容接口、Google Cloud TTS 等），或者不想在本机跑模型时，可以通过 HTTP 调用它来生成音频。音频在生成时请求一次并保存到本地，**播报时不联网**，也不需要安装语音模型。
 
@@ -137,7 +119,7 @@
 | 状态 | 含义 |
 | --- | --- |
 | **{{ui:voice.phrases.status.ready}}** | 可以直接播放 |
-| **{{ui:voice.phrases.status.stale}}** | 文本改过，或生成它的音色本身变了（克隆音色被删除、微调音色被替换、HTTP 服务配置改过），旧音频已过期 |
+| **{{ui:voice.phrases.status.stale}}** | 文本改过，或生成它的音色本身变了（克隆音色被删除、HTTP 服务配置改过），旧音频已过期 |
 | **{{ui:voice.phrases.status.pending}}** | 还没有音频 |
 | **{{ui:voice.phrases.status.imported}}** | 来自导入的文件 |
 

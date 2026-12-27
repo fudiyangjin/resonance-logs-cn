@@ -1,6 +1,6 @@
 # Generate cues with an online Fish Audio voice
 
-Related page: [Voices and phrases](../voices.md#method-5-http-voice-service)
+Related page: [Voices and phrases](../voices.md#method-4-http-voice-service)
 
 **Scenario**: you'd rather not install the voice model (or your GPU is modest and local generation is slow), and want to use a ready-made voice from the [Fish Audio](https://fish.audio) voice library instead. Most cues should use one main voice; only the "Tina's ready" cue should switch to a Japanese voice speaking Japanese.
 

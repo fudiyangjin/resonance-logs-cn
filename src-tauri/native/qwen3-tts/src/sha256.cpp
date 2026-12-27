@@ -1,4 +1,10 @@
 #include "sha256.h"
+#include "fs_util.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#include <bcrypt.h>
+#endif
 
 #include <cstdio>
 #include <cstring>
@@ -153,29 +159,45 @@ sha256_digest sha256_buffer(const void * data, size_t size) {
 }
 
 bool sha256_file(const std::string & path, sha256_digest & out_digest) {
-    FILE * f = fopen(path.c_str(), "rb");
+    FILE * f = open_file(path, "rb");
     if (!f) {
         out_digest.fill(0);
         return false;
     }
 
+    // Use Windows CNG for multi-GB model fingerprints. Keep the portable
+    // implementation for other platforms and the small Q3SP buffers.
+#ifdef _WIN32
+    BCRYPT_HASH_HANDLE hash = nullptr;
+    bool ok = BCRYPT_SUCCESS(BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE, &hash,
+                                              nullptr, 0, nullptr, 0, 0));
+#else
     sha256_ctx ctx;
     sha256_init(ctx);
-
-    std::vector<uint8_t> buf(1 << 20); // 1 MiB chunks
+    bool ok = true;
+#endif
+    std::vector<uint8_t> buf(1 << 20);
     size_t n;
-    while ((n = fread(buf.data(), 1, buf.size(), f)) > 0) {
+    while (ok && (n = fread(buf.data(), 1, buf.size(), f)) > 0) {
+#ifdef _WIN32
+        ok = BCRYPT_SUCCESS(BCryptHashData(hash, buf.data(), static_cast<ULONG>(n), 0));
+#else
         sha256_update(ctx, buf.data(), n);
+#endif
     }
-    bool ok = !ferror(f);
+    ok = ok && !ferror(f);
     fclose(f);
-
+#ifdef _WIN32
+    ok = ok && BCRYPT_SUCCESS(BCryptFinishHash(hash, out_digest.data(),
+                                               static_cast<ULONG>(out_digest.size()), 0));
+    if (hash) BCryptDestroyHash(hash);
+#else
+    if (ok) out_digest = sha256_final(ctx);
+#endif
     if (!ok) {
         out_digest.fill(0);
         return false;
     }
-
-    out_digest = sha256_final(ctx);
     return true;
 }
 

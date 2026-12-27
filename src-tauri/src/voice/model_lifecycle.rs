@@ -1,144 +1,76 @@
-//! Base-model and fine-tuned-model lifecycle: install, manual import,
-//! verify, remove, and the cached validation that gates generation.
+//! The selected size and the two installed model records are independent.
+//! Catalog changes are serialized with generation and release pinned GGUFs.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use tokio_util::sync::CancellationToken;
 
 use super::error::{VoiceError, VoiceResult};
-use super::model_manager::{InstallReceipt, ModelDownloadSource};
-use super::models::{EngineBackend, FineTunedVoiceMeta, ModelState, VoiceOperationState};
-use super::now_ms;
+use super::model_manager::{
+    self, InstallReceipt, ModelDownloadSource, ModelValidationFingerprint, ModelValidationSnapshot,
+};
+use super::models::{
+    InstalledVoiceModel, ModelState, VoiceCatalog, VoiceModelSize, VoiceOperationState,
+};
 use super::operation::ModelValidationCacheEntry;
-use super::phrases::mark_fine_tuned_assets_stale;
-use super::service::{VoiceService, resolve_sidecar_path};
+use super::service::VoiceService;
 use super::types::ModelVersion;
-use super::{catalog, finetuned, model_manager};
+
+fn check_destination(
+    catalog: &VoiceCatalog,
+    size: VoiceModelSize,
+    version: &ModelVersion,
+) -> VoiceResult<()> {
+    if catalog
+        .installed_models
+        .iter()
+        .any(|entry| entry.size != size && entry.version.eq_ignore_ascii_case(version.as_str()))
+    {
+        return Err(VoiceError::Conflict(
+            "another model already owns this installation directory".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn remember_install(
+    catalog: &mut VoiceCatalog,
+    size: VoiceModelSize,
+    receipt: &InstallReceipt,
+) -> VoiceResult<()> {
+    model_manager::check_file_names(size, receipt.files.iter().map(|file| file.name.as_str()))?;
+    catalog.installed_models.retain(|entry| entry.size != size);
+    catalog.installed_models.push(InstalledVoiceModel {
+        size,
+        version: receipt.model_version.clone(),
+        sha256: receipt.primary_model_sha256().map(str::to_owned),
+    });
+    catalog.refresh_selected_model();
+    Ok(())
+}
 
 impl VoiceService {
-    pub fn inspect_fine_tuned_package(
+    pub async fn install_official_model(
         &self,
-        package_path: &Path,
-    ) -> VoiceResult<FineTunedVoiceMeta> {
-        let candidate = finetuned::inspect_package(package_path, now_ms())?;
-        let sidecar_path = resolve_sidecar_path(&self.inner.app_handle, EngineBackend::Cpu)?;
-        let inspection = self
-            .inner
-            .sidecar_runner
-            .inspect_model(&sidecar_path, Path::new(&candidate.transformer_path))?;
-        finetuned::validate_model_inspection(&candidate, &inspection)?;
-        Ok(candidate)
-    }
-
-    /// Drops both validation cache layers for the fine-tuned voice. The
-    /// persisted record has to go as well: unlike the official model's
-    /// version-scoped `model_dir`, this is a single shared file, so a record
-    /// left behind would outlive the voice it described. The lock is released
-    /// before the file is touched so the mutex is never held across IO.
-    pub(super) fn invalidate_fine_tuned_validation(&self) {
-        self.inner.fine_tuned_validation.lock().invalidate();
-        finetuned::clear_persisted_fingerprint(&catalog::fine_tuned_dir(&self.inner.voice_root));
-    }
-
-    pub fn set_fine_tuned_voice(
-        &self,
-        package_path: &Path,
-        expected_sha256: &str,
-        replace_existing: bool,
-    ) -> VoiceResult<FineTunedVoiceMeta> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        self.set_fine_tuned_voice_inner(package_path, expected_sha256, replace_existing)
-    }
-
-    /// Catalog write without the operation guard; callers must already hold
-    /// `UpdatingCatalog`.
-    pub(super) fn set_fine_tuned_voice_inner(
-        &self,
-        package_path: &Path,
-        expected_sha256: &str,
-        replace_existing: bool,
-    ) -> VoiceResult<FineTunedVoiceMeta> {
-        let candidate = self.inspect_fine_tuned_package(package_path)?;
-        if candidate.model_sha256 != expected_sha256.to_ascii_lowercase() {
-            return Err(VoiceError::Security(
-                "fine-tuned package changed after inspection".to_string(),
-            ));
-        }
-        let mut catalog = self.inner.catalog.lock().clone();
-        if catalog.fine_tuned_voice.is_some() && !replace_existing {
-            return Err(VoiceError::Conflict(
-                "a fine-tuned voice is already configured".to_string(),
-            ));
-        }
-        let previous_sha = catalog
-            .fine_tuned_voice
-            .as_ref()
-            .map(|voice| voice.model_sha256.clone());
-        if let Some(previous_sha) = previous_sha
-            && previous_sha != candidate.model_sha256
-        {
-            mark_fine_tuned_assets_stale(&mut catalog, &previous_sha);
-        }
-        catalog.fine_tuned_voice = Some(candidate.clone());
-        self.commit_catalog(catalog)?;
-        self.invalidate_fine_tuned_validation();
-        Ok(candidate)
-    }
-
-    pub fn relink_fine_tuned_voice(
-        &self,
-        package_path: &Path,
-        expected_sha256: &str,
-    ) -> VoiceResult<FineTunedVoiceMeta> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        let current = self
-            .inner
-            .catalog
-            .lock()
-            .fine_tuned_voice
-            .clone()
-            .ok_or_else(|| VoiceError::not_found("fine-tuned voice", "active"))?;
-        if current.model_sha256 != expected_sha256.to_ascii_lowercase() {
-            return Err(VoiceError::Security(
-                "fine-tuned voice identity mismatch".to_string(),
-            ));
-        }
-        self.set_fine_tuned_voice_inner(package_path, expected_sha256, true)
-    }
-
-    pub fn remove_fine_tuned_voice(&self) -> VoiceResult<()> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::UpdatingCatalog)?;
-        let mut catalog = self.inner.catalog.lock().clone();
-        if let Some(previous) = catalog.fine_tuned_voice.take() {
-            mark_fine_tuned_assets_stale(&mut catalog, &previous.model_sha256);
-        }
-        self.commit_catalog(catalog)?;
-        self.invalidate_fine_tuned_validation();
-        Ok(())
-    }
-
-    pub async fn install_official_model(&self, source: ModelDownloadSource) -> VoiceResult<()> {
-        let _guard = self
-            .inner
-            .operation
-            .try_begin(VoiceOperationState::InstallingModel { cancelling: false })?;
-        self.inner.model_validation.lock().invalidate();
+        size: VoiceModelSize,
+        source: ModelDownloadSource,
+    ) -> VoiceResult<()> {
         let cancel = CancellationToken::new();
-        *self.inner.download_cancel.lock() = cancel.clone();
+        let _guard = {
+            let mut token = self.inner.download_cancel.lock();
+            let guard = self
+                .inner
+                .operation
+                .try_begin(VoiceOperationState::InstallingModel { cancelling: false })?;
+            *token = cancel.clone();
+            guard
+        };
         let manifest = self
             .inner
             .model_downloader
-            .fetch(&self.inner.http_client, &cancel)
+            .fetch(size, &self.inner.http_client, &cancel)
             .await?;
+        self.prepare_install(size, &manifest.model_version)?;
         let receipt = self
             .inner
             .model_downloader
@@ -151,33 +83,19 @@ impl VoiceService {
                 &cancel,
             )
             .await?;
-        let model_version = ModelVersion::parse(receipt.model_version.clone())?;
-        let model_dir = model_manager::model_dir(&self.inner.voice_root, &model_version);
-        let snapshot = model_manager::inspect_model(&model_dir, &model_version)?;
-        if snapshot.receipt != receipt {
-            return Err(VoiceError::Security(
-                "installed model receipt changed before commit".to_string(),
-            ));
-        }
-        let mut catalog = self.inner.catalog.lock().clone();
-        catalog.installed_model_version = Some(receipt.model_version.clone());
-        catalog.installed_model_sha256 = receipt.primary_model_sha256().map(str::to_owned);
-        self.commit_catalog(catalog)?;
-        self.inner
-            .model_validation
-            .lock()
-            .seed_ready(&model_version, snapshot);
-        Ok(())
+        self.commit_install(size, &manifest.model_version, receipt)
     }
 
     pub fn cancel_model_download(&self) {
+        let token = self.inner.download_cancel.lock();
         if self.inner.operation.cancel_model_install() {
-            self.inner.download_cancel.lock().cancel();
+            token.cancel();
         }
     }
 
     pub fn manual_import_model(
         &self,
+        size: VoiceModelSize,
         model_version: ModelVersion,
         source_files: Vec<PathBuf>,
     ) -> VoiceResult<()> {
@@ -185,145 +103,269 @@ impl VoiceService {
             .inner
             .operation
             .try_begin(VoiceOperationState::ImportingModel)?;
-        self.inner.model_validation.lock().invalidate();
-        let receipt =
-            self.inner
-                .model_store
-                .import(&self.inner.voice_root, &model_version, &source_files)?;
-        let model_dir = model_manager::model_dir(&self.inner.voice_root, &model_version);
-        let snapshot = model_manager::inspect_model(&model_dir, &model_version)?;
-        if snapshot.receipt != receipt {
-            return Err(VoiceError::Security(
-                "imported model receipt changed before commit".to_string(),
-            ));
-        }
-        let mut catalog = self.inner.catalog.lock().clone();
-        catalog.installed_model_version = Some(model_version.as_str().to_string());
-        catalog.installed_model_sha256 = receipt.primary_model_sha256().map(str::to_owned);
-        self.commit_catalog(catalog)?;
-        self.inner
-            .model_validation
+        self.prepare_install(size, &model_version)?;
+        let receipt = self.inner.model_store.import(
+            size,
+            &self.inner.voice_root,
+            &model_version,
+            &source_files,
+        )?;
+        self.commit_install(size, &model_version, receipt)
+    }
+
+    fn prepare_install(&self, size: VoiceModelSize, version: &ModelVersion) -> VoiceResult<()> {
+        check_destination(&self.inner.catalog.lock(), size, version)?;
+        self.inner.session.release();
+        self.inner.model_validation[size as usize]
             .lock()
-            .seed_ready(&model_version, snapshot);
+            .invalidate();
         Ok(())
     }
 
-    pub fn remove_model(&self, model_version: ModelVersion) -> VoiceResult<()> {
+    fn commit_install(
+        &self,
+        size: VoiceModelSize,
+        version: &ModelVersion,
+        receipt: InstallReceipt,
+    ) -> VoiceResult<()> {
+        let dir = model_manager::model_dir(&self.inner.voice_root, version);
+        let snapshot = model_manager::inspect_model(&dir, version)?;
+        if snapshot.receipt != receipt {
+            return Err(VoiceError::Security(
+                "installed model receipt changed before commit".into(),
+            ));
+        }
+        let mut catalog = self.inner.catalog.lock().clone();
+        remember_install(&mut catalog, size, &receipt)?;
+        self.commit_catalog(catalog)?;
+        // Both installers hashed every staged file before publishing it.
+        // Persist that fact so the next app launch need not rehash both sizes.
+        if let Err(error) =
+            model_manager::write_persisted_fingerprint_blocking(&dir, &snapshot.fingerprint)
+        {
+            log::warn!(target: "app::voice", "failed to cache installed model fingerprint: {error}");
+        }
+        self.inner.model_validation[size as usize]
+            .lock()
+            .seed_ready(version, snapshot);
+        Ok(())
+    }
+
+    pub fn select_model(&self, size: VoiceModelSize) -> VoiceResult<()> {
+        let _guard = self
+            .inner
+            .operation
+            .try_begin(VoiceOperationState::UpdatingCatalog)?;
+        let mut catalog = self.inner.catalog.lock().clone();
+        if catalog.selected_model == size {
+            return Ok(());
+        }
+        let model = catalog
+            .installation(size)
+            .ok_or_else(|| VoiceError::not_found("installed voice model", format!("{size:?}")))?;
+        let (state, _) = self.validate_model_cached(model, false);
+        if !matches!(state, ModelState::Ready { .. }) {
+            return Err(VoiceError::Incompatible(format!(
+                "cannot select unavailable voice model: {state:?}"
+            )));
+        }
+        self.inner.session.release();
+        catalog.selected_model = size;
+        catalog.refresh_selected_model();
+        self.commit_catalog(catalog)
+    }
+
+    pub fn remove_model(&self, size: VoiceModelSize) -> VoiceResult<()> {
         let _guard = self
             .inner
             .operation
             .try_begin(VoiceOperationState::RemovingModel)?;
+        let mut catalog = self.inner.catalog.lock().clone();
+        let Some(model) = catalog.installation(size) else {
+            return Ok(());
+        };
+        let version = ModelVersion::parse(model.version.clone())?;
+        check_destination(&catalog, size, &version)?;
+        self.inner.session.release();
         self.inner
             .model_store
-            .remove(&self.inner.voice_root, &model_version)?;
-        let mut catalog = self.inner.catalog.lock().clone();
-        let removed_active_model =
-            catalog.installed_model_version.as_deref() == Some(model_version.as_str());
-        if removed_active_model {
-            catalog.installed_model_version = None;
-            catalog.installed_model_sha256 = None;
-        }
-        self.commit_catalog(catalog)?;
-        let mut cache = self.inner.model_validation.lock();
-        if removed_active_model {
-            cache.clear();
-        } else {
-            cache.invalidate();
-        }
-        Ok(())
+            .remove(&self.inner.voice_root, &version)?;
+        catalog.installed_models.retain(|entry| entry.size != size);
+        catalog.refresh_selected_model();
+        self.inner.model_validation[size as usize].lock().clear();
+        self.commit_catalog(catalog)
     }
 
-    pub fn verify_model(&self) -> VoiceResult<ModelState> {
+    pub fn verify_model(&self, size: VoiceModelSize) -> VoiceResult<ModelState> {
         let _guard = self
             .inner
             .operation
             .try_begin(VoiceOperationState::VerifyingModel)?;
-        let Some(model_version) = self.inner.catalog.lock().installed_model_version.clone() else {
-            self.inner.model_validation.lock().clear();
+        self.inner.session.release();
+        let Some(model) = self.inner.catalog.lock().installation(size).cloned() else {
             return Ok(ModelState::NotInstalled);
         };
-        Ok(self.validate_model_cached(&model_version, true).0)
+        Ok(self.validate_model_cached(&model, true).0)
     }
 
     pub(super) fn validate_model_cached(
         &self,
-        model_version: &str,
+        model: &InstalledVoiceModel,
         force: bool,
-    ) -> (ModelState, Option<InstallReceipt>) {
-        let version = match ModelVersion::parse(model_version.to_string()) {
-            Ok(version) => version,
-            Err(error) => {
-                let state = ModelState::Corrupt {
-                    version: model_version.to_string(),
-                    reason: error.to_string(),
-                };
-                let mut cache = self.inner.model_validation.lock();
-                cache.invalidate();
-                cache.state = state.clone();
-                return (state, None);
+    ) -> (ModelState, Option<ModelValidationSnapshot>) {
+        let mut cache = self.inner.model_validation[model.size as usize].lock();
+        let validation = (|| -> VoiceResult<_> {
+            let version = ModelVersion::parse(model.version.clone())?;
+            let dir = model_manager::model_dir(&self.inner.voice_root, &version);
+            if !dir.is_dir() {
+                cache.clear();
+                return Ok((ModelState::NotInstalled, None));
             }
-        };
-        let model_dir = model_manager::model_dir(&self.inner.voice_root, &version);
-        if !model_dir.is_dir() {
-            let mut cache = self.inner.model_validation.lock();
-            cache.clear();
-            return (ModelState::NotInstalled, None);
-        }
-
-        let mut cache = self.inner.model_validation.lock();
-        let snapshot = match model_manager::inspect_model(&model_dir, &version) {
-            Ok(snapshot) => snapshot,
-            Err(error) => {
-                let state = ModelState::Corrupt {
-                    version: version.as_str().to_string(),
-                    reason: error.to_string(),
-                };
-                cache.invalidate();
-                cache.state = state.clone();
-                return (state, None);
+            let snapshot = model_manager::inspect_model(&dir, &version)?;
+            model_manager::check_file_names(
+                model.size,
+                snapshot.receipt.files.iter().map(|file| file.name.as_str()),
+            )?;
+            if model
+                .sha256
+                .as_deref()
+                .is_some_and(|hash| snapshot.receipt.primary_model_sha256() != Some(hash))
+            {
+                return Err(VoiceError::security(
+                    "installed transformer does not match the voice catalog",
+                ));
             }
-        };
-        if let Some((state, receipt)) = cache.lookup(&version, &snapshot.fingerprint, force) {
-            return (state, Some(receipt));
-        }
-
-        let state = match model_manager::verify_model_snapshot_cached(&model_dir, &snapshot, force)
-        {
-            Ok(()) => ModelState::Ready {
-                version: version.as_str().to_string(),
-            },
-            Err(error) => ModelState::Corrupt {
-                version: version.as_str().to_string(),
+            if let Some((state, _)) = cache.lookup(&version, &snapshot.fingerprint, force) {
+                return Ok((state, Some(snapshot)));
+            }
+            let state = match model_manager::verify_model_snapshot_cached(&dir, &snapshot, force) {
+                Ok(()) => ModelState::Ready {
+                    version: model.version.clone(),
+                },
+                Err(error) => ModelState::Corrupt {
+                    version: model.version.clone(),
+                    reason: error.to_string(),
+                },
+            };
+            cache.entry = Some(ModelValidationCacheEntry {
+                version: model.version.clone(),
+                fingerprint: snapshot.fingerprint.clone(),
+                state: state.clone(),
+                receipt: snapshot.receipt.clone(),
+            });
+            cache.state = state.clone();
+            Ok((state, Some(snapshot)))
+        })();
+        validation.unwrap_or_else(|error| {
+            cache.invalidate();
+            cache.state = ModelState::Corrupt {
+                version: model.version.clone(),
                 reason: error.to_string(),
-            },
-        };
-        let receipt = snapshot.receipt.clone();
-        cache.entry = Some(ModelValidationCacheEntry {
-            version: version.as_str().to_string(),
-            fingerprint: snapshot.fingerprint,
-            state: state.clone(),
-            receipt: receipt.clone(),
-        });
-        cache.state = state.clone();
-        let receipt = matches!(state, ModelState::Ready { .. }).then_some(receipt);
-        (state, receipt)
+            };
+            (cache.state.clone(), None)
+        })
     }
 
     pub(super) fn validated_model_receipt(
         &self,
         model_version: &ModelVersion,
-    ) -> VoiceResult<InstallReceipt> {
-        let (state, receipt) = self.validate_model_cached(model_version.as_str(), false);
-        match (state, receipt) {
-            (ModelState::Ready { .. }, Some(receipt)) => Ok(receipt),
+    ) -> VoiceResult<(InstallReceipt, ModelValidationFingerprint)> {
+        let active = {
+            let catalog = self.inner.catalog.lock();
+            catalog.installation(catalog.selected_model).cloned()
+        }
+        .filter(|model| model.version == model_version.as_str())
+        .ok_or_else(|| VoiceError::Conflict("selected model changed during generation".into()))?;
+        match self.validate_model_cached(&active, false) {
+            (ModelState::Ready { .. }, Some(snapshot)) => {
+                Ok((snapshot.receipt, snapshot.fingerprint))
+            }
             (ModelState::NotInstalled, _) => Err(VoiceError::not_found(
                 "installed voice model",
                 model_version.to_string(),
             )),
             (ModelState::Corrupt { reason, .. }, _) => Err(VoiceError::Security(reason)),
-            (other, _) => Err(VoiceError::Conflict(format!(
-                "voice model is unavailable while in state {other:?}"
+            (state, _) => Err(VoiceError::Conflict(format!(
+                "voice model is unavailable: {state:?}"
             ))),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires both local GGUF pairs and 4.5 GB of temporary storage"]
+    fn real_models_import_switch_and_remove() {
+        let root = tempfile::tempdir().unwrap();
+        let native = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("native/qwen3-tts");
+        let mut catalog = VoiceCatalog::default();
+        for (size, folder, filename, sha) in [
+            (
+                VoiceModelSize::Base06b,
+                "models",
+                "qwen3-tts-0.6b-q8_0.gguf",
+                "c6ed09d25e6ce06d5804233fcce3f0c62661cc12ab5549bc25edf3d61f0dd4f8",
+            ),
+            (
+                VoiceModelSize::Base17b,
+                ".cache/gguf-1.7b",
+                "qwen3-tts-1.7b-q8_0.gguf",
+                "bc70c3b84b93fc44d57387e6c184ec928ce364539d58894fdf61d9de2aa01b8f",
+            ),
+        ] {
+            let dir = native.join(folder);
+            let version = model_manager::import_version(size, "local").unwrap();
+            let files = [dir.join(filename), dir.join(model_manager::TOKENIZER_FILE)];
+            let receipt =
+                model_manager::manual_import(size, root.path(), &version, &files).unwrap();
+            assert_eq!(receipt.primary_model_sha256(), Some(sha));
+            assert_eq!(
+                receipt.files[1].sha256,
+                "d1ad9660bd99343f4851d5a4b17e31f65648feb3559f6ea062ae6575e5cd9d90"
+            );
+            remember_install(&mut catalog, size, &receipt).unwrap();
+            assert_eq!(catalog.installed_model_version.as_deref(), Some("local"));
+        }
+        catalog.selected_model = VoiceModelSize::Base17b;
+        catalog.refresh_selected_model();
+        assert_eq!(
+            catalog.installed_model_version.as_deref(),
+            Some("1.7b-local")
+        );
+        let selected = ModelVersion::parse("1.7b-local").unwrap();
+        model_manager::remove_model(root.path(), &selected).unwrap();
+        assert!(!model_manager::model_dir(root.path(), &selected).exists());
+        let original = ModelVersion::parse("local").unwrap();
+        assert!(
+            model_manager::inspect_model(
+                &model_manager::model_dir(root.path(), &original),
+                &original
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn reserved_versions_cannot_overwrite_an_existing_legacy_install() {
+        let mut catalog = VoiceCatalog::default();
+        catalog.installed_models.push(InstalledVoiceModel {
+            size: VoiceModelSize::Base06b,
+            version: "1.7B-Manual".into(),
+            sha256: None,
+        });
+        let version = model_manager::import_version(VoiceModelSize::Base17b, "").unwrap();
+        assert!(check_destination(&catalog, VoiceModelSize::Base17b, &version).is_err());
+        assert!(model_manager::import_version(VoiceModelSize::Base06b, "1.7B-local").is_err());
+        assert_eq!(
+            serde_json::to_value(VoiceModelSize::Base06b).unwrap(),
+            "base06b"
+        );
+        assert_eq!(
+            serde_json::to_value(VoiceModelSize::Base17b).unwrap(),
+            "base17b"
+        );
     }
 }

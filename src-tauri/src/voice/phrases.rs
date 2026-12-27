@@ -59,7 +59,8 @@ pub(super) fn validate_label(field: &'static str, value: &str, max_len: usize) -
 /// with more than one asset, keeps the phrase's active asset if it's still
 /// present, otherwise the most recently created one, and drops the rest
 /// from the catalog. Returns the `(phrase_id, asset_id)` pairs that were
-/// dropped so the caller can remove their WAV files afterwards.
+/// dropped so the caller can remove their WAV files afterwards. Preserve
+/// retired takes until the user explicitly replaces or deletes the audio.
 pub(super) fn reconcile_single_asset_per_phrase(
     catalog: &mut models::VoiceCatalog,
 ) -> Vec<(String, String)> {
@@ -77,7 +78,14 @@ pub(super) fn reconcile_single_asset_per_phrase(
             .filter(|(_, asset)| asset.phrase_id == phrase_id)
             .map(|(index, _)| index)
             .collect();
-        if candidate_indices.len() <= 1 {
+        if candidate_indices.len() <= 1
+            || candidate_indices.iter().any(|&index| {
+                matches!(
+                    catalog.assets[index].source,
+                    VoiceAssetSource::LegacySynthesized
+                )
+            })
+        {
             continue;
         }
         candidate_indices.sort_by_key(|&index| catalog.assets[index].created_at_ms);
@@ -172,18 +180,6 @@ pub(super) fn phrase_has_imported_audio(catalog: &models::VoiceCatalog, phrase_i
             && asset.phrase_id == phrase_id
             && matches!(asset.source, VoiceAssetSource::Imported { .. })
     })
-}
-
-pub(super) fn mark_fine_tuned_assets_stale(catalog: &mut models::VoiceCatalog, model_sha256: &str) {
-    for asset in &mut catalog.assets {
-        if matches!(
-            &asset.source,
-            VoiceAssetSource::FineTuned { model_sha256: asset_sha, .. }
-                if asset_sha == model_sha256
-        ) {
-            asset.stale = true;
-        }
-    }
 }
 
 enum PhraseWrite {
@@ -646,43 +642,6 @@ mod tests {
     }
 
     #[test]
-    fn replacing_a_fine_tuned_model_only_stales_matching_assets() {
-        let old_sha = "a".repeat(64);
-        let other_sha = "b".repeat(64);
-        let mut catalog = models::VoiceCatalog::default();
-        catalog.assets = vec![
-            VoiceAssetMeta {
-                source: VoiceAssetSource::FineTuned {
-                    model_sha256: old_sha.clone(),
-                    speaker_name: "old".into(),
-                    speaker_token_id: 3000,
-                },
-                ..VoiceAssetMeta::default()
-            },
-            VoiceAssetMeta {
-                source: VoiceAssetSource::FineTuned {
-                    model_sha256: other_sha,
-                    speaker_name: "other".into(),
-                    speaker_token_id: 3001,
-                },
-                ..VoiceAssetMeta::default()
-            },
-            VoiceAssetMeta {
-                source: VoiceAssetSource::CloneProfile {
-                    profile_id: "profile-1".into(),
-                },
-                ..VoiceAssetMeta::default()
-            },
-        ];
-
-        mark_fine_tuned_assets_stale(&mut catalog, &old_sha);
-
-        assert!(catalog.assets[0].stale);
-        assert!(!catalog.assets[1].stale);
-        assert!(!catalog.assets[2].stale);
-    }
-
-    #[test]
     fn deleting_a_clone_profile_only_stales_its_own_assets() {
         let mut catalog = models::VoiceCatalog::default();
         catalog.assets = vec![
@@ -731,6 +690,27 @@ mod tests {
         assert!(phrase_has_imported_audio(&catalog, "p1"));
         assert!(!phrase_has_imported_audio(&catalog, "p2"));
         assert!(!phrase_has_imported_audio(&catalog, "missing"));
+    }
+
+    #[test]
+    fn startup_does_not_drop_an_inactive_retired_take() {
+        let mut catalog = models::VoiceCatalog {
+            phrases: vec![phrase_stub("phrase-1", Some("current"))],
+            assets: vec![
+                asset_stub("current", "phrase-1", 100),
+                VoiceAssetMeta {
+                    source: VoiceAssetSource::LegacySynthesized,
+                    ..asset_stub("old", "phrase-1", 50)
+                },
+            ],
+            ..Default::default()
+        };
+        assert!(reconcile_single_asset_per_phrase(&mut catalog).is_empty());
+        assert_eq!(catalog.assets.len(), 2);
+        assert_eq!(
+            catalog.phrases[0].active_asset_id.as_deref(),
+            Some("current")
+        );
     }
 
     #[test]

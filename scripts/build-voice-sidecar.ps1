@@ -13,6 +13,7 @@ param(
     [ValidateSet("Cpu", "Vulkan")]
     [string]$Variant = "Cpu",
     [switch]$SkipTests,
+    [switch]$Regression,
     # Enables QWEN3_TTS_TIMING, which makes the sidecar print a detailed
     # per-frame timing breakdown (prefill/talker/code-predictor/embedding)
     # to stderr for every synthesized item. Off by default: it adds a
@@ -77,6 +78,8 @@ function Import-MsvcEnvironment {
 }
 
 Import-MsvcEnvironment
+# Keep Ninja's /showIncludes prefix consistent across Windows locales.
+$env:VSLANG = "1033"
 
 $variantName = $Variant.ToLowerInvariant()
 if ($Variant -eq "Vulkan" -and -not (Get-Command glslc.exe -ErrorAction SilentlyContinue)) {
@@ -97,7 +100,7 @@ if ($targetTriple -ne "x86_64-pc-windows-msvc") {
 # error). Timing builds are dev-only (scripts/bench-voice-sidecar.ps1), so
 # give them a short, repo-independent root instead of trying to shave
 # characters off a suffix.
-$buildDir = if ($Timing) {
+$buildDir = if ($Timing -and -not $Regression) {
     "C:\qtts-bench-build\q3-$variantName-$($Configuration.ToLowerInvariant())"
 } else {
     Join-Path $repoRoot "src-tauri\target\native\q3-$variantName-$($Configuration.ToLowerInvariant())"
@@ -142,13 +145,22 @@ if ($LASTEXITCODE -ne 0) {
     throw "CMake configure failed with exit code $LASTEXITCODE"
 }
 
-& cmake --build $buildDir --config $Configuration --target qwen3-tts-sidecar test_voice_profile test_audio_validate test_generation_budget test_json_lite -j
+$targets = @("qwen3-tts-sidecar", "test_voice_profile", "test_audio_validate",
+    "test_generation_budget", "test_json_lite", "test_regression_checks", "test_inference_math")
+if ($Variant -eq "Vulkan") {
+    $targets += @("test_vk_pipeline_cache", "test_vk_validation")
+}
+if ($Regression) {
+    $targets += @("test_transformer", "test_encoder", "test_decoder", "test_tokenizer")
+    if ($Variant -eq "Vulkan") { $targets += "test_vk_tts_sample" }
+}
+& cmake --build $buildDir --config $Configuration --target @targets -j 6
 if ($LASTEXITCODE -ne 0) {
     throw "native build failed with exit code $LASTEXITCODE"
 }
 
 if (-not $SkipTests) {
-    & ctest --test-dir $buildDir -C $Configuration --output-on-failure -R "^(voice_profile_test|audio_validate_test|generation_budget_test|json_lite_test|sidecar_probe_test|sidecar_protocol_rejection_test)$"
+    & ctest --test-dir $buildDir -C $Configuration --output-on-failure --no-tests=error
     if ($LASTEXITCODE -ne 0) {
         throw "native tests failed with exit code $LASTEXITCODE"
     }
@@ -165,7 +177,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $probe = $probeText | ConvertFrom-Json
 if ($probe.engine -ne "qwen3-tts-sidecar" -or
-    $probe.protocolVersion -ne 3 -or
+    $probe.protocolVersion -ne 4 -or
     $probe.stub -ne $false -or
     $probe.buildType -ne $Configuration -or
     $probe.variant -ne $variantName -or
@@ -174,15 +186,22 @@ if ($probe.engine -ne "qwen3-tts-sidecar" -or
     throw "sidecar probe rejected: $probeText"
 }
 
-if ($Timing) {
-    # Timing builds are for scripts/bench-voice-sidecar.ps1 only — never
-    # overwrite the externalBin artifact the app actually ships/runs with
-    # instrumentation overhead and extra stderr noise.
-    Write-Host "sidecar (timing build, not copied to externalBin): $builtExe"
+if ($Timing -or $Regression) {
+    # Keep benchmark and regression builds separate from Tauri's externalBin.
+    Write-Host "sidecar (test build, not copied to externalBin): $builtExe"
     Write-Host "probe:   $probeText"
 } else {
     Copy-Item -LiteralPath $builtExe -Destination $destinationExe -Force
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $destinationExe).Hash.ToLowerInvariant()
+    # Windows PowerShell launched from npm may inherit pwsh's module path.
+    # Use the framework directly even when Get-FileHash cannot be autoloaded.
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($destinationExe)
+    try {
+        $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace("-", "").ToLowerInvariant()
+    } finally {
+        $stream.Dispose()
+        $sha.Dispose()
+    }
     Write-Host "sidecar: $destinationExe"
     Write-Host "sha256:  $hash"
     Write-Host "probe:   $probeText"

@@ -20,6 +20,7 @@
     "tauri": "tauri",
     "voice:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-sidecar.ps1 -Variant Cpu",
     "voice:build:vulkan": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-sidecar.ps1 -Variant Vulkan",
+    "voice:regression": "node scripts/voice/regression.mjs",
     "tauri:build:release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-release.ps1",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint ."

@@ -8,7 +8,7 @@
 // File layout (all integers little-endian):
 //   [0..4)   magic              "Q3SP"
 //   [4..8)   version            uint32, currently 2
-//   [8..12)  embedding_dim      uint32 (e.g. 1024)
+//   [8..12)  embedding_dim      uint32 (1024 for 0.6B, 2048 for 1.7B)
 //   [12..44) model_sha256       32 bytes, SHA-256 of the transformer GGUF
 //                               used to extract this embedding
 //   [44..76) ref_audio_sha256   32 bytes, SHA-256 of the reference WAV

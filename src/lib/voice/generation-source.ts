@@ -3,7 +3,7 @@
  * `source` of a `voiceGenerate` request, so the phrase library and the
  * bindings tab resolve it the same way.
  */
-import type { VoiceGenerateRequestDto } from "$lib/bindings";
+import type { VoiceGenerateRequestDto, VoiceProfileMeta } from "$lib/bindings";
 import { isAppLocale, type AppLocale } from "$lib/i18n/locales";
 import type {
   VoiceBindingGenerationSource,
@@ -12,6 +12,22 @@ import type {
 } from "$lib/settings-store";
 
 export type GenerationSource = VoiceGenerateRequestDto["source"];
+
+/** A matching embedding or a locally available WAV can be used without prompting. */
+export function needsCloneReference(
+  profile: Pick<
+    VoiceProfileMeta,
+    "modelSha256" | "cachedModelSha256" | "preset" | "refAudioRetained"
+  >,
+  selectedHash: string | null,
+): boolean {
+  if (!selectedHash || profile.preset || profile.refAudioRetained) return false;
+  // New status snapshots validate every cached profile, including the
+  // original. Older snapshots have only the original model fingerprint.
+  return !(profile.cachedModelSha256 ?? [profile.modelSha256]).includes(
+    selectedHash,
+  );
+}
 
 /** Text source changes keep the spoken language and an explicitly pinned voice.
  * Library items have their own language and audio, bundled alerts their own voice. */
@@ -101,7 +117,6 @@ export type SavedSourceContext = {
   selectedProfileId: string | null;
   selectedHttpProviderId: string | null;
   modelReady: boolean;
-  fineTunedReady: boolean;
   locale: AppLocale;
   /** Generates the clone voice while `clone` has no profile selected. */
   cloneDraft?: CloneDraft | null;
@@ -120,8 +135,6 @@ export function resolveSavedGenerationSource(
   switch (context.selectedSource) {
     case "preset":
       return presetSourceForLocale(context.locale);
-    case "fineTuned":
-      return context.fineTunedReady ? { mode: "fineTuned" } : null;
     case "clone":
       if (context.selectedProfileId) {
         return { mode: "cloneExisting", profileId: context.selectedProfileId };
@@ -199,10 +212,10 @@ function sourceKey(source: GenerationSource): string {
       return `preset:${source.locale}`;
     case "cloneExisting":
       return `clone:${source.profileId}`;
+    case "cloneRefresh":
+      return `cloneRefresh:${source.profileId}`;
     case "cloneNew":
       return `cloneNew:${source.referenceWavPath}`;
-    case "fineTuned":
-      return "fineTuned";
     case "http":
       return `http:${source.providerId}`;
   }

@@ -8,7 +8,7 @@
     selected: boolean;
     disabled?: boolean;
     /** A short status shown next to the title. */
-    badge?: { text: string; tone: "muted" | "warning" | "danger" } | null;
+    badge?: { text: string; tone: "muted" | "warning" } | null;
     onselect: () => void;
     actions?: Snippet;
     children?: Snippet;
@@ -28,7 +28,6 @@
   const BADGE_TONES = {
     muted: "bg-muted/50 text-muted-foreground",
     warning: "bg-amber-500/15 text-amber-500",
-    danger: "bg-destructive/15 text-destructive",
   } as const;
 </script>
 

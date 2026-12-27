@@ -69,7 +69,7 @@ function Write-JobFile {
         '","output_path":"' + (ConvertTo-JsonPathString $_.output_path) +
         '","language_id":' + $_.language_id + '}'
     }) -join ","
-    $json = '{"protocol_version":3,"transformer_path":"' +
+    $json = '{"protocol_version":4,"transformer_path":"' +
         (ConvertTo-JsonPathString $TransformerPath) +
         '","tokenizer_path":"' +
         (ConvertTo-JsonPathString $TokenizerPath) +

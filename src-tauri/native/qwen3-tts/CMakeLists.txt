@@ -16,6 +16,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Static libs are linked into the qwen3tts shared lib (C API), so they must be PIC
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/utf-8>")
+endif()
 
 # Compiler flags
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -35,9 +38,6 @@ endif()
 
 # Timing instrumentation option
 option(QWEN3_TTS_TIMING "Enable detailed timing instrumentation" OFF)
-if(QWEN3_TTS_TIMING)
-    add_compile_definitions(QWEN3_TTS_TIMING)
-endif()
 
 # CoreML code predictor bridge (macOS only)
 option(QWEN3_TTS_COREML "Enable CoreML code predictor bridge on macOS" ON)
@@ -96,6 +96,20 @@ elseif(QWEN3_TTS_VARIANT STREQUAL "vulkan")
 endif()
 add_subdirectory(${GGML_DIR} ${GGML_BUILD_DIR} EXCLUDE_FROM_ALL)
 
+# With localized MSVC, the /showIncludes prefix can differ from the prefix
+# Ninja detected at configure time. Keep class layouts consistent across
+# the sidecar and the tests even if automatic header tracking is missing.
+if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
+    file(GLOB voice_headers CONFIGURE_DEPENDS "src/*.h" "tests/*.h")
+    file(GLOB voice_sources CONFIGURE_DEPENDS "src/*.cpp" "tests/*.cpp")
+    set_property(SOURCE ${voice_sources} APPEND PROPERTY OBJECT_DEPENDS "${voice_headers}")
+    if(GGML_VULKAN)
+        set_property(SOURCE "${GGML_DIR}/src/ggml-vulkan/ggml-vulkan.cpp"
+            DIRECTORY "${GGML_DIR}/src/ggml-vulkan"
+            APPEND PROPERTY OBJECT_DEPENDS "${GGML_DIR}/src/ggml-vulkan/ggml-vulkan-pipeline-cache.hpp;${GGML_DIR}/src/ggml-vulkan/ggml-vulkan-tts-cache.hpp;${GGML_DIR}/src/ggml-vulkan/ggml-vulkan-tts-policy.hpp;${GGML_DIR}/include/ggml-vulkan.h")
+    endif()
+endif()
+
 # Detect Metal backend availability
 if(APPLE AND EXISTS "${GGML_BUILD_DIR}/src/ggml-metal/libggml-metal.dylib")
     set(GGML_HAS_METAL ON)
@@ -104,28 +118,28 @@ else()
     set(GGML_HAS_METAL OFF)
 endif()
 
+# The loader owns backend selection and is shared by all four components.
+add_library(qwen_gguf STATIC src/gguf_loader.cpp)
+target_include_directories(qwen_gguf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${GGML_DIR}/include)
+target_link_libraries(qwen_gguf PUBLIC ggml ggml-base ggml-cpu Threads::Threads)
+if(GGML_HAS_METAL)
+    target_link_libraries(qwen_gguf PUBLIC ggml-metal "-framework Metal" "-framework MetalKit")
+endif()
+
 # Text tokenizer library
 add_library(text_tokenizer STATIC
     src/text_tokenizer.cpp
-    src/gguf_loader.cpp
 )
-target_include_directories(text_tokenizer PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${GGML_DIR}/include
-)
-target_link_libraries(text_tokenizer PUBLIC
-    ggml
-    ggml-base
-    ggml-cpu
-    Threads::Threads
-)
-if(GGML_HAS_METAL)
-    target_link_libraries(text_tokenizer PUBLIC ggml-metal "-framework Metal" "-framework MetalKit")
+if(WIN32)
+    target_link_libraries(text_tokenizer PUBLIC icuuc icuin ole32)
+else()
+    find_package(ICU REQUIRED COMPONENTS uc i18n)
+    target_link_libraries(text_tokenizer PUBLIC ICU::uc ICU::i18n)
 endif()
+target_link_libraries(text_tokenizer PUBLIC qwen_gguf)
 
 # TTS Transformer library (GGML-based + optional CoreML bridge)
 set(TTS_TRANSFORMER_SOURCES
-    src/gguf_loader.cpp
     src/tts_transformer.cpp
 )
 if(APPLE AND QWEN3_TTS_COREML)
@@ -138,19 +152,10 @@ endif()
 add_library(tts_transformer STATIC
     ${TTS_TRANSFORMER_SOURCES}
 )
-target_include_directories(tts_transformer PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${GGML_DIR}/include
-)
-target_link_libraries(tts_transformer PUBLIC
-    ggml
-    ggml-base
-    ggml-cpu
-    Threads::Threads
-)
-if(GGML_HAS_METAL)
-    target_link_libraries(tts_transformer PUBLIC ggml-metal "-framework Metal" "-framework MetalKit")
+if(QWEN3_TTS_TIMING)
+    target_compile_definitions(tts_transformer PUBLIC QWEN3_TTS_TIMING)
 endif()
+target_link_libraries(tts_transformer PUBLIC qwen_gguf)
 if(APPLE AND QWEN3_TTS_COREML)
     target_link_libraries(tts_transformer PUBLIC
         "-framework Foundation"
@@ -161,40 +166,14 @@ endif()
 # Audio tokenizer encoder library (GGML-based)
 add_library(audio_tokenizer_encoder STATIC
     src/audio_tokenizer_encoder.cpp
-    src/gguf_loader.cpp
 )
-target_include_directories(audio_tokenizer_encoder PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${GGML_DIR}/include
-)
-target_link_libraries(audio_tokenizer_encoder PUBLIC
-    ggml
-    ggml-base
-    ggml-cpu
-    Threads::Threads
-)
-if(GGML_HAS_METAL)
-    target_link_libraries(audio_tokenizer_encoder PUBLIC ggml-metal "-framework Metal" "-framework MetalKit")
-endif()
+target_link_libraries(audio_tokenizer_encoder PUBLIC qwen_gguf)
 
 # Audio tokenizer decoder library (GGML-based)
 add_library(audio_tokenizer_decoder STATIC
     src/audio_tokenizer_decoder.cpp
-    src/gguf_loader.cpp
 )
-target_include_directories(audio_tokenizer_decoder PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${GGML_DIR}/include
-)
-target_link_libraries(audio_tokenizer_decoder PUBLIC
-    ggml
-    ggml-base
-    ggml-cpu
-    Threads::Threads
-)
-if(GGML_HAS_METAL)
-    target_link_libraries(audio_tokenizer_decoder PUBLIC ggml-metal "-framework Metal" "-framework MetalKit")
-endif()
+target_link_libraries(audio_tokenizer_decoder PUBLIC qwen_gguf)
 
 # Qwen3 TTS library (full pipeline)
 add_library(qwen3_tts STATIC
@@ -250,6 +229,9 @@ add_library(voice_profile STATIC
     src/audio_validate.cpp
     src/generation_budget.cpp
 )
+if(WIN32)
+    target_link_libraries(voice_profile PUBLIC bcrypt)
+endif()
 target_include_directories(voice_profile PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
@@ -271,41 +253,17 @@ target_compile_definitions(qwen3-tts-sidecar PRIVATE
     QWEN3_TTS_VARIANT="${QWEN3_TTS_VARIANT}"
 )
 
-# Test executable for tokenizer
-add_executable(test_tokenizer
-    tests/test_tokenizer.cpp
-)
-target_link_libraries(test_tokenizer PRIVATE
-    text_tokenizer
-    Threads::Threads
-)
+# Strict, model-backed executables are run by npm run voice:regression.
+# Never register a placeholder CTest that succeeds without its weights.
+foreach(component IN ITEMS tokenizer encoder transformer decoder)
+    add_executable(test_${component} EXCLUDE_FROM_ALL tests/test_${component}.cpp)
+    target_link_libraries(test_${component} PRIVATE qwen3_tts)
+endforeach()
 
-# Test executable for audio encoder
-add_executable(test_encoder
-    tests/test_encoder.cpp
-)
-target_link_libraries(test_encoder PRIVATE
-    audio_tokenizer_encoder
-    Threads::Threads
-)
-
-# Test executable for transformer
-add_executable(test_transformer
-    tests/test_transformer.cpp
-)
-target_link_libraries(test_transformer PRIVATE
-    tts_transformer
-    Threads::Threads
-)
-
-# Test executable for audio decoder
-add_executable(test_decoder
-    tests/test_decoder.cpp
-)
-target_link_libraries(test_decoder PRIVATE
-    audio_tokenizer_decoder
-    Threads::Threads
-)
+add_executable(test_regression_checks tests/test_regression_checks.cpp)
+add_executable(test_inference_math tests/test_inference_math.cpp)
+target_link_libraries(test_inference_math PRIVATE
+    audio_tokenizer_encoder audio_tokenizer_decoder tts_transformer)
 
 # Test executable for the Q3SP voice profile format (no model required)
 add_executable(test_voice_profile
@@ -348,6 +306,7 @@ install(TARGETS text_tokenizer tts_transformer audio_tokenizer_encoder audio_tok
 install(FILES
     src/gguf_loader.h
     src/text_tokenizer.h
+    src/sampling_defaults.h
     src/tts_transformer.h
     src/coreml_code_predictor.h
     src/audio_tokenizer_encoder.h
@@ -365,22 +324,45 @@ install(FILES
 
 # CTest support
 enable_testing()
-add_test(NAME tokenizer_test
-    COMMAND test_tokenizer
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
-add_test(NAME encoder_test
-    COMMAND test_encoder --tokenizer models/qwen3-tts-0.6b-f16.gguf --audio clone.wav --reference reference/ref_audio_embedding.bin
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
-add_test(NAME transformer_test
-    COMMAND test_transformer
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
-add_test(NAME decoder_test
-    COMMAND test_decoder
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
+add_test(NAME regression_checks_test COMMAND test_regression_checks)
+add_test(NAME inference_math_test COMMAND test_inference_math)
+if(GGML_VULKAN)
+    # The storage tests use synthetic cache headers and never create a device.
+    find_package(Vulkan REQUIRED)
+    # Revisit the limit checks when the sampling shader's resources change.
+    set(sample_shader "${CMAKE_CURRENT_SOURCE_DIR}/ggml/src/ggml-vulkan/vulkan-shaders/tts_sample.comp")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sample_shader}")
+    file(STRINGS "${sample_shader}" resources REGEX "^[ \t]*(layout|shared)")
+    string(REGEX REPLACE "[ \t;]" "" resources "${resources}")
+    string(SHA256 resource_digest "${resources}")
+    # 128 lanes, 10832 bytes shared memory, three storage buffers and 8 push bytes.
+    if(NOT resource_digest STREQUAL "02a1f55cee0f3eb89414be5510afa5cb03c3408a088792a4c152c2604d671ece")
+        message(FATAL_ERROR "Review ggml-vulkan-tts-policy.hpp for the new tts_sample.comp resources (${resource_digest})")
+    endif()
+    # The Vulkan backend reads layout vetoes before loading the model. It
+    # must use the same validation namespace as the later inference checks.
+    set(validation_sources src/sampling_defaults.h src/vulkan_self_test.cpp src/vulkan_validation.cpp
+        src/tts_transformer.cpp ggml/src/ggml-vulkan/ggml-vulkan-tts-policy.hpp
+        ggml/src/ggml-vulkan/ggml-vulkan.cpp)
+    set(validation_hashes "")
+    foreach(source IN LISTS validation_sources)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+        file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${source}" source_hash)
+        string(APPEND validation_hashes "${source_hash}")
+    endforeach()
+    string(SHA256 validation_build "${validation_hashes}")
+    target_compile_definitions(ggml-vulkan PRIVATE Q3_VALIDATION_BUILD="${validation_build}")
+    target_compile_definitions(tts_transformer PUBLIC Q3_VALIDATION_BUILD="${validation_build}")
+    target_sources(tts_transformer PRIVATE src/vulkan_self_test.cpp src/vulkan_validation.cpp)
+    target_include_directories(tts_transformer PRIVATE ${Vulkan_INCLUDE_DIRS})
+    add_executable(test_vk_validation tests/test_vk_validation.cpp)
+    target_include_directories(test_vk_validation PRIVATE ${Vulkan_INCLUDE_DIRS})
+    target_link_libraries(test_vk_validation PRIVATE tts_transformer)
+    add_test(NAME vk_validation_test COMMAND test_vk_validation)
+    add_executable(test_vk_pipeline_cache tests/test_vk_pipeline_cache.cpp)
+    target_include_directories(test_vk_pipeline_cache PRIVATE ${Vulkan_INCLUDE_DIRS})
+    add_test(NAME vk_pipeline_cache_test COMMAND test_vk_pipeline_cache)
+endif()
 add_test(NAME voice_profile_test
     COMMAND test_voice_profile
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -397,12 +379,15 @@ add_test(NAME json_lite_test
     COMMAND test_json_lite
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
-add_test(NAME sidecar_probe_test
-    COMMAND qwen3-tts-sidecar --probe
-)
-add_test(NAME sidecar_protocol_rejection_test
-    COMMAND qwen3-tts-sidecar --job ${CMAKE_CURRENT_SOURCE_DIR}/tests/invalid_protocol_job.json --backend cpu
-)
-set_tests_properties(sidecar_protocol_rejection_test PROPERTIES
-    WILL_FAIL TRUE
-)
+foreach(scenario IN ITEMS probe protocol_rejection speaker_token_rejection inspect_model_rejection session_shutdown session_invalid)
+    add_test(NAME sidecar_${scenario}_test
+        COMMAND ${CMAKE_COMMAND} "-DSIDECAR=$<TARGET_FILE:qwen3-tts-sidecar>" "-DSCENARIO=${scenario}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_sidecar.cmake"
+    )
+endforeach()
+
+if(GGML_VULKAN)
+    # Requires a Vulkan device but no models. Run independently of packaging.
+    add_executable(test_vk_tts_sample EXCLUDE_FROM_ALL tests/test_vk_tts_sample.cpp)
+    target_link_libraries(test_vk_tts_sample PRIVATE tts_transformer ggml-vulkan)
+endif()

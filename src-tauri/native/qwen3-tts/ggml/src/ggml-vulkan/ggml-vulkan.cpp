@@ -66,6 +66,7 @@ typedef struct VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV {
 #include <mutex>
 #include <future>
 #include <condition_variable>
+#include <exception>
 #include <thread>
 
 #if defined(_MSC_VER)
@@ -94,6 +95,9 @@ typedef struct VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV {
 #include "ggml-backend-impl.h"
 
 #include "ggml-vulkan-shaders.hpp"
+#include "ggml-vulkan-pipeline-cache.hpp"
+#include "ggml-vulkan-tts-cache.hpp"
+#include "ggml-vulkan-tts-policy.hpp"
 
 // remove this once it's more widely available in the SDK
 #if !defined(VK_KHR_shader_bfloat16)
@@ -158,6 +162,17 @@ static bool is_pow2(uint32_t x) { return x > 1 && (x & (x-1)) == 0; }
 
 struct ggml_backend_vk_context;
 
+// Set by the TTS application before any device is opened, never by --probe.
+static std::atomic<bool> ggml_vk_tts_process{false};
+
+static std::string ggml_vk_shader_build() {
+    std::string build = ggml_commit();
+#ifdef GGML_VK_SHADER_DIGEST
+    build += "-" GGML_VK_SHADER_DIGEST;
+#endif
+    return build;
+}
+
 #define MAX_PARAMETER_COUNT 12
 // Max number of adds that can be fused without exceeding MAX_PARAMETER_COUNT.
 #define MAX_FUSED_ADDS (MAX_PARAMETER_COUNT - 3)
@@ -180,8 +195,7 @@ struct vk_pipeline_struct {
     bool compile_pending {};
     // set to true when the shader has been compiled
     std::atomic<bool> compiled {};
-    // number of registers used, extracted from pipeline executable properties
-    uint32_t register_count {};
+    std::exception_ptr compile_error;
 
 #if defined(VK_EXT_shader_64bit_indexing)
     bool is_64b_indexing {};
@@ -723,6 +737,8 @@ struct vk_device_struct {
     bool dot2_f16 {};
 
     bool pipeline_executable_properties_support {};
+    ggml_vk_cache::cache pipeline_cache;
+    ggml_vk_tts_caps tts_caps{};
 
     size_t idx;
 
@@ -895,6 +911,7 @@ struct vk_device_struct {
     vk_pipeline pipeline_cumsum_multipass1_f32;
     vk_pipeline pipeline_cumsum_multipass2_f32;
     vk_pipeline pipeline_argmax_f32;
+    vk_pipeline pipeline_tts_sample_f32;
     vk_pipeline pipeline_count_equal_i32;
     std::map<vk_solve_tri_pipeline_state, vk_pipeline> pipeline_solve_tri_f32;
     vk_pipeline pipeline_im2col_f32, pipeline_im2col_f32_f16;
@@ -970,6 +987,8 @@ struct vk_device_struct {
         all_pipelines.clear();
 
         device.destroyDescriptorSetLayout(dsl);
+
+        if (pipeline_cache.handle) vkDestroyPipelineCache(device, pipeline_cache.handle, nullptr);
 
         device.destroy();
     }
@@ -2156,6 +2175,7 @@ void vk_memory_logger::log_deallocation(vk_buffer_ref buf_ref) {
 
 struct vk_instance_t {
     vk::Instance instance;
+    uint32_t api_version = 0;
 
     bool debug_utils_support = false;  // VK_EXT_debug_utils enabled
     PFN_vkSetDebugUtilsObjectNameEXT pfn_vkSetDebugUtilsObjectNameEXT = {};
@@ -2438,7 +2458,18 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
     }
 #endif
 
+    auto & cache = device->pipeline_cache;
+    std::shared_lock<std::shared_mutex> pipeline_lock(cache.gate);
+    std::call_once(cache.initialized, [&] {
+        unsigned int options = device->coopmat2 | (device->coopmat_support << 1) |
+                (device->coopmat2_decode_vector << 2) | (device->fp16 << 3) |
+                (device->integer_dot_product << 4) | (device->pipeline_executable_properties_support << 5);
+        cache.initialize(device->device, device->properties, ggml_vk_shader_build().c_str(), options);
+    });
+    const auto timestamp = [&] { return cache.timing ? ggml_vk_cache::now_us() : int64_t(0); };
+    const auto start = timestamp();
     pipeline->shader_module = device->device.createShaderModule(shader_module_create_info);
+    const auto module_us = timestamp() - start;
 
     vk::PushConstantRange pcr(
         vk::ShaderStageFlagBits::eCompute,
@@ -2484,8 +2515,10 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
         pipeline_shader_create_info.setPNext(&pipeline_shader_stage_required_subgroup_size_create_info);
     }
 
+    const bool capture_stats = device->pipeline_executable_properties_support &&
+        (vk_pipeline_stats_filter == "*" || pipeline->name.find(vk_pipeline_stats_filter) != std::string::npos);
     vk::ComputePipelineCreateInfo compute_pipeline_create_info(
-        device->pipeline_executable_properties_support ?
+        capture_stats ?
             vk::PipelineCreateFlagBits::eCaptureStatisticsKHR :
             vk::PipelineCreateFlags{},
         pipeline_shader_create_info,
@@ -2504,7 +2537,7 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
     if (pipeline->is_64b_indexing)
     {
         pipelineFlags2CreateInfo.flags = vk::PipelineCreateFlagBits2::e64BitIndexingEXT;
-        if (device->pipeline_executable_properties_support) {
+        if (capture_stats) {
             pipelineFlags2CreateInfo.flags |= vk::PipelineCreateFlagBits2::eCaptureStatisticsKHR;
         }
         pipelineFlags2CreateInfo.setPNext(compute_pipeline_create_info.pNext);
@@ -2512,14 +2545,28 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
     }
 #endif
 
+    VkPipelineCreationFeedbackEXT feedback{};
+    VkPipelineCreationFeedbackCreateInfoEXT feedback_info{};
+    if (cache.feedback) {
+        feedback_info.sType = VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO_EXT;
+        feedback_info.pNext = compute_pipeline_create_info.pNext;
+        feedback_info.pPipelineCreationFeedback = &feedback;
+        compute_pipeline_create_info.setPNext(&feedback_info);
+    }
+    const auto create_start = timestamp();
+    const auto cache_handle = cache.rejected ? VK_NULL_HANDLE : cache.handle;
     try {
+        pipeline->pipeline = device->device.createComputePipeline(cache_handle, compute_pipeline_create_info).value;
+    } catch (const vk::SystemError & e) {
+        if (!cache_handle || e.code().value() == VK_ERROR_DEVICE_LOST) throw;
+        // A cache is an optimization. Retry without it and never persist a
+        // rejected snapshot. Other threads may still hold the original handle.
+        cache.rejected = true;
+        feedback = {};
         pipeline->pipeline = device->device.createComputePipeline(VK_NULL_HANDLE, compute_pipeline_create_info).value;
-    } catch (const vk::SystemError& e) {
-        std::cerr << "ggml_vulkan: Compute pipeline creation failed for " << pipeline->name << std::endl;
-        std::cerr << "ggml_vulkan: " << e.what() << std::endl;
-        throw e;
     }
 
+    const auto create_us = timestamp() - create_start;
     if (vk_instance.debug_utils_support) {
         vk::DebugUtilsObjectNameInfoEXT duoni;
         duoni.objectType = vk::ObjectType::ePipeline;
@@ -2528,45 +2575,42 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
         vk_instance.pfn_vkSetDebugUtilsObjectNameEXT(device->device, &static_cast<VkDebugUtilsObjectNameInfoEXT &>(duoni));
     }
 
-    if (device->pipeline_executable_properties_support) {
+    const auto stats_start = timestamp();
+    if (capture_stats) {
         vk::PipelineExecutableInfoKHR executableInfo;
         executableInfo.pipeline = pipeline->pipeline;
 
-        auto statistics = device->device.getPipelineExecutableStatisticsKHR(executableInfo);
-
-        bool print_stats = !vk_pipeline_stats_filter.empty() &&
-                           pipeline->name.find(vk_pipeline_stats_filter) != std::string::npos;
-        if (print_stats) {
-            std::cerr << "ggml_vulkan: pipeline stats for " << pipeline->name << ":" << std::endl;
-        }
-
-        for (auto & s : statistics) {
-            if (print_stats) {
-                std::cerr << "ggml_vulkan:   " << s.name.data() << ": ";
-                switch (s.format) {
-                    case vk::PipelineExecutableStatisticFormatKHR::eBool32:
-                        std::cerr << (s.value.b32 ? "true" : "false");
-                        break;
-                    case vk::PipelineExecutableStatisticFormatKHR::eInt64:
-                        std::cerr << s.value.i64;
-                        break;
-                    case vk::PipelineExecutableStatisticFormatKHR::eUint64:
-                        std::cerr << s.value.u64;
-                        break;
-                    case vk::PipelineExecutableStatisticFormatKHR::eFloat64:
-                        std::cerr << s.value.f64;
-                        break;
-                }
-                std::cerr << std::endl;
+        std::ostringstream out;
+        out << "ggml_vulkan: pipeline stats for " << pipeline->name << ":\n";
+        for (const auto & s : device->device.getPipelineExecutableStatisticsKHR(executableInfo)) {
+            out << "ggml_vulkan:   " << s.name.data() << ": ";
+            switch (s.format) {
+                case vk::PipelineExecutableStatisticFormatKHR::eBool32:  out << (s.value.b32 ? "true" : "false"); break;
+                case vk::PipelineExecutableStatisticFormatKHR::eInt64:   out << s.value.i64; break;
+                case vk::PipelineExecutableStatisticFormatKHR::eUint64:  out << s.value.u64; break;
+                case vk::PipelineExecutableStatisticFormatKHR::eFloat64: out << s.value.f64; break;
             }
-            // "Register Count" is reported by NVIDIA drivers.
-            if (strcmp(s.name, "Register Count") == 0) {
-                VK_LOG_DEBUG(pipeline->name << " " << s.name << ": " << s.value.u64 << " registers");
-                pipeline->register_count = (uint32_t)s.value.u64;
-            }
+            out << '\n';
         }
+        std::cerr << out.str();
     }
 
+    if (cache.timing) {
+        const auto stats_us = capture_stats ? timestamp() - stats_start : 0;
+        const bool valid = (feedback.flags & VK_PIPELINE_CREATION_FEEDBACK_VALID_BIT_EXT) != 0;
+        const bool hit = valid && (feedback.flags & VK_PIPELINE_CREATION_FEEDBACK_APPLICATION_PIPELINE_CACHE_HIT_BIT_EXT);
+        cache.count++;
+        if (valid) cache.valid++;
+        if (hit) cache.hits++;
+        cache.module_us += module_us;
+        cache.create_us += create_us;
+        cache.stats_us += stats_us;
+        fprintf(stderr, "GGML_VK_PIPELINE device=%s name=%s module_us=%lld create_us=%lld stats_us=%lld capture=%d app_hit=%d feedback_ns=%llu\n",
+                device->name.c_str(), pipeline->name.c_str(), (long long)module_us, (long long)create_us,
+                (long long)stats_us, int(capture_stats), valid ? int(hit) : -1, (unsigned long long)feedback.duration);
+    }
+    cache.dirty = true;
+    pipeline_lock.unlock();
     {
         std::lock_guard<std::mutex> guard(device->compile_mutex);
         device->all_pipelines.push_back(pipeline);
@@ -3880,6 +3924,7 @@ static void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
 
             wait_pipeline = pipeline;
 
+            if (pipeline->compile_error) std::rethrow_exception(pipeline->compile_error);
             if (!pipeline->compile_pending) {
                 pipeline->compile_pending = true;
                 claimed_task.pipeline = pipeline;
@@ -5115,6 +5160,9 @@ static void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
     }
 
     ggml_vk_create_pipeline(device, device->pipeline_argmax_f32, "argmax_f32", argmax_f32_len, argmax_f32_data, "main", 2, sizeof(vk_op_push_constants), {1, 1, 1}, { device->subgroup_size }, 1);
+    if (device->tts_caps.sampling) {
+        ggml_vk_create_pipeline(device, device->pipeline_tts_sample_f32, "tts_sample_f32", tts_sample_f32_len, tts_sample_f32_data, "main", 3, 2 * sizeof(uint32_t), {1, 1, 1}, {}, 1);
+    }
 
     ggml_vk_create_pipeline(device, device->pipeline_sum_rows_f32, "sum_rows_f32", sum_rows_f32_len, sum_rows_f32_data, "main", 2, sizeof(vk_op_sum_rows_push_constants), {1, 1, 1}, { device->subgroup_size }, 1);
     // Intel Arc B390 was observed segfaulting with this shader.
@@ -5424,18 +5472,31 @@ static void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
     // at the end to flip compile_pending/compiled and notify waiters.
     if (has_claimed_task) {
         auto & task = claimed_task;
-        ggml_vk_create_pipeline_func(device, task.pipeline, task.spv_size, task.spv_data,
-                                     task.entrypoint, task.parameter_count, task.wg_denoms,
-                                     task.specialization_constants, task.disable_robustness,
-                                     task.require_full_subgroups, task.required_subgroup_size);
+        try {
+            ggml_vk_create_pipeline_func(device, task.pipeline, task.spv_size, task.spv_data,
+                                         task.entrypoint, task.parameter_count, task.wg_denoms,
+                                         task.specialization_constants, task.disable_robustness,
+                                         task.require_full_subgroups, task.required_subgroup_size);
+        } catch (...) {
+            ggml_vk_destroy_pipeline(device->device, task.pipeline);
+            {
+                std::lock_guard<std::mutex> guard(device->compile_mutex);
+                task.pipeline->compile_error = std::current_exception();
+                task.pipeline->compile_pending = false;
+            }
+            device->compile_cv.notify_all();
+            throw;
+        }
+        return;
     }
 
     // Another thread may be compiling the pipeline we need; block on it here.
     if (wait_pipeline) {
         std::unique_lock<std::mutex> wait_lock(device->compile_mutex);
         device->compile_cv.wait(wait_lock, [&] {
-            return wait_pipeline->compiled.load();
+            return wait_pipeline->compiled.load() || wait_pipeline->compile_error;
         });
+        if (wait_pipeline->compile_error) std::rethrow_exception(wait_pipeline->compile_error);
     }
 }
 
@@ -5537,8 +5598,12 @@ static vk_device ggml_vk_get_device(size_t idx) {
             } else if (strcmp("VK_VALVE_shader_mixed_float_dot_product", properties.extensionName) == 0 &&
                        !getenv("GGML_VK_DISABLE_DOT2")) {
                 dot2_f16_support = true;
-            } else if (strcmp("VK_KHR_pipeline_executable_properties", properties.extensionName) == 0) {
+            } else if (strcmp("VK_KHR_pipeline_executable_properties", properties.extensionName) == 0 &&
+                       !vk_pipeline_stats_filter.empty()) {
                 pipeline_executable_properties_support = true;
+            } else if (strcmp(VK_EXT_PIPELINE_CREATION_FEEDBACK_EXTENSION_NAME, properties.extensionName) == 0 &&
+                       device->pipeline_cache.timing) {
+                device->pipeline_cache.feedback = true;
             } else if (strcmp("VK_EXT_memory_priority", properties.extensionName) == 0 &&
                        getenv("GGML_VK_ENABLE_MEMORY_PRIORITY")) {
                 device->memory_priority = true;
@@ -5735,6 +5800,16 @@ static vk_device ggml_vk_get_device(size_t idx) {
         }
         vk::DeviceCreateInfo device_create_info{};
         std::vector<const char *> device_extensions;
+        if (device->pipeline_cache.feedback) {
+            device_extensions.push_back(VK_EXT_PIPELINE_CREATION_FEEDBACK_EXTENSION_NAME);
+        }
+#if defined(VK_API_VERSION_1_3)
+        // Some 1.3 implementations expose feedback only through core Vulkan.
+        if (device->pipeline_cache.timing && vk_instance.api_version >= VK_API_VERSION_1_3 &&
+            device->properties.apiVersion >= VK_API_VERSION_1_3) {
+            device->pipeline_cache.feedback = true;
+        }
+#endif
         vk::PhysicalDeviceFeatures device_features = device->physical_device.getFeatures();
 
         VkPhysicalDeviceFeatures2 device_features2;
@@ -5876,7 +5951,7 @@ static vk_device ggml_vk_get_device(size_t idx) {
 
         vkGetPhysicalDeviceFeatures2(device->physical_device, &device_features2);
 
-        device->pipeline_executable_properties_support = pipeline_executable_properties_support;
+        device->pipeline_executable_properties_support = pipeline_executable_properties_support && pep_features.pipelineExecutableInfo;
 
         device->fp16 = device->fp16 && vk12_features.shaderFloat16;
 
@@ -6147,6 +6222,55 @@ static vk_device ggml_vk_get_device(size_t idx) {
 #endif
         device->name = GGML_VK_NAME + std::to_string(idx);
 
+        // Select one layout for this device lifetime, after GGML's own
+        // feature, shape, and driver checks. Query before changing any flags
+        // so a recorded failure still matches the next process.
+        auto & caps = device->tts_caps;
+        bool prefer_khr = false;
+        int khr_result = 0, nv2_result = 0;
+        if (ggml_vk_tts_process && (device->properties.deviceType == vk::PhysicalDeviceType::eDiscreteGpu ||
+                                    device->properties.deviceType == vk::PhysicalDeviceType::eIntegratedGpu)) {
+#ifndef GGML_VULKAN_CHECK_RESULTS
+            const auto & limits = device->properties.limits;
+            caps.talker = ggml_vk_tts::supports_graph(limits);
+            caps.sampling = caps.talker && ggml_vk_tts::supports_sample(limits);
+            const uint64_t features[] = {
+                device->fp16, device->integer_dot_product, device->coopmat2, device->coopmat2_decode_vector,
+                device->coopmat_support, device->coopmat_acc_f16_support, device->coopmat_acc_f32_support,
+                device->coopmat_m, device->coopmat_n, device->coopmat_k, device->shader_64b_indexing,
+                device->subgroup_arithmetic, device->subgroup_shuffle, caps.sampling, caps.talker,
+                static_cast<uint64_t>(device->driver_id),
+            };
+            caps.identity = ggml_vk_tts::identity(device->properties, vk11_props, ggml_vk_shader_build(),
+                    ggml_vk_cache::checksum(features, sizeof(features)));
+            if (device->coopmat_support) khr_result = ggml_vk_tts::read_result(caps.identity, "khr");
+            if (device->coopmat2) nv2_result = ggml_vk_tts::read_result(caps.identity, "nv2");
+#ifdef _WIN32
+            // The large NV2 FP16 variants can dominate cold-start time.
+            prefer_khr = true;
+#endif
+#endif
+        }
+        const auto matrix = ggml_vk_tts::select_matrix({device->coopmat_support, device->coopmat2},
+                device->coopmat_acc_f16_support && device->coopmat_acc_f32_support,
+                ggml_vk_cache::enabled("GGML_VK_PREFER_KHR", prefer_khr), khr_result, nv2_result);
+        if (!matrix.khr && device->coopmat_support) {
+            device->coopmat_support = false;
+            device->coopmat_acc_f16_support = device->coopmat_acc_f32_support = false;
+            device->coopmat_support_16x16x16_f16acc = device->coopmat_support_16x16x16_f32acc = false;
+            device->coopmat1_fa_support = device->coopmat_int_support = device->coopmat_bf16_support = false;
+        }
+        if (!matrix.nv2 && device->coopmat2) {
+            device->coopmat2 = false;
+            device->coopmat2_decode_vector = false;
+            device->coopmat2_bf16_support = false;
+        }
+        caps.matrix = device->coopmat2 ? "nv2" : device->coopmat_support ? "khr" : "plain";
+        if (device->pipeline_cache.timing) {
+            fprintf(stderr, "GGML_VK_MATRIX device=%s path=%s\n", device->name.c_str(),
+                    device->coopmat2 ? "NV_coopmat2" : device->coopmat_support ? "KHR_coopmat" : "none");
+        }
+
         device_create_info
             .setFlags(vk::DeviceCreateFlags())
             .setQueueCreateInfos(device_queue_create_infos)
@@ -6240,6 +6364,7 @@ static vk_device ggml_vk_get_device(size_t idx) {
         device->dsl = device->device.createDescriptorSetLayout(descriptor_set_layout_create_info);
 
         ggml_vk_load_shaders(device);
+        caps.precompile = caps.talker && (device->pipeline_rms_norm_mul_f32 || device->pipeline_soft_max_f32);
 
         // Prefer a dedicated transfer queue on AMD dGPUs (non-GCN) when graphics queue use is disabled.
         const bool prefers_transfer_queue =
@@ -6524,6 +6649,7 @@ static void ggml_vk_instance_init() {
     ggml_vk_default_dispatcher_instance.init(vkGetInstanceProcAddr);
 
     uint32_t api_version = vk::enumerateInstanceVersion();
+    vk_instance.api_version = api_version;
 
     if (api_version < VK_API_VERSION_1_2) {
         std::cerr << "ggml_vulkan: Error: Vulkan 1.2 required." << std::endl;
@@ -6591,7 +6717,7 @@ static void ggml_vk_instance_init() {
     vk_enable_sync_logger = getenv("GGML_VK_SYNC_LOGGER") != nullptr;
     vk_memory_logger_enabled = getenv("GGML_VK_MEMORY_LOGGER") != nullptr;
     const char* GGML_VK_PIPELINE_STATS = getenv("GGML_VK_PIPELINE_STATS");
-    if (GGML_VK_PIPELINE_STATS != nullptr) {
+    if (GGML_VK_PIPELINE_STATS && strcmp(GGML_VK_PIPELINE_STATS, "0") != 0) {
         vk_pipeline_stats_filter = GGML_VK_PIPELINE_STATS;
     }
     const char* GGML_VK_PERF_LOGGER_FREQUENCY = getenv("GGML_VK_PERF_LOGGER_FREQUENCY");
@@ -12696,6 +12822,63 @@ static void ggml_vk_argmax(ggml_backend_vk_context * ctx, vk_context& subctx, co
     ggml_vk_op_f32<vk_op_push_constants>(ctx, subctx, src0, nullptr, nullptr, nullptr, dst, GGML_OP_ARGMAX, { (uint32_t)src0->ne[0], (uint32_t)src0->ne[1], 0.0f, 0.0f, 0.0f, 0.0f });
 }
 
+// Both the callback and a private per-head address identify this custom op.
+// Never dereference another custom op's arbitrary userdata.
+static char tts_sample_tags[15];
+
+static bool tts_sample_vector(const ggml_tensor * t, enum ggml_type type, int n) {
+    return t && t->type == type && ggml_is_vector(t) && t->ne[0] == n &&
+           ggml_is_contiguous(t) && t->view_offs % sizeof(float) == 0;
+}
+
+static void tts_sample_unsupported(ggml_tensor * dst, int, int, void *) {
+    // A scheduler routing this Vulkan-only op elsewhere must force a retry
+    // through the original Predictor without exposing an invalid row index.
+    auto * result = static_cast<int32_t *>(dst->data);
+    result[0] = 0;
+    result[1] = 1;
+}
+
+ggml_tensor * ggml_backend_vk_tts_sample(ggml_context * ctx, ggml_tensor * logits, ggml_tensor * uniforms, int step) {
+    if (!ctx || step < 0 || step >= 15 || !tts_sample_vector(logits, GGML_TYPE_F32, 2048) ||
+            !tts_sample_vector(uniforms, GGML_TYPE_F32, 15)) {
+        return nullptr;
+    }
+    ggml_tensor * args[] = { logits, uniforms };
+    return ggml_custom_4d(ctx, GGML_TYPE_I32, 2, 1, 1, 1, args, 2, tts_sample_unsupported, 1, &tts_sample_tags[step]);
+}
+
+static int tts_sample_step(const ggml_tensor * node) {
+    ggml_custom_op_params params;
+    memcpy(&params, node->op_params, sizeof(params));
+    if (params.fun != tts_sample_unsupported || params.n_tasks != 1 || node->src[2] ||
+            !tts_sample_vector(node, GGML_TYPE_I32, 2) ||
+            !tts_sample_vector(node->src[0], GGML_TYPE_F32, 2048) ||
+            !tts_sample_vector(node->src[1], GGML_TYPE_F32, 15)) {
+        return -1;
+    }
+    for (int i = 0; i < 15; ++i) {
+        if (params.userdata == &tts_sample_tags[i]) return i;
+    }
+    return -1;
+}
+
+static void ggml_vk_tts_sample(ggml_backend_vk_context * ctx, vk_context & subctx, ggml_tensor * node) {
+    const int step = tts_sample_step(node);
+    GGML_ASSERT(step >= 0);
+    auto & pipeline = ctx->device->pipeline_tts_sample_f32;
+    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
+    struct { uint32_t logits_offset; uint32_t draw_index; } pc {
+        get_misalign_bytes(ctx, node->src[0]) / 4u,
+        get_misalign_bytes(ctx, node->src[1]) / 4u + uint32_t(step),
+    };
+    ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, {
+        ggml_vk_tensor_subbuffer(ctx, node->src[0], true),
+        ggml_vk_tensor_subbuffer(ctx, node->src[1], true),
+        ggml_vk_tensor_subbuffer(ctx, node),
+    }, pc, {1, 1, 1});
+}
+
 static void ggml_vk_count_equal(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
     ggml_vk_op_f32<vk_op_push_constants>(ctx, subctx, src0, src1, nullptr, nullptr, dst, GGML_OP_COUNT_EQUAL, { (uint32_t)ggml_nelements(src0), 0, 0.0f, 0.0f, 0.0f, 0.0f });
 }
@@ -14329,6 +14512,9 @@ static bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgr
         ggml_vk_argmax(ctx, compute_ctx, src0, node);
 
         break;
+    case GGML_OP_CUSTOM:
+        ggml_vk_tts_sample(ctx, compute_ctx, node);
+        break;
     case GGML_OP_COUNT_EQUAL:
         ggml_vk_count_equal(ctx, compute_ctx, src0, src1, node);
 
@@ -14542,6 +14728,7 @@ static void ggml_vk_cleanup(ggml_backend_vk_context * ctx) {
     ctx->compute_ctx.reset();
     // wait for any pending command buffers to finish
     ggml_vk_synchronize(ctx);
+    ctx->device->pipeline_cache.flush(ctx->device->device, ctx->device->properties);
 
     ggml_vk_graph_cleanup(ctx);
 
@@ -16020,6 +16207,12 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
     }
 
     ctx->last_total_mul_mat_bytes = total_mul_mat_bytes;
+    static const bool trace_tts = getenv("QWEN3_TTS_TRACE_SUBMITS") != nullptr;
+    if (trace_tts && last_node >= 0 && strncmp(cgraph->nodes[last_node]->name, "tts.", 4) == 0) {
+        fprintf(stderr, "BENCH_VK graph=%s nodes=%d submits=%d weights=%llu\n",
+                cgraph->nodes[last_node]->name, cgraph->n_nodes, submit_count,
+                (unsigned long long)total_mul_mat_bytes);
+    }
 
     if (vk_perf_logger_enabled) {
         // End the command buffer and submit/wait
@@ -16429,6 +16622,88 @@ ggml_backend_t ggml_backend_vk_init(size_t dev_num) {
 
 bool ggml_backend_is_vk(ggml_backend_t backend) {
     return backend != NULL && ggml_guid_matches(backend->guid, ggml_backend_vk_guid());
+}
+
+void ggml_backend_vk_flush_pipeline_cache(ggml_backend_t backend) {
+    if (!ggml_backend_is_vk(backend)) return;
+    auto device = static_cast<ggml_backend_vk_context *>(backend->context)->device;
+    device->pipeline_cache.flush(device->device, device->properties);
+}
+
+void ggml_backend_vk_tts_enable(void) {
+    ggml_vk_tts_process = true;
+}
+
+bool ggml_backend_vk_tts_caps(ggml_backend_t backend, ggml_vk_tts_caps * caps) {
+    if (!caps || !ggml_backend_is_vk(backend)) return false;
+    *caps = static_cast<ggml_backend_vk_context *>(backend->context)->device->tts_caps;
+    return true;
+}
+
+bool ggml_backend_vk_prepare_tts(ggml_backend_t backend, unsigned group) {
+    if (!ggml_backend_is_vk(backend) || group >= GGML_VK_TTS_PREPARE_GROUPS) return true;
+    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
+    auto device = ctx->device;
+    if (!device->tts_caps.precompile) return true;
+
+    // Ask the dispatch selectors for this device's actual accumulator and
+    // workgroup variants. Absent tiles, disabled fusions and other shapes
+    // stay lazy. Sampling is prepared separately by the TTS self-test.
+    const auto half = ggml_vk_get_mul_mat_mat_pipeline(ctx, GGML_TYPE_F16, GGML_TYPE_F16, GGML_PREC_DEFAULT);
+    const auto mixed = ggml_vk_get_mul_mat_mat_pipeline(ctx, GGML_TYPE_F16, GGML_TYPE_F32, GGML_PREC_DEFAULT);
+    auto prepare = [&](const vk_pipeline & p) {
+        if (p && p->initialized && !p->compiled) ggml_vk_load_shaders(device, p);
+    };
+    try {
+        switch (group) {
+            case 0:
+                if (half) prepare(half->a_l);
+                if (!device->disable_fusion) prepare(device->pipeline_rms_norm_mul_f32);
+                if (half) {
+                    prepare(half->s);
+                    prepare(half->a_s);
+                }
+                break;
+            case 1: {
+                if (half) prepare(half->l);
+                prepare(device->pipeline_soft_max_f32);
+                // Both models use 1024-wide Q8_0 single-step Predictor
+                // projections, with a two-column prefill for the first head.
+                for (uint32_t cols : { 1u, 2u }) {
+                    const bool mmvq = device->integer_dot_product &&
+                            ggml_vk_should_use_mmvq(device, 1024, cols, 1024, GGML_TYPE_Q8_0);
+                    auto p = mmvq ? ggml_vk_get_dequantize_mul_mat_vec(ctx, GGML_TYPE_Q8_0, GGML_TYPE_Q8_1, cols, 1024, 1024) : nullptr;
+                    if (!p) p = ggml_vk_get_dequantize_mul_mat_vec(ctx, GGML_TYPE_Q8_0, GGML_TYPE_F32, cols, 1024, 1024);
+                    prepare(p);
+                }
+                if (half) prepare(half->a_m);
+                break;
+            }
+            case 2:
+                if (!device->disable_fusion) prepare(device->pipeline_rms_norm_mul_rope_f32_f32);
+                prepare(ggml_vk_get_dequantize_mul_mat_vec(ctx, GGML_TYPE_F16, GGML_TYPE_F32, 1, 1024, 1024));
+                prepare(ggml_vk_get_dequantize_mul_mat_vec(ctx, GGML_TYPE_F16, GGML_TYPE_F32, 1, 16, 128));
+                if (mixed) prepare(mixed->a_s);
+                break;
+            case 3:
+                if (mixed) {
+                    prepare(mixed->a_l);
+                    prepare(mixed->s);
+                }
+                if (device->pipeline_matmul_f32) prepare(device->pipeline_matmul_f32->s);
+                if (mixed) prepare(mixed->a_m);
+                break;
+        }
+    } catch (const std::exception & e) {
+        // The compiler stores compile_error on the pipeline and rethrows it
+        // on subsequent use. This backend must not be reused after a failure.
+        GGML_LOG_WARN("ggml_vulkan: TTS pipeline initialization failed: %s\n", e.what());
+        return false;
+    } catch (...) {
+        GGML_LOG_WARN("ggml_vulkan: TTS pipeline initialization failed\n");
+        return false;
+    }
+    return true;
 }
 
 int ggml_backend_vk_get_device_count() {
@@ -17031,6 +17306,8 @@ static bool ggml_backend_vk_device_supports_op(ggml_backend_dev_t dev, const ggm
             }
         case GGML_OP_ARGMAX:
             return ggml_is_contiguous(op->src[0]) && op->src[0]->type == GGML_TYPE_F32;
+        case GGML_OP_CUSTOM:
+            return device->tts_caps.sampling && device->pipeline_tts_sample_f32 && tts_sample_step(op) >= 0;
         case GGML_OP_COUNT_EQUAL:
             return ggml_is_contiguous(op->src[0]) && op->src[0]->type == GGML_TYPE_I32
                 && ggml_is_contiguous(op->src[1]) && op->src[1]->type == GGML_TYPE_I32;

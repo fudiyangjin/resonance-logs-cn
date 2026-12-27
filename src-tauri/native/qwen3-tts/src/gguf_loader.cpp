@@ -1,5 +1,8 @@
 #include "gguf_loader.h"
 #include "ggml-cpu.h"
+#ifdef GGML_USE_VULKAN
+#include "ggml-vulkan.h"
+#endif
 
 #include <cstdio>
 #include <cstring>
@@ -69,6 +72,10 @@ int default_cpu_thread_count() {
 }
 }
 
+BackendKind configured_backend_kind() {
+    return get_shared_backend_state().selected_kind;
+}
+
 const char * backend_kind_name(BackendKind kind) {
     switch (kind) {
         case BackendKind::Cpu: return "cpu";
@@ -104,6 +111,11 @@ bool configure_backend(BackendKind kind, std::string & device_name, std::string 
         return false;
     }
 
+#ifdef GGML_USE_VULKAN
+    // configure_backend is used by inference and regression only. --probe
+    // calls enumerate_backend_devices and must not run TTS validation.
+    if (kind == BackendKind::Vulkan) ggml_backend_vk_tts_enable();
+#endif
     ggml_backend_dev_t selected = nullptr;
     int selected_priority = 100;
     for (size_t i = 0; i < ggml_backend_dev_count(); ++i) {
@@ -294,8 +306,7 @@ bool load_tensor_data_from_file(
     struct ggml_context * model_ctx,
     const std::map<std::string, struct ggml_tensor *> & tensors,
     ggml_backend_buffer_t & buffer,
-    std::string & error_msg,
-    enum ggml_backend_dev_type /* preferred_backend_type */
+    std::string & error_msg
 ) {
     ggml_backend_t backend = init_preferred_backend("GGUF tensor loader", &error_msg);
     if (!backend) {
@@ -311,7 +322,7 @@ bool load_tensor_data_from_file(
     }
     
     // Open file for reading tensor data
-    FILE * f = fopen(path.c_str(), "rb");
+    FILE * f = ggml_fopen(path.c_str(), "rb");
     if (!f) {
         error_msg = "Failed to open file for reading: " + path;
         release_preferred_backend(backend);
@@ -320,8 +331,12 @@ bool load_tensor_data_from_file(
     
     const size_t data_offset = gguf_get_data_offset(ctx);
     const int64_t n_tensors = gguf_get_n_tensors(ctx);
-    std::vector<uint8_t> read_buf;
-    
+    // Read CPU weights in place, and use a bounded staging buffer for device transfers.
+    const bool host = ggml_backend_buffer_is_host(buffer);
+    constexpr size_t chunk_bytes = 8 * 1024 * 1024;
+    std::vector<float> read_buf(host ? 0 : chunk_bytes / sizeof(float));
+    std::vector<ggml_fp16_t> half_buf;
+
     for (int64_t i = 0; i < n_tensors; ++i) {
         const char * name = gguf_get_tensor_name(ctx, i);
         size_t offset = gguf_get_tensor_offset(ctx, i);
@@ -332,25 +347,46 @@ bool load_tensor_data_from_file(
         }
         
         struct ggml_tensor * tensor = it->second;
-        size_t nbytes = ggml_nbytes(tensor);
-        
-        read_buf.resize(nbytes);
-        
-        if (fseek(f, data_offset + offset, SEEK_SET) != 0) {
+        const size_t nbytes = ggml_nbytes(tensor);
+        const auto stored_type = gguf_get_tensor_type(ctx, i);
+        const bool expand = stored_type == GGML_TYPE_F16 && tensor->type == GGML_TYPE_F32;
+        if ((!expand && stored_type != tensor->type) ||
+            gguf_get_tensor_size(ctx, i) != (expand ? nbytes / 2 : nbytes)) {
+            error_msg = "Unexpected GGUF tensor layout: " + std::string(name);
+            fclose(f);
+            release_preferred_backend(backend);
+            return false;
+        }
+
+#ifdef _WIN32
+        const auto seek = _fseeki64(f, data_offset + offset, SEEK_SET);
+#else
+        const auto seek = fseeko(f, data_offset + offset, SEEK_SET);
+#endif
+        if (seek != 0) {
             error_msg = "Failed to seek to tensor data: " + std::string(name);
             fclose(f);
             release_preferred_backend(backend);
             return false;
         }
         
-        if (fread(read_buf.data(), 1, nbytes, f) != nbytes) {
-            error_msg = "Failed to read tensor data: " + std::string(name);
-            fclose(f);
-            release_preferred_backend(backend);
-            return false;
+        for (size_t pos = 0; pos < nbytes;) {
+            const size_t bytes = host && !expand ? nbytes : std::min(chunk_bytes, nbytes - pos);
+            void * dst = host ? static_cast<uint8_t *>(tensor->data) + pos : static_cast<void *>(read_buf.data());
+            // Expand directly into the destination chunk. Only the F32
+            // tensor is allocated in the model's weights buffer.
+            if (expand) half_buf.resize(bytes / sizeof(float));
+            const size_t input_bytes = expand ? bytes / 2 : bytes;
+            if (fread(expand ? half_buf.data() : dst, 1, input_bytes, f) != input_bytes) {
+                error_msg = "Failed to read tensor data: " + std::string(name);
+                fclose(f);
+                release_preferred_backend(backend);
+                return false;
+            }
+            if (expand) ggml_fp16_to_fp32_row(half_buf.data(), static_cast<float *>(dst), half_buf.size());
+            if (!host) ggml_backend_tensor_set(tensor, dst, pos, bytes);
+            pos += bytes;
         }
-        
-        ggml_backend_tensor_set(tensor, read_buf.data(), 0, nbytes);
     }
     
     fclose(f);

@@ -290,6 +290,14 @@ pub(crate) fn seed_catalog(catalog: &mut VoiceCatalog, now_ms: i64) -> PromptCat
             changed = true;
             id
         };
+        // A retired source cannot be synthesized again. Startup must never
+        // discard its recording, even if it was already stale or inactive.
+        // Explicit edits and regeneration still use normal replacement.
+        if catalog.assets.iter().any(|asset| {
+            asset.phrase_id == id && matches!(asset.source, VoiceAssetSource::LegacySynthesized)
+        }) {
+            continue;
+        }
         let sync = sync_phrase(catalog, &id);
         changed |= sync.changed;
         removed_user_assets.extend(sync.removed_user_assets);
@@ -666,6 +674,28 @@ mod tests {
         assert_eq!(catalog.phrases[0].id, id);
         assert_seeded_once(&catalog);
         assert!(!start(&mut catalog));
+    }
+
+    #[test]
+    fn startup_preserves_even_stale_or_unbound_retired_recordings() {
+        let mut catalog = VoiceCatalog::default();
+        seed_catalog(&mut catalog, 123);
+        let id = catalog.phrases[0].active_asset_id.clone().unwrap();
+        let asset = catalog.assets.iter_mut().find(|a| a.id == id).unwrap();
+        asset.source = VoiceAssetSource::LegacySynthesized;
+        asset.stale = true;
+        for binding in [Some(id.clone()), None] {
+            catalog.phrases[0].active_asset_id = binding.clone();
+            let sync = seed_catalog(&mut catalog, 124);
+            assert!(sync.removed_user_assets.is_empty());
+            assert_eq!(catalog.phrases[0].active_asset_id, binding);
+            assert!(
+                catalog
+                    .assets
+                    .iter()
+                    .any(|a| a.id == id && matches!(a.source, VoiceAssetSource::LegacySynthesized))
+            );
+        }
     }
 
     #[test]

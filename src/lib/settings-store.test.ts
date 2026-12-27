@@ -8,16 +8,42 @@ import {
   createDefaultBuffAlertRule,
   createDefaultCustomPanelStyle,
   createDefaultTeammateCdSlotLayout,
+  createDefaultVoiceSettings,
   ensureBuffAlerts,
   ensureTeammateCdPanelStyle,
   ensureTeammatePanelStyle,
   normalizeDeathReplayColumnOrder,
   normalizeHistoryRetentionLimit,
   normalizeInspectionMode,
+  normalizeVoiceSettings,
   parseBuffAlertThresholdInput,
   startHistoryViewStore,
   type BuffAlertMap,
 } from "./settings-store";
+
+describe("normalizeVoiceSettings", () => {
+  it("migrates the retired default to local presets without changing other preferences", () => {
+    const saved = {
+      ...createDefaultVoiceSettings(),
+      enabled: true,
+      selectedProfileId: "saved-clone",
+      selectedHttpProviderId: "saved-provider",
+      selectedSource: "fineTuned" as const,
+    };
+    const migrated = normalizeVoiceSettings(saved);
+    expect(migrated).toEqual({ ...saved, selectedSource: "preset" });
+    expect(normalizeVoiceSettings(migrated)).toEqual(migrated);
+  });
+
+  it("keeps the cloud default for new installs and preserves supported selections", () => {
+    const defaults = createDefaultVoiceSettings();
+    expect(defaults.selectedSource).toBe("http");
+    for (const selectedSource of ["http", "clone", "preset"] as const) {
+      const saved = { ...defaults, selectedSource };
+      expect(normalizeVoiceSettings(saved)).toEqual(saved);
+    }
+  });
+});
 
 it("defaults to Alt and preserves legacy bindings and explicit inspection choices", () => {
   expect(normalizeInspectionMode({})).toBe("alt");

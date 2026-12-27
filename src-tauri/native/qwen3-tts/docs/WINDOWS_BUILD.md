@@ -1,78 +1,67 @@
-# Windows static build (qwen3-tts-sidecar)
+# Building the Windows sidecar
 
-Goal: produce `qwen3-tts-sidecar.exe` that runs on a clean Windows 10/11
-machine with **no additional runtime installs** (no VC++ Redistributable,
-no Python, no CUDA/Vulkan SDK). This is the binary that
-`resonance-logs-cn` bundles as a Tauri `externalBin`; it is not meant to
-be built or shipped alongside the shared library / Nim FFI targets.
+The release bundle includes separate CPU and Vulkan executables for `x86_64-pc-windows-msvc`. GGML and the MSVC runtime are linked statically. Each executable supports both Qwen3-TTS Base sizes. The application installs a separate transformer GGUF for each size and uses the same 12 Hz decoder weights.
 
-## 1. Prerequisites
+## Build prerequisites
 
-- Visual Studio 2022 Build Tools (MSVC v143+), "Desktop development with
-  C++" workload.
-- CMake 3.14+ and Ninja (or the VS generator) on `PATH`.
-- The vendored Qwen and GGML source tree under `src-tauri/native/qwen3-tts`.
+- Visual Studio 2022 with the Desktop development with C++ workload and a recent Windows 10 or 11 SDK containing `icu.h`, `icuuc.lib` and `icuin.lib`.
+- CMake, Ninja, Rust with the x64 MSVC host toolchain, and Node.js with npm. The CMake project declares 3.15 as its minimum. Use a current CMake release for the build script's CTest options.
+- The Vulkan SDK and `glslc.exe` on `PATH` for the Vulkan build.
 
-Open a **x64 Native Tools Command Prompt for VS 2022** (or run
-`vcvars64.bat`) before running any of the commands below, so `cl.exe`
-resolves correctly for both GGML and this project.
+The [build script](../../../../scripts/build-voice-sidecar.ps1) uses `vswhere` and `VsDevCmd.bat` to load the compiler environment if necessary. In a preconfigured shell, check that `cl.exe`, `rc.exe`, `mt.exe`, `INCLUDE` and `LIB` are available.
 
-## 2. Build the pinned superbuild
+## Build and package
 
-From the parent `resonance-logs-cn` repository:
+Run from the repository root in PowerShell.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-sidecar.ps1 -Configuration Release
+npm run voice:build
+npm run voice:build:vulkan
 ```
 
-The script configures one CMake graph containing the pinned Qwen and GGML
-sources, builds the sidecar and model-free tests, runs CTest, validates
-`--probe`, checks runtime DLL dependencies, and copies the verified executable
-to Tauri's target-triple `externalBin` path.
+Each command configures a Ninja build in `src-tauri/target/native/q3-<variant>-release`, builds the sidecar and model-free tests, runs CTest and checks `--probe`. The script copies the verified executable to the matching path under `src-tauri/binaries` and prints its SHA-256 digest.
 
-`GGML_NATIVE=OFF` prevents the build machine's detected CPU features from
-leaking into the artifact. Windows v1 deliberately fixes the supported CPU
-baseline at AVX2/FMA/F16C/BMI2 for usable inference performance. CPUs without
-AVX2 are not supported by this release target.
+| Variant | File consumed by [Tauri's release configuration](../../../tauri.release.conf.json) |
+| --- | --- |
+| CPU | `qwen3-tts-sidecar-cpu-x86_64-pc-windows-msvc.exe` |
+| Vulkan | `qwen3-tts-sidecar-vulkan-x86_64-pc-windows-msvc.exe` |
 
-`-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` statically links the CRT
-(`/MT` instead of `/MD`) so `msvcp140.dll`/`vcruntime140.dll` do not need
-to be present on the target machine. This **must** match the setting
-used for qwen3-tts.cpp itself below, or linking will fail with CRT
-mismatch errors (LNK2038).
+`QWEN3_TTS_STATIC_CRT=ON` applies a consistent static runtime to GGML and the sidecar. A release build uses `/MT`. If the linker reports LNK2038, check both targets' runtime settings in the build tree. `GGML_NATIVE=OFF` keeps the CPU instruction set independent of the build machine.
 
-`QWEN3_TTS_STATIC_CRT` (see top-level `CMakeLists.txt`) sets
-`CMAKE_MSVC_RUNTIME_LIBRARY` to the static CRT to match GGML. It is off
-by default so local/dev builds keep the faster dynamic-CRT link.
+To build the extra regression executables without replacing a packaged sidecar, run the following command. Replace `Cpu` with `Vulkan` for the other backend.
 
-Only the `qwen3-tts-sidecar` target is needed for distribution; the
-shared library (`qwen3tts_shared`), CLI (`qwen3-tts-cli`), and test
-executables are unaffected by (and don't require) the static-CRT option.
-
-## 3. Verify the result has no unexpected runtime dependencies
-
-```bat
-dumpbin /dependents ..\..\binaries\qwen3-tts-sidecar-x86_64-pc-windows-msvc.exe
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-voice-sidecar.ps1 -Variant Cpu -Regression
 ```
 
-Expected: only standard Windows system DLLs (`kernel32.dll`,
-`user32.dll`, `advapi32.dll`, `psapi.dll`, etc.). If `msvcp140.dll`,
-`vcruntime140.dll`, or `concrt140.dll` show up, the static-CRT option was
-not applied consistently to both GGML and qwen3-tts.cpp — rebuild both
-from a clean `build`/`ggml/build` directory.
+Use the [separate real-model regression command](../README.md#regression-tests-with-real-models) for numerical checks and end-to-end synthesis. The `-Regression` switch builds those tests. It does not supply model weights or run them. Builds with `-Timing` also leave the packaged executable untouched.
 
-Run the packaged executable on a VM/container without Visual Studio or
-the VC++ Redistributable installed to confirm it launches; this is the
-gate before treating a build as release-ready (see the parent repo's
-release checklist for the full clean-machine verification pass).
+The same regression build works for both sizes. After [preparing each model and its official reference data](../../../../scripts/voice/README.md), run the following checks against that CPU build. To test Vulkan, build it with `-Regression`, select the Vulkan binary directory and set `--backend vulkan`.
 
-## 4. Smoke-testing the batch protocol without real models
+```powershell
+$native = "src-tauri/native/qwen3-tts"
+$bin = "src-tauri/target/native/q3-cpu-release"
+npm run voice:regression -- --backend cpu --bin-dir $bin --model-size 0.6B --model-dir "$native/models" --ref-dir "$native/.cache/reference"
+npm run voice:regression -- --backend cpu --bin-dir $bin --model-size 1.7B --model-dir "$native/models" --ref-dir "$native/.cache/reference-1.7b"
+```
 
-`qwen3-tts-sidecar` always loads real GGUF models (there is no mock
-mode), so a true end-to-end smoke test requires the converted model
-files described in the main `README.md`. The protocol-only pieces
-(Q3SP serialization, job JSON parsing, output validation) are covered by
-`test_voice_profile`, `test_json_lite`, and `test_audio_validate`, which
-build and run without any model files — run those first when iterating
-on the sidecar in a sandboxed/CI environment that lacks the multi-GB
-model artifacts.
+The numerical checks cover text tokenization, the speaker encoder, the Talker, the code predictor and the decoder. The runner then checks single jobs and a two-batch session. Only the first session request should load and fingerprint the transformer.
+
+## Deployment checks
+
+The configured x64 CPU baseline includes AVX2, FMA, F16C and BMI2. The Vulkan variant also requires a compatible device and driver. The tokenizer uses the [Windows ICU C API](https://learn.microsoft.com/en-us/windows/win32/intl/international-components-for-unicode--icu-) for NFC and Unicode regular expressions. The separate `icuuc.dll` and `icuin.dll` libraries are available on Windows 10 version 1703 and later, including Windows 11.
+
+In a Visual Studio developer shell, inspect the release binaries.
+
+```powershell
+$cpu = ".\src-tauri\binaries\qwen3-tts-sidecar-cpu-x86_64-pc-windows-msvc.exe"
+$vulkan = ".\src-tauri\binaries\qwen3-tts-sidecar-vulkan-x86_64-pc-windows-msvc.exe"
+dumpbin /dependents $cpu
+dumpbin /dependents $vulkan
+& $cpu --probe
+& $vulkan --probe
+```
+
+System libraries such as `KERNEL32.dll`, `ole32.dll`, `icuuc.dll` and `icuin.dll` are expected. When `dumpbin` is available, the build script rejects dependencies on `vcomp*`, `vcruntime*` and `msvcp*` DLLs.
+
+Check the JSON response for `protocolVersion: 4`, `sessionProtocol: 1`, a release build, the expected variant and the required device. A successful probe verifies discovery without loading any model. For a release check, repeat on a clean machine without Visual Studio, Python or the VC++ Redistributable and run a real [batch and session](SIDECAR_PROTOCOL.md).

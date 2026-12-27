@@ -69,7 +69,7 @@ struct speaker_encoder_model {
     struct ggml_tensor * asp_tdnn_w = nullptr;
     struct ggml_tensor * asp_tdnn_b = nullptr;
     
-    // Final FC: (3072 -> 1024)
+    // Final FC: 3072 -> embedding_dim
     struct ggml_tensor * fc_w = nullptr;
     struct ggml_tensor * fc_b = nullptr;
     
@@ -97,6 +97,7 @@ class AudioTokenizerEncoder {
 public:
     AudioTokenizerEncoder();
     ~AudioTokenizerEncoder();
+    void unload_model();
     
     // Load model from GGUF file (main TTS model, not tokenizer)
     bool load_model(const std::string & model_path);
@@ -104,25 +105,9 @@ public:
     // Encode audio samples to speaker embedding
     // samples: audio samples normalized to [-1, 1], 24kHz
     // n_samples: number of samples
-    // embedding: output speaker embedding [1024]
+    // embedding: output speaker embedding [embedding_dim]
     bool encode(const float * samples, int32_t n_samples,
                 std::vector<float> & embedding);
-    
-    // Legacy interface for compatibility (not used for speaker encoding)
-    bool encode(const float * samples, int32_t n_samples,
-                std::vector<int32_t> & codes, int32_t & n_frames) {
-        (void)samples; (void)n_samples; (void)codes; (void)n_frames;
-        error_msg_ = "Use encode(samples, n_samples, embedding) for speaker encoding";
-        return false;
-    }
-    
-    // Legacy interface (not used)
-    bool get_embeddings(const int32_t * codes, int32_t n_frames,
-                        std::vector<float> & embeddings) {
-        (void)codes; (void)n_frames; (void)embeddings;
-        error_msg_ = "Use encode() for speaker embedding extraction";
-        return false;
-    }
     
     const speaker_encoder_config & get_config() const { return model_.config; }
     
@@ -143,12 +128,5 @@ private:
 
 // Free model resources
 void free_speaker_encoder_model(speaker_encoder_model & model);
-
-// Backward compatibility alias
-using audio_encoder_config = speaker_encoder_config;
-using audio_encoder_model = speaker_encoder_model;
-inline void free_audio_encoder_model(audio_encoder_model & model) {
-    free_speaker_encoder_model(model);
-}
 
 } // namespace qwen3_tts

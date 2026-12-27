@@ -38,7 +38,6 @@ describe("BPTimer speech", () => {
       ...settings,
       locale: "zh-CN" as const,
       modelReady: false,
-      fineTunedReady: false,
     };
     const saved = resolveSavedGenerationSource(context);
     expect(saved).toEqual({ mode: "http", providerId: CLOUD_CALM });
@@ -82,7 +81,6 @@ describe("BPTimer speech", () => {
           selectedSource: "http",
           selectedHttpProviderId: providerId,
           selectedProfileId: null,
-          fineTunedReady: false,
         }),
       ).toEqual(source);
       expect(

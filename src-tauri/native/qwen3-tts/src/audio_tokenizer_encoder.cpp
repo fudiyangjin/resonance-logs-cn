@@ -1,4 +1,5 @@
 #include "audio_tokenizer_encoder.h"
+#include "real_fft.h"
 #include "gguf_loader.h"
 #include "ggml-cpu.h"
 
@@ -93,25 +94,6 @@ static void compute_mel_filterbank_slaney(float * filterbank, int n_mels, int n_
     }
 }
 
-static void compute_dft(const float * input, float * real, float * imag, int n) {
-    for (int k = 0; k < n; ++k) {
-        real[k] = 0.0f;
-        imag[k] = 0.0f;
-        for (int t = 0; t < n; ++t) {
-            float angle = -2.0f * M_PI * k * t / n;
-            real[k] += input[t] * cosf(angle);
-            imag[k] += input[t] * sinf(angle);
-        }
-    }
-}
-
-// Periodic Hann window (matches torch.hann_window with periodic=True, which is default)
-static void compute_hann_window(float * window, int n) {
-    for (int i = 0; i < n; ++i) {
-        window[i] = 0.5f * (1.0f - cosf(2.0f * M_PI * i / n));
-    }
-}
-
 // Compute centered window for STFT (PyTorch centers win_length window in n_fft frame)
 static void compute_centered_window(float * window, int n_fft, int win_length) {
     // Zero-initialize
@@ -127,6 +109,10 @@ static void compute_centered_window(float * window, int n_fft, int win_length) {
 AudioTokenizerEncoder::AudioTokenizerEncoder() = default;
 
 AudioTokenizerEncoder::~AudioTokenizerEncoder() {
+    unload_model();
+}
+
+void AudioTokenizerEncoder::unload_model() {
     free_speaker_encoder_model(model_);
     
     if (state_.sched) {
@@ -144,110 +130,81 @@ AudioTokenizerEncoder::~AudioTokenizerEncoder() {
 }
 
 bool AudioTokenizerEncoder::load_model(const std::string & model_path) {
+    unload_model();
     GGUFLoader loader;
     if (!loader.open(model_path)) {
         error_msg_ = loader.get_error();
         return false;
     }
     
-    model_.config.sample_rate = loader.get_u32("qwen3-tts.speaker_encoder.sample_rate", 24000);
-    model_.config.embedding_dim = loader.get_u32("qwen3-tts.speaker_encoder.embedding_length", 1024);
-    
-    int64_t n_tensors = loader.get_n_tensors();
-    int spk_tensor_count = 0;
-    for (int64_t i = 0; i < n_tensors; ++i) {
-        const char * name = loader.get_tensor_name(i);
-        if (name && strncmp(name, "spk_enc.", 8) == 0) {
-            spk_tensor_count++;
-        }
-    }
-    
-    if (spk_tensor_count == 0) {
-        error_msg_ = "No speaker encoder tensors found in model";
-        return false;
-    }
-    
-    size_t ctx_size = ggml_tensor_overhead() * spk_tensor_count;
-    struct ggml_init_params params = {
-        /*.mem_size   =*/ ctx_size,
-        /*.mem_buffer =*/ nullptr,
-        /*.no_alloc   =*/ true,
+    auto * gguf_ctx = loader.get_ctx();
+    auto * meta = loader.get_meta_ctx();
+    auto get = [&](const char * key, int32_t fallback) {
+        const auto index = gguf_find_key(gguf_ctx, key);
+        if (index < 0) return fallback;
+        return gguf_get_kv_type(gguf_ctx, index) == GGUF_TYPE_UINT32
+            ? int32_t(gguf_get_val_u32(gguf_ctx, index)) : -1;
     };
-    
-    model_.ctx = ggml_init(params);
-    if (!model_.ctx) {
-        error_msg_ = "Failed to initialize GGML context";
+    auto & cfg = model_.config;
+    cfg.sample_rate = get("qwen3-tts.speaker_encoder.sample_rate", 24000);
+    cfg.embedding_dim = get("qwen3-tts.speaker_encoder.embedding_length", 1024);
+    const int talker = get("qwen3-tts.talker.embedding_length", get("qwen3-tts.embedding_length", 1024));
+    if (!meta || cfg.sample_rate != 24000 || cfg.embedding_dim != talker ||
+        (talker != 1024 && talker != 2048)) {
+        error_msg_ = "Incompatible speaker encoder sample rate or embedding width";
         return false;
     }
-    
-    struct gguf_context * gguf_ctx = loader.get_ctx();
-    struct ggml_context * meta_ctx = loader.get_meta_ctx();
-    
-    for (int64_t i = 0; i < n_tensors; ++i) {
-        const char * name = loader.get_tensor_name(i);
-        if (!name || strncmp(name, "spk_enc.", 8) != 0) {
-            continue;
+
+    const size_t bytes = ggml_tensor_overhead() * loader.get_n_tensors();
+    model_.ctx = ggml_init({bytes, nullptr, true});
+    if (!model_.ctx) {
+        error_msg_ = "Failed to initialize speaker encoder context";
+        return false;
+    }
+    for (auto * tensor = ggml_get_first_tensor(meta); tensor; tensor = ggml_get_next_tensor(meta, tensor)) {
+        const char * name = ggml_get_name(tensor);
+        if (std::strncmp(name, "spk_enc.", 8) != 0) continue;
+        auto * copy = ggml_dup_tensor(model_.ctx, tensor);
+        ggml_set_name(copy, name);
+        model_.tensors.emplace(name, copy);
+    }
+
+    // Bind only source-compatible convolution pairs. In GGML the kernel
+    // dimension comes first, including the size-one final projection.
+    auto bind = [&](const std::string & prefix, ggml_tensor * & weight, ggml_tensor * & bias,
+                    int kernel, int inputs, int outputs) {
+        const auto w = model_.tensors.find(prefix + ".weight");
+        const auto b = model_.tensors.find(prefix + ".bias");
+        if (w == model_.tensors.end() || b == model_.tensors.end() ||
+            w->second->ne[0] != kernel || w->second->ne[1] != inputs ||
+            w->second->ne[2] != outputs || w->second->ne[3] != 1 ||
+            !ggml_is_vector(b->second) || b->second->ne[0] != outputs ||
+            w->second->type != GGML_TYPE_F16 || b->second->type != GGML_TYPE_F32) {
+            error_msg_ = "Missing or incompatible speaker encoder tensor: " + prefix;
+            return false;
         }
-        
-        struct ggml_tensor * meta_tensor = ggml_get_tensor(meta_ctx, name);
-        if (!meta_tensor) {
-            continue;
-        }
-        
-        struct ggml_tensor * tensor = ggml_dup_tensor(model_.ctx, meta_tensor);
-        ggml_set_name(tensor, name);
-        
-        model_.tensors[name] = tensor;
-        
-        std::string sname(name);
-        
-        if (sname == "spk_enc.conv0.weight") model_.conv0_w = tensor;
-        else if (sname == "spk_enc.conv0.bias") model_.conv0_b = tensor;
-        else if (sname == "spk_enc.mfa.weight") model_.mfa_w = tensor;
-        else if (sname == "spk_enc.mfa.bias") model_.mfa_b = tensor;
-        else if (sname == "spk_enc.asp.conv.weight") model_.asp_conv_w = tensor;
-        else if (sname == "spk_enc.asp.conv.bias") model_.asp_conv_b = tensor;
-        else if (sname == "spk_enc.asp.tdnn.weight") model_.asp_tdnn_w = tensor;
-        else if (sname == "spk_enc.asp.tdnn.bias") model_.asp_tdnn_b = tensor;
-        else if (sname == "spk_enc.fc.weight") model_.fc_w = tensor;
-        else if (sname == "spk_enc.fc.bias") model_.fc_b = tensor;
-        else {
-            int blk_idx, res_idx;
-            char suffix[64];
-            
-            if (sscanf(name, "spk_enc.blk.%d.tdnn1.%s", &blk_idx, suffix) == 2) {
-                if (blk_idx >= 1 && blk_idx <= 3) {
-                    if (strcmp(suffix, "weight") == 0) model_.blocks[blk_idx-1].tdnn1_w = tensor;
-                    else if (strcmp(suffix, "bias") == 0) model_.blocks[blk_idx-1].tdnn1_b = tensor;
-                }
-            }
-            else if (sscanf(name, "spk_enc.blk.%d.tdnn2.%s", &blk_idx, suffix) == 2) {
-                if (blk_idx >= 1 && blk_idx <= 3) {
-                    if (strcmp(suffix, "weight") == 0) model_.blocks[blk_idx-1].tdnn2_w = tensor;
-                    else if (strcmp(suffix, "bias") == 0) model_.blocks[blk_idx-1].tdnn2_b = tensor;
-                }
-            }
-            else if (sscanf(name, "spk_enc.blk.%d.res2net.%d.%s", &blk_idx, &res_idx, suffix) == 3) {
-                if (blk_idx >= 1 && blk_idx <= 3 && res_idx >= 0 && res_idx < 7) {
-                    if (strcmp(suffix, "weight") == 0) model_.blocks[blk_idx-1].res2net_w[res_idx] = tensor;
-                    else if (strcmp(suffix, "bias") == 0) model_.blocks[blk_idx-1].res2net_b[res_idx] = tensor;
-                }
-            }
-            else if (sscanf(name, "spk_enc.blk.%d.se.conv1.%s", &blk_idx, suffix) == 2) {
-                if (blk_idx >= 1 && blk_idx <= 3) {
-                    if (strcmp(suffix, "weight") == 0) model_.blocks[blk_idx-1].se_conv1_w = tensor;
-                    else if (strcmp(suffix, "bias") == 0) model_.blocks[blk_idx-1].se_conv1_b = tensor;
-                }
-            }
-            else if (sscanf(name, "spk_enc.blk.%d.se.conv2.%s", &blk_idx, suffix) == 2) {
-                if (blk_idx >= 1 && blk_idx <= 3) {
-                    if (strcmp(suffix, "weight") == 0) model_.blocks[blk_idx-1].se_conv2_w = tensor;
-                    else if (strcmp(suffix, "bias") == 0) model_.blocks[blk_idx-1].se_conv2_b = tensor;
-                }
-            }
+        weight = w->second;
+        bias = b->second;
+        return true;
+    };
+    if (!bind("spk_enc.conv0", model_.conv0_w, model_.conv0_b, 5, cfg.n_mels, 512) ||
+        !bind("spk_enc.mfa", model_.mfa_w, model_.mfa_b, 1, 1536, 1536) ||
+        !bind("spk_enc.asp.conv", model_.asp_conv_w, model_.asp_conv_b, 1, 128, 1536) ||
+        !bind("spk_enc.asp.tdnn", model_.asp_tdnn_w, model_.asp_tdnn_b, 1, 4608, 128) ||
+        !bind("spk_enc.fc", model_.fc_w, model_.fc_b, 1, 3072, cfg.embedding_dim)) return false;
+    for (int i = 0; i < cfg.n_res2net_blocks; ++i) {
+        auto & block = model_.blocks[i];
+        const std::string key = "spk_enc.blk." + std::to_string(i + 1) + ".";
+        if (!bind(key + "tdnn1", block.tdnn1_w, block.tdnn1_b, 1, 512, 512) ||
+            !bind(key + "tdnn2", block.tdnn2_w, block.tdnn2_b, 1, 512, 512) ||
+            !bind(key + "se.conv1", block.se_conv1_w, block.se_conv1_b, 1, 512, 128) ||
+            !bind(key + "se.conv2", block.se_conv2_w, block.se_conv2_b, 1, 128, 512)) return false;
+        for (int j = 0; j < cfg.res2net_scale - 1; ++j) {
+            if (!bind(key + "res2net." + std::to_string(j),
+                      block.res2net_w[j], block.res2net_b[j], 3, 64, 64)) return false;
         }
     }
-    
+
     if (!load_tensor_data_from_file(model_path, gguf_ctx, model_.ctx, 
                                      model_.tensors, model_.buffer, error_msg_)) {
         return false;
@@ -292,6 +249,10 @@ bool AudioTokenizerEncoder::compute_mel_spectrogram(const float * samples, int32
     
     // Match PyTorch STFT padding: (n_fft - hop_size) // 2 on each side with reflect
     int padding = (cfg.n_fft - cfg.hop_length) / 2;
+    if (!samples || n_samples <= padding || cfg.n_fft != SpeakerFFT::size) {
+        error_msg_ = "Invalid reference audio length or unsupported FFT size";
+        return false;
+    }
     int padded_length = n_samples + 2 * padding;
     
     // Create padded signal with reflect padding
@@ -335,8 +296,7 @@ bool AudioTokenizerEncoder::compute_mel_spectrogram(const float * samples, int32
     mel.resize(cfg.n_mels * n_frames);
     
     std::vector<float> frame(cfg.n_fft, 0.0f);
-    std::vector<float> fft_real(cfg.n_fft);
-    std::vector<float> fft_imag(cfg.n_fft);
+    SpeakerFFT fft;
     std::vector<float> magnitude(n_fft_bins);
     
     for (int32_t f = 0; f < n_frames; ++f) {
@@ -347,14 +307,8 @@ bool AudioTokenizerEncoder::compute_mel_spectrogram(const float * samples, int32
             frame[i] = padded[start + i] * window[i];
         }
         
-        compute_dft(frame.data(), fft_real.data(), fft_imag.data(), cfg.n_fft);
-        
-        // Compute magnitude (not power) - matches torch.stft with return_complex=True then abs()
-        // spec = torch.sqrt(torch.view_as_real(spec).pow(2).sum(-1) + 1e-9)
-        for (int k = 0; k < n_fft_bins; ++k) {
-            magnitude[k] = sqrtf(fft_real[k] * fft_real[k] + fft_imag[k] * fft_imag[k] + 1e-9f);
-        }
-        
+        fft.magnitudes(frame.data(), magnitude.data());
+
         // Apply mel filterbank and log compression
         // mel_spec = torch.matmul(mel_basis, spec)
         // mel_spec = dynamic_range_compression_torch(mel_spec)  # log(clamp(x, min=1e-5) * 1)
@@ -684,7 +638,7 @@ struct ggml_cgraph * AudioTokenizerEncoder::build_graph(int32_t n_frames) {
      struct ggml_tensor * pooled = ggml_concat(ctx0, weighted_mean, weighted_std, 1);
      ggml_set_name(pooled, "asp_pooled");
      
-     // FC: 3072 -> 1024
+     // FC: 3072 -> Talker width
      cur = apply_conv1d(ctx0, model_.fc_w, model_.fc_b, pooled, 1, 0, 1);
      ggml_set_name(cur, "fc_out");
     
@@ -753,20 +707,17 @@ bool AudioTokenizerEncoder::encode(const float * samples, int32_t n_samples,
     ggml_backend_tensor_get(emb_tensor, embedding.data(), 0, embedding.size() * sizeof(float));
     
     ggml_backend_sched_reset(state_.sched);
-    
+    if (!std::all_of(embedding.begin(), embedding.end(), [](float x) { return std::isfinite(x); })) {
+        error_msg_ = "Speaker encoder produced a non-finite embedding";
+        embedding.clear();
+        return false;
+    }
     return true;
 }
 
 void free_speaker_encoder_model(speaker_encoder_model & model) {
-    if (model.buffer) {
-        ggml_backend_buffer_free(model.buffer);
-        model.buffer = nullptr;
-    }
-    if (model.ctx) {
-        ggml_free(model.ctx);
-        model.ctx = nullptr;
-    }
-    model.tensors.clear();
+    free_ggml_resources(model.ctx, model.buffer);
+    model = {};
 }
 
 } // namespace qwen3_tts

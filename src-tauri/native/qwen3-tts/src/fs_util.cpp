@@ -12,10 +12,36 @@
 
 namespace qwen3_tts {
 
+#ifdef _WIN32
+static std::wstring wide_path(const std::string & path) {
+    const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path.data(), int(path.size()), nullptr, 0);
+    std::wstring result(n, L'\0');
+    if (n) MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path.data(), int(path.size()), &result[0], n);
+    return result;
+}
+#endif
+
+FILE * open_file(const std::string & path, const char * mode) {
+#ifdef _WIN32
+    const std::wstring wmode(mode, mode + std::strlen(mode));
+    return _wfopen(wide_path(path).c_str(), wmode.c_str());
+#else
+    return std::fopen(path.c_str(), mode);
+#endif
+}
+
+void remove_staging_file(const std::string & path) {
+#ifdef _WIN32
+    _wremove(wide_path(path).c_str());
+#else
+    std::remove(path.c_str());
+#endif
+}
+
 bool atomic_replace_file(const std::string & tmp_path, const std::string & final_path, std::string & error_out) {
 #ifdef _WIN32
-    std::wstring wtmp(tmp_path.begin(), tmp_path.end());
-    std::wstring wfinal(final_path.begin(), final_path.end());
+    const auto wtmp = wide_path(tmp_path);
+    const auto wfinal = wide_path(final_path);
     if (!MoveFileExW(wtmp.c_str(), wfinal.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         error_out = "Failed to atomically replace file (WinAPI error " + std::to_string(GetLastError()) + ")";
         return false;
@@ -31,7 +57,7 @@ bool atomic_replace_file(const std::string & tmp_path, const std::string & final
 }
 
 bool read_file_to_string(const std::string & path, std::string & out, std::string & error_out) {
-    FILE * f = fopen(path.c_str(), "rb");
+    FILE * f = open_file(path, "rb");
     if (!f) {
         error_out = "Cannot open file: " + path;
         return false;

@@ -17,7 +17,7 @@
     VOICE.generationPhase === "running" ||
       VOICE.generationPhase === "cancelling",
   );
-  // Item ids are the new clips' ids; only their statuses mean anything here.
+  // Each started clip keeps its ID until local processing and commit finish.
   const items = $derived(Object.values(VOICE.generationItems));
   const done = $derived(items.filter((item) => item.status === "ok").length);
   const failed = $derived(
@@ -42,7 +42,11 @@
           })
         : items.length === 0
           ? t("voice.generate.preparing")
-          : t("voice.generate.progress", { done, failed })}
+          : t("voice.generate.progress", {
+              started: items.length,
+              done,
+              failed,
+            })}
     </span>
     {#if cloud.active}
       {#if cloud.error}<span class="text-destructive break-all"

@@ -3,12 +3,9 @@
    * @file "高级" tab: the local voice model's files, the generation backend
    * (CPU / Vulkan) and the engine's status.
    */
-  import { open } from "@tauri-apps/plugin-dialog";
   import CircleCheckIcon from "virtual:icons/lucide/circle-check";
   import CircleXIcon from "virtual:icons/lucide/circle-x";
-  import FolderOpenIcon from "virtual:icons/lucide/folder-open";
   import RefreshCwIcon from "virtual:icons/lucide/refresh-cw";
-  import { commands } from "$lib/bindings";
   import type { EngineBackend, VoiceBackendStatus } from "$lib/bindings";
   import { t, type MessageKey } from "$lib/i18n/index.svelte";
   import {
@@ -18,9 +15,7 @@
   import {
     generationBackendPreference,
     refreshVoiceStatus,
-    runVoiceOperation,
     VOICE,
-    voiceErrorMessage,
   } from "$lib/stores/voice-store.svelte";
   import ModelInstallCard from "./model-install-card.svelte";
 
@@ -35,17 +30,10 @@
   const ENGINE_BACKENDS: EngineBackend[] = ["cpu", "vulkan"];
 
   const status = $derived(VOICE.status);
-  const model = $derived(status?.model ?? null);
   const operationActive = $derived(VOICE.operation.kind !== "idle");
   const generationBackend = $derived(generationBackendPreference());
 
   let error = $state<string | null>(null);
-  let message = $state<string | null>(null);
-  let verifying = $state(false);
-  let removing = $state(false);
-  let importing = $state(false);
-  let manualModelVersion = $state("");
-
   function backendStatus(backend: EngineBackend): VoiceBackendStatus | null {
     return status?.backends[backend] ?? null;
   }
@@ -64,63 +52,6 @@
     return entry.engine.kind === "incompatible"
       ? entry.engine.reason
       : entry.engine.message;
-  }
-
-  async function verifyModel() {
-    if (verifying || operationActive) return;
-    verifying = true;
-    error = null;
-    message = null;
-    try {
-      const res = await runVoiceOperation({ kind: "verifyingModel" }, () =>
-        commands.voiceVerifyModel(),
-      );
-      if (res.status === "error") error = voiceErrorMessage(res.error);
-      else if (res.data.kind === "ready") {
-        message = t("voice.model.verifySuccess");
-      } else if (res.data.kind === "corrupt") {
-        error = `${t("voice.model.verifyFailed")}: ${res.data.reason}`;
-      }
-    } finally {
-      verifying = false;
-    }
-  }
-
-  async function removeModel(version: string) {
-    removing = true;
-    error = null;
-    try {
-      const res = await runVoiceOperation({ kind: "removingModel" }, () =>
-        commands.voiceRemoveModel(version),
-      );
-      if (res.status === "error") error = voiceErrorMessage(res.error);
-    } finally {
-      removing = false;
-    }
-  }
-
-  async function manualImport() {
-    const version = manualModelVersion.trim();
-    if (!version || importing) return;
-    const selected = await open({
-      title: t("voice.model.import.dialogTitle"),
-      multiple: true,
-      filters: [{ name: "GGUF", extensions: ["gguf"] }],
-    });
-    if (!selected) return;
-    importing = true;
-    error = null;
-    try {
-      const res = await runVoiceOperation({ kind: "importingModel" }, () =>
-        commands.voiceManualImportModel(
-          version,
-          Array.isArray(selected) ? selected : [selected],
-        ),
-      );
-      if (res.status === "error") error = voiceErrorMessage(res.error);
-    } finally {
-      importing = false;
-    }
   }
 </script>
 
@@ -143,81 +74,7 @@
       </p>
     </div>
 
-    <div
-      class="border-border/60 bg-background/50 flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm"
-    >
-      {#if model?.kind === "ready" || model?.kind === "corrupt"}
-        {@const version = model.version}
-        <span
-          class="font-medium {model.kind === 'ready'
-            ? 'text-foreground'
-            : 'text-destructive'}">{version}</span
-        >
-        {#if model.kind === "ready"}
-          <span class="text-xs text-emerald-500"
-            >{t("voice.model.installed")}</span
-          >
-        {:else}
-          <span class="text-destructive text-xs">{model.reason}</span>
-        {/if}
-        <button
-          type="button"
-          class="border-border/60 hover:bg-muted/40 inline-flex items-center gap-1 rounded border px-2 py-1 text-xs disabled:opacity-50"
-          disabled={operationActive}
-          onclick={verifyModel}
-        >
-          <RefreshCwIcon class="h-3.5 w-3.5" />
-          {verifying
-            ? t("voice.model.verifyingIntegrity")
-            : t("voice.model.verifyIntegrity")}
-        </button>
-        <button
-          type="button"
-          class="border-border/60 text-destructive hover:bg-destructive/10 rounded border px-2 py-1 text-xs disabled:opacity-50"
-          disabled={operationActive || removing}
-          onclick={() => removeModel(version)}
-        >
-          {t("voice.model.remove")}
-        </button>
-      {:else if model?.kind === "installing"}
-        <span class="text-muted-foreground">{t("voice.model.downloading")}</span
-        >
-      {:else}
-        <span class="text-muted-foreground"
-          >{t("voice.model.notInstalled")}</span
-        >
-      {/if}
-    </div>
-    {#if message}
-      <p class="text-xs text-emerald-500">{message}</p>
-    {/if}
-
-    {#if model?.kind !== "ready"}
-      <ModelInstallCard onerror={(text) => (error = text)} />
-    {/if}
-
-    <div class="border-border/60 space-y-2 rounded-lg border border-dashed p-3">
-      <div class="text-muted-foreground text-xs">
-        {t("voice.model.import.title")}
-      </div>
-      <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <input
-          class="border-border/60 bg-muted/30 text-foreground placeholder:text-muted-foreground w-full rounded border px-3 py-2 text-sm"
-          placeholder={t("voice.model.import.versionPlaceholder")}
-          aria-label={t("voice.model.import.versionPlaceholder")}
-          bind:value={manualModelVersion}
-        />
-        <button
-          type="button"
-          class="border-border/60 hover:bg-muted/40 flex items-center justify-center gap-2 rounded border px-4 py-2 text-sm font-medium disabled:opacity-50"
-          disabled={operationActive || importing || !manualModelVersion.trim()}
-          onclick={manualImport}
-        >
-          <FolderOpenIcon class="h-4 w-4" />
-          {t("voice.model.import.action")}
-        </button>
-      </div>
-    </div>
+    <ModelInstallCard manage onerror={(text) => (error = text)} />
   </section>
 
   <section class="border-border/60 bg-card/60 space-y-4 rounded-xl border p-5">

@@ -8,8 +8,6 @@
  * existing voice settings; nothing here is persisted.
  */
 import type {
-  FineTunedVoiceMeta,
-  FineTunedVoiceState,
   HttpProviderMeta,
   VoiceAssetMeta,
   VoiceCatalog,
@@ -37,7 +35,7 @@ export type VoiceIdentity =
   | { kind: "clone"; profileId: string }
   /** A clone voice added but not generated with yet (no profile so far). */
   | { kind: "cloneDraft" }
-  | { kind: "fineTuned"; modelSha256: string }
+  | { kind: "legacySynthesized" }
   | { kind: "http"; providerId: string }
   /** A recording shipped with the app (alert lines, countdown digits). */
   | { kind: "bundled" }
@@ -55,8 +53,6 @@ export function sameVoice(a: VoiceIdentity, b: VoiceIdentity): boolean {
       return b.kind === "preset" && b.locale === a.locale;
     case "clone":
       return b.kind === "clone" && b.profileId === a.profileId;
-    case "fineTuned":
-      return b.kind === "fineTuned" && b.modelSha256 === a.modelSha256;
     case "http":
       return b.kind === "http" && b.providerId === a.providerId;
     default:
@@ -71,7 +67,7 @@ function isRecording(voice: VoiceIdentity): boolean {
 
 /**
  * The voice the settings select. A selection whose voice no longer exists
- * (no profile and no draft, no provider, no fine-tuned voice) speaks with
+ * (no profile and no draft, or no provider) speaks with
  * the preset, which `applyReconciledVoiceSettings` also writes back.
  */
 export function selectedVoice(
@@ -79,7 +75,6 @@ export function selectedVoice(
   context: {
     locale: AppLocale;
     hasCloneDraft: boolean;
-    fineTuned: FineTunedVoiceMeta | null;
   },
 ): VoiceIdentity {
   const preset: VoiceIdentity = { kind: "preset", locale: context.locale };
@@ -89,10 +84,6 @@ export function selectedVoice(
         return { kind: "clone", profileId: selection.selectedProfileId };
       }
       return context.hasCloneDraft ? { kind: "cloneDraft" } : preset;
-    case "fineTuned":
-      return context.fineTuned
-        ? { kind: "fineTuned", modelSha256: context.fineTuned.modelSha256 }
-        : preset;
     case "http":
       return selection.selectedHttpProviderId
         ? { kind: "http", providerId: selection.selectedHttpProviderId }
@@ -109,8 +100,6 @@ export function selectionFor(voice: VoiceIdentity): Partial<VoiceSelection> {
       return { selectedSource: "clone", selectedProfileId: voice.profileId };
     case "cloneDraft":
       return { selectedSource: "clone", selectedProfileId: null };
-    case "fineTuned":
-      return { selectedSource: "fineTuned" };
     case "http":
       return {
         selectedSource: "http",
@@ -165,8 +154,8 @@ export function assetVoice(
         ? { kind: "preset", locale: preset.locale }
         : { kind: "clone", profileId: source.profileId };
     }
-    case "fineTuned":
-      return { kind: "fineTuned", modelSha256: source.modelSha256 };
+    case "legacySynthesized":
+      return { kind: "legacySynthesized" };
     case "http":
       return { kind: "http", providerId: source.providerId };
     case "bundledPrompt":
@@ -179,7 +168,7 @@ export function assetVoice(
 export type VoiceLabelKey =
   | "voice.voices.label.preset"
   | "voice.voices.label.clone"
-  | "voice.voices.label.fineTuned"
+  | "voice.voices.label.legacySynthesized"
   | "voice.cloud.calm"
   | "voice.cloud.preset"
   | "voice.cloud.personal"
@@ -224,7 +213,6 @@ export function createVoiceLookup(
     if (asset && canPlayAsset(phrase, asset))
       activeAssets.set(phrase.id, asset);
   }
-  const fineTuned = catalog?.fineTunedVoice ?? null;
   const { translate } = context;
   const removed = () => translate("voice.voices.label.removed");
   return {
@@ -262,12 +250,8 @@ export function createVoiceLookup(
           return translate("voice.voices.label.clone", {
             name: context.cloneDraft?.name ?? "",
           });
-        case "fineTuned":
-          return fineTuned?.modelSha256 === voice.modelSha256
-            ? translate("voice.voices.label.fineTuned", {
-                name: fineTuned.displayName,
-              })
-            : removed();
+        case "legacySynthesized":
+          return translate("voice.voices.label.legacySynthesized");
         case "http": {
           if (voice.providerId === CLOUD_CALM)
             return translate("voice.cloud.calm");
@@ -366,11 +350,6 @@ export type VoiceOption =
   | { key: string; voice: { kind: "cloneDraft" }; draft: CloneDraft }
   | {
       key: string;
-      voice: { kind: "fineTuned"; modelSha256: string };
-      state: Exclude<FineTunedVoiceState, { kind: "notConfigured" }>;
-    }
-  | {
-      key: string;
       voice: { kind: "http"; providerId: string };
       provider: HttpProviderMeta;
     };
@@ -378,11 +357,10 @@ export type VoiceOption =
 /**
  * Every voice the default can be set to, in display order: the preset,
  * the user's clone profiles (the preset's own cached profiles excluded),
- * a clone not generated with yet, the fine-tuned voice and HTTP services.
+ * a pending clone draft and HTTP services.
  */
 export function selectableVoices(input: {
   catalog: VoiceCatalog | null | undefined;
-  fineTuned: FineTunedVoiceState | null | undefined;
   cloneDraft: CloneDraft | null;
   locale: AppLocale;
 }): VoiceOption[] {
@@ -402,14 +380,6 @@ export function selectableVoices(input: {
       key: "cloneDraft",
       voice: { kind: "cloneDraft" },
       draft: input.cloneDraft,
-    });
-  }
-  const fineTuned = input.fineTuned;
-  if (fineTuned && fineTuned.kind !== "notConfigured") {
-    options.push({
-      key: "fineTuned",
-      voice: { kind: "fineTuned", modelSha256: fineTuned.voice.modelSha256 },
-      state: fineTuned,
     });
   }
   for (const provider of input.catalog?.httpProviders ?? []) {

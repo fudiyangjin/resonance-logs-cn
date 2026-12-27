@@ -29,7 +29,7 @@
 
 ![Buff 语音播报配置](../../../../shared/img/voice/voice_1.png)
 
-用日语微调音色生成的效果示例：
+日语播报示例
 
 <audio controls src="../../../../shared/audio/voice/ja_01_tina_cd.wav"></audio>
 

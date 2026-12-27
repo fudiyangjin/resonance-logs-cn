@@ -1,0 +1,21 @@
+{
+  "manifest": {
+    "modelVersion": "1.7b-q8_0-d7b1ba934a8898f9c62083dbcd9314eb4bf87b4e",
+    "minAppVersion": "0.4.1",
+    "files": [
+      {
+        "name": "qwen3-tts-1.7b-q8_0.gguf",
+        "url": "https://huggingface.co/khimaros/Qwen3-TTS-12Hz-1.7B-Base-GGUF/resolve/d7b1ba934a8898f9c62083dbcd9314eb4bf87b4e/Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf",
+        "sizeBytes": 2458857152,
+        "sha256": "bc70c3b84b93fc44d57387e6c184ec928ce364539d58894fdf61d9de2aa01b8f"
+      },
+      {
+        "name": "qwen3-tts-tokenizer-f16.gguf",
+        "url": "https://huggingface.co/badlogicgames/qwen3-tts-0.6b-q8_0-gguf/resolve/11f12ba6add0fc708be86c51b384a76489fe2608/qwen3-tts-tokenizer-f16.gguf",
+        "sizeBytes": 341157120,
+        "sha256": "d1ad9660bd99343f4851d5a4b17e31f65648feb3559f6ea062ae6575e5cd9d90"
+      }
+    ]
+  },
+  "signature": "QKVwRbkMleu4e3b2/xwJ9XvWICtuV3hBcZmdZBuZ7XBMuNDRlHlmGX0sxwnCQDlnoZSfKzR4H4CQmr+K0oRSDw=="
+}

@@ -1,385 +1,553 @@
 ﻿<#
 .SYNOPSIS
-    Benchmarks the CPU and Vulkan qwen3-tts-sidecar variants on the same
-    text/model and prints a per-stage timing comparison.
+    Benchmark protocol v4 profile creation and reuse on real CPU/Vulkan devices.
 
 .DESCRIPTION
-    Builds one or both sidecar variants with QWEN3_TTS_TIMING enabled
-    (scripts/build-voice-sidecar.ps1 -Timing), synthesizes the same set of
-    phrases with each, and parses the detailed per-frame timing that the
-    sidecar prints to stderr (see docs/SIDECAR_PROTOCOL.md and
-    src-tauri/native/qwen3-tts/OPTIMIZATION.md for background).
-
-    A synthetic reference clip is used to resolve one speaker embedding via
-    `source.mode=profile_new`, which is then reused via
-    `source.mode=profile_existing` for every timed item so speaker-encoder
-    cost doesn't pollute the generate()/decode() numbers being compared.
-
-    This does not require the app to be running; it drives the sidecar
-    executables directly. It requires an already-downloaded model
-    directory containing qwen3-tts-0.6b-{q8_0,f16}.gguf and
-    qwen3-tts-tokenizer-f16.gguf (see docs/VOICE_MODEL_MANIFEST.md).
+    Measures a fresh process for each batch. Both modes synthesize the same
+    phrases. Reuse runs share the first extracted profile across backends.
+    Detailed timing requires a QWEN3_TTS_TIMING build. Frames and cost include
+    retries. InferenceMsPerFrame divides all attempts' generation and decode
+    time by SuccessfulFrames. Wall RTF includes process startup, model load
+    and profile handling.
+    With -Session the first batch starts the sidecar, subsequent batches
+    reuse the model and speaker. Works with ordinary Release executables.
+    -ExistingQ3sp only reads the specified profile, including on the first
+    batch. Reuse the same file across builds to hold the voice constant.
+    Vulkan policy, self-checks and observed graph paths are recorded when
+    available. Validation time belongs only to the first batch of a session.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bench-voice-sidecar.ps1 `
-        -ModelDir "C:\path\to\voice\models\v1"
+    ./scripts/bench-voice-sidecar.ps1 -ModelDir ./src-tauri/native/qwen3-tts/models -Runs 3
 
 .EXAMPLE
-    # Reuse already-built -Timing binaries instead of rebuilding.
-    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bench-voice-sidecar.ps1 `
-        -ModelDir "C:\path\to\voice\models\v1" -SkipBuild
+    ./scripts/bench-voice-sidecar.ps1 -ModelDir ./models -BuildDir ./src-tauri/target/native -Variant Cpu -Temperature 0
 #>
 param(
     [Parameter(Mandatory = $true)]
     [string]$ModelDir,
-
+    [ValidateSet("0.6B", "1.7B")]
+    [string]$ModelSize = "0.6B",
+    [switch]$PipelineTiming,
+    [switch]$Session,
     [ValidateSet("Cpu", "Vulkan", "Both")]
     [string]$Variant = "Both",
-
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
-
-    # Reuse previously built -Timing sidecar binaries instead of rebuilding.
     [switch]$SkipBuild,
-
-    # Number of autoregressive audio frames to cap generation at (12 Hz
-    # frame rate => 100 frames ~= 8s of audio). Kept small so a bench run
-    # is quick; override for longer-utterance comparisons.
+    # A direct build directory or the parent of q3-{cpu,vulkan}-release.
+    [Alias("PrebuiltDir")]
+    [string]$BuildDir,
+    [Alias("Iterations")]
+    [ValidateRange(1, 1000)]
+    [int]$Runs = 1,
+    [ValidateRange(0, 10)]
+    [double]$Temperature = 0.9,
+    [ValidateRange(0, 2147483647)]
+    [int]$Seed = 42,
+    [ValidateRange(1, 4096)]
     [int]$MaxAudioTokens = 100,
-
-    [string[]]$Texts = @(
-        "画面加载完成，可以开始记录战斗数据了。",
-        "警告，团队增益还有五秒即将到期，请注意刷新。",
-        "本次战斗共造成三十二万点伤害，治疗十一万点，表现优秀。"
-    ),
-
+    [ValidateSet(2050, 2055, 2058)]
+    [int]$LanguageId = 2055,
+    [ValidateNotNullOrEmpty()]
+    [string[]]$Texts = @("准备集合。", "注意躲避！"),
+    [string]$ReferenceWav,
+    [Alias("Q3spPath", "ProfilePath")]
+    [string]$ExistingQ3sp,
     [string]$OutputDir
 )
 
 $ErrorActionPreference = "Stop"
-
 $repoRoot = Split-Path $PSScriptRoot -Parent
-$targetTriple = (rustc -vV | Select-String "^host:").ToString().Split(":")[1].Trim()
-
-if (-not $OutputDir) {
-    $OutputDir = Join-Path $repoRoot "src-tauri\target\voice-bench"
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+if ($ExistingQ3sp) {
+    if ($ReferenceWav) { throw "Specify either -ExistingQ3sp or -ReferenceWav." }
+    if (-not (Test-Path -LiteralPath $ExistingQ3sp -PathType Leaf)) { throw "Missing profile: $ExistingQ3sp" }
+    $ExistingQ3sp = (Get-Item -LiteralPath $ExistingQ3sp).FullName
+} else {
+    if (-not $ReferenceWav) { $ReferenceWav = Join-Path $repoRoot "src-tauri\voice-presets\zh-CN.wav" }
+    $ReferenceWav = (Get-Item -LiteralPath $ReferenceWav).FullName
 }
-New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
+if (-not $OutputDir) { $OutputDir = Join-Path $repoRoot "src-tauri\native\qwen3-tts\.cache\bench" }
+$OutputDir = Join-Path $OutputDir (Get-Date -Format "yyyyMMdd-HHmmss-fff")
+$OutputDir = (New-Item -ItemType Directory -Path $OutputDir -Force).FullName
+$backends = if ($Variant -eq "Both") { @("cpu", "vulkan") } else { $Variant.ToLowerInvariant() }
+Write-Host "Benchmark directory: $OutputDir"
 
-function Resolve-ModelFile {
-    param([string]$Directory, [string[]]$Candidates)
-    foreach ($name in $Candidates) {
+function Resolve-BenchFile {
+    param([string]$Directory, [string[]]$Names)
+    foreach ($name in $Names) {
         $path = Join-Path $Directory $name
-        if (Test-Path -LiteralPath $path) {
-            return $path
+        if (Test-Path -LiteralPath $path -PathType Leaf) {
+            return (Get-Item -LiteralPath $path).FullName
         }
     }
-    throw "none of [$($Candidates -join ', ')] found under $Directory"
+    throw "Could not find $($Names -join ' or ') under $Directory"
 }
 
-$transformerPath = Resolve-ModelFile -Directory $ModelDir -Candidates @(
-    "qwen3-tts-0.6b-q8_0.gguf",
-    "qwen3-tts-0.6b-f16.gguf"
-)
-$tokenizerPath = Resolve-ModelFile -Directory $ModelDir -Candidates @("qwen3-tts-tokenizer-f16.gguf")
-Write-Host "transformer: $transformerPath"
-Write-Host "tokenizer:   $tokenizerPath"
+$ModelSize = $ModelSize.ToUpperInvariant()
+$size = $ModelSize.ToLowerInvariant()
+$transformer = Resolve-BenchFile $ModelDir @("qwen3-tts-$size-q8_0.gguf", "qwen3-tts-$size-f16.gguf")
+$tokenizer = Resolve-BenchFile $ModelDir @("qwen3-tts-tokenizer-f16.gguf")
 
-function New-SyntheticReferenceWav {
-    # A short synthetic clip is enough to resolve *a* speaker embedding;
-    # bench numbers care about generate()/decode() speed, not clone
-    # fidelity, and item timings below reuse this single embedding via
-    # source.mode=profile_existing so the (slow, one-time) speaker-encoder
-    # pass only ever runs once regardless of how many variants are benched.
-    param([string]$Path, [int]$SampleRate = 24000, [double]$DurationSec = 6.0)
-
-    $sampleCount = [int]($SampleRate * $DurationSec)
-    $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Create)
+function Invoke-BenchProcess {
+    param([string]$Executable, [string]$Arguments, [string]$Prefix)
+    $process = New-Object System.Diagnostics.Process
+    $info = $process.StartInfo
+    $info.FileName = $Executable
+    $info.Arguments = $Arguments
+    $info.CreateNoWindow = $true
+    $info.UseShellExecute = $false
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $info.StandardOutputEncoding = $utf8
+    $info.StandardErrorEncoding = $utf8
+    $info.EnvironmentVariables["QWEN3_TTS_BENCH_TIMING"] = "1"
+    if ($PipelineTiming) { $info.EnvironmentVariables["GGML_VK_PIPELINE_TIMING"] = "1" }
+    $peakBytes = 0L
     try {
-        $writer = New-Object System.IO.BinaryWriter($stream)
-        $dataBytes = $sampleCount * 2
-        $writer.Write([byte[]][char[]]"RIFF")
-        $writer.Write([int32](36 + $dataBytes))
-        $writer.Write([byte[]][char[]]"WAVE")
-        $writer.Write([byte[]][char[]]"fmt ")
-        $writer.Write([int32]16)
-        $writer.Write([int16]1)         # PCM
-        $writer.Write([int16]1)         # mono
-        $writer.Write([int32]$SampleRate)
-        $writer.Write([int32]($SampleRate * 2))
-        $writer.Write([int16]2)         # block align
-        $writer.Write([int16]16)        # bits per sample
-        $writer.Write([byte[]][char[]]"data")
-        $writer.Write([int32]$dataBytes)
-
-        # A few summed low-frequency tones with slight amplitude jitter
-        # roughly stand in for voiced speech-band energy without needing
-        # any bundled sample audio.
-        $freqs = @(140.0, 260.0, 420.0)
-        for ($i = 0; $i -lt $sampleCount; $i++) {
-            $t = $i / [double]$SampleRate
-            $value = 0.0
-            foreach ($f in $freqs) {
-                $value += [math]::Sin(2.0 * [math]::PI * $f * $t)
-            }
-            $envelope = 0.6 + 0.4 * [math]::Sin(2.0 * [math]::PI * 0.5 * $t)
-            $sample = [int16]([math]::Max(-32000, [math]::Min(32000, ($value / $freqs.Count) * $envelope * 16000)))
-            $writer.Write($sample)
+        $startedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        [void]$process.Start()
+        # Drain both pipes concurrently, even on a long batch with verbose timing.
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        while (-not $process.WaitForExit(50)) {
+            $process.Refresh()
+            $peakBytes = [Math]::Max($peakBytes, [long]$process.PeakWorkingSet64)
         }
-        $writer.Flush()
+        $timer.Stop()
+        $endedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+        [System.IO.File]::WriteAllText("$Prefix.stdout.jsonl", $stdout.Result, $utf8)
+        [System.IO.File]::WriteAllText("$Prefix.stderr.log", $stderr.Result, $utf8)
+        if ($process.ExitCode -notin @(0, 2)) {
+            throw "Sidecar exited with $($process.ExitCode). Check $Prefix.stdout.jsonl and $Prefix.stderr.log"
+        }
+        return @{
+            ExitCode = $process.ExitCode
+            Stdout = $stdout.Result
+            Stderr = $stderr.Result
+            StartedAtMs = $startedAt
+            EndedAtMs = $endedAt
+            WallMs = $timer.ElapsedMilliseconds
+            PeakWorkingSetMiB = [Math]::Round($peakBytes / 1MB, 2)
+        }
     } finally {
-        $stream.Dispose()
+        $process.Dispose()
     }
 }
 
-function ConvertTo-JsonPathString {
-    # json_lite (the sidecar's minimal JSON parser) only unescapes `\\`
-    # and `\"`, so a literal path backslash must become exactly two
-    # backslash characters in the JSON text. PowerShell's `-replace`
-    # treats the pattern as regex but the replacement as a literal
-    # string, so the replacement here must itself contain exactly two
-    # backslash characters (not four).
-    param([string]$Value)
-    return ($Value -replace '\\', '\\')
+function Get-BenchDevices {
+    param([string]$Executable, [string]$Backend)
+    $run = Invoke-BenchProcess $Executable "--probe" (Join-Path $OutputDir "probe_$Backend")
+    $probe = ConvertFrom-Json -InputObject $run.Stdout
+    $types = if ($Backend -eq "cpu") { @("cpu") } else { @("integratedGpu", "discreteGpu") }
+    $devices = @($probe.devices | Where-Object {
+        $_.backend -eq $Backend -and $_.type -in $types -and $_.name
+    } | ForEach-Object { $_.name })
+    if ($run.ExitCode -ne 0 -or $probe.protocolVersion -ne 4 -or $probe.engine -ne "qwen3-tts-sidecar" -or
+        $probe.stub -ne $false -or $probe.variant -ne $Backend -or $Backend -notin $probe.compiledBackends -or
+        $devices.Count -eq 0) {
+        throw "$Executable must be a protocol v4 $Backend sidecar with an initialized $Backend device."
+    }
+    return $devices
 }
 
-function Write-JobFile {
-    param(
-        [string]$Path,
-        [string]$TransformerPath,
-        [string]$TokenizerPath,
-        [string]$SourceJson,
-        [array]$Items
+function Get-TimingValue {
+    param([string]$Block, [string]$Pattern)
+    $match = [regex]::Match($Block, $Pattern)
+    if ($match.Success) {
+        return [double]::Parse($match.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture)
+    }
+}
+
+function Get-BenchRatio {
+    param($Numerator, $Denominator, [double]$Scale = 1)
+    if ($null -ne $Numerator -and $Denominator -gt 0) { return [Math]::Round($Scale * $Numerator / $Denominator, 4) }
+}
+
+function Get-BenchSum {
+    param($Records, [string]$Property)
+    # Measure-Object alone silently counts a missing time as zero.
+    foreach ($record in $Records) {
+        if ($null -eq $record.$Property) { return }
+    }
+    return ($Records | Measure-Object -Property $Property -Sum).Sum
+}
+
+function Get-BenchMedian {
+    param($Batches, [string]$Property)
+    $values = @($Batches | ForEach-Object { $_.$Property } | Where-Object { $null -ne $_ } | Sort-Object)
+    if ($values.Count -eq 0) { return }
+    $middle = [int][Math]::Floor($values.Count / 2)
+    if ($values.Count % 2) { return $values[$middle] }
+    return ($values[$middle - 1] + $values[$middle]) / 2
+}
+
+function Read-BenchVulkan {
+    param([string]$Log, [string]$Device)
+    $policy = [regex]::Match($Log, '(?m)^BENCH_VK_POLICY device=(\S+) identity=([\da-f]+) matrix=(\S+) sampling=([01]) talker=([01]) sample_cap=([01]) talker_cap=([01]) validation_us=(\d+)(?: graph_key=([\da-f]+))?')
+    $frame = $Log.Contains('Predictor frame: Vulkan')
+    $workspace = $Log.Contains('BENCH_VK_PATH talker=workspace')
+    $predictorFallback = $Log.Contains('Predictor frame unavailable')
+    $talkerFallback = $Log.Contains('Vulkan Talker workspace unavailable')
+    if (!$policy.Success -and !$frame -and !$workspace -and !$predictorFallback -and !$talkerFallback) { return }
+    $record = [ordered]@{ Device = $Device }
+    if ($policy.Success) {
+        $fields = $policy.Groups
+        if ($fields[1].Value -cne $Device) { throw "Vulkan policy device differs from hello." }
+        $record.Identity = $fields[2].Value
+        $record.Matrix = $fields[3].Value
+        $record.GraphKey = if ($fields[9].Success) { $fields[9].Value }
+        $record.Sampling = $fields[4].Value -eq '1'
+        $record.Talker = $fields[5].Value -eq '1'
+        $record.SampleCap = $fields[6].Value -eq '1'
+        $record.TalkerCap = $fields[7].Value -eq '1'
+        $record.ValidationUs = [long]$fields[8].Value
+    }
+    $record.Skips = @(foreach ($skip in [regex]::Matches($Log, '(?m)^BENCH_VK_SKIP feature=(\S+) reason=(\S+)')) {
+        [PSCustomObject]@{ Feature = $skip.Groups[1].Value; Reason = $skip.Groups[2].Value }
+    })
+    $record.Checks = @(foreach ($check in [regex]::Matches($Log, '(?m)^BENCH_VK_CHECK feature=(\S+) status=(\S+) cached=([01]) elapsed_us=(\d+)')) {
+        [PSCustomObject]@{
+            Feature = $check.Groups[1].Value
+            Status = $check.Groups[2].Value
+            Cached = $check.Groups[3].Value -eq '1'
+            ElapsedUs = [long]$check.Groups[4].Value
+        }
+    })
+    # Permission alone does not prove that either graph ran.
+    $record.PredictorPath = if ($predictorFallback) { 'per-head' } elseif ($frame) { 'vulkan-frame' } elseif ($record.Sampling -eq $false) { 'per-head' }
+    $record.TalkerPath = if ($talkerFallback) { 'scheduler' } elseif ($workspace) { 'workspace' } elseif ($record.Talker -eq $false) { 'scheduler' }
+    $record.PredictorFallback = $predictorFallback
+    $record.TalkerFallback = $talkerFallback
+    return [PSCustomObject]$record
+}
+
+function Get-BenchWorkloadHash {
+    param([string]$Profile)
+    # Keep in sync with workloadHash in voice/session.mjs.
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $fields = @(
+            (Get-FileHash -LiteralPath $Profile -Algorithm SHA256).Hash.ToLowerInvariant()
+            (Get-FileHash -LiteralPath $tokenizer -Algorithm SHA256).Hash.ToLowerInvariant()
+            $LanguageId
+            $Seed
+            [BitConverter]::DoubleToInt64Bits($Temperature).ToString("x16")
+            $MaxAudioTokens
+            foreach ($text in $Texts) {
+                [BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($text))).Replace('-', '').ToLowerInvariant()
+            }
+        )
+        $bytes = $utf8.GetBytes($fields -join [char]10)
+        return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+}
+
+function Read-BenchAttempts {
+    param([string]$Log)
+    # Length-limit failures have detailed frame timing but no vocoder summary.
+    # Split only on explicit attempt markers, never zip independent timing arrays.
+    foreach ($block in [regex]::Split($Log, '(?m)(?=^BENCH_ATTEMPT )')) {
+        if ($block -notmatch '^BENCH_ATTEMPT id=(\S+) attempt=(\d+)') { continue }
+        $id = $Matches[1]
+        $number = [int]$Matches[2]
+        $frames = Get-TimingValue $block 'Detailed Generation Timing \((\d+) frames\)'
+        $generate = Get-TimingValue $block 'Total generate:\s+([0-9.]+) ms'
+        $decode = Get-TimingValue $block 'Vocoder decode:\s+([0-9.]+) ms'
+        if ($block -match '(?m)^BENCH_RESULT id=(\S+) attempt=(\d+) frames=(\d+) generate_ms=([0-9.]+) decode_ms=([0-9.]+)') {
+            if ($Matches[1] -ne $id -or [int]$Matches[2] -ne $number) { throw "Mismatched attempt for $id." }
+            if ($null -eq $frames) { $frames = [int]$Matches[3] }
+            if ($null -eq $generate) { $generate = [double]$Matches[4] }
+            $decode = [double]$Matches[5]
+        }
+        # Older Release binaries only print summaries after successful decoding.
+        if ($null -eq $frames) {
+            $seconds = Get-TimingValue $block 'Audio duration:\s+([0-9.]+) s'
+            if ($seconds) { $frames = [Math]::Round(12.5 * $seconds) }
+        }
+        if ($null -eq $generate) {
+            $generate = Get-TimingValue $block 'Code generation:\s+([0-9.]+) ms'
+        }
+        if ($null -eq $decode -and $block -match '\(attempt \d+/\d+\)') { $decode = 0 }
+        $talker = Get-TimingValue $block '(?s)Talker forward_step[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*?\s*Compute:\s+([0-9.]+) ms'
+        $predictor = Get-TimingValue $block '(?s)Code predictor \(total / per-frame\):[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*?\s*Compute:\s+([0-9.]+) ms'
+        [PSCustomObject]@{
+            Id = $id
+            Attempt = $number
+            Frames = $frames
+            GenerateMs = $generate
+            GenerateMsPerFrame = Get-BenchRatio $generate $frames
+            FramesPerSec = Get-BenchRatio $frames $generate 1000
+            PrefillMs = Get-TimingValue $block 'Forward total:\s+([0-9.]+) ms'
+            TalkerComputeMs = $talker
+            TalkerMsPerFrame = Get-BenchRatio $talker $frames
+            PredictorComputeMs = $predictor
+            PredictorMsPerFrame = Get-BenchRatio $predictor $frames
+            EmbedLookupMs = Get-TimingValue $block 'Embed lookups:\s+([0-9.]+) ms'
+            TokenizeMs = Get-TimingValue $block 'Tokenization:\s+([0-9.]+) ms'
+            VocoderMs = $decode
+            SynthesisMs = Get-TimingValue $block '(?s)\nTiming:\s+.*?Total:\s+([0-9.]+) ms'
+            SynthesisRtf = Get-TimingValue $block 'RTF=([0-9.]+)'
+            WriteMs = Get-TimingValue $block "BENCH_WRITE id=$id elapsed_ms=(\d+)"
+        }
+    }
+}
+
+function Read-BenchBatch {
+    param($Run, $Job, [string]$Backend, [string[]]$Devices, [int]$Trial)
+    $events = @($Run.Stdout -split '\r?\n' | Where-Object { $_.Trim() } | ForEach-Object { ConvertFrom-Json -InputObject $_ })
+    $hello = $events[0]
+    if ($hello.type -ne "hello" -or $hello.protocol_version -ne 4 -or $hello.engine -ne "qwen3-tts-sidecar" -or
+        $hello.backend -ne $Backend -or $hello.device -notin $Devices) {
+        throw "Batch did not use a verified protocol v4 $Backend device."
+    }
+    $batch = $events[-1]
+    if ($batch.type -ne "batch" -or ($batch.completed + $batch.failed) -ne $Job.items.Count -or
+        ($Run.ExitCode -eq 0) -ne ($batch.failed -eq 0)) {
+        throw "Missing or inconsistent batch result."
+    }
+    $stages = @{}
+    foreach ($event in $events) {
+        if ($event.type -eq "stage" -and $event.status -eq "done") {
+            $stages[$event.stage] = $event.elapsed_ms
+        }
+    }
+    foreach ($required in "load_model", "fingerprint", "source") {
+        if (-not $stages.ContainsKey($required)) { throw "Missing stage $required." }
+    }
+
+    $attempts = @(Read-BenchAttempts $Run.Stderr)
+    foreach ($attempt in $attempts) {
+        if ($attempt.Id -notin $Job.items.id) { throw "Unexpected benchmark item ID $($attempt.Id)." }
+    }
+    $items = foreach ($item in $Job.items) {
+        $results = @($events | Where-Object { $_.type -eq "item" -and $_.id -eq $item.id -and $_.status -in @("ok", "error") })
+        $history = @($attempts | Where-Object { $_.Id -eq $item.id })
+        if ($results.Count -ne 1 -or $history.Count -eq 0 -or ($history.Attempt -join ',') -ne (1..$history.Count -join ',')) {
+            throw "Incomplete timing or result for $($item.id). Use a current v4 timing build."
+        }
+        $result = $results[0]
+        if ($result.status -eq "ok") {
+            if ($result.output_path -ne $item.output_path -or -not (Test-Path -LiteralPath $item.output_path -PathType Leaf)) {
+                throw "Missing WAV or unexpected output path for $($item.id)."
+            }
+        } else {
+            Write-Warning "$Backend $($Job.source.mode) $($item.id) failed: $($result.error)"
+        }
+        $frames = Get-BenchSum $history Frames
+        $generate = Get-BenchSum $history GenerateMs
+        $decode = Get-BenchSum $history VocoderMs
+        if ($null -eq $frames -or $null -eq $generate -or $null -eq $decode) {
+            Write-Warning "Incomplete timing for $($item.id). Inference rates unavailable."
+        }
+        [PSCustomObject]@{
+            Id = $item.id
+            Status = $result.status
+            Error = $result.error
+            Retries = $history.Count - 1
+            Frames = $frames
+            GenerateMs = $generate
+            GenerateMsPerFrame = Get-BenchRatio $generate $frames
+            FramesPerSec = Get-BenchRatio $frames $generate 1000
+            AudioSec = if ($result.status -eq "ok") { $result.duration_sec } else { 0 }
+            ItemMs = $result.elapsed_ms
+            ItemRtf = Get-BenchRatio $result.elapsed_ms (1000 * $result.duration_sec)
+            VocoderMs = $decode
+            WriteMs = $history[-1].WriteMs
+            Attempts = $history
+        }
+    }
+    if (@($items | Where-Object { $_.Status -eq "ok" }).Count -ne $batch.completed) {
+        throw "Inconsistent completed or failed item count."
+    }
+    $frames = Get-BenchSum $items Frames
+    $generate = Get-BenchSum $items GenerateMs
+    $decode = Get-BenchSum $items VocoderMs
+    $audio = Get-BenchSum $items AudioSec
+    $retries = Get-BenchSum $items Retries
+    $successfulFrames = if (!$batch.completed) { 0 } elseif ($audio -gt 0) { [Math]::Round(12.5 * $audio) }
+    $timed = $successfulFrames -gt 0 -and $frames -ge $successfulFrames -and $null -ne $generate -and $null -ne $decode
+    $inference = if ($timed) { $generate + $decode }
+    return [PSCustomObject]@{
+        Trial = $Trial
+        RunId = [guid]::NewGuid().ToString()
+        StartedAtMs = $Run.StartedAtMs
+        EndedAtMs = $Run.EndedAtMs
+        ModelSize = $ModelSize
+        WorkloadHash = $null
+        Backend = $Backend
+        Device = $hello.device
+        Vulkan = Read-BenchVulkan $Run.Stderr $hello.device
+        Mode = $Job.source.mode
+        Completed = $batch.completed
+        Failed = $batch.failed
+        Retries = $retries
+        LoadMs = $stages.load_model
+        FingerprintMs = $stages.fingerprint
+        SourceMs = $stages.source
+        GenerateMs = $generate
+        Frames = $frames
+        SuccessfulFrames = $successfulFrames
+        EligibleForComparison = $timed -and !$batch.failed -and !$retries -and $frames -eq $successfulFrames
+        GenerateMsPerFrame = Get-BenchRatio $generate $frames
+        FramesPerSec = Get-BenchRatio $frames $generate 1000
+        VocoderMs = $decode
+        InferenceMsPerFrame = Get-BenchRatio $inference $successfulFrames
+        InferenceRtf = Get-BenchRatio $inference (1000 * $audio)
+        WriteMs = ($items | Measure-Object WriteMs -Sum).Sum
+        WallMs = $Run.WallMs
+        AudioSec = $audio
+        WallRtf = Get-BenchRatio $Run.WallMs (1000 * $audio)
+        PeakWorkingSetMiB = $Run.PeakWorkingSetMiB
+        Items = @($items)
+    }
+}
+
+$executables = @{}
+$availableDevices = @{}
+foreach ($backend in $backends) {
+    if (-not ($BuildDir -or $SkipBuild)) {
+        & (Join-Path $PSScriptRoot "build-voice-sidecar.ps1") -Configuration $Configuration -Variant $backend -Timing -SkipTests
+        if ($LASTEXITCODE -ne 0) { throw "Failed to build $backend." }
+    }
+    $root = if ($BuildDir) { $BuildDir } else { "C:\qtts-bench-build" }
+    $executables[$backend] = Resolve-BenchFile $root @(
+        "q3-$backend-$($Configuration.ToLowerInvariant())\qwen3-tts-sidecar.exe",
+        "qwen3-tts-sidecar.exe"
     )
-    $itemsJson = ($Items | ForEach-Object {
-        '{"id":"' + $_.id + '","text":"' + ($_.text -replace '"', '\"') + '","output_path":"' + (ConvertTo-JsonPathString $_.output_path) + '","language_id":' + $_.language_id + ',"max_audio_tokens":' + $_.max_audio_tokens + '}'
-    }) -join ","
-    $json = '{"protocol_version":3,"transformer_path":"' + (ConvertTo-JsonPathString $TransformerPath) + '","tokenizer_path":"' + (ConvertTo-JsonPathString $TokenizerPath) + '","source":' + $SourceJson + ',"items":[' + $itemsJson + ']}'
-    # json_lite doesn't skip a UTF-8 BOM, and Set-Content/Out-File
-    # -Encoding UTF8 on Windows PowerShell 5.1 prepends one, so the
-    # sidecar would fail to parse ("Invalid number at offset 0"). Write
-    # via .NET directly with a BOM-less UTF8 encoding instead.
-    [System.IO.File]::WriteAllText($Path, $json, (New-Object System.Text.UTF8Encoding($false)))
+    $availableDevices[$backend] = @(Get-BenchDevices $executables[$backend] $backend)
 }
 
-function Invoke-SidecarJob {
-    param([string]$ExePath, [string]$Backend, [string]$JobPath, [string]$LogPrefix)
-    $stdoutPath = "$LogPrefix.stdout.jsonl"
-    $stderrPath = "$LogPrefix.stderr.log"
-    $env:QWEN3_TTS_BENCH_TIMING = "1"
-    # Route through cmd.exe (like build-voice-sidecar.ps1's probe check) so
-    # PowerShell doesn't turn every stderr line the sidecar prints into a
-    # terminating ErrorRecord under $ErrorActionPreference = "Stop" -- the
-    # sidecar's own exit code (checked below) is what actually indicates
-    # success/failure here, not the presence of stderr output.
-    $quotedExe = '"' + $ExePath + '"'
-    $quotedJob = '"' + $JobPath + '"'
-    & $env:ComSpec /d /s /c "$quotedExe --job $quotedJob --backend $Backend 1> `"$stdoutPath`" 2> `"$stderrPath`""
-    $exitCode = $LASTEXITCODE
-    Remove-Item Env:\QWEN3_TTS_BENCH_TIMING -ErrorAction SilentlyContinue
-    if ($exitCode -gt 2) {
-        # 0 = all ok, 2 = some items failed (still useful for partial bench data).
-        throw "sidecar job failed with exit code $exitCode; see $stderrPath"
-    }
-    return @{ Stdout = $stdoutPath; Stderr = $stderrPath; ExitCode = $exitCode }
-}
-
-function Get-Number {
-    param([string]$Text, [string]$Pattern)
-    $m = [regex]::Match($Text, $Pattern)
-    if ($m.Success) { return [double]$m.Groups[1].Value }
-    return $null
-}
-
-function Parse-TimingBlocks {
-    # Splits stderr on the per-item "=== Detailed Generation Timing ==="
-    # marker (src-tauri/native/qwen3-tts/src/tts_transformer.cpp) and the
-    # per-item "Timing:" stage summary (src-tauri/native/qwen3-tts/src/qwen3_tts.cpp),
-    # both emitted once per synthesized item.
-    param([string]$StderrText)
-
-    $frameBlocks = [regex]::Split($StderrText, '(?=\=\=\= Detailed Generation Timing)') |
-        Where-Object { $_ -match '\=\=\= Detailed Generation Timing' }
-    $stageBlocks = [regex]::Split($StderrText, '(?=\nTiming:\n)') |
-        Where-Object { $_ -match '^\s*\nTiming:' -or $_ -match 'Tokenization:' }
-
-    $results = @()
-    for ($i = 0; $i -lt $frameBlocks.Count; $i++) {
-        $frame = $frameBlocks[$i]
-        $talkerSection = ($frame -split 'Code predictor')[0]
-        $codePredSection = if ($frame -match '(?s)Code predictor.*?(?=\n\n|\z)') { $Matches[0] } else { "" }
-
-        $entry = [ordered]@{
-            NFrames             = Get-Number $frame '\(([0-9]+) frames\)'
-            TalkerComputeMsAvg  = Get-Number $talkerSection 'Compute:\s+[0-9.]+ ms\s+\(([0-9.]+) ms/frame\)'
-            TalkerDataMsAvg     = Get-Number $talkerSection 'Data I/O:\s+[0-9.]+ ms\s+\(([0-9.]+) ms/frame\)'
-            CodePredComputeMsAvg = Get-Number $codePredSection 'Compute:\s+[0-9.]+ ms\s+\(([0-9.]+) ms/frame\)'
-            CodePredDataMsAvg   = Get-Number $codePredSection 'Data I/O:\s+[0-9.]+ ms\s+\(([0-9.]+) ms/frame\)'
-            EmbedLookupMsAvg    = Get-Number $frame 'Embed lookups:\s+[0-9.]+ ms\s+\(([0-9.]+) ms/frame\)'
-            TotalGenerateMs     = Get-Number $frame 'Total generate:\s+([0-9.]+) ms'
-            MsPerFrame          = Get-Number $frame 'Throughput:\s+([0-9.]+) ms/frame'
-            FramesPerSec        = Get-Number $frame '\(([0-9.]+) frames/s\)'
+if ($Session) {
+    foreach ($backend in $backends) {
+        $inputPath = Join-Path $OutputDir "session-$backend.json"
+        $job = @{
+            executable = $executables[$backend]
+            backend = $backend
+            transformer = $transformer
+            modelSize = $ModelSize
+            tokenizer = $tokenizer
+            reference = $ReferenceWav
+            existingQ3sp = $ExistingQ3sp
+            devices = $availableDevices[$backend]
+            runs = $Runs
+            pipelineTiming = $PipelineTiming.IsPresent
+            texts = @($Texts)
+            options = @{ language_id = $LanguageId; seed = $Seed; temperature = $Temperature; max_audio_tokens = $MaxAudioTokens }
         }
-        if ($i -lt $stageBlocks.Count) {
-            $stage = $stageBlocks[$i]
-            $entry.LoadReused        = $true
-            $entry.TokenizeMs        = Get-Number $stage 'Tokenization:\s+([0-9.]+) ms'
-            $entry.SpeakerEncodeMs   = Get-Number $stage 'Speaker encode:\s+([0-9.]+) ms'
-            $entry.CodeGenerationMs  = Get-Number $stage 'Code generation:\s+([0-9.]+) ms'
-            $entry.VocoderDecodeMs   = Get-Number $stage 'Vocoder decode:\s+([0-9.]+) ms'
-            $entry.TotalStageMs      = Get-Number $stage 'Total:\s+([0-9.]+) ms'
-            $entry.AudioDurationSec  = Get-Number $stage 'Audio duration:\s+([0-9.]+) s'
-            $entry.RTF               = Get-Number $stage 'RTF=([0-9.]+)\)'
-        }
-        $results += [PSCustomObject]$entry
+        [System.IO.File]::WriteAllText($inputPath, (ConvertTo-Json -InputObject $job -Depth 5), $utf8)
+        & node (Join-Path $PSScriptRoot "voice/session.mjs") $inputPath
+        if ($LASTEXITCODE -ne 0) { throw "Session benchmark failed on $backend" }
     }
-    return $results
+    return
 }
 
-function Get-LoadModelElapsedMs {
-    param([string]$StdoutPath)
-    $lines = Get-Content -LiteralPath $StdoutPath
-    foreach ($line in $lines) {
-        if ($line -match '"type":"stage".*"stage":"load_model".*"status":"done"') {
-            $obj = $line | ConvertFrom-Json
-            return $obj.elapsed_ms
+$sharedProfile = $ExistingQ3sp
+$workloadHash = $null
+$modes = if ($ExistingQ3sp) { "profile_existing" } else { "profile_new", "profile_existing" }
+$reportPath = Join-Path $OutputDir "results.json"
+$report = [ordered]@{
+    ProtocolVersion = 4
+    ModelSize = $ModelSize
+    PipelineTiming = $PipelineTiming.IsPresent
+    Transformer = $transformer
+    Tokenizer = $tokenizer
+    ReferenceWav = $ReferenceWav
+    ExistingQ3sp = $ExistingQ3sp
+    Temperature = $Temperature
+    Seed = $Seed
+    MaxAudioTokens = $MaxAudioTokens
+    LanguageId = $LanguageId
+    Texts = $Texts
+    Batches = @()
+}
+for ($trial = 1; $trial -le $Runs; $trial++) {
+    foreach ($backend in $backends) {
+        foreach ($mode in $modes) {
+            $prefix = Join-Path $OutputDir "$($backend)_$($trial)_$mode"
+            $jobPath = "$prefix.json"
+            $source = if ($mode -eq "profile_new") {
+                @{ mode = $mode; reference_wav_path = $ReferenceWav; save_q3sp_path = "$prefix.q3sp" }
+            } else {
+                @{ mode = $mode; existing_q3sp_path = $sharedProfile }
+            }
+            $items = for ($i = 0; $i -lt $Texts.Count; $i++) {
+                @{
+                    id = "item$i"
+                    text = $Texts[$i]
+                    output_path = "$prefix-item$i.wav"
+                    language_id = $LanguageId
+                    max_audio_tokens = $MaxAudioTokens
+                    temperature = $Temperature
+                    seed = $Seed
+                }
+            }
+            $job = @{
+                protocol_version = 4
+                transformer_path = $transformer
+                tokenizer_path = $tokenizer
+                source = $source
+                items = @($items)
+            }
+            [System.IO.File]::WriteAllText($jobPath, (ConvertTo-Json -InputObject $job -Depth 6 -Compress), $utf8)
+            $arguments = '--job "{0}" --backend {1}' -f $jobPath, $backend
+            Write-Host "Trial $trial/$Runs $backend $mode"
+            $run = Invoke-BenchProcess $executables[$backend] $arguments $prefix
+            $batch = Read-BenchBatch $run $job $backend $availableDevices[$backend] $trial
+            if ($mode -eq "profile_new") {
+                if (-not (Test-Path -LiteralPath $source.save_q3sp_path -PathType Leaf)) { throw "No profile created." }
+                if (-not $sharedProfile) { $sharedProfile = $source.save_q3sp_path }
+            } else {
+                if (!$workloadHash) { $workloadHash = Get-BenchWorkloadHash $sharedProfile }
+                $batch.WorkloadHash = $workloadHash
+            }
+            $report.Batches += $batch
+            [System.IO.File]::WriteAllText($reportPath, (ConvertTo-Json -InputObject $report -Depth 10), $utf8)
+            $batch.Items | Format-Table Id, Status, Retries, Frames, GenerateMs, GenerateMsPerFrame, FramesPerSec, VocoderMs, WriteMs, ItemMs, ItemRtf -AutoSize | Out-String -Width 180 | Write-Host
         }
     }
-    return $null
 }
 
-function Get-Device {
-    param([string]$StdoutPath)
-    $lines = Get-Content -LiteralPath $StdoutPath
-    foreach ($line in $lines) {
-        if ($line -match '"type":"hello"') {
-            $obj = $line | ConvertFrom-Json
-            return $obj.device
+$report.Batches | Format-Table Trial, Backend, Device, Mode, LoadMs, FingerprintMs, SourceMs, WallMs, AudioSec, WallRtf, PeakWorkingSetMiB, FramesPerSec, Frames, SuccessfulFrames, InferenceMsPerFrame, Failed, Retries, EligibleForComparison -AutoSize | Out-String -Width 300 | Write-Host
+if ($report.Batches.Vulkan) {
+    $report.Batches.Vulkan | Format-Table Device, Identity, Matrix, GraphKey, ValidationUs, PredictorPath, TalkerPath, PredictorFallback, TalkerFallback -AutoSize | Out-String -Width 220 | Write-Host
+}
+if ($Runs -gt 1) {
+    $report.Summary = @(foreach ($group in $report.Batches | Group-Object Backend, Device, Mode) {
+        $all = $group.Group
+        # Keep every attempt in the report, but compare only clean runs.
+        $ok = @($all | Where-Object { $_.EligibleForComparison })
+        [PSCustomObject]@{
+            Backend = $all[0].Backend
+            Device = $all[0].Device
+            Mode = $all[0].Mode
+            CompleteRuns = @($all | Where-Object { $_.Failed -eq 0 }).Count
+            ComparisonRuns = $ok.Count
+            Failures = ($all | Measure-Object Failed -Sum).Sum
+            Retries = ($all | Measure-Object Retries -Sum).Sum
+            MedianWallMs = Get-BenchMedian $ok "WallMs"
+            MedianWallRtf = Get-BenchMedian $ok "WallRtf"
+            MedianLoadMs = Get-BenchMedian $ok "LoadMs"
+            MedianFingerprintMs = Get-BenchMedian $ok "FingerprintMs"
+            MedianSourceMs = Get-BenchMedian $ok "SourceMs"
+            MedianFrames = Get-BenchMedian $ok "Frames"
+            MedianGenerateMs = Get-BenchMedian $ok "GenerateMs"
+            MedianGenerateMsPerFrame = Get-BenchMedian $ok "GenerateMsPerFrame"
+            MedianInferenceMsPerFrame = Get-BenchMedian $ok "InferenceMsPerFrame"
+            MedianInferenceRtf = Get-BenchMedian $ok "InferenceRtf"
+            MedianFramesPerSec = Get-BenchMedian $ok "FramesPerSec"
+            MedianVocoderMs = Get-BenchMedian $ok "VocoderMs"
+            MedianWriteMs = Get-BenchMedian $ok "WriteMs"
+            MedianAudioSec = Get-BenchMedian $ok "AudioSec"
+            PeakWorkingSetMiB = ($all | Measure-Object PeakWorkingSetMiB -Maximum).Maximum
         }
-    }
-    return "unknown"
+    })
+    [System.IO.File]::WriteAllText($reportPath, (ConvertTo-Json -InputObject $report -Depth 10), $utf8)
+    $report.Summary | Format-Table Backend, Mode, CompleteRuns, ComparisonRuns, Failures, Retries, MedianWallMs, MedianWallRtf, MedianGenerateMsPerFrame, MedianInferenceMsPerFrame, MedianFramesPerSec, PeakWorkingSetMiB -AutoSize | Out-String -Width 240 | Write-Host
 }
-
-function Build-Variant {
-    param([string]$VariantName)
-    if ($SkipBuild) {
-        return
-    }
-    Write-Host "`n=== Building $VariantName (timing-instrumented) ===" -ForegroundColor Cyan
-    & (Join-Path $PSScriptRoot "build-voice-sidecar.ps1") -Configuration $Configuration -Variant $VariantName -Timing -SkipTests
-    if ($LASTEXITCODE -ne 0) {
-        throw "failed to build $VariantName timing sidecar"
-    }
-}
-
-function Get-VariantExe {
-    param([string]$VariantName)
-    $variantLower = $VariantName.ToLowerInvariant()
-    # Must match the short, repo-independent root build-voice-sidecar.ps1
-    # -Timing uses (see the comment there for why).
-    $buildDir = "C:\qtts-bench-build\q3-$variantLower-$($Configuration.ToLowerInvariant())"
-    $exe = Join-Path $buildDir "qwen3-tts-sidecar.exe"
-    if (-not (Test-Path -LiteralPath $exe)) {
-        throw "expected timing build at $exe -- run without -SkipBuild first"
-    }
-    return $exe
-}
-
-$variantsToRun = if ($Variant -eq "Both") { @("Cpu", "Vulkan") } else { @($Variant) }
-
-foreach ($v in $variantsToRun) {
-    Build-Variant -VariantName $v
-}
-
-$refWavPath = Join-Path $OutputDir "bench_reference.wav"
-New-SyntheticReferenceWav -Path $refWavPath
-Write-Host "reference clip: $refWavPath"
-
-$profilePath = Join-Path $OutputDir "bench_profile.q3sp"
-$firstVariant = $variantsToRun[0]
-$firstExe = Get-VariantExe -VariantName $firstVariant
-
-Write-Host "`n=== Resolving shared speaker embedding via $firstVariant (profile_new) ===" -ForegroundColor Cyan
-$profileItems = @(@{
-    id = "warmup"
-    text = $Texts[0]
-    output_path = (Join-Path $OutputDir "warmup.wav")
-    language_id = 2055
-    max_audio_tokens = $MaxAudioTokens
-})
-$profileJobPath = Join-Path $OutputDir "job_profile_new.json"
-$profileSource = '{"mode":"profile_new","reference_wav_path":"' + (ConvertTo-JsonPathString $refWavPath) + '","save_q3sp_path":"' + (ConvertTo-JsonPathString $profilePath) + '"}'
-Write-JobFile -Path $profileJobPath -TransformerPath $transformerPath -TokenizerPath $tokenizerPath -SourceJson $profileSource -Items $profileItems
-Invoke-SidecarJob -ExePath $firstExe -Backend $firstVariant.ToLowerInvariant() -JobPath $profileJobPath -LogPrefix (Join-Path $OutputDir "profile_new_$firstVariant") | Out-Null
-if (-not (Test-Path -LiteralPath $profilePath)) {
-    throw "profile_new run did not produce $profilePath -- check $OutputDir\profile_new_$firstVariant.stderr.log"
-}
-
-$allResults = @{}
-
-foreach ($v in $variantsToRun) {
-    Write-Host "`n=== Benchmarking $v (profile_existing, $($Texts.Count) items) ===" -ForegroundColor Cyan
-    $exe = Get-VariantExe -VariantName $v
-    $items = @()
-    for ($i = 0; $i -lt $Texts.Count; $i++) {
-        $items += @{
-            id = "item$i"
-            text = $Texts[$i]
-            output_path = (Join-Path $OutputDir "$($v.ToLowerInvariant())_item$i.wav")
-            language_id = 2055
-            max_audio_tokens = $MaxAudioTokens
-        }
-    }
-    $jobPath = Join-Path $OutputDir "job_bench_$v.json"
-    $source = '{"mode":"profile_existing","existing_q3sp_path":"' + (ConvertTo-JsonPathString $profilePath) + '"}'
-    Write-JobFile -Path $jobPath -TransformerPath $transformerPath -TokenizerPath $tokenizerPath -SourceJson $source -Items $items
-
-    $logPrefix = Join-Path $OutputDir "bench_$v"
-    $run = Invoke-SidecarJob -ExePath $exe -Backend $v.ToLowerInvariant() -JobPath $jobPath -LogPrefix $logPrefix
-    $stderrText = Get-Content -LiteralPath $run.Stderr -Raw
-    $loadMs = Get-LoadModelElapsedMs -StdoutPath $run.Stdout
-    $device = Get-Device -StdoutPath $run.Stdout
-    $items = Parse-TimingBlocks -StderrText $stderrText
-
-    $allResults[$v] = @{
-        Device = $device
-        LoadMs = $loadMs
-        Items = $items
-    }
-}
-
-Write-Host "`n=== Results ===" -ForegroundColor Green
-foreach ($v in $variantsToRun) {
-    $r = $allResults[$v]
-    Write-Host "`n--- $v ($($r.Device)) ---"
-    Write-Host ("  Model load:        {0,8} ms" -f $r.LoadMs)
-    if ($r.Items.Count -eq 0) {
-        Write-Host "  (no per-item timing parsed -- check bench_$v.stderr.log)"
-        continue
-    }
-    $avgMsPerFrame = ($r.Items | Where-Object { $_.MsPerFrame } | ForEach-Object { $_.MsPerFrame } | Measure-Object -Average).Average
-    $avgFramesPerSec = ($r.Items | Where-Object { $_.FramesPerSec } | ForEach-Object { $_.FramesPerSec } | Measure-Object -Average).Average
-    $avgTalkerCompute = ($r.Items | Where-Object { $_.TalkerComputeMsAvg } | ForEach-Object { $_.TalkerComputeMsAvg } | Measure-Object -Average).Average
-    $avgCodePredCompute = ($r.Items | Where-Object { $_.CodePredComputeMsAvg } | ForEach-Object { $_.CodePredComputeMsAvg } | Measure-Object -Average).Average
-    $avgEmbed = ($r.Items | Where-Object { $_.EmbedLookupMsAvg } | ForEach-Object { $_.EmbedLookupMsAvg } | Measure-Object -Average).Average
-    $avgVocoder = ($r.Items | Where-Object { $_.VocoderDecodeMs } | ForEach-Object { $_.VocoderDecodeMs } | Measure-Object -Average).Average
-    $avgRtf = ($r.Items | Where-Object { $_.RTF } | ForEach-Object { $_.RTF } | Measure-Object -Average).Average
-
-    Write-Host ("  Generate ms/frame: {0,8:N2}   ({1:N1} frames/s)" -f $avgMsPerFrame, $avgFramesPerSec)
-    Write-Host ("    Talker compute:  {0,8:N2} ms/frame" -f $avgTalkerCompute)
-    Write-Host ("    Code-pred comp:  {0,8:N2} ms/frame" -f $avgCodePredCompute)
-    Write-Host ("    Embed lookups:   {0,8:N2} ms/frame" -f $avgEmbed)
-    Write-Host ("  Vocoder decode:    {0,8:N2} ms/item" -f $avgVocoder)
-    Write-Host ("  RTF (generate+decode, <1.0 = faster than real-time): {0:N3}" -f $avgRtf)
-}
-
-if ($allResults.ContainsKey("Cpu") -and $allResults.ContainsKey("Vulkan")) {
-    $cpuMs = ($allResults["Cpu"].Items | Where-Object { $_.MsPerFrame } | ForEach-Object { $_.MsPerFrame } | Measure-Object -Average).Average
-    $vulkanMs = ($allResults["Vulkan"].Items | Where-Object { $_.MsPerFrame } | ForEach-Object { $_.MsPerFrame } | Measure-Object -Average).Average
-    if ($cpuMs -and $vulkanMs) {
-        $speedup = $cpuMs / $vulkanMs
-        Write-Host "`nVulkan vs CPU generate speed: $([math]::Round($speedup, 2))x (>1.0 = Vulkan faster)" -ForegroundColor Yellow
-    }
-}
-
-Write-Host "`nRaw logs kept under: $OutputDir"
+Write-Host "All batches and attempts: $reportPath"
+$failures = ($report.Batches | Measure-Object Failed -Sum).Sum
+if ($failures) { throw "$failures benchmark items failed. Check $reportPath." }

@@ -1,20 +1,15 @@
-//! Sidecar probing and one-shot batch process orchestration.
+//! Sidecar probing and translation of validated batch events to UI progress.
 
-use std::io::{BufRead, BufReader};
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
+use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use log::warn;
-use parking_lot::Mutex;
 use tauri::{AppHandle, Emitter, Runtime};
-use tokio_util::sync::CancellationToken;
 
 use super::error::{VoiceError, VoiceResult};
 use super::models::{
-    EngineBackend, EngineProbe, FineTunedModelInspection, SIDECAR_PROTOCOL_VERSION, SidecarEvent,
-    SidecarJob, VoiceGenerationProgress, VoiceLanguage,
+    EngineProbe, SIDECAR_PROTOCOL_VERSION, SidecarEvent, VoiceGenerationProgress, VoiceLanguage,
 };
 
 pub const VOICE_GENERATION_PROGRESS_EVENT: &str = "voice-generation-progress";
@@ -43,94 +38,6 @@ pub struct GenerationOutcome {
     pub failed: u32,
     pub profile_meta: Option<ProfileExtractionMeta>,
     pub item_results: Vec<ItemResult>,
-}
-
-pub trait SidecarRunner: Send + Sync {
-    fn probe(&self, sidecar_path: &Path) -> VoiceResult<EngineProbe>;
-
-    fn inspect_model(
-        &self,
-        sidecar_path: &Path,
-        model_path: &Path,
-    ) -> VoiceResult<FineTunedModelInspection>;
-
-    fn run_batch(
-        &self,
-        app_handle: &AppHandle,
-        sidecar_path: &Path,
-        backend: EngineBackend,
-        job: &SidecarJob,
-        job_file_path: &Path,
-        cancel: &CancellationToken,
-        pid_slot: &Arc<Mutex<Option<u32>>>,
-    ) -> VoiceResult<GenerationOutcome>;
-}
-
-#[derive(Debug, Default)]
-pub struct ProcessSidecarRunner;
-
-impl SidecarRunner for ProcessSidecarRunner {
-    fn probe(&self, sidecar_path: &Path) -> VoiceResult<EngineProbe> {
-        probe_sidecar(sidecar_path)
-    }
-
-    fn inspect_model(
-        &self,
-        sidecar_path: &Path,
-        model_path: &Path,
-    ) -> VoiceResult<FineTunedModelInspection> {
-        inspect_fine_tuned_model(sidecar_path, model_path)
-    }
-
-    fn run_batch(
-        &self,
-        app_handle: &AppHandle,
-        sidecar_path: &Path,
-        backend: EngineBackend,
-        job: &SidecarJob,
-        job_file_path: &Path,
-        cancel: &CancellationToken,
-        pid_slot: &Arc<Mutex<Option<u32>>>,
-    ) -> VoiceResult<GenerationOutcome> {
-        run_batch_job(
-            app_handle,
-            sidecar_path,
-            backend,
-            job,
-            job_file_path,
-            cancel,
-            pid_slot,
-        )
-    }
-}
-
-pub fn inspect_fine_tuned_model(
-    sidecar_path: &Path,
-    model_path: &Path,
-) -> VoiceResult<FineTunedModelInspection> {
-    let mut command = Command::new(sidecar_path);
-    command
-        .arg("--inspect-model")
-        .arg(model_path)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    hide_window(&mut command);
-    let output = command.output().map_err(|error| {
-        VoiceError::Process(format!("failed to inspect fine-tuned GGUF: {error}"))
-    })?;
-    if !output.status.success() {
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        let details = if stdout.trim().is_empty() {
-            stderr.trim()
-        } else {
-            stdout.trim()
-        };
-        return Err(VoiceError::Incompatible(details.to_string()));
-    }
-    serde_json::from_slice(&output.stdout)
-        .map_err(|error| VoiceError::json("parse fine-tuned GGUF inspection", error))
 }
 
 pub fn probe_sidecar(sidecar_path: &Path) -> VoiceResult<EngineProbe> {
@@ -219,160 +126,7 @@ fn validate_probe(probe: &EngineProbe) -> VoiceResult<()> {
     Ok(())
 }
 
-pub fn run_batch_job(
-    app_handle: &AppHandle,
-    sidecar_path: &Path,
-    backend: EngineBackend,
-    job: &SidecarJob,
-    job_file_path: &Path,
-    cancel: &CancellationToken,
-    pid_slot: &Arc<Mutex<Option<u32>>>,
-) -> VoiceResult<GenerationOutcome> {
-    let job_json = serde_json::to_vec_pretty(job)
-        .map_err(|error| VoiceError::json("serialize sidecar job", error))?;
-    std::fs::write(job_file_path, &job_json).map_err(|error| {
-        VoiceError::io(
-            format!("write sidecar job {}", job_file_path.display()),
-            error,
-        )
-    })?;
-
-    let mut command = Command::new(sidecar_path);
-    command
-        .arg("--job")
-        .arg(job_file_path)
-        .arg("--backend")
-        .arg(backend.as_str())
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    hide_window(&mut command);
-    let mut child = command.spawn().map_err(|error| {
-        VoiceError::Process(format!(
-            "failed to start sidecar {}: {error}",
-            sidecar_path.display()
-        ))
-    })?;
-    *pid_slot.lock() = Some(child.id());
-    let _pid_guard = PidSlotGuard {
-        slot: Arc::clone(pid_slot),
-    };
-    drive_child(app_handle, &mut child, cancel, backend)
-}
-
-fn drive_child<R: Runtime>(
-    app_handle: &AppHandle<R>,
-    child: &mut Child,
-    cancel: &CancellationToken,
-    backend: EngineBackend,
-) -> VoiceResult<GenerationOutcome> {
-    drive_child_with_progress(child, cancel, backend, |progress| {
-        emit_progress(app_handle, progress);
-    })
-}
-
-fn drive_child_with_progress<F>(
-    child: &mut Child,
-    cancel: &CancellationToken,
-    expected_backend: EngineBackend,
-    mut emit: F,
-) -> VoiceResult<GenerationOutcome>
-where
-    F: FnMut(VoiceGenerationProgress),
-{
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| VoiceError::Process("sidecar stdout was not piped".to_string()))?;
-    let stderr = child
-        .stderr
-        .take()
-        .ok_or_else(|| VoiceError::Process("sidecar stderr was not piped".to_string()))?;
-    let stderr_thread = std::thread::spawn(move || {
-        for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-            warn!(target: "app::voice::sidecar", "{line}");
-        }
-    });
-
-    let mut outcome = GenerationOutcome::default();
-    let mut handshake_complete = false;
-    for line in BufReader::new(stdout).lines() {
-        if cancel.is_cancelled() {
-            let _ = child.kill();
-            break;
-        }
-        let line = line.map_err(|error| {
-            VoiceError::Process(format!("failed to read sidecar output: {error}"))
-        })?;
-        if line.trim().is_empty() {
-            continue;
-        }
-        let event: SidecarEvent = serde_json::from_str(&line).map_err(|error| {
-            VoiceError::Process(format!("invalid sidecar JSONL event ({error}): {line}"))
-        })?;
-        match event {
-            SidecarEvent::Hello {
-                protocol_version,
-                engine,
-                source_commit: _,
-                backend,
-                device,
-            } if !handshake_complete => {
-                if protocol_version != SIDECAR_PROTOCOL_VERSION || engine != "qwen3-tts-sidecar" {
-                    let _ = child.kill();
-                    return Err(VoiceError::Incompatible(format!(
-                        "sidecar batch handshake is incompatible: engine={engine}, protocol={protocol_version}"
-                    )));
-                }
-                if backend != expected_backend || device.trim().is_empty() {
-                    let _ = child.kill();
-                    return Err(VoiceError::Incompatible(format!(
-                        "sidecar selected backend/device does not match request: requested={}, actual={}, device={device}",
-                        expected_backend.as_str(),
-                        backend.as_str()
-                    )));
-                }
-                handshake_complete = true;
-            }
-            SidecarEvent::Hello { .. } => {
-                let _ = child.kill();
-                return Err(VoiceError::Process(
-                    "sidecar emitted a duplicate handshake".to_string(),
-                ));
-            }
-            _other if !handshake_complete => {
-                let _ = child.kill();
-                return Err(VoiceError::Incompatible(
-                    "sidecar omitted the required batch handshake".to_string(),
-                ));
-            }
-            other => handle_event(&mut outcome, other, &mut emit),
-        }
-    }
-
-    let _ = stderr_thread.join();
-    let status = child
-        .wait()
-        .map_err(|error| VoiceError::Process(format!("failed to wait for sidecar: {error}")))?;
-    if cancel.is_cancelled() {
-        return Err(VoiceError::Cancelled(
-            "voice generation cancelled".to_string(),
-        ));
-    }
-    if !handshake_complete {
-        return Err(VoiceError::Incompatible(
-            "sidecar exited without a protocol handshake".to_string(),
-        ));
-    }
-    if !status.success() && outcome.item_results.is_empty() && outcome.profile_meta.is_none() {
-        return Err(VoiceError::Process(format!(
-            "sidecar exited with status {status}"
-        )));
-    }
-    Ok(outcome)
-}
-
-fn handle_event<F>(outcome: &mut GenerationOutcome, event: SidecarEvent, emit: &mut F)
+pub(super) fn handle_event<F>(outcome: &mut GenerationOutcome, event: SidecarEvent, emit: &mut F)
 where
     F: FnMut(VoiceGenerationProgress),
 {
@@ -430,12 +184,8 @@ where
             }
             emit(VoiceGenerationProgress::Item { id, status, error });
         }
-        SidecarEvent::Batch {
-            completed, failed, ..
-        } => emit(VoiceGenerationProgress::Finished { completed, failed }),
-        SidecarEvent::Fatal { error } => {
-            emit(VoiceGenerationProgress::Fatal { error });
-        }
+        // Only the catalog commit can publish Finished.
+        SidecarEvent::Batch { .. } | SidecarEvent::Fatal { .. } => unreachable!(),
     }
 }
 
@@ -448,7 +198,7 @@ pub(super) fn emit_progress<R: Runtime>(
     }
 }
 
-fn hide_window(command: &mut Command) {
+pub(super) fn hide_window(command: &mut Command) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -457,56 +207,88 @@ fn hide_window(command: &mut Command) {
     }
 }
 
-struct PidSlotGuard {
-    slot: Arc<Mutex<Option<u32>>>,
-}
-
-impl Drop for PidSlotGuard {
-    fn drop(&mut self) {
-        *self.slot.lock() = None;
-    }
+#[cfg(test)]
+pub(super) fn script_command(script: &str) -> Command {
+    #[cfg(windows)]
+    let mut command = {
+        let mut command = Command::new("powershell.exe");
+        command.args([
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            script,
+        ]);
+        command
+    };
+    #[cfg(not(windows))]
+    let mut command = {
+        let mut command = Command::new("sh");
+        command.args(["-c", script]);
+        command
+    };
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    hide_window(&mut command);
+    command
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::voice::models::{EngineBackend, SidecarJob};
+    use crate::voice::session::tests::drive_script;
+    use tokio_util::sync::CancellationToken;
 
-    const HELLO: &str = r#"{"type":"hello","protocol_version":3,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}"#;
+    const HELLO: &str = r#"{"type":"hello","protocol_version":4,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}"#;
+    // Several session tests launch PowerShell concurrently on Windows.
+    // This is a fixture startup allowance, separate from PROBE_TIMEOUT.
+    const SCRIPT_TIMEOUT: Duration = Duration::from_secs(12);
+    #[test]
+    fn v4_serializes_only_the_selected_profile_and_the_required_item_fields() {
+        use crate::voice::models::{SidecarItem, SidecarSourceSpec};
 
-    fn script_command(script: &str) -> Command {
-        #[cfg(windows)]
-        let mut command = {
-            let mut command = Command::new("powershell.exe");
-            command.args([
-                "-NoLogo",
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                script,
-            ]);
-            command
+        let mut job = SidecarJob {
+            protocol_version: SIDECAR_PROTOCOL_VERSION,
+            transformer_path: "model.gguf".into(),
+            tokenizer_path: "tokenizer.gguf".into(),
+            source: SidecarSourceSpec::ProfileNew {
+                reference_wav_path: "ref.wav".into(),
+                save_q3sp_path: "profile.q3sp".into(),
+            },
+            items: vec![SidecarItem {
+                id: "asset-1".into(),
+                text: "Hello".into(),
+                language_id: 2050,
+                output_path: "out.wav".into(),
+            }],
         };
-        #[cfg(not(windows))]
-        let mut command = {
-            let mut command = Command::new("sh");
-            command.args(["-c", script]);
-            command
+        let value = serde_json::to_value(&job).unwrap();
+        assert_eq!(value["protocol_version"], 4);
+        assert_eq!(
+            value["source"],
+            serde_json::json!({
+                "mode": "profile_new", "reference_wav_path": "ref.wav", "save_q3sp_path": "profile.q3sp"
+            })
+        );
+        assert_eq!(
+            value["items"][0],
+            serde_json::json!({
+                "id": "asset-1", "text": "Hello", "language_id": 2050, "output_path": "out.wav"
+            })
+        );
+
+        job.source = SidecarSourceSpec::ProfileExisting {
+            existing_q3sp_path: "profile.q3sp".into(),
         };
-        command
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-        hide_window(&mut command);
-        command
-    }
-
-    fn scripted_child(script: &str) -> Child {
-        script_command(script).spawn().unwrap()
-    }
-
-    fn drive_script(script: &str, cancel: &CancellationToken) -> VoiceResult<GenerationOutcome> {
-        let mut child = scripted_child(script);
-        drive_child_with_progress(&mut child, cancel, EngineBackend::Cpu, |_| {})
+        assert_eq!(
+            serde_json::to_value(&job).unwrap()["source"],
+            serde_json::json!({
+                "mode": "profile_existing", "existing_q3sp_path": "profile.q3sp"
+            })
+        );
     }
 
     #[test]
@@ -514,6 +296,7 @@ mod tests {
         let probe = EngineProbe {
             engine: "qwen3-tts-sidecar".to_string(),
             protocol_version: SIDECAR_PROTOCOL_VERSION,
+            session_protocol: None,
             source_commit: "test".to_string(),
             build_type: "debug".to_string(),
             variant: "cpu".to_string(),
@@ -540,20 +323,21 @@ mod tests {
             r#"printf '%s\n' '{{"engine":"qwen3-tts-sidecar","protocolVersion":{SIDECAR_PROTOCOL_VERSION},"sourceCommit":"test","buildType":"Release","variant":"cpu","stub":false,"compiledBackends":["cpu"],"devices":[],"supportedLanguages":["zhCn","enUs","jaJp"]}}'"#
         );
 
-        let probe = execute_probe_command(script_command(&script), Duration::from_secs(2)).unwrap();
+        let probe = execute_probe_command(script_command(&script), SCRIPT_TIMEOUT).unwrap();
 
         assert_eq!(probe.protocol_version, SIDECAR_PROTOCOL_VERSION);
+        assert_eq!(probe.session_protocol, None);
         assert!(!probe.stub);
     }
 
     #[test]
-    fn probe_rejects_protocol_mismatch_and_abnormal_exit() {
+    fn probe_rejects_v3_and_abnormal_exit() {
         #[cfg(windows)]
-        let incompatible = r#"[Console]::Out.WriteLine('{"engine":"qwen3-tts-sidecar","protocolVersion":999,"sourceCommit":"test","buildType":"Release","variant":"cpu","stub":false,"compiledBackends":["cpu"],"devices":[],"supportedLanguages":["zhCn","enUs","jaJp"]}')"#;
+        let incompatible = r#"[Console]::Out.WriteLine('{"engine":"qwen3-tts-sidecar","protocolVersion":3,"sourceCommit":"test","buildType":"Release","variant":"cpu","stub":false,"compiledBackends":["cpu"],"devices":[],"supportedLanguages":["zhCn","enUs","jaJp"]}')"#;
         #[cfg(not(windows))]
-        let incompatible = r#"printf '%s\n' '{"engine":"qwen3-tts-sidecar","protocolVersion":999,"sourceCommit":"test","buildType":"Release","variant":"cpu","stub":false,"compiledBackends":["cpu"],"devices":[],"supportedLanguages":["zhCn","enUs","jaJp"]}'"#;
+        let incompatible = r#"printf '%s\n' '{"engine":"qwen3-tts-sidecar","protocolVersion":3,"sourceCommit":"test","buildType":"Release","variant":"cpu","stub":false,"compiledBackends":["cpu"],"devices":[],"supportedLanguages":["zhCn","enUs","jaJp"]}'"#;
         assert!(matches!(
-            execute_probe_command(script_command(incompatible), Duration::from_secs(2)),
+            execute_probe_command(script_command(incompatible), SCRIPT_TIMEOUT),
             Err(VoiceError::Incompatible(_))
         ));
 
@@ -562,7 +346,7 @@ mod tests {
         #[cfg(not(windows))]
         let abnormal = "printf '%s\\n' failed >&2; exit 7";
         assert!(matches!(
-            execute_probe_command(script_command(abnormal), Duration::from_secs(2)),
+            execute_probe_command(script_command(abnormal), SCRIPT_TIMEOUT),
             Err(VoiceError::Process(_))
         ));
     }
@@ -583,11 +367,11 @@ mod tests {
     }
 
     #[test]
-    fn batch_rejects_incompatible_handshake_and_abnormal_exit() {
+    fn batch_rejects_v3_and_abnormal_exit() {
         #[cfg(windows)]
-        let incompatible = r#"[Console]::Out.WriteLine('{"type":"hello","protocol_version":999,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}'); Start-Sleep -Seconds 2"#;
+        let incompatible = r#"[Console]::Out.WriteLine('{"type":"hello","protocol_version":3,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}'); Start-Sleep -Seconds 2"#;
         #[cfg(not(windows))]
-        let incompatible = r#"printf '%s\n' '{"type":"hello","protocol_version":999,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}'; sleep 2"#;
+        let incompatible = r#"printf '%s\n' '{"type":"hello","protocol_version":3,"engine":"qwen3-tts-sidecar","source_commit":"test","backend":"cpu","device":"CPU"}'; sleep 2"#;
         assert!(matches!(
             drive_script(incompatible, &CancellationToken::new()),
             Err(VoiceError::Incompatible(_))

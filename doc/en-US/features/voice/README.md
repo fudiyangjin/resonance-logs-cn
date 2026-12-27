@@ -2,7 +2,7 @@
 
 **{{ui:routes.tools.voice}}** can alert you by voice at key moments: Tina's CD is ready, a vulnerability debuff is about to fall off, the Boss is about to use its big attack, a match has been found and needs confirming... so you don't have to keep staring at the overlays.
 
-New installations use **{{ui:voice.cloud.calm}}**. The service chooses the voice. Generating speech sends your text to a third-party AI speech service. Previews and combat playback use the saved audio on your device. Updates keep your selection.
+New installations use **{{ui:voice.cloud.calm}}**. The service chooses the voice. Generating speech sends your text to a third-party AI speech service. Previews and combat playback use the saved audio on your device.
 
 ## How it works
 
@@ -99,7 +99,6 @@ The top of the **{{ui:voice.tabs.overview}}** tab holds the playback settings, d
 | Says another voice operation is in progress | Wait for the current download or generation to finish, or cancel it and try again |
 | No announceable items on the Dungeon Mechanics page | Mechanic voice has not been added for the current dungeon yet |
 | Wrote `${remodelLevel}` but the tier isn't announced | See [Fantasy tier placeholder](./playback.md#fantasy-tier-placeholder) |
-| Fine-tuned voice unavailable | See [Method 3: Fine-tuned voice (advanced)](./voices.md#method-3-fine-tuned-voice-advanced) |
 
 ## Examples
 

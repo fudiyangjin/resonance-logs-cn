@@ -29,7 +29,7 @@
 
 ![Buff 音声読み上げの設定](../../../../shared/img/voice/voice_1.png)
 
-日本語の微調整音色で生成した例：
+日本語の読み上げ例
 
 <audio controls src="../../../../shared/audio/voice/ja_01_tina_cd.wav"></audio>
 

@@ -60,7 +60,6 @@ const phrase = (name, text = name) => ({
 });
 const status = (phrases = []) => ({
   model: { kind: "missing" },
-  fineTunedVoice: { kind: "missing" },
   catalog: {
     phrases,
     profiles: [],
@@ -210,15 +209,34 @@ assert.deepEqual(Object.keys(sync.currentPhraseIndex()), ["a", "b"]);
 
 // A refresh that captured its catalog before a confirmed upsert cannot erase it.
 const slow = deferred();
+const reconciled = deferred();
+const large = { kind: "ready", version: "large" };
+Object.assign(store.VOICE.status, {
+  selectedModel: "base17b",
+  model: large,
+  models: [{ size: "base17b", state: large, downloadAvailable: true }],
+});
+store.VOICE.status.catalog.installedModelSha256 = "large-hash";
 let refreshes = 0;
-getStatus = () =>
-  ++refreshes === 1
-    ? slow.promise
-    : Promise.resolve({ status: "ok", data: structuredClone(catalog) });
+getStatus = () => (++refreshes === 1 ? slow.promise : reconciled.promise);
 const stale = store.refreshVoiceStatus(true);
 await sync.upsertManagedPhrase("c", "c", "zhCn");
-slow.resolve({ status: "ok", data: status([phrase("a"), phrase("b")]) });
+slow.resolve({
+  status: "ok",
+  data: {
+    ...status([phrase("a"), phrase("b")]),
+    selectedModel: "base06b",
+    models: [],
+  },
+});
 await stale;
+// While the queued refresh is pending, the status and fingerprint must describe
+// the same model even when the stale response includes a different selection.
+assert.equal(store.VOICE.status.selectedModel, "base17b");
+assert.equal(store.VOICE.status.model.version, "large");
+assert.equal(store.VOICE.status.models[0].size, "base17b");
+assert.equal(store.VOICE.status.catalog.installedModelSha256, "large-hash");
+reconciled.resolve({ status: "ok", data: structuredClone(catalog) });
 await settle();
 assert.ok(store.VOICE.status.catalog.phrases.some((p) => p.id === "c"));
 assert.equal(

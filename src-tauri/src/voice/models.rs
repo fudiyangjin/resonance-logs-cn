@@ -14,7 +14,7 @@ use super::http_tts::HttpProviderMeta;
 use super::presets::VoicePresetTag;
 
 pub const VOICE_CATALOG_SCHEMA_VERSION: u32 = 3;
-pub const SIDECAR_PROTOCOL_VERSION: u32 = 3;
+pub const SIDECAR_PROTOCOL_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Type, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
@@ -89,7 +89,17 @@ impl VoiceLanguage {
     }
 }
 
-/// A persisted speaker profile (voice clone), backed by a `.q3sp` file on disk.
+/// Additional embeddings are immutable. A failed catalog commit can discard
+/// the new file without invalidating the previous model's speaker.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileEmbedding {
+    pub id: String,
+    pub ref_audio_sha256: String,
+    pub embedding_dim: u32,
+}
+
+/// A persisted speaker profile. The original speaker.q3sp stays in place.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct VoiceProfileMeta {
@@ -100,6 +110,13 @@ pub struct VoiceProfileMeta {
     pub embedding_dim: u32,
     pub model_sha256: String,
     pub ref_audio_sha256: String,
+    #[specta(skip)]
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub embeddings: std::collections::BTreeMap<String, ProfileEmbedding>,
+    /// Calculated for status only. Disk contents may have changed since the last run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub cached_model_sha256: Option<Vec<String>>,
     /// Whether the original reference WAV was kept on disk (opt-in).
     pub ref_audio_retained: bool,
     /// Set when this profile was auto-created from a bundled preset
@@ -108,48 +125,6 @@ pub struct VoiceProfileMeta {
     /// revision bumped) and re-extract instead of silently reusing
     /// outdated audio. `None` for user-provided clone profiles.
     pub preset: Option<VoicePresetTag>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct FineTunedVoiceMeta {
-    pub package_path: String,
-    pub transformer_path: String,
-    pub display_name: String,
-    pub speaker_name: String,
-    pub speaker_token_id: i32,
-    pub model_sha256: String,
-    pub size_bytes: u64,
-    pub quantization: String,
-    pub tokenizer_abi: String,
-    pub imported_at_ms: i64,
-}
-
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub struct FineTunedModelInspection {
-    pub architecture: String,
-    pub model_type: String,
-    pub speaker_name: String,
-    pub speaker_token_id: i32,
-    pub tokenizer_abi: String,
-    pub tensor_count: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Type, PartialEq, Eq, Default)]
-#[serde(rename_all = "camelCase", tag = "kind")]
-pub enum FineTunedVoiceState {
-    #[default]
-    NotConfigured,
-    Ready {
-        voice: FineTunedVoiceMeta,
-    },
-    Missing {
-        voice: FineTunedVoiceMeta,
-    },
-    Modified {
-        voice: FineTunedVoiceMeta,
-    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
@@ -163,14 +138,8 @@ pub enum VoiceAssetSource {
         #[specta(rename = "profileId")]
         profile_id: String,
     },
-    FineTuned {
-        #[specta(rename = "modelSha256")]
-        model_sha256: String,
-        #[specta(rename = "speakerName")]
-        speaker_name: String,
-        #[specta(rename = "speakerTokenId")]
-        speaker_token_id: i32,
-    },
+    /// A playable take from a retired local voice. It has no reusable profile.
+    LegacySynthesized,
     /// A final, ready-to-play WAV shipped with the application.
     BundledPrompt {
         key: String,
@@ -282,6 +251,28 @@ impl VoiceAssetMeta {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, Type, PartialEq, Eq, Hash)]
+pub enum VoiceModelSize {
+    #[default]
+    #[serde(rename = "base06b")]
+    Base06b,
+    #[serde(rename = "base17b")]
+    Base17b,
+}
+
+impl VoiceModelSize {
+    pub const ALL: [Self; 2] = [Self::Base06b, Self::Base17b];
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct InstalledVoiceModel {
+    pub size: VoiceModelSize,
+    pub version: String,
+    // A legacy catalog may predate the transformer hash field.
+    pub sha256: Option<String>,
+}
+
 /// The full persisted voice catalog (`catalog.json`).
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase", default)]
@@ -290,9 +281,10 @@ pub struct VoiceCatalog {
     pub profiles: Vec<VoiceProfileMeta>,
     pub phrases: Vec<VoicePhraseMeta>,
     pub assets: Vec<VoiceAssetMeta>,
+    pub selected_model: VoiceModelSize,
+    pub installed_models: Vec<InstalledVoiceModel>,
     pub installed_model_version: Option<String>,
     pub installed_model_sha256: Option<String>,
-    pub fine_tuned_voice: Option<FineTunedVoiceMeta>,
     pub http_providers: Vec<HttpProviderMeta>,
 }
 
@@ -704,17 +696,15 @@ pub enum VoiceQueuePolicy {
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub struct SidecarSourceSpec {
-    pub mode: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reference_wav_path: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub save_q3sp_path: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub existing_q3sp_path: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub speaker_token_id: Option<i32>,
+#[serde(tag = "mode", rename_all = "snake_case")]
+pub enum SidecarSourceSpec {
+    ProfileNew {
+        reference_wav_path: String,
+        save_q3sp_path: String,
+    },
+    ProfileExisting {
+        existing_q3sp_path: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -724,20 +714,6 @@ pub struct SidecarItem {
     pub text: String,
     pub language_id: i32,
     pub output_path: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub temperature: Option<f32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub top_p: Option<f32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub top_k: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub repetition_penalty: Option<f32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_audio_tokens: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub min_duration_sec: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_duration_sec: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -946,6 +922,9 @@ impl VoiceRuntimeSnapshot {
 pub struct EngineProbe {
     pub engine: String,
     pub protocol_version: u32,
+    /// Optional extension. Older protocol-v4 binaries only implement --job.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_protocol: Option<u32>,
     pub source_commit: String,
     pub build_type: String,
     pub variant: String,
@@ -1067,17 +1046,26 @@ impl VoiceOperationState {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceModelStatus {
+    pub size: VoiceModelSize,
+    pub state: ModelState,
+    pub download_available: bool,
+}
+
 /// Overall status snapshot returned to the frontend for the voice feature.
 #[derive(Debug, Clone, Serialize, Type, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct VoiceStatus {
     pub catalog: VoiceCatalog,
     pub model: ModelState,
+    pub selected_model: VoiceModelSize,
+    pub models: Vec<VoiceModelStatus>,
     pub operation: VoiceOperationState,
     pub generation: GenerationState,
     pub engine: EngineState,
     pub backends: VoiceBackendInventory,
-    pub fine_tuned_voice: FineTunedVoiceState,
 }
 
 impl Default for VoiceCatalog {
@@ -1087,9 +1075,10 @@ impl Default for VoiceCatalog {
             profiles: Vec::new(),
             phrases: Vec::new(),
             assets: Vec::new(),
+            selected_model: VoiceModelSize::default(),
+            installed_models: Vec::new(),
             installed_model_version: None,
             installed_model_sha256: None,
-            fine_tuned_voice: None,
             http_providers: Vec::new(),
         }
     }

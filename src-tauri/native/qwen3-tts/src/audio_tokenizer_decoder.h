@@ -182,7 +182,7 @@ private:
     // Build computation graph for decoding
     struct ggml_cgraph * build_graph(int32_t n_frames);
     
-    // Apply Snake activation: x + (1/alpha) * sin^2(alpha * x)
+    // Apply Snake activation: x + inverse_beta * sin^2(alpha * x)
     struct ggml_tensor * apply_snake(struct ggml_context * ctx,
                                       struct ggml_tensor * x,
                                       struct ggml_tensor * alpha,
@@ -199,7 +199,8 @@ private:
                                               struct ggml_tensor * x,
                                               const pre_tfm_layer & layer,
                                               int32_t n_frames,
-                                              struct ggml_tensor * positions);
+                                              struct ggml_tensor * positions,
+                                              struct ggml_tensor * mask);
     
     // Apply upsample block (ConvNeXt-style)
     struct ggml_tensor * apply_upsample_block(struct ggml_context * ctx,
@@ -225,8 +226,8 @@ private:
     audio_decoder_state state_;
     std::string error_msg_;
     
-    // Temporary storage for codes input
-    std::vector<int32_t> codes_buf_;
+    bool decode_chunk(const int32_t * codes, int frames, int discard,
+                      std::vector<float> & samples);
 };
 
 // Free model resources

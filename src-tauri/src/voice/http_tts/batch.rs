@@ -14,11 +14,11 @@ use super::synth::{self, FetchedAudio};
 use crate::voice::audio::{self, WavInfo};
 use crate::voice::error::{VoiceError, VoiceResult};
 use crate::voice::generation::remove_file_if_present;
-use crate::voice::import;
 use crate::voice::models::{
     HTTP_MODEL_VERSION, VoiceAssetMeta, VoiceAssetSource, VoiceGenerationProgress, VoiceLanguage,
 };
 use crate::voice::now_ms;
+use crate::voice::{import, loudness};
 
 /// Error field for decoding a returned clip: a per-phrase failure (too
 /// long, odd codec), unlike request/response shape errors.
@@ -143,7 +143,10 @@ where
 /// removing any partial file on failure.
 fn write_clip(audio: FetchedAudio, path: &Path) -> VoiceResult<WavInfo> {
     let result = import::decode_bytes(audio.bytes, audio.mime_type.as_deref(), AUDIO_FIELD)
-        .and_then(|clip| import::write_pcm16_wav(path, &clip.samples, import::IMPORT_SAMPLE_RATE))
+        .and_then(|clip| {
+            let samples = loudness::normalize(&clip.samples)?;
+            import::write_pcm16_wav(path, &samples, import::IMPORT_SAMPLE_RATE)
+        })
         .and_then(|()| audio::read_wav_info(path));
     if result.is_err() {
         remove_file_if_present(path, "partial HTTP TTS audio");
@@ -231,6 +234,69 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn built_in_cloud_and_http_apply_the_same_gain_exactly_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.wav");
+        let cloud = dir.path().join("cloud.wav");
+        let http = dir.path().join("http.wav");
+        let preview = dir.path().join("previews/test.wav");
+        let samples: Vec<i16> = (0..12000)
+            .map(|i| if i % 24 < 12 { 300 } else { -300 })
+            .collect();
+        write_pcm16_wav(&source, &samples, IMPORT_SAMPLE_RATE).unwrap();
+        let raw = std::fs::read(&source).unwrap();
+        let decoded = import::decode_bytes(raw.clone(), Some("audio/wav"), AUDIO_FIELD).unwrap();
+        assert_eq!(decoded.samples, samples);
+        let adjusted = loudness::normalize(&decoded.samples).unwrap();
+        assert_ne!(adjusted.as_ref(), samples);
+        super::super::save_bptimer_clip(raw.clone(), cloud.clone())
+            .await
+            .unwrap();
+        for (path, is_preview) in [(&http, false), (&preview, true)] {
+            let audio = FetchedAudio {
+                bytes: raw.clone(),
+                mime_type: Some("audio/wav".into()),
+            };
+            write_clip_blocking(audio, path.clone(), is_preview)
+                .await
+                .unwrap();
+        }
+        let expected = dir.path().join("expected.wav");
+        write_pcm16_wav(&expected, &adjusted, IMPORT_SAMPLE_RATE).unwrap();
+        let expected = std::fs::read(&expected).unwrap();
+        assert_eq!(std::fs::read(cloud).unwrap(), expected);
+        assert_eq!(std::fs::read(http).unwrap(), expected);
+        assert_eq!(std::fs::read(preview).unwrap(), expected);
+        assert_eq!(std::fs::read(source).unwrap(), raw);
+        let broken = dir.path().join("bad-cloud.wav");
+        let error = super::super::save_bptimer_clip(b"bad".to_vec(), broken.clone())
+            .await
+            .unwrap_err();
+        assert!(!synth::is_fatal(&error));
+        assert!(!broken.exists());
+    }
+
+    #[tokio::test]
+    async fn audio_error_does_not_stop_the_provider_or_leave_an_output() {
+        let bad = b"HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: 3\r\nConnection: close\r\n\r\nbad".to_vec();
+        let (base, server) = serve_sequence(vec![bad, wav_response()]);
+        let dir = tempfile::tempdir().unwrap();
+        let outcome = run_batch(
+            &build_client().unwrap(),
+            &provider(&format!("{base}/tts")),
+            jobs(dir.path(), 2),
+            &CancellationToken::new(),
+            |_| {},
+        )
+        .await;
+        server.join().unwrap();
+        assert!(outcome.fatal.is_none());
+        assert_eq!((outcome.failed, outcome.generated.len()), (1, 1));
+        assert!(!dir.path().join("phrase_0/asset_0.wav").exists());
+        assert!(dir.path().join("phrase_1/asset_1.wav").is_file());
+    }
+
+    #[tokio::test]
     async fn successful_takes_become_catalog_assets_and_failures_are_counted() {
         let (base, server) = serve_sequence(vec![
             wav_response(),
@@ -306,6 +372,30 @@ mod tests {
             outcome.fatal,
             Some(VoiceError::Upstream { status: 401, ref message }) if message.contains("bad key")
         ));
+    }
+
+    #[tokio::test]
+    async fn cancellation_after_a_write_keeps_success_and_skips_the_next_job() {
+        let (base, server) = serve_sequence(vec![wav_response()]);
+        let dir = tempfile::tempdir().unwrap();
+        let cancel = CancellationToken::new();
+        let outcome = run_batch(
+            &build_client().unwrap(),
+            &provider(&format!("{base}/tts")),
+            jobs(dir.path(), 2),
+            &cancel,
+            |event| {
+                if matches!(event, VoiceGenerationProgress::Item { status, .. } if status == "ok") {
+                    cancel.cancel();
+                }
+            },
+        )
+        .await;
+        server.join().unwrap();
+        assert!(cancel.is_cancelled());
+        assert_eq!((outcome.generated.len(), outcome.failed), (1, 0));
+        assert!(dir.path().join("phrase_0/asset_0.wav").is_file());
+        assert!(!dir.path().join("phrase_1/asset_1.wav").exists());
     }
 
     #[tokio::test]

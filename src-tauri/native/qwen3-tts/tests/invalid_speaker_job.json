@@ -1,0 +1,7 @@
+{
+  "protocol_version": 4,
+  "transformer_path": "unused.gguf",
+  "tokenizer_path": "unused.gguf",
+  "source": { "mode": "speaker_token", "speaker_token_id": 0 },
+  "items": [{ "id": "legacy", "text": "test", "output_path": "unused.wav" }]
+}

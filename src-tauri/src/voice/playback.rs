@@ -46,7 +46,7 @@ impl CueAudioRef {
                 locale: *locale,
             },
             VoiceAssetSource::CloneProfile { .. }
-            | VoiceAssetSource::FineTuned { .. }
+            | VoiceAssetSource::LegacySynthesized
             | VoiceAssetSource::Imported { .. }
             | VoiceAssetSource::Http { .. } => Self::CatalogAsset {
                 asset_id: asset.id.clone(),

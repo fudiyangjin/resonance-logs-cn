@@ -420,7 +420,7 @@ export type VoiceGenerationBackendSetting = "auto" | "cpu" | "vulkan";
  * New settings use the cloud preset. Saved choices take precedence, including
  * the local preset that follows each phrase and requires the local model.
  */
-export type VoiceSourceSetting = "preset" | "clone" | "fineTuned" | "http";
+export type VoiceSourceSetting = "preset" | "clone" | "http";
 export type VoiceModelDownloadSource = "auto" | "huggingFace" | "hfMirror";
 
 export type VoiceSettingsConfig = {
@@ -440,6 +440,19 @@ export type VoiceSettingsConfig = {
   generationBackend: VoiceGenerationBackendSetting;
   modelDownloadSource: VoiceModelDownloadSource;
 };
+
+/** Normalize persisted selections before consumers can request synthesis. */
+export function normalizeVoiceSettings(
+  state:
+    | VoiceSettingsConfig
+    | (Omit<VoiceSettingsConfig, "selectedSource"> & {
+        selectedSource: "fineTuned";
+      }),
+): VoiceSettingsConfig {
+  return state.selectedSource === "fineTuned"
+    ? { ...state, selectedSource: "preset" }
+    : state;
+}
 
 export function createDefaultVoiceSettings(): VoiceSettingsConfig {
   return {
@@ -3991,7 +4004,10 @@ export const SETTINGS = {
       }),
     },
   }),
-  voice: new RuneStore("voice", DEFAULT_SETTINGS.voice, RUNE_STORE_OPTIONS),
+  voice: new RuneStore("voice", DEFAULT_SETTINGS.voice, {
+    ...RUNE_STORE_OPTIONS,
+    hooks: { beforeFrontendSync: normalizeVoiceSettings },
+  }),
   /**
    * Mirror store for the active loadout's forbidden-damage list (see
    * `LIVE_METER_STORES`). Kept at the top level (not nested under `live`)

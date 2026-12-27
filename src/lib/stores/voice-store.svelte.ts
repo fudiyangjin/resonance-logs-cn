@@ -149,6 +149,7 @@ let catalogRevision = 0;
 let refreshQueued = false;
 let operationRevision = 0;
 let localOperations = $state(0);
+let markFirstLocalItem: (() => void) | undefined;
 
 /** Merge only backend-confirmed facts, never a requested text or language. */
 export function mergeVoicePhrase(phrase: VoicePhraseMeta): void {
@@ -215,8 +216,7 @@ function applyReconciledVoiceSettings(catalog: VoiceCatalog) {
     (state.selectedSource === "clone" &&
       !state.selectedProfileId &&
       !VOICE.cloneDraft) ||
-    (state.selectedSource === "http" && !state.selectedHttpProviderId) ||
-    (state.selectedSource === "fineTuned" && !catalog.fineTunedVoice);
+    (state.selectedSource === "http" && !state.selectedHttpProviderId);
   if (voiceGone) state.selectedSource = "preset";
 }
 
@@ -236,7 +236,6 @@ export function savedGenerationSource(
     selectedProfileId: state.selectedProfileId,
     selectedHttpProviderId: state.selectedHttpProviderId,
     modelReady: VOICE.status?.model.kind === "ready",
-    fineTunedReady: VOICE.status?.fineTunedVoice.kind === "ready",
     locale: currentPresetLocale(language),
     cloneDraft: VOICE.cloneDraft,
   });
@@ -278,9 +277,6 @@ export function ensureVoiceListeners(): Promise<void> {
       await listen("bptimer-voices-changed", () => {
         void reloadCloudIdentity();
       });
-      await onVoiceModelDownloadProgress((event) =>
-        handleDownloadProgress(event.payload),
-      );
       await onVoiceGenerationProgress((event) =>
         handleGenerationProgress(event.payload),
       );
@@ -309,25 +305,49 @@ function handleDownloadProgress(payload: VoiceModelDownloadProgressPayload) {
     case "fileVerifying":
       VOICE.downloadPhase = "verifying";
       break;
-    case "fileDone":
-      break;
-    case "allDone":
-      VOICE.downloadActive = false;
-      VOICE.downloadSource = null;
+  }
+}
+
+/** Progress events have no request ID. Scope the listener to this install so
+ * a callback queued before unlisten cannot change a later download. The IPC
+ * result covers catalog commit failures that can occur even after allDone. */
+async function runModelDownload<T>(
+  task: () => Promise<Result<T, VoiceCommandError>>,
+): Promise<Result<T, VoiceCommandError>> {
+  let listening = true;
+  let unlisten: (() => void) | undefined;
+  VOICE.downloadPhase = "idle";
+  VOICE.downloadError = null;
+  try {
+    unlisten = await onVoiceModelDownloadProgress(({ payload }) => {
+      if (listening) handleDownloadProgress(payload);
+    });
+    const result = await task();
+    if (result.status === "ok") {
       VOICE.downloadPhase = "done";
-      void refreshVoiceStatus();
-      break;
-    case "error":
-      VOICE.downloadActive = false;
-      VOICE.downloadSource = null;
-      VOICE.downloadPhase = "error";
-      VOICE.downloadError = payload.error;
-      break;
-    case "cancelled":
-      VOICE.downloadActive = false;
-      VOICE.downloadSource = null;
+    } else if (result.error.code === "cancelled") {
       VOICE.downloadPhase = "cancelled";
-      break;
+    } else {
+      VOICE.downloadPhase = "error";
+      VOICE.downloadError = voiceErrorMessage(result.error);
+    }
+    return result;
+  } catch (error) {
+    VOICE.downloadPhase = "error";
+    VOICE.downloadError = voiceErrorMessage(error);
+    throw error;
+  } finally {
+    listening = false;
+    VOICE.downloadActive = false;
+    VOICE.downloadFileName = null;
+    VOICE.downloadSource = null;
+    VOICE.downloadedBytes = 0;
+    VOICE.totalBytes = 0;
+    try {
+      await unlisten?.();
+    } catch {
+      // The callback is already inert. Preserve the installation result.
+    }
   }
 }
 
@@ -345,6 +365,10 @@ function handleGenerationProgress(payload: VoiceGenerationProgressPayload) {
       }
       break;
     case "item":
+      if (import.meta.env.DEV && payload.status === "ok") {
+        markFirstLocalItem?.();
+        markFirstLocalItem = undefined;
+      }
       VOICE.generationItems = {
         ...VOICE.generationItems,
         [payload.id]: { status: payload.status, error: payload.error },
@@ -381,7 +405,13 @@ export function refreshVoiceStatus(force = false): Promise<boolean> {
         // The status command snapshots its catalog before probing the engine.
         // A successful edit during that await is newer than this response.
         if (VOICE.status)
-          VOICE.status = { ...result.data, catalog: VOICE.status.catalog };
+          VOICE.status = {
+            ...result.data,
+            catalog: VOICE.status.catalog,
+            selectedModel: VOICE.status.selectedModel,
+            model: VOICE.status.model,
+            models: VOICE.status.models,
+          };
         refreshQueued = true;
       }
       if (
@@ -416,12 +446,23 @@ export async function runVoiceOperation<T>(
   operation: VoiceOperationState,
   task: () => Promise<Result<T, VoiceCommandError>>,
 ): Promise<Result<T, VoiceCommandError>> {
+  const installing = operation.kind === "installingModel";
+  if (installing && voiceOperationActive()) {
+    return {
+      status: "error",
+      error: {
+        code: "conflict",
+        message: t("voice.operation.conflict"),
+        retriable: true,
+      },
+    };
+  }
   const optimistic = VOICE.operation.kind === "idle";
   localOperations++;
   operationRevision++;
   if (optimistic) VOICE.operation = operation;
   try {
-    const result = await task();
+    const result = installing ? await runModelDownload(task) : await task();
     if (result.status === "ok") catalogRevision++;
     return result;
   } finally {
@@ -443,6 +484,21 @@ export async function runVoiceGeneration(
   if (isCloudGeneration(request.source)) {
     throw new Error("Use the cloud speech queue");
   }
+  // The sidecar is serialized. A concurrent request rejected as busy must
+  // leave the active request's timer alone. No content or identifiers in logs.
+  const start =
+    import.meta.env.DEV &&
+    request.source.mode !== "http" &&
+    !voiceOperationActive()
+      ? performance.now()
+      : null;
+  if (start !== null) {
+    markFirstLocalItem = () =>
+      console.debug(
+        "[voice] first_item_ms",
+        Math.round(performance.now() - start),
+      );
+  }
   VOICE.generationPhase = "running";
   VOICE.generationStage = null;
   VOICE.generationStageStatus = null;
@@ -454,6 +510,12 @@ export async function runVoiceGeneration(
       { kind: "generating", cancelling: false },
       () => commands.voiceGenerate(request),
     );
+    if (start !== null) {
+      console.debug(
+        "[voice] after_catalog_refresh_ms",
+        Math.round(performance.now() - start),
+      );
+    }
     if (res.status === "ok") {
       VOICE.generationSummary = res.data;
       VOICE.generationPhase = "done";
@@ -476,6 +538,8 @@ export async function runVoiceGeneration(
     VOICE.generationError = voiceErrorMessage(e);
     VOICE.generationPhase = "error";
     return null;
+  } finally {
+    if (start !== null) markFirstLocalItem = undefined;
   }
 }
 

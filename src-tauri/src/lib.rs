@@ -128,12 +128,9 @@ fn api_builder() -> Builder<tauri::Wry> {
         voice::commands::voice_install_model,
         voice::commands::voice_cancel_model_download,
         voice::commands::voice_manual_import_model,
+        voice::commands::voice_select_model,
         voice::commands::voice_remove_model,
         voice::commands::voice_verify_model,
-        voice::commands::voice_inspect_finetuned_package,
-        voice::commands::voice_set_finetuned_voice,
-        voice::commands::voice_relink_finetuned_voice,
-        voice::commands::voice_remove_finetuned_voice,
         voice::commands::voice_delete_profile,
         voice::commands::voice_create_phrase,
         voice::commands::voice_update_phrase,
@@ -361,15 +358,6 @@ pub fn run() {
                 std::sync::Arc::clone(&credentials),
             ) {
                 Ok(voice_service) => {
-                    // Probing the CPU/Vulkan sidecars spawns short-lived
-                    // processes and can take a couple of seconds; do it once
-                    // in the background at startup so the voice page's first
-                    // status load (and the first generation click) hits a
-                    // warm cache instead of paying for it there.
-                    let warmup_service = voice_service.clone();
-                    tauri::async_runtime::spawn(async move {
-                        warmup_service.warm_up_backend_probes().await;
-                    });
                     // Invariant: command-consumed state belongs on the Builder
                     // (registered before window creation). This one stays in
                     // `setup` only because construction needs an AppHandle, and

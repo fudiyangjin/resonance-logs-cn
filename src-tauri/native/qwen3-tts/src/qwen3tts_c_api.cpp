@@ -5,6 +5,7 @@
  * Objective-C objects when called from background threads. */
 
 #include "qwen3_tts.h"
+#include "qwen3tts_c_api.h"
 
 #ifdef __APPLE__
 #include <objc/objc.h>
@@ -29,23 +30,6 @@ static void drain_autorelease_pool(void * pool) {
 #include <cstring>
 #include <cstdlib>
 
-// Match the C API header types (qwen3tts_c_api.h)
-struct Qwen3TtsParams {
-    int32_t max_audio_tokens;
-    float   temperature;
-    float   top_p;
-    int32_t top_k;
-    int32_t n_threads;
-    float   repetition_penalty;
-    int32_t language_id;
-};
-
-struct Qwen3TtsAudio {
-    const float * samples;
-    int32_t n_samples;
-    int32_t sample_rate;
-};
-
 // Opaque handle — backs the C typedef
 struct Qwen3Tts {
     qwen3_tts::Qwen3TTS engine;
@@ -58,9 +42,7 @@ static qwen3_tts::tts_params to_cpp_params(const Qwen3TtsParams * p) {
     if (p) {
         params.max_audio_tokens  = p->max_audio_tokens;
         params.temperature       = p->temperature;
-        params.top_p             = p->top_p;
         params.top_k             = p->top_k;
-        params.n_threads         = p->n_threads;
         params.repetition_penalty = p->repetition_penalty;
         params.language_id       = p->language_id;
     }
@@ -89,13 +71,14 @@ extern "C" {
 
 void qwen3_tts_default_params(Qwen3TtsParams * params) {
     if (!params) return;
-    params->max_audio_tokens  = 4096;
-    params->temperature       = 0.9f;
+    const qwen3_tts::tts_params defaults;
+    params->max_audio_tokens  = defaults.max_audio_tokens;
+    params->temperature       = defaults.temperature;
     params->top_p             = 1.0f;
-    params->top_k             = 50;
+    params->top_k             = defaults.top_k;
     params->n_threads         = 4;
-    params->repetition_penalty = 1.05f;
-    params->language_id       = 2050; // en
+    params->repetition_penalty = defaults.repetition_penalty;
+    params->language_id       = defaults.language_id;
 }
 
 Qwen3Tts * qwen3_tts_create(const char * model_dir, int32_t n_threads) {
@@ -187,33 +170,17 @@ int32_t qwen3_tts_extract_embedding_file(
         Qwen3Tts * tts, const char * reference_audio_path,
         float * embedding_out, int32_t max_size) {
     if (!tts || !reference_audio_path || !embedding_out || max_size <= 0) return -1;
-
-    // Load WAV and resample to 24kHz
-    std::vector<float> ref_samples;
-    int ref_sample_rate;
-    if (!qwen3_tts::load_audio_file(reference_audio_path, ref_samples, ref_sample_rate)) {
-        tts->last_error = "Failed to load reference audio: " + std::string(reference_audio_path);
+    if (max_size < tts->engine.get_hidden_size()) {
+        tts->last_error = "Speaker embedding requires " +
+                          std::to_string(tts->engine.get_hidden_size()) + " floats";
         return -1;
     }
 
-    // Resample if needed (same logic as synthesize_with_voice)
-    if (ref_sample_rate != 24000) {
-        // Simple linear resampling
-        double ratio = (double)ref_sample_rate / 24000;
-        int output_len = (int)((double)ref_samples.size() / ratio);
-        std::vector<float> resampled(output_len);
-        for (int i = 0; i < output_len; ++i) {
-            double src_idx = i * ratio;
-            int idx0 = (int)src_idx;
-            int idx1 = idx0 + 1;
-            double frac = src_idx - idx0;
-            if (idx1 >= (int)ref_samples.size()) {
-                resampled[i] = ref_samples.back();
-            } else {
-                resampled[i] = (float)((1.0 - frac) * ref_samples[idx0] + frac * ref_samples[idx1]);
-            }
-        }
-        ref_samples = std::move(resampled);
+    // Load WAV and resample to 24kHz
+    std::vector<float> ref_samples;
+    if (!qwen3_tts::load_reference_audio(reference_audio_path, ref_samples)) {
+        tts->last_error = "Failed to load reference audio: " + std::string(reference_audio_path);
+        return -1;
     }
 
     AUTORELEASE_BEGIN
@@ -225,8 +192,7 @@ int32_t qwen3_tts_extract_embedding_file(
     }
     AUTORELEASE_END
 
-    int32_t emb_size = (int32_t)embedding.size();
-    if (emb_size > max_size) emb_size = max_size;
+    const int32_t emb_size = (int32_t)embedding.size();
     std::memcpy(embedding_out, embedding.data(), emb_size * sizeof(float));
     return emb_size;
 }

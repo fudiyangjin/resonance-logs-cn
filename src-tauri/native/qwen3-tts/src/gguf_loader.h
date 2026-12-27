@@ -25,6 +25,7 @@ struct BackendDeviceInfo {
 // Selects the exact backend used by all subsequently-created model components.
 // This must be called before loading a model.
 bool configure_backend(BackendKind kind, std::string & device_name, std::string & error_msg);
+BackendKind configured_backend_kind();
 std::vector<BackendDeviceInfo> enumerate_backend_devices();
 const char * backend_kind_name(BackendKind kind);
 
@@ -87,8 +88,7 @@ bool load_tensor_data_from_file(
     struct ggml_context * model_ctx,
     const std::map<std::string, struct ggml_tensor *> & tensors,
     ggml_backend_buffer_t & buffer,
-    std::string & error_msg,
-    enum ggml_backend_dev_type preferred_backend_type = GGML_BACKEND_DEVICE_TYPE_CPU
+    std::string & error_msg
 );
 
 // Helper to initialize the backend selected by configure_backend().

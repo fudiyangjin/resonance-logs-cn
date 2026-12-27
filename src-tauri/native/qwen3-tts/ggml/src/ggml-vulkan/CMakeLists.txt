@@ -194,6 +194,23 @@ if (Vulkan_FOUND)
               CONFIGURE_DEPENDS "${_ggml_vk_input_dir}/*.cpp"
                                 "${_ggml_vk_input_dir}/*.h")
 
+    # Local shader changes do not change the pinned upstream GGML revision.
+    # Only the backend translation unit needs this cache identity.
+    file(GLOB _ggml_vk_shader_includes CONFIGURE_DEPENDS "${_ggml_vk_input_dir}/*.glsl")
+    get_filename_component(_ggml_vk_sampling_defaults "${_ggml_vk_input_dir}/../../../../src/sampling_defaults.h" ABSOLUTE)
+    set(_ggml_vk_inputs ${_ggml_vk_shader_files} ${_ggml_vk_shader_includes} ${_ggml_vk_shaders_gen_sources}
+                        "${_ggml_vk_sampling_defaults}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_ggml_vk_inputs})
+    execute_process(COMMAND "${Vulkan_GLSLC_EXECUTABLE}" --version OUTPUT_VARIABLE _ggml_vk_glslc_version)
+    set(_ggml_vk_identity "${_ggml_vk_glslc_version}|${VULKAN_SHADER_GEN_CMAKE_ARGS}")
+    foreach(input IN LISTS _ggml_vk_inputs)
+        file(SHA256 "${input}" digest)
+        string(APPEND _ggml_vk_identity "${digest}")
+    endforeach()
+    string(SHA256 _ggml_vk_shader_digest "${_ggml_vk_identity}")
+    set_property(SOURCE ggml-vulkan.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+                 GGML_VK_SHADER_DIGEST="${_ggml_vk_shader_digest}")
+
     add_custom_command(
         OUTPUT ${_ggml_vk_header}
         COMMAND ${_ggml_vk_genshaders_cmd}
@@ -208,6 +225,10 @@ if (Vulkan_FOUND)
     foreach (file_full ${_ggml_vk_shader_files})
         get_filename_component(file ${file_full} NAME)
         set (_ggml_vk_target_cpp "${CMAKE_CURRENT_BINARY_DIR}/${file}.cpp")
+        set(_ggml_vk_extra_deps)
+        if(file STREQUAL "tts_sample.comp")
+            list(APPEND _ggml_vk_extra_deps "${_ggml_vk_sampling_defaults}")
+        endif()
 
         add_custom_command(
             OUTPUT  ${_ggml_vk_target_cpp}
@@ -219,6 +240,7 @@ if (Vulkan_FOUND)
                 --target-hpp ${_ggml_vk_header}
                 --target-cpp ${_ggml_vk_target_cpp}
             DEPENDS ${file_full}
+                    ${_ggml_vk_extra_deps}
                     ${_ggml_vk_shaders_gen_sources}
                     vulkan-shaders-gen
             COMMENT "Generate vulkan shaders for ${file}"

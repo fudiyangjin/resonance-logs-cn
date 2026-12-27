@@ -207,7 +207,7 @@ pub fn write_pcm16_wav(path: &Path, samples: &[i16], sample_rate: u32) -> VoiceR
     write_pcm16(&mut out, samples, sample_rate, write_err)
 }
 
-fn write_pcm16(
+pub(super) fn write_pcm16(
     out: &mut impl Write,
     samples: &[i16],
     sample_rate: u32,

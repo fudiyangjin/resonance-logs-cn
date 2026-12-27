@@ -1,5 +1,5 @@
 //! TTS generation pipeline: request types, backend selection, source
-//! resolution (clone / preset / fine-tuned) and the blocking sidecar run.
+//! resolution (clone / preset) and the blocking sidecar run.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -9,20 +9,18 @@ use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
 
 use super::error::{VoiceError, VoiceResult};
+use super::generator::GenerationOutcome;
 use super::models::{
-    EngineBackend, FineTunedVoiceState, SIDECAR_PROTOCOL_VERSION, SidecarItem, SidecarJob,
-    SidecarSourceSpec, VoiceAssetMeta, VoiceAssetSource, VoiceBackendInventory,
-    VoiceGenerationBackend, VoiceOperationState, VoicePhraseMeta, VoiceProfileMeta,
+    EngineBackend, SIDECAR_PROTOCOL_VERSION, SidecarItem, SidecarJob, SidecarSourceSpec,
+    VoiceAssetMeta, VoiceAssetSource, VoiceBackendInventory, VoiceGenerationBackend,
+    VoiceGenerationProgress, VoiceOperationState, VoicePhraseMeta, VoiceProfileMeta,
 };
 use super::phrases::{phrase_has_imported_audio, remove_asset_files_best_effort, validate_label};
 use super::service::{VoiceService, engine_ready, resolve_sidecar_path};
+use super::session::SessionKey;
 use super::types::{ModelVersion, PhraseId, ProfileId};
-use super::{audio, catalog, finetuned, model_manager, models, presets};
+use super::{audio, catalog, loudness, model_manager, models, presets, profile_cache};
 use super::{new_id, now_ms};
-
-pub(super) const FINE_TUNED_TEMPERATURE: f32 = 0.5;
-
-pub(super) const FINE_TUNED_TOP_K: i32 = 20;
 
 pub struct ProfileSelectionNew {
     pub name: String,
@@ -32,7 +30,14 @@ pub struct ProfileSelectionNew {
 
 pub enum ProfileSelection {
     New(ProfileSelectionNew),
-    Existing { profile_id: ProfileId },
+    Existing {
+        profile_id: ProfileId,
+    },
+    Refresh {
+        profile_id: ProfileId,
+        reference_wav_path: String,
+        keep_reference: bool,
+    },
 }
 
 pub enum VoiceSourceSelection {
@@ -41,7 +46,6 @@ pub enum VoiceSourceSelection {
     /// `voice::presets`), extracting-and-caching a clone profile from it
     /// on first use.
     Preset(presets::VoicePresetLocale),
-    FineTuned,
 }
 
 pub struct GenerateItemRequest {
@@ -50,6 +54,7 @@ pub struct GenerateItemRequest {
 
 pub struct GenerateRequest {
     pub source: VoiceSourceSelection,
+    pub expected_model_sha256: Option<String>,
     pub items: Vec<GenerateItemRequest>,
     pub backend_preference: VoiceGenerationBackend,
 }
@@ -68,29 +73,19 @@ pub struct GenerationSummary {
 /// source variant that can mint a new profile (manual upload, preset)
 /// populates it the same way, instead of the commit step re-matching on
 /// `request.source`.
-pub(super) struct PendingProfile {
-    profile_id: String,
+struct PendingProfile {
+    embedding_id: Option<String>,
+    embedding_path: PathBuf,
+    reference_copy: PathBuf,
     name: String,
     keep_reference: bool,
     preset: Option<presets::VoicePresetTag>,
 }
 
-/// Everything `generate_blocking_inner` needs to build and submit a sidecar
-/// job for one resolved voice source (existing clone profile, freshly
-/// extracted clone profile, or fine-tuned speaker token).
-pub(super) struct ResolvedGenerationSource {
-    transformer_path: PathBuf,
-    model_sha256: String,
-    generation_model_version: String,
+struct ResolvedGenerationSource {
+    profile_id: String,
     source_spec: SidecarSourceSpec,
-    /// `Some` only when this source will mint a new clone profile pending
-    /// sidecar confirmation.
     pending_profile: Option<PendingProfile>,
-    /// The reference WAV copy under the voice profile directory, present
-    /// only alongside `pending_profile` so it can be deleted afterwards
-    /// unless the caller opted to keep it.
-    reference_copy: Option<PathBuf>,
-    asset_source: VoiceAssetSource,
 }
 
 #[derive(Debug, Default)]
@@ -114,6 +109,13 @@ impl GenerationArtifactsGuard {
         self.profile_directory = Some(path);
     }
 
+    /// Even after a successful catalog commit a killed process may have
+    /// written a WAV (or .tmp) before acknowledging that item on stdout.
+    fn commit_local_outputs(&mut self, unreported: Vec<PathBuf>) {
+        self.output_files = unreported;
+        self.profile_directory = None;
+    }
+
     pub(super) fn commit(&mut self) {
         self.committed = true;
     }
@@ -129,9 +131,7 @@ impl Drop for GenerationArtifactsGuard {
         }
         for path in &self.output_files {
             remove_file_if_present(path, "uncommitted generated audio");
-            let mut temporary = path.as_os_str().to_os_string();
-            temporary.push(".tmp");
-            remove_file_if_present(Path::new(&temporary), "temporary generated audio");
+            remove_file_if_present(&loudness::staging_path(path), "temporary generated audio");
             if let Some(parent) = path.parent()
                 && let Err(error) = std::fs::remove_dir(parent)
                 && error.kind() != std::io::ErrorKind::NotFound
@@ -155,6 +155,47 @@ pub(super) fn remove_file_if_present(path: &Path, description: &str) {
     {
         warn!(target: "app::voice", "failed to remove {description} {}: {error}", path.display());
     }
+}
+
+struct LocalTake<'a> {
+    id: String,
+    phrase: &'a VoicePhraseMeta,
+    wav: audio::WavInfo,
+}
+
+/// The session has already reconciled the raw counts and paths. Keep
+/// unsuccessful or unacknowledged IDs in pending for the artifact guard.
+fn prepare_local_takes<'a>(
+    outcome: &GenerationOutcome,
+    pending: &mut HashMap<String, (&'a VoicePhraseMeta, PathBuf)>,
+    cancel: &CancellationToken,
+    mut emit: impl FnMut(VoiceGenerationProgress),
+) -> VoiceResult<Vec<LocalTake<'a>>> {
+    let mut takes = Vec::with_capacity(outcome.completed as usize);
+    for item in outcome.item_results.iter().filter(|item| item.ok) {
+        if cancel.is_cancelled() {
+            return Err(VoiceError::Cancelled("voice generation cancelled".into()));
+        }
+        let &(phrase, ref path) = pending.get(&item.id).ok_or_else(|| {
+            VoiceError::Security(format!("unexpected generated item {}", item.id))
+        })?;
+        match loudness::normalize_local(path) {
+            Ok(wav) => {
+                pending.remove(&item.id);
+                takes.push(LocalTake {
+                    id: item.id.clone(),
+                    phrase,
+                    wav,
+                });
+            }
+            Err(error) => emit(VoiceGenerationProgress::Item {
+                id: item.id.clone(),
+                status: "error".into(),
+                error: Some(error.to_string()),
+            }),
+        }
+    }
+    Ok(takes)
 }
 
 pub(super) fn generation_fingerprint(
@@ -225,14 +266,6 @@ pub(super) fn apply_generated_assets(
     replaced
 }
 
-pub(super) fn generation_sampling_params(source: &VoiceAssetSource) -> (Option<f32>, Option<i32>) {
-    if matches!(source, VoiceAssetSource::FineTuned { .. }) {
-        (Some(FINE_TUNED_TEMPERATURE), Some(FINE_TUNED_TOP_K))
-    } else {
-        (None, None)
-    }
-}
-
 /// Pure catalog lookup backing [`VoiceService::find_matching_preset_profile`],
 /// split out so the locale/revision/model matching rules can be unit tested
 /// without a real `AppHandle`. A profile only matches when its stored
@@ -261,17 +294,6 @@ pub(super) fn recommended_backend(inventory: &VoiceBackendInventory) -> EngineBa
     }
 }
 
-pub(super) fn generation_backend_preference(
-    source: &VoiceSourceSelection,
-    preference: VoiceGenerationBackend,
-) -> VoiceGenerationBackend {
-    if matches!(source, VoiceSourceSelection::FineTuned) {
-        VoiceGenerationBackend::Cpu
-    } else {
-        preference
-    }
-}
-
 pub(super) fn select_backend(
     preference: VoiceGenerationBackend,
     inventory: &VoiceBackendInventory,
@@ -294,50 +316,25 @@ pub(super) fn select_backend(
     Ok(backend)
 }
 
-#[cfg(windows)]
-pub(super) fn kill_process_by_pid(pid: u32) {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let result = std::process::Command::new("taskkill")
-        .args(["/PID", &pid.to_string(), "/T", "/F"])
-        .creation_flags(CREATE_NO_WINDOW)
-        .status();
-    if let Err(error) = result {
-        warn!(target: "app::voice", "failed to terminate sidecar pid {pid}: {error}");
-    }
-}
-
-#[cfg(not(windows))]
-pub(super) fn kill_process_by_pid(pid: u32) {
-    let result = std::process::Command::new("kill")
-        .args(["-9", &pid.to_string()])
-        .status();
-    if let Err(error) = result {
-        warn!(target: "app::voice", "failed to terminate sidecar pid {pid}: {error}");
-    }
-}
-
 impl VoiceService {
     pub fn cancel_generation(&self) {
+        // The reader polls this token even when the child produces no output.
+        // Never kill by PID: a delayed cancellation can hit the next batch.
+        let current = self.inner.generation_cancel.lock();
         if self.inner.operation.cancel_generation() {
-            self.inner.generation_cancel.lock().cancel();
-            self.kill_generation_process();
-        }
-    }
-
-    pub(super) fn kill_generation_process(&self) {
-        if let Some(pid) = *self.inner.generation_pid.lock() {
-            kill_process_by_pid(pid);
+            current.cancel();
         }
     }
 
     pub fn generate_blocking(&self, request: GenerateRequest) -> VoiceResult<GenerationSummary> {
+        let mut current = self.inner.generation_cancel.lock();
         let _guard = self
             .inner
             .operation
             .try_begin(VoiceOperationState::Generating { cancelling: false })?;
         let cancel = CancellationToken::new();
-        *self.inner.generation_cancel.lock() = cancel.clone();
+        *current = cancel.clone();
+        drop(current);
         self.generate_blocking_inner(request, &cancel)
     }
 
@@ -346,18 +343,15 @@ impl VoiceService {
         request: GenerateRequest,
         cancel: &CancellationToken,
     ) -> VoiceResult<GenerationSummary> {
+        let started = std::time::Instant::now();
         let mut artifacts = GenerationArtifactsGuard::default();
         if request.items.is_empty() {
             return Err(VoiceError::validation("phraseIds", "must not be empty"));
         }
-        // CustomVoice uses a full-utterance prefill to match the official
-        // Python inference path. The current Vulkan backend crashes on that
-        // longer prefill, so keep fine-tuned generation on the verified CPU
-        // path until the Vulkan graph issue is resolved.
-        let backend_preference =
-            generation_backend_preference(&request.source, request.backend_preference);
-        let (backend, sidecar_path) = self.resolve_generation_backend(backend_preference)?;
-        self.inner.sidecar_runner.probe(&sidecar_path)?;
+        // Backend selection already verifies the executable using the probe
+        // cache. The batch handshake still checks the actual process.
+        let (backend, sidecar_path, probe) =
+            self.resolve_generation_backend(request.backend_preference)?;
         let model_version = self
             .inner
             .catalog
@@ -367,38 +361,45 @@ impl VoiceService {
             .ok_or_else(|| VoiceError::not_found("installed voice model", "active"))?;
         let model_version = ModelVersion::parse(model_version)?;
         let model_dir = model_manager::model_dir(&self.inner.voice_root, &model_version);
-        let receipt = self.validated_model_receipt(&model_version)?;
-        let base_model_sha256 = receipt
-            .primary_model_sha256()
-            .ok_or_else(|| {
-                VoiceError::Security("model receipt has no GGUF fingerprint".to_string())
-            })?
-            .to_string();
-        let base_transformer_path = receipt
-            .files
-            .iter()
-            .find(|file| {
-                file.name == "qwen3-tts-0.6b-q8_0.gguf" || file.name == "qwen3-tts-0.6b-f16.gguf"
-            })
-            .map(|file| model_dir.join(&file.name))
+        let (receipt, fingerprint) = self.validated_model_receipt(&model_version)?;
+        let transformer = receipt
+            .primary_model()
             .ok_or_else(|| VoiceError::Security("base transformer is missing".to_string()))?;
-        let tokenizer_path = model_dir.join("qwen3-tts-tokenizer-f16.gguf");
+        let model_sha256 = transformer.sha256.as_str();
+        if request
+            .expected_model_sha256
+            .as_deref()
+            .is_some_and(|expected| expected != model_sha256)
+        {
+            return Err(VoiceError::Incompatible(
+                "local model changed during generation".into(),
+            ));
+        }
+        let transformer_path = model_dir.join(&transformer.name);
+        let tokenizer_path = model_dir.join(model_manager::TOKENIZER_FILE);
 
-        let resolved = match &request.source {
-            VoiceSourceSelection::Clone(ProfileSelection::Existing { profile_id }) => self
-                .resolve_existing_clone_source(
-                    profile_id,
-                    &model_version,
-                    &base_model_sha256,
-                    &base_transformer_path,
-                )?,
+        let ResolvedGenerationSource {
+            profile_id,
+            source_spec,
+            pending_profile,
+        } = match &request.source {
+            VoiceSourceSelection::Clone(ProfileSelection::Existing { profile_id }) => {
+                self.resolve_existing_clone_source(&mut artifacts, profile_id, model_sha256, None)?
+            }
+            VoiceSourceSelection::Clone(ProfileSelection::Refresh {
+                profile_id,
+                reference_wav_path,
+                keep_reference,
+            }) => self.resolve_existing_clone_source(
+                &mut artifacts,
+                profile_id,
+                model_sha256,
+                Some((Path::new(reference_wav_path), *keep_reference)),
+            )?,
             VoiceSourceSelection::Clone(ProfileSelection::New(specification)) => {
                 validate_label("profile.name", &specification.name, 120)?;
                 self.prepare_new_clone_source(
                     &mut artifacts,
-                    &model_version,
-                    &base_model_sha256,
-                    &base_transformer_path,
                     Path::new(&specification.reference_wav_path),
                     specification.name.clone(),
                     specification.keep_reference,
@@ -408,13 +409,13 @@ impl VoiceService {
             VoiceSourceSelection::Preset(locale) => {
                 let tag = presets::current_tag(*locale);
                 let existing_profile_id =
-                    self.find_matching_preset_profile(&tag, &model_version, &base_model_sha256);
+                    self.find_matching_preset_profile(&tag, &model_version, model_sha256);
                 if let Some(profile_id) = existing_profile_id {
                     self.resolve_existing_clone_source(
+                        &mut artifacts,
                         &profile_id,
-                        &model_version,
-                        &base_model_sha256,
-                        &base_transformer_path,
+                        model_sha256,
+                        None,
                     )?
                 } else {
                     let reference_wav_path =
@@ -423,9 +424,6 @@ impl VoiceService {
                     validate_label("profile.name", &display_name, 120)?;
                     self.prepare_new_clone_source(
                         &mut artifacts,
-                        &model_version,
-                        &base_model_sha256,
-                        &base_transformer_path,
                         &reference_wav_path,
                         display_name,
                         false,
@@ -433,78 +431,13 @@ impl VoiceService {
                     )?
                 }
             }
-            VoiceSourceSelection::FineTuned => {
-                let voice = self
-                    .inner
-                    .catalog
-                    .lock()
-                    .fine_tuned_voice
-                    .clone()
-                    .ok_or_else(|| VoiceError::not_found("fine-tuned voice", "active"))?;
-                if !matches!(
-                    finetuned::inspect_state(&voice),
-                    FineTunedVoiceState::Ready { .. }
-                ) {
-                    return Err(VoiceError::Incompatible(
-                        "the configured fine-tuned voice is missing or modified".to_string(),
-                    ));
-                }
-                ResolvedGenerationSource {
-                    transformer_path: PathBuf::from(&voice.transformer_path),
-                    model_sha256: voice.model_sha256.clone(),
-                    generation_model_version: format!("fine-tuned-{}", &voice.model_sha256[..16]),
-                    source_spec: SidecarSourceSpec {
-                        mode: "speaker_token",
-                        reference_wav_path: None,
-                        save_q3sp_path: None,
-                        existing_q3sp_path: None,
-                        speaker_token_id: Some(voice.speaker_token_id),
-                    },
-                    pending_profile: None,
-                    reference_copy: None,
-                    asset_source: VoiceAssetSource::FineTuned {
-                        model_sha256: voice.model_sha256,
-                        speaker_name: voice.speaker_name,
-                        speaker_token_id: voice.speaker_token_id,
-                    },
-                }
-            }
         };
-        let ResolvedGenerationSource {
-            transformer_path,
-            model_sha256,
-            generation_model_version,
-            source_spec,
-            pending_profile,
-            reference_copy,
-            asset_source,
-        } = resolved;
 
         let catalog_snapshot = self.inner.catalog.lock().clone();
         ensure_generatable(&catalog_snapshot, &request.items)?;
-        let fingerprint_source = match &asset_source {
-            VoiceAssetSource::CloneProfile { profile_id } => format!("clone:{profile_id}"),
-            VoiceAssetSource::FineTuned {
-                model_sha256,
-                speaker_token_id,
-                ..
-            } => format!("fine-tuned:{model_sha256}:{speaker_token_id}"),
-            VoiceAssetSource::BundledPrompt {
-                key,
-                locale,
-                revision,
-            } => format!("bundled-prompt:{key}:{locale:?}:{revision}"),
-            VoiceAssetSource::Imported { .. } | VoiceAssetSource::Http { .. } => {
-                return Err(VoiceError::Internal(
-                    "not a sidecar generation source".to_string(),
-                ));
-            }
-        };
-        let (temperature, top_k) = generation_sampling_params(&asset_source);
+        let fingerprint_source = format!("clone:{profile_id}");
         let mut sidecar_items = Vec::with_capacity(request.items.len());
-        let mut phrase_by_item_id = HashMap::with_capacity(request.items.len());
-        let mut output_paths = HashMap::with_capacity(request.items.len());
-        let mut fingerprints = HashMap::with_capacity(request.items.len());
+        let mut pending_items = HashMap::with_capacity(request.items.len());
         for item in &request.items {
             let phrase = catalog_snapshot
                 .phrases
@@ -517,25 +450,13 @@ impl VoiceService {
                 .map_err(|error| VoiceError::io_at("create", &output_dir, error))?;
             let output_path =
                 catalog::asset_wav_path(&self.inner.voice_root, &phrase.id, &asset_id);
-            phrase_by_item_id.insert(asset_id.clone(), (phrase.id.clone(), phrase.language));
-            output_paths.insert(asset_id.clone(), output_path.clone());
-            fingerprints.insert(
-                asset_id.clone(),
-                generation_fingerprint(phrase, &model_sha256, Some(&fingerprint_source)),
-            );
             sidecar_items.push(SidecarItem {
-                id: asset_id,
+                id: asset_id.clone(),
                 text: phrase.text.clone(),
                 language_id: phrase.language.sidecar_id(),
                 output_path: output_path.display().to_string(),
-                temperature,
-                top_p: None,
-                top_k,
-                repetition_penalty: None,
-                max_audio_tokens: None,
-                min_duration_sec: None,
-                max_duration_sec: None,
             });
+            pending_items.insert(asset_id, (phrase, output_path));
         }
         let job = SidecarJob {
             protocol_version: SIDECAR_PROTOCOL_VERSION,
@@ -549,17 +470,30 @@ impl VoiceService {
                 .voice_root
                 .join(format!("job_{}_{}.json", std::process::id(), now_ms()));
         artifacts.track_job_file(job_file_path.clone());
-        artifacts.track_output_files(output_paths.values().cloned());
-        let outcome = self.inner.sidecar_runner.run_batch(
-            &self.inner.app_handle,
-            &sidecar_path,
+        artifacts.track_output_files(pending_items.values().map(|(_, path)| path.clone()));
+        let key = SessionKey::new(
+            sidecar_path,
             backend,
+            &probe,
             &job,
-            &job_file_path,
-            cancel,
-            &self.inner.generation_pid,
-        );
-        let outcome = outcome?;
+            model_sha256,
+            fingerprint,
+        )?;
+        let mut first_wav = None;
+        let emit = |progress| super::generator::emit_progress(&self.inner.app_handle, progress);
+        let outcome = self
+            .inner
+            .session
+            .run(key, &job, &job_file_path, cancel, |progress| {
+                if matches!(&progress, VoiceGenerationProgress::Item {status, ..} if status == "ok")
+                {
+                    first_wav.get_or_insert_with(|| started.elapsed().as_millis());
+                    // Confirm each success once, only after the catalog write.
+                    return;
+                }
+                emit(progress)
+            })?;
+        let batch_ms = started.elapsed().as_millis();
 
         if pending_profile.is_some() && outcome.profile_meta.is_none() {
             return Err(VoiceError::Process(
@@ -567,127 +501,206 @@ impl VoiceService {
             ));
         }
 
-        let mut generated = Vec::with_capacity(outcome.item_results.len());
-        for item in &outcome.item_results {
-            if !item.ok {
-                continue;
-            }
-            let Some((phrase_id, language)) = phrase_by_item_id.get(&item.id).cloned() else {
-                continue;
-            };
-            let expected_path = output_paths
-                .get(&item.id)
-                .ok_or_else(|| VoiceError::Internal("missing generated output path".to_string()))?;
-            if item.output_path.as_deref() != Some(expected_path.to_string_lossy().as_ref()) {
-                return Err(VoiceError::Security(format!(
-                    "sidecar returned an unexpected output path for {}",
-                    item.id
-                )));
-            }
-            let wav = audio::read_wav_info(expected_path)?;
-            generated.push(VoiceAssetMeta {
-                id: item.id.clone(),
-                phrase_id,
-                source: asset_source.clone(),
-                synthesis_language: Some(language),
-                model_version: generation_model_version.clone(),
-                params_fingerprint: fingerprints.get(&item.id).cloned().unwrap_or_default(),
+        let loudness_started = std::time::Instant::now();
+        let takes = prepare_local_takes(&outcome, &mut pending_items, cancel, emit)
+            .inspect_err(|_| self.inner.session.release())?;
+        let loudness_ms = loudness_started.elapsed().as_millis();
+        let completed = takes.len() as u32;
+        // Includes jobs lost on a disconnect as well as processing failures.
+        let failed = outcome.failed + (outcome.completed - completed);
+        let generated: Vec<_> = takes
+            .into_iter()
+            .map(|LocalTake { id, phrase, wav }| VoiceAssetMeta {
+                id,
+                phrase_id: phrase.id.clone(),
+                source: VoiceAssetSource::CloneProfile {
+                    profile_id: profile_id.clone(),
+                },
+                synthesis_language: Some(phrase.language),
+                model_version: model_version.as_str().to_owned(),
+                params_fingerprint: generation_fingerprint(
+                    phrase,
+                    model_sha256,
+                    Some(&fingerprint_source),
+                ),
                 created_at_ms: now_ms(),
                 duration_sec: wav.duration_sec,
                 sample_rate: wav.sample_rate as i32,
                 stale: false,
-            });
-        }
+            })
+            .collect();
 
-        let mut catalog = self.inner.catalog.lock().clone();
-        if let (Some(pending), Some(meta)) = (&pending_profile, &outcome.profile_meta) {
-            if meta.model_sha256 != model_sha256 {
+        let unreported = pending_items.into_values().map(|(_, path)| path).collect();
+        let mut catalog = catalog_snapshot;
+        let mut replaced_embedding = None;
+        if let (Some(pending), Some(meta)) = (pending_profile, outcome.profile_meta) {
+            let expected = match catalog.selected_model {
+                models::VoiceModelSize::Base06b => 1024,
+                models::VoiceModelSize::Base17b => 2048,
+            };
+            if meta.model_sha256 != model_sha256
+                || meta.embedding_dim != expected
+                || !profile_cache::valid(
+                    &pending.embedding_path,
+                    model_sha256,
+                    &meta.ref_audio_sha256,
+                    expected,
+                )
+                || !model_manager::verify_sha256(&pending.reference_copy, &meta.ref_audio_sha256)?
+            {
                 return Err(VoiceError::Incompatible(
-                    "sidecar profile fingerprint does not match the installed model".to_string(),
+                    "sidecar profile does not match the model or reference recording".to_string(),
                 ));
             }
-            if !pending.keep_reference
-                && let Some(path) = &reference_copy
-            {
-                let _ = std::fs::remove_file(path);
+            if !pending.keep_reference {
+                remove_file_if_present(&pending.reference_copy, "reference WAV");
             }
-            catalog.profiles.push(VoiceProfileMeta {
-                id: pending.profile_id.clone(),
-                name: pending.name.clone(),
-                created_at_ms: now_ms(),
-                model_version: model_version.as_str().to_string(),
-                embedding_dim: meta.embedding_dim,
-                model_sha256: meta.model_sha256.clone(),
-                ref_audio_sha256: meta.ref_audio_sha256.clone(),
-                ref_audio_retained: pending.keep_reference,
-                preset: pending.preset.clone(),
+            if let Some(id) = pending.embedding_id {
+                let profile = catalog
+                    .profiles
+                    .iter_mut()
+                    .find(|p| p.id == profile_id)
+                    .ok_or_else(|| VoiceError::not_found("voice profile", &profile_id))?;
+                let entry = models::ProfileEmbedding {
+                    id,
+                    ref_audio_sha256: meta.ref_audio_sha256,
+                    embedding_dim: meta.embedding_dim,
+                };
+                if let Some(old) = profile.embeddings.insert(meta.model_sha256, entry) {
+                    replaced_embedding = Some(
+                        catalog::profile_dir(&self.inner.voice_root, &profile_id)
+                            .join(format!("{}.q3sp", ProfileId::parse(old.id)?)),
+                    );
+                }
+                profile.ref_audio_retained = pending.keep_reference;
+            } else {
+                catalog.profiles.push(VoiceProfileMeta {
+                    id: profile_id.clone(),
+                    name: pending.name,
+                    created_at_ms: now_ms(),
+                    model_version: model_version.as_str().to_string(),
+                    embedding_dim: meta.embedding_dim,
+                    model_sha256: meta.model_sha256,
+                    ref_audio_sha256: meta.ref_audio_sha256,
+                    ref_audio_retained: pending.keep_reference,
+                    preset: pending.preset,
+                    ..Default::default()
+                });
+            }
+        }
+        let committed_asset_ids: Vec<_> = generated.iter().map(|asset| asset.id.clone()).collect();
+        let replaced_assets = apply_generated_assets(&mut catalog, generated);
+        if cancel.is_cancelled() {
+            self.inner.session.release();
+            return Err(VoiceError::Cancelled("voice generation cancelled".into()));
+        }
+        self.commit_catalog(catalog)?;
+        log::debug!(target: "app::voice",
+            "TTS backend={} completed={} failed={} first_wav_ms={:?} batch_ms={} loudness_ms={} committed_ms={}",
+            backend.as_str(), completed, failed, first_wav, batch_ms, loudness_ms,
+            started.elapsed().as_millis());
+        artifacts.commit_local_outputs(unreported);
+        if let Some(path) = replaced_embedding {
+            remove_file_if_present(&path, "obsolete speaker embedding");
+        }
+        for id in &committed_asset_ids {
+            emit(VoiceGenerationProgress::Item {
+                id: id.clone(),
+                status: "ok".into(),
+                error: None,
             });
         }
-        let resolved_profile_id = match &asset_source {
-            VoiceAssetSource::CloneProfile { profile_id } => Some(profile_id.clone()),
-            _ => None,
-        };
-        let committed_asset_ids = generated.iter().map(|asset| asset.id.clone()).collect();
-        let replaced_assets = apply_generated_assets(&mut catalog, generated);
-        self.commit_catalog(catalog)?;
-        artifacts.commit();
+        emit(VoiceGenerationProgress::Finished { completed, failed });
         remove_asset_files_best_effort(&self.inner.voice_root, &replaced_assets);
         Ok(GenerationSummary {
-            completed: outcome.completed,
-            failed: outcome.failed,
-            profile_id: resolved_profile_id,
+            completed,
+            failed,
+            profile_id: Some(profile_id),
             asset_ids: committed_asset_ids,
         })
     }
 
-    /// Resolves a source spec that reuses a previously extracted `.q3sp`
-    /// profile, shared by manual "use an existing profile" selections and
-    /// by preset generation once a matching preset profile already exists.
-    pub(super) fn resolve_existing_clone_source(
+    /// A profile directory can contain existing recordings and vectors.
+    /// Track only newly created files when adding another model to a voice.
+    fn resolve_existing_clone_source(
         &self,
+        artifacts: &mut GenerationArtifactsGuard,
         profile_id: &ProfileId,
-        model_version: &ModelVersion,
-        base_model_sha256: &str,
-        base_transformer_path: &Path,
+        model_sha256: &str,
+        supplied: Option<(&Path, bool)>,
     ) -> VoiceResult<ResolvedGenerationSource> {
-        let catalog = self.inner.catalog.lock();
-        let profile = catalog
+        let profile = self
+            .inner
+            .catalog
+            .lock()
             .profiles
             .iter()
-            .find(|profile| profile.id == profile_id.as_str())
+            .find(|p| p.id == profile_id.as_str())
+            .cloned()
             .ok_or_else(|| VoiceError::not_found("voice profile", profile_id.to_string()))?;
-        if profile.model_version != model_version.as_str()
-            || profile.model_sha256 != base_model_sha256
-        {
-            return Err(VoiceError::Incompatible(format!(
-                "profile {} was created for a different model",
-                profile_id.as_str()
-            )));
+        let root = &self.inner.voice_root;
+        if let Some(path) = profile_cache::embedding(root, &profile, model_sha256) {
+            return Ok(ResolvedGenerationSource {
+                profile_id: profile.id,
+                source_spec: SidecarSourceSpec::ProfileExisting {
+                    existing_q3sp_path: path.display().to_string(),
+                },
+                pending_profile: None,
+            });
         }
-        drop(catalog);
-        let q3sp_path = catalog::profile_q3sp_path(&self.inner.voice_root, profile_id.as_str());
-        if !q3sp_path.is_file() {
-            return Err(VoiceError::not_found(
-                "Q3SP profile",
-                q3sp_path.display().to_string(),
+
+        let directory = catalog::profile_dir(root, &profile.id);
+        std::fs::create_dir_all(&directory)
+            .map_err(|e| VoiceError::io_at("create", &directory, e))?;
+        let reference = directory.join("reference.wav");
+        let embedding_id = new_id("embedding");
+        let output = directory.join(format!("{embedding_id}.q3sp"));
+        let (reference_copy, keep_reference) = if let Some(tag) = &profile.preset {
+            if presets::current_tag(tag.locale) != *tag {
+                return Err(VoiceError::Incompatible("preset revision changed".into()));
+            }
+            let audio_path = presets::resolve_audio_path(&self.inner.app_handle, tag.locale)?;
+            let copy = directory.join(format!("{embedding_id}.wav"));
+            artifacts.track_output_files([copy.clone()]);
+            audio::validate_and_copy_reference_wav(&audio_path, &copy)?;
+            (copy, false)
+        } else if profile.ref_audio_retained && reference.is_file() {
+            (reference, true)
+        } else if let Some((path, keep)) = supplied {
+            let copy = if keep {
+                reference
+            } else {
+                directory.join(format!("{embedding_id}.wav"))
+            };
+            if copy.exists() {
+                return Err(VoiceError::Incompatible(
+                    "reference file already exists".into(),
+                ));
+            }
+            artifacts.track_output_files([copy.clone()]);
+            audio::validate_and_copy_reference_wav(path, &copy)?;
+            (copy, keep)
+        } else {
+            return Err(VoiceError::validation(
+                "referenceWavPath",
+                "reference WAV required for this model",
             ));
-        }
+        };
+        artifacts.track_output_files([output.clone()]);
         Ok(ResolvedGenerationSource {
-            transformer_path: base_transformer_path.to_path_buf(),
-            model_sha256: base_model_sha256.to_string(),
-            generation_model_version: model_version.as_str().to_string(),
-            source_spec: SidecarSourceSpec {
-                mode: "profile_existing",
-                reference_wav_path: None,
-                save_q3sp_path: None,
-                existing_q3sp_path: Some(q3sp_path.display().to_string()),
-                speaker_token_id: None,
+            profile_id: profile.id,
+            source_spec: SidecarSourceSpec::ProfileNew {
+                reference_wav_path: reference_copy.display().to_string(),
+                save_q3sp_path: output.display().to_string(),
             },
-            pending_profile: None,
-            reference_copy: None,
-            asset_source: VoiceAssetSource::CloneProfile {
-                profile_id: profile_id.as_str().to_string(),
-            },
+            pending_profile: Some(PendingProfile {
+                embedding_id: Some(embedding_id),
+                embedding_path: output,
+                reference_copy,
+                name: profile.name,
+                keep_reference,
+                preset: profile.preset,
+            }),
         })
     }
 
@@ -695,13 +708,9 @@ impl VoiceService {
     /// `reference_wav_path`, shared by manual "clone from this WAV"
     /// requests and by preset generation the first time (or after the
     /// bundled reference audio moves to a new revision).
-    #[allow(clippy::too_many_arguments)]
-    pub(super) fn prepare_new_clone_source(
+    fn prepare_new_clone_source(
         &self,
         artifacts: &mut GenerationArtifactsGuard,
-        model_version: &ModelVersion,
-        base_model_sha256: &str,
-        base_transformer_path: &Path,
         reference_wav_path: &Path,
         profile_name: String,
         keep_reference: bool,
@@ -717,60 +726,63 @@ impl VoiceService {
         let reference_copy = destination.join("reference.wav");
         audio::validate_and_copy_reference_wav(reference_wav_path, &reference_copy)?;
         Ok(ResolvedGenerationSource {
-            transformer_path: base_transformer_path.to_path_buf(),
-            model_sha256: base_model_sha256.to_string(),
-            generation_model_version: model_version.as_str().to_string(),
-            source_spec: SidecarSourceSpec {
-                mode: "profile_new",
-                reference_wav_path: Some(reference_copy.display().to_string()),
-                save_q3sp_path: Some(destination.join("speaker.q3sp").display().to_string()),
-                existing_q3sp_path: None,
-                speaker_token_id: None,
+            profile_id,
+            source_spec: SidecarSourceSpec::ProfileNew {
+                reference_wav_path: reference_copy.display().to_string(),
+                save_q3sp_path: destination.join("speaker.q3sp").display().to_string(),
             },
             pending_profile: Some(PendingProfile {
-                profile_id: profile_id.clone(),
+                embedding_id: None,
+                embedding_path: destination.join("speaker.q3sp"),
+                reference_copy,
                 name: profile_name,
                 keep_reference,
                 preset,
             }),
-            reference_copy: Some(reference_copy),
-            asset_source: VoiceAssetSource::CloneProfile { profile_id },
         })
     }
 
-    /// Finds a still-usable clone profile previously extracted from the
-    /// bundled preset reference identified by `tag`: same locale, same
-    /// manifest revision (so a bundled-audio update triggers re-extraction
-    /// instead of silently reusing the old voice), same installed model,
-    /// and its `.q3sp` file is actually present on disk.
+    /// Keep a preset identity across models within a bundled revision.
     pub(super) fn find_matching_preset_profile(
         &self,
         tag: &presets::VoicePresetTag,
         model_version: &ModelVersion,
         base_model_sha256: &str,
     ) -> Option<ProfileId> {
-        let profile_id = {
-            let catalog = self.inner.catalog.lock();
-            let id = find_preset_profile_id_in_catalog(
-                &catalog,
-                tag,
-                model_version.as_str(),
-                base_model_sha256,
-            )?;
-            ProfileId::parse(id.to_string()).ok()?
-        };
-        let q3sp_path = catalog::profile_q3sp_path(&self.inner.voice_root, profile_id.as_str());
-        q3sp_path.is_file().then_some(profile_id)
+        let catalog = self.inner.catalog.lock();
+        let id = find_preset_profile_id_in_catalog(
+            &catalog,
+            tag,
+            model_version.as_str(),
+            base_model_sha256,
+        )
+        .or_else(|| {
+            catalog
+                .profiles
+                .iter()
+                .find(|p| p.preset.as_ref() == Some(tag))
+                .map(|p| p.id.as_str())
+        })?;
+        ProfileId::parse(id.to_string()).ok()
     }
 
     pub(super) fn resolve_generation_backend(
         &self,
         preference: VoiceGenerationBackend,
-    ) -> VoiceResult<(EngineBackend, PathBuf)> {
+    ) -> VoiceResult<(EngineBackend, PathBuf, models::EngineProbe)> {
         let inventory = self.backend_inventory(false);
         let backend = select_backend(preference, &inventory)?;
         let path = resolve_sidecar_path(&self.inner.app_handle, backend)?;
-        Ok((backend, path))
+        let engine = match backend {
+            EngineBackend::Cpu => inventory.cpu.engine,
+            EngineBackend::Vulkan => inventory.vulkan.engine,
+        };
+        let models::EngineState::Ready { probe } = engine else {
+            return Err(VoiceError::Incompatible(
+                "selected sidecar not ready".into(),
+            ));
+        };
+        Ok((backend, path, probe))
     }
 }
 
@@ -888,24 +900,6 @@ mod tests {
     }
 
     #[test]
-    fn fine_tuned_generation_uses_stabilized_sampling() {
-        let fine_tuned = VoiceAssetSource::FineTuned {
-            model_sha256: "a".repeat(64),
-            speaker_name: "speaker".into(),
-            speaker_token_id: 3000,
-        };
-        let clone = VoiceAssetSource::CloneProfile {
-            profile_id: "profile-1".into(),
-        };
-
-        assert_eq!(
-            generation_sampling_params(&fine_tuned),
-            (Some(FINE_TUNED_TEMPERATURE), Some(FINE_TUNED_TOP_K))
-        );
-        assert_eq!(generation_sampling_params(&clone), (None, None));
-    }
-
-    #[test]
     fn generated_assets_replace_the_phrase_take_and_become_active() {
         use crate::voice::test_support::{asset_stub, phrase_stub};
         let mut catalog = models::VoiceCatalog {
@@ -914,12 +908,21 @@ mod tests {
                 phrase_stub("phrase_b", None),
             ],
             assets: vec![
-                asset_stub("old_a", "phrase_a", 1),
+                VoiceAssetMeta {
+                    source: VoiceAssetSource::LegacySynthesized,
+                    ..asset_stub("old_a", "phrase_a", 1)
+                },
                 asset_stub("keep_c", "phrase_c", 1),
             ],
             ..models::VoiceCatalog::default()
         };
-
+        ensure_generatable(
+            &catalog,
+            &[GenerateItemRequest {
+                phrase_id: PhraseId::parse("phrase_a").unwrap(),
+            }],
+        )
+        .unwrap();
         let replaced = apply_generated_assets(
             &mut catalog,
             vec![
@@ -941,6 +944,150 @@ mod tests {
             .map(|phrase| phrase.active_asset_id.as_deref())
             .collect();
         assert_eq!(active, [Some("new_a"), Some("new_b")]);
+    }
+
+    #[test]
+    fn postprocessing_failure_replaces_only_the_valid_take() {
+        use crate::voice::generator::ItemResult;
+        use crate::voice::test_support::{asset_stub, phrase_stub};
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let mut catalog = models::VoiceCatalog {
+            phrases: vec![
+                phrase_stub("a", Some("old_a")),
+                phrase_stub("b", Some("old_b")),
+            ],
+            assets: vec![asset_stub("old_a", "a", 1), asset_stub("old_b", "b", 1)],
+            ..Default::default()
+        };
+        let mut guard = GenerationArtifactsGuard::default();
+        let mut pending = HashMap::new();
+        let mut raw = GenerationOutcome::default();
+        for phrase in &catalog.phrases {
+            let id = format!("new_{}", phrase.id);
+            let path = catalog::asset_wav_path(root, &phrase.id, &id);
+            let old = catalog::asset_wav_path(
+                root,
+                &phrase.id,
+                phrase.active_asset_id.as_deref().unwrap(),
+            );
+            crate::voice::import::write_pcm16_wav(&old, &vec![1000; 3840], 24000).unwrap();
+            std::fs::copy(&old, &path).unwrap();
+            if phrase.id == "b" {
+                std::fs::write(&path, b"broken").unwrap();
+            }
+            guard.track_output_files([path.clone()]);
+            pending.insert(id.clone(), (phrase, path.clone()));
+            raw.completed += 1;
+            raw.item_results.push(ItemResult {
+                id,
+                ok: true,
+                output_path: Some(path.display().to_string()),
+                duration_sec: Some(0.16),
+                sample_rate: Some(24000),
+                error: None,
+            });
+        }
+        let mut errors = Vec::new();
+        let takes = prepare_local_takes(&raw, &mut pending, &CancellationToken::new(), |event| {
+            errors.push(event)
+        })
+        .unwrap();
+        assert_eq!(takes.len(), 1);
+        assert_eq!(takes[0].id, "new_a");
+        assert_eq!(takes[0].wav.duration_sec, 0.16);
+        assert_eq!(raw.completed, 2);
+        assert!(matches!(
+            &errors[..],
+            [VoiceGenerationProgress::Item { id, status, error: Some(_) }]
+                if id == "new_b" && status == "error"
+        ));
+        let unreported = pending.into_values().map(|(_, path)| path).collect();
+        let assets = takes
+            .into_iter()
+            .map(|take| asset_stub(&take.id, &take.phrase.id, 2))
+            .collect();
+        let replaced = apply_generated_assets(&mut catalog, assets);
+        assert_eq!(replaced, [("a".into(), "old_a".into())]);
+        assert_eq!(catalog.phrases[1].active_asset_id.as_deref(), Some("old_b"));
+        catalog::save_catalog(root, &catalog).unwrap();
+        guard.commit_local_outputs(unreported);
+        drop(guard);
+        remove_asset_files_best_effort(root, &replaced);
+        assert!(catalog::asset_wav_path(root, "a", "new_a").exists());
+        assert!(!catalog::asset_wav_path(root, "a", "old_a").exists());
+        assert!(catalog::asset_wav_path(root, "b", "old_b").exists());
+        assert!(!catalog::asset_wav_path(root, "b", "new_b").exists());
+    }
+
+    #[test]
+    fn cancellation_or_failed_write_discards_only_uncommitted_generated_files() {
+        use crate::voice::generator::ItemResult;
+        use crate::voice::test_support::{asset_stub, phrase_stub};
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let old = catalog::asset_wav_path(root, "phrase", "old");
+        let new = catalog::asset_wav_path(root, "phrase", "new");
+        let catalog = models::VoiceCatalog {
+            phrases: vec![phrase_stub("phrase", Some("old"))],
+            assets: vec![asset_stub("old", "phrase", 1)],
+            ..Default::default()
+        };
+        catalog::save_catalog(root, &catalog).unwrap();
+        crate::voice::import::write_pcm16_wav(&old, &vec![30000; 3840], 24000).unwrap();
+        let original = std::fs::read(&old).unwrap();
+        let saved = std::fs::read(root.join("catalog.json")).unwrap();
+        let raw = GenerationOutcome {
+            completed: 1,
+            item_results: vec![ItemResult {
+                id: "new".into(),
+                ok: true,
+                output_path: Some(new.display().to_string()),
+                duration_sec: Some(0.16),
+                sample_rate: Some(24000),
+                error: None,
+            }],
+            ..Default::default()
+        };
+        let tmp = loudness::staging_path(&new);
+        for failure in ["cancel", "staging", "catalog"] {
+            std::fs::copy(&old, &new).unwrap();
+            let mut guard = GenerationArtifactsGuard::default();
+            guard.track_output_files([new.clone()]);
+            let mut pending =
+                HashMap::from([("new".to_owned(), (&catalog.phrases[0], new.clone()))]);
+            let cancel = CancellationToken::new();
+            if failure == "cancel" {
+                cancel.cancel();
+            } else if failure == "staging" {
+                std::fs::write(&tmp, b"blocked").unwrap();
+            }
+            let mut events = vec![];
+            let takes =
+                prepare_local_takes(&raw, &mut pending, &cancel, |event| events.push(event));
+            match failure {
+                "cancel" => assert!(matches!(takes, Err(VoiceError::Cancelled(_)))),
+                "staging" => {
+                    assert!(takes.unwrap().is_empty());
+                    assert_eq!(events.len(), 1);
+                }
+                _ => {
+                    assert_eq!(takes.unwrap().len(), 1);
+                    assert_ne!(std::fs::read(&new).unwrap(), original);
+                    let mut updated = catalog.clone();
+                    apply_generated_assets(&mut updated, vec![asset_stub("new", "phrase", 2)]);
+                    std::fs::create_dir(
+                        root.join(format!("catalog.json.tmp.{}", std::process::id())),
+                    )
+                    .unwrap();
+                    assert!(catalog::save_catalog(root, &updated).is_err());
+                }
+            }
+            drop(guard);
+            assert!(!tmp.exists() && !new.exists());
+            assert_eq!(std::fs::read(&old).unwrap(), original);
+            assert_eq!(std::fs::read(root.join("catalog.json")).unwrap(), saved);
+        }
     }
 
     #[test]
@@ -967,6 +1114,24 @@ mod tests {
         assert!(!output.exists());
         assert!(!output_tmp.exists());
         assert!(!profile.exists());
+    }
+
+    #[test]
+    fn partial_commit_discards_unreported_wav_and_temporary_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let saved = dir.path().join("saved.wav");
+        let orphan = dir.path().join("unreported.wav");
+        let staging = dir.path().join("unreported.wav.tmp");
+        for path in [&saved, &orphan, &staging] {
+            std::fs::write(path, b"wav").unwrap();
+        }
+        let mut guard = GenerationArtifactsGuard::default();
+        guard.track_output_files([saved.clone(), orphan.clone()]);
+        guard.commit_local_outputs(vec![orphan.clone()]);
+        drop(guard);
+        assert!(saved.exists());
+        assert!(!orphan.exists());
+        assert!(!staging.exists());
     }
 
     #[test]
@@ -998,6 +1163,7 @@ mod tests {
                 probe: models::EngineProbe {
                     engine: "qwen3-tts-sidecar".into(),
                     protocol_version: SIDECAR_PROTOCOL_VERSION,
+                    session_protocol: None,
                     source_commit: "test".into(),
                     build_type: "Debug".into(),
                     variant: backend.as_str().into(),
@@ -1037,17 +1203,6 @@ mod tests {
         assert_eq!(
             select_backend(VoiceGenerationBackend::Auto, &inventory).unwrap(),
             EngineBackend::Vulkan
-        );
-    }
-
-    #[test]
-    fn fine_tuned_generation_forces_cpu_backend() {
-        assert_eq!(
-            generation_backend_preference(
-                &VoiceSourceSelection::FineTuned,
-                VoiceGenerationBackend::Vulkan,
-            ),
-            VoiceGenerationBackend::Cpu
         );
     }
 

@@ -4,12 +4,14 @@
 #include "ggml-backend.h"
 #include "gguf.h"
 #include "coreml_code_predictor.h"
+#include "sampling_defaults.h"
 
 #include <string>
 #include <map>
 #include <vector>
 #include <memory>
 #include <random>
+#include <functional>
 #ifdef QWEN3_TTS_TIMING
 #include <chrono>
 #endif
@@ -41,6 +43,10 @@ struct tts_timing {
     double t_code_pred_graph_build_ms = 0;  // graph build (prefill + steps combined)
     double t_code_pred_graph_alloc_ms = 0;  // sched_alloc_graph
     double t_code_pred_compute_ms = 0;      // sched_graph_compute
+    double t_frame_submit_ms = 0, t_frame_wait_ms = 0;
+    struct Head {
+        double input = 0, submit = 0, wait = 0, read = 0, sample = 0;
+    } heads[15];
     double t_code_pred_data_ms = 0;         // tensor_set + tensor_get + reset
     double t_code_pred_coreml_ms = 0;       // CoreML predictor compute + I/O
 
@@ -55,7 +61,8 @@ struct tts_timing {
 };
 #endif
 
-#define QWEN3_TTS_MAX_NODES 16384
+// 28 fixed layers. Step and prompt graphs each fit comfortably under 4096.
+#define QWEN3_TTS_MAX_NODES 4096
 
 // TTS Transformer configuration (Qwen2-based Talker)
 struct tts_transformer_config {
@@ -80,7 +87,10 @@ struct tts_transformer_config {
     int32_t codec_vocab_size = 3072;  // talker.codec_embd/codec_head
     int32_t n_codebooks = 16;
     
-    // Code predictor
+    // Both Base sizes use the same attention geometry and a 1024-wide
+    // code predictor. Only the 1.7B Talker needs an input projection.
+    int32_t code_pred_hidden_size = 1024;
+    int32_t code_pred_intermediate_size = 3072;
     int32_t code_pred_layers = 5;
     int32_t code_pred_vocab_size = 2048;  // Per-codebook vocab
     
@@ -142,15 +152,14 @@ struct tts_transformer_model {
     // Codec head (for first codebook prediction)
     struct ggml_tensor * codec_head = nullptr;     // [hidden_size, codec_vocab_size]
     
-     // Code predictor layers
-     std::vector<transformer_layer> code_pred_layers;
-     
-     // Code predictor output norm (final RMS norm before lm_head)
-     struct ggml_tensor * code_pred_output_norm = nullptr;  // [hidden_size]
-     
-     // Code predictor per-codebook embeddings and heads (15 codebooks, 0 uses talker output)
-     std::vector<struct ggml_tensor *> code_pred_embd;  // [hidden_size, code_pred_vocab_size] x 15
-     std::vector<struct ggml_tensor *> code_pred_head;  // [hidden_size, code_pred_vocab_size] x 15
+    // Codebook embeddings are summed at Talker width. Only the predictor
+    // inputs pass through the optional affine projection.
+    std::vector<ggml_tensor *> code_pred_embd;
+    ggml_tensor * mtp_proj = nullptr;
+    ggml_tensor * mtp_bias = nullptr;
+    std::vector<transformer_layer> code_pred_layers;
+    ggml_tensor * code_pred_output_norm = nullptr;
+    std::vector<ggml_tensor *> code_pred_head;
     
     // GGML context for tensor metadata
     struct ggml_context * ctx = nullptr;
@@ -197,6 +206,10 @@ public:
     
     // Load model from GGUF file
     bool load_model(const std::string & model_path);
+#ifdef GGML_USE_VULKAN
+    // Called after uploads and pipeline workers finish, before synthesis.
+    bool validate_vulkan(const std::string & model_id);
+#endif
 
     // Release all model/runtime resources
     void unload_model();
@@ -204,58 +217,17 @@ public:
     // Initialize KV cache
     bool init_kv_cache(int32_t n_ctx);
     
-    // Clear KV cache
-    void clear_kv_cache();
-    
-    // Initialize code predictor KV cache (5 layers, max 16 context)
-    bool init_code_pred_kv_cache(int32_t n_ctx);
-    
-    // Clear code predictor KV cache
-    void clear_code_pred_kv_cache();
-    
-    // Forward pass for text tokens (prefill phase)
-    // text_tokens: input text token IDs [n_tokens]
-    // speaker_embd: speaker embedding [hidden_size] (optional, can be nullptr)
-    // n_past: number of tokens already in KV cache
-    // output: hidden states [n_tokens, hidden_size]
-    bool forward_text(const int32_t * text_tokens, int32_t n_tokens,
-                      const float * speaker_embd, int32_t n_past,
-                      std::vector<float> & output);
-
+    // Only the final position produces logits. Tests can also read all hidden rows.
     bool forward_prefill(const float * prefill_embd, int32_t n_tokens,
                          int32_t n_past, std::vector<float> & output,
-                         std::vector<float> * logits_out = nullptr);
-    
-    // Forward pass for codec tokens (generation phase)
-    // codec_token: single codec token for first codebook
-    // n_past: number of tokens already in KV cache
-    // output: logits for next codec token [codec_vocab_size]
-    bool forward_codec(int32_t codec_token, int32_t n_past,
-                       std::vector<float> & output);
+                         std::vector<float> * logits_out = nullptr, bool last_only = false);
 
-    bool forward_step(const float * step_embd, int32_t n_past,
-                      std::vector<float> & output,
-                      std::vector<float> * hidden_out = nullptr);
-
-    // Same as forward_step, but assembles the per-frame input embedding
-    // (codec_embd(frame_codes[0]) + sum of code_pred_embd(frame_codes[1..])
-    // + trailing_row) inside the compute graph via ggml_get_rows/ggml_add
-    // instead of the caller doing per-row backend->host reads and a
-    // host-side sum. Avoids ~n_codebooks device->host round trips per
-    // frame on non-CPU backends (see build_step_graph's fused_embed path).
-    // frame_codes must have model_.config.n_codebooks entries.
+    // Assemble the next Talker input from all codebooks on the backend.
     bool forward_step_fused(const int32_t * frame_codes, const float * trailing_row,
                             int32_t n_past, std::vector<float> & output);
     
     // Get hidden states from last forward pass (for code predictor)
     bool get_hidden_states(std::vector<float> & hidden) const;
-    
-    // Run code predictor to get all 16 codebook predictions
-    // hidden: hidden states from talker [hidden_size]
-    // prev_codes: previous codes for codebooks 1-15 (can be nullptr for first step)
-    // output: logits for all 16 codebooks [16, code_pred_vocab_size]
-    bool predict_codes(const float * hidden, const int32_t * prev_codes,
-                       std::vector<float> & output);
     
     // Run code predictor autoregressively to generate 15 codes (codebooks 1-15)
     // hidden: hidden states from talker [hidden_size]
@@ -263,9 +235,13 @@ public:
     // output: generated codes for codebooks 1-15 [15]
     bool predict_codes_autoregressive(const float * hidden, int32_t codebook_0_token, 
                                        std::vector<int32_t> & output,
-                                       float temperature = 0.9f,
-                                       int32_t top_k = 50);
+                                       float temperature = kDefaultTemperature,
+                                       int32_t top_k = kDefaultTopK,
+                                       const int32_t * forced_codes = nullptr,
+                                       std::vector<float> * step_logits = nullptr);
     
+    void set_seed(uint32_t seed) { rng_.seed(seed); }
+
     // Generate speech codes autoregressively
     // text_tokens: input text token IDs [n_tokens]
     // speaker_embd: speaker embedding [hidden_size]
@@ -276,24 +252,17 @@ public:
                   std::vector<int32_t> & output,
                   int32_t language_id = 2050,
                   float repetition_penalty = 1.05f,
-                  float temperature = 0.9f,
-                  int32_t top_k = 50,
-                  int32_t speaker_token_id = -1);
+                  float temperature = kDefaultTemperature,
+                  int32_t top_k = kDefaultTopK,
+                  const std::function<void(int, int)> & progress = {});
     
     const tts_transformer_config & get_config() const { return model_.config; }
     
     const std::string & get_error() const { return error_msg_; }
-    
-    // Legacy interface for compatibility
-    bool forward(const int32_t * tokens, int32_t n_tokens, int32_t n_past,
-                 std::vector<float> & output);
-    
-    bool forward_with_audio(const int32_t * tokens, int32_t n_tokens,
-                            const float * audio_embd, int32_t n_audio,
-                            int32_t audio_start_pos, int32_t n_past,
-                            std::vector<float> & output);
+    bool backend_failed() const { return backend_failed_; }
     
 private:
+    friend struct TransformerRegression;
     bool try_init_coreml_code_predictor(const std::string & model_path);
     bool predict_codes_autoregressive_coreml(const float * hidden, int32_t codebook_0_token,
                                              std::vector<int32_t> & output,
@@ -304,12 +273,11 @@ private:
                              const float * speaker_embd, int32_t language_id,
                              std::vector<float> & prefill_embd,
                              std::vector<float> & trailing_text_hidden,
-                             std::vector<float> & tts_pad_embed,
-                             int32_t speaker_token_id = -1);
+                             std::vector<float> & tts_pad_embed);
 
     struct ggml_cgraph * build_prefill_forward_graph(int32_t n_tokens, int32_t n_past);
 
-    struct ggml_cgraph * build_step_graph(int32_t n_past, bool fused_embed = false);
+    struct ggml_cgraph * build_step_graph(int32_t n_past);
 
     bool project_text_tokens(const int32_t * text_tokens, int32_t n_tokens,
                              std::vector<float> & output);
@@ -320,34 +288,47 @@ private:
     bool lookup_single_embedding_row(struct ggml_tensor * embedding, int32_t token_id,
                                      float * out_row);
     
-    // Build computation graph for code predictor
-    struct ggml_cgraph * build_code_pred_graph(int32_t n_prev_codes);
-    
-    // Build computation graph for single-step autoregressive code predictor
-    // n_past: number of tokens already in KV cache (0-14)
-    // generation_step: which codebook we're predicting (0-14)
-    struct ggml_cgraph * build_code_pred_step_graph(int32_t n_past, int32_t generation_step);
-    
-    // Build computation graph for 2-token prefill of code predictor
-    // Processes [past_hidden, codec_embd(codebook_0_token)] together
-    struct ggml_cgraph * build_code_pred_prefill_graph();
-    
+    struct TextMapping;
+    std::unique_ptr<TextMapping> text_mapping_;
+    struct PredictorGraph;
+    std::unique_ptr<PredictorGraph[]> predictor_graphs_;
+    ggml_tensor * build_predictor_head(ggml_context * ctx, ggml_cgraph * graph, int step,
+                                       ggml_tensor * code, ggml_tensor * hidden, ggml_tensor * positions,
+                                       bool fused = false);
+#ifdef GGML_USE_VULKAN
+    bool device_sampling_ = false;
+    bool direct_talker_ = false;
+    uint64_t vk_graph_key_ = 0;
+    struct PredictorFrame;
+    std::unique_ptr<PredictorFrame> predictor_frame_;
+    struct StepWorkspace;
+    std::unique_ptr<StepWorkspace> step_workspace_;
+    bool prepare_predictor_frame(PredictorFrame & frame, bool forced, bool capture);
+    enum class FrameResult { Success, Fallback, BackendError };
+    FrameResult run_predictor_frame(const float * hidden, int32_t cb0, std::vector<int32_t> & output,
+                                    const int32_t * forced, std::vector<float> * scores);
+#endif
+    ggml_tensor * project_predictor_input(ggml_context * ctx, ggml_tensor * input) const;
+    bool prepare_predictor_graph(int step, PredictorGraph & head);
+
     // Parse hyperparameters from GGUF
     bool parse_config(struct gguf_context * ctx);
     
     // Create tensor structures
-    bool create_tensors(struct gguf_context * ctx);
+    bool create_tensors(ggml_context * metadata, int64_t count);
     
-    // Load tensor data from file
-    bool load_tensor_data(const std::string & path, struct gguf_context * ctx);
-    
+    bool allocate_cache(tts_kv_cache & cache, int32_t n_ctx, int layers);
+
     tts_transformer_model model_;
     tts_transformer_state state_;
     std::string error_msg_;
+    bool backend_failed_ = false;
     
     // Cached hidden states from last forward pass
     std::vector<float> last_hidden_;
     std::vector<ggml_fp16_t> embd_row_fp16_scratch_;
+    std::vector<float> predictor_logits_;
+    std::vector<float> sampling_scratch_;
     std::mt19937 rng_{std::random_device{}()};
     CoreMLCodePredictor coreml_code_predictor_;
     bool use_coreml_code_predictor_ = false;

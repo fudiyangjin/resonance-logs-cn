@@ -1,14 +1,6 @@
-// qwen3-tts-sidecar: a one-shot batch executable.
-//
-// Invocation: qwen3-tts-sidecar --job <path-to-job.json>
-//
-// It loads the TTS models exactly once, resolves a single speaker
-// embedding (either extracted fresh from a reference WAV, or loaded from
-// an existing Q3SP profile), then synthesizes every item in the job with
-// that same embedding, validates each result, writes it to disk, and
-// exits. There is no long-lived server mode and no in-process
-// cancellation: the caller is expected to terminate the process if it
-// needs to abort a batch.
+// --job processes one v4 batch. --session reuses the loaded weights across
+// sequential v4 jobs until the host closes stdin or requests shutdown.
+// Cancellation terminates the process. Only completed items emit success.
 //
 // Progress and results are reported as JSON Lines (one JSON object per
 // line) on stdout so the host process can parse them incrementally.
@@ -17,6 +9,10 @@
 
 #include "qwen3_tts.h"
 #include "gguf_loader.h"
+#ifdef GGML_USE_VULKAN
+#include "ggml-vulkan.h"
+#include "vulkan_validation.h"
+#endif
 #include "voice_profile.h"
 #include "audio_validate.h"
 #include "generation_budget.h"
@@ -32,6 +28,17 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <filesystem>
+#include <future>
+#include <thread>
+#include <iostream>
+#include <random>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #ifndef QWEN3_TTS_SOURCE_COMMIT
 #define QWEN3_TTS_SOURCE_COMMIT "unknown"
@@ -49,7 +56,7 @@ using namespace qwen3_tts;
 
 namespace {
 
-constexpr int32_t SIDECAR_PROTOCOL_VERSION = 3;
+constexpr int32_t SIDECAR_PROTOCOL_VERSION = 4;
 
 // Sampling again usually ends a run that missed end-of-speech; each miss
 // costs at most the item's frame budget and never reaches the vocoder.
@@ -77,10 +84,17 @@ int64_t now_ms() {
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-void emit_line(const std::string & json_line) {
+// The command loop owns stdout. No other thread emits events.
+std::string request_id;
+
+void emit_line(std::string json_line) {
+    if (!request_id.empty()) {
+        json_line.pop_back();
+        json_line += ",\"request_id\":\"" + request_id + "\"}";
+    }
     fwrite(json_line.data(), 1, json_line.size(), stdout);
     fputc('\n', stdout);
-    fflush(stdout);
+    if (fflush(stdout) != 0 || ferror(stdout)) std::_Exit(1); // Parent disconnected.
 }
 
 void emit_fatal(const std::string & error) {
@@ -102,7 +116,7 @@ void emit_probe() {
     device_json += "]";
     emit_line("{\"engine\":\"qwen3-tts-sidecar\",\"protocolVersion\":" +
               std::to_string(SIDECAR_PROTOCOL_VERSION) +
-              ",\"sourceCommit\":\"" QWEN3_TTS_SOURCE_COMMIT
+              ",\"sessionProtocol\":1,\"sourceCommit\":\"" QWEN3_TTS_SOURCE_COMMIT
               "\",\"buildType\":\"" QWEN3_TTS_BUILD_TYPE
               "\",\"variant\":\"" QWEN3_TTS_VARIANT
               "\",\"stub\":false,\"compiledBackends\":" + compiled_backends +
@@ -110,74 +124,14 @@ void emit_probe() {
               ",\"supportedLanguages\":[\"zhCn\",\"enUs\",\"jaJp\"]}");
 }
 
-bool inspect_custom_voice_model(const std::string & path, std::string & result, std::string & error) {
-    GGUFLoader loader;
-    if (!loader.open(path)) {
-        error = loader.get_error();
-        return false;
-    }
-
-    const std::string architecture = loader.get_string("general.architecture");
-    const std::string model_type = loader.get_string("qwen3-tts.model_type");
-    const std::string tokenizer_abi = loader.get_string("qwen3-tts.tokenizer_abi");
-    const std::string speaker_name = loader.get_string("qwen3-tts.speaker.name");
-    const int32_t speaker_token_id = loader.get_u32("qwen3-tts.speaker.token_id", -1);
-    const int32_t hidden_size = loader.get_u32("qwen3-tts.embedding_length", -1);
-    const int32_t codec_vocab_size = loader.get_u32("qwen3-tts.vocab_size", -1);
-
-    if (architecture != "qwen3-tts" || model_type != "custom_voice") {
-        error = "GGUF is not a Qwen3-TTS CustomVoice model";
-        return false;
-    }
-    if (tokenizer_abi.empty() || speaker_name.empty() || speaker_token_id < 0) {
-        error = "GGUF is missing CustomVoice deployment metadata";
-        return false;
-    }
-    if (hidden_size <= 0 || codec_vocab_size <= 0 || speaker_token_id >= codec_vocab_size) {
-        error = "GGUF has invalid embedding or speaker-token dimensions";
-        return false;
-    }
-    if (loader.get_n_tensors() != 402) {
-        error = "CustomVoice GGUF must contain exactly 402 transformer tensors";
-        return false;
-    }
-
-    struct ggml_context * meta = loader.get_meta_ctx();
-    struct ggml_tensor * codec = meta ? ggml_get_tensor(meta, "talker.codec_embd.weight") : nullptr;
-    struct ggml_tensor * text = meta ? ggml_get_tensor(meta, "talker.text_embd.weight") : nullptr;
-    struct ggml_tensor * head = meta ? ggml_get_tensor(meta, "talker.codec_head.weight") : nullptr;
-    struct ggml_tensor * norm = meta ? ggml_get_tensor(meta, "talker.output_norm.weight") : nullptr;
-    if (!codec || ggml_n_dims(codec) != 2 || codec->ne[0] != hidden_size || codec->ne[1] != codec_vocab_size ||
-        !text || ggml_n_dims(text) != 2 || !head || ggml_n_dims(head) != 2 ||
-        head->ne[0] != hidden_size || head->ne[1] != codec_vocab_size ||
-        !norm || ggml_n_dims(norm) != 1 || norm->ne[0] != hidden_size) {
-        error = "CustomVoice GGUF is missing required tensors or has incompatible tensor shapes";
-        return false;
-    }
-    for (int64_t i = 0; i < loader.get_n_tensors(); ++i) {
-        const char * name = loader.get_tensor_name(i);
-        if (name && strncmp(name, "spk_enc.", 8) == 0) {
-            error = "CustomVoice GGUF must not contain a Base speaker encoder";
-            return false;
-        }
-    }
-
-    result = "{\"architecture\":\"" + json_lite::escape(architecture) +
-             "\",\"model_type\":\"" + json_lite::escape(model_type) +
-             "\",\"speaker_name\":\"" + json_lite::escape(speaker_name) +
-             "\",\"speaker_token_id\":" + std::to_string(speaker_token_id) +
-             ",\"tokenizer_abi\":\"" + json_lite::escape(tokenizer_abi) +
-             "\",\"tensor_count\":" + std::to_string(loader.get_n_tensors()) + "}";
-    return true;
-}
-
-void emit_hello(const std::string & backend, const std::string & device) {
+void emit_hello(const std::string & backend, const std::string & device, bool session) {
     emit_line(
         "{\"type\":\"hello\",\"protocol_version\":" +
         std::to_string(SIDECAR_PROTOCOL_VERSION) +
         ",\"engine\":\"qwen3-tts-sidecar\",\"source_commit\":\""
         QWEN3_TTS_SOURCE_COMMIT "\",\"backend\":\"" + json_lite::escape(backend) +
-        "\",\"device\":\"" + json_lite::escape(device) + "\"}");
+        "\",\"device\":\"" + json_lite::escape(device) +
+        (session ? "\",\"session_protocol\":1}" : "\"}"));
 }
 
 void emit_stage(const std::string & stage, const std::string & status, const std::string & extra_json_fields = "") {
@@ -217,6 +171,7 @@ struct SynthItem {
     std::string text;
     std::string output_path;
     int32_t language_id = 2050;
+    int32_t seed = -1;
     qwen3_tts::tts_params params;
     double min_duration_sec = 0.15;
     double max_duration_sec = 30.0;
@@ -225,7 +180,6 @@ struct SynthItem {
 enum class SourceMode {
     ProfileNew,
     ProfileExisting,
-    SpeakerToken,
 };
 
 struct SourceSpec {
@@ -233,7 +187,6 @@ struct SourceSpec {
     std::string existing_q3sp_path;
     std::string reference_wav_path;
     std::string save_q3sp_path;
-    int32_t speaker_token_id = -1;
 };
 
 struct BatchJob {
@@ -280,15 +233,8 @@ bool parse_job(const json_lite::Value & root, BatchJob & job, std::string & erro
             error_out = "source.mode=profile_existing requires existing_q3sp_path";
             return false;
         }
-    } else if (mode == "speaker_token") {
-        job.source.mode = SourceMode::SpeakerToken;
-        job.source.speaker_token_id = int32_t(source_v->get_number("speaker_token_id", -1));
-        if (job.source.speaker_token_id < 0) {
-            error_out = "source.mode=speaker_token requires a non-negative speaker_token_id";
-            return false;
-        }
     } else {
-        error_out = "source.mode must be profile_new, profile_existing, or speaker_token";
+        error_out = "source.mode must be profile_new or profile_existing";
         return false;
     }
 
@@ -313,8 +259,13 @@ bool parse_job(const json_lite::Value & root, BatchJob & job, std::string & erro
         }
         item.language_id = int32_t(item_v.get_number("language_id", 2050));
         item.params.language_id = item.language_id;
+        const double seed = item_v.get_number("seed", -1);
+        if (!(seed >= -1 && seed <= INT32_MAX) || seed != int32_t(seed)) {
+            error_out = "seed must be -1 or a non-negative 32-bit integer";
+            return false;
+        }
+        item.seed = int32_t(seed);
         item.params.temperature = float(item_v.get_number("temperature", item.params.temperature));
-        item.params.top_p = float(item_v.get_number("top_p", item.params.top_p));
         item.params.top_k = int32_t(item_v.get_number("top_k", item.params.top_k));
         item.params.repetition_penalty = float(item_v.get_number("repetition_penalty", item.params.repetition_penalty));
         item.min_duration_sec = item_v.get_number("min_duration_sec", 0.15);
@@ -339,194 +290,188 @@ bool parse_job(const json_lite::Value & root, BatchJob & job, std::string & erro
 }
 
 void print_usage(const char * program) {
-    fprintf(stderr, "Usage: %s --probe | --inspect-model <path-to-gguf> | --job <path-to-job.json> --backend <cpu|vulkan>\n", program);
+    fprintf(stderr, "Usage: %s --probe | (--job <path-to-job.json> | --session) --backend <cpu|vulkan>\n", program);
     fprintf(stderr, "\n");
     fprintf(stderr, "Loads the TTS models once, resolves a single speaker embedding,\n");
     fprintf(stderr, "synthesizes every item in the job with that embedding, and exits.\n");
     fprintf(stderr, "Progress/results are streamed as JSON Lines on stdout.\n");
 }
 
-} // namespace
-
-int main(int argc, char ** argv) {
-    std::string job_path;
-    std::string inspect_model_path;
-    std::string backend_name;
-    bool probe = false;
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-        if (arg == "--probe") {
-            probe = true;
-        } else if (arg == "--inspect-model") {
-            if (++i >= argc) {
-                emit_fatal("missing value for --inspect-model");
-                return 1;
-            }
-            inspect_model_path = argv[i];
-        } else if (arg == "--job") {
-            if (++i >= argc) {
-                emit_fatal("missing value for --job");
-                return 1;
-            }
-            job_path = argv[i];
-        } else if (arg == "--backend") {
-            if (++i >= argc) {
-                emit_fatal("missing value for --backend");
-                return 1;
-            }
-            backend_name = argv[i];
-        } else if (arg == "-h" || arg == "--help") {
-            print_usage(argv[0]);
-            return 0;
-        } else {
-            emit_fatal("unknown argument: " + arg);
-            return 1;
-        }
-    }
-
-    if (probe) {
-        if (!job_path.empty() || !backend_name.empty() || !inspect_model_path.empty()) {
-            emit_fatal("--probe cannot be combined with other modes");
-            return 1;
-        }
-        emit_probe();
-        return 0;
-    }
-
-    if (!inspect_model_path.empty()) {
-        if (!job_path.empty() || !backend_name.empty()) {
-            emit_fatal("--inspect-model cannot be combined with --job or --backend");
-            return 1;
-        }
-        std::string inspection;
-        std::string error;
-        if (!inspect_custom_voice_model(inspect_model_path, inspection, error)) {
-            emit_fatal(error);
-            return 1;
-        }
-        emit_line(inspection);
-        return 0;
-    }
-
-    if (job_path.empty()) {
-        print_usage(argv[0]);
-        emit_fatal("--job <path> is required");
-        return 1;
-    }
-    if (backend_name.empty()) {
-        emit_fatal("--backend <cpu|vulkan> is required");
-        return 1;
-    }
-    BackendKind backend_kind;
-    if (!parse_backend(backend_name, backend_kind)) {
-        emit_fatal("unsupported backend: " + backend_name);
-        return 1;
-    }
-    std::string selected_device;
-    std::string backend_error;
-    if (!configure_backend(backend_kind, selected_device, backend_error)) {
-        emit_fatal(backend_error);
-        return 1;
-    }
-
+bool read_job(const std::string & job_path, BatchJob & job) {
     std::string job_text;
     std::string io_error;
     if (!read_file_to_string(job_path, job_text, io_error)) {
         emit_fatal(io_error);
-        return 1;
+        return false;
     }
 
-    BatchJob job;
     try {
         json_lite::Value root = json_lite::parse(job_text);
         std::string parse_error;
         if (!parse_job(root, job, parse_error)) {
             emit_fatal("Invalid job file: " + parse_error);
-            return 1;
+            return false;
         }
     } catch (const json_lite::ParseError & e) {
         emit_fatal(std::string("Failed to parse job JSON: ") + e.what());
-        return 1;
+        return false;
     }
 
-    emit_hello(backend_name, selected_device);
+    return true;
+}
 
-    emit_stage("load_model", "start");
-    int64_t t_load_start = now_ms();
-
-    qwen3_tts::Qwen3TTS tts;
-    if (!tts.load_models(job.transformer_path, job.tokenizer_path)) {
-        emit_fatal("Failed to load models: " + tts.get_error());
-        return 1;
+// Hold read-only handles throughout the session. On Windows this prevents
+// replacement between fingerprinting, lazy encoder loads and later batches.
+struct ModelFiles {
+#ifdef _WIN32
+    HANDLE main = INVALID_HANDLE_VALUE;
+    HANDLE decoder = INVALID_HANDLE_VALUE;
+    ~ModelFiles() {
+        if (main != INVALID_HANDLE_VALUE) CloseHandle(main);
+        if (decoder != INVALID_HANDLE_VALUE) CloseHandle(decoder);
     }
-    emit_stage("load_model", "done", "\"elapsed_ms\":" + std::to_string(now_ms() - t_load_start));
+    bool pin(const BatchJob & job) {
+        auto open = [](const std::string & path) {
+            return CreateFileW(std::filesystem::u8path(path).c_str(), GENERIC_READ, FILE_SHARE_READ,
+                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        };
+        main = open(job.transformer_path);
+        decoder = open(job.tokenizer_path);
+        return main != INVALID_HANDLE_VALUE && decoder != INVALID_HANDLE_VALUE;
+    }
+#else
+    bool pin(const BatchJob &) { return true; }
+#endif
+};
 
-    // Resolve model fingerprint once; used both to validate an existing
-    // Q3SP profile and to stamp a freshly extracted one.
+struct Engine {
+    ModelFiles files;
+#ifdef GGML_USE_VULKAN
+    // Share the model's backend through the last batch and any pending workers.
+    std::unique_ptr<ggml_backend, decltype(&release_preferred_backend)> device{nullptr, release_preferred_backend};
+#endif
+    Qwen3TTS tts;
     sha256_digest model_hash{};
-    if (!sha256_file(job.transformer_path, model_hash)) {
-        emit_fatal("Cannot fingerprint the loaded transformer GGUF");
-        return 1;
-    }
+    std::string transformer;
+    std::string tokenizer;
 
+    bool prepare(const BatchJob & job, const std::string & expected_hash) {
+        if (!transformer.empty()) {
+            if (job.transformer_path != transformer || job.tokenizer_path != tokenizer ||
+                expected_hash != sha256_to_hex(model_hash)) {
+                emit_fatal("Session model identity changed");
+                return false;
+            }
+            return true;
+        }
+
+        if (!files.pin(job)) {
+            emit_fatal("Cannot open model files for reading");
+            return false;
+        }
+        const auto start = now_ms();
+        emit_stage("load_model", "start");
+        emit_stage("fingerprint", "start");
+        // CNG hashing and GGUF loading use independent file handles. Join before
+        // accepting any profile, even when there is no expected hash (--job).
+        int64_t hash_ms = 0;
+        auto fingerprint = std::async(std::launch::async, [&] {
+            const auto hash_start = now_ms();
+            const bool ok = sha256_file(job.transformer_path, model_hash);
+            hash_ms = now_ms() - hash_start;
+            return ok;
+        });
+#ifdef GGML_USE_VULKAN
+        std::vector<std::future<bool>> pipelines;
+        const auto * warmup = std::getenv("QWEN3_TTS_PRECOMPILE");
+        if (configured_backend_kind() == BackendKind::Vulkan) {
+            device.reset(init_preferred_backend("pipeline preparation", nullptr));
+            ggml_vk_tts_caps caps{};
+            if (!device || !ggml_backend_vk_tts_caps(device.get(), &caps)) {
+                emit_fatal("Cannot initialize selected Vulkan backend");
+                return false;
+            }
+            if (caps.precompile &&
+                (!warmup || std::strcmp(warmup, "0") != 0)) {
+                // Reserve host capacity for the two model readers. Never
+                // dispatch a self-test concurrently with weight uploads.
+                const unsigned cores = std::thread::hardware_concurrency();
+                const unsigned workers = std::min<unsigned>(GGML_VK_TTS_PREPARE_GROUPS, cores > 2 ? cores - 2 : 0);
+                for (unsigned i = 0; i < workers; ++i) {
+                    pipelines.emplace_back(std::async(std::launch::async | std::launch::deferred, [this, i, workers] {
+                        for (unsigned group = i; group < GGML_VK_TTS_PREPARE_GROUPS; group += workers)
+                            if (!ggml_backend_vk_prepare_tts(device.get(), group)) return false;
+                        return true;
+                    }));
+                }
+            }
+            if (std::getenv("QWEN3_TTS_BENCH_TIMING")) {
+                fprintf(stderr, "BENCH_VK_PREPARE matrix=%s supported=%d workers=%zu\n",
+                        caps.matrix, caps.precompile, pipelines.size());
+            }
+        }
+#endif
+        if (!tts.load_models(job.transformer_path, job.tokenizer_path)) {
+            emit_fatal("Failed to load models: " + tts.get_error());
+            return false;
+        }
+        emit_stage("load_model", "done", "\"elapsed_ms\":" + std::to_string(now_ms() - start));
+#ifdef GGML_USE_VULKAN
+        bool prepared = true;
+        for (auto & worker : pipelines) {
+            try {
+                if (!worker.get()) prepared = false;
+            } catch (const std::exception & e) {
+                fprintf(stderr, "Vulkan pipeline preparation failed: %s\n", e.what());
+                prepared = false;
+            }
+        }
+        if (!prepared) {
+            emit_fatal("Failed to prepare Vulkan pipelines");
+            return false;
+        }
+#endif
+        if (!fingerprint.get() || (!expected_hash.empty() && sha256_to_hex(model_hash) != expected_hash)) {
+            emit_fatal("Cannot verify transformer GGUF fingerprint");
+            return false;
+        }
+        emit_stage("fingerprint", "done", "\"elapsed_ms\":" + std::to_string(hash_ms) +
+                   ",\"load_and_hash_ms\":" + std::to_string(now_ms() - start));
+#ifdef GGML_USE_VULKAN
+        if (device && !tts.validate_vulkan(sha256_to_hex(model_hash))) {
+            emit_fatal(tts.get_error());
+            return false;
+        }
+#endif
+        transformer = job.transformer_path;
+        tokenizer = job.tokenizer_path;
+        return true;
+    }
+};
+
+int synthesize(Engine & engine, const BatchJob & job) {
+    auto & tts = engine.tts;
+    const auto & model_hash = engine.model_hash;
     std::vector<float> speaker_embedding;
     int32_t hidden_size = 0;
 
-    const bool uses_speaker_token = job.source.mode == SourceMode::SpeakerToken;
     const bool is_new_profile = job.source.mode == SourceMode::ProfileNew;
-    const char * source_mode = uses_speaker_token ? "speaker_token" :
-                               (is_new_profile ? "profile_new" : "profile_existing");
+    const char * source_mode = is_new_profile ? "profile_new" : "profile_existing";
     emit_stage("source", "start", std::string("\"mode\":\"") + source_mode + "\"");
     int64_t t_profile_start = now_ms();
 
-    sha256_digest ref_audio_hash{};
-    bool have_ref_hash = false;
-
-    if (uses_speaker_token) {
-        if (job.source.speaker_token_id >= tts.get_codec_vocab_size()) {
-            emit_fatal("Speaker token ID is outside the supported codec vocabulary");
-            return 1;
-        }
-        emit_stage("source", "done",
-                   "\"speaker_token_id\":" + std::to_string(job.source.speaker_token_id) +
-                   ",\"model_sha256\":\"" + sha256_to_hex(model_hash) + "\"" +
-                   ",\"elapsed_ms\":" + std::to_string(now_ms() - t_profile_start));
-    } else if (is_new_profile) {
+    if (is_new_profile) {
         std::vector<float> ref_samples;
-        int ref_sample_rate = 0;
-        if (!qwen3_tts::load_audio_file(job.source.reference_wav_path, ref_samples, ref_sample_rate)) {
+        if (!load_reference_audio(job.source.reference_wav_path, ref_samples)) {
             emit_fatal("Failed to load reference audio: " + job.source.reference_wav_path);
             return 1;
         }
+        sha256_digest ref_audio_hash{};
         if (!sha256_file(job.source.reference_wav_path, ref_audio_hash)) {
-            ref_audio_hash.fill(0);
-        } else {
-            have_ref_hash = true;
+            emit_fatal("Failed to fingerprint reference audio");
+            return 1;
         }
-
-        std::vector<float> resampled;
-        const float * samples_ptr = ref_samples.data();
-        int32_t n_samples = int32_t(ref_samples.size());
-        if (ref_sample_rate != 24000 && ref_sample_rate > 0) {
-            double ratio = double(ref_sample_rate) / 24000.0;
-            int out_len = int(double(ref_samples.size()) / ratio);
-            resampled.resize(out_len);
-            for (int i = 0; i < out_len; ++i) {
-                double src_idx = i * ratio;
-                int idx0 = int(src_idx);
-                int idx1 = idx0 + 1;
-                double frac = src_idx - idx0;
-                if (idx1 >= (int)ref_samples.size()) {
-                    resampled[i] = ref_samples.back();
-                } else {
-                    resampled[i] = float((1.0 - frac) * ref_samples[idx0] + frac * ref_samples[idx1]);
-                }
-            }
-            samples_ptr = resampled.data();
-            n_samples = int32_t(resampled.size());
-        }
-
-        if (!tts.extract_speaker_embedding(samples_ptr, n_samples, speaker_embedding)) {
+        if (!tts.extract_speaker_embedding(ref_samples.data(), int32_t(ref_samples.size()), speaker_embedding)) {
             emit_fatal("Failed to extract speaker embedding: " + tts.get_error());
             return 1;
         }
@@ -534,7 +479,7 @@ int main(int argc, char ** argv) {
         VoiceProfile new_profile;
         new_profile.embedding_dim = uint32_t(speaker_embedding.size());
         new_profile.model_sha256 = model_hash;
-        new_profile.ref_audio_sha256 = have_ref_hash ? ref_audio_hash : sha256_digest{};
+        new_profile.ref_audio_sha256 = ref_audio_hash;
         new_profile.embedding = speaker_embedding;
 
         std::string save_error;
@@ -547,7 +492,7 @@ int main(int argc, char ** argv) {
         emit_stage("source", "done",
                    "\"embedding_dim\":" + std::to_string(hidden_size) +
                    ",\"model_sha256\":\"" + sha256_to_hex(model_hash) + "\"" +
-                   ",\"ref_audio_sha256\":\"" + (have_ref_hash ? sha256_to_hex(ref_audio_hash) : "") + "\"" +
+                   ",\"ref_audio_sha256\":\"" + sha256_to_hex(ref_audio_hash) + "\"" +
                    ",\"elapsed_ms\":" + std::to_string(now_ms() - t_profile_start));
     } else {
         VoiceProfile loaded_profile;
@@ -567,11 +512,12 @@ int main(int argc, char ** argv) {
                    ",\"elapsed_ms\":" + std::to_string(now_ms() - t_profile_start));
     }
 
-    if (!uses_speaker_token && speaker_embedding.empty()) {
+    if (speaker_embedding.empty()) {
         emit_fatal("Resolved speaker embedding is empty");
         return 1;
     }
 
+    if (!request_id.empty()) tts.set_seed(std::random_device{}());
     int completed = 0;
     int failed = 0;
 
@@ -580,11 +526,23 @@ int main(int argc, char ** argv) {
         int64_t t_item_start = now_ms();
 
         qwen3_tts::tts_result result;
+        // Seed once per item. A retry must advance the random stream.
+        if (item.seed >= 0) tts.set_seed(uint32_t(item.seed));
         for (int attempt = 1; attempt <= kMaxSynthAttempts; ++attempt) {
-            result = uses_speaker_token
-                ? tts.synthesize_with_speaker_token(item.text, job.source.speaker_token_id, item.params)
-                : tts.synthesize_with_embedding(item.text, speaker_embedding.data(),
+            if (item.params.print_timing) {
+                fprintf(stderr, "BENCH_ATTEMPT id=%s attempt=%d\n", item.id.c_str(), attempt);
+            }
+            result = tts.synthesize_with_embedding(item.text, speaker_embedding.data(),
                                                 int32_t(speaker_embedding.size()), item.params);
+            if (tts.backend_failed()) {
+                emit_fatal(result.error_msg);
+                return 1;
+            }
+            if (item.params.print_timing) {
+                fprintf(stderr, "BENCH_RESULT id=%s attempt=%d frames=%d generate_ms=%lld decode_ms=%lld\n",
+                        item.id.c_str(), attempt, result.generated_frames,
+                        (long long)result.t_generate_ms, (long long)result.t_decode_ms);
+            }
             if (!result.hit_length_limit) {
                 break;
             }
@@ -619,24 +577,169 @@ int main(int argc, char ** argv) {
             continue;
         }
 
+        const int64_t write_start = now_ms();
         std::string tmp_path = item.output_path + ".tmp";
         if (!qwen3_tts::save_audio_file(tmp_path, result.audio, result.sample_rate)) {
+            remove_staging_file(tmp_path);
             emit_item_error(item.id, "Failed to write staging WAV: " + tmp_path);
             ++failed;
             continue;
         }
         std::string replace_error;
         if (!atomic_replace_file(tmp_path, item.output_path, replace_error)) {
-            std::remove(tmp_path.c_str());
+            remove_staging_file(tmp_path);
             emit_item_error(item.id, replace_error);
             ++failed;
             continue;
         }
 
+        if (item.params.print_timing) {
+            fprintf(stderr, "BENCH_WRITE id=%s elapsed_ms=%lld\n", item.id.c_str(),
+                    (long long)(now_ms() - write_start));
+        }
         emit_item_ok(item.id, item.output_path, validation.duration_sec, result.sample_rate, now_ms() - t_item_start);
         ++completed;
     }
 
     emit_batch_done(completed, failed);
+#ifdef GGML_USE_VULKAN
+    // Publish the snapshot after replying. A persistent host can cancel a
+    // later request without losing the last completed batch's pipelines.
+    if (completed && engine.device) ggml_backend_vk_flush_pipeline_cache(engine.device.get());
+#endif
     return failed == 0 ? 0 : 2;
+}
+
+int serve(Engine & engine) {
+    engine.tts.set_progress_callback([](int frames, int) {
+        if (frames % 16 == 0) emit_stage("synthesis", "progress", "\"frames\":" + std::to_string(frames));
+    });
+    std::string line;
+    uint64_t previous = 0;
+    while (std::getline(std::cin, line)) {
+        request_id.clear();
+        if (line.size() > 256 * 1024) {
+            emit_fatal("Oversized session request");
+            return 1;
+        }
+        try {
+            const auto command = json_lite::parse(line);
+            const auto type = command.get_string("type");
+            if (type == "shutdown") return 0;
+            const auto id = command.get_string("request_id");
+            if (type != "run" || id.empty() || id.size() > 19 || id.front() == '0' ||
+                id.find_first_not_of("0123456789") != std::string::npos || std::stoull(id) <= previous) {
+                emit_fatal("Expected run with increasing numeric request_id");
+                return 1;
+            }
+            previous = std::stoull(id);
+            request_id = id;
+            const auto hash = command.get_string("model_sha256");
+            if (hash.size() != 64 || hash.find_first_not_of("0123456789abcdef") != std::string::npos) {
+                emit_fatal("Invalid model_sha256");
+                return 1;
+            }
+            BatchJob job;
+            if (!read_job(command.get_string("job_path"), job) || !engine.prepare(job, hash)) return 1;
+            if (synthesize(engine, job) == 1) return 1;
+        } catch (const json_lite::ParseError & e) {
+            emit_fatal(std::string("Invalid session JSON: ") + e.what());
+            return 1;
+        }
+    }
+    return 0;
+}
+
+} // namespace
+
+#ifdef _WIN32
+int wmain(int argc, wchar_t ** native_args) {
+    std::vector<std::string> argv;
+    argv.reserve(argc);
+    for (int i = 0; i < argc; ++i) argv.push_back(std::filesystem::path(native_args[i]).u8string());
+#else
+int main(int argc, char ** native_args) {
+    std::vector<std::string> argv(native_args, native_args + argc);
+#endif
+#ifdef GGML_USE_VULKAN
+    if (argc == 5 && argv[1] == "--vk-preference") {
+        if (set_vk_preference(argv[2], argv[3], argv[4])) return 0;
+        fprintf(stderr, "Invalid Vulkan preference or unwritable validation cache\n");
+        return 1;
+    }
+#endif
+    std::string job_path;
+    std::string backend_name;
+    bool session = false;
+    bool probe = false;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--probe") {
+            probe = true;
+        } else if (arg == "--session") {
+            session = true;
+        } else if (arg == "--job") {
+            if (++i >= argc) {
+                emit_fatal("missing value for --job");
+                return 1;
+            }
+            job_path = argv[i];
+        } else if (arg == "--backend") {
+            if (++i >= argc) {
+                emit_fatal("missing value for --backend");
+                return 1;
+            }
+            backend_name = argv[i];
+        } else if (arg == "-h" || arg == "--help") {
+            print_usage(argv[0].c_str());
+            return 0;
+        } else {
+            emit_fatal("unknown argument: " + arg);
+            return 1;
+        }
+    }
+
+    if (probe) {
+        if (session || !job_path.empty() || !backend_name.empty()) {
+            emit_fatal("--probe cannot be combined with other modes");
+            return 1;
+        }
+        emit_probe();
+        return 0;
+    }
+
+    if (job_path.empty() != session) {
+        print_usage(argv[0].c_str());
+        emit_fatal("Specify either --job <path> or --session");
+        return 1;
+    }
+    if (backend_name.empty()) {
+        emit_fatal("--backend <cpu|vulkan> is required");
+        return 1;
+    }
+    BackendKind backend_kind;
+    if (!parse_backend(backend_name, backend_kind)) {
+        emit_fatal("unsupported backend: " + backend_name);
+        return 1;
+    }
+
+    BatchJob job;
+    if (!session && !read_job(job_path, job)) return 1;
+    const auto device_start = now_ms();
+    std::string selected_device;
+    std::string backend_error;
+    if (!configure_backend(backend_kind, selected_device, backend_error)) {
+        emit_fatal(backend_error);
+        return 1;
+    }
+
+    emit_hello(backend_name, selected_device, session);
+    if (std::getenv("QWEN3_TTS_BENCH_TIMING")) {
+        fprintf(stderr, "BENCH_DEVICE elapsed_ms=%lld\n", (long long)(now_ms() - device_start));
+    }
+
+    Engine engine;
+    if (session) return serve(engine);
+    if (!engine.prepare(job, "")) return 1;
+    return synthesize(engine, job);
 }

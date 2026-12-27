@@ -4,6 +4,7 @@
  * set of bindings. Shared by the voice page, the inline binding controls
  * and the countdown control so they all generate the same way.
  */
+import { message, open } from "@tauri-apps/plugin-dialog";
 import { t, type MessageKey } from "$lib/i18n/index.svelte";
 import type { VoiceLanguage } from "$lib/bindings";
 import { SETTINGS, type VoicePhraseBinding } from "$lib/settings-store";
@@ -17,11 +18,14 @@ import {
   runVoiceGeneration,
   savedGenerationSource,
   VOICE,
+  voiceErrorMessage,
 } from "$lib/stores/voice-store.svelte";
 import {
   groupBySource,
   isCloudGeneration,
+  needsCloneReference,
   type CloneDraft,
+  type GenerationSource,
 } from "./generation-source";
 import type { BindingPhrase } from "./phrase-key";
 import { exactPhrase } from "./phrase-index";
@@ -40,7 +44,6 @@ export function currentDefaultVoice(language?: VoiceLanguage): VoiceIdentity {
   return selectedVoice(SETTINGS.voice.state, {
     locale: currentPresetLocale(language),
     hasCloneDraft: VOICE.cloneDraft !== null,
-    fineTuned: VOICE.status?.catalog.fineTunedVoice ?? null,
   });
 }
 
@@ -86,12 +89,6 @@ export function defaultVoiceProblem(): string | null {
   const status = VOICE.status;
   if (!status || savedGenerationSource()) return null;
   const voice = currentDefaultVoice();
-  if (voice.kind === "fineTuned" && status.fineTunedVoice.kind === "missing") {
-    return t("voice.model.finetuned.missing");
-  }
-  if (voice.kind === "fineTuned" && status.fineTunedVoice.kind === "modified") {
-    return t("voice.model.finetuned.modified");
-  }
   if (voice.kind !== "http" && status.model.kind !== "ready") {
     return t("voice.voices.badge.needsModel");
   }
@@ -127,6 +124,36 @@ export type GenerationOutcome = {
   error: string | null;
 };
 
+async function refreshClone(
+  profileId: string,
+  name: string,
+  model: string,
+): Promise<GenerationSource | null> {
+  const once = t("voice.cloneRefresh.once");
+  const keep = t("voice.cloneRefresh.keep");
+  const choice = await message(
+    t("voice.cloneRefresh.prompt", { name, model }),
+    {
+      title: t("voice.cloneRefresh.title"),
+      buttons: { yes: once, no: keep, cancel: t("voice.cloneRefresh.skip") },
+    },
+  );
+  if (choice !== once && choice !== keep) return null;
+  const file = await open({
+    title: t("voice.voices.clone.pickReferenceTitle"),
+    multiple: false,
+    filters: [{ name: "WAV", extensions: ["wav"] }],
+  });
+  return typeof file === "string" && file
+    ? {
+        mode: "cloneRefresh",
+        profileId,
+        referenceWavPath: file,
+        keepReference: choice === keep,
+      }
+    : null;
+}
+
 /**
  * Generates the phrases behind `targets` that `include` accepts, one
  * request per voice. Creates managed phrases that don't exist yet first.
@@ -146,6 +173,13 @@ export async function generateTargets(
   };
   // Capture the voice plan before the first upsert can yield to a settings
   // change. A target is one base phrase, tier range or set of digits.
+  const backendPreference = generationBackendPreference();
+  const status = VOICE.status;
+  const expectedModelSha256 = status?.catalog.installedModelSha256 ?? null;
+  const model = status?.selectedModel === "base17b" ? "1.7B" : "0.6B";
+  const missingReferences = (status?.catalog.profiles ?? [])
+    .filter((profile) => needsCloneReference(profile, expectedModelSha256))
+    .map(({ id, name }) => ({ id, name }));
   const lookup = currentVoiceLookup();
   const planned = targets.map((target) => {
     const reference =
@@ -223,10 +257,36 @@ export async function generateTargets(
     if (result.cancelled) return outcome;
   }
   for (const batch of groupBySource(items)) {
+    let source = batch.source;
+    const local = source.mode !== "http";
+    if (local && !expectedModelSha256) {
+      outcome.skipped += batch.phraseIds.length;
+      outcome.error ??= t("voice.model.missingIdentity");
+      continue;
+    }
+    if (source.mode === "cloneExisting") {
+      const { profileId } = source;
+      const name = missingReferences.find((p) => p.id === profileId)?.name;
+      if (name !== undefined) {
+        try {
+          const refreshed = await refreshClone(profileId, name, model);
+          if (!refreshed) {
+            outcome.skipped += batch.phraseIds.length;
+            continue;
+          }
+          source = refreshed;
+        } catch (error) {
+          outcome.failed += batch.phraseIds.length;
+          outcome.error ??= voiceErrorMessage(error);
+          continue;
+        }
+      }
+    }
     const summary = await runVoiceGeneration({
-      source: batch.source,
+      source,
       phraseIds: batch.phraseIds,
-      backendPreference: generationBackendPreference(),
+      backendPreference,
+      ...(local ? { expectedModelSha256 } : {}),
     });
     if (!summary) {
       // Fatal or cancelled: later batches would fail the same way.

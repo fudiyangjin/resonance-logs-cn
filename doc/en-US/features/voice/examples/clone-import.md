@@ -6,7 +6,7 @@ New installations use **{{ui:voice.cloud.calm}}** by default. You can generate s
 
 ## Step 1: Download and install the voice model
 
-Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source, and click **{{ui:voice.model.install}}**.
+Open **{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}**, choose a download source and click **{{ui:voice.model.install}}** beside the default 0.6B model. To use 1.7B, install that size and click **{{ui:voice.model.use}}**. For a manual import, click **{{ui:voice.model.import.action}}** for your chosen size and select the main GGUF and `qwen3-tts-tokenizer-f16.gguf` together.
 
 ![In Advanced, choose a download source under Voice model and click Download and install.](../../../../shared/img/voice/v0.4/model.en-US.png)
 

@@ -3001,7 +3001,8 @@ export const enUSMessages = {
   "voice.tabs.voices": "Voices",
   "voice.tabs.advanced": "Advanced",
   "voice.generate.preparing": "Preparing to generate…",
-  "voice.generate.progress": "Generating: {done} done, {failed} failed",
+  "voice.generate.progress":
+    "{started} started, {done} completed, {failed} failed",
   "voice.generate.skipped":
     "Skipped {count} broadcast(s) whose voice can't generate right now",
   "voice.overview.defaultVoice": "Default voice: ",
@@ -3021,7 +3022,7 @@ export const enUSMessages = {
     "Announcements use this voice unless you choose another for a specific line.",
   "voice.voices.label.preset": "Local preset · {language}",
   "voice.voices.label.clone": "Clone · {name}",
-  "voice.voices.label.fineTuned": "Fine-tuned · {name}",
+  "voice.voices.label.legacySynthesized": "Previously synthesized",
   "voice.cloud.wait": "The service is busy. Resume in {seconds} seconds.",
   "voice.cloud.disabled": "Cloud speech is disabled on this server.",
   "voice.cloud.budget":
@@ -3098,18 +3099,16 @@ export const enUSMessages = {
   "voice.voices.clone.hint":
     "Use 5–10 seconds of clean audio with a single speaker. It becomes the default voice and is extracted the first time it generates audio.",
   "voice.voices.clone.add": "Add",
-  "voice.voices.fineTuned.subtitle": "Fine-tuned voice · {speaker}",
   "voice.voices.http.subtitle": "HTTP service · {endpoint}",
   "voice.voices.http.template": "Service template",
   "voice.voices.badge.needsModel": "Needs the voice model",
   "voice.voices.badge.notGenerated": "Not generated yet",
   "voice.voices.addClone": "Cloned voice",
   "voice.voices.addHttp": "HTTP service",
-  "voice.voices.addFineTuned": "Import fine-tuned voice",
   "voice.voices.model.needed":
-    "Local presets, clones and fine-tuned voices need a model download. Cloud voices and HTTP services work without one.",
+    "For local presets or clones, install the selected model or switch to an installed one. Cloud voices and HTTP services work without a model.",
   "voice.voices.model.corrupt": "The voice model is damaged: {reason}",
-  "voice.voices.model.openAdvanced": 'Fix it under "Advanced"',
+  "voice.voices.model.openAdvanced": "Manage in Advanced",
   "voice.voices.problem.unavailable": "The default voice is unavailable",
   "voice.phrases.language": "Language",
   "voice.phrases.more": "More actions",
@@ -3148,15 +3147,29 @@ export const enUSMessages = {
   "voice.overview.status.profiles": "Voice profiles",
   "voice.overview.status.phrases": "Phrases",
 
+  "voice.cloneRefresh.title": "Add a reference recording",
+  "voice.cloneRefresh.badge": "Needs a reference clip",
+  "voice.cloneRefresh.prompt":
+    "To use {name} with {model}, choose a WAV of the same speaker. The original model keeps its voice data. If you keep the WAV, other models can extract this voice locally when needed.",
+  "voice.cloneRefresh.once": "Extract only",
+  "voice.cloneRefresh.keep": "Extract and keep WAV",
+  "voice.cloneRefresh.skip": "Skip this voice",
+  "voice.model.missingIdentity":
+    "Unable to identify the local model. Refresh its status and try again.",
+  "voice.model.current": "Selected",
+  "voice.model.use": "Use this model",
+  "voice.model.removeConfirm":
+    "Remove the local files for Qwen3-TTS {model}? Saved voices and recordings will be kept.",
+  "voice.model.manualOnly": "Manual import only",
   "voice.model.title": "Local voice model",
   "voice.model.downloadSource": "Model download source",
   "voice.model.downloadSourceAuto": "Automatic (mirror for China)",
   "voice.model.downloadSourceHuggingFace": "Hugging Face",
   "voice.model.downloadSourceMirror": "HF-Mirror",
   "voice.model.description":
-    "The model is downloaded and managed separately from the app installer",
+    "Local generation defaults to 0.6B. To switch to 1.7B, install it and select it below. Your recordings stay available.",
   "voice.model.installed": "Installed",
-  "voice.model.notInstalled": "No model installed",
+  "voice.model.notInstalled": "Not installed",
   "voice.model.remove": "Remove",
   "voice.model.manifestPlaceholder": "Model manifest URL",
   "voice.model.install": "Download & install",
@@ -3170,23 +3183,11 @@ export const enUSMessages = {
   "voice.model.verifyFailed": "Model integrity verification failed",
   "voice.operation.conflict":
     "Another voice operation is in progress. Try again later.",
-  "voice.model.import.title": "Manually import a converted model (fallback)",
-  "voice.model.import.versionPlaceholder": "Model version",
+  "voice.model.import.title":
+    "For manual import, select the GGUF files for the chosen model size and the audio decoder together.",
+  "voice.model.import.versionPlaceholder": "Model version (optional)",
   "voice.model.import.action": "Choose files & import",
   "voice.model.import.dialogTitle": "Select model files",
-  "voice.model.finetuned.dialogTitle": "Select fine-tuned voice package",
-  "voice.model.finetuned.replace": "Replace",
-  "voice.model.finetuned.relink": "Relink",
-  "voice.model.finetuned.remove": "Remove reference",
-  "voice.model.finetuned.verify": "Check integrity",
-  "voice.model.finetuned.verifySuccess":
-    "The deployment package passed integrity checks.",
-  "voice.model.finetuned.missing": "Path missing",
-  "voice.model.finetuned.modified": "File modified",
-  "voice.model.finetuned.replaceConfirm":
-    "Replace fine-tuned voice “{old}”\n{oldPath}\nwith “{next}”\n{nextPath}\n? Existing audio will be retained and marked stale.",
-  "voice.model.finetuned.removeConfirm":
-    "Remove the fine-tuned voice reference? External model files will not be deleted.",
   "voice.http.title": "HTTP voice services",
   "voice.http.description":
     "Pre-generate voices by calling a local or remote TTS over HTTP (a local forwarder, an OpenAI-compatible API, Google Cloud TTS, ...). No local model needed; cues play offline.",

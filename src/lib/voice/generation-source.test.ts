@@ -4,6 +4,7 @@ import {
   decodeBindingSource,
   encodeBindingSource,
   groupBySource,
+  needsCloneReference,
   presetSourceForLocale,
   resolveBindingGenerationSource,
   resolveSavedGenerationSource,
@@ -17,9 +18,37 @@ const base: SavedSourceContext = {
   selectedProfileId: null,
   selectedHttpProviderId: null,
   modelReady: true,
-  fineTunedReady: false,
   locale: "zh-CN",
 };
+
+it("requests an extra reference only for a clone missing the selected model's embedding", () => {
+  const legacy = {
+    modelSha256: "small",
+    refAudioRetained: false,
+    preset: null,
+  };
+  const clone = { ...legacy, cachedModelSha256: ["small", "large"] };
+  expect(needsCloneReference(clone, "small")).toBe(false);
+  expect(needsCloneReference(clone, "large")).toBe(false);
+  expect(needsCloneReference(clone, "other")).toBe(true);
+  expect(
+    needsCloneReference({ ...clone, cachedModelSha256: [] }, "small"),
+  ).toBe(true);
+  expect(needsCloneReference(legacy, "small")).toBe(false);
+  expect(
+    needsCloneReference({ ...clone, cachedModelSha256: null }, "other"),
+  ).toBe(true);
+  expect(needsCloneReference(clone, null)).toBe(false);
+  expect(
+    needsCloneReference({ ...clone, refAudioRetained: true }, "other"),
+  ).toBe(false);
+  expect(
+    needsCloneReference(
+      { ...clone, preset: { locale: "zh-CN", revision: 1 } },
+      "other",
+    ),
+  ).toBe(false);
+});
 
 describe("presetSourceForLocale", () => {
   it("maps every supported UI locale to a preset source carrying that locale", () => {
@@ -48,13 +77,6 @@ describe("resolveSavedGenerationSource", () => {
     expect(
       resolveSavedGenerationSource({
         ...base,
-        selectedSource: "fineTuned",
-        fineTunedReady: true,
-      }),
-    ).toEqual({ mode: "fineTuned" });
-    expect(
-      resolveSavedGenerationSource({
-        ...base,
         selectedSource: "http",
         selectedHttpProviderId: "http_1",
       }),
@@ -62,7 +84,7 @@ describe("resolveSavedGenerationSource", () => {
   });
 
   it("is null while nothing is picked", () => {
-    for (const selectedSource of ["clone", "fineTuned", "http"] as const) {
+    for (const selectedSource of ["clone", "http"] as const) {
       expect(
         resolveSavedGenerationSource({ ...base, selectedSource }),
       ).toBeNull();
@@ -128,7 +150,10 @@ describe("groupBySource", () => {
         { source: http, phraseIds: ["c"] },
         { source: zhSorted, phraseIds: ["b", "d"] },
         { source: http, phraseIds: [] },
-        { source: { mode: "fineTuned" }, phraseIds: [] },
+        {
+          source: { mode: "cloneExisting", profileId: "unused" },
+          phraseIds: [],
+        },
       ]),
     ).toEqual([
       { source: zh, phraseIds: ["a", "b", "d"] },

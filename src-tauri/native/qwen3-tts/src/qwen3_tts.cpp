@@ -1,6 +1,7 @@
 #include "qwen3_tts.h"
 #include "gguf_loader.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <chrono>
@@ -112,25 +113,34 @@ static void resample_linear(const float * input, int input_len, int input_rate,
     }
 }
 
+bool load_reference_audio(const std::string & path, std::vector<float> & samples) {
+    int rate = 0;
+    if (!load_audio_file(path, samples, rate) || samples.empty() || rate <= 0) return false;
+    if (rate != 24000) {
+        if (samples.size() * 24000.0 / rate > INT32_MAX) return false;
+        std::vector<float> resampled;
+        resample_linear(samples.data(), int(samples.size()), rate, resampled, 24000);
+        samples.swap(resampled);
+    }
+    return !samples.empty();
+}
+
 Qwen3TTS::Qwen3TTS() = default;
 
 Qwen3TTS::~Qwen3TTS() = default;
 
 bool Qwen3TTS::load_models(const std::string & model_dir) {
-    // Construct model paths — prefer quantized (q8_0) over full-precision (f16)
-    std::string tts_model_path;
-    std::string q8_path = model_dir + "/qwen3-tts-0.6b-q8_0.gguf";
-    std::string f16_path = model_dir + "/qwen3-tts-0.6b-f16.gguf";
-    FILE * q8_check = fopen(q8_path.c_str(), "r");
-    if (q8_check) {
-        fclose(q8_check);
-        tts_model_path = q8_path;
-    } else {
-        tts_model_path = f16_path;
+    // Keep the existing 0.6B default when both families are installed.
+    for (const auto * file : {"qwen3-tts-0.6b-q8_0.gguf", "qwen3-tts-0.6b-f16.gguf",
+                              "qwen3-tts-1.7b-q8_0.gguf", "qwen3-tts-1.7b-f16.gguf"}) {
+        const auto path = model_dir + "/" + file;
+        if (FILE * f = ggml_fopen(path.c_str(), "rb")) {
+            fclose(f);
+            return load_models(path, model_dir + "/qwen3-tts-tokenizer-f16.gguf");
+        }
     }
-    std::string tokenizer_model_path = model_dir + "/qwen3-tts-tokenizer-f16.gguf";
-
-    return load_models(tts_model_path, tokenizer_model_path);
+    error_msg_ = "No Qwen3-TTS Base GGUF in " + model_dir;
+    return false;
 }
 
 bool Qwen3TTS::load_models(const std::string & tts_model_path,
@@ -138,10 +148,10 @@ bool Qwen3TTS::load_models(const std::string & tts_model_path,
     int64_t t_start = get_time_ms();
     log_memory_usage("load/start");
 
+    models_loaded_ = false;
     transformer_.unload_model();
+    audio_encoder_.unload_model();
     audio_decoder_.unload_model();
-    transformer_loaded_ = false;
-    decoder_loaded_ = false;
 
     tts_model_path_ = tts_model_path;
     decoder_model_path_ = tokenizer_model_path;
@@ -187,6 +197,7 @@ bool Qwen3TTS::load_models(const std::string & tts_model_path,
         return false;
     }
     transformer_loaded_ = true;
+    hidden_size_ = transformer_.get_config().hidden_size;
     fprintf(stderr, "  TTS transformer loaded: hidden_size=%d, n_layers=%d (%lld ms)\n",
             transformer_.get_config().hidden_size, transformer_.get_config().n_layers,
             (long long)(get_time_ms() - t_transformer_start));
@@ -229,9 +240,9 @@ tts_result Qwen3TTS::synthesize(const std::string & text,
     
     // For basic synthesis without voice cloning, we use a zero speaker embedding
     // This will use the model's default voice characteristics
-    std::vector<float> zero_embedding(transformer_.get_config().hidden_size, 0.0f);
+    std::vector<float> zero_embedding(hidden_size_, 0.0f);
     
-    return synthesize_internal(text, zero_embedding.data(), -1, params, result);
+    return synthesize_internal(text, zero_embedding.data(), params, result);
 }
 
 tts_result Qwen3TTS::synthesize_with_voice(const std::string & text,
@@ -240,20 +251,11 @@ tts_result Qwen3TTS::synthesize_with_voice(const std::string & text,
     tts_result result;
     
     std::vector<float> ref_samples;
-    int ref_sample_rate;
-    if (!load_audio_file(reference_audio, ref_samples, ref_sample_rate)) {
+    if (!load_reference_audio(reference_audio, ref_samples)) {
         result.error_msg = "Failed to load reference audio: " + reference_audio;
         return result;
     }
-    
-    const int target_rate = 24000;
-    if (ref_sample_rate != target_rate) {
-        fprintf(stderr, "Resampling audio from %d Hz to %d Hz...\n", ref_sample_rate, target_rate);
-        std::vector<float> resampled;
-        resample_linear(ref_samples.data(), (int)ref_samples.size(), ref_sample_rate, resampled, target_rate);
-        ref_samples = std::move(resampled);
-    }
-    
+
     return synthesize_with_voice(text, ref_samples.data(), (int32_t)ref_samples.size(), params);
 }
 
@@ -262,34 +264,10 @@ tts_result Qwen3TTS::synthesize_with_voice(const std::string & text,
                                             const tts_params & params) {
     tts_result result;
     
-    if (!models_loaded_) {
-        result.error_msg = "Models not loaded";
-        return result;
-    }
-
-    if (!encoder_loaded_) {
-        if (tts_model_path_.empty()) {
-            result.error_msg = "Internal error: missing TTS model path for lazy encoder load";
-            return result;
-        }
-        int64_t t_encoder_load_start = get_time_ms();
-        if (!audio_encoder_.load_model(tts_model_path_)) {
-            result.error_msg = "Failed to load speaker encoder: " + audio_encoder_.get_error();
-            return result;
-        }
-        encoder_loaded_ = true;
-        if (params.print_timing) {
-            fprintf(stderr, "  Speaker encoder lazy-loaded in %lld ms\n",
-                    (long long)(get_time_ms() - t_encoder_load_start));
-            log_memory_usage("voice/after-encoder-load");
-        }
-    }
-    
-    int64_t t_encode_start = get_time_ms();
+    const int64_t t_encode_start = get_time_ms();
     std::vector<float> speaker_embedding;
-    
-    if (!audio_encoder_.encode(ref_samples, n_ref_samples, speaker_embedding)) {
-        result.error_msg = "Failed to extract speaker embedding: " + audio_encoder_.get_error();
+    if (!extract_speaker_embedding(ref_samples, n_ref_samples, speaker_embedding, params)) {
+        result.error_msg = error_msg_;
         return result;
     }
     result.t_encode_ms = get_time_ms() - t_encode_start;
@@ -298,7 +276,7 @@ tts_result Qwen3TTS::synthesize_with_voice(const std::string & text,
         fprintf(stderr, "Speaker embedding extracted: %zu floats\n", speaker_embedding.size());
     }
     
-    return synthesize_internal(text, speaker_embedding.data(), -1, params, result);
+    return synthesize_internal(text, speaker_embedding.data(), params, result);
 }
 
 bool Qwen3TTS::extract_speaker_embedding(const float * ref_samples, int32_t n_ref_samples,
@@ -317,6 +295,11 @@ bool Qwen3TTS::extract_speaker_embedding(const float * ref_samples, int32_t n_re
         int64_t t_encoder_load_start = get_time_ms();
         if (!audio_encoder_.load_model(tts_model_path_)) {
             error_msg_ = "Failed to load speaker encoder: " + audio_encoder_.get_error();
+            return false;
+        }
+        if (audio_encoder_.get_config().embedding_dim != hidden_size_) {
+            error_msg_ = "Speaker encoder and Talker widths differ";
+            audio_encoder_.unload_model();
             return false;
         }
         encoder_loaded_ = true;
@@ -353,7 +336,7 @@ tts_result Qwen3TTS::synthesize_with_embedding(const std::string & text,
     // with no bounds check of its own, so a stale/corrupted cached
     // embedding (e.g. extracted with a different model) must be rejected
     // here rather than risk an out-of-bounds read during generation.
-    const int32_t expected_size = transformer_.get_config().hidden_size;
+    const int32_t expected_size = hidden_size_;
     if (embedding_size != expected_size) {
         result.error_msg = "Speaker embedding size mismatch: got " + std::to_string(embedding_size) +
                             ", model expects " + std::to_string(expected_size) +
@@ -361,35 +344,19 @@ tts_result Qwen3TTS::synthesize_with_embedding(const std::string & text,
         return result;
     }
 
-    return synthesize_internal(text, embedding, -1, params, result);
-}
-
-tts_result Qwen3TTS::synthesize_with_speaker_token(const std::string & text,
-                                                    int32_t speaker_token_id,
-                                                    const tts_params & params) {
-    tts_result result;
-    if (!models_loaded_) {
-        result.error_msg = "Models not loaded";
+    if (!std::all_of(embedding, embedding + embedding_size, [](float x) { return std::isfinite(x); })) {
+        result.error_msg = "Non-finite speaker embedding";
         return result;
     }
-    if (speaker_token_id < 0 || speaker_token_id >= transformer_.get_config().codec_vocab_size) {
-        result.error_msg = "Speaker token ID is outside the codec embedding vocabulary";
-        return result;
-    }
-    return synthesize_internal(text, nullptr, speaker_token_id, params, result);
+    return synthesize_internal(text, embedding, params, result);
 }
 
 int32_t Qwen3TTS::get_hidden_size() const {
-    return models_loaded_ ? transformer_.get_config().hidden_size : 0;
-}
-
-int32_t Qwen3TTS::get_codec_vocab_size() const {
-    return models_loaded_ ? transformer_.get_config().codec_vocab_size : 0;
+    return models_loaded_ ? hidden_size_ : 0;
 }
 
 tts_result Qwen3TTS::synthesize_internal(const std::string & text,
                                           const float * speaker_embedding,
-                                          int32_t speaker_token_id,
                                           const tts_params & params,
                                           tts_result & result) {
     int64_t t_total_start = get_time_ms();
@@ -448,6 +415,11 @@ tts_result Qwen3TTS::synthesize_internal(const std::string & text,
             result.error_msg = "Failed to reload TTS transformer: " + transformer_.get_error();
             return result;
         }
+        if (transformer_.get_config().hidden_size != hidden_size_) {
+            result.error_msg = "Talker width changed during reload";
+            transformer_.unload_model();
+            return result;
+        }
         transformer_loaded_ = true;
         if (params.print_timing) {
             fprintf(stderr, "  Transformer reloaded in %lld ms\n",
@@ -455,13 +427,12 @@ tts_result Qwen3TTS::synthesize_internal(const std::string & text,
             sample_memory("synth/after-transformer-reload");
         }
     }
-    transformer_.clear_kv_cache();
     
     std::vector<int32_t> speech_codes;
     if (!transformer_.generate(text_tokens.data(), (int32_t)text_tokens.size(),
                                speaker_embedding, params.max_audio_tokens, speech_codes,
                                params.language_id, params.repetition_penalty,
-                               params.temperature, params.top_k, speaker_token_id)) {
+                               params.temperature, params.top_k, progress_callback_)) {
         result.error_msg = "Failed to generate speech codes: " + transformer_.get_error();
         return result;
     }
@@ -470,6 +441,16 @@ tts_result Qwen3TTS::synthesize_internal(const std::string & text,
     
     int n_codebooks = transformer_.get_config().n_codebooks;
     int n_frames = (int)speech_codes.size() / n_codebooks;
+    result.generated_frames = n_frames;
+    if (params.print_timing && std::getenv("QWEN3_TTS_TRACE_CODES")) {
+        for (int frame = 0; frame < n_frames; ++frame) {
+            fprintf(stderr, "BENCH_CODES frame=%d", frame);
+            for (int i = 0; i < n_codebooks; ++i) {
+                fprintf(stderr, " %d", speech_codes[frame * n_codebooks + i]);
+            }
+            fputc('\n', stderr);
+        }
+    }
     
     if (params.print_progress) {
         fprintf(stderr, "Speech codes generated: %d frames x %d codebooks\n", n_frames, n_codebooks);
@@ -571,7 +552,7 @@ void Qwen3TTS::set_progress_callback(tts_progress_callback_t callback) {
 // WAV file loading (16-bit PCM or 32-bit float)
 bool load_audio_file(const std::string & path, std::vector<float> & samples, 
                      int & sample_rate) {
-    FILE * f = fopen(path.c_str(), "rb");
+    FILE * f = ggml_fopen(path.c_str(), "rb");
     if (!f) {
         fprintf(stderr, "ERROR: Cannot open WAV file: %s\n", path.c_str());
         return false;
@@ -612,7 +593,7 @@ bool load_audio_file(const std::string & path, std::vector<float> & samples,
         if (fread(&chunk_size, 4, 1, f) != 1) break;
         
         if (strncmp(chunk_id, "fmt ", 4) == 0) {
-            if (fread(&audio_format, 2, 1, f) != 1) break;
+            if (chunk_size < 16 || fread(&audio_format, 2, 1, f) != 1) break;
             if (fread(&num_channels, 2, 1, f) != 1) break;
             if (fread(&sr, 4, 1, f) != 1) break;
             fseek(f, 6, SEEK_CUR);  // Skip byte rate and block align
@@ -624,7 +605,9 @@ bool load_audio_file(const std::string & path, std::vector<float> & samples,
             }
         }
         else if (strncmp(chunk_id, "data", 4) == 0) {
-            sample_rate = sr;
+            if (!num_channels || !sr || sr > INT32_MAX || !chunk_size ||
+                (audio_format == 3 && bits_per_sample != 32)) break;
+            sample_rate = int(sr);
             
             if (audio_format == 1) {  // PCM
                 if (bits_per_sample == 16) {
@@ -699,10 +682,10 @@ bool load_audio_file(const std::string & path, std::vector<float> & samples,
             fclose(f);
             return true;
         }
-        else {
-            // Skip unknown chunk
-            fseek(f, chunk_size, SEEK_CUR);
+        else if (fseek(f, chunk_size, SEEK_CUR) != 0) {
+            break;
         }
+        if ((chunk_size & 1) && fseek(f, 1, SEEK_CUR) != 0) break;
     }
     
     fprintf(stderr, "ERROR: No data chunk found\n");
@@ -713,7 +696,7 @@ bool load_audio_file(const std::string & path, std::vector<float> & samples,
 // WAV file saving (16-bit PCM at specified sample rate)
 bool save_audio_file(const std::string & path, const std::vector<float> & samples,
                      int sample_rate) {
-    FILE * f = fopen(path.c_str(), "wb");
+    FILE * f = ggml_fopen(path.c_str(), "wb");
     if (!f) {
         fprintf(stderr, "ERROR: Cannot create WAV file: %s\n", path.c_str());
         return false;
@@ -749,18 +732,13 @@ bool save_audio_file(const std::string & path, const std::vector<float> & sample
     fwrite("data", 1, 4, f);
     fwrite(&data_size, 4, 1, f);
     
-    // Convert float samples to 16-bit PCM and write
+    std::vector<int16_t> pcm(samples.size());
     for (size_t i = 0; i < samples.size(); ++i) {
-        // Clamp to [-1, 1] and convert to int16
-        float sample = samples[i];
-        if (sample > 1.0f) sample = 1.0f;
-        if (sample < -1.0f) sample = -1.0f;
-        int16_t pcm_sample = (int16_t)(sample * 32767.0f);
-        fwrite(&pcm_sample, 2, 1, f);
+        const float value = samples[i];
+        pcm[i] = int16_t((value > 1 ? 1 : value < -1 ? -1 : value) * 32767.0f);
     }
-    
-    fclose(f);
-    return true;
+    const bool ok = !ferror(f) && fwrite(pcm.data(), sizeof(int16_t), pcm.size(), f) == pcm.size();
+    return fclose(f) == 0 && ok;
 }
 
 } // namespace qwen3_tts

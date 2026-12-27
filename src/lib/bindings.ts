@@ -523,9 +523,9 @@ async voiceGetStatus(forceRefresh: boolean) : Promise<Result<VoiceStatus, VoiceC
     else return { status: "error", error: e  as any };
 }
 },
-async voiceInstallModel(source: ModelDownloadSource) : Promise<Result<null, VoiceCommandError>> {
+async voiceInstallModel(size: VoiceModelSize, source: ModelDownloadSource) : Promise<Result<null, VoiceCommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_install_model", { source }) };
+    return { status: "ok", data: await TAURI_INVOKE("voice_install_model", { size, source }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -534,57 +534,33 @@ async voiceInstallModel(source: ModelDownloadSource) : Promise<Result<null, Voic
 async voiceCancelModelDownload() : Promise<void> {
     await TAURI_INVOKE("voice_cancel_model_download");
 },
-async voiceManualImportModel(modelVersion: string, sourceFiles: string[]) : Promise<Result<null, VoiceCommandError>> {
+async voiceManualImportModel(size: VoiceModelSize, modelVersion: string, sourceFiles: string[]) : Promise<Result<null, VoiceCommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_manual_import_model", { modelVersion, sourceFiles }) };
+    return { status: "ok", data: await TAURI_INVOKE("voice_manual_import_model", { size, modelVersion, sourceFiles }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async voiceRemoveModel(modelVersion: string) : Promise<Result<null, VoiceCommandError>> {
+async voiceSelectModel(size: VoiceModelSize) : Promise<Result<null, VoiceCommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_remove_model", { modelVersion }) };
+    return { status: "ok", data: await TAURI_INVOKE("voice_select_model", { size }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async voiceVerifyModel() : Promise<Result<ModelState, VoiceCommandError>> {
+async voiceRemoveModel(size: VoiceModelSize) : Promise<Result<null, VoiceCommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_verify_model") };
+    return { status: "ok", data: await TAURI_INVOKE("voice_remove_model", { size }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async voiceInspectFinetunedPackage(packagePath: string) : Promise<Result<FineTunedVoiceMeta, VoiceCommandError>> {
+async voiceVerifyModel(size: VoiceModelSize) : Promise<Result<ModelState, VoiceCommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_inspect_finetuned_package", { packagePath }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async voiceSetFinetunedVoice(packagePath: string, expectedSha256: string, replaceExisting: boolean) : Promise<Result<FineTunedVoiceMeta, VoiceCommandError>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_set_finetuned_voice", { packagePath, expectedSha256, replaceExisting }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async voiceRelinkFinetunedVoice(packagePath: string, expectedSha256: string) : Promise<Result<FineTunedVoiceMeta, VoiceCommandError>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_relink_finetuned_voice", { packagePath, expectedSha256 }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async voiceRemoveFinetunedVoice() : Promise<Result<null, VoiceCommandError>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_remove_finetuned_voice") };
+    return { status: "ok", data: await TAURI_INVOKE("voice_verify_model", { size }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1417,7 +1393,11 @@ export type EncounterTotalsData = { damage: string; bossDamage: string; healing:
 export type EngineBackend = "cpu" | "vulkan"
 export type EngineDevice = { backend: EngineBackend; name: string; type: EngineDeviceType }
 export type EngineDeviceType = "cpu" | "discreteGpu" | "integratedGpu" | "accelerator" | "unknown"
-export type EngineProbe = { engine: string; protocolVersion: number; sourceCommit: string; buildType: string; variant: string; stub: boolean; compiledBackends: EngineBackend[]; devices: EngineDevice[]; supportedLanguages: VoiceLanguage[] }
+export type EngineProbe = { engine: string; protocolVersion: number;
+/**
+ * Optional extension. Older protocol-v4 binaries only implement --job.
+ */
+sessionProtocol?: number | null; sourceCommit: string; buildType: string; variant: string; stub: boolean; compiledBackends: EngineBackend[]; devices: EngineDevice[]; supportedLanguages: VoiceLanguage[] }
 export type EngineState = { kind: "missing" } | { kind: "ready"; probe: EngineProbe } | { kind: "incompatible"; reason: string } | { kind: "error"; message: string }
 /**
  * One row of the monster-monitor entity-duration panel: a single watched
@@ -1468,8 +1448,6 @@ entries: FightResourceEntry[];
  * Local timestamp when this state was received
  */
 receivedAt: number }
-export type FineTunedVoiceMeta = { packagePath: string; transformerPath: string; displayName: string; speakerName: string; speakerTokenId: number; modelSha256: string; sizeBytes: number; quantization: string; tokenizerAbi: string; importedAtMs: number }
-export type FineTunedVoiceState = { kind: "notConfigured" } | { kind: "ready"; voice: FineTunedVoiceMeta } | { kind: "missing"; voice: FineTunedVoiceMeta } | { kind: "modified"; voice: FineTunedVoiceMeta }
 export type GenerationState = { kind: "idle" } | { kind: "running" } | { kind: "cancelling" }
 export type GenerationSummary = { completed: number; failed: number; profileId: string | null; assetIds: string[] }
 export type GpuSupport = { cuda_available: boolean; opencl_available: boolean }
@@ -1594,6 +1572,7 @@ monsterRoster: LiveMonsterRosterPayload | null; snapshot: MinimapSnapshotUpdate 
 export type HudFrameRequest = { epoch: number | null; statusRevision: number | null; buffsRevision: number | null; monsterRevision: number | null; fantasyRevision: number | null; teamRevision?: number | null; skillDamageRevision?: number | null; monsterRosterRevision?: number | null; snapshotRevision: number | null; skillCastCursor: number | null; gameInterest: boolean; monsterInterest: boolean; minimapInterest: boolean; skillDamageInterest?: boolean }
 export type HudLayoutMigration = { translateMinimap: boolean; minimapOffsetX: number; minimapOffsetY: number }
 export type I18nRuntimeSnapshot = { locale: AppLocale }
+export type InstalledVoiceModel = { size: VoiceModelSize; version: string; sha256: string | null }
 /**
  * The newest version of a share an install imported from. Ids the server
  * no longer knows are left out.
@@ -2501,7 +2480,11 @@ paramsFingerprint: string; createdAtMs: number; durationSec: number; sampleRate:
  * True when the phrase/profile/model changed after this asset was generated.
  */
 stale: boolean }
-export type VoiceAssetSource = { kind: "cloneProfile"; profileId: string } | { kind: "fineTuned"; modelSha256: string; speakerName: string; speakerTokenId: number } |
+export type VoiceAssetSource = { kind: "cloneProfile"; profileId: string } |
+/**
+ * A playable take from a retired local voice. It has no reusable profile.
+ */
+{ kind: "legacySynthesized" } |
 /**
  * A final, ready-to-play WAV shipped with the application.
  */
@@ -2523,7 +2506,7 @@ export type VoiceBackendStatus = { backend: EngineBackend; engine: EngineState; 
 /**
  * The full persisted voice catalog (`catalog.json`).
  */
-export type VoiceCatalog = { schemaVersion: number; profiles: VoiceProfileMeta[]; phrases: VoicePhraseMeta[]; assets: VoiceAssetMeta[]; installedModelVersion: string | null; installedModelSha256: string | null; fineTunedVoice: FineTunedVoiceMeta | null; httpProviders: HttpProviderMeta[] }
+export type VoiceCatalog = { schemaVersion: number; profiles: VoiceProfileMeta[]; phrases: VoicePhraseMeta[]; assets: VoiceAssetMeta[]; selectedModel: VoiceModelSize; installedModels: InstalledVoiceModel[]; installedModelVersion: string | null; installedModelSha256: string | null; httpProviders: HttpProviderMeta[] }
 export type VoiceCommandError = { code: string; message: string; retriable: boolean; retryAfterSec?: number | null }
 /**
  * *When* a voice rule fires relative to its subject.
@@ -2554,10 +2537,12 @@ export type VoiceEvent =
  * A counter slot reached its effective threshold.
  */
 { kind: "threshold" }
-export type VoiceGenerateRequestDto = { source: VoiceSourceSelectionDto; phraseIds: string[]; backendPreference?: VoiceGenerationBackend }
+export type VoiceGenerateRequestDto = { source: VoiceSourceSelectionDto; phraseIds: string[]; backendPreference?: VoiceGenerationBackend; expectedModelSha256?: string | null }
 export type VoiceGenerationBackend = "auto" | "cpu" | "vulkan"
 export type VoiceImportTargetDto = { kind: "newPhrase"; name: string; language: VoiceLanguage | null } | { kind: "existingPhrase"; phraseId: string }
 export type VoiceLanguage = "zhCn" | "enUs" | "jaJp"
+export type VoiceModelSize = "base06b" | "base17b"
+export type VoiceModelStatus = { size: VoiceModelSize; state: ModelState; downloadAvailable: boolean }
 export type VoiceOperationState = { kind: "idle" } | { kind: "installingModel"; cancelling: boolean } | { kind: "importingModel" } | { kind: "verifyingModel" } | { kind: "removingModel" } | { kind: "generating"; cancelling: boolean } | { kind: "updatingCatalog" }
 /**
  * A fixed phrase (short line) that can be synthesized ahead of time, e.g.
@@ -2581,9 +2566,13 @@ export type VoicePresetLocale = "zh-CN" | "en-US" | "ja-JP"
  */
 export type VoicePresetTag = { locale: VoicePresetLocale; revision: number }
 /**
- * A persisted speaker profile (voice clone), backed by a `.q3sp` file on disk.
+ * A persisted speaker profile. The original speaker.q3sp stays in place.
  */
 export type VoiceProfileMeta = { id: string; name: string; createdAtMs: number; modelVersion: string; embeddingDim: number; modelSha256: string; refAudioSha256: string;
+/**
+ * Calculated for status only. Disk contents may have changed since the last run.
+ */
+cachedModelSha256?: string[] | null;
 /**
  * Whether the original reference WAV was kept on disk (opt-in).
  */
@@ -2647,12 +2636,12 @@ export type VoiceRuntimeSnapshot = { enabled: boolean; volume: number; queuePoli
  * Legacy single-language selection, retained for old snapshots.
  */
 countdownPhraseIds: string[]; countdownPhraseIdsByLanguage: CountdownPhraseIdsByLanguage; minimapCues: Partial<{ [key in string]: MinimapVoiceCue }> }
-export type VoiceSourceSelectionDto = { mode: "cloneNew"; name: string; referenceWavPath: string; keepReference?: boolean } | { mode: "cloneExisting"; profileId: string } |
+export type VoiceSourceSelectionDto = { mode: "cloneNew"; name: string; referenceWavPath: string; keepReference?: boolean } | { mode: "cloneExisting"; profileId: string } | { mode: "cloneRefresh"; profileId: string; referenceWavPath: string; keepReference?: boolean } |
 /**
  * Auto-selects the bundled reference voice for a UI locale, extracting
  * (and thereafter reusing) a clone profile from it on demand.
  */
-{ mode: "preset"; locale: VoicePresetLocale } | { mode: "fineTuned" } |
+{ mode: "preset"; locale: VoicePresetLocale } |
 /**
  * A configured HTTP TTS provider; needs no local model.
  */
@@ -2660,7 +2649,7 @@ export type VoiceSourceSelectionDto = { mode: "cloneNew"; name: string; referenc
 /**
  * Overall status snapshot returned to the frontend for the voice feature.
  */
-export type VoiceStatus = { catalog: VoiceCatalog; model: ModelState; operation: VoiceOperationState; generation: GenerationState; engine: EngineState; backends: VoiceBackendInventory; fineTunedVoice: FineTunedVoiceState }
+export type VoiceStatus = { catalog: VoiceCatalog; model: ModelState; selectedModel: VoiceModelSize; models: VoiceModelStatus[]; operation: VoiceOperationState; generation: GenerationState; engine: EngineState; backends: VoiceBackendInventory }
 /**
  * *What* a voice rule observes. Combined with a [`VoiceEvent`] this forms a
  * [`VoiceTrigger`]; not every pairing is meaningful, see

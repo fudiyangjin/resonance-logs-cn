@@ -6,7 +6,7 @@
 
 ## ステップ 1：音声モデルをダウンロードしてインストールする
 
-**{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** を開き、ダウンロード元を選んで **{{ui:voice.model.install}}** を押します。
+**{{ui:routes.tools.voice}} → {{ui:voice.tabs.advanced}} → {{ui:voice.model.title}}** を開き、ダウンロード元を選び、既定の 0.6B の **{{ui:voice.model.install}}** を押します。1.7B を使う場合は、そちらをインストールしてから **{{ui:voice.model.use}}** を押します。手動で取り込む場合は、該当するサイズの **{{ui:voice.model.import.action}}** を押し、メインモデルの GGUF と `qwen3-tts-tokenizer-f16.gguf` を同時に選んでください。
 
 ![「詳細設定」の「音声モデル」でダウンロード元を選び、「ダウンロードしてインストール」を押します。](../../../../shared/img/voice/v0.4/model.ja-JP.png)
 

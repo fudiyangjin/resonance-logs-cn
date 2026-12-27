@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * @file "音色" tab: the voice generation uses by default, chosen from the
-   * preset and the user's own voices (clone, fine-tuned, HTTP services),
+   * preset and the user's own voices (clone and HTTP services),
    * plus adding voices, the local model they may need, and the countdown
    * digits. Bindings can still pin a preset language or an HTTP service on
    * the feature pages.
@@ -40,9 +40,9 @@
     selectableVoices,
     type VoiceOption,
   } from "$lib/voice/voice-identity";
+  import { needsCloneReference } from "$lib/voice/generation-source";
   import { openVoiceTab } from "$lib/voice/voice-page.svelte";
   import CloneCreateForm from "./clone-create-form.svelte";
-  import FinetunedActions from "./finetuned-actions.svelte";
   import HttpProviderForm from "./http-provider-form.svelte";
   import ModelInstallCard from "./model-install-card.svelte";
   import VoiceOptionRow from "./voice-option-row.svelte";
@@ -62,7 +62,6 @@
   const options = $derived(
     selectableVoices({
       catalog: status?.catalog,
-      fineTuned: status?.fineTunedVoice,
       cloneDraft: VOICE.cloneDraft,
       locale: currentPresetLocale(),
     }),
@@ -73,7 +72,6 @@
   /** The HTTP service in the editor (`id: null` = new). */
   let editingHttp = $state<HttpProviderInput | null>(null);
   let error = $state<string | null>(null);
-  let message = $state<string | null>(null);
 
   let confirmOpen = $state(false);
   let confirmTitle = $state("");
@@ -96,7 +94,6 @@
   function titleOf(option: VoiceOption): string {
     if ("profile" in option) return option.profile.name;
     if ("draft" in option) return option.draft.name;
-    if ("state" in option) return option.state.voice.displayName;
     if ("provider" in option) return option.provider.name;
     return t("voice.voices.preset.title");
   }
@@ -112,11 +109,6 @@
   function subtitleOf(option: VoiceOption): string {
     if ("profile" in option) return t("voice.voices.clone.subtitle");
     if ("draft" in option) return t("voice.voices.clone.draftSubtitle");
-    if ("state" in option) {
-      return t("voice.voices.fineTuned.subtitle", {
-        speaker: option.state.voice.speakerName,
-      });
-    }
     if ("provider" in option) {
       return t("voice.voices.http.subtitle", {
         endpoint: endpointOf(option.provider),
@@ -127,18 +119,18 @@
 
   function badgeOf(
     option: VoiceOption,
-  ): { text: string; tone: "muted" | "warning" | "danger" } | null {
-    if ("state" in option && option.state.kind !== "ready") {
-      return {
-        text:
-          option.state.kind === "missing"
-            ? t("voice.model.finetuned.missing")
-            : t("voice.model.finetuned.modified"),
-        tone: "danger",
-      };
-    }
+  ): { text: string; tone: "muted" | "warning" } | null {
     if (needsModel(option) && !modelReady) {
       return { text: t("voice.voices.badge.needsModel"), tone: "warning" };
+    }
+    if (
+      "profile" in option &&
+      needsCloneReference(
+        option.profile,
+        status?.catalog.installedModelSha256 ?? null,
+      )
+    ) {
+      return { text: t("voice.cloneRefresh.badge"), tone: "warning" };
     }
     if ("draft" in option) {
       return { text: t("voice.voices.badge.notGenerated"), tone: "muted" };
@@ -252,14 +244,6 @@
               >
                 <XIcon class="h-3.5 w-3.5" />
               </button>
-            {:else if "state" in option}
-              <FinetunedActions
-                variant="manage"
-                onfeedback={(feedback) => {
-                  if (feedback.error !== undefined) error = feedback.error;
-                  message = feedback.message ?? null;
-                }}
-              />
             {:else if "provider" in option}
               <button
                 type="button"
@@ -285,10 +269,6 @@
       {/each}
     </div>
 
-    {#if message}
-      <p class="text-xs text-emerald-500">{message}</p>
-    {/if}
-
     <div class="flex flex-wrap gap-2">
       <button
         type="button"
@@ -310,15 +290,6 @@
         <PlusIcon class="h-4 w-4" />
         {t("voice.voices.addHttp")}
       </button>
-      {#if status?.fineTunedVoice.kind === "notConfigured"}
-        <FinetunedActions
-          variant="import"
-          onfeedback={(feedback) => {
-            if (feedback.error !== undefined) error = feedback.error;
-            message = feedback.message ?? null;
-          }}
-        />
-      {/if}
     </div>
 
     {#if adding === "clone"}
@@ -374,36 +345,26 @@
     {/if}
   </section>
 
-  {#if model && model.kind !== "ready"}
-    <section
-      class="border-border/60 bg-card/60 space-y-3 rounded-xl border p-5"
-    >
-      <div class="space-y-1">
-        <h2 class="text-foreground text-base font-semibold">
-          {t("voice.model.title")}
-        </h2>
-        {#if model.kind === "corrupt"}
-          <p class="text-destructive text-xs">
-            {t("voice.voices.model.corrupt", { reason: model.reason })}
-            <button
-              type="button"
-              class="text-primary ml-1 hover:underline"
-              onclick={() => openVoiceTab("advanced")}
-            >
-              {t("voice.voices.model.openAdvanced")}
-            </button>
-          </p>
-        {:else}
-          <p class="text-muted-foreground text-xs">
-            {t("voice.voices.model.needed")}
-          </p>
-        {/if}
-      </div>
-      {#if model.kind !== "corrupt"}
-        <ModelInstallCard onerror={(text) => (error = text)} />
-      {/if}
-    </section>
-  {/if}
+  <section class="border-border/60 bg-card/60 space-y-3 rounded-xl border p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-foreground text-base font-semibold">
+        {t("voice.model.title")}
+      </h2>
+      <button
+        type="button"
+        class="text-primary text-xs hover:underline"
+        onclick={() => openVoiceTab("advanced")}
+      >
+        {t("voice.voices.model.openAdvanced")}
+      </button>
+    </div>
+    {#if !modelReady}
+      <p class="text-muted-foreground text-xs">
+        {t("voice.voices.model.needed")}
+      </p>
+    {/if}
+    <ModelInstallCard onerror={(text) => (error = text)} />
+  </section>
 
   <section class="border-border/60 bg-card/60 space-y-3 rounded-xl border p-5">
     <div>
