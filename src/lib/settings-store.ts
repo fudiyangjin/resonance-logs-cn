@@ -4212,11 +4212,6 @@ export const SETTINGS = {
   },
   // persisted app metadata (tracks which app version the user last saw)
   appVersion: new RuneStore("appVersion", { value: "" }, RUNE_STORE_OPTIONS),
-  packetCapture: new RuneStore(
-    "packetCapture",
-    { method: "Npcap", npcapDevice: "" },
-    RUNE_STORE_OPTIONS,
-  ),
   // Remembered history-detail choices (timeline selectors, buff section).
   // Global on purpose: kept out of `history.general`, which travels with
   // loadouts (see history-view-prefs.ts).

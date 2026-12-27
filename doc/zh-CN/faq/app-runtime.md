@@ -4,36 +4,21 @@
 
 ### 没有数据 / 抓不到包怎么办？
 
-按顺序逐项排查：
-
-1. 确认游戏正在运行，并且你已经打出伤害。
-2. 打开 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}**，检查抓包方式。
-3. 使用 **Npcap** 时：确认已安装 Npcap，并在 **{{ui:settings.network.device}}** 中选择真正承载游戏流量的网卡，不要选择虚拟网卡。
-4. 使用 **WinDivert** 时：确认以管理员权限运行应用，并检查防火墙或杀毒软件是否拦截（见下一条）。
-5. **完全退出**应用（托盘右键 **Quit**）后重新启动。更换抓包方式或网卡后必须重启才会生效。
-6. 关闭可能冲突的 VPN、代理或其他抓包工具后重试。
-7. 如果是游戏中途才打开应用，切换一次场景。
-
-仍然不行时，在 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.diagnostics}}** 中 **{{ui:settings.debug.createDiagnosticsBundle}}**，附在反馈中。
+1. 进入游戏，打一次伤害。中途启动应用时，可以切换一次场景。
+2. 打开 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}**，查看当前来源和失败原因。如果仍在探测网卡，请保持游戏连接，让应用识别游戏流量。
+3. 提示缺少 Npcap 时，安装或修复 [Npcap](https://npcap.com/)，然后点击 **{{ui:settings.network.retry}}**。
+4. 开关 UU 加速器、VPN 或切换网络后，已选定的网卡可能不再承载游戏流量。请在游戏联网后点击 **{{ui:settings.network.retry}}**。固定网卡时，先选择 **{{ui:settings.network.autoDevice}}**，或点击 **{{ui:settings.network.refresh}}** 后指定新网卡。游戏流量也可能经过虚拟网卡。
+5. 如果始终无法识别游戏流量，可以暂时断开代理后再检测。仍然无数据时，在 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.diagnostics}}** 中 **{{ui:settings.debug.createDiagnosticsBundle}}**，附在反馈中。
 
 ### 选 WinDivert 还是 Npcap？
 
-| 方式 | 说明 |
-| --- | --- |
-| **WinDivert** | 内置驱动，不需要额外安装；需要管理员权限，可能被杀毒软件误报 |
-| **Npcap** | 需要单独安装 [Npcap](https://npcap.com/)，并选择正确的网卡 |
-
-建议先用 WinDivert；被安全软件拦截或者需要指定网卡时，改用 Npcap。完整步骤见 [快速入门](../getting-started/README.md#3-设置抓包方式)。
+建议使用 **{{ui:settings.network.auto}}**。应用首先尝试 WinDivert，无法使用时尝试已安装的 Npcap。手动选择 WinDivert 或 Npcap 会限定驱动。切换方式和网卡都无需重启，失败时原设置保持不变。详见 [快速入门](../getting-started/README.md#3-设置抓包方式)。
 
 ### WinDivert 被防火墙或杀毒软件拦截怎么办？
 
-WinDivert 会加载网络驱动，部分安全软件会将其当作风险行为，表现为启动后一直没有数据。
+请查看网络页的具体原因。权限不足、文件缺失和系统拦截都可能导致 WinDivert 无法启动。可以核对管理员权限和安全软件的隔离记录。
 
-1. 在 Windows 防火墙中允许应用通过，或临时关闭防火墙，确认是否是拦截导致。
-2. 检查杀毒软件的隔离区，确认 `WinDivert.dll`、`WinDivert64.sys` 或应用安装目录没有被隔离。
-3. 使用火绒时，进入 **防护中心 → 病毒防护 → 信任区**，把应用安装目录加入信任；隔离区中已有 WinDivert 文件时，先恢复再加入信任。
-4. 完全退出应用后重新启动。
-5. 仍然反复被隔离的话，改用 Npcap。
+如果自动模式已通过 Npcap 收到游戏数据，无需额外操作。也可以安装 [Npcap](https://npcap.com/) 后直接选择 Npcap，使用自动选卡。
 
 ![WinDivert 被火绒拦截](../../shared/img/faq/faq_1.png)
 

@@ -31,7 +31,6 @@ use tauri_specta::{Builder, collect_commands};
 mod database;
 mod hud_layout;
 mod hud_window;
-use serde_json::json;
 
 /// The label for the live window.
 pub const WINDOW_LIVE_LABEL: &str = "live";
@@ -108,7 +107,9 @@ fn api_builder() -> Builder<tauri::Wry> {
         database::commands::update_encounter_note,
         database::commands::get_history_retention_limit,
         database::commands::save_history_retention_limit,
-        packet_settings_commands::save_packet_capture_settings,
+        packets::capture_manager::get_capture_status,
+        packets::capture_manager::apply_capture_settings,
+        packets::capture_manager::retry_capture,
         settings_backup_commands::backup_settings_stores,
         settings_backup_commands::backup_failed_monitoring_stores,
         settings_backup_commands::commit_hud_migration,
@@ -117,7 +118,6 @@ fn api_builder() -> Builder<tauri::Wry> {
         buff_icons::commands::import_buff_icon,
         buff_icons::commands::delete_buff_icon,
         packets::npcap::get_network_devices,
-        packets::npcap::check_npcap_status,
         debug_commands::open_log_dir,
         debug_commands::create_diagnostics_bundle,
         debug_commands::frontend_log,
@@ -221,6 +221,7 @@ pub fn run() {
 
     let tauri_builder = tauri::Builder::default()
         .manage(live_runtime)
+        .manage(packets::capture_manager::CaptureService::default())
         .manage(publication_cache.clone())
         .manage(history_writer.clone())
         .manage(database::history_query::burst::BurstReviewCache::default())
@@ -410,49 +411,6 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init()) // used to show save/open dialogs
         .plugin(tauri_plugin_svelte::init()); // used for settings file
     build_and_run(tauri_builder);
-}
-
-mod packet_settings_commands {
-    use super::*;
-
-    #[tauri::command]
-    #[specta::specta]
-    pub fn save_packet_capture_settings(
-        method: String,
-        npcap_device: String,
-        app_handle: tauri::AppHandle,
-    ) -> Result<(), String> {
-        let app_data_dirs = [
-            app_handle.path().app_data_dir(),
-            app_handle.path().app_local_data_dir(),
-        ];
-        let mut last_err = None;
-
-        for dir in app_data_dirs.into_iter().flatten() {
-            let target_dir = dir.join("stores");
-            if let Err(e) = std::fs::create_dir_all(&target_dir) {
-                last_err = Some(format!("create_dir_all {}: {}", target_dir.display(), e));
-                continue;
-            }
-            let path = target_dir.join("packetCapture.json");
-            let payload = json!({
-                "method": method,
-                "npcapDevice": npcap_device,
-            });
-            match std::fs::write(
-                &path,
-                serde_json::to_vec_pretty(&payload).map_err(|e| e.to_string())?,
-            ) {
-                Ok(_) => {
-                    info!("Saved packet capture config to {}", path.display());
-                    return Ok(());
-                }
-                Err(e) => last_err = Some(format!("write {}: {}", path.display(), e)),
-            }
-        }
-
-        Err(last_err.unwrap_or_else(|| "Failed to save packet capture config".to_string()))
-    }
 }
 
 mod settings_backup_commands {

@@ -21,19 +21,17 @@
 
 ## 3. 设置抓包方式
 
-应用通过读取游戏网络数据来统计战斗，需要先选好抓包方式。打开 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}**，二选一：
+首次使用保持 **{{ui:settings.network.auto}}** 即可。进入游戏后，打开 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}** 查看抓包状态和实际使用的驱动、网卡。
 
-| 方式 | 准备工作 | 适合情况 |
-| --- | --- | --- |
-| **WinDivert**（推荐先试） | 无需额外安装，以管理员权限运行应用 | 大多数用户 |
-| **Npcap** | 安装 [Npcap](https://npcap.com/)，并在 **网络设备** 中选择网卡 | WinDivert 被安全软件拦截，或需要指定网卡 |
+| 方式                                     | 工作方式                                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **{{ui:settings.network.auto}}**（默认） | 先使用 WinDivert。打开或读取失败时尝试 Npcap。如果游戏已连接，但约 30 秒仍收不到游戏数据，应用会在后台用 Npcap 验证网卡，确认有游戏流量后再切换。 |
+| **WinDivert**                            | 仅使用内置驱动，需要管理员权限。                                                                                                                  |
+| **Npcap**                                | 请先安装 [Npcap](https://npcap.com/)。默认根据游戏流量选卡，也可在 **{{ui:settings.network.device}}** 中固定一张网卡。                            |
 
-使用 Npcap 时，请选择真正承载游戏流量的以太网或 Wi-Fi 网卡，不要选 Loopback、VirtualBox、VMware 等虚拟网卡；如果开了加速器或 VPN，先确认游戏流量实际经过哪块网卡。
+还没进入游戏时，等待连接属于正常现象。若页面提示缺少 Npcap，安装后点击 **{{ui:settings.network.retry}}** 即可。更换方式或网卡无需重启应用，切换失败会保留原设置。
 
-> [!WARNING]
-> 更换抓包方式或网卡后，必须**完全退出并重新启动**应用才会生效。点击主窗口关闭按钮默认只是隐藏到系统托盘，请在右下角托盘图标上右键选择 **Quit** 后再重新打开。
-
-![应用设置 → 网络 页面](../../shared/img/start/start_3.zh-CN.png)
+如果开关 UU 加速器或切换网络后数据中断，请点击 **{{ui:settings.network.retry}}**。使用固定网卡时，先改为 **{{ui:settings.network.autoDevice}}**。
 
 ## 4. 验证第一条战斗数据
 

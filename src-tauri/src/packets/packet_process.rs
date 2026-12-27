@@ -1,9 +1,11 @@
+use crate::live::protocol::decoder::ProtocolDecoder;
 use crate::live::runtime::events::{
     CaptureEnvelope, PacketDirection, PacketKey, monotonic_now_ns, wall_now_ms,
 };
 use crate::packets::game_connections::GameProcess;
 use crate::packets::opcodes::{CaptureEvent, FragmentType};
 use crate::packets::parser;
+use crate::packets::probe::is_game_message;
 use bytes::Bytes;
 use log::debug;
 use std::sync::Arc;
@@ -36,12 +38,25 @@ pub(crate) const CAPTURE_PIPELINE_FENCE: usize = 1 << (usize::BITS - 1);
 /// decode queue. A single emitter is owned by the capture thread, so sequence
 /// allocation does not require atomics and exactly matches enqueue order.
 pub struct CaptureEmitter {
-    sender: mpsc::Sender<CaptureEnvelope>,
-    cancellation: CancellationToken,
-    outstanding: Arc<AtomicUsize>,
+    pub(super) source_id: u64,
+    target: CaptureTarget,
     next_sequence: u64,
     /// Total time spent waiting on a command fence or a full decode queue.
     blocked: Duration,
+}
+
+enum CaptureTarget {
+    Live {
+        sender: mpsc::Sender<CaptureEnvelope>,
+        cancellation: CancellationToken,
+        outstanding: Arc<AtomicUsize>,
+    },
+    /// A candidate uses the same frame parser but never enters the live queue,
+    /// touches its command fence, or changes its decoder's snapshot baselines.
+    Probe {
+        decoder: Box<ProtocolDecoder>,
+        matched: bool,
+    },
 }
 
 impl CaptureEmitter {
@@ -51,16 +66,45 @@ impl CaptureEmitter {
         outstanding: Arc<AtomicUsize>,
     ) -> Self {
         Self {
-            sender,
-            cancellation,
-            outstanding,
+            source_id: 0,
+            target: CaptureTarget::Live {
+                sender,
+                cancellation,
+                outstanding,
+            },
             next_sequence: 1,
             blocked: Duration::ZERO,
         }
     }
 
+    pub(super) fn probe() -> Self {
+        Self {
+            source_id: 0,
+            target: CaptureTarget::Probe {
+                decoder: Box::default(),
+                matched: false,
+            },
+            next_sequence: 1,
+            blocked: Duration::ZERO,
+        }
+    }
+
+    pub(super) fn take_match(&mut self) -> bool {
+        match &mut self.target {
+            CaptureTarget::Probe { matched, .. } => std::mem::take(matched),
+            CaptureTarget::Live { .. } => false,
+        }
+    }
+
     pub fn is_stopped(&self) -> bool {
-        self.cancellation.is_cancelled() || self.sender.is_closed()
+        match &self.target {
+            CaptureTarget::Live {
+                cancellation,
+                sender,
+                ..
+            } => cancellation.is_cancelled() || sender.is_closed(),
+            CaptureTarget::Probe { matched, .. } => *matched,
+        }
     }
 
     /// Total time emits have waited on downstream so far. The caller cannot
@@ -212,7 +256,13 @@ impl CaptureEmitter {
         payload: Bytes,
         waiting_since: &mut Option<Instant>,
     ) -> bool {
-        if !reserve_outstanding(&self.outstanding, &self.cancellation, waiting_since) {
+        if let CaptureTarget::Live {
+            outstanding,
+            cancellation,
+            ..
+        } = &self.target
+            && !reserve_outstanding(outstanding, cancellation, waiting_since)
+        {
             return false;
         }
         let sequence = self.next_sequence;
@@ -220,6 +270,7 @@ impl CaptureEmitter {
         let captured_mono_ns = monotonic_now_ns();
         let captured_wall_ms = wall_now_ms();
         let mut envelope = CaptureEnvelope {
+            source_id: self.source_id,
             capture_sequence: sequence,
             stream_id,
             stream_epoch,
@@ -230,12 +281,24 @@ impl CaptureEmitter {
             payload,
         };
 
+        let (sender, cancellation, outstanding) = match &mut self.target {
+            CaptureTarget::Live {
+                sender,
+                cancellation,
+                outstanding,
+            } => (sender, cancellation, outstanding),
+            CaptureTarget::Probe { decoder, matched } => {
+                *matched |= is_game_message(key, &decoder.decode(envelope));
+                return !*matched;
+            }
+        };
+
         loop {
-            if self.cancellation.is_cancelled() {
-                self.outstanding.fetch_sub(1, Ordering::Release);
+            if cancellation.is_cancelled() {
+                outstanding.fetch_sub(1, Ordering::Release);
                 return false;
             }
-            match self.sender.try_send(envelope) {
+            match sender.try_send(envelope) {
                 Ok(()) => return true,
                 Err(mpsc::error::TrySendError::Full(returned)) => {
                     envelope = returned;
@@ -243,7 +306,7 @@ impl CaptureEmitter {
                     std::thread::sleep(BACKPRESSURE_POLL_INTERVAL);
                 }
                 Err(mpsc::error::TrySendError::Closed(_)) => {
-                    self.outstanding.fetch_sub(1, Ordering::Release);
+                    outstanding.fetch_sub(1, Ordering::Release);
                     return false;
                 }
             }

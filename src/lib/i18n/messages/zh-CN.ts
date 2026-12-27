@@ -1017,15 +1017,53 @@ export const zhCNMessages = {
   "settings.network.packetCapture": "抓包",
   "settings.network.method": "捕获方式",
   "settings.network.methodDescription":
-    "选择用于捕获网络数据包的方法（需要重启应用）。",
-  "settings.network.npcapMissing.prefix": "未检测到 Npcap。请从 ",
-  "settings.network.npcapMissing.suffix": " 安装 Npcap 以使用该功能。",
+    "自动模式先用 WinDivert，无法使用时再试 Npcap。切换无需重启，成功后才保存。",
+  "settings.network.auto": "自动",
   "settings.network.device": "网络设备",
-  "settings.network.deviceDescription": "选择用于捕获流量的网卡。",
-  "settings.network.deviceLoading": "正在加载设备...",
-  "settings.network.devicePlaceholder": "选择设备",
-  "settings.network.restartHint":
-    "更改捕获方式或网卡后需完全退出并重新启动应用，新设置才会生效。",
+  "settings.network.autoDevice": "自动选择网卡",
+  "settings.network.deviceDescription":
+    "根据游戏流量自动选卡，也可固定一张网卡。",
+  "settings.network.deviceLoading": "正在刷新…",
+  "settings.network.refresh": "刷新列表",
+  "settings.network.retry": "重新检测",
+  "settings.network.download": "前往 Npcap 官网下载",
+  "settings.network.phase.starting": "正在启动抓包…",
+  "settings.network.phase.waiting": "等待游戏连接或发送数据",
+  "settings.network.phase.probing": "正在根据游戏流量探测网卡…",
+  "settings.network.phase.receiving": "已就绪，正在接收游戏数据",
+  "settings.network.phase.unavailable": "抓包不可用",
+  "settings.network.active": "当前使用 {source}",
+  "settings.network.switching": "正在切换到 {source}…",
+  "settings.network.fallback": "{reason} 自动模式已尝试使用 Npcap。",
+  "settings.network.error.windivertMissing":
+    "缺少 WinDivert 文件，请检查安装目录和安全软件隔离记录。",
+  "settings.network.error.windivertDenied":
+    "WinDivert 权限不足，请检查管理员权限。",
+  "settings.network.error.windivertBlocked":
+    "系统阻止了 WinDivert 加载，请查看安全软件记录。",
+  "settings.network.error.windivertFailed":
+    "WinDivert 抓包失败，请重试或改用 Npcap。",
+  "settings.network.error.windivertSilent":
+    "游戏已连接，但 WinDivert 未收到游戏数据。",
+  "settings.network.error.npcapMissing":
+    "无法加载 Npcap，请安装或修复后重新检测。",
+  "settings.network.error.npcapEnumeration":
+    "无法读取网卡列表，请检查 Npcap 安装并刷新列表。",
+  "settings.network.error.noDevices":
+    "没有可用网卡，请检查网络连接并重新检测。",
+  "settings.network.error.deviceUnavailable":
+    "所选网卡不可用，请刷新列表或改为自动选卡。",
+  "settings.network.error.npcapFailed":
+    "Npcap 抓包失败，请检查驱动和网卡后重试。",
+  "settings.network.error.saveFailed":
+    "无法保存抓包设置，已保留原配置。请检查磁盘空间和写入权限。",
+  "settings.network.error.configInvalid":
+    "抓包设置无效，请重新选择捕获方式和网卡。",
+  "settings.network.error.serviceUnavailable":
+    "暂时无法连接抓包服务，请稍后重新检测。",
+  "settings.network.error.noGameData":
+    "未收到可识别的游戏数据，请进入游戏后重新检测。",
+  "settings.network.error.unknown": "抓包操作失败，请重新检测或查看诊断日志。",
   "settings.shortcuts.clearHint": "右键可清除快捷键",
   "settings.shortcuts.pressKey": "请按键",
   "settings.shortcuts.unbound": "未绑定",

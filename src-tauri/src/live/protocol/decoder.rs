@@ -2549,6 +2549,7 @@ mod tests {
 
     fn notify<M: Message>(sequence: u64, opcode: Pkt, message: &M) -> CaptureEnvelope {
         CaptureEnvelope {
+            source_id: 0,
             capture_sequence: sequence,
             stream_id: 7,
             stream_epoch: 2,
@@ -2566,6 +2567,7 @@ mod tests {
 
     fn world_call<M: Message>(sequence: u64, method_id: u32, message: &M) -> CaptureEnvelope {
         CaptureEnvelope {
+            source_id: 0,
             capture_sequence: sequence,
             stream_id: 7,
             stream_epoch: 2,
@@ -2588,6 +2590,7 @@ mod tests {
         message: &M,
     ) -> CaptureEnvelope {
         CaptureEnvelope {
+            source_id: 0,
             capture_sequence: sequence,
             stream_id: 7,
             stream_epoch: 2,
@@ -3266,6 +3269,7 @@ mod tests {
     #[test]
     fn team_notices_are_reported_without_decoder_side_team_state() {
         let dissolve = CaptureEnvelope {
+            source_id: 0,
             capture_sequence: 1,
             stream_id: 7,
             stream_epoch: 2,

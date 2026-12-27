@@ -1,8 +1,8 @@
 //! Lifecycle owner for the single live-domain pipeline.
 
 use std::future::pending;
-use std::path::Path;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use log::{debug, error, info, warn};
@@ -21,7 +21,6 @@ use crate::live::runtime_handle::{RuntimeCommand, RuntimeRequest};
 use crate::live::team_link::LiveEnds;
 use crate::live::voice_runtime_config::load_voice_runtime_snapshot;
 use crate::packets;
-use crate::packets::packet_capture::CaptureMethod;
 use crate::packets::packet_process::CAPTURE_PIPELINE_FENCE;
 use crate::voice::models::VoiceRuntimeSnapshot;
 
@@ -66,17 +65,23 @@ pub async fn start(
         Ok(core) => core,
         Err(error) => {
             error!(target: "app::live", "live_core_start_failed error={error}");
+            app.state::<packets::capture_manager::CaptureService>()
+                .stop(&app);
             let _ = history_writer.shutdown();
             let _ = history_join.join();
             return;
         }
     };
 
-    let capture = packets::packet_capture::start_capture(get_capture_method(&app));
+    let confirmed_source = Arc::new(AtomicU64::new(0));
+    let capture = packets::packet_capture::start_capture(&app, confirmed_source.clone());
     let (capture_receiver, capture_worker, outstanding) = capture.into_parts();
     let (batch_sender, mut batches) = mpsc::channel(DECODE_CHANNEL_CAPACITY);
-    let decoder_worker =
-        packets::decode_worker::spawn_decode_worker(capture_receiver, batch_sender);
+    let decoder_worker = packets::decode_worker::spawn_decode_worker(
+        capture_receiver,
+        batch_sender,
+        confirmed_source,
+    );
 
     let mut batches_open = true;
     let mut pending_command: Option<RuntimeCommand> = None;
@@ -322,146 +327,13 @@ fn record_failure(failure: &mut Option<String>, error: impl Into<String>) {
     }
 }
 
-fn get_capture_method(app: &AppHandle) -> CaptureMethod {
-    let filename_candidates = ["packetCapture.json", "packetCapture.bin", "packetCapture"];
-    let mut dir_candidates = Vec::new();
-    if let Ok(dir) = app.path().app_data_dir() {
-        dir_candidates.push(dir.join("stores"));
-        dir_candidates.push(dir);
-    }
-    if let Ok(dir) = app.path().app_local_data_dir() {
-        dir_candidates.push(dir.join("stores"));
-        dir_candidates.push(dir);
-    }
-
-    for dir in dir_candidates {
-        for file_name in filename_candidates {
-            let path = dir.join(file_name);
-            if let Some(method) = read_capture_method(&path) {
-                return method;
-            }
-        }
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                let is_candidate = path
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .is_some_and(|name| name.starts_with("packetCapture"));
-                if is_candidate && let Some(method) = read_capture_method(&path) {
-                    return method;
-                }
-            }
-        }
-    }
-
-    warn!(target: "app::capture", "packet capture config missing; using WinDivert");
-    CaptureMethod::WinDivert
-}
-
-fn read_capture_method(path: &Path) -> Option<CaptureMethod> {
-    if !path.exists() {
-        return None;
-    }
-    let file = match std::fs::File::open(path) {
-        Ok(file) => file,
-        Err(error) => {
-            warn!(target: "app::capture", "capture_config_open_failed path={} error={error}", path.display());
-            return None;
-        }
-    };
-    let json = match serde_json::from_reader::<_, serde_json::Value>(file) {
-        Ok(json) => json,
-        Err(error) => {
-            warn!(target: "app::capture", "capture_config_parse_failed path={} error={error}", path.display());
-            return None;
-        }
-    };
-    Some(capture_method_from_json(&json, path))
-}
-
-fn capture_method_from_json(json: &serde_json::Value, path: &Path) -> CaptureMethod {
-    let method = json.get("method").and_then(serde_json::Value::as_str);
-    let device = json
-        .get("npcapDevice")
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or_default();
-    let (capture_method, source) = resolve_capture_method(method, device);
-    info!(
-        target: "app::capture",
-        "capture_config_loaded path={} method={} device={} source={}",
-        path.display(),
-        method.unwrap_or("<missing>"),
-        device,
-        source
-    );
-    capture_method
-}
-
-fn resolve_capture_method(method: Option<&str>, device: &str) -> (CaptureMethod, &'static str) {
-    match method {
-        Some("WinDivert") => (CaptureMethod::WinDivert, "explicit"),
-        Some("Npcap") => (CaptureMethod::Npcap(device.to_string()), "explicit"),
-        Some(_) | None if device.trim().is_empty() => {
-            (CaptureMethod::WinDivert, "default_windivert")
-        }
-        Some(_) | None => (
-            CaptureMethod::Npcap(device.to_string()),
-            "legacy_npcap_device",
-        ),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::{
         claim_deadline_fence, close_capture_gate, decrement_outstanding, outstanding_count,
-        resolve_capture_method,
     };
-    use crate::packets::packet_capture::CaptureMethod;
     use crate::packets::packet_process::CAPTURE_PIPELINE_FENCE;
     use std::sync::atomic::{AtomicUsize, Ordering};
-
-    fn assert_npcap(method: Option<&str>, device: &str) {
-        match resolve_capture_method(method, device).0 {
-            CaptureMethod::Npcap(actual) => assert_eq!(actual, device),
-            CaptureMethod::WinDivert => panic!("expected Npcap"),
-        }
-    }
-
-    fn assert_windivert(method: Option<&str>, device: &str) {
-        match resolve_capture_method(method, device).0 {
-            CaptureMethod::WinDivert => {}
-            CaptureMethod::Npcap(actual) => panic!("expected WinDivert, got Npcap({actual})"),
-        }
-    }
-
-    #[test]
-    fn explicit_windivert_wins() {
-        assert_windivert(Some("WinDivert"), "npcap-device");
-    }
-
-    #[test]
-    fn explicit_npcap_wins() {
-        assert_npcap(Some("Npcap"), "npcap-device");
-    }
-
-    #[test]
-    fn legacy_npcap_device_selects_npcap() {
-        assert_npcap(None, "npcap-device");
-    }
-
-    #[test]
-    fn empty_or_missing_legacy_config_defaults_to_windivert() {
-        assert_windivert(None, "");
-        assert_windivert(None, "   ");
-    }
-
-    #[test]
-    fn unknown_method_falls_back_by_device_presence() {
-        assert_npcap(Some("Other"), "npcap-device");
-        assert_windivert(Some("Other"), "");
-    }
 
     #[test]
     fn deadline_fence_only_claims_an_empty_capture_pipeline() {

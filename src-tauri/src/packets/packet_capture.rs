@@ -10,18 +10,22 @@
 //! them out, so downstream backpressure or command fences fill the channel
 //! (and then the enlarged driver queue) instead of stalling driver reads.
 
+use super::capture_config::{CaptureMode, CapturePreference};
+use super::capture_manager;
+use super::capture_source::{CaptureError, PacketSource, ReadWaker, SourceDrops};
+use super::game_connections::SharedGameConnections;
+use super::probe::GameProbe;
 use crate::live::runtime::events::CaptureEnvelope;
-use crate::packets::capture_source::{PacketSource, ReadWaker, SourceDrops};
 use crate::packets::flow_admission::{FlowAdmission, FlowControl, RawBatch};
 use crate::packets::npcap::NpcapSource;
 use crate::packets::packet_process::CaptureEmitter;
 use crate::packets::stream_processor::StreamProcessor;
 use crate::packets::windivert_source::WinDivertSource;
-use log::{error, info, warn};
+use log::{info, warn};
 use parking_lot::Mutex;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::{self, Receiver, SyncSender};
+use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::mpsc::{self, Receiver, Sender, SyncSender, TrySendError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
@@ -30,21 +34,11 @@ const CAPTURE_CHANNEL_CAP: usize = 4096;
 /// Batches in flight between the capture and stream threads.
 const RAW_CHANNEL_BATCHES: usize = 256;
 const STATS_INTERVAL: Duration = Duration::from_secs(60);
-/// Warn when a game process holds connections but nothing was captured.
-const GAME_SILENCE_WARN_AFTER: Duration = Duration::from_secs(30);
-
-#[derive(Clone, Debug)]
-pub enum CaptureMethod {
-    WinDivert,
-    Npcap(String),
-}
-
 /// Waker of the source the capture thread is currently reading, if any.
 type WakerSlot = Arc<Mutex<Option<ReadWaker>>>;
 
 pub struct CaptureWorkerHandle {
     cancellation: CancellationToken,
-    read_waker: WakerSlot,
     capture: Option<JoinHandle<()>>,
     stream: Option<JoinHandle<()>>,
 }
@@ -60,9 +54,6 @@ impl CaptureWorkerHandle {
     /// for the next packet.
     fn stop(&self) {
         self.cancellation.cancel();
-        if let Some(wake) = self.read_waker.lock().as_ref() {
-            wake();
-        }
     }
 
     /// Cancels capture and waits for both threads. The stream thread exits
@@ -93,7 +84,7 @@ impl CaptureRuntime {
     }
 }
 
-pub fn start_capture(method: CaptureMethod) -> CaptureRuntime {
+pub fn start_capture(app: &tauri::AppHandle, confirmed: Arc<AtomicU64>) -> CaptureRuntime {
     let (packet_sender, packet_receiver) =
         tokio::sync::mpsc::channel::<CaptureEnvelope>(CAPTURE_CHANNEL_CAP);
     let outstanding = Arc::new(AtomicUsize::new(0));
@@ -101,20 +92,6 @@ pub fn start_capture(method: CaptureMethod) -> CaptureRuntime {
     let (raw_sender, raw_receiver) = mpsc::sync_channel::<RawBatch>(RAW_CHANNEL_BATCHES);
     let (control_sender, control_receiver) = mpsc::channel::<FlowControl>();
     let backlog = Arc::new(AtomicUsize::new(0));
-    let read_waker: WakerSlot = Arc::new(Mutex::new(None));
-
-    match &method {
-        CaptureMethod::WinDivert => {
-            info!(target: "app::capture", "capture_start method=WinDivert");
-        }
-        CaptureMethod::Npcap(device) => {
-            if device.trim().is_empty() {
-                error!(target: "app::capture", "capture_start_failed method=Npcap err=empty_device");
-            }
-            info!(target: "app::capture", "capture_start method=Npcap device={device}");
-        }
-    }
-
     let emitter = CaptureEmitter::new(
         packet_sender,
         cancellation.clone(),
@@ -129,48 +106,23 @@ pub fn start_capture(method: CaptureMethod) -> CaptureRuntime {
         .expect("failed to spawn packet stream thread");
 
     let thread_cancellation = cancellation.clone();
-    let thread_waker = Arc::clone(&read_waker);
+    let app = app.clone();
+    let channel = CaptureChannel {
+        raw: raw_sender,
+        control: Arc::new(Mutex::new(control_receiver)),
+        backlog,
+        game_pid: Arc::default(),
+        connections: SharedGameConnections::default(),
+    };
     let capture = std::thread::Builder::new()
-        .name("packet-capture".to_string())
-        .spawn(move || {
-            let capture_span = tracing::info_span!(
-                target: "app::capture",
-                "capture_thread",
-                method = ?method
-            );
-            let _capture_guard = capture_span.enter();
-            let mut channel = CaptureChannel {
-                raw: raw_sender,
-                control: control_receiver,
-                backlog,
-                read_waker: thread_waker,
-            };
-            let mut admission = FlowAdmission::new();
-            let mut stats = CaptureStats::new();
-
-            while !thread_cancellation.is_cancelled() {
-                let exit = read_packets(
-                    &method,
-                    &mut admission,
-                    &mut channel,
-                    &mut stats,
-                    &thread_cancellation,
-                );
-                if exit != ReadExit::SourceFailed || thread_cancellation.is_cancelled() {
-                    break;
-                }
-                warn!("Packet capture exited unexpectedly. Restarting in 1s...");
-                wait_with_cancellation(&thread_cancellation, Duration::from_secs(1));
-            }
-            info!(target: "app::capture", "capture thread exiting");
-        })
-        .expect("failed to spawn packet capture thread");
+        .name("capture-manager".to_string())
+        .spawn(move || capture_manager::run(app, channel, confirmed, thread_cancellation))
+        .expect("failed to spawn capture manager");
 
     CaptureRuntime {
         receiver: packet_receiver,
         worker: CaptureWorkerHandle {
             cancellation,
-            read_waker,
             capture: Some(capture),
             stream: Some(stream),
         },
@@ -178,12 +130,14 @@ pub fn start_capture(method: CaptureMethod) -> CaptureRuntime {
     }
 }
 
-struct CaptureChannel {
+#[derive(Clone)]
+pub(super) struct CaptureChannel {
     raw: SyncSender<RawBatch>,
-    control: Receiver<FlowControl>,
+    control: Arc<Mutex<Receiver<FlowControl>>>,
+    game_pid: Arc<AtomicU32>,
+    connections: SharedGameConnections,
     /// Batches sent to the stream thread and not yet received.
     backlog: Arc<AtomicUsize>,
-    read_waker: WakerSlot,
 }
 
 /// Publishes the open source's waker for the worker handle and withdraws it
@@ -203,111 +157,6 @@ impl Drop for WakerRegistration<'_> {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ReadExit {
-    Cancelled,
-    StreamClosed,
-    SourceFailed,
-}
-
-fn open_source(method: &CaptureMethod) -> Option<Box<dyn PacketSource>> {
-    let opened: Result<Box<dyn PacketSource>, _> = match method {
-        CaptureMethod::WinDivert => {
-            WinDivertSource::open().map(|source| Box::new(source) as Box<dyn PacketSource>)
-        }
-        CaptureMethod::Npcap(device) => {
-            NpcapSource::open(device).map(|source| Box::new(source) as Box<dyn PacketSource>)
-        }
-    };
-    match opened {
-        Ok(source) => Some(source),
-        Err(error) => {
-            error!(
-                target: "app::capture",
-                "capture_source_init_failed method={method:?} err={error} source={:?}",
-                std::error::Error::source(&error)
-            );
-            None
-        }
-    }
-}
-
-fn read_packets(
-    method: &CaptureMethod,
-    admission: &mut FlowAdmission,
-    channel: &mut CaptureChannel,
-    stats: &mut CaptureStats,
-    cancellation: &CancellationToken,
-) -> ReadExit {
-    let read_span =
-        tracing::info_span!(target: "app::capture", "capture_read_loop", method = ?method);
-    let _read_guard = read_span.enter();
-
-    let Some(mut source) = open_source(method) else {
-        return ReadExit::SourceFailed;
-    };
-    // A new handle counts drops from zero; diff against it, not the old one.
-    stats.last_drops = None;
-    let _registration = WakerRegistration::new(&channel.read_waker, source.read_waker());
-    // `stop` may have run before the waker was published; it cancels first,
-    // so checking after publishing cannot miss it.
-    if cancellation.is_cancelled() {
-        return ReadExit::Cancelled;
-    }
-    let mut batch: RawBatch = Vec::new();
-
-    loop {
-        for control in channel.control.try_iter() {
-            admission.apply(control);
-        }
-
-        let result = source.pump(&mut |packet| {
-            stats.packets += 1;
-            if let Some(segment) = admission.admit(&packet) {
-                batch.push(segment);
-            }
-        });
-        match result {
-            Ok(0) => {
-                // Source timeout with no packets; yield briefly to avoid a hot spin.
-                std::thread::sleep(Duration::from_millis(1));
-            }
-            Ok(_) => stats.reads += 1,
-            Err(_) if cancellation.is_cancelled() => return ReadExit::Cancelled,
-            Err(error) => {
-                error!(
-                    target: "app::capture",
-                    "capture_error err={error} source={:?}",
-                    std::error::Error::source(&error)
-                );
-                return ReadExit::SourceFailed;
-            }
-        }
-
-        if !batch.is_empty() {
-            let segments = batch.len();
-            let full = std::mem::replace(&mut batch, Vec::with_capacity(segments));
-            let depth = channel.backlog.fetch_add(1, Ordering::Relaxed) + 1;
-            let send_started = Instant::now();
-            if channel.raw.send(full).is_err() {
-                return ReadExit::StreamClosed;
-            }
-            stats.record_forward(segments, depth, send_started.elapsed());
-        }
-
-        let now = Instant::now();
-        admission.maintain(now);
-        stats.check_game_silence(now, admission);
-        if stats.due(now) {
-            stats.log(source.drops(), admission.ignored_flows());
-        }
-
-        if cancellation.is_cancelled() {
-            return ReadExit::Cancelled;
-        }
-    }
-}
-
 struct CaptureStats {
     since: Instant,
     packets: u64,
@@ -316,9 +165,6 @@ struct CaptureStats {
     max_backlog: usize,
     send_blocked: Duration,
     last_drops: Option<SourceDrops>,
-    last_forward: Instant,
-    silence_checked_at: Instant,
-    silence_warned: bool,
 }
 
 impl CaptureStats {
@@ -332,9 +178,6 @@ impl CaptureStats {
             max_backlog: 0,
             send_blocked: Duration::ZERO,
             last_drops: None,
-            last_forward: now,
-            silence_checked_at: now,
-            silence_warned: false,
         }
     }
 
@@ -342,31 +185,6 @@ impl CaptureStats {
         self.forwarded_segments += segments as u64;
         self.max_backlog = self.max_backlog.max(backlog);
         self.send_blocked += blocked;
-        self.last_forward = Instant::now();
-        self.silence_warned = false;
-    }
-
-    /// Warns once per silence when a game process has TCP connections but
-    /// none of its packets reach the capture (wrong Npcap adapter, or a proxy
-    /// that moved the game's traffic somewhere the driver cannot see).
-    fn check_game_silence(&mut self, now: Instant, admission: &mut FlowAdmission) {
-        if self.silence_warned
-            || now.saturating_duration_since(self.last_forward) < GAME_SILENCE_WARN_AFTER
-            || now.saturating_duration_since(self.silence_checked_at) < GAME_SILENCE_WARN_AFTER
-        {
-            return;
-        }
-        self.silence_checked_at = now;
-        if admission.game_connections_present() {
-            self.silence_warned = true;
-            warn!(
-                target: "app::capture",
-                "game_traffic_missing: the game holds TCP connections but no game packets were captured for {}s; \
-                with Npcap select the adapter that carries game traffic (the TUN/VPN adapter when a proxy is on); \
-                proxies that redirect the game to 127.0.0.1 cannot be captured",
-                GAME_SILENCE_WARN_AFTER.as_secs()
-            );
-        }
     }
 
     fn due(&self, now: Instant) -> bool {
@@ -405,21 +223,241 @@ impl CaptureStats {
         *self = Self {
             since: now,
             last_drops: drops.or(self.last_drops),
-            last_forward: self.last_forward,
-            silence_checked_at: self.silence_checked_at,
-            silence_warned: self.silence_warned,
             ..Self::new()
         };
     }
 }
 
-fn wait_with_cancellation(cancellation: &CancellationToken, duration: Duration) {
-    let deadline = Instant::now() + duration;
-    while !cancellation.is_cancelled() && Instant::now() < deadline {
-        std::thread::sleep(
-            deadline
-                .saturating_duration_since(Instant::now())
-                .min(Duration::from_millis(25)),
-        );
+/// Only the manager can promote a reader. A candidate never holds a sender
+/// to the protocol decoder and cannot advance the live sequence or fences.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum ReaderEvent {
+    Opened(u64),
+    Verified(u64),
+    Failed(u64, &'static str),
+}
+
+pub(super) struct Reader {
+    pub id: u64,
+    pub method: CapturePreference,
+    cancel: CancellationToken,
+    wake: WakerSlot,
+    promote: Option<Sender<()>>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Reader {
+    pub fn activate(&mut self) {
+        if let Some(tx) = self.promote.take() {
+            let _ = tx.send(());
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.cancel.cancel();
+        if let Some(wake) = self.wake.lock().take() {
+            wake();
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn mock(id: u64, method: CapturePreference) -> Self {
+        Self {
+            id,
+            method,
+            cancel: CancellationToken::new(),
+            wake: Arc::default(),
+            promote: None,
+            thread: None,
+        }
     }
 }
+
+impl Drop for Reader {
+    fn drop(&mut self) {
+        self.cancel();
+        // A direct source or a verified probe may be waiting to be promoted.
+        self.promote.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn driver_error(error: &CaptureError) -> &'static str {
+    match error {
+        CaptureError::WinDivertOpen(e) | CaptureError::WinDivertRecv(e) => match e.raw_os_error() {
+            Some(2 | 3 | 126) => "windivertMissing",
+            Some(5) => "windivertDenied",
+            Some(577 | 1275 | 225 | 226) => "windivertBlocked",
+            _ => "windivertFailed",
+        },
+        CaptureError::InvalidFilter(_) => "windivertFailed",
+        CaptureError::Npcap(_) => "npcapFailed",
+    }
+}
+
+fn open_source(
+    method: &CapturePreference,
+    probe: bool,
+) -> Result<Box<dyn PacketSource>, CaptureError> {
+    match method.mode {
+        CaptureMode::WinDivert => Ok(Box::new(WinDivertSource::open()?)),
+        CaptureMode::Npcap => {
+            let name = method.device.as_deref().expect("resolved adapter");
+            let source = if probe {
+                NpcapSource::open_probe(name)?
+            } else {
+                NpcapSource::open(name)?
+            };
+            Ok(Box::new(source))
+        }
+        CaptureMode::Auto => unreachable!("auto is a policy, not a driver"),
+    }
+}
+
+struct ReadSession {
+    id: u64,
+    events: Sender<ReaderEvent>,
+    promote: Receiver<()>,
+    cancel: CancellationToken,
+    wake: WakerSlot,
+    output: CaptureChannel,
+}
+
+impl CaptureChannel {
+    pub fn open(
+        &self,
+        id: u64,
+        method: CapturePreference,
+        probe: bool,
+        events: Sender<ReaderEvent>,
+    ) -> Result<Reader, &'static str> {
+        let (tx, rx) = mpsc::channel();
+        let mut reader = Reader {
+            id,
+            method: method.clone(),
+            cancel: CancellationToken::new(),
+            wake: Arc::default(),
+            promote: Some(tx),
+            thread: None,
+        };
+        let session = ReadSession {
+            id,
+            events,
+            promote: rx,
+            cancel: reader.cancel.clone(),
+            wake: reader.wake.clone(),
+            output: self.clone(),
+        };
+        reader.thread = Some(std::thread::Builder::new()
+            .name(format!("packet-source-{id}"))
+            .spawn(move || {
+                let result = open_source(&method, probe).and_then(|source| session.read(source, probe));
+                if let Err(e) = result && !session.cancel.is_cancelled() {
+                    warn!(target:"app::capture","source_failed id={id} method={method:?} error={e:?}");
+                    let _ = session.events.send(ReaderEvent::Failed(id, driver_error(&e)));
+                }
+            }).map_err(|_| "serviceUnavailable")?);
+        Ok(reader)
+    }
+}
+
+impl ReadSession {
+    fn read(&self, mut source: Box<dyn PacketSource>, probing: bool) -> Result<(), CaptureError> {
+        let _registration = WakerRegistration::new(&self.wake, source.read_waker());
+        if self.cancel.is_cancelled() || self.events.send(ReaderEvent::Opened(self.id)).is_err() {
+            return Ok(());
+        }
+        let mut probe = probing.then(GameProbe::new);
+        if !probing && self.promote.recv().is_err() {
+            return Ok(());
+        }
+        let pid = self.output.game_pid.load(Ordering::Acquire);
+        let mut admission =
+            FlowAdmission::with_shared((pid != 0).then_some(pid), self.output.connections.clone());
+        let mut stats = CaptureStats::new();
+        let mut batch = RawBatch::new();
+        while !self.cancel.is_cancelled() {
+            if probe.is_none() {
+                for control in self.output.control.lock().try_iter() {
+                    if control.source_id() == self.id {
+                        admission.apply(control);
+                    }
+                }
+            }
+            let count = source.pump(&mut |packet| {
+                stats.packets += 1;
+                if let Some(mut segment) = admission.admit(&packet) {
+                    segment.source_id = self.id;
+                    batch.push(segment);
+                }
+            })?;
+            stats.reads += u64::from(count > 0);
+            let now = Instant::now();
+            admission.maintain(now);
+            if stats.due(now) {
+                stats.log(source.drops(), admission.ignored_flows());
+            }
+            if batch.is_empty() {
+                continue;
+            }
+            if let Some(observer) = &mut probe {
+                let Some(index) = batch.iter().position(|segment| observer.observe(segment)) else {
+                    batch.clear();
+                    continue;
+                };
+                let active_pid = self.output.game_pid.load(Ordering::Acquire);
+                if active_pid != 0
+                    && active_pid != batch[index].game.pid
+                    && super::game_connections::process_alive(active_pid)
+                {
+                    // The live reader chose a client after this probe opened.
+                    admission = FlowAdmission::with_shared(
+                        Some(active_pid),
+                        self.output.connections.clone(),
+                    );
+                    probe = Some(GameProbe::new());
+                    batch.clear();
+                    continue;
+                }
+                if self.events.send(ReaderEvent::Verified(self.id)).is_err()
+                    || self.promote.recv().is_err()
+                {
+                    return Ok(());
+                }
+                // The winner keeps the same open handle. Replay up to and including
+                // the matching segment, then forward the rest of this pump once.
+                let mut replay = probe.take().unwrap().into_replay();
+                replay.extend(batch.drain(index + 1..));
+                batch = replay;
+            }
+            let size = batch.len();
+            let mut ready = std::mem::replace(&mut batch, Vec::with_capacity(size.min(256)));
+            self.output
+                .game_pid
+                .store(ready.last().unwrap().game.pid, Ordering::Release);
+            let started = Instant::now();
+            let depth = self.output.backlog.fetch_add(1, Ordering::Relaxed) + 1;
+            loop {
+                match self.output.raw.try_send(ready) {
+                    Ok(()) => break,
+                    Err(TrySendError::Full(returned)) if !self.cancel.is_cancelled() => {
+                        ready = returned;
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                    Err(_) => {
+                        self.output.backlog.fetch_sub(1, Ordering::Relaxed);
+                        return Ok(());
+                    }
+                }
+            }
+            stats.record_forward(size, depth, started.elapsed());
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+#[path = "packet_capture_tests.rs"]
+mod tests;

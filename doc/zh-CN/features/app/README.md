@@ -38,10 +38,11 @@
 
 ## 网络
 
-选择抓包方式：**WinDivert**（无需额外安装，推荐先试）或 **Npcap**（需安装 [Npcap](https://npcap.com/)，并在 **{{ui:settings.network.device}}** 中选择承载游戏流量的网卡）。详细说明见 [快速入门 · 设置抓包方式](../../getting-started/README.md#3-设置抓包方式)。
+**{{ui:settings.network.auto}}** 优先使用 WinDivert，必要时尝试已安装的 [Npcap](https://npcap.com/)。也可以指定只用 WinDivert 或 Npcap。选择 Npcap 后，可在 **{{ui:settings.network.device}}** 中自动选卡或固定网卡。
 
-> [!WARNING]
-> 更改捕获方式或网卡后，需要**完全退出**应用（托盘右键 **Quit**）并重新启动才会生效。
+选择后立即尝试切换。页面显示切换目标和当前实际来源，成功后才保存，失败时显示原因并保留原设置。**{{ui:settings.network.refresh}}** 只更新网卡列表。开关 UU 加速器或切换网络后，如果数据中断，请点击 **{{ui:settings.network.retry}}**，无需重启应用。
+
+从旧版升级时，原 WinDivert 设置改为自动模式。原 Npcap 设置改为自动选卡，应用会参考之前的网卡和当前游戏连接。如需固定网卡，请重新选择。详见 [快速入门 · 设置抓包方式](../../getting-started/README.md#3-设置抓包方式)。
 
 ## 快捷键
 

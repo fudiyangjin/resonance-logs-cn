@@ -96,6 +96,8 @@ pub struct PacketKey {
 /// decode queueing, so decoder backlog cannot move event-time deadlines.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaptureEnvelope {
+    /// Reader that supplied this frame. Only used for capture health feedback.
+    pub source_id: u64,
     pub capture_sequence: u64,
     pub stream_id: u64,
     pub stream_epoch: u64,

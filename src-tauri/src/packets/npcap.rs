@@ -8,6 +8,8 @@ use std::ptr;
 use std::sync::Arc;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+#[cfg(windows)]
+use windows::Win32::Foundation::HANDLE;
 
 // Type definitions for pcap functions
 type PcapFindAllDevs = unsafe extern "C" fn(*mut *mut PcapIf, *mut i8) -> i32;
@@ -26,6 +28,9 @@ type PcapCompile = unsafe extern "C" fn(*mut PcapT, *mut BpfProgram, *const i8, 
 type PcapSetFilter = unsafe extern "C" fn(*mut PcapT, *mut BpfProgram) -> i32;
 type PcapFreeCode = unsafe extern "C" fn(*mut BpfProgram);
 type PcapSetImmediateMode = unsafe extern "C" fn(*mut PcapT, i32) -> i32;
+type PcapSetNonBlock = unsafe extern "C" fn(*mut PcapT, i32, *mut i8) -> i32;
+#[cfg(windows)]
+type PcapGetEvent = unsafe extern "C" fn(*mut PcapT) -> HANDLE;
 type PcapHandler = unsafe extern "C" fn(*mut u8, *const PcapPkthdr, *const u8);
 type PcapDispatch = unsafe extern "C" fn(*mut PcapT, i32, PcapHandler, *mut u8) -> i32;
 type PcapStats = unsafe extern "C" fn(*mut PcapT, *mut PcapStat) -> i32;
@@ -36,6 +41,8 @@ const NPCAP_SNAPLEN: i32 = 65_536;
 const NPCAP_PROMISC: i32 = 0;
 const NPCAP_TIMEOUT_MS: i32 = 1_000;
 const NPCAP_BUFFER_SIZE: i32 = 64 * 1024 * 1024;
+const PROBE_BUFFER_SIZE: i32 = 1024 * 1024;
+const MAX_DISPATCH_PACKETS: i32 = 256;
 const NPCAP_IMMEDIATE: i32 = 1;
 /// IPv4 TCP outside well-known ports, keeping only segments that carry
 /// payload or SYN/FIN/RST (the reassembler ignores other empty segments).
@@ -107,17 +114,54 @@ pub struct NpcapContext {
     lib: Arc<Library>,
 }
 
+#[cfg(windows)]
+fn load_npcap() -> Result<Library, String> {
+    use libloading::os::windows::{
+        LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32, Library as WinLibrary,
+    };
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    use std::path::PathBuf;
+    use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
+
+    let mut buffer = [0u16; 260];
+    // SAFETY: the binding passes this writable buffer's size to Windows.
+    let len = unsafe { GetSystemDirectoryW(Some(&mut buffer)) } as usize;
+    if len == 0 || len >= buffer.len() {
+        return Err("Failed to locate the Windows system directory".into());
+    }
+    let system = PathBuf::from(OsString::from_wide(&buffer[..len]));
+    // Prefer the native installation over a WinPcap compatibility installation.
+    // Resolve Packet.dll alongside wpcap.dll without changing the process's DLL path.
+    let flags = LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32;
+    // SAFETY: both candidates and their dependencies are confined to system directories.
+    unsafe {
+        WinLibrary::load_with_flags(system.join(r"Npcap\wpcap.dll"), flags)
+            .or_else(|native| {
+                WinLibrary::load_with_flags(system.join("wpcap.dll"), flags).map_err(|compat| {
+                    format!("Failed to load wpcap.dll (Npcap: {native}, System32: {compat})")
+                })
+            })
+            .map(Library::from)
+    }
+}
+
+#[cfg(not(windows))]
+fn load_npcap() -> Result<Library, String> {
+    Err("Npcap requires Windows".into())
+}
+
 impl NpcapContext {
     pub fn new() -> Result<Self, String> {
-        unsafe {
-            let lib = Library::new("wpcap.dll")
-                .map_err(|e| format!("Failed to load wpcap.dll: {}", e))?;
-            Ok(Self { lib: Arc::new(lib) })
-        }
+        Ok(Self {
+            lib: Arc::new(load_npcap()?),
+        })
     }
 
     pub fn list_devices(&self) -> Result<Vec<Device>, String> {
         let mut devices = Vec::new();
+        // SAFETY: the ABI matches pcap.h. The DLL owns the list, strings and
+        // address nodes until free_all_devs; only owned values escape this block.
         unsafe {
             let find_all_devs: Symbol<PcapFindAllDevs> = self
                 .lib
@@ -138,20 +182,32 @@ impl NpcapContext {
             }
 
             let mut curr = alldevs;
-            while !curr.is_null() {
-                let name = CStr::from_ptr((*curr).name).to_string_lossy().into_owned();
-                let description = if !(*curr).description.is_null() {
-                    Some(
-                        CStr::from_ptr((*curr).description)
-                            .to_string_lossy()
-                            .into_owned(),
-                    )
-                } else {
-                    None
-                };
-
-                devices.push(Device { name, description });
-                curr = (*curr).next;
+            while let Some(interface) = curr.as_ref() {
+                curr = interface.next;
+                if interface.name.is_null() {
+                    continue;
+                }
+                let name = CStr::from_ptr(interface.name)
+                    .to_string_lossy()
+                    .into_owned();
+                let description = (!interface.description.is_null()).then(|| {
+                    CStr::from_ptr(interface.description)
+                        .to_string_lossy()
+                        .into_owned()
+                });
+                let mut ipv4 = Vec::new();
+                let mut node = interface.addresses;
+                while let Some(entry) = node.as_ref() {
+                    if let Some(addr) = entry.addr.as_ref().and_then(sockaddr_ipv4) {
+                        ipv4.push(addr);
+                    }
+                    node = entry.next;
+                }
+                devices.push(Device {
+                    name,
+                    description,
+                    ipv4,
+                });
             }
 
             free_all_devs(alldevs);
@@ -160,10 +216,19 @@ impl NpcapContext {
     }
 }
 
+fn sockaddr_ipv4(addr: &libc::sockaddr) -> Option<[u8; 4]> {
+    // Windows AF_INET: sa_data starts with the two-byte port, then the
+    // four IPv4 octets in network order, including on little-endian hosts.
+    (addr.sa_family == 2).then(|| std::array::from_fn(|i| addr.sa_data[2 + i] as u8))
+}
+
 #[derive(Debug, Clone, serde::Serialize, specta::Type)]
 pub struct Device {
     pub name: String,
     pub description: Option<String>,
+    #[serde(skip)]
+    #[specta(skip)]
+    pub ipv4: Vec<[u8; 4]>,
 }
 
 #[tauri::command]
@@ -171,12 +236,6 @@ pub struct Device {
 pub fn get_network_devices() -> Result<Vec<Device>, String> {
     let context = NpcapContext::new()?;
     context.list_devices()
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn check_npcap_status() -> bool {
-    NpcapContext::new().is_ok()
 }
 
 pub struct NpcapCapture {
@@ -190,14 +249,18 @@ pub struct NpcapCapture {
     fn_close: PcapClose,
     fn_dispatch: PcapDispatch,
     fn_stats: Option<PcapStats>,
+    #[cfg(windows)]
+    read_event: Option<HANDLE>,
 }
 
 // SAFETY: the pcap handle is only used by the thread that owns this value.
 unsafe impl Send for NpcapCapture {}
 
 impl NpcapCapture {
-    pub fn new(device_name: &str) -> Result<Self, String> {
+    fn new(device_name: &str, buffer_size: i32) -> Result<Self, String> {
         let context = NpcapContext::new()?;
+        // SAFETY: the symbols follow pcap.h, configuration only uses a live
+        // handle, and the DLL reference is retained through pcap_close.
         unsafe {
             let create: Symbol<PcapCreate> =
                 context.lib.get(b"pcap_create").map_err(|e| e.to_string())?;
@@ -220,6 +283,10 @@ impl NpcapCapture {
             let set_immediate: Symbol<PcapSetImmediateMode> = context
                 .lib
                 .get(b"pcap_set_immediate_mode")
+                .map_err(|e| e.to_string())?;
+            let set_nonblock: Symbol<PcapSetNonBlock> = context
+                .lib
+                .get(b"pcap_setnonblock")
                 .map_err(|e| e.to_string())?;
             let activate: Symbol<PcapActivate> = context
                 .lib
@@ -296,7 +363,7 @@ impl NpcapCapture {
                         pcap_error(*get_err, handle)
                     ));
                 }
-                if set_buffer_size(handle, NPCAP_BUFFER_SIZE) != 0 {
+                if set_buffer_size(handle, buffer_size) != 0 {
                     return Err(format!(
                         "pcap_set_buffer_size failed: {}",
                         pcap_error(*get_err, handle)
@@ -329,6 +396,16 @@ impl NpcapCapture {
                     NPCAP_FILTER,
                 )?;
 
+                // A libpcap timeout alone does not bound idle reads. Fail
+                // opening this device rather than risk hanging a future stop.
+                let mut errbuf = [0i8; 256];
+                if set_nonblock(handle, 1, errbuf.as_mut_ptr()) != 0 {
+                    return Err(format!(
+                        "pcap_setnonblock failed: {}",
+                        CStr::from_ptr(errbuf.as_ptr()).to_string_lossy()
+                    ));
+                }
+
                 Ok(())
             };
 
@@ -337,10 +414,10 @@ impl NpcapCapture {
                 return Err(err);
             }
 
-            info!(
+            log::debug!(
                 "Npcap handle configured device={} buffer_size={} bytes snaplen={} timeout_ms={} immediate={} filter={}",
                 device_name,
-                NPCAP_BUFFER_SIZE,
+                buffer_size,
                 NPCAP_SNAPLEN,
                 NPCAP_TIMEOUT_MS,
                 NPCAP_IMMEDIATE,
@@ -356,6 +433,13 @@ impl NpcapCapture {
                 );
             }
 
+            #[cfg(windows)]
+            let read_event = context
+                .lib
+                .get::<PcapGetEvent>(b"pcap_getevent")
+                .ok()
+                .map(|get_event| get_event(handle))
+                .filter(|event| !event.is_invalid());
             Ok(Self {
                 handle,
                 lib: context.lib,
@@ -365,8 +449,33 @@ impl NpcapCapture {
                 fn_close,
                 fn_dispatch,
                 fn_stats,
+                #[cfg(windows)]
+                read_event,
             })
         }
+    }
+
+    /// Wait only after an empty read, so buffered packets never wait for a
+    /// second signal. The timeout lets the worker check for cancellation.
+    fn wait_for_packets(&self) -> Result<bool, CaptureError> {
+        #[cfg(windows)]
+        if let Some(event) = self.read_event {
+            use windows::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
+            use windows::Win32::System::Threading::WaitForSingleObject;
+            // SAFETY: the event is owned by the live pcap handle, borrowed
+            // only by this thread, and never independently closed.
+            return match unsafe { WaitForSingleObject(event, 50) } {
+                WAIT_OBJECT_0 => Ok(true),
+                WAIT_TIMEOUT => Ok(false),
+                _ => Err(CaptureError::Npcap(format!(
+                    "Npcap event wait failed: {}",
+                    std::io::Error::last_os_error()
+                ))),
+            };
+        }
+        // Fallback for capture providers without a usable event.
+        std::thread::sleep(Duration::from_millis(8));
+        Ok(false)
     }
 
     /// Cumulative drop counters from `pcap_stats`.
@@ -451,6 +560,8 @@ impl NpcapCapture {
         }
 
         let user_ptr = on_packet as *mut F as *mut u8;
+        // SAFETY: pcap_dispatch calls the trampoline synchronously while
+        // the mutable callback borrow and the capture handle are both live.
         let res = unsafe { (self.fn_dispatch)(self.handle, max, trampoline::<F>, user_ptr) };
 
         match res {
@@ -516,6 +627,8 @@ fn set_bpf_filter(
 
 impl Drop for NpcapCapture {
     fn drop(&mut self) {
+        // SAFETY: a successful open transferred sole ownership to self,
+        // and the DLL is still loaded until the fields are dropped.
         unsafe {
             (self.fn_close)(self.handle);
         }
@@ -529,19 +642,32 @@ pub struct NpcapSource {
 
 impl NpcapSource {
     pub fn open(device: &str) -> Result<Self, CaptureError> {
+        let source = Self::with_buffer(device, NPCAP_BUFFER_SIZE)?;
+        info!(target: "app::capture", "Npcap handle opened device={}", device);
+        Ok(source)
+    }
+
+    /// Use a small kernel buffer while sampling multiple candidate devices.
+    pub fn open_probe(device: &str) -> Result<Self, CaptureError> {
+        Self::with_buffer(device, PROBE_BUFFER_SIZE)
+    }
+
+    fn with_buffer(device: &str, buffer_size: i32) -> Result<Self, CaptureError> {
         if device.trim().is_empty() {
             return Err(CaptureError::Npcap("device is empty".to_string()));
         }
-
-        let capture = NpcapCapture::new(device).map_err(CaptureError::Npcap)?;
-        info!(target: "app::capture", "Npcap handle opened device={}", device);
+        let capture = NpcapCapture::new(device, buffer_size).map_err(CaptureError::Npcap)?;
+        if packet_format_for_datalink(capture.datalink()) == PacketFormat::Unsupported {
+            return Err(CaptureError::Npcap(format!(
+                "unsupported datalink {}",
+                capture.datalink()
+            )));
+        }
         Ok(Self { capture })
     }
-}
 
-impl PacketSource for NpcapSource {
-    fn pump(
-        &mut self,
+    fn dispatch(
+        &self,
         on_packet: &mut dyn FnMut(CapturedPacket<'_>),
     ) -> Result<usize, CaptureError> {
         let datalink = self.capture.datalink();
@@ -551,19 +677,40 @@ impl PacketSource for NpcapSource {
         let anchor = ClockAnchor::now();
         let mut delivered = 0usize;
         self.capture
-            .dispatch_batch(-1, &mut |raw_pkt: &[u8], captured_us: i64| {
-                let Some(data) = normalize_slice_for_datalink(raw_pkt, datalink) else {
-                    return;
-                };
-                delivered += 1;
-                on_packet(CapturedPacket {
-                    format,
-                    data,
-                    captured_at: anchor.instant_for_wall_us(captured_us),
-                });
-            })
+            .dispatch_batch(
+                MAX_DISPATCH_PACKETS,
+                &mut |raw_pkt: &[u8], captured_us: i64| {
+                    let Some(data) = normalize_slice_for_datalink(raw_pkt, datalink) else {
+                        return;
+                    };
+                    delivered += 1;
+                    on_packet(CapturedPacket {
+                        format,
+                        data,
+                        captured_at: anchor.instant_for_wall_us(captured_us),
+                    });
+                },
+            )
             .map_err(CaptureError::Npcap)?;
         Ok(delivered)
+    }
+}
+
+impl PacketSource for NpcapSource {
+    fn pump(
+        &mut self,
+        on_packet: &mut dyn FnMut(CapturedPacket<'_>),
+    ) -> Result<usize, CaptureError> {
+        let count = self.dispatch(on_packet)?;
+        if count > 0 || !self.capture.wait_for_packets()? {
+            return Ok(count);
+        }
+        let count = self.dispatch(on_packet)?;
+        if count == 0 {
+            // Some providers can leave their event signalled after a read.
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        Ok(count)
     }
 
     fn drops(&mut self) -> Option<SourceDrops> {
@@ -618,7 +765,12 @@ fn normalize_slice_for_datalink(data: &[u8], datalink: i32) -> Option<&[u8]> {
             if data.len() <= 4 {
                 return None;
             }
-            let family = u32::from_ne_bytes([data[0], data[1], data[2], data[3]]);
+            let header = [data[0], data[1], data[2], data[3]];
+            let family = if datalink == DLT_LOOP {
+                u32::from_be_bytes(header)
+            } else {
+                u32::from_ne_bytes(header)
+            };
             match family {
                 2 => Some(&data[4..]),
                 23 | 24 => None,
@@ -652,6 +804,62 @@ fn log_unsupported_datalink(datalink: i32) {
         log::warn!(
             "Unsupported Npcap datalink type {}, dropping packets",
             datalink
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn probe_and_normal_capture_reject_blank_devices_before_loading_the_driver() {
+        assert!(matches!(
+            NpcapSource::open_probe("  "),
+            Err(CaptureError::Npcap(_))
+        ));
+        assert!(matches!(NpcapSource::open(""), Err(CaptureError::Npcap(_))));
+    }
+
+    #[test]
+    fn loopback_adapters_use_their_declared_address_family_byte_order() {
+        for (link, family) in [
+            (DLT_NULL, 2u32.to_ne_bytes()),
+            (DLT_LOOP, 2u32.to_be_bytes()),
+        ] {
+            let mut frame = family.to_vec();
+            assert_eq!(normalize_slice_for_datalink(&frame, link), None);
+            frame.push(0x45);
+            assert_eq!(
+                normalize_slice_for_datalink(&frame, link),
+                Some(&frame[4..])
+            );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn ipv4_extraction_skips_port_and_other_address_families() {
+        let mut addr = libc::sockaddr {
+            sa_family: 2,
+            sa_data: [0; 14],
+        };
+        addr.sa_data[..6].copy_from_slice(&[1, 2, -64, -88, 1, 9]);
+        assert_eq!(sockaddr_ipv4(&addr), Some([192, 168, 1, 9]));
+        addr.sa_family = 23;
+        assert_eq!(sockaddr_ipv4(&addr), None);
+    }
+
+    #[test]
+    fn local_addresses_stay_out_of_the_network_device_response() {
+        let device = Device {
+            name: "adapter".to_string(),
+            description: None,
+            ipv4: vec![[192, 168, 1, 9]],
+        };
+        assert_eq!(
+            serde_json::to_value(device).unwrap(),
+            serde_json::json!({ "name": "adapter", "description": null })
         );
     }
 }

@@ -3,6 +3,8 @@
 use crate::live::protocol::decoder::ProtocolDecoder;
 use crate::live::runtime::events::{CaptureEnvelope, ProtocolBatch};
 use log::info;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 use tokio::sync::mpsc;
@@ -37,6 +39,7 @@ impl DecodeWorkerHandle {
 pub fn spawn_decode_worker(
     mut input: mpsc::Receiver<CaptureEnvelope>,
     output: mpsc::Sender<ProtocolBatch>,
+    confirmed_source: Arc<AtomicU64>,
 ) -> DecodeWorkerHandle {
     let cancellation = CancellationToken::new();
     let worker_cancellation = cancellation.clone();
@@ -50,7 +53,11 @@ pub fn spawn_decode_worker(
                 }
                 match input.try_recv() {
                     Ok(envelope) => {
+                        let (source_id, key) = (envelope.source_id, envelope.key);
                         let batch = decoder.decode(envelope);
+                        if crate::packets::probe::is_game_message(key, &batch) {
+                            confirmed_source.store(source_id, Ordering::Release);
+                        }
                         if !send_with_backpressure(&output, &worker_cancellation, batch) {
                             break;
                         }
@@ -100,6 +107,7 @@ mod tests {
 
     fn envelope(sequence: u64) -> CaptureEnvelope {
         CaptureEnvelope {
+            source_id: 0,
             capture_sequence: sequence,
             stream_id: 7,
             stream_epoch: 1,
@@ -123,7 +131,7 @@ mod tests {
         input_tx.blocking_send(envelope(2)).expect("second input");
         drop(input_tx);
 
-        let worker = spawn_decode_worker(input_rx, output_tx);
+        let worker = spawn_decode_worker(input_rx, output_tx, Arc::default());
         worker.join().expect("worker joins");
 
         assert_eq!(output_rx.blocking_recv().unwrap().meta.capture_sequence, 1);

@@ -9,7 +9,9 @@
 //! the pipeline always sees a single game session.
 
 use crate::packets::capture_source::{CapturedPacket, PacketFormat};
-use crate::packets::game_connections::{GameConnectionFilter, GameProcess, Verdict};
+use crate::packets::game_connections::{
+    GameConnectionFilter, GameProcess, SharedGameConnections, Verdict,
+};
 use crate::packets::game_follow::GameFollow;
 use crate::packets::utils::Server;
 use bytes::Bytes;
@@ -32,6 +34,8 @@ pub struct SegmentFlags {
 /// One TCP segment of an admitted flow, owned so it can cross threads.
 #[derive(Debug, Clone)]
 pub struct RawSegment {
+    /// Unique reader instance. A new handle has its own connection generations.
+    pub source_id: u64,
     pub server: Server,
     pub sequence: u32,
     pub flags: SegmentFlags,
@@ -53,10 +57,19 @@ pub enum FlowControl {
     /// The stream of this connection generation does not carry the game
     /// protocol; stop forwarding it until the next SYN.
     Ignore {
+        source_id: u64,
         server: Server,
         game: GameProcess,
         generation: u32,
     },
+}
+
+impl FlowControl {
+    pub fn source_id(&self) -> u64 {
+        match self {
+            Self::Ignore { source_id, .. } => *source_id,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -76,13 +89,21 @@ pub struct FlowAdmission {
 
 impl FlowAdmission {
     pub fn new() -> Self {
-        Self::with_filter(GameConnectionFilter::new())
+        Self::following(None)
     }
 
-    fn with_filter(connections: GameConnectionFilter) -> Self {
+    pub fn following(pid: Option<u32>) -> Self {
+        Self::with_filter(GameConnectionFilter::new(), pid)
+    }
+
+    pub fn with_shared(pid: Option<u32>, shared: SharedGameConnections) -> Self {
+        Self::with_filter(GameConnectionFilter::with_shared(shared), pid)
+    }
+
+    fn with_filter(connections: GameConnectionFilter, pid: Option<u32>) -> Self {
         Self {
             connections,
-            follow: GameFollow::new(),
+            follow: GameFollow::following(pid),
             admitted: HashMap::new(),
             last_cleanup: Instant::now(),
         }
@@ -149,6 +170,7 @@ impl FlowAdmission {
         }
 
         Some(RawSegment {
+            source_id: 0,
             server,
             sequence: tcp.sequence_number(),
             flags,
@@ -165,6 +187,7 @@ impl FlowAdmission {
                 server,
                 game,
                 generation,
+                ..
             } => match self.admitted.entry(server) {
                 // A newer connection on the tuple must not inherit the verdict.
                 Entry::Occupied(entry) => {
@@ -194,13 +217,6 @@ impl FlowAdmission {
         self.last_cleanup = now;
         self.admitted
             .retain(|_, flow| now.saturating_duration_since(flow.last_seen) < FLOW_IDLE_TIMEOUT);
-    }
-
-    /// Re-reads the TCP table and reports whether a game process currently
-    /// holds TCP connections.
-    pub fn game_connections_present(&mut self) -> bool {
-        self.connections.refresh_now();
-        self.connections.has_game_connections()
     }
 
     #[must_use]
@@ -262,7 +278,7 @@ mod tests {
     }
 
     fn game_admission() -> FlowAdmission {
-        FlowAdmission::with_filter(GameConnectionFilter::with_test_game())
+        FlowAdmission::with_filter(GameConnectionFilter::with_test_game(), None)
     }
 
     #[test]
@@ -301,6 +317,7 @@ mod tests {
         let segment = admission.admit(&captured(&data)).expect("admitted");
 
         admission.apply(FlowControl::Ignore {
+            source_id: segment.source_id,
             server: segment.server,
             game: segment.game,
             generation: segment.generation,
@@ -323,6 +340,7 @@ mod tests {
         let reply = tcp_packet(SERVER, CLIENT, SegmentFlags::default(), true, b"HTTP/1.1");
         let segment = admission.admit(&captured(&reply)).expect("admitted");
         admission.apply(FlowControl::Ignore {
+            source_id: segment.source_id,
             server: segment.server,
             game: segment.game,
             generation: segment.generation,
@@ -355,6 +373,7 @@ mod tests {
 
         // Feedback about the previous connection arrives after the SYN.
         admission.apply(FlowControl::Ignore {
+            source_id: old.source_id,
             server: old.server,
             game: old.game,
             generation: old.generation,
@@ -368,6 +387,7 @@ mod tests {
         let data = tcp_packet(CLIENT, SERVER, SegmentFlags::default(), true, b"hello");
         let current = admission.admit(&captured(&data)).expect("game segment");
         admission.apply(FlowControl::Ignore {
+            source_id: current.source_id,
             server: current.server,
             game: GameProcess {
                 pid: TEST_GAME_PID + 1,
@@ -387,6 +407,7 @@ mod tests {
         assert_eq!(admission.ignored_flows(), 0);
 
         admission.apply(FlowControl::Ignore {
+            source_id: segment.source_id,
             server: segment.server,
             game: segment.game,
             generation: segment.generation,

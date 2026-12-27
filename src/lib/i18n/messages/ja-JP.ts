@@ -1087,17 +1087,55 @@ export const jaJPMessages = {
   "settings.network.packetCapture": "パケットキャプチャ",
   "settings.network.method": "キャプチャ方式",
   "settings.network.methodDescription":
-    "ネットワークパケットのキャプチャ方式を選択します（アプリの再起動が必要です）。",
-  "settings.network.npcapMissing.prefix": "Npcap が検出されませんでした。",
-  "settings.network.npcapMissing.suffix":
-    " からインストールしてこの機能を使用してください。",
+    "自動では WinDivert を優先し、利用できない場合は Npcap を試します。再起動は不要です。切り替えに成功した場合だけ変更を保存します。",
+  "settings.network.auto": "自動",
   "settings.network.device": "ネットワークデバイス",
+  "settings.network.autoDevice": "アダプターを自動検出",
   "settings.network.deviceDescription":
-    "トラフィックキャプチャに使用するネットワークアダプターを選択します。",
-  "settings.network.deviceLoading": "デバイスを読み込み中...",
-  "settings.network.devicePlaceholder": "デバイスを選択",
-  "settings.network.restartHint":
-    "キャプチャ方式またはネットワークアダプタを変更した後は、アプリを完全に終了して再起動しないと新しい設定は反映されません。",
+    "ゲーム通信が流れるアダプターを自動検出するか、使用するものを指定します。",
+  "settings.network.deviceLoading": "更新中…",
+  "settings.network.refresh": "一覧を更新",
+  "settings.network.retry": "再検出",
+  "settings.network.download": "Npcap 公式サイトからダウンロード",
+  "settings.network.phase.starting": "キャプチャを開始中…",
+  "settings.network.phase.waiting": "ゲームの通信を待っています",
+  "settings.network.phase.probing": "ゲーム通信が流れるアダプターを検出中…",
+  "settings.network.phase.receiving": "準備完了 · ゲームデータを受信中",
+  "settings.network.phase.unavailable": "キャプチャを利用できません",
+  "settings.network.active": "{source} を使用中",
+  "settings.network.switching": "{source} に切り替え中…",
+  "settings.network.fallback":
+    "{reason} 自動モードで Npcap への切り替えを試みました。",
+  "settings.network.error.windivertMissing":
+    "WinDivert のファイルが見つかりません。インストール先とセキュリティソフトの隔離履歴を確認してください。",
+  "settings.network.error.windivertDenied":
+    "WinDivert へのアクセスが拒否されました。管理者権限を確認してください。",
+  "settings.network.error.windivertBlocked":
+    "WinDivert の読み込みがブロックされました。セキュリティソフトの履歴を確認してください。",
+  "settings.network.error.windivertFailed":
+    "WinDivert でのキャプチャに失敗しました。再試行するか Npcap を選択してください。",
+  "settings.network.error.windivertSilent":
+    "ゲームは接続済みですが、WinDivert でゲームデータを受信できていません。",
+  "settings.network.error.npcapMissing":
+    "Npcap を読み込めません。インストールまたは修復後に「再検出」を押してください。",
+  "settings.network.error.npcapEnumeration":
+    "アダプターの一覧を取得できません。Npcap のインストール状況を確認し、一覧を更新してください。",
+  "settings.network.error.noDevices":
+    "利用できるアダプターがありません。接続を確認し、「再検出」を押してください。",
+  "settings.network.error.deviceUnavailable":
+    "指定したアダプターを使用できません。一覧を更新するか、自動検出に切り替えてください。",
+  "settings.network.error.npcapFailed":
+    "Npcap でのキャプチャに失敗しました。ドライバーとアダプターを確認し、再試行してください。",
+  "settings.network.error.saveFailed":
+    "変更を保存できなかったため、元の設定を維持しています。ディスクの空き容量と書き込み権限を確認してください。",
+  "settings.network.error.configInvalid":
+    "設定が無効です。キャプチャ方式とアダプターを選び直してください。",
+  "settings.network.error.serviceUnavailable":
+    "キャプチャサービスに接続できません。しばらくしてから「再検出」を押してください。",
+  "settings.network.error.noGameData":
+    "ゲーム通信を確認できませんでした。ゲームに入ってから「再検出」を押してください。",
+  "settings.network.error.unknown":
+    "キャプチャ操作に失敗しました。「再検出」を押すか、診断ログを確認してください。",
   "settings.shortcuts.clearHint": "右クリックでショートカットをクリア",
   "settings.shortcuts.pressKey": "キーを押してください",
   "settings.shortcuts.unbound": "未割り当て",

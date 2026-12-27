@@ -21,19 +21,17 @@ The first time you open the app, **{{ui:loadout.firstRun.title}}** pops up. If y
 
 ## 3. Set up packet capture
 
-The app tracks combat by reading the game's network traffic, so you need to choose a capture method first. Open **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}** and pick one:
+Leave **{{ui:settings.network.auto}}** selected on first launch. Enter the game, then open **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}** to see the capture status and the driver and adapter in use.
 
-| Method | Preparation | Best for |
-| --- | --- | --- |
-| **WinDivert** (try this first) | Nothing extra to install; run the app as administrator | Most users |
-| **Npcap** | Install [Npcap](https://npcap.com/) and select your network adapter under **Network Device** | When WinDivert is blocked by security software, or you need to pick a specific adapter |
+| Method                                     | How it works                                                                                                                                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **{{ui:settings.network.auto}}** (default) | Tries WinDivert first. If it fails to open or read packets, the app tries Npcap. If the game is connected but no game data arrives for about 30 seconds, the app checks adapters with Npcap in the background and switches once it finds game traffic. |
+| **WinDivert**                              | Uses only the included driver. Requires administrator privileges.                                                                                                                                                                                      |
+| **Npcap**                                  | Install [Npcap](https://npcap.com/) first. The app detects the adapter carrying game traffic. You can also pin an adapter under **{{ui:settings.network.device}}**.                                                                                    |
 
-With Npcap, select the Ethernet or Wi-Fi adapter that actually carries the game traffic — not Loopback, VirtualBox, VMware or other virtual adapters. If you use a game accelerator or VPN, first check which adapter the game traffic actually goes through.
+Waiting for a connection is normal before entering the game. If the page says Npcap is missing, install it and select **{{ui:settings.network.retry}}**. You can change capture methods or adapters without restarting. A failed switch leaves your previous settings in place.
 
-> [!WARNING]
-> After changing the capture method or adapter, you must **fully quit and restart** the app for it to take effect. Clicking the main window's close button only hides it to the system tray by default; right-click the tray icon in the bottom-right corner, choose **Quit**, then open the app again.
-
-![App Settings → Network page](../../shared/img/start/start_3.en-US.png)
+If data stops after toggling UU or switching networks, select **{{ui:settings.network.retry}}**. If you pinned an adapter, choose **{{ui:settings.network.autoDevice}}** first.
 
 ## 4. Verify your first combat data
 

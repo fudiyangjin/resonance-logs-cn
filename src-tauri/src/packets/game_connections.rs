@@ -1,5 +1,7 @@
 use crate::packets::utils::Server;
+use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// Minimum spacing of the snapshots that re-check flows missing from an
@@ -137,6 +139,15 @@ pub fn process_alive(pid: u32) -> bool {
     platform::process_alive(pid)
 }
 
+/// One management poll, including the pre-login state (true, []).
+pub fn game_network_state() -> Result<(bool, Vec<[u8; 4]>), String> {
+    let pids = platform::game_process_ids()?;
+    if pids.is_empty() {
+        return Ok((false, Vec::new()));
+    }
+    Ok((true, platform::local_addresses(&pids)?))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
     Game(GameProcess),
@@ -145,6 +156,7 @@ pub enum Verdict {
 
 type PidCache = HashMap<u32, Option<Distribution>>;
 
+#[derive(Clone, Default)]
 struct TcpTableSnapshot {
     /// Windows reports the owning PID for a TCP connection, identified in either direction.
     game_flows: HashMap<FlowKey, GameProcess>,
@@ -154,16 +166,83 @@ struct TcpTableSnapshot {
 
 type SnapshotFn = fn(&HashSet<&'static str>, &PidCache) -> Result<TcpTableSnapshot, String>;
 
+/// Candidate readers often receive the same packets at almost the same time.
+/// Share the expensive lookup across readers only; a reader rechecking a tuple
+/// must never get the same snapshot again, especially after a SYN.
+const SHARE_WINDOW: Duration = Duration::from_millis(50);
+
+#[derive(Clone)]
+struct TimedSnapshot {
+    at: Instant,
+    requested: Option<FlowKey>,
+    result: Result<Arc<TcpTableSnapshot>, String>,
+}
+
+impl TimedSnapshot {
+    /// An unrelated snapshot may predate the first packet of a new connection.
+    /// Only share a negative lookup if the same flow triggered the read.
+    fn covers(&self, flow: Option<FlowKey>) -> bool {
+        flow.is_none_or(|key| {
+            self.requested == Some(key)
+                || self.result.as_ref().is_ok_and(|table| {
+                    table.game_flows.contains_key(&key) || table.non_game_flows.contains(&key)
+                })
+        })
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct SharedGameConnections {
+    cache: Arc<Mutex<Option<TimedSnapshot>>>,
+    #[cfg(test)]
+    test_game: bool,
+}
+
+impl SharedGameConnections {
+    #[cfg(test)]
+    pub(super) fn with_test_game() -> Self {
+        Self {
+            test_game: true,
+            ..Self::default()
+        }
+    }
+
+    fn read(
+        &self,
+        now: Instant,
+        previous: Option<Instant>,
+        requested: Option<FlowKey>,
+        load: impl FnOnce() -> Result<Arc<TcpTableSnapshot>, String>,
+    ) -> TimedSnapshot {
+        // Only a cache miss on a reader takes this lock. Holding it while
+        // querying Windows collapses overlapping requests into one lookup.
+        let mut shared = self.cache.lock();
+        if let Some(snapshot) = &*shared
+            && previous.is_none_or(|last| snapshot.at > last)
+            && now.saturating_duration_since(snapshot.at) < SHARE_WINDOW
+            && snapshot.covers(requested)
+        {
+            return snapshot.clone();
+        }
+        let snapshot = TimedSnapshot {
+            at: now,
+            requested,
+            result: load(),
+        };
+        *shared = Some(snapshot.clone());
+        snapshot
+    }
+}
+
 pub struct GameConnectionFilter {
-    game_flows: HashMap<FlowKey, GameProcess>,
-    non_game_flows: HashSet<FlowKey>,
+    table: Arc<TcpTableSnapshot>,
+    shared: Option<SharedGameConnections>,
     /// Flows missing from the snapshot that last checked them, with when it
     /// did. Kept across refreshes, unlike `non_game_flows`, which each
     /// snapshot replaces.
     absent_flows: HashMap<FlowKey, Instant>,
     /// When the last snapshot was attempted, successful or not.
     last_snapshot: Option<Instant>,
-    pid_cache: PidCache,
     process_names: HashSet<&'static str>,
     snapshot: SnapshotFn,
 }
@@ -171,13 +250,26 @@ pub struct GameConnectionFilter {
 impl GameConnectionFilter {
     pub fn new() -> Self {
         Self {
-            game_flows: HashMap::new(),
-            non_game_flows: HashSet::new(),
+            table: Arc::default(),
+            shared: None,
             absent_flows: HashMap::new(),
             last_snapshot: None,
-            pid_cache: HashMap::new(),
             process_names: GAME_PROCESS_NAMES.iter().copied().collect(),
             snapshot: platform::snapshot_tcp_table,
+        }
+    }
+
+    pub fn with_shared(shared: SharedGameConnections) -> Self {
+        #[cfg(test)]
+        if shared.test_game {
+            return Self {
+                shared: Some(shared),
+                ..Self::with_test_game()
+            };
+        }
+        Self {
+            shared: Some(shared),
+            ..Self::new()
         }
     }
 
@@ -187,25 +279,25 @@ impl GameConnectionFilter {
 
     fn classify_at(&mut self, server: Server, now: Instant) -> Verdict {
         let flow = FlowKey::from_server(server);
-        if let Some(&game) = self.game_flows.get(&flow) {
+        if let Some(&game) = self.table.game_flows.get(&flow) {
             return Verdict::Game(game);
         }
 
-        if self.non_game_flows.contains(&flow) {
+        if self.table.non_game_flows.contains(&flow) {
             return Verdict::NonGame;
         }
         if self.absent_flows.contains_key(&flow) && !self.recheck_due(now) {
             return Verdict::NonGame;
         }
 
-        self.refresh(now);
+        self.refresh(now, Some(flow));
 
-        if let Some(&game) = self.game_flows.get(&flow) {
+        if let Some(&game) = self.table.game_flows.get(&flow) {
             self.absent_flows.remove(&flow);
             return Verdict::Game(game);
         }
 
-        if self.non_game_flows.contains(&flow) {
+        if self.table.non_game_flows.contains(&flow) {
             self.absent_flows.remove(&flow);
         } else {
             // Also after a failed snapshot: the verdict only stands until
@@ -225,20 +317,13 @@ impl GameConnectionFilter {
     /// is classified afresh (connection closed or a new one starting).
     pub fn forget_flow(&mut self, server: Server) {
         let flow = FlowKey::from_server(server);
-        self.game_flows.remove(&flow);
-        self.non_game_flows.remove(&flow);
+        if self.table.game_flows.contains_key(&flow) || self.table.non_game_flows.contains(&flow) {
+            // Never invalidate another candidate's view of its stream.
+            let table = Arc::make_mut(&mut self.table);
+            table.game_flows.remove(&flow);
+            table.non_game_flows.remove(&flow);
+        }
         self.absent_flows.remove(&flow);
-    }
-
-    /// Whether the last snapshot saw any game connection.
-    #[must_use]
-    pub fn has_game_connections(&self) -> bool {
-        !self.game_flows.is_empty()
-    }
-
-    /// Takes a fresh TCP table snapshot now, outside the classify path.
-    pub fn refresh_now(&mut self) {
-        self.refresh(Instant::now());
     }
 
     #[cfg(test)]
@@ -266,13 +351,20 @@ impl GameConnectionFilter {
         }
     }
 
-    fn refresh(&mut self, now: Instant) {
-        self.last_snapshot = Some(now);
-        match (self.snapshot)(&self.process_names, &self.pid_cache) {
+    fn refresh(&mut self, now: Instant, requested: Option<FlowKey>) {
+        let read = || (self.snapshot)(&self.process_names, &self.table.pid_cache).map(Arc::new);
+        let snapshot = match &self.shared {
+            Some(shared) => shared.read(now, self.last_snapshot, requested, read),
+            None => TimedSnapshot {
+                at: now,
+                requested,
+                result: read(),
+            },
+        };
+        self.last_snapshot = Some(snapshot.at);
+        match snapshot.result {
             Ok(snapshot) => {
-                self.game_flows = snapshot.game_flows;
-                self.non_game_flows = snapshot.non_game_flows;
-                self.pid_cache = snapshot.pid_cache;
+                self.table = snapshot;
                 self.absent_flows.retain(|_, checked_at| {
                     now.saturating_duration_since(*checked_at) < ABSENT_FLOW_TTL
                 });
@@ -306,6 +398,12 @@ mod platform {
     use std::os::raw::c_void;
     use std::os::windows::ffi::OsStringExt;
     use std::ptr::null_mut;
+    use windows::Win32::Foundation::ERROR_NO_MORE_FILES;
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
+        TH32CS_SNAPPROCESS,
+    };
+    use windows::core::Owned;
 
     const AF_INET: u32 = 2;
     const TCP_TABLE_OWNER_PID_ALL: u32 = 5;
@@ -313,6 +411,7 @@ mod platform {
     const ERROR_INSUFFICIENT_BUFFER: u32 = 122;
     const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
     const STILL_ACTIVE: u32 = 259;
+    const MIB_TCP_STATE_ESTAB: u32 = 5;
 
     type Handle = *mut c_void;
 
@@ -362,6 +461,63 @@ mod platform {
             CloseHandle(handle);
         }
         ok != 0 && code == STILL_ACTIVE
+    }
+
+    fn is_game_executable(exe: &[u16]) -> bool {
+        let name = exe.split(|ch| *ch == 0).next().unwrap_or_default();
+        let name = String::from_utf16_lossy(name).to_ascii_lowercase();
+        name.strip_suffix(".exe")
+            .is_some_and(|stem| super::GAME_PROCESS_NAMES.contains(&stem))
+    }
+
+    /// One process snapshot avoids opening a handle to every process with a socket.
+    pub fn game_process_ids() -> Result<Vec<u32>, String> {
+        let mut pids = Vec::new();
+        let mut entry = PROCESSENTRY32W {
+            dwSize: size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: successful snapshot creation transfers ownership to Owned.
+        // Its handle and the sized, writable entry live throughout enumeration.
+        unsafe {
+            let snapshot = Owned::new(
+                CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+                    .map_err(|err| format!("CreateToolhelp32Snapshot failed: {err}"))?,
+            );
+            let mut result = Process32FirstW(*snapshot, &mut entry);
+            while result.is_ok() {
+                if is_game_executable(&entry.szExeFile) {
+                    pids.push(entry.th32ProcessID);
+                }
+                result = Process32NextW(*snapshot, &mut entry);
+            }
+            if let Err(err) = result
+                && err.code() != ERROR_NO_MORE_FILES.to_hresult()
+            {
+                return Err(format!("Process enumeration failed: {err}"));
+            }
+        }
+        Ok(pids)
+    }
+
+    pub fn local_addresses(pids: &[u32]) -> Result<Vec<[u8; 4]>, String> {
+        Ok(connected_addresses(tcp_rows()?, pids))
+    }
+
+    fn connected_addresses(rows: Vec<TcpRowOwnerPid>, pids: &[u32]) -> Vec<[u8; 4]> {
+        let mut addresses: Vec<_> = rows
+            .into_iter()
+            .filter(|row| {
+                row.state == MIB_TCP_STATE_ESTAB
+                    && row.local_addr != [0; 4]
+                    && row.remote_addr != [0; 4]
+                    && pids.contains(&row.owning_pid)
+            })
+            .map(|row| row.local_addr)
+            .collect();
+        addresses.sort_unstable();
+        addresses.dedup();
+        addresses
     }
 
     pub fn snapshot_tcp_table(
@@ -525,6 +681,45 @@ mod platform {
                 .to_ascii_lowercase(),
         )
     }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn process_snapshot_requires_an_exact_game_executable() {
+            let matches = |name: &str| is_game_executable(&name.encode_utf16().collect::<Vec<_>>());
+            assert!(matches("STAR.exe\0unused"));
+            assert!(matches("Bpsr_Steam.EXE"));
+            assert!(!matches("star.exe.bak"));
+            assert!(!matches("StarLauncher.exe"));
+            assert!(!matches("star"));
+        }
+
+        #[test]
+        fn adapter_hints_keep_only_live_game_addresses_including_loopback() {
+            let row = |owning_pid, state, local_addr| TcpRowOwnerPid {
+                owning_pid,
+                state,
+                local_addr,
+                local_port: [0; 4],
+                remote_addr: [1; 4],
+                remote_port: [0; 4],
+            };
+            let rows = vec![
+                row(7, 5, [192, 168, 1, 9]),
+                row(8, 5, [127, 0, 0, 1]),
+                row(7, 5, [192, 168, 1, 9]),
+                row(7, 5, [0; 4]),
+                row(7, 11, [10, 0, 0, 1]),
+                row(9, 5, [10, 0, 0, 2]),
+            ];
+            assert_eq!(
+                connected_addresses(rows, &[7, 8]),
+                vec![[127, 0, 0, 1], [192, 168, 1, 9]]
+            );
+        }
+    }
 }
 
 #[cfg(not(windows))]
@@ -544,6 +739,14 @@ mod platform {
 
     pub fn process_alive(_pid: u32) -> bool {
         true
+    }
+
+    pub fn game_process_ids() -> Result<Vec<u32>, String> {
+        Ok(Vec::new())
+    }
+
+    pub fn local_addresses(_pids: &[u32]) -> Result<Vec<[u8; 4]>, String> {
+        Ok(Vec::new())
     }
 }
 
@@ -627,13 +830,8 @@ mod tests {
 
     fn filter_with_snapshot(snapshot: SnapshotFn) -> GameConnectionFilter {
         GameConnectionFilter {
-            game_flows: HashMap::new(),
-            non_game_flows: HashSet::new(),
-            absent_flows: HashMap::new(),
-            last_snapshot: None,
-            pid_cache: HashMap::new(),
-            process_names: GAME_PROCESS_NAMES.iter().copied().collect(),
             snapshot,
+            ..GameConnectionFilter::new()
         }
     }
 
@@ -652,7 +850,7 @@ mod tests {
             pid: 7,
             distribution: Distribution::Bpsr,
         };
-        filter
+        Arc::make_mut(&mut filter.table)
             .game_flows
             .insert(FlowKey::from_server(server()), bpsr);
 
@@ -691,7 +889,9 @@ mod tests {
     #[test]
     fn classify_returns_non_game_when_flow_cached() {
         let mut filter = filter_with_snapshot(empty_snapshot);
-        filter.non_game_flows.insert(FlowKey::from_server(server()));
+        Arc::make_mut(&mut filter.table)
+            .non_game_flows
+            .insert(FlowKey::from_server(server()));
 
         assert_eq!(filter.classify(server()), Verdict::NonGame);
         assert_eq!(filter.classify(reversed_server()), Verdict::NonGame);
@@ -710,35 +910,43 @@ mod tests {
     fn refresh_rebuilds_all_collections() {
         let mut filter = filter_with_snapshot(snapshot_with_game);
         let old_flow = FlowKey::from_server(Server::new([99; 4], 9999, [1; 4], 50000));
-        filter.game_flows.insert(old_flow, star(9));
-        filter.non_game_flows.insert(FlowKey::from_endpoints(
+        let table = Arc::make_mut(&mut filter.table);
+        table.game_flows.insert(old_flow, star(9));
+        table.non_game_flows.insert(FlowKey::from_endpoints(
             endpoint([3, 3, 3, 3], 3333),
             endpoint([4, 4, 4, 4], 4444),
         ));
-        filter.pid_cache.insert(999, None);
+        table.pid_cache.insert(999, None);
 
-        filter.refresh(Instant::now());
+        filter.refresh(Instant::now(), None);
 
         assert_eq!(
-            filter.game_flows.get(&FlowKey::from_server(server())),
+            filter.table.game_flows.get(&FlowKey::from_server(server())),
             Some(&star(123))
         );
-        assert_eq!(filter.game_flows.get(&old_flow), None);
+        assert_eq!(filter.table.game_flows.get(&old_flow), None);
         assert_eq!(
-            filter.pid_cache,
+            filter.table.pid_cache,
             HashMap::from([(123, Some(Distribution::Star)), (456, None)])
         );
-        assert!(!filter.non_game_flows.contains(&FlowKey::from_endpoints(
-            endpoint([3, 3, 3, 3], 3333),
-            endpoint([4, 4, 4, 4], 4444),
-        )));
+        assert!(
+            !filter
+                .table
+                .non_game_flows
+                .contains(&FlowKey::from_endpoints(
+                    endpoint([3, 3, 3, 3], 3333),
+                    endpoint([4, 4, 4, 4], 4444),
+                ))
+        );
     }
 
     #[test]
     fn forget_flow_drops_negative_cache() {
         reset_calls();
         let mut filter = filter_with_snapshot(empty_snapshot);
-        filter.non_game_flows.insert(FlowKey::from_server(server()));
+        Arc::make_mut(&mut filter.table)
+            .non_game_flows
+            .insert(FlowKey::from_server(server()));
 
         filter.forget_flow(server());
 
@@ -846,10 +1054,71 @@ mod tests {
     #[test]
     fn a_reopened_connection_rechecks_its_cached_owner() {
         let mut filter = filter_with_snapshot(snapshot_with_game);
-        filter
+        Arc::make_mut(&mut filter.table)
             .game_flows
             .insert(FlowKey::from_server(server()), star(1));
         filter.forget_flow(reversed_server());
         assert_eq!(filter.classify(server()), Verdict::Game(star(123)));
+    }
+
+    #[test]
+    fn concurrent_readers_share_one_snapshot_and_its_expiry() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let shared = SharedGameConnections::default();
+        let calls = AtomicUsize::new(0);
+        let load = || {
+            calls.fetch_add(1, Ordering::Relaxed);
+            Ok(Arc::new(game_snapshot()))
+        };
+        let now = Instant::now();
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| {
+                    assert!(shared.read(now, None, None, load).result.is_ok());
+                });
+            }
+        });
+        assert_eq!(calls.load(Ordering::Relaxed), 1);
+        assert!(
+            shared
+                .read(now + SHARE_WINDOW, None, None, load)
+                .result
+                .is_ok()
+        );
+        assert_eq!(calls.load(Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn a_new_syn_rechecks_the_owner_without_mutating_other_readers() {
+        reset_calls();
+        let shared = SharedGameConnections::default();
+        let mut first = GameConnectionFilter::with_shared(shared.clone());
+        let mut second = GameConnectionFilter::with_shared(shared);
+        first.snapshot = snapshot_with_game;
+        second.snapshot = empty_snapshot;
+        let now = Instant::now();
+        assert_eq!(first.classify_at(server(), now), Verdict::Game(star(123)));
+        assert_eq!(second.classify_at(server(), now), Verdict::Game(star(123)));
+        assert!(Arc::ptr_eq(&first.table, &second.table));
+        assert_eq!(snapshot_calls(), 1);
+        second.forget_flow(server());
+        assert_eq!(second.classify_at(server(), now), Verdict::NonGame);
+        assert_eq!(first.classify_at(server(), now), Verdict::Game(star(123)));
+        assert_eq!(snapshot_calls(), 2);
+    }
+
+    #[test]
+    fn borrowed_snapshot_miss_does_not_delay_new_connection() {
+        reset_calls();
+        let shared = SharedGameConnections::default();
+        let mut first = GameConnectionFilter::with_shared(shared.clone());
+        let mut second = GameConnectionFilter::with_shared(shared);
+        first.snapshot = empty_snapshot;
+        second.snapshot = snapshot_with_game;
+        let now = Instant::now();
+        first.refresh(now, None);
+        let next = now + Duration::from_millis(1);
+        assert_eq!(second.classify_at(server(), next), Verdict::Game(star(123)));
+        assert_eq!(snapshot_calls(), 2);
     }
 }

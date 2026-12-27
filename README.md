@@ -21,7 +21,7 @@
 
 ## 系统要求
 
-- **平台**：Windows（WinDivert 需管理员权限；Npcap 需安装 [Npcap](https://npcap.com/) 并选择正确网卡）
+- **平台**：Windows。默认自动抓包，优先使用 WinDivert（需管理员权限），不可用时尝试已安装的 [Npcap](https://npcap.com/) 并自动选卡。
 - **Node.js**：用于前端构建
 - **Rust**：用于 Tauri 构建
 
@@ -82,7 +82,7 @@ npm run avatars:update              # 更新有变化或缺失的头像
 文档支持 **简体中文**、**English**、**日本語** 三种语言：
 
 - 源码：[doc/zh-CN/](./doc/zh-CN/README.md) · [doc/en-US/](./doc/en-US/README.md) · [doc/ja-JP/](./doc/ja-JP/README.md)
-- 首次使用请先阅读各语言的 [快速入门 / Getting Started / はじめに](./doc/zh-CN/getting-started/README.md)（Npcap 安装、网卡选择、**重启应用**）
+- [快速入门](./doc/zh-CN/getting-started/README.md) · [Getting Started](./doc/en-US/getting-started/README.md) · [はじめに](./doc/ja-JP/getting-started/README.md)（自动抓包、Npcap 安装与重新检测，更改抓包设置无需重启）
 
 ## 下载
 

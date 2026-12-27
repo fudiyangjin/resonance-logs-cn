@@ -4,36 +4,21 @@
 
 ### No data / packets not captured?
 
-Work through these in order:
-
-1. Make sure the game is running and you've actually dealt damage.
-2. Open **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}** and check the capture method.
-3. With **Npcap**: make sure Npcap is installed, and in **{{ui:settings.network.device}}** select the adapter that actually carries the game traffic — not a virtual adapter.
-4. With **WinDivert**: make sure the app is running as administrator, and check whether a firewall or antivirus is blocking it (see the next question).
-5. **Fully quit** the app (right-click the tray icon → **Quit**) and restart it. Changes to the capture method or adapter only take effect after a restart.
-6. Turn off any VPN, proxy or other capture tool that might conflict, then try again.
-7. If you opened the app while the game was already running, change zones once.
-
-If it still doesn't work, use **{{ui:settings.debug.createDiagnosticsBundle}}** in **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.diagnostics}}** and attach the bundle to your report.
+1. Enter the game and deal damage. If you launched the app while playing, try changing zones once.
+2. Open **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.network}}** to see the active source and any failure reason. Stay connected while the app checks adapters for game traffic.
+3. If Npcap is missing, install or repair [Npcap](https://npcap.com/) and select **{{ui:settings.network.retry}}**.
+4. Toggling UU or a VPN, or switching networks, can move game traffic to a different adapter. Select **{{ui:settings.network.retry}}** once the game is online. If you pinned an adapter, choose **{{ui:settings.network.autoDevice}}** first, or select **{{ui:settings.network.refresh}}** and pick a new one. Game traffic may use a virtual adapter.
+5. If the app still cannot recognize game traffic, try detecting again with the proxy disconnected. If that fails, use **{{ui:settings.debug.createDiagnosticsBundle}}** in **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.diagnostics}}** and attach the bundle to your report.
 
 ### WinDivert or Npcap?
 
-| Method | Description |
-| --- | --- |
-| **WinDivert** | Built-in driver, no extra installation; requires administrator privileges and may be falsely flagged by antivirus software |
-| **Npcap** | Requires installing [Npcap](https://npcap.com/) separately and selecting the correct adapter |
-
-Try WinDivert first; switch to Npcap if it's blocked by security software or you need to pick a specific adapter. See [Getting Started](../getting-started/README.md#3-set-up-packet-capture) for the full steps.
+We recommend **{{ui:settings.network.auto}}**. The app tries WinDivert first, then Npcap if it is installed and needed. Selecting WinDivert or Npcap explicitly limits capture to that driver. Switching drivers or adapters requires no restart. A failed switch leaves your settings unchanged. See [Getting Started](../getting-started/README.md#3-set-up-packet-capture).
 
 ### WinDivert is blocked by a firewall or antivirus?
 
-WinDivert loads a network driver, and some security software treats this as risky behavior. The symptom is that no data ever shows up after launching the app.
+Check the reason shown on the Network page. Missing files, insufficient permissions and system restrictions can all prevent WinDivert from starting. Check administrator permissions and your security software’s quarantine history.
 
-1. Allow the app through Windows Firewall, or temporarily turn off the firewall to confirm whether it's the cause.
-2. Check your antivirus quarantine and make sure `WinDivert.dll`, `WinDivert64.sys` and the app's install directory haven't been quarantined.
-3. If you use Huorong (火绒), go to **Protection Center → Virus Protection → Trust Zone** (防护中心 → 病毒防护 → 信任区) and add the app's install directory to the trust list; if WinDivert files are already quarantined, restore them first and then add the trust entry.
-4. Fully quit the app and restart it.
-5. If it keeps getting quarantined, switch to Npcap.
+If Auto is already receiving game data through Npcap, no further action is needed. You can also install [Npcap](https://npcap.com/), select it directly and leave automatic adapter detection enabled.
 
 ![WinDivert blocked by Huorong](../../shared/img/faq/faq_1.png)
 

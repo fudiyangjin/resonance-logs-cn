@@ -36,6 +36,15 @@ impl GameFollow {
         Self::with_liveness(crate::packets::game_connections::process_alive)
     }
 
+    /// Inherit the active client when opening another adapter. Check liveness
+    /// on the first different PID in case the old client has already exited.
+    pub(super) fn following(pid: Option<u32>) -> Self {
+        Self {
+            followed: pid,
+            ..Self::new()
+        }
+    }
+
     fn with_liveness(alive: fn(u32) -> bool) -> Self {
         Self {
             followed: None,
@@ -118,6 +127,18 @@ mod tests {
         EXITED.with(|e| e.set(None));
         CHECKS.with(|c| c.set(0));
         GameFollow::with_liveness(fake_alive)
+    }
+
+    #[test]
+    fn new_adapter_follows_the_previous_client_until_it_exits() {
+        EXITED.with(|e| e.set(None));
+        let mut f = GameFollow::following(Some(1));
+        f.alive = fake_alive;
+        let now = Instant::now();
+        assert!(!f.admits(game(2), now));
+        assert!(f.admits(game(1), now));
+        EXITED.with(|e| e.set(Some(1)));
+        assert!(f.admits(game(2), now + ALIVE_RECHECK_INTERVAL));
     }
 
     #[test]

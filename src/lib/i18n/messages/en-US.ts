@@ -1111,17 +1111,55 @@ export const enUSMessages = {
   "settings.network.packetCapture": "Packet Capture",
   "settings.network.method": "Capture Method",
   "settings.network.methodDescription":
-    "Choose the network packet capture method (requires app restart).",
-  "settings.network.npcapMissing.prefix":
-    "Npcap was not detected. Install it from ",
-  "settings.network.npcapMissing.suffix": " to use this feature.",
+    "Auto tries WinDivert first, then Npcap if needed. No restart is required. Changes are saved only after a successful switch.",
+  "settings.network.auto": "Auto",
   "settings.network.device": "Network Device",
+  "settings.network.autoDevice": "Detect automatically",
   "settings.network.deviceDescription":
-    "Choose the network adapter used to capture traffic.",
-  "settings.network.deviceLoading": "Loading devices...",
-  "settings.network.devicePlaceholder": "Select device",
-  "settings.network.restartHint":
-    "Fully quit and restart the app after changing the capture method or network adapter for the new setting to take effect.",
+    "Detect the adapter carrying game traffic or select a specific one.",
+  "settings.network.deviceLoading": "Refreshing…",
+  "settings.network.refresh": "Refresh list",
+  "settings.network.retry": "Detect again",
+  "settings.network.download": "Download from the Npcap website",
+  "settings.network.phase.starting": "Starting capture…",
+  "settings.network.phase.waiting": "Waiting for game traffic",
+  "settings.network.phase.probing":
+    "Looking for an adapter carrying game traffic…",
+  "settings.network.phase.receiving": "Ready · Receiving game data",
+  "settings.network.phase.unavailable": "Capture unavailable",
+  "settings.network.active": "Using {source}",
+  "settings.network.switching": "Switching to {source}…",
+  "settings.network.fallback": "{reason} Auto has tried Npcap as a fallback.",
+  "settings.network.error.windivertMissing":
+    "WinDivert files are missing. Check the installation folder and your security software’s quarantine history.",
+  "settings.network.error.windivertDenied":
+    "WinDivert access was denied. Check administrator permissions.",
+  "settings.network.error.windivertBlocked":
+    "Windows blocked WinDivert. Check your security software’s history.",
+  "settings.network.error.windivertFailed":
+    "WinDivert capture failed. Retry or select Npcap.",
+  "settings.network.error.windivertSilent":
+    "The game is connected, but WinDivert has received no game data.",
+  "settings.network.error.npcapMissing":
+    "Could not load Npcap. Install or repair it, then select “Detect again”.",
+  "settings.network.error.npcapEnumeration":
+    "Could not list adapters. Check the Npcap installation and refresh the list.",
+  "settings.network.error.noDevices":
+    "No adapters are available. Check your network connection and select “Detect again”.",
+  "settings.network.error.deviceUnavailable":
+    "The selected adapter is unavailable. Refresh the list or enable automatic adapter detection.",
+  "settings.network.error.npcapFailed":
+    "Npcap capture failed. Check the driver and adapter, then retry.",
+  "settings.network.error.saveFailed":
+    "Could not save changes. Your previous settings are unchanged. Check free disk space and write permissions.",
+  "settings.network.error.configInvalid":
+    "Invalid capture settings. Select a capture method and adapter again.",
+  "settings.network.error.serviceUnavailable":
+    "Cannot reach the capture service. Select “Detect again” in a moment.",
+  "settings.network.error.noGameData":
+    "No game traffic was recognized. Enter the game and select “Detect again”.",
+  "settings.network.error.unknown":
+    "Capture request failed. Select “Detect again” or check the diagnostic logs.",
   "settings.shortcuts.clearHint": "Right-click to clear a shortcut",
   "settings.shortcuts.pressKey": "Press a key",
   "settings.shortcuts.unbound": "Unbound",

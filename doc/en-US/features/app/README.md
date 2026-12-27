@@ -37,10 +37,11 @@ These settings only affect the **main window**. The DPS window's colors and layo
 
 ## Network
 
-Choose a capture method: **WinDivert** (no extra installation needed; try it first) or **Npcap** (requires installing [Npcap](https://npcap.com/) and selecting the network adapter that carries the game traffic in **{{ui:settings.network.device}}**). For details, see [Getting Started · Set up packet capture](../../getting-started/README.md#3-set-up-packet-capture).
+**{{ui:settings.network.auto}}** tries WinDivert first and can use [Npcap](https://npcap.com/) if installed. You can also select WinDivert or Npcap exclusively. In Npcap mode, use **{{ui:settings.network.device}}** to detect the adapter automatically or pin a specific one.
 
-> [!WARNING]
-> After changing the capture method or network adapter, you must **fully quit** the app (right-click the tray icon → **Quit**) and start it again for the change to take effect.
+The app attempts each change immediately and shows both the requested and actual source. It saves a change only after a successful switch. Otherwise it shows the reason and retains the previous settings. **{{ui:settings.network.refresh}}** only updates the adapter list. If data stops after toggling UU or changing networks, select **{{ui:settings.network.retry}}**. There is no need to restart the app.
+
+Upgrading moves existing WinDivert users to Auto. Existing Npcap users get automatic adapter detection based on the current game connection and their previous adapter. Select the adapter again to pin it. See [Getting Started · Set up packet capture](../../getting-started/README.md#3-set-up-packet-capture).
 
 ## Shortcuts
 

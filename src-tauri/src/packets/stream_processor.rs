@@ -6,6 +6,7 @@
 
 use crate::packets::flow_admission::{FLOW_IDLE_TIMEOUT, FlowControl, RawBatch, RawSegment};
 use crate::packets::game_connections::GameProcess;
+use crate::packets::opcodes::{FragmentType, WORLD_NTF_SERVICE_ID};
 use crate::packets::packet_process::{CaptureEmitter, process_packet};
 use crate::packets::reassembler::{Reassembler, is_plausible_frame_len};
 use crate::packets::utils::{
@@ -28,6 +29,14 @@ const IGNORE_RESEND_INTERVAL: Duration = Duration::from_secs(1);
 const STATS_INTERVAL: Duration = Duration::from_secs(60);
 
 struct SessionState {
+    source_id: u64,
+    /// SYN sequence identifies a replayed handshake from an overlapping reader.
+    syn_sequence: Option<u32>,
+    /// Keep a closed flow's watermark until the tuple is reused or expires.
+    closed_sequence: Option<u32>,
+    /// A reader can replay more data than the normal regression threshold.
+    /// Keep the overlap guard until the next distinct connection on the tuple.
+    handoff: Option<u32>,
     tcp_reassembler: TCPReassembler,
     reassembler: Reassembler,
     last_seen: Instant,
@@ -47,8 +56,12 @@ struct SessionState {
 }
 
 impl SessionState {
-    fn new(now: Instant, stream_id: u64, game: GameProcess) -> Self {
+    fn new(now: Instant, stream_id: u64, game: GameProcess, source_id: u64) -> Self {
         Self {
+            source_id,
+            syn_sequence: None,
+            closed_sequence: None,
+            handoff: None,
             tcp_reassembler: TCPReassembler::new(),
             reassembler: Reassembler::new(),
             last_seen: now,
@@ -69,6 +82,58 @@ impl SessionState {
     fn reset_stream(&mut self, next_seq: Option<u32>) {
         self.reassembler.take_remaining();
         self.tcp_reassembler.reset(next_seq);
+    }
+
+    fn switch_source(&mut self, source_id: u64) {
+        let next = self.tcp_reassembler.next_sequence();
+        self.handoff = next.or(self.closed_sequence);
+        // Bytes beyond a hole cannot be credited to the new reader. Preserve
+        // contiguous partial frames and the next expected sequence only.
+        if self.tcp_reassembler.has_gap() {
+            self.tcp_reassembler.reset(next);
+        }
+        self.source_id = source_id;
+        self.ignore_sent_at = None;
+        self.not_game = false;
+    }
+
+    fn overlaps_previous_source(&mut self, segment: &RawSegment) -> bool {
+        let Some(boundary) = self.handoff else {
+            return false;
+        };
+        let next = self
+            .tcp_reassembler
+            .next_sequence()
+            .or(self.closed_sequence)
+            .unwrap_or(boundary);
+        if segment.flags.syn {
+            if let Some(syn) = self.syn_sequence {
+                return syn == segment.sequence;
+            }
+            // The previous reader may have joined midway. Remember a SYN
+            // recovered by replay so a later, distinct SYN can reuse the tuple.
+            if next == boundary && !tcp_sequence_before(boundary, segment.sequence.wrapping_add(1))
+            {
+                self.syn_sequence = Some(segment.sequence);
+                return true;
+            }
+            return false;
+        }
+        // A replayed terminal flag must not clear a partly assembled frame.
+        // Partial overlaps are still passed to TCPReassembler for trimming.
+        (tcp_sequence_before(segment.sequence, next)
+            && (self.closed_sequence.is_some()
+                || next.wrapping_sub(segment.sequence) as usize >= segment.payload.len()))
+            || (segment.payload.is_empty() && (next == boundary || self.closed_sequence.is_some()))
+    }
+
+    fn close_stream(&mut self) {
+        self.closed_sequence = self
+            .tcp_reassembler
+            .next_sequence()
+            .or(self.closed_sequence);
+        self.reset_stream(None);
+        self.begin_new_epoch();
     }
 }
 
@@ -132,6 +197,15 @@ impl StreamProcessor {
         }
     }
 
+    pub(super) fn would_exceed_flow_limit(&self, server: Server, limit: usize) -> bool {
+        self.sessions.len() >= limit && !self.sessions.contains_key(&server)
+    }
+
+    pub(super) fn observe_probe(&mut self, segment: RawSegment) -> bool {
+        self.process_segment(segment);
+        self.emitter.take_match()
+    }
+
     /// Clock for TCP hole timeouts. It stands still while the emitter waits on
     /// downstream (a command fence or a full decode queue): this thread reads
     /// no input meanwhile, so a retransmission may already be queued behind
@@ -177,6 +251,12 @@ impl StreamProcessor {
             segment.payload.len(),
             now.saturating_duration_since(segment.captured_at),
         );
+        if self.emitter.source_id != segment.source_id {
+            for session in self.sessions.values_mut() {
+                session.switch_source(segment.source_id);
+            }
+            self.emitter.source_id = segment.source_id;
+        }
         if self.game != Some(segment.game) {
             // Pending TCP holes from the previous process must never be drained into the new session.
             self.sessions.clear();
@@ -188,15 +268,29 @@ impl StreamProcessor {
                 return;
             }
         }
-        let session = self
-            .sessions
-            .entry(server)
-            .or_insert_with(|| SessionState::new(now, stable_stream_id(server), segment.game));
+        let session = self.sessions.entry(server).or_insert_with(|| {
+            SessionState::new(
+                now,
+                stable_stream_id(server),
+                segment.game,
+                segment.source_id,
+            )
+        });
+        if session.overlaps_previous_source(&segment) {
+            return;
+        }
         session.last_seen = now;
         session.generation = segment.generation;
+        // A pure ACK can follow FIN. Keep the watermark for overlapping
+        // readers until the next connection actually starts.
+        if segment.flags.syn || !segment.payload.is_empty() {
+            session.closed_sequence = None;
+        }
 
         let sequence_number = segment.sequence;
         if segment.flags.syn {
+            session.syn_sequence = Some(sequence_number);
+            session.handoff = None;
             info!(
                 target: "app::capture",
                 "SYN observed for {server}; resetting TCP reassembler state"
@@ -232,8 +326,7 @@ impl StreamProcessor {
         let defer_reset = segment.flags.fin || segment.flags.rst;
         if segment.payload.is_empty() {
             if defer_reset {
-                session.reset_stream(None);
-                session.begin_new_epoch();
+                session.close_stream();
                 let _ = self
                     .emitter
                     .emit_reassembly_reset(session.stream_id, session.stream_epoch);
@@ -274,8 +367,7 @@ impl StreamProcessor {
         }
 
         if defer_reset && let Some(session) = self.sessions.get_mut(&server) {
-            session.reset_stream(None);
-            session.begin_new_epoch();
+            session.close_stream();
             let _ = self
                 .emitter
                 .emit_reassembly_reset(session.stream_id, session.stream_epoch);
@@ -301,6 +393,7 @@ impl StreamProcessor {
         let Some(session) = self.sessions.get_mut(&server) else {
             return true;
         };
+        self.emitter.source_id = session.source_id;
         for event in events.drain(..) {
             match event {
                 StreamEvent::Gap { from, to, reason } => {
@@ -323,14 +416,15 @@ impl StreamProcessor {
                 }
                 StreamEvent::Data(bytes) => {
                     session.reassembler.feed_bytes(bytes);
-                    if session.awaiting_stream_start
-                        && let Some(frame_len) = session.reassembler.peek_frame_len()
-                    {
-                        session.awaiting_stream_start = false;
+                    if let Some(frame_len) = session.reassembler.peek_frame_len() {
+                        let at_start = std::mem::take(&mut session.awaiting_stream_start);
                         if !is_plausible_frame_len(frame_len) {
-                            mark_not_game(session, server, &self.control, now);
-                            self.stats.ignored_streams += 1;
-                            break;
+                            if at_start {
+                                mark_not_game(session, server, &self.control, now);
+                                self.stats.ignored_streams += 1;
+                                break;
+                            }
+                            recover_world_notify(&mut session.reassembler);
                         }
                     }
                     while let Some(frame) = session.reassembler.try_next() {
@@ -417,6 +511,24 @@ impl StreamProcessor {
     }
 }
 
+/// A read started midstream may contain a previous frame's tail immediately
+/// followed by a complete world notification. Recover only on an invalid
+/// length, and let the usual frame parser and decoder validate the candidate.
+fn recover_world_notify(reassembler: &mut Reassembler) {
+    let bytes = reassembler.take_remaining();
+    // [length:4][fragment type + compression bit:2][service:8]
+    if let Some(offset) = bytes.windows(14).position(|header| {
+        if header[6..] != WORLD_NTF_SERVICE_ID.to_be_bytes() {
+            return false;
+        }
+        let length = u32::from_be_bytes([header[0], header[1], header[2], header[3]]) as usize;
+        let kind = u16::from_be_bytes([header[4], header[5]]) & 0x7fff;
+        kind == FragmentType::Notify as u16 && length >= 22 && is_plausible_frame_len(length)
+    }) {
+        reassembler.feed_bytes(bytes.slice(offset..));
+    }
+}
+
 /// Stops processing a stream that is not the game protocol and asks the
 /// capture thread to stop forwarding it.
 fn mark_not_game(
@@ -449,6 +561,7 @@ fn request_ignore(
     session.ignore_sent_at = Some(now);
     // The capture thread may already be gone during shutdown.
     let _ = control.send(FlowControl::Ignore {
+        source_id: session.source_id,
         server,
         game: session.game,
         generation: session.generation,
@@ -507,6 +620,7 @@ mod tests {
 
     fn ignore(generation: u32) -> FlowControl {
         FlowControl::Ignore {
+            source_id: 0,
             server: server(),
             game: GAME,
             generation,
@@ -515,6 +629,7 @@ mod tests {
 
     fn segment(sequence: u32, syn: bool, payload: &[u8]) -> RawSegment {
         RawSegment {
+            source_id: 0,
             server: server(),
             sequence,
             flags: SegmentFlags {
@@ -560,6 +675,130 @@ mod tests {
         let envelopes = drain(&mut h);
         assert_eq!(envelopes.len(), 1);
         assert_eq!(envelopes[0].key.method_id, Some(42));
+        assert!(h.control.try_recv().is_err());
+    }
+
+    #[test]
+    fn switching_readers_drops_the_replayed_handshake_and_delivers_only_new_bytes() {
+        let mut h = harness();
+        let first = notify_frame(1);
+        let second = notify_frame(2);
+        let boundary = 100 + first.len() as u32;
+        h.processor.process_segment(segment(99, true, b""));
+        h.processor.process_segment(segment(100, false, &first));
+        h.processor
+            .process_segment(segment(boundary, false, &second[..8]));
+
+        let mut terminal = segment(boundary, false, b"");
+        terminal.flags.fin = true;
+        for mut replay in [
+            segment(99, true, b""),
+            segment(100, false, &first),
+            terminal,
+            segment(
+                boundary.wrapping_sub(MAX_BACKTRACK_BYTES + 1024),
+                false,
+                &first,
+            ),
+            segment(boundary, false, &second),
+        ] {
+            replay.source_id = 11;
+            h.processor.process_segment(replay);
+        }
+        let envelopes = drain(&mut h);
+        assert_eq!(envelopes.len(), 2);
+        assert_eq!(envelopes[0].source_id, 0);
+        assert_eq!(envelopes[1].source_id, 11);
+        assert_eq!(envelopes[1].key.method_id, Some(2));
+        assert_eq!(envelopes[1].capture_sequence, 2);
+        assert_eq!(envelopes[1].stream_epoch, 1);
+    }
+
+    #[test]
+    fn switching_readers_preserves_a_closed_flow_watermark_until_a_new_syn() {
+        let mut h = harness();
+        let mut terminal = segment(100, false, &notify_frame(1));
+        terminal.flags.fin = true;
+        h.processor.process_segment(segment(99, true, b""));
+        h.processor.process_segment(terminal.clone());
+        let ack = 101 + terminal.payload.len() as u32;
+        h.processor.process_segment(segment(ack, false, b""));
+        let _ = drain(&mut h);
+        for mut next in [
+            segment(99, true, b""),
+            terminal,
+            segment(40, true, b""),
+            segment(41, false, &notify_frame(2)),
+        ] {
+            next.source_id = 7;
+            h.processor.process_segment(next);
+        }
+        let envelopes = drain(&mut h);
+        assert_eq!(envelopes.len(), 1);
+        assert_eq!(envelopes[0].source_id, 7);
+        assert_eq!(envelopes[0].key.method_id, Some(2));
+    }
+
+    #[test]
+    fn midstream_reader_handoff_handles_wrapped_sequence_and_tuple_reuse() {
+        let mut h = harness();
+        let first = notify_frame(1);
+        let start = u32::MAX - 10;
+        h.processor.process_segment(segment(start, false, &first));
+        for mut incoming in [
+            segment(start - 1, true, b""),
+            segment(start, false, &first),
+            segment(
+                start.wrapping_add(first.len() as u32),
+                false,
+                &notify_frame(2),
+            ),
+            segment(1, true, b""),
+            segment(2, false, &notify_frame(3)),
+        ] {
+            incoming.source_id = 5;
+            h.processor.process_segment(incoming);
+        }
+        let methods: Vec<_> = drain(&mut h)
+            .into_iter()
+            .filter_map(|envelope| envelope.key.method_id)
+            .collect();
+        assert_eq!(methods, [1, 2, 3]);
+    }
+
+    #[test]
+    fn old_tcp_holes_cannot_publish_as_new_source_data() {
+        let mut h = harness();
+        h.processor.process_segment(segment(99, true, b""));
+        h.processor
+            .process_segment(segment(200, false, &notify_frame(1)));
+        assert!(h.processor.sessions[&server()].tcp_reassembler.has_gap());
+        let mut other = segment(300, false, &notify_frame(2));
+        other.source_id = 3;
+        other.server = Server::new([20, 0, 0, 2], 5_003, [10, 0, 0, 1], 40_001);
+        h.processor.process_segment(other);
+        assert!(!h.processor.sessions[&server()].tcp_reassembler.has_gap());
+        let envelopes = drain(&mut h);
+        assert_eq!(envelopes.len(), 1);
+        assert_eq!(envelopes[0].source_id, 3);
+        assert_eq!(envelopes[0].key.method_id, Some(2));
+    }
+
+    #[test]
+    fn ignores_are_scoped_to_the_reader_that_observed_the_stream() {
+        let mut h = harness();
+        for mut s in [segment(99, true, b""), segment(100, false, b"HTTP/1.1")] {
+            s.source_id = 9;
+            h.processor.process_segment(s);
+        }
+        assert_eq!(h.control.try_recv().expect("ignore").source_id(), 9);
+        let mut next = segment(100, false, &notify_frame(8));
+        next.source_id = 12;
+        h.processor.process_segment(next);
+        let envelopes = drain(&mut h);
+        assert_eq!(envelopes.len(), 1);
+        assert_eq!(envelopes[0].source_id, 12);
+        assert_eq!(envelopes[0].key.method_id, Some(8));
         assert!(h.control.try_recv().is_err());
     }
 

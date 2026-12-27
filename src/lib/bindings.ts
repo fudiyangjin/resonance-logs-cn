@@ -361,9 +361,20 @@ async saveHistoryRetentionLimit(limit: number) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async savePacketCaptureSettings(method: string, npcapDevice: string) : Promise<Result<null, string>> {
+async getCaptureStatus() : Promise<CaptureStatus> {
+    return await TAURI_INVOKE("get_capture_status");
+},
+async applyCaptureSettings(preference: CapturePreference) : Promise<Result<CaptureStatus, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("save_packet_capture_settings", { method, npcapDevice }) };
+    return { status: "ok", data: await TAURI_INVOKE("apply_capture_settings", { preference }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async retryCapture() : Promise<Result<CaptureStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("retry_capture") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -462,9 +473,6 @@ async getNetworkDevices() : Promise<Result<Device[], string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
-},
-async checkNpcapStatus() : Promise<boolean> {
-    return await TAURI_INVOKE("check_npcap_status");
 },
 async openLogDir() : Promise<Result<null, string>> {
     try {
@@ -1213,6 +1221,14 @@ incomplete: boolean }
  */
 export type BurstSource = { cast: number } | { buff: BuffKey } | { fantasy: number }
 export type BurstWindowData = { entities: EncounterEntityData[]; elapsedMs: number }
+export type CaptureMode = "auto" | "winDivert" | "npcap"
+export type CapturePhase = "starting" | "waiting" | "probing" | "receiving" | "unavailable"
+export type CapturePreference = { mode: CaptureMode;
+/**
+ * Only fixed Npcap selections have a device. The empty string is never a device.
+ */
+device: string | null }
+export type CaptureStatus = { revision: number; preference: CapturePreference; active: CapturePreference | null; phase: CapturePhase; pending: CapturePreference | null; error: string | null; fallback: string | null }
 /**
  * Digit n is at index n - 1. Empty entries use the bundled recording
  * in this same language.
