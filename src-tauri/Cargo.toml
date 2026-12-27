@@ -1,6 +1,6 @@
 [package]
 name = "resonance-logs-cn"
-version = "0.4.1"
+version = "0.4.2"
 default-run = "resonance-logs-cn"
 description = "Blue Protocol: Star Resonance DPS Meter"
 authors = ["Keberrye", "Deusexitium"]
