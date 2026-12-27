@@ -2484,7 +2484,7 @@ export type TrainingDummyPhase = "idle" | "armed" | "running" | "finished"
 export type TrainingDummyState = { phase: TrainingDummyPhase }
 export type TrainingLockPolicy = "eliteDummies" | "firstMonster"
 export type UpdatePhase = "idle" | "checking" | "upToDate" | "available" | "downloading" | "verifying" | "installing" | "failed"
-export type UpdateStatus = { revision: number; autoUpdateEnabled: boolean; phase: UpdatePhase; version: string | null; downloadedBytes: number; totalBytes: number | null; error: string | null }
+export type UpdateStatus = { revision: number; autoUpdateEnabled: boolean; phase: UpdatePhase; version: string | null; notes: string | null; highlights: string[]; downloadedBytes: number; totalBytes: number | null; error: string | null }
 /**
  * A single generated take (WAV) for a phrase, using a specific profile/model/params.
  */

@@ -65,6 +65,22 @@ function signedFixture(bytes, algorithm = "ED") {
   };
 }
 
+function releaseNotes(locale) {
+  return `# Changelog v1.2.3
+
+## ${locale}
+
+- **${locale}** first
+- Second
+  - Detail
+- Third
+- Fourth
+
+## Documentation
+
+- [Guide](https://example.test)`;
+}
+
 function releaseFixture() {
   const repoRoot = mkdtempSync(join(tmpdir(), "resonance-updater-test-"));
   directories.push(repoRoot);
@@ -92,7 +108,7 @@ function releaseFixture() {
   for (const locale of ["zh-CN", "en-US", "ja-JP"]) {
     const directory = join(repoRoot, `doc/${locale}/changelog`);
     mkdirSync(directory, { recursive: true });
-    writeFileSync(join(directory, "v1.2.3.md"), `notes ${locale}`);
+    writeFileSync(join(directory, "v1.2.3.md"), releaseNotes(locale));
   }
   writeFileSync(installerPath, bytes);
   writeFileSync(`${installerPath}.sig`, fixture.signature);
@@ -159,8 +175,30 @@ test("routes Chinese downloads domestically and English/Japanese downloads to Gi
     assert.equal(manifest.version, "1.2.3");
     assert.equal(manifest.platforms["windows-x86_64"].url, url);
     assert.equal(manifest.platforms["windows-x86_64"].signature, signature);
-    assert.equal(manifest.notes, `notes ${locale}`);
+    assert.equal(manifest.notes, releaseNotes(locale));
+    assert.deepEqual(manifest.highlights, [
+      `${locale} first`,
+      "Second",
+      "Third",
+    ]);
   }
+});
+
+test("preserves short and unstructured notes without borrowing highlights from later sections", () => {
+  const fixture = releaseFixture();
+  const notes = "## Release\n\n- Only item\n\n## Details\n\n- Extra";
+  writeFileSync(join(fixture.repoRoot, "doc/zh-CN/changelog/v1.2.3.md"), notes);
+  writeFileSync(
+    join(fixture.repoRoot, "doc/en-US/changelog/v1.2.3.md"),
+    "Plain text",
+  );
+  const [zh, en] = generateUpdateManifests(fixture).map((path) =>
+    JSON.parse(readFileSync(path, "utf8")),
+  );
+  assert.deepEqual(zh.highlights, ["Only item"]);
+  assert.equal(zh.notes, notes);
+  assert.deepEqual(en.highlights, []);
+  assert.equal(en.notes, "Plain text");
 });
 
 test("rejects mismatched versions, missing artifacts and placeholder signatures", () => {

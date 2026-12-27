@@ -38,9 +38,13 @@
   } from "$lib/stores/voice-store.svelte";
   import GenerationProgress from "./voice/generation-progress.svelte";
   import ToolSidebar from "./tool-sidebar.svelte";
-  import { observeUpdates } from "$lib/stores/update-store.svelte";
+  import {
+    observeUpdates,
+    updateNotice,
+  } from "$lib/stores/update-store.svelte";
   import ChangelogModal from "$lib/components/ChangelogModal.svelte";
   import FirstRunLoadoutModal from "$lib/components/FirstRunLoadoutModal.svelte";
+  import UpdateDialog from "$lib/components/UpdateDialog.svelte";
   import {
     dismissFirstRunPrompt,
     findLoadout,
@@ -157,7 +161,7 @@
 
   let showChangelog = $state(false);
   let showFirstRunPrompt = $state(false);
-  let currentVersion = $state("");
+  let currentVersion = $state<string | null>(null);
   let clickthroughUnlisten: UnlistenFn | null = null;
 
   async function revealMainWindowForNotice() {
@@ -174,6 +178,16 @@
       console.error("Failed to reveal main window for notice", err);
     }
   }
+
+  // Wait for the installed changelog decision. A queued update also needs to
+  // reveal a hidden main window if the first-run prompt is in front of it.
+  const revealForNotice = $derived(
+    currentVersion !== null &&
+      (showChangelog || !!updateNotice.current?.automatic),
+  );
+  $effect(() => {
+    if (revealForNotice) void revealMainWindowForNotice();
+  });
 
   onMount(() => {
     let disposed = false;
@@ -239,12 +253,10 @@
       .then((v) => {
         currentVersion = v;
         // Compare persisted last-seen version with current app version
-        if (SETTINGS.appVersion.state.value !== v) {
-          showChangelog = true;
-          void revealMainWindowForNotice();
-        }
+        showChangelog = SETTINGS.appVersion.state.value !== v;
       })
       .catch((err) => {
+        currentVersion = "";
         console.error("Failed to get app version", err);
       });
 
@@ -305,7 +317,7 @@
   function handleClose() {
     // mark changelog as seen for this version
     try {
-      SETTINGS.appVersion.state.value = currentVersion;
+      if (currentVersion) SETTINGS.appVersion.state.value = currentVersion;
     } catch (e) {
       console.error("Failed to set appVersion setting", e);
     }
@@ -351,17 +363,24 @@
       </div>
     </main>
 
-    {#if showChangelog}
-      <ChangelogModal onclose={handleClose} />
-    {/if}
-
-    {#if !showChangelog && showFirstRunPrompt}
-      <FirstRunLoadoutModal
-        onclose={() => {
-          dismissFirstRunPrompt();
-          showFirstRunPrompt = false;
-        }}
-      />
+    {#if currentVersion !== null}
+      {#if showChangelog}
+        <ChangelogModal onclose={handleClose} />
+      {:else if showFirstRunPrompt}
+        <FirstRunLoadoutModal
+          onclose={() => {
+            dismissFirstRunPrompt();
+            showFirstRunPrompt = false;
+          }}
+        />
+      {:else if updateNotice.current}
+        {#key updateNotice.current.version}
+          <UpdateDialog
+            {currentVersion}
+            version={updateNotice.current.version}
+          />
+        {/key}
+      {/if}
     {/if}
   </div>
 </div>

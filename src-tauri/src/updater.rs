@@ -66,6 +66,8 @@ pub struct UpdateStatus {
     pub auto_update_enabled: bool,
     pub phase: UpdatePhase,
     pub version: Option<String>,
+    pub notes: Option<String>,
+    pub highlights: Vec<String>,
     pub downloaded_bytes: u64,
     pub total_bytes: Option<u64>,
     pub error: Option<String>,
@@ -89,9 +91,31 @@ struct UpdateChange {
     work: Option<UpdateWork>,
 }
 
+fn release_highlights(manifest: &serde_json::Value) -> Vec<String> {
+    let Some(items) = manifest["highlights"].as_array() else {
+        return Vec::new();
+    };
+    items
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .take(3)
+        .map(str::to_owned)
+        .collect()
+}
+
 impl UpdateState {
     fn transition(&mut self, phase: UpdatePhase) -> UpdateStatus {
         self.status.phase = phase;
+        // Release details are only needed for confirmation, never for progress.
+        if let (UpdatePhase::Available, Some(release)) = (phase, &self.release) {
+            self.status.notes = release.body.clone();
+            self.status.highlights = release_highlights(&release.raw_json);
+        } else {
+            self.status.notes = None;
+            self.status.highlights.clear();
+        }
         self.status.revision += 1;
         self.status.clone()
     }

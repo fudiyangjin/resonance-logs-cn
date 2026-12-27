@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UpdateStatus } from "$lib/bindings";
 
 const mocks = vi.hoisted(() => ({
@@ -13,10 +13,13 @@ vi.mock("$lib/bindings", () => ({ commands: mocks }));
 
 import {
   UPDATE,
+  UpdateNotice,
+  confirmUpdate,
   connectUpdates,
   observeUpdates,
-  requestUpdate,
+  openOrRetryUpdate,
   setAutoUpdateEnabled,
+  updateNotice,
 } from "./update-store.svelte";
 
 function status(
@@ -29,6 +32,8 @@ function status(
     autoUpdateEnabled: false,
     phase,
     version,
+    notes: null,
+    highlights: [],
     downloadedBytes: 0,
     totalBytes: null,
     error: null,
@@ -37,11 +42,92 @@ function status(
 
 beforeEach(() => {
   vi.resetAllMocks();
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  updateNotice.dismiss();
   UPDATE.status = null;
   UPDATE.requestPending = false;
   UPDATE.preferencePending = false;
   UPDATE.preferenceError = null;
   UPDATE.connectionError = null;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("update notices", () => {
+  const available = status(1, "available", "0.4.2");
+  const newer = status(2, "available", "0.4.3");
+
+  it("reminds once per launch despite rechecks, and allows a manual reopen", () => {
+    const notice = new UpdateNotice();
+    notice.sync(available);
+    expect(notice.current).toEqual({ version: "0.4.2", automatic: true });
+    notice.defer("later");
+    notice.sync(status(2, "checking"));
+    notice.sync({ ...available, revision: 3 });
+    expect(notice.current).toBeNull();
+    notice.open("0.4.2");
+    notice.sync({ ...available, revision: 4 });
+    expect(notice.current).toEqual({ version: "0.4.2", automatic: false });
+    const relaunched = new UpdateNotice();
+    relaunched.sync(available);
+    expect(relaunched.current?.automatic).toBe(true);
+  });
+
+  it("skips only the chosen version across launches, never a manual open", () => {
+    const notice = new UpdateNotice();
+    notice.sync(available);
+    expect(notice.defer("skip")).toBe(true);
+    expect(notice.current).toBeNull();
+    const relaunched = new UpdateNotice();
+    relaunched.sync(available);
+    expect(relaunched.current).toBeNull();
+    relaunched.open("0.4.2");
+    expect(relaunched.current?.automatic).toBe(false);
+    relaunched.sync(newer);
+    expect(relaunched.current).toEqual({ version: "0.4.3", automatic: true });
+  });
+
+  it("lets the player change a skipped release to remind me later", () => {
+    const notice = new UpdateNotice();
+    notice.sync(available);
+    notice.defer("skip");
+    notice.open("0.4.2");
+    expect(notice.defer("later")).toBe(true);
+    notice.sync(available);
+    expect(notice.current).toBeNull();
+    const relaunched = new UpdateNotice();
+    relaunched.sync(available);
+    expect(relaunched.current?.automatic).toBe(true);
+  });
+
+  it("still dismisses for this run when storage is unavailable", () => {
+    vi.stubGlobal("localStorage", undefined);
+    const notice = new UpdateNotice();
+    notice.sync(available);
+    expect(notice.current?.automatic).toBe(true);
+    expect(notice.defer("skip")).toBe(false);
+    notice.sync(available);
+    expect(notice.current).toBeNull();
+  });
+
+  it("stays silent on automatic updates and clears stale notices", () => {
+    const notice = new UpdateNotice();
+    notice.sync({ ...available, autoUpdateEnabled: true });
+    expect(notice.current).toBeNull();
+    notice.sync(available);
+    expect(notice.current?.automatic).toBe(true);
+    notice.sync(status(2, "downloading", "0.4.2"));
+    expect(notice.current).toBeNull();
+    notice.sync(status(3, "failed", "0.4.2"));
+    expect(notice.current).toBeNull();
+  });
 });
 
 describe("update status connection", () => {
@@ -84,6 +170,7 @@ describe("update status connection", () => {
     expect(UPDATE.status?.downloadedBytes).toBe(300);
     onStatus({ payload: status(4, "available", "1.0.0") });
     expect(UPDATE.status?.revision).toBe(5);
+    expect(updateNotice.current).toBeNull();
     disconnect();
     expect(stop).toHaveBeenCalledOnce();
   });
@@ -147,20 +234,90 @@ describe("automatic update preference", () => {
 });
 
 describe("update requests", () => {
+  it("opens the notice without installing on a sidebar click or outdated confirmation", async () => {
+    UPDATE.status = status(2, "available", "1.0.0");
+    await openOrRetryUpdate();
+    expect(updateNotice.current).toEqual({
+      version: "1.0.0",
+      automatic: false,
+    });
+    updateNotice.open("0.9.0");
+    await confirmUpdate();
+    expect(updateNotice.current?.version).toBe("1.0.0");
+    expect(mocks.startUpdate).not.toHaveBeenCalled();
+  });
+
+  it("requires confirmation when reconnecting discovers a release", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.listen
+      .mockRejectedValueOnce("disconnected")
+      .mockResolvedValue(vi.fn());
+    mocks.getUpdateStatus.mockResolvedValue(status(3, "available", "1.0.1"));
+    const stop = observeUpdates();
+    try {
+      await vi.waitFor(() =>
+        expect(UPDATE.connectionError).toBe("disconnected"),
+      );
+      await openOrRetryUpdate();
+      expect(UPDATE.connectionError).toBeNull();
+      expect(updateNotice.current?.version).toBe("1.0.1");
+      expect(mocks.startUpdate).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      log.mockRestore();
+    }
+  });
+
+  it("does not turn a stale confirmation into a retry or a version check", async () => {
+    updateNotice.open("1.0.0");
+    UPDATE.status = status(3, "failed", "1.0.0");
+    await confirmUpdate();
+    UPDATE.status = status(4, "idle");
+    await confirmUpdate();
+    expect(mocks.startUpdate).not.toHaveBeenCalled();
+    expect(mocks.checkForUpdates).not.toHaveBeenCalled();
+    expect(UPDATE.requestPending).toBe(false);
+  });
+
+  it("cancels a pending confirmation if the dialog closes during reconnect", async () => {
+    const release = status(2, "available", "1.2.0");
+    UPDATE.status = release;
+    updateNotice.sync(release);
+    UPDATE.connectionError = "disconnected";
+    mocks.listen.mockResolvedValue(vi.fn());
+    mocks.getUpdateStatus.mockResolvedValue({ ...release, revision: 3 });
+    const stop = observeUpdates();
+    try {
+      const pending = confirmUpdate();
+      expect(UPDATE.requestPending).toBe(true);
+      updateNotice.defer("later");
+      await pending;
+      expect(UPDATE.status?.revision).toBe(3);
+      expect(updateNotice.current).toBeNull();
+      expect(mocks.startUpdate).not.toHaveBeenCalled();
+    } finally {
+      stop();
+    }
+  });
+
   it("coalesces clicks until the backend accepts the task", async () => {
     UPDATE.status = status(2, "available", "1.0.0");
+    await openOrRetryUpdate();
+    expect(updateNotice.current?.version).toBe("1.0.0");
     let accept!: (value: unknown) => void;
     mocks.startUpdate.mockReturnValue(
       new Promise((resolve) => {
         accept = resolve;
       }),
     );
-    const first = requestUpdate();
-    await requestUpdate();
+    const first = confirmUpdate();
+    expect(updateNotice.current).toBeNull();
+    await confirmUpdate();
+    await openOrRetryUpdate();
     expect(mocks.startUpdate).toHaveBeenCalledOnce();
     accept({ status: "ok", data: status(3, "downloading", "1.0.0") });
     await first;
-    await requestUpdate();
+    await openOrRetryUpdate();
     expect(mocks.startUpdate).toHaveBeenCalledOnce();
     expect(UPDATE.requestPending).toBe(false);
   });
@@ -168,7 +325,7 @@ describe("update requests", () => {
   it("rechecks a failed check and retries a failed download without automatic loops", async () => {
     UPDATE.status = { ...status(2, "failed"), error: "offline" };
     mocks.checkForUpdates.mockResolvedValue(status(3, "checking"));
-    await requestUpdate();
+    await openOrRetryUpdate();
     expect(mocks.checkForUpdates).toHaveBeenCalledOnce();
     expect(mocks.startUpdate).not.toHaveBeenCalled();
     UPDATE.status = {
@@ -179,7 +336,7 @@ describe("update requests", () => {
       status: "ok",
       data: status(6, "downloading", "1.0.0"),
     });
-    await requestUpdate();
+    await openOrRetryUpdate();
     expect(mocks.startUpdate).toHaveBeenCalledOnce();
     expect(UPDATE.status?.error).toBeNull();
   });

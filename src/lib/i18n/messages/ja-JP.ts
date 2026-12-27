@@ -112,8 +112,16 @@ export const jaJPMessages = {
   "toolbox.versionLoading": "読み込み中...",
   "toolbox.userGuide": "使い方ガイド",
   "updater.available": "更新あり",
-  "updater.hint":
-    "新バージョン v{version}：クリックするとバックグラウンドでダウンロードし、自動更新して再起動します",
+  "updater.hint": "v{version} の更新内容を確認",
+  "updater.title": "新しいバージョンがあります",
+  "updater.preview": "今回の更新内容",
+  "updater.expand": "更新履歴の全文を表示",
+  "updater.collapse": "更新履歴を折りたたむ",
+  "updater.skip": "このバージョンをスキップ",
+  "updater.later": "後で通知",
+  "updater.install": "今すぐ更新",
+  "updater.preferenceFailed":
+    "通知設定を保存できませんでした。アプリを終了するまでは再通知しません。",
   "updater.downloading": "ダウンロード中 {progress}",
   "updater.verifying": "検証中",
   "updater.installing": "更新中",

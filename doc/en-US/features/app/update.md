@@ -2,9 +2,15 @@
 
 ## Auto update
 
-On Windows, the app checks for updates once, two seconds after startup. By default, **{{ui:updater.available}}** appears at the bottom of the left sidebar when a new version is found. Click it to start the download.
+On Windows, the app checks for updates once, two seconds after startup. **{{ui:appSettings.behavior.autoUpdate}}** is off by default. When an update is available, the app brings the main window to the front and opens a dialog with a preview of up to three changes. Click **{{ui:updater.expand}}** to read the full release notes.
 
-Turn on **{{ui:appSettings.behavior.autoUpdate}}** under **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** to download new versions automatically. Turning it on downloads an available update, uses a check already in progress, or starts a new check if the app is idle or up to date.
+- Click **{{ui:updater.install}}** to start the download.
+- Click **{{ui:updater.later}}**, close the dialog, or press Esc to get a reminder the next time you start the app.
+- Click **{{ui:updater.skip}}** to stop reminders for this version. You’ll still get a reminder when a newer version is available.
+
+Even if you postponed or skipped the update, you can click **{{ui:updater.available}}** at the bottom of the left sidebar to reopen the dialog. Then click **{{ui:updater.install}}** to start the download.
+
+Turn on **{{ui:appSettings.behavior.autoUpdate}}** under **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** to download new versions automatically without opening the update dialog or bringing the main window to the front. Turning it on downloads an available update, uses a check already in progress, or starts a new check if the app is idle or up to date.
 
 The sidebar shows download progress. After verification, the app installs the update and restarts immediately. Turning the switch off allows an active download or installation to finish. If an update fails, click **{{ui:updater.retry}}** in the sidebar to try again.
 

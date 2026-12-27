@@ -115,8 +115,16 @@ export const enUSMessages = {
   "toolbox.versionLoading": "Loading...",
   "toolbox.userGuide": "User Guide",
   "updater.available": "Update available",
-  "updater.hint":
-    "Version {version}: click to download in the background, then update and restart automatically",
+  "updater.hint": "See what’s new in v{version}",
+  "updater.title": "A new version is available",
+  "updater.preview": "What’s new",
+  "updater.expand": "View full changelog",
+  "updater.collapse": "Collapse changelog",
+  "updater.skip": "Skip this version",
+  "updater.later": "Remind me later",
+  "updater.install": "Update now",
+  "updater.preferenceFailed":
+    "Couldn’t save your choice. You won’t see this reminder again during this session.",
   "updater.downloading": "Downloading {progress}",
   "updater.verifying": "Verifying",
   "updater.installing": "Updating",

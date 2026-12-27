@@ -13,7 +13,10 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use ed25519_dalek::{Signer, SigningKey};
 use tauri_plugin_updater::UpdaterExt;
 
-use super::{UpdatePhase, UpdateState, UpdateWork};
+use super::{UpdatePhase, UpdateState, UpdateWork, release_highlights};
+
+const FIXTURE_RELEASE_NOTES: &str = "## 更新内容\n\n- 修复问题";
+const FIXTURE_HIGHLIGHTS: [&str; 1] = ["修复问题"];
 
 fn sign_fixture(bytes: &[u8]) -> (String, String) {
     let key = SigningKey::from_bytes(&[17; 32]);
@@ -53,6 +56,8 @@ async fn fixture_release(
     let address = listener.local_addr().unwrap();
     let manifest = serde_json::to_vec(&serde_json::json!({
         "version": "99.0.0",
+        "notes": FIXTURE_RELEASE_NOTES,
+        "highlights": FIXTURE_HIGHLIGHTS,
         "url": format!("http://{address}/installer"),
         "signature": signature,
     }))
@@ -124,6 +129,74 @@ async fn fixture_release(
     (release, exited)
 }
 
+#[test]
+fn highlights_ignore_invalid_fields_and_keep_the_first_three_nonempty_strings() {
+    for manifest in [
+        serde_json::json!({}),
+        serde_json::json!({ "highlights": "not an array" }),
+        serde_json::json!({ "highlights": [null, false, {}, 42, "", "  "] }),
+    ] {
+        assert!(release_highlights(&manifest).is_empty());
+    }
+    let manifest = serde_json::json!({
+        "highlights": [null, "  first  ", "", "second", 42, "third", "fourth"]
+    });
+    assert_eq!(release_highlights(&manifest), ["first", "second", "third"]);
+}
+
+#[tokio::test]
+async fn release_details_are_only_in_manual_confirmation_snapshots() {
+    let (mut release, _) = fixture_release(vec![], &[], 200).await;
+    let mut state = UpdateState::default();
+    state.begin_check().unwrap();
+    let available = state.finish_check(Some(release.clone()));
+    assert_eq!(
+        available.status.notes.as_deref(),
+        Some(FIXTURE_RELEASE_NOTES)
+    );
+    assert_eq!(available.status.highlights, FIXTURE_HIGHLIGHTS);
+    assert_eq!(state.status.notes.as_deref(), Some(FIXTURE_RELEASE_NOTES));
+    assert_eq!(state.status.highlights, FIXTURE_HIGHLIGHTS);
+
+    let checking = state.begin_check().unwrap();
+    assert!(checking.status.notes.is_none());
+    assert!(checking.status.highlights.is_empty());
+    state.finish_check(Some(release.clone()));
+    let downloading = state.begin_download().unwrap().unwrap();
+    assert!(downloading.status.notes.is_none());
+    assert!(downloading.status.highlights.is_empty());
+    let progress = state
+        .progress(
+            10,
+            Some(100),
+            std::time::Instant::now() + Duration::from_secs(1),
+        )
+        .unwrap();
+    assert!(progress.notes.is_none());
+    assert!(progress.highlights.is_empty());
+    let failed = state.fail("offline".into());
+    assert!(failed.notes.is_none());
+    assert!(failed.highlights.is_empty());
+
+    // Older manifests still provide Markdown without a structured preview.
+    release
+        .raw_json
+        .as_object_mut()
+        .unwrap()
+        .remove("highlights");
+    state.begin_check().unwrap();
+    let legacy = state.finish_check(Some(release.clone()));
+    assert_eq!(legacy.status.notes.as_deref(), Some(FIXTURE_RELEASE_NOTES));
+    assert!(legacy.status.highlights.is_empty());
+
+    release.body = None;
+    state.begin_check().unwrap();
+    let available = state.finish_check(Some(release));
+    assert_eq!(available.status.phase, UpdatePhase::Available);
+    assert!(available.status.notes.is_none());
+    assert!(available.status.highlights.is_empty());
+}
+
 #[tokio::test]
 async fn missing_length_download_and_corrupt_installer_leave_exit_hook_untouched() {
     let bytes = b"signed but not a Windows installer";
@@ -171,6 +244,8 @@ async fn latest_preference_claims_a_release_once_and_leaves_active_downloads_run
         .unwrap();
     let automatic = enabled_at_completion.finish_check(Some(release.clone()));
     assert!(matches!(automatic.work, Some(UpdateWork::Download(_))));
+    assert!(automatic.status.notes.is_none());
+    assert!(automatic.status.highlights.is_empty());
     assert!(enabled_at_completion.begin_download().unwrap().is_none());
 
     state.set_auto_update_enabled(false, |_| Ok(())).unwrap();
@@ -182,6 +257,8 @@ async fn latest_preference_claims_a_release_once_and_leaves_active_downloads_run
         .unwrap()
         .unwrap();
     assert!(matches!(automatic.work, Some(UpdateWork::Download(_))));
+    assert!(automatic.status.notes.is_none());
+    assert!(automatic.status.highlights.is_empty());
     assert!(state.begin_download().unwrap().is_none());
     let disabled = state
         .set_auto_update_enabled(false, |_| Ok(()))

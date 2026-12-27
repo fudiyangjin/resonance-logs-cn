@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "$lib/i18n/index.svelte";
-  import { UPDATE, requestUpdate } from "$lib/stores/update-store.svelte";
+  import { UPDATE, openOrRetryUpdate } from "$lib/stores/update-store.svelte";
   import Download from "virtual:icons/lucide/download";
   import LoaderCircle from "virtual:icons/lucide/loader-circle";
   import RefreshCw from "virtual:icons/lucide/refresh-cw";
@@ -45,7 +45,7 @@
     class="inline-flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight text-primary transition-colors enabled:cursor-pointer enabled:hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
     class:text-destructive={failed}
     disabled={!actionable || UPDATE.requestPending}
-    onclick={requestUpdate}
+    onclick={openOrRetryUpdate}
     {title}
     aria-label={label === title ? label : `${label}. ${title}`}
     aria-busy={!actionable}

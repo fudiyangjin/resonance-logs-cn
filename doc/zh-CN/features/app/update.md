@@ -2,9 +2,15 @@
 
 ## 自动更新
 
-Windows 应用在启动 2 秒后检查一次更新。默认情况下，发现新版后，左侧栏底部会显示 **{{ui:updater.available}}**。点击即可开始下载。
+Windows 应用在启动 2 秒后检查一次更新。**{{ui:appSettings.behavior.autoUpdate}}** 默认关闭。发现新版时，应用会将主窗口切到前台并弹出更新提醒。弹窗最多预览三条更新内容，点击 **{{ui:updater.expand}}** 可阅读完整说明。
 
-在 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** 中开启 **{{ui:appSettings.behavior.autoUpdate}}**，以后发现新版就会自动下载。开启时如果已有新版，会直接下载。如果正在检查，会沿用本次结果。如果还没检查或上次显示已是最新版，会立即检查一次。
+- 点击 **{{ui:updater.install}}** 开始下载。
+- 点击 **{{ui:updater.later}}**、关闭弹窗或按 Esc，下次启动应用时会再次提醒。
+- 点击 **{{ui:updater.skip}}** 后，应用会跳过这个版本，等下一版发布后再提醒你。
+
+即使已推迟或跳过更新，也可以点击左侧栏底部的 **{{ui:updater.available}}** 重新打开弹窗，再点击 **{{ui:updater.install}}** 开始下载。
+
+在 **{{ui:routes.tools.appSettings}} → {{ui:appSettings.tabs.general}} → {{ui:appSettings.behavior.title}}** 中开启 **{{ui:appSettings.behavior.autoUpdate}}**，以后发现新版就会自动下载，不会弹出更新提醒或唤起主窗口。开启时如果已有新版，会直接下载。如果正在检查，会沿用本次结果。如果还没检查或上次显示已是最新版，会立即检查一次。
 
 侧栏会显示下载进度。校验通过后，应用立即安装并重启。关闭开关后，已经开始的下载和安装仍会完成。如果更新失败，点击侧栏的 **{{ui:updater.retry}}** 可以重试。
 

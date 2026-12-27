@@ -1,5 +1,62 @@
 import { listen } from "@tauri-apps/api/event";
+import { SvelteSet } from "svelte/reactivity";
 import { commands, type UpdateStatus } from "$lib/bindings";
+
+const SKIPPED_VERSION_KEY = "updater-skipped-version";
+
+/** Keep automatic reminders separate from both manual opens and the installed changelog. */
+export class UpdateNotice {
+  #announced = new SvelteSet<string>();
+  current = $state<{ version: string; automatic: boolean } | null>(null);
+
+  sync(status: UpdateStatus) {
+    const { version } = status;
+    if (status.phase !== "available" || status.autoUpdateEnabled || !version) {
+      this.dismiss();
+      return;
+    }
+    if (this.current?.version === version) return;
+    this.dismiss();
+    if (this.#announced.has(version)) return;
+    this.#announced.add(version);
+    try {
+      if (localStorage.getItem(SKIPPED_VERSION_KEY) === version) return;
+    } catch {
+      // Storage can be unavailable. The in-memory guard still covers this run.
+    }
+    this.current = { version, automatic: true };
+  }
+
+  open(version: string) {
+    this.current = { version, automatic: false };
+  }
+
+  dismiss() {
+    this.current = null;
+  }
+
+  defer(choice: "later" | "skip") {
+    const notice = this.current;
+    this.dismiss();
+    if (!notice) return true;
+    try {
+      if (choice === "skip") {
+        localStorage.setItem(SKIPPED_VERSION_KEY, notice.version);
+      } else if (
+        !notice.automatic &&
+        localStorage.getItem(SKIPPED_VERSION_KEY) === notice.version
+      ) {
+        // A player can reopen a skipped release and choose to be reminded again.
+        localStorage.removeItem(SKIPPED_VERSION_KEY);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export const updateNotice = new UpdateNotice();
 
 export const UPDATE = $state({
   status: null as UpdateStatus | null,
@@ -12,6 +69,7 @@ export const UPDATE = $state({
 function acceptStatus(status: UpdateStatus) {
   if (!UPDATE.status || status.revision > UPDATE.status.revision) {
     UPDATE.status = status;
+    updateNotice.sync(status);
   }
 }
 
@@ -80,29 +138,56 @@ export async function setAutoUpdateEnabled(enabled: boolean) {
   }
 }
 
-/** Commands only request work; the Rust task owns the download and installation. */
-export async function requestUpdate() {
+async function runUpdateAction(
+  action: (status: UpdateStatus | null) => Promise<void>,
+) {
   if (UPDATE.requestPending) return;
   UPDATE.requestPending = true;
   try {
     if (UPDATE.connectionError) await ensureConnection();
-    const status = UPDATE.status;
-    if (
-      !status ||
-      status.phase === "idle" ||
-      status.phase === "upToDate" ||
-      (status.phase === "failed" && !status.version)
-    ) {
-      acceptStatus(await commands.checkForUpdates());
-    } else if (status.phase === "available" || status.phase === "failed") {
-      const result = await commands.startUpdate();
-      if (result.status === "error") throw new Error(result.error);
-      acceptStatus(result.data);
-    }
     UPDATE.connectionError = null;
+    await action(UPDATE.status);
   } catch (error) {
     reportUpdateConnectionError(error);
   } finally {
     UPDATE.requestPending = false;
   }
+}
+
+async function startDownload() {
+  updateNotice.dismiss();
+  const result = await commands.startUpdate();
+  if (result.status === "error") throw new Error(result.error);
+  acceptStatus(result.data);
+}
+
+/** A sidebar click can retry a failed download, but never accepts a new release. */
+export function openOrRetryUpdate() {
+  return runUpdateAction(async (status) => {
+    if (status?.phase === "available") {
+      if (status.version) updateNotice.open(status.version);
+      return;
+    }
+    if (status?.phase === "failed" && status.version) return startDownload();
+    if (
+      !status ||
+      status.phase === "idle" ||
+      status.phase === "upToDate" ||
+      status.phase === "failed"
+    ) {
+      acceptStatus(await commands.checkForUpdates());
+    }
+  });
+}
+
+export function confirmUpdate() {
+  const notice = updateNotice.current;
+  if (!notice) return;
+  return runUpdateAction(async (status) => {
+    // The dialog can be dismissed or replaced while reconnecting.
+    if (updateNotice.current !== notice || status?.phase !== "available")
+      return;
+    if (status.version === notice.version) await startDownload();
+    else if (status.version) updateNotice.open(status.version);
+  });
 }

@@ -2,6 +2,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseUpdateNotes } from "../src/lib/update-notes.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -126,23 +127,27 @@ export function generateUpdateManifests({
   const domesticUrl = new URL(`releases/${releasePath}`, domesticBase).href;
   const githubUrl = `https://github.com/${repository}/releases/download/${releasePath}`;
   // Prepare everything before writing so missing translations cannot publish a partial release.
-  const manifests = ["zh-CN", "en-US", "ja-JP"].map((locale) => ({
-    name: locale === "zh-CN" ? "latest.json" : `latest.${locale}.json`,
-    body: {
-      version,
-      notes: readFileSync(
-        join(repoRoot, `doc/${locale}/changelog/v${version}.md`),
-        "utf8",
-      ),
-      pub_date: publishedAt.toISOString(),
-      platforms: {
-        "windows-x86_64": {
-          signature,
-          url: locale === "zh-CN" ? domesticUrl : githubUrl,
+  const manifests = ["zh-CN", "en-US", "ja-JP"].map((locale) => {
+    const notes = readFileSync(
+      join(repoRoot, `doc/${locale}/changelog/v${version}.md`),
+      "utf8",
+    );
+    return {
+      name: locale === "zh-CN" ? "latest.json" : `latest.${locale}.json`,
+      body: {
+        version,
+        notes,
+        highlights: parseUpdateNotes(notes).preview,
+        pub_date: publishedAt.toISOString(),
+        platforms: {
+          "windows-x86_64": {
+            signature,
+            url: locale === "zh-CN" ? domesticUrl : githubUrl,
+          },
         },
       },
-    },
-  }));
+    };
+  });
   mkdirSync(outputDir, { recursive: true });
   for (const { name, body } of manifests) {
     writeFileSync(join(outputDir, name), `${JSON.stringify(body, null, 2)}\n`);
