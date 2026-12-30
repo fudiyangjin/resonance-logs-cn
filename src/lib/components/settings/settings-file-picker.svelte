@@ -2,6 +2,8 @@
   /**
    * @file Settings file picker component for importing files (images, fonts)
    */
+  import { pickFiles } from "$lib/file-picker";
+  import { toast } from "svelte-sonner";
   import UploadIcon from "virtual:icons/lucide/upload";
   import XIcon from "virtual:icons/lucide/x";
   import { t } from "$lib/i18n/index.svelte";
@@ -10,15 +12,14 @@
     label: string;
     description?: string;
     value: string;
-    accept: string;
+    kind: "font" | "background";
     onchange: (dataUrl: string, fileName: string) => void;
     onclear: () => void;
   }
 
-  let { label, description, value, accept, onchange, onclear }: Props =
+  let { label, description, value, kind, onchange, onclear }: Props =
     $props();
 
-  let fileInput: HTMLInputElement;
   let fileName = $state("");
   let isLoading = $state(false);
 
@@ -29,32 +30,29 @@
     }
   });
 
-  function handleFileSelect(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-
+  async function handleFileSelect() {
     isLoading = true;
-    fileName = file.name;
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
+    try {
+      const [file] = await pickFiles(kind);
+      if (!file) return;
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
       onchange(dataUrl, file.name);
+      fileName = file.name;
+    } catch (error) {
+      console.error("File selection failed", error);
+      toast.error(t("settings.controls.fileReadFailed"));
+    } finally {
       isLoading = false;
-    };
-    reader.onerror = () => {
-      console.error("Failed to read file");
-      isLoading = false;
-    };
-    reader.readAsDataURL(file);
+    }
   }
 
   function handleClear() {
     fileName = "";
-    if (fileInput) {
-      fileInput.value = "";
-    }
     onclear();
   }
 </script>
@@ -84,7 +82,10 @@
       </button>
     {/if}
 
-    <label
+    <button
+      type="button"
+      disabled={isLoading}
+      onclick={handleFileSelect}
       class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-foreground text-sm font-medium cursor-pointer transition-colors"
     >
       <UploadIcon class="w-4 h-4" />
@@ -93,14 +94,6 @@
           ? t("settings.controls.fileChange")
           : t("settings.controls.fileBrowse")}</span
       >
-      <input
-        bind:this={fileInput}
-        type="file"
-        {accept}
-        class="hidden"
-        onchange={handleFileSelect}
-        disabled={isLoading}
-      />
-    </label>
+    </button>
   </div>
 </div>

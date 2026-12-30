@@ -11,6 +11,7 @@
   import { untrack } from "svelte";
   import MonitorIcon from "virtual:icons/lucide/monitor";
   import { goto } from "$app/navigation";
+  import { pickFiles } from "$lib/file-picker";
   import { toast } from "svelte-sonner";
   import * as Dialog from "$lib/components/ui/dialog";
   import { Button } from "$lib/components/ui/button";
@@ -99,7 +100,6 @@
   /** The import wrote positions moved onto this machine's game window. */
   let doneRelayout = $state(false);
   let busy = $state(false);
-  let fileInput: HTMLInputElement | undefined = $state();
   /** The share the opened bundle came from, counted after an import. */
   let fromShare = $state.raw<MarketListing | null>(null);
 
@@ -309,11 +309,17 @@
     stage = "plan";
   }
 
-  async function pickFile(event: Event) {
-    const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = "";
-    if (file) await read(await file.text());
+  async function pickFile() {
+    busy = true;
+    try {
+      const [file] = await pickFiles("json");
+      if (file && open) await read(await file.text());
+    } catch (error) {
+      console.error("File selection failed", error);
+      toast.error(t("settings.controls.fileReadFailed"));
+    } finally {
+      busy = false;
+    }
   }
 
   function changeSelection(next: Set<string>) {
@@ -413,17 +419,10 @@
           {t("share.market.detail.loading")}
         </p>
       {:else if stage === "source"}
-        <input
-          bind:this={fileInput}
-          type="file"
-          accept=".json,application/json"
-          class="hidden"
-          onchange={pickFile}
-        />
         <Button
           variant="outline"
           disabled={busy}
-          onclick={() => fileInput?.click()}
+          onclick={pickFile}
         >
           {t("share.import.pickFile")}
         </Button>

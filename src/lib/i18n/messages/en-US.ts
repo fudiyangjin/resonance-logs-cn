@@ -985,6 +985,7 @@ export const enUSMessages = {
   "settings.debug.toast.diagnosticsCreateFailed":
     "Failed to create diagnostics bundle: {error}",
   "settings.controls.selectPlaceholder": "Select an option",
+  "settings.controls.fileReadFailed": "Could not open or read the file",
   "settings.controls.fileLoaded": "File loaded",
   "settings.controls.fileClear": "Clear",
   "settings.controls.fileBrowse": "Browse",

@@ -408,6 +408,7 @@ pub fn run() {
             show_window_and_focus(&main_window);
         })) // used to enforce only 1 instance of the app https://v2.tauri.app/plugin/single-instance/
         .plugin(tauri_plugin_opener::init()) // used to open URLs in the default browser
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init()) // used to show save/open dialogs
         .plugin(tauri_plugin_svelte::init()); // used for settings file
     build_and_run(tauri_builder);
