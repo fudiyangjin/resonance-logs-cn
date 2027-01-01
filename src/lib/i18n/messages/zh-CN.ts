@@ -898,6 +898,7 @@ export const zhCNMessages = {
   "settings.debug.toast.diagnosticsCreated": "已创建调试压缩包：{path}",
   "settings.debug.toast.diagnosticsCreateFailed": "创建调试压缩包失败：{error}",
   "settings.controls.selectPlaceholder": "选择选项",
+  "settings.controls.fileReadFailed": "无法打开或读取文件",
   "settings.controls.fileLoaded": "文件已加载",
   "settings.controls.fileClear": "清除",
   "settings.controls.fileBrowse": "浏览",

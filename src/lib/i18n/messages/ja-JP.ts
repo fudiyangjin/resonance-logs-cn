@@ -959,6 +959,7 @@ export const jaJPMessages = {
   "settings.debug.toast.diagnosticsCreateFailed":
     "診断バンドルの作成に失敗しました: {error}",
   "settings.controls.selectPlaceholder": "オプションを選択",
+  "settings.controls.fileReadFailed": "ファイルを開けないか、読み込めませんでした",
   "settings.controls.fileLoaded": "ファイルを読み込みました",
   "settings.controls.fileClear": "クリア",
   "settings.controls.fileBrowse": "参照",

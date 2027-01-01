@@ -355,7 +355,7 @@
     <SettingsFilePicker
       label={t("skillDamage.uploadFont")}
       description={t("skillDamage.uploadFontDescription")}
-      accept=".woff2,.woff,.ttf,.otf"
+      kind="font"
       value={group.fontId ?? ""}
       onchange={uploadFont}
       onclear={() => selectFont(null)}

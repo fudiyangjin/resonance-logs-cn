@@ -15,6 +15,7 @@
    * (Ctrl+V after Win+Shift+S). Each is re-encoded as WebP in memory and
    * uploaded at once; the list is what the share will show, in order.
    */
+  import { pickFiles } from "$lib/file-picker";
   import { toast } from "svelte-sonner";
   import ChevronLeftIcon from "virtual:icons/lucide/chevron-left";
   import ChevronRightIcon from "virtual:icons/lucide/chevron-right";
@@ -39,7 +40,24 @@
   /** Pictures being encoded and uploaded (shown as placeholders). */
   let pending = $state(0);
   let dragging = $state(false);
-  let fileInput: HTMLInputElement | undefined = $state();
+
+  let picking = $state(false);
+
+  async function pickFile() {
+    picking = true;
+    try {
+      const room = MAX_IMAGES - images.length - pending;
+      const files = await pickFiles("screenshot", room, () =>
+        toast.error(t("share.market.images.tooMany", { max: MAX_IMAGES })),
+      );
+      await add(files);
+    } catch (error) {
+      console.error("File selection failed", error);
+      toast.error(t("settings.controls.fileReadFailed"));
+    } finally {
+      picking = false;
+    }
+  }
 
   async function add(files: readonly File[]) {
     const pictures = files.filter((file) => file.type.startsWith("image/"));
@@ -173,26 +191,14 @@
       <button
         type="button"
         class="border-border/60 text-muted-foreground hover:border-primary/60 hover:text-foreground focus-visible:ring-ring flex h-24 w-40 flex-col items-center justify-center gap-1 rounded border border-dashed text-xs focus-visible:ring-2 focus-visible:outline-none"
-        onclick={() => fileInput?.click()}
+        disabled={picking}
+        onclick={pickFile}
       >
         <ImagePlusIcon class="h-5 w-5" aria-hidden="true" />
         {dragging ? t("share.market.images.drop") : t("share.market.images.add")}
       </button>
     {/if}
   </div>
-  <input
-    bind:this={fileInput}
-    type="file"
-    accept="image/png,image/jpeg,image/webp"
-    multiple
-    class="hidden"
-    onchange={(event) => {
-      const input = event.currentTarget;
-      const files = [...(input.files ?? [])];
-      input.value = "";
-      void add(files);
-    }}
-  />
   <p class="text-muted-foreground text-xs">{t("share.market.images.hint", { max: MAX_IMAGES })}</p>
   {#if images.length > 0}
     <Button size="sm" variant="ghost" class="h-6 px-1 text-xs" onclick={() => (images = [])}>

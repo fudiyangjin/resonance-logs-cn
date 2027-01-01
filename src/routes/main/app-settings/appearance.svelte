@@ -255,7 +255,7 @@
             <SettingsFilePicker
               label={t("themes.background.selectImage")}
               description={t("themes.background.selectImageDescription")}
-              accept="image/*"
+              kind="background"
               value={SETTINGS.accessibility.state.backgroundImage}
               onchange={(dataUrl) => {
                 SETTINGS.accessibility.state.backgroundImage = dataUrl;
@@ -353,7 +353,7 @@
             <SettingsFilePicker
               label={t("themes.fonts.selectFont")}
               description={t("themes.fonts.selectFontDescription")}
-              accept=".woff2,.woff,.ttf,.otf"
+              kind="font"
               value={SETTINGS.accessibility.state.customFontSansUrl}
               onchange={(dataUrl, fileName) => {
                 SETTINGS.accessibility.state.customFontSansUrl = dataUrl;
@@ -399,7 +399,7 @@
             <SettingsFilePicker
               label={t("themes.fonts.selectFont")}
               description={t("themes.fonts.selectFontDescription")}
-              accept=".woff2,.woff,.ttf,.otf"
+              kind="font"
               value={SETTINGS.accessibility.state.customFontMonoUrl}
               onchange={(dataUrl, fileName) => {
                 SETTINGS.accessibility.state.customFontMonoUrl = dataUrl;
